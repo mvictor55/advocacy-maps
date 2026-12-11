@@ -22,6 +22,13 @@ import { ConferenceRail } from "./ConferenceRail"
 import { ConferenceResolution, OutcomeFilter } from "./ConferenceResolution"
 import { ConferenceTabs, TABS_H } from "./ConferenceTabs"
 import { ConferenceText } from "./ConferenceText"
+import {
+  MoneyBillMoney,
+  MoneyBillPolicy,
+  WeighInForm,
+  WeighInTarget
+} from "./MoneyBill"
+import { useFlags } from "../featureFlags"
 import { useAuth } from "../auth"
 import { authStepChanged } from "../auth/redux"
 import {
@@ -415,6 +422,10 @@ const Section = styled.div`
  * conference with nothing written on what is unresolved has no such section. */
 const SECTIONS = ["committee", "decided", "input", "text"] as const
 
+/** A budget or bond bill shown row by row: its money and its changes in law
+ * come first. */
+const MONEY_SECTIONS = ["money", "policy"] as const
+
 /** Once resolved, the questions are the resolved text. */
 const RESOLVED_LABELS = { decided: "tab_resolved" }
 
@@ -438,7 +449,8 @@ function Details({
   gist,
   differences,
   similarities,
-  testimonyCount
+  testimonyCount,
+  moneyBill
 }: ConferencePageProps) {
   // The page, which holds the rail and the main column; useRailLift measures
   // it.
@@ -458,6 +470,12 @@ function Details({
   )
   const byId = useMemo(() => new Map(items.map(x => [x.id, x])), [items])
   const [open, setOpen] = useState(false)
+  // A budget or bond bill row by row, behind the moneyBills flag.
+  const { moneyBills } = useFlags()
+  const money = moneyBills ? moneyBill : null
+  // The row the reader pressed Weigh In on, while its panel is out.
+  const [weighing, setWeighing] = useState<WeighInTarget>()
+  const stopWeighing = useCallback(() => setWeighing(undefined), [])
   const [step, setStep] = useState<Step>("write")
   // The panel files one of two things: the reader's own input, or a cosign of
   // `cosigning`. Either is the reader's one input on the conference.
@@ -483,12 +501,14 @@ function Details({
   // Input belongs to the conferences we cover, and once one has closed, only
   // where someone gave it.
   const heard = taking || (conference.covered && testimonyCount > 0)
-  const sections = useMemo(
-    () =>
-      SECTIONS.filter(
+  const sections = useMemo<readonly string[]>(
+    () => [
+      ...(money ? MONEY_SECTIONS : []),
+      ...SECTIONS.filter(
         s => (s !== "decided" || decided) && (s !== "input" || heard)
-      ),
-    [decided, heard]
+      )
+    ],
+    [money, decided, heard]
   )
 
   const close = useCallback(() => setOpen(false), [])
@@ -690,7 +710,10 @@ function Details({
       {/* Whether the panel stands beside the page, for what sizes itself
           by the page it leaves rather than the window (BESIDE and
           NOT_BESIDE, styles.ts). */}
-      <Row ref={row} data-panel={open && !filled ? "beside" : "none"}>
+      <Row
+        ref={row}
+        data-panel={(open && !filled) || weighing ? "beside" : "none"}
+      >
         <Column>
           {/* Not on mobile, where a chevron before the title is the way back
               instead. */}
@@ -706,7 +729,10 @@ function Details({
                 <TitleRow>
                   <TitleCell>
                     <BackChevron />
-                    <PageTitle ref={titleText} $muted={!conference.covered}>
+                    <PageTitle
+                      ref={titleText}
+                      $muted={!conference.covered && !money}
+                    >
                       {subject}
                     </PageTitle>
                     {conference.status !== "appointed" && (
@@ -739,7 +765,10 @@ function Details({
                   </LinkNotice>
                 )}
               </TitleBand>
-              <ConferenceByline conference={conference} />
+              <ConferenceByline
+                conference={conference}
+                moneyBill={money?.readOn}
+              />
               <Band
                 // 1px under the title's band, which sits above it, so no seam
                 // opens between the two however the heights round.
@@ -760,6 +789,16 @@ function Details({
                     onFilter={pick}
                   />
                 </Section>
+              )}
+              {money && (
+                <>
+                  <Section id="money">
+                    <MoneyBillMoney bill={money} onWeighIn={setWeighing} />
+                  </Section>
+                  <Section id="policy">
+                    <MoneyBillPolicy bill={money} onWeighIn={setWeighing} />
+                  </Section>
+                </>
               )}
               <Section id="committee">
                 {/* Keyed so a pinned seat does not outlive its conference. */}
@@ -831,6 +870,24 @@ function Details({
             onFull={cosigning ? setFull : setInputFull}
             onPosted={posted}
           />
+        )}
+        {money && (
+          <Panel
+            open={Boolean(weighing)}
+            title={t("money_bill.panel_title")}
+            closeLabel={t("money_bill.panel_close")}
+            onClose={stopWeighing}
+          >
+            {weighing && (
+              // Keyed so another row starts clean.
+              <WeighInForm
+                key={
+                  weighing.kind === "money" ? weighing.item.id : weighing.row.id
+                }
+                target={weighing}
+              />
+            )}
+          </Panel>
         )}
       </Row>
     </InputContext.Provider>

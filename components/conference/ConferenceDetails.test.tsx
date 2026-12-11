@@ -1,6 +1,14 @@
 import "@testing-library/jest-dom"
-import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within
+} from "@testing-library/react"
 import { ConferenceDetails } from "./ConferenceDetails"
+import { WeighInForm } from "./MoneyBill"
 import type { ConferencePageProps } from "./types"
 
 jest.mock("next-i18next", () => ({
@@ -69,10 +77,12 @@ jest.mock("react-markdown", () => ({
 }))
 
 let mockLegislators = false
+let mockMoneyBills = false
 jest.mock("../featureFlags", () => ({
   useFlags: () => ({
     legislators: mockLegislators,
-    hearingsAndTranscriptions: true
+    hearingsAndTranscriptions: true,
+    moneyBills: mockMoneyBills
   })
 }))
 
@@ -313,7 +323,8 @@ const props: ConferencePageProps = {
       body: "Every district must have a policy."
     }
   ],
-  testimonyCount: 0
+  testimonyCount: 0,
+  moneyBill: null
 }
 
 /** Neither the Public Input section nor its tab. */
@@ -573,6 +584,155 @@ describe("ConferenceDetails", () => {
       screen.queryByRole("button", { name: "input.share" })
     ).not.toBeInTheDocument()
     expectNoPublicInput()
+  })
+
+  describe("a budget or bond bill shown row by row", () => {
+    const uncovered = { ...conference, covered: false }
+    const moneyBill: NonNullable<ConferencePageProps["moneyBill"]> = {
+      readOn: "2026-12-11",
+      sample: true,
+      lineItems: [
+        {
+          id: "7002-7085",
+          title: "Brownfields Redevelopment Fund",
+          house: 30000000,
+          senate: 45000000,
+          note: null
+        },
+        {
+          id: "7002-8070",
+          title: "Seaport Economic Council",
+          house: 50000000,
+          senate: 50000000,
+          note: null
+        },
+        {
+          id: "7002-8087",
+          title: "Local economic development projects",
+          house: null,
+          senate: 2000000,
+          note: null
+        }
+      ],
+      earmarks: null,
+      settledExample: null,
+      policyGroups: [
+        {
+          heading: "New chapters of law",
+          note: null,
+          rows: [
+            {
+              id: "frontier-ai",
+              title: "Transparency in frontier AI",
+              cite: "S §164",
+              house: null,
+              senate: "New ch. 93M",
+              status: "senateOnly"
+            },
+            {
+              id: "same-row",
+              title: "A change both passed",
+              cite: "H §1, S §1",
+              house: "Amends",
+              senate: "Amends",
+              status: "same"
+            }
+          ]
+        }
+      ]
+    }
+
+    afterEach(() => {
+      mockMoneyBills = false
+    })
+
+    it("stays hidden while the flag is off", () => {
+      render(
+        <ConferenceDetails
+          {...props}
+          conference={uncovered}
+          moneyBill={moneyBill}
+        />
+      )
+      expect(screen.queryByText("money_bill.money_title")).toBeNull()
+      expect(screen.getByText("notice.not_covered")).toBeInTheDocument()
+    })
+
+    it("lists every line item and change in law, with tabs to each", () => {
+      mockMoneyBills = true
+      const { container } = render(
+        <ConferenceDetails
+          {...props}
+          conference={uncovered}
+          moneyBill={moneyBill}
+        />
+      )
+      const tabs = within(
+        screen.getByRole("navigation", { name: "tabs_label" })
+      )
+        .getAllByRole("link")
+        .map(a => a.getAttribute("href"))
+      expect(tabs.slice(0, 2)).toEqual(["#money", "#policy"])
+      expect(container.querySelector("#money")).toBeTruthy()
+      expect(container.querySelector("#policy")).toBeTruthy()
+      expect(screen.queryByText("notice.not_covered")).toBeNull()
+      expect(screen.getByText(/^notice\.money_bill/)).toBeInTheDocument()
+
+      const money = within(container.querySelector("#money") as HTMLElement)
+      expect(money.getByText("$30,000,000")).toBeInTheDocument()
+      expect(money.getByText("money_bill.more_in senate $15,000,000"))
+      expect(money.getByText("money_bill.status.same")).toBeInTheDocument()
+      expect(
+        money.getByText("money_bill.status.senateOnly")
+      ).toBeInTheDocument()
+      // House $80,000,000 and Senate $97,000,000 over the three.
+      expect(money.getByText("$80,000,000")).toBeInTheDocument()
+      expect(money.getByText("$97,000,000")).toBeInTheDocument()
+
+      const policy = within(container.querySelector("#policy") as HTMLElement)
+      expect(
+        policy.getByText("Transparency in frontier AI")
+      ).toBeInTheDocument()
+      // A change both passed is agreed: nothing to weigh in on.
+      expect(policy.getAllByRole("button")).toHaveLength(1)
+      expect(policy.getByText("money_bill.agreed")).toBeInTheDocument()
+    })
+
+    it("offers each version's amount or another, and says nothing is saved", () => {
+      mockMoneyBills = true
+      render(
+        <ConferenceDetails
+          {...props}
+          conference={uncovered}
+          moneyBill={moneyBill}
+        />
+      )
+      fireEvent.click(
+        screen.getByRole("button", { name: "money_bill.weigh_in_on 7002-7085" })
+      )
+      // The panel is mocked down to its title; its form is drawn on its own.
+      expect(
+        screen.getByRole("dialog", { name: "money_bill.panel_title" })
+      ).toBeInTheDocument()
+      cleanup()
+      render(
+        <WeighInForm target={{ kind: "money", item: moneyBill.lineItems[0] }} />
+      )
+      expect(screen.getByText("money_bill.preview")).toBeInTheDocument()
+      const options = screen
+        .getAllByRole("radio")
+        .map(r => r.closest("label")?.textContent)
+      expect(options).toEqual([
+        "money_bill.opt_chamber_amount house $30,000,000",
+        "money_bill.opt_chamber_amount senate $45,000,000",
+        "money_bill.opt_other_amount"
+      ])
+      expect(screen.queryByLabelText("money_bill.your_amount")).toBeNull()
+      fireEvent.click(screen.getAllByRole("radio")[2])
+      expect(
+        screen.getByLabelText("money_bill.your_amount")
+      ).toBeInTheDocument()
+    })
   })
 
   it("names the report that resolved it, where there is one", () => {

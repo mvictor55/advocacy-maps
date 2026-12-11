@@ -15,6 +15,7 @@ import {
   MemberSearchIndex
 } from "../db/members"
 import { cells } from "./map/geometry"
+import { moneyBillFor } from "./moneyBills"
 import {
   byActivity,
   isShown,
@@ -199,7 +200,10 @@ async function pageFor(
       heading: d.heading,
       body: d.body
     })),
-    testimonyCount: conference.testimonyCount ?? 0
+    testimonyCount: conference.testimonyCount ?? 0,
+    // Sent whether or not the moneyBills flag is on, so the flag can be
+    // turned on for one visit from the address.
+    moneyBill: moneyBillFor(court, conference.id)
   }
 }
 

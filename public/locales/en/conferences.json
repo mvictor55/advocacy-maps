@@ -39,7 +39,8 @@
   "rail_not_covered": "We do not cover bond bills, which are long and heavily amended. They’re listed so you can see who’s negotiating, but they don’t take input.",
   "notice": {
     "resolved": "Resolved by <1>{{report}}</1>.",
-    "not_covered": "We haven’t written up this conference. It’s a bond bill, which authorizes state borrowing for many projects at once. Bond bills are long, heavily amended, and don’t break down into a few open questions the way the other bills in conference do. Here you can see who’s negotiating and read both versions, but you can’t add input through MAPLE. We’re working on features that will let us cover bond bills in the future."
+    "not_covered": "We haven’t written up this conference. It’s a bond bill, which authorizes state borrowing for many projects at once. Bond bills are long, heavily amended, and don’t break down into a few open questions the way the other bills in conference do. Here you can see who’s negotiating and read both versions, but you can’t add input through MAPLE. We’re working on features that will let us cover bond bills in the future.",
+    "money_bill": "This is a bond bill, shown row by row: every line item and change in law that differs between the two versions, at the same depth, so MAPLE doesn’t pick which parts matter. The rows were read from the bill texts on {{date}}. The changes in law are a sample and haven’t been checked word for word yet."
   },
   "who": "Who’s in the committee?",
   "view_committees": "View the committees →",
@@ -128,6 +129,8 @@
   "tab_resolved": "Resolved Text",
   "tab_input": "Public Input",
   "tab_text": "Bill Text",
+  "tab_money": "Money",
+  "tab_policy": "Changes in Law",
   "decided": {
     "title": "The House and Senate versions",
     "overview": "Overview",
@@ -415,5 +418,54 @@
       "Click Follow to follow a conference committee."
     ],
     "share_description": "A short video on using MAPLE’s conference committee pages: see who is negotiating, what is still open, and how to share your input."
+  },
+  "money_bill": {
+    "money_title": "Line Items",
+    "money_intro": "Each row is one line item or bond authorization, with each version’s amount side by side.",
+    "settled_title": "Conference can settle on any amount",
+    "settled_body": "The final figure isn’t always the House’s or the Senate’s. In the supplemental budget conference report filed {{date}} ({{report}}), {{neither}} of the {{disputed}} line items in dispute ended at an amount neither chamber passed, {{combined}} of {{accounts}} earmark accounts were funded at both chambers’ lists combined, and {{changed}} of {{same}} items with the same amount in both still changed.",
+    "col_line_item": "Line item",
+    "col_funds": "What it funds",
+    "col_difference": "Difference",
+    "col_recipient": "Recipient",
+    "col_project": "Project",
+    "col_status": "Status",
+    "col_change": "What changes",
+    "status": {
+      "same": "Same",
+      "differs": "Differs",
+      "houseOnly": "House only",
+      "senateOnly": "Senate only"
+    },
+    "more_in": "{{chamber}} +{{amount}}",
+    "none": "—",
+    "total": "Total",
+    "total_items_one": "{{count}} line item",
+    "total_items_other": "{{count}} line items",
+    "earmarks_title": "Earmarks in {{lineItem}}",
+    "earmarks_intro": "Each earmark is matched across the two versions by recipient and project. These {{count}} are a sample; the full lists are in the bill texts.",
+    "policy_title": "Changes in Law",
+    "policy_intro": "Each row is one change in law, matched across the versions by the section it amends and grouped by the chapter of law it changes.",
+    "policy_sample": "These {{count}} rows are a sample.",
+    "weigh_in": "Weigh In",
+    "weigh_in_on": "Weigh in on {{name}}",
+    "agreed": "Agreed",
+    "panel_title": "Weigh In",
+    "panel_close": "Close",
+    "panel_line_item": "Line item {{id}}",
+    "panel_versions": "House {{house}} · Senate {{senate}}",
+    "ask_amount": "What should the final bill say?",
+    "ask_position": "Your position",
+    "opt_keep": "Keep the amount both passed ({{amount}})",
+    "opt_chamber_amount": "The {{chamber}} amount ({{amount}})",
+    "opt_other_amount": "A different amount",
+    "opt_leave_out": "Leave it out",
+    "opt_favor": "Favor the {{chamber}} version",
+    "opt_something_else": "Something else",
+    "opt_include": "Include it in the final bill",
+    "your_amount": "Your amount",
+    "your_amount_help": "Conference can set any amount, including one neither chamber passed.",
+    "why": "Why (optional)",
+    "preview": "Preview: input on a single row isn’t saved yet. This shows how it would work."
   }
 }

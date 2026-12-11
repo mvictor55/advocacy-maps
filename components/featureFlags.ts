@@ -24,7 +24,10 @@ export const FeatureFlags = z.object({
   conferences: z.boolean().default(false),
   /** Conferences no longer taking input (report filed, enacted, dissolved):
    * off, they appear nowhere and their pages are not found */
-  closedConferences: z.boolean().default(false)
+  closedConferences: z.boolean().default(false),
+  /** Budget and bond bills in conference shown line by line, where the
+   * conference has a money-bill file (conferences/<court>/money/) */
+  moneyBills: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -48,7 +51,8 @@ const defaults: Record<Env, FeatureFlags> = {
     ballotQuestions: false,
     legislators: true,
     conferences: true,
-    closedConferences: true
+    closedConferences: true,
+    moneyBills: true
   },
   production: {
     testimonyDiffing: false,
@@ -61,7 +65,8 @@ const defaults: Record<Env, FeatureFlags> = {
     ballotQuestions: false,
     legislators: false,
     conferences: true,
-    closedConferences: true
+    closedConferences: true,
+    moneyBills: false
   },
   test: {
     testimonyDiffing: false,
@@ -74,7 +79,8 @@ const defaults: Record<Env, FeatureFlags> = {
     ballotQuestions: false,
     legislators: false,
     conferences: true,
-    closedConferences: true
+    closedConferences: true,
+    moneyBills: false
   }
 }
 

@@ -1,0 +1,432 @@
+{
+  "conference": "economic-development",
+  "court": 194,
+  "readOn": "2026-12-11",
+  "sample": true,
+  "lineItems": [
+    {
+      "id": "0640-0309",
+      "title": "Capital grants, Massachusetts Cultural Council",
+      "house": null,
+      "senate": 1000000,
+      "note": null
+    },
+    {
+      "id": "1596-7066",
+      "title": "Bridge funding reserve for public higher education",
+      "house": null,
+      "senate": 100000000,
+      "note": "The Senate also put this in the June 2026 supplemental budget. That conference funded it at $0."
+    },
+    {
+      "id": "7002-8046",
+      "title": "Matching grants to community development financial institutions and community development corporations",
+      "house": null,
+      "senate": 20000000,
+      "note": null
+    },
+    {
+      "id": "7002-8079",
+      "title": "Capital grants for businesses building or expanding facilities",
+      "house": 25000000,
+      "senate": 25000000,
+      "note": null
+    },
+    {
+      "id": "7002-8080",
+      "title": "Grants to develop and apply AI in key industries",
+      "house": 75000000,
+      "senate": 75000000,
+      "note": null
+    },
+    {
+      "id": "7002-8081",
+      "title": "Capital grants for early-stage business sites",
+      "house": 20000000,
+      "senate": 20000000,
+      "note": null
+    },
+    {
+      "id": "7002-8082",
+      "title": "Defense-sector capital and infrastructure",
+      "house": 100000000,
+      "senate": 100000000,
+      "note": null
+    },
+    {
+      "id": "7002-8083",
+      "title": "Food science and agricultural technology grants",
+      "house": 10000000,
+      "senate": 15000000,
+      "note": null
+    },
+    {
+      "id": "7002-8084",
+      "title": "Robotics capital grants (Massachusetts Technology Park Corporation)",
+      "house": 25000000,
+      "senate": 25000000,
+      "note": null
+    },
+    {
+      "id": "7002-8085",
+      "title": "Downtown and municipal economic development grants",
+      "house": 25000000,
+      "senate": 27500000,
+      "note": null
+    },
+    {
+      "id": "7002-8086",
+      "title": "Arts, culture and creative economy capital grants",
+      "house": 25000000,
+      "senate": 30000000,
+      "note": null
+    },
+    {
+      "id": "7002-8087",
+      "title": "Local economic development grants (earmarks)",
+      "house": 135497085,
+      "senate": 221983000,
+      "note": "Both lists together come to $357,480,085. In the June 2026 supplemental budget, the conference funded both earmark accounts at the two lists combined."
+    },
+    {
+      "id": "7002-8088",
+      "title": "UMass Lowell nuclear and fusion technology center",
+      "house": null,
+      "senate": 5000000,
+      "note": null
+    },
+    {
+      "id": "7003-8088",
+      "title": "Grants to employers helping workers get other work authorization",
+      "house": 500000,
+      "senate": null,
+      "note": null
+    },
+    {
+      "id": "7004-0092",
+      "title": "Grants to convert commercial buildings to housing",
+      "house": 50000000,
+      "senate": null,
+      "note": null
+    },
+    {
+      "id": "7004-0094",
+      "title": "Veterans supported housing",
+      "house": 20000000,
+      "senate": null,
+      "note": null
+    },
+    {
+      "id": "7004-0095",
+      "title": "Cleanup grants for former state-owned buildings",
+      "house": 50000000,
+      "senate": null,
+      "note": null
+    },
+    {
+      "id": "7004-0096",
+      "title": "Seasonal community housing assistance",
+      "house": null,
+      "senate": 10000000,
+      "note": null
+    }
+  ],
+  "earmarks": {
+    "lineItem": "7002-8087",
+    "rows": [
+      {
+        "recipient": "Town of Palmer",
+        "project": "Passenger rail stop",
+        "house": null,
+        "senate": 5000000
+      },
+      {
+        "recipient": "Commonwealth Zoological Corporation",
+        "project": "Zoo New England facilities",
+        "house": null,
+        "senate": 5000000
+      },
+      {
+        "recipient": "Town of Bridgewater",
+        "project": "Municipal parking garage deck",
+        "house": null,
+        "senate": 3250000
+      },
+      {
+        "recipient": "City of Springfield",
+        "project": "Springfield Housing Strategy",
+        "house": null,
+        "senate": 1000000
+      },
+      {
+        "recipient": "MassDOT",
+        "project": "Rail rapid transit study: Nubian Square, Grove Hall, Blue Hill Avenue",
+        "house": null,
+        "senate": 500000
+      },
+      {
+        "recipient": "Revolutionary Spaces, Inc.",
+        "project": "Old State House and Old South Meeting House",
+        "house": 1000000,
+        "senate": null
+      },
+      {
+        "recipient": "City of Gloucester",
+        "project": "Jodrey State Fish Pier upgrades",
+        "house": 750000,
+        "senate": null
+      },
+      {
+        "recipient": "City of Holyoke",
+        "project": "Flood control master plan",
+        "house": 500000,
+        "senate": null
+      },
+      {
+        "recipient": "Southcoast LGBTQ Network, Inc.",
+        "project": "LGBTQ+ community center, New Bedford",
+        "house": 250000,
+        "senate": null
+      },
+      {
+        "recipient": "Town of Boxford",
+        "project": "DPW dump truck",
+        "house": 95000,
+        "senate": null
+      },
+      {
+        "recipient": "City of Newburyport",
+        "project": "Market Landing Park visitor center and restrooms",
+        "house": 275000,
+        "senate": 500000
+      },
+      {
+        "recipient": "Holyoke Redevelopment Authority",
+        "project": "House: land and infrastructure for the urban renewal plan. Senate: mixed-use and housing on Newton and High streets.",
+        "house": 500000,
+        "senate": 500000
+      }
+    ]
+  },
+  "settledExample": {
+    "report": "H5470",
+    "house": "H5280",
+    "senate": "S3054",
+    "filed": "2026-06-02",
+    "listed": 52,
+    "disputed": 40,
+    "neitherAmount": 16,
+    "earmarkAccounts": 2,
+    "earmarkAccountsCombined": 2,
+    "sameAmount": 13,
+    "sameAmountChanged": 1
+  },
+  "policyGroups": [
+    {
+      "heading": "New chapters of law",
+      "note": "Both versions create a chapter numbered 93M, for different things. Rows are matched by their text, not their chapter number.",
+      "rows": [
+        {
+          "id": "frontier-ai",
+          "title": "Frontier AI developers: safety plans, incident reports and outside evaluations",
+          "cite": "new ch. 93M",
+          "house": null,
+          "senate": "§164",
+          "status": "senateOnly"
+        },
+        {
+          "id": "chatbots",
+          "title": "Businesses must tell people when they are talking to a chatbot",
+          "cite": "new ch. 93N",
+          "house": null,
+          "senate": "§164",
+          "status": "senateOnly"
+        },
+        {
+          "id": "elder-exploitation",
+          "title": "Reporting suspected financial exploitation of older adults and adults with disabilities",
+          "cite": "new ch. 110I",
+          "house": null,
+          "senate": "§171",
+          "status": "senateOnly"
+        },
+        {
+          "id": "film-exhibition",
+          "title": "Trade practices in film exhibition",
+          "cite": "new ch. 93M",
+          "house": "§109A",
+          "senate": null,
+          "status": "houseOnly"
+        }
+      ]
+    },
+    {
+      "heading": "Chapter 40A · Zoning",
+      "note": null,
+      "rows": [
+        {
+          "id": "commercial-conversion",
+          "title": "Turning commercial buildings into housing, allowed as of right",
+          "cite": "new §3C",
+          "house": "§§42–43",
+          "senate": "§67",
+          "status": "differs"
+        },
+        {
+          "id": "site-plan-review",
+          "title": "Site plan review: standards, timelines and what happens if a board doesn’t decide",
+          "cite": "new §7A",
+          "house": "§48",
+          "senate": "§72",
+          "status": "differs"
+        },
+        {
+          "id": "site-plan-definition",
+          "title": "Definition of “site plan review”",
+          "cite": "§1A",
+          "house": "§41",
+          "senate": "§64",
+          "status": "differs"
+        },
+        {
+          "id": "appeals-deadlines",
+          "title": "Board of appeals hearing and decision deadlines",
+          "cite": "§15",
+          "house": "§§50–51",
+          "senate": "§§75–76",
+          "status": "differs"
+        },
+        {
+          "id": "religious-land",
+          "title": "Multifamily housing on land owned by religious organizations",
+          "cite": "new §3D",
+          "house": "§42",
+          "senate": null,
+          "status": "houseOnly"
+        },
+        {
+          "id": "duplexes",
+          "title": "Duplexes allowed on residential lots",
+          "cite": "§3",
+          "house": null,
+          "senate": "§§65–66",
+          "status": "senateOnly"
+        },
+        {
+          "id": "mayors",
+          "title": "Mayors may propose zoning changes",
+          "cite": "§5",
+          "house": "§44",
+          "senate": "§68",
+          "status": "same"
+        },
+        {
+          "id": "nonconforming",
+          "title": "Nonconforming-use protection for converted commercial buildings",
+          "cite": "§6",
+          "house": "§§46–47",
+          "senate": "§§70–71",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "heading": "Chapter 29 · State Finance",
+      "note": null,
+      "rows": [
+        {
+          "id": "secure-choice",
+          "title": "Secure Choice: a state retirement savings program for private-sector workers",
+          "cite": "new §§64F–64J",
+          "house": "§40½",
+          "senate": null,
+          "status": "houseOnly"
+        },
+        {
+          "id": "fiscal-resilience",
+          "title": "Adds “Fiscal Resilience” to the name of the fund in §2EEEEEE",
+          "cite": "§2EEEEEE",
+          "house": "§§37, 39–40",
+          "senate": null,
+          "status": "houseOnly"
+        },
+        {
+          "id": "crumbling-concrete",
+          "title": "Crumbling Concrete Assistance Fund for foundations damaged by pyrrhotite",
+          "cite": "new §2OOOOOO",
+          "house": null,
+          "senate": "§49",
+          "status": "senateOnly"
+        },
+        {
+          "id": "fund-uses",
+          "title": "New uses for the §2EEEEEE fund: backstopping federal funds, hospitals, pay-as-you-go capital",
+          "cite": "§2EEEEEE",
+          "house": "§38",
+          "senate": "§48",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "heading": "Chapters 23I and 23J · Life Sciences and Clean Energy Centers",
+      "note": null,
+      "rows": [
+        {
+          "id": "cec-duties",
+          "title": "Clean energy center’s duties: the House adds a hydrogen institute ($2M a year for five years); the Senate strikes two existing duties",
+          "cite": "23J §3(a)",
+          "house": "§20",
+          "senate": "§§31–32",
+          "status": "differs"
+        },
+        {
+          "id": "ls-cap",
+          "title": "Life sciences tax incentives capped at $40M a year",
+          "cite": "23I §5(d)",
+          "house": "§11",
+          "senate": "§22",
+          "status": "same"
+        },
+        {
+          "id": "ls-final",
+          "title": "Life sciences certification decisions are final",
+          "cite": "23I §5(b)",
+          "house": "§10",
+          "senate": "§21",
+          "status": "same"
+        },
+        {
+          "id": "ls-recapture",
+          "title": "Taking back life sciences credits when a company falls short",
+          "cite": "23I §5(e)",
+          "house": "§13",
+          "senate": "§24",
+          "status": "same"
+        },
+        {
+          "id": "ct-cap",
+          "title": "Climatetech incentives capped at $30M a year",
+          "cite": "23J §16(d)",
+          "house": "§29",
+          "senate": "§41",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "heading": "Chapter 40G · Technology Development Corporation",
+      "note": null,
+      "rows": [
+        {
+          "id": "mtdc-caps",
+          "title": "Raises investment caps from $1M to $2M and from $2M to $4M",
+          "cite": "§4",
+          "house": "§§53–54",
+          "senate": "§§78–79",
+          "status": "same"
+        }
+      ]
+    }
+  ]
+}

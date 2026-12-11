@@ -75,6 +75,76 @@ export type SimilarityView = {
   body: string
 }
 
+/** Where a row stands between the two versions: in both with the same text or
+ * amount, in both but different, or in one version only. */
+export type MoneyBillStatus = "same" | "differs" | "houseOnly" | "senateOnly"
+
+/** One line item or bond authorization; an amount is null where that
+ * version doesn't fund it. */
+export type MoneyBillLineItem = {
+  id: string
+  title: string
+  house: number | null
+  senate: number | null
+  note: string | null
+}
+
+/** One earmark inside a line item, matched across the versions by recipient
+ * and project. */
+export type MoneyBillEarmark = {
+  recipient: string
+  project: string
+  house: number | null
+  senate: number | null
+}
+
+/** One change in law, matched across the versions by the section it amends;
+ * a section number is null where that version doesn't have the change. */
+export type MoneyBillPolicyRow = {
+  id: string
+  title: string
+  cite: string
+  house: string | null
+  senate: string | null
+  status: MoneyBillStatus
+}
+
+/** The changes in law that amend one chapter, under the chapter's title. */
+export type MoneyBillPolicyGroup = {
+  heading: string
+  note: string | null
+  rows: MoneyBillPolicyRow[]
+}
+
+/** How an earlier money bill's conference settled its line items, from that
+ * conference's Joint Rule 11A report. */
+export type MoneyBillSettledExample = {
+  report: string
+  house: string
+  senate: string
+  filed: string
+  listed: number
+  disputed: number
+  neitherAmount: number
+  earmarkAccounts: number
+  earmarkAccountsCombined: number
+  sameAmount: number
+  sameAmountChanged: number
+}
+
+/** A budget or bond bill in conference, row by row: every line item and
+ * every change in law the two versions make, at the same depth. */
+export type MoneyBillView = {
+  /** When the rows were read from the bill texts ("2026-12-11"). */
+  readOn: string
+  /** True while the policy rows are a sample rather than the whole bill. */
+  sample: boolean
+  lineItems: MoneyBillLineItem[]
+  earmarks: { lineItem: string; rows: MoneyBillEarmark[] } | null
+  settledExample: MoneyBillSettledExample | null
+  policyGroups: MoneyBillPolicyGroup[]
+}
+
 export type ConferencePageProps = {
   conference: ConferenceSummary
   conferences: ConferenceSummary[]
@@ -86,6 +156,9 @@ export type ConferencePageProps = {
   similarities: SimilarityView[]
   /** Published input on the conference, as the testimony triggers count it. */
   testimonyCount: number
+  /** The bill row by row, for a budget or bond bill that has a money-bill
+   * file; null for every other conference. */
+  moneyBill: MoneyBillView | null
 }
 
 /** The index: every conference, active first, with its conferees by

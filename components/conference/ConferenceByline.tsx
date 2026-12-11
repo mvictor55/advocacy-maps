@@ -54,9 +54,14 @@ const BlueNotice = styled(Notice)`
  * the report that resolved it, and a notice where we haven't covered it.
  */
 export function ConferenceByline({
-  conference
+  conference,
+  moneyBill
 }: {
   conference: ConferenceSummary
+  /** For a budget or bond bill shown row by row, when its rows were read
+   * from the bill texts; that notice stands in for the one saying we
+   * haven't covered it. */
+  moneyBill?: string
 }) {
   const { t } = useTranslation("conferences")
   // Spelled out ("three"), digits past ten.
@@ -105,11 +110,25 @@ export function ConferenceByline({
           />
         </Notice>
       )}
-      {!conference.covered && (
+      {moneyBill ? (
         <BlueNotice>
           <FontAwesomeIcon icon={faCircleInfo} aria-hidden />
-          <span>{t("notice.not_covered")}</span>
+          <span>
+            {t("notice.money_bill", {
+              date: new Date(`${moneyBill}T12:00:00`).toLocaleDateString(
+                "en-US",
+                { month: "long", day: "numeric", year: "numeric" }
+              )
+            })}
+          </span>
         </BlueNotice>
+      ) : (
+        !conference.covered && (
+          <BlueNotice>
+            <FontAwesomeIcon icon={faCircleInfo} aria-hidden />
+            <span>{t("notice.not_covered")}</span>
+          </BlueNotice>
+        )
       )}
     </Wrap>
   )

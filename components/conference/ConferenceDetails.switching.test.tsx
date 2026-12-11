@@ -120,7 +120,8 @@ const page = (conference: ConferencePageProps["conference"]) => ({
   gist: null,
   differences: [],
   similarities: [],
-  testimonyCount: 0
+  testimonyCount: 0,
+  moneyBill: null
 })
 
 describe("moving between conferences", () => {
