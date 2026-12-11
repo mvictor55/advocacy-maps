@@ -32,6 +32,7 @@ export const lineItemStatus = ({
     : "differs"
 
 const Frame = styled(CommitteeCard)`
+  min-width: 0;
   padding: 24px 32px 32px;
 
   @media ${MOBILE_LAYOUT} {
@@ -46,11 +47,20 @@ const Intro = styled.p`
   color: ${ink.midheavy};
 `
 
+/** Wide enough for its table from md up, scrolling sideways in a narrow
+ * column; on a phone the table stacks instead (Table). */
 const Scroll = styled.div`
+  max-width: calc(100% + 16px);
   overflow-x: auto;
   margin: 0 -8px 1.5rem;
   &:last-child {
     margin-bottom: 0;
+  }
+
+  @media ${MOBILE_LAYOUT} {
+    max-width: none;
+    overflow-x: visible;
+    margin: 0 0 1.5rem;
   }
 `
 
@@ -85,11 +95,62 @@ const Table = styled.table`
     font-weight: 700;
     color: ${ink.strong};
   }
+
+  /* On a phone each row is a card: its cells one under another, the House
+     and Senate cells (data-label) side by side, each under its name. */
+  @media ${MOBILE_LAYOUT} {
+    min-width: 0;
+
+    thead {
+      display: none;
+    }
+    tbody,
+    tfoot {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid ${line.default};
+    }
+    tfoot tr {
+      border-bottom: none;
+    }
+    th,
+    td {
+      display: block;
+      grid-column: 1 / -1;
+      padding: 0;
+      border-bottom: none;
+    }
+    td[data-label] {
+      grid-column: auto;
+    }
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: ${ink.mid};
+    }
+    td:empty {
+      display: none;
+    }
+  }
 `
 
 const Num = styled.td`
   && {
     text-align: right;
+  }
+  @media ${MOBILE_LAYOUT} {
+    && {
+      text-align: left;
+    }
   }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -252,14 +313,18 @@ export function MoneyBillMoney({
                     {item.note && <RowNote>{item.note}</RowNote>}
                   </td>
                   {item.house === null ? (
-                    <Absent>{t("money_bill.none")}</Absent>
+                    <Absent data-label={t("house")}>
+                      {t("money_bill.none")}
+                    </Absent>
                   ) : (
-                    <Num>{dollars(item.house)}</Num>
+                    <Num data-label={t("house")}>{dollars(item.house)}</Num>
                   )}
                   {item.senate === null ? (
-                    <Absent>{t("money_bill.none")}</Absent>
+                    <Absent data-label={t("senate")}>
+                      {t("money_bill.none")}
+                    </Absent>
                   ) : (
-                    <Num>{dollars(item.senate)}</Num>
+                    <Num data-label={t("senate")}>{dollars(item.senate)}</Num>
                   )}
                   <td>
                     {status === "differs" &&
@@ -298,8 +363,8 @@ export function MoneyBillMoney({
               <td>
                 {t("money_bill.total_items", { count: bill.lineItems.length })}
               </td>
-              <Num>{dollars(house)}</Num>
-              <Num>{dollars(senate)}</Num>
+              <Num data-label={t("house")}>{dollars(house)}</Num>
+              <Num data-label={t("senate")}>{dollars(senate)}</Num>
               <td>
                 {house !== senate &&
                   t("money_bill.more_in", {
@@ -353,14 +418,18 @@ export function MoneyBillMoney({
                     </th>
                     <td>{e.project}</td>
                     {e.house === null ? (
-                      <Absent>{t("money_bill.none")}</Absent>
+                      <Absent data-label={t("house")}>
+                        {t("money_bill.none")}
+                      </Absent>
                     ) : (
-                      <Num>{dollars(e.house)}</Num>
+                      <Num data-label={t("house")}>{dollars(e.house)}</Num>
                     )}
                     {e.senate === null ? (
-                      <Absent>{t("money_bill.none")}</Absent>
+                      <Absent data-label={t("senate")}>
+                        {t("money_bill.none")}
+                      </Absent>
                     ) : (
-                      <Num>{dollars(e.senate)}</Num>
+                      <Num data-label={t("senate")}>{dollars(e.senate)}</Num>
                     )}
                     <td>
                       <StatusChip status={lineItemStatus(e)} />
@@ -426,8 +495,12 @@ export function MoneyBillPolicy({
                     <td>
                       {row.title} <Cite>({row.cite})</Cite>
                     </td>
-                    <td>{row.house ?? t("money_bill.none")}</td>
-                    <td>{row.senate ?? t("money_bill.none")}</td>
+                    <td data-label={t("house")}>
+                      {row.house ?? t("money_bill.none")}
+                    </td>
+                    <td data-label={t("senate")}>
+                      {row.senate ?? t("money_bill.none")}
+                    </td>
                     <td>
                       <StatusChip status={row.status} />
                     </td>
@@ -457,10 +530,13 @@ export function MoneyBillPolicy({
   )
 }
 
+/** Inset as the panel's header is, since the panel leaves its form to inset
+ * itself. */
 const Form = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 12px 18px 24px;
   font-family: var(--maple-font-body);
 `
 
