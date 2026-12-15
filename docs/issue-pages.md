@@ -32,6 +32,16 @@ in production.
   read. Any other action gets no label, and the page always shows the
   legislature's own wording under the label. A bill that continued in another
   links to it.
+- **Explained** (`components/issues/glossary.ts`, `Term.tsx`): a bill's
+  standing, and the legislature's terms in its latest action ("study order",
+  "Ways and Means"), open a short definition in a pop-up. Each term is
+  explained once per sub-issue, at its first use. The definitions are in
+  `public/locales/en/issues.json` under `glossary`.
+- **Searched** (`components/issues/HearingSearch.tsx`): where a hearing has a
+  transcript, its sub-issue has a search of what was said. The transcript is
+  read in the reader's browser the first time they search, and each passage
+  found opens the hearing's page at that moment of the video. A hearing with
+  no transcript has no search box.
 - **Ordered and folded**: within a sub-issue, groups with testimony come first,
   then groups with a bill that moved, then the rest in the agenda's order. A
   long sub-issue opens on the first two kinds and folds the rest behind a

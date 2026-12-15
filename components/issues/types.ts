@@ -73,6 +73,9 @@ export type IssueHearing = {
   startsAt: number
   /** The committee that held it, as the legislature names it. */
   committeeName: string | null
+  /** The hearing's videos that have a transcript: each one's place among
+   * the hearing's videos, from 1, and its transcript's id. */
+  transcripts: { video: number; transcriptionId: string }[]
 }
 
 /** A conference a sub-issue links to. */

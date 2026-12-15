@@ -17,6 +17,12 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+jest.mock("../hearing/hearing", () => ({
+  fetchTranscriptionData: jest.fn(),
+  formatMilliseconds: () => "00:00",
+  formatTotalSeconds: () => "0"
+}))
+
 const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
   id,
   court: 194,
@@ -41,7 +47,8 @@ const subIssue = (over: Partial<SubIssueView> = {}): SubIssueView => ({
     eventId: 1,
     // Noon in Boston on May 12, 2025.
     startsAt: Date.UTC(2025, 4, 12, 16),
-    committeeName: "Joint Committee on Ponds"
+    committeeName: "Joint Committee on Ponds",
+    transcripts: []
   },
   groups: [
     group(
@@ -195,15 +202,60 @@ describe("IssueDetails", () => {
     const item = screen
       .getByRole("heading", { name: "An Act about pond safety" })
       .closest("li")!
-    expect(within(item).getByText("outcome.advanced.label")).toBeInTheDocument()
     expect(
-      within(item).getByText(
-        /bill\.latest_action_dated .*Bill reported favorably by committee/
-      )
-    ).toHaveTextContent("Jun 16, 2025")
+      within(item).getByRole("button", { name: "outcome.advanced.label" })
+    ).toBeInTheDocument()
+    const s20 = within(item).getByRole("link", { name: "S.20" }).closest("li")!
+    expect(s20).toHaveTextContent(
+      'bill.latest_action_dated {"date":"Jun 16, 2025"} Bill reported favorably by committee'
+    )
     expect(
       within(item).getByRole("link", { name: /bill\.continued_in .*S\.77/ })
     ).toHaveAttribute("href", "/bills/194/S77")
+  })
+
+  it("opens what a standing means, and what a term in the wording means", async () => {
+    render(<IssueDetails {...page([subIssue()])} />)
+    const item = screen
+      .getByRole("heading", { name: "An Act about pond safety" })
+      .closest("li")!
+
+    fireEvent.click(
+      within(item).getByRole("button", { name: "outcome.advanced.label" })
+    )
+    const standing = await screen.findByRole("tooltip")
+    expect(standing).toHaveTextContent("outcome.advanced.meaning")
+
+    fireEvent.click(
+      within(item).getByRole("button", { name: "reported favorably" })
+    )
+    expect(
+      await screen.findByText("glossary.reportedFavorably.def")
+    ).toBeInTheDocument()
+  })
+
+  it("explains a term once in a section, at its first use", () => {
+    const action = {
+      date: null,
+      branch: "Senate",
+      action: "Accompanied a study order, see S2931"
+    }
+    render(
+      <IssueDetails
+        {...page([
+          subIssue({
+            groups: [
+              group("An Act about weeds", bill("S1", { latestAction: action })),
+              group("An Act about reeds", bill("S2", { latestAction: action }))
+            ],
+            billCount: 2
+          })
+        ])}
+      />
+    )
+    expect(screen.getAllByRole("button", { name: "study order" })).toHaveLength(
+      1
+    )
   })
 
   it("shows a bill's testimony only where it has some", () => {
@@ -273,7 +325,9 @@ describe("IssueDetails", () => {
       />
     )
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(13)
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /show_/ })
+    ).not.toBeInTheDocument()
   })
 
   it("opens a long section on at least three groups when nothing moved", () => {
@@ -283,6 +337,22 @@ describe("IssueDetails", () => {
       />
     )
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(3)
+  })
+
+  it("offers a search of what was said only where the hearing has a transcript", () => {
+    const withTranscript = subIssue({ id: "b", name: "Pond Funding" })
+    withTranscript.hearing = {
+      ...withTranscript.hearing!,
+      transcripts: [{ video: 1, transcriptionId: "abc" }]
+    }
+    render(<IssueDetails {...page([subIssue(), withTranscript])} />)
+    expect(screen.getAllByRole("search")).toHaveLength(1)
+    expect(
+      within(screen.getByRole("region", { name: "Pond Funding" })).getByRole(
+        "searchbox",
+        { name: "said.label" }
+      )
+    ).toBeInTheDocument()
   })
 
   it("says so where MAPLE has no record of the hearing", () => {
@@ -324,6 +394,9 @@ describe("IssueDetails", () => {
     )
     expect(screen.getByText("conference.sitting")).toBeInTheDocument()
     expect(screen.getByText(/conference\.sitting_more/)).toBeInTheDocument()
+    expect(
+      screen.getAllByRole("button", { name: "conference.what" })
+    ).toHaveLength(2)
     expect(screen.getByText("conference.closed")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Pond Act" })).toHaveAttribute(
       "href",

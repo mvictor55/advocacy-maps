@@ -14,7 +14,10 @@ import {
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
+import { splitTerms, TextPart } from "./glossary"
+import { HearingSearch } from "./HearingSearch"
 import { Outcome, OUTCOMES, progressRank } from "./outcome"
+import { Term } from "./Term"
 import type {
   BillGroup,
   IssueBill,
@@ -155,9 +158,10 @@ const Bills = styled.ul`
   }
 `
 
-/** Where a bill stands, in a few words beside its number. One plain style
- * for every outcome: the page reports them and doesn't rate them. */
-const Tag = styled.span`
+/** Where a bill stands, in a few words beside its number, opening what the
+ * words mean (Term). One plain style for every outcome: the page reports
+ * them and doesn't rate them. */
+const Tag = styled.button`
   display: inline-block;
   margin-left: 0.5rem;
   padding: 0 0.5rem;
@@ -167,6 +171,15 @@ const Tag = styled.span`
   background: var(--maple-surface-muted);
   border: 1px solid var(--maple-surface-border);
   border-radius: var(--maple-radius-pill);
+  cursor: help;
+
+  &:hover {
+    border-color: var(--maple-text-muted);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
 `
 
 /** A line under a bill's number: its latest action, or its testimony. */
@@ -245,7 +258,21 @@ function leadCount(groups: BillGroup[]) {
   return groups.length - lead <= 2 ? groups.length : lead
 }
 
-function BillLine({ bill }: { bill: IssueBill }) {
+/** The legislature's wording of each bill's latest action, cut at the terms
+ * the page explains, by bill id. Each term is explained once in the list. */
+function actionParts(groups: BillGroup[]) {
+  const seen = new Set<string>()
+  return new Map(
+    groups
+      .flatMap(g => g.bills)
+      .map(b => [
+        b.id,
+        b.latestAction ? splitTerms(b.latestAction.action, seen) : []
+      ])
+  )
+}
+
+function BillLine({ bill, action }: { bill: IssueBill; action: TextPart[] }) {
   const { t, i18n } = useTranslation("issues")
   const { counts, latestAction, outcome, continuedIn } = bill
   const actionDate = latestAction?.date
@@ -260,7 +287,16 @@ function BillLine({ bill }: { bill: IssueBill }) {
       <DottedInternal href={maple.bill(bill)}>
         {formatBillId(bill.id)}
       </DottedInternal>
-      {outcome && <Tag>{t(`outcome.${outcome}.label`)}</Tag>}
+      {outcome && (
+        <Term
+          id={`${bill.id}-standing`}
+          name={t(`outcome.${outcome}.label`)}
+          definition={t(`outcome.${outcome}.meaning`)}
+          as={Tag}
+        >
+          {t(`outcome.${outcome}.label`)}
+        </Term>
+      )}
       {continuedIn && (
         <>
           {" "}
@@ -275,11 +311,22 @@ function BillLine({ bill }: { bill: IssueBill }) {
       {latestAction && (
         <Action>
           {actionDate
-            ? t("bill.latest_action_dated", {
-                date: actionDate,
-                action: latestAction.action
-              })
-            : t("bill.latest_action", { action: latestAction.action })}
+            ? t("bill.latest_action_dated", { date: actionDate })
+            : t("bill.latest_action")}{" "}
+          {action.map((part, i) =>
+            part.term ? (
+              <Term
+                key={i}
+                id={`${bill.id}-${part.term}`}
+                name={t(`glossary.${part.term}.term`)}
+                definition={t(`glossary.${part.term}.def`)}
+              >
+                {part.text}
+              </Term>
+            ) : (
+              part.text
+            )
+          )}
         </Action>
       )}
       {counts && counts.total > 0 && (
@@ -296,13 +343,23 @@ function BillLine({ bill }: { bill: IssueBill }) {
   )
 }
 
-function GroupItem({ group }: { group: BillGroup }) {
+function GroupItem({
+  group,
+  actions
+}: {
+  group: BillGroup
+  actions: Map<string, TextPart[]>
+}) {
   return (
     <Group>
       <GroupTitle>{group.title}</GroupTitle>
       <Bills>
         {group.bills.map(bill => (
-          <BillLine key={bill.id} bill={bill} />
+          <BillLine
+            key={bill.id}
+            bill={bill}
+            action={actions.get(bill.id) ?? []}
+          />
         ))}
       </Bills>
     </Group>
@@ -319,7 +376,14 @@ function ConferenceCallout({ conference }: { conference: IssueConference }) {
         {conference.name}
       </DottedInternal>
       {". "}
-      {t(`conference.${key}_more`)}
+      {t(`conference.${key}_more`)}{" "}
+      <Term
+        id={`${conference.id}-conference`}
+        name={t("conference.term")}
+        definition={t("conference.def")}
+      >
+        {t("conference.what")}
+      </Term>
     </Callout>
   )
 }
@@ -343,6 +407,7 @@ function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
   const standing = [...OUTCOMES, "other" as const].filter(o => counts[o] > 0)
   const lead = leadCount(groups)
   const shown = open ? groups : groups.slice(0, lead)
+  const actions = actionParts(shown)
 
   return (
     <Section id={subIssue.id} aria-labelledby={titleId}>
@@ -385,10 +450,17 @@ function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
       {conferences.map(c => (
         <ConferenceCallout key={c.id} conference={c} />
       ))}
+      {hearing && (
+        <HearingSearch hearing={hearing} inputId={`${subIssue.id}-said`} />
+      )}
       {groups.length > 0 && (
         <Groups id={listId}>
           {shown.map(group => (
-            <GroupItem key={group.bills[0].id} group={group} />
+            <GroupItem
+              key={group.bills[0].id}
+              group={group}
+              actions={actions}
+            />
           ))}
         </Groups>
       )}

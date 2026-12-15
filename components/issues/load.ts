@@ -32,7 +32,20 @@ type HearingDoc = {
     HearingAgendas?: Agenda[] | null
   }
   startsAt?: { toMillis(): number }
+  videos?: { transcriptionId?: string | null }[]
+  /** A hearing fetched before it could have several videos has one. */
+  videoTranscriptionId?: string
 }
+
+/** The hearing's videos that have a transcript, numbered as the hearing's
+ * page numbers them. */
+const transcriptsOf = (doc: HearingDoc) =>
+  (doc.videos ?? [{ transcriptionId: doc.videoTranscriptionId }]).flatMap(
+    (v, i) =>
+      v.transcriptionId
+        ? [{ video: i + 1, transcriptionId: v.transcriptionId }]
+        : []
+  )
 
 /** MAPLE's copy of a bill joined to its agenda entry. A bill MAPLE has not
  * fetched keeps its agenda title and has no counts. */
@@ -106,7 +119,8 @@ async function loadSubIssue(
           doc.content?.EventId ??
           Number(config.hearingId.replace(/^hearing-/, "")),
         startsAt: doc.startsAt?.toMillis() ?? 0,
-        committeeName: doc.content?.Name ?? null
+        committeeName: doc.content?.Name ?? null,
+        transcripts: transcriptsOf(doc)
       }
     : null
 

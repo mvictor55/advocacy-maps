@@ -50,7 +50,11 @@ const hearing = (EventId: number, bills: [string, string][]) => ({
       }
     ]
   },
-  startsAt: { toMillis: () => 1_750_000_000_000 }
+  startsAt: { toMillis: () => 1_750_000_000_000 },
+  videos: [
+    { url: "a", title: "Part 1", transcriptionId: null },
+    { url: "b", title: "Part 2", transcriptionId: "tr-2" }
+  ]
 })
 
 const bill = (testimonyCount: number, Action = "Read second") => ({
@@ -117,7 +121,9 @@ describe("loadIssuePage", () => {
       id: "hearing-1",
       eventId: 1,
       startsAt: 1_750_000_000_000,
-      committeeName: "Joint Committee on Ponds"
+      committeeName: "Joint Committee on Ponds",
+      // Numbered by the video's place, so the hearing's page opens the same one.
+      transcripts: [{ video: 2, transcriptionId: "tr-2" }]
     })
     expect(safety.billCount).toBe(5)
     expect(safety.groups.map(g => g.bills.map(b => b.id))).toContainEqual([
