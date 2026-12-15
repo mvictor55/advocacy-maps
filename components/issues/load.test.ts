@@ -276,6 +276,51 @@ describe("a sub-issue of bills chosen by hand", () => {
     expect(h40).toMatchObject({ sponsor: null, outcome: "study" })
   })
 
+  it("shows an action without its markup, and a decision over a later hearing notice", async () => {
+    ;(getBill as jest.Mock).mockImplementation(async (_court, id: string) => ({
+      ...bills[id],
+      content: { Title: "An Act about weeds" },
+      history: [
+        {
+          Date: "2025-07-31T00:00:00",
+          Branch: "House",
+          Action: "Accompanied a new draft, see H77"
+        },
+        ...(id === "H40"
+          ? [
+              {
+                Date: "2025-08-28T00:00:00",
+                Branch: "Joint",
+                Action:
+                  "Hearing rescheduled to 04/29/2025<br> <span>Hearing updated to New End Time</span>"
+              }
+            ]
+          : [
+              {
+                Date: "2025-08-28T00:00:00",
+                Branch: "House",
+                Action: "Reporting date extended<br>to Friday"
+              }
+            ])
+      ]
+    }))
+    const [weeds] = (await loadIssuePage(194, "weeds"))!.subIssues
+    const byId = Object.fromEntries(
+      weeds.groups.flatMap(g => g.bills).map(b => [b.id, b])
+    )
+    expect(byId.H40).toMatchObject({
+      latestAction: {
+        date: "2025-07-31T00:00:00",
+        action: "Accompanied a new draft, see H77"
+      },
+      outcome: "continued",
+      continuedIn: "H77"
+    })
+    expect(byId.S20.latestAction?.action).toBe(
+      "Reporting date extended to Friday"
+    )
+  })
+
   it("links the conferences it names", async () => {
     const [weeds] = (await loadIssuePage(194, "weeds"))!.subIssues
     expect(weeds.conferences).toEqual([

@@ -43,7 +43,10 @@ in production.
   a committee recommended against. Only wordings whose meaning is settled are
   read. Any other action gets no label, and the page always shows the
   legislature's own wording under the label. A bill that continued in another
-  links to it.
+  links to it. The latest action is the last entry in the bill's history,
+  with one exception: the legislature sometimes records a change to a
+  hearing's details after the committee has reported the bill, and the page
+  then reads the committee's decision, not the hearing notice.
 - **Explained** (`components/issues/glossary.ts`, `Term.tsx`): a bill's
   standing, and the legislature's terms in its latest action ("study order",
   "Ways and Means"), open a short definition in a pop-up. Each term is

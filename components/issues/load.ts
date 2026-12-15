@@ -12,7 +12,7 @@ import {
   hearingTopic
 } from "./grouping"
 import { findIssue } from "./issues"
-import { progressRank, readAction } from "./outcome"
+import { latestEntry, plainAction, progressRank, readAction } from "./outcome"
 import type {
   BillGroup,
   ChosenSubIssue,
@@ -51,7 +51,8 @@ const transcriptsOf = (doc: HearingDoc) =>
 /** MAPLE's copy of a bill joined to its agenda entry. A bill MAPLE has not
  * fetched keeps its agenda title and has no counts. */
 const billView = (entry: AgendaBill, bill: Bill | undefined): IssueBill => {
-  const last = bill?.history?.[bill.history.length - 1]
+  const last = latestEntry(bill?.history ?? [])
+  const action = last ? plainAction(last.Action) : ""
   return {
     ...entry,
     sponsor: bill?.content?.PrimarySponsor?.Name?.trim() || null,
@@ -64,9 +65,9 @@ const billView = (entry: AgendaBill, bill: Bill | undefined): IssueBill => {
         }
       : null,
     latestAction: last
-      ? { date: last.Date ?? null, branch: last.Branch, action: last.Action }
+      ? { date: last.Date ?? null, branch: last.Branch, action }
       : null,
-    ...(last ? readAction(last.Action) : { outcome: null, continuedIn: null })
+    ...(last ? readAction(action) : { outcome: null, continuedIn: null })
   }
 }
 
