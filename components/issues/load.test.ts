@@ -53,16 +53,23 @@ const hearing = (EventId: number, bills: [string, string][]) => ({
   startsAt: { toMillis: () => 1_750_000_000_000 }
 })
 
-const bill = (testimonyCount: number) => ({
+const bill = (testimonyCount: number, Action = "Read second") => ({
   testimonyCount,
   endorseCount: testimonyCount,
   neutralCount: 0,
   opposeCount: 0,
   history: [
     { Date: "2025-02-27T00:00:00", Branch: "Senate", Action: "Referred" },
-    { Date: "2025-06-16T00:00:00", Branch: "Senate", Action: "Reported" }
+    { Date: "2025-06-16T00:00:00", Branch: "Senate", Action }
   ]
 })
+
+const bills: Record<string, ReturnType<typeof bill>> = {
+  H10: bill(2),
+  S20: bill(3),
+  H40: bill(0, "Accompanied a study order, see S99"),
+  H50: bill(0, "New draft substituted, see S77")
+}
 
 beforeEach(() => {
   jest.resetAllMocks()
@@ -70,14 +77,16 @@ beforeEach(() => {
   ;(loadDoc as jest.Mock).mockImplementation(async (path: string) =>
     path === "events/hearing-1"
       ? hearing(1, [
+          ["H40", "An Act about weeds"],
           ["H10", "An Act about pond safety"],
           ["S20", "An Act about pond safety"],
-          ["H30", "An Act about docks"]
+          ["H30", "An Act about docks"],
+          ["H50", "An Act about herons"]
         ])
       : undefined
   )
-  ;(getBill as jest.Mock).mockImplementation(async (_court, id: string) =>
-    id === "H30" ? undefined : bill(id === "H10" ? 2 : 3)
+  ;(getBill as jest.Mock).mockImplementation(
+    async (_court, id: string) => bills[id]
   )
   ;(getConference as jest.Mock).mockResolvedValue({
     id: "pond-act",
@@ -110,11 +119,31 @@ describe("loadIssuePage", () => {
       startsAt: 1_750_000_000_000,
       committeeName: "Joint Committee on Ponds"
     })
-    expect(safety.billCount).toBe(3)
-    expect(safety.groups.map(g => g.bills.map(b => b.id))).toEqual([
-      ["S20", "H10"],
-      ["H30"]
+    expect(safety.billCount).toBe(5)
+    expect(safety.groups.map(g => g.bills.map(b => b.id))).toContainEqual([
+      "S20",
+      "H10"
     ])
+  })
+
+  it("orders groups: testimony first, then bills that moved, then the rest, set-aside last", async () => {
+    const [safety] = (await loadIssuePage(194, "ponds"))!.subIssues
+    expect(safety.groups.map(g => g.bills[0].id)).toEqual([
+      "S20",
+      "H50",
+      "H30",
+      "H40"
+    ])
+  })
+
+  it("reads where each bill stands from its latest action", async () => {
+    const [safety] = (await loadIssuePage(194, "ponds"))!.subIssues
+    const byId = Object.fromEntries(
+      safety.groups.flatMap(g => g.bills).map(b => [b.id, b])
+    )
+    expect(byId.H50).toMatchObject({ outcome: "continued", continuedIn: "S77" })
+    expect(byId.H40).toMatchObject({ outcome: "study", continuedIn: null })
+    expect(byId.S20).toMatchObject({ outcome: null, continuedIn: null })
   })
 
   it("counts testimony from MAPLE's bills and takes each one's last action", async () => {
@@ -126,18 +155,20 @@ describe("loadIssuePage", () => {
     expect(s20.latestAction).toEqual({
       date: "2025-06-16T00:00:00",
       branch: "Senate",
-      action: "Reported"
+      action: "Read second"
     })
   })
 
   it("keeps a bill MAPLE hasn't fetched, without counts", async () => {
     const [safety] = (await loadIssuePage(194, "ponds"))!.subIssues
-    expect(safety.groups[1].bills[0]).toEqual({
+    expect(safety.groups[2].bills[0]).toEqual({
       id: "H30",
       court: 194,
       title: "An Act about docks",
       counts: null,
-      latestAction: null
+      latestAction: null,
+      outcome: null,
+      continuedIn: null
     })
   })
 

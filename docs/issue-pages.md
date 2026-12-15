@@ -22,8 +22,20 @@ in production.
   written by hand.
 - **Grouped** (`components/issues/grouping.ts`): bills on one agenda that were
   filed under the same title are listed together, which is most often a House
-  bill and its Senate companion. Titles must match apart from letter case and
-  spacing. Near matches stay apart.
+  bill and its Senate companion. Titles match when they differ only in letter
+  case, spacing and the form of their verbs ("An Act to prevent…" and "An Act
+  preventing…"). Titles that differ in any other word stay apart.
+- **Read** (`components/issues/outcome.ts`): each bill gets a plain-language
+  standing from the wording of its latest action: advanced by a committee,
+  continued in another bill, no committee decision recorded, sent to study, or
+  a committee recommended against. Only wordings whose meaning is settled are
+  read. Any other action gets no label, and the page always shows the
+  legislature's own wording under the label. A bill that continued in another
+  links to it.
+- **Ordered and folded**: within a sub-issue, groups with testimony come first,
+  then groups with a bill that moved, then the rest in the agenda's order. A
+  long sub-issue opens on the first two kinds and folds the rest behind a
+  button.
 
 A hearing or bill that MAPLE has no record of doesn't fail the page. The page
 says the hearing is missing, or lists the bill without counts.
@@ -34,6 +46,14 @@ says the hearing is missing, or lists the bill without counts.
    id is the number at the end of the hearing's URL.
 2. Add the issue, or a sub-issue, to `components/issues/issues.ts`.
 3. Open the page and read the bill list against the hearing's agenda.
+
+## Adding a wording to read
+
+Add the pattern to `readAction` in `components/issues/outcome.ts` with a test
+that quotes a real action from a bill's history. Read a wording only when it
+means the same thing every time it appears. Each outcome's label and meaning
+are in `public/locales/en/issues.json`, and the page's "About this page" panel
+lists them for readers.
 
 ## What the pilot is testing
 

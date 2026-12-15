@@ -1,8 +1,20 @@
 {
   "eyebrow": "Issue · {{court}}th General Court",
-  "how_grouped": "The bills on this page are grouped by the committee hearing where they were heard together. Each group takes its name and its bills from a hearing agenda published by the Legislature. Bills filed under the same title are listed together.",
+  "beta_feedback": "Issue pages are a pilot. Send feedback to",
   "contents": "On this page",
   "unnamed": "Hearing not yet on MAPLE",
+  "glance": {
+    "label": "This issue in numbers",
+    "hearings_one": "{{count}} committee hearing",
+    "hearings_other": "{{count}} committee hearings"
+  },
+  "about": {
+    "summary": "About this page and how to read it",
+    "grouped": "The bills on this page are grouped by the committee hearing where they were heard together. Each group takes its name and its bills from a hearing agenda published by the Legislature. Bills filed under the same title in the House and Senate are listed together.",
+    "chosen": "MAPLE chose which hearings belong to this issue. MAPLE did not choose or rank the bills.",
+    "standing": "Beside each bill is where it stands, read from the latest action the Legislature recorded for it. The Legislature's own wording is shown underneath. A bill with no label is at a step this page doesn't summarize.",
+    "testimony_link": "New to testimony? See how testimony works"
+  },
   "heard": {
     "committee_date": "Heard together by the {{committee}} on {{date}}.",
     "committee": "Heard together by the {{committee}}.",
@@ -15,13 +27,54 @@
   "bill_count_other": "{{count}} bills",
   "testimony_count_one": "{{count}} testimony on MAPLE",
   "testimony_count_other": "{{count}} testimonies on MAPLE",
+  "no_testimony": "No testimony on MAPLE yet. Open any bill to read it and add yours.",
+  "show_all": "Show all {{count}} bills",
+  "show_fewer": "Show fewer bills",
+  "outcome": {
+    "advanced": {
+      "label": "Advanced by a committee",
+      "count_one": "{{count}} advanced by a committee",
+      "count_other": "{{count}} advanced by a committee",
+      "meaning": "A committee reported the bill favorably or recommended that it ought to pass, and sent it on."
+    },
+    "continued": {
+      "label": "Continued in another bill",
+      "count_one": "{{count}} continued in another bill",
+      "count_other": "{{count}} continued in another bill",
+      "meaning": "The bill was folded into another bill, or replaced by a new draft with a new number. That bill carries it forward."
+    },
+    "pending": {
+      "label": "No committee decision recorded",
+      "count_one": "{{count}} with no committee decision recorded",
+      "count_other": "{{count}} with no committee decision recorded",
+      "meaning": "The latest action is a scheduled hearing or more time for the committee to report. No recommendation is on record."
+    },
+    "study": {
+      "label": "Sent to study",
+      "count_one": "{{count}} sent to study",
+      "count_other": "{{count}} sent to study",
+      "meaning": "The committee placed the bill in a study order. Bills sent to study rarely advance in the same session."
+    },
+    "adverse": {
+      "label": "Committee recommended against",
+      "count_one": "{{count}} a committee recommended against",
+      "count_other": "{{count}} a committee recommended against",
+      "meaning": "A committee reported the bill adversely or recommended that it ought not to pass."
+    },
+    "other": {
+      "count_one": "{{count}} at another step",
+      "count_other": "{{count}} at another step"
+    }
+  },
   "conference": {
-    "sitting": "Legislation that grew out of this hearing is now before a conference committee:",
-    "closed": "Legislation that grew out of this hearing went to a conference committee:"
+    "sitting": "A bill from this hearing is now in a conference committee:",
+    "sitting_more": "See where the House and Senate versions agree and differ.",
+    "closed": "A bill from this hearing went to a conference committee:",
+    "closed_more": "See how it came out."
   },
   "bill": {
     "not_on_maple": "Not on MAPLE yet.",
-    "no_testimony": "No testimony on MAPLE yet.",
+    "continued_in": "See {{bill}}",
     "testimony_one": "{{count}} testimony on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
     "testimony_other": "{{count}} testimonies on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
     "latest_action_dated": "Latest action, {{date}}: {{action}}",

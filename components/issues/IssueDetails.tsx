@@ -1,5 +1,6 @@
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
+import { useState } from "react"
 import styled from "styled-components"
 import { isSitting } from "../../functions/src/shared"
 import {
@@ -13,9 +14,11 @@ import {
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
+import { Outcome, OUTCOMES, progressRank } from "./outcome"
 import type {
   BillGroup,
   IssueBill,
+  IssueConference,
   IssuePageProps,
   SubIssueView
 } from "./types"
@@ -32,13 +35,47 @@ const Lead = styled.p`
   color: var(--maple-text-body);
 `
 
-/** How the page was put together, said once under the description. */
-const How = styled.p`
+/** The page in numbers, under its description. */
+const Glance = styled.ul`
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--maple-text-strong);
+`
+
+/** How the page was put together and how to read it, folded away under the
+ * description. */
+const About = styled.details`
   max-width: 48rem;
-  margin: 0.75rem 0 0;
+  margin: 1rem 0 0;
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--maple-text-body);
+
+  summary {
+    padding: 0.625rem 0;
+    font-weight: 600;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+  p {
+    margin: 0 0 0.5rem;
+  }
+  dl {
+    margin: 0;
+  }
+  dt {
+    font-weight: 700;
+    color: var(--maple-text-strong);
+  }
+  dd {
+    margin: 0 0 0.5rem;
+  }
 `
 
 const Contents = styled.ul`
@@ -66,6 +103,19 @@ const Line = styled.p`
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--maple-text-body);
+`
+
+/** A conference a bill from the hearing went to: the one thing in a section
+ * that is still being decided, so it is set apart above the bills. */
+const Callout = styled.p`
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--maple-color-blue-subtle-text);
+  background: var(--maple-color-blue-subtle-bg);
+  border: 1px solid var(--maple-color-blue-subtle-border);
+  border-radius: var(--maple-radius-md);
 `
 
 const Groups = styled.ul`
@@ -105,10 +155,49 @@ const Bills = styled.ul`
   }
 `
 
-/** A bill's latest action, on its own line under the bill's counts. */
-const Action = styled.span`
+/** Where a bill stands, in a few words beside its number. One plain style
+ * for every outcome: the page reports them and doesn't rate them. */
+const Tag = styled.span`
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--maple-text-strong);
+  background: var(--maple-surface-muted);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-pill);
+`
+
+/** A line under a bill's number: its latest action, or its testimony. */
+const Detail = styled.span`
   display: block;
+`
+
+const Action = styled(Detail)`
   color: var(--maple-text-muted);
+`
+
+/** Opens the rest of a section's bills, and folds them back. */
+const More = styled.button`
+  margin: 1rem 0 0;
+  padding: 0.625rem 1rem;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--maple-brand-primary);
+  background: transparent;
+  border: 1px solid var(--maple-brand-primary);
+  border-radius: var(--maple-radius-md);
+
+  &:hover {
+    color: var(--maple-brand-primary-strong);
+    border-color: var(--maple-brand-primary-strong);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
 `
 
 /** A date the legislature gives without a zone, read in its own. */
@@ -118,9 +207,47 @@ const formatDate = (
   format: Intl.DateTimeFormatOptions
 ) => (date.isValid ? date.setLocale(language).toLocaleString(format) : null)
 
+/** How many bills stand at each outcome; "other" holds the bills whose
+ * latest action the page doesn't read. */
+function tally(bills: IssueBill[]) {
+  const counts: Record<Outcome | "other", number> = {
+    advanced: 0,
+    continued: 0,
+    pending: 0,
+    study: 0,
+    adverse: 0,
+    other: 0
+  }
+  for (const bill of bills) counts[bill.outcome ?? "other"]++
+  return counts
+}
+
+const billsOf = (subIssue: SubIssueView) =>
+  subIssue.groups.flatMap(g => g.bills)
+
+/** A section opens on this many groups before it folds the rest. */
+const OPEN_GROUPS = 6
+
+/**
+ * How many of a section's groups show before the rest are folded away: the
+ * groups with testimony or a bill that moved, which the loader puts first
+ * (load.ts), and never fewer than three. A short section, or one that would
+ * fold only a group or two, shows them all.
+ */
+function leadCount(groups: BillGroup[]) {
+  if (groups.length <= OPEN_GROUPS) return groups.length
+  const active = groups.filter(g =>
+    g.bills.some(
+      b => (b.counts?.total ?? 0) > 0 || progressRank(b.outcome) === 0
+    )
+  ).length
+  const lead = Math.max(active, 3)
+  return groups.length - lead <= 2 ? groups.length : lead
+}
+
 function BillLine({ bill }: { bill: IssueBill }) {
   const { t, i18n } = useTranslation("issues")
-  const { counts, latestAction } = bill
+  const { counts, latestAction, outcome, continuedIn } = bill
   const actionDate = latestAction?.date
     ? formatDate(
         DateTime.fromISO(latestAction.date, { zone: timeZone }),
@@ -133,17 +260,18 @@ function BillLine({ bill }: { bill: IssueBill }) {
       <DottedInternal href={maple.bill(bill)}>
         {formatBillId(bill.id)}
       </DottedInternal>
-      {": "}
-      {!counts
-        ? t("bill.not_on_maple")
-        : counts.total === 0
-        ? t("bill.no_testimony")
-        : t("bill.testimony", {
-            count: counts.total,
-            endorse: counts.endorse,
-            neutral: counts.neutral,
-            oppose: counts.oppose
-          })}
+      {outcome && <Tag>{t(`outcome.${outcome}.label`)}</Tag>}
+      {continuedIn && (
+        <>
+          {" "}
+          <DottedInternal
+            href={maple.bill({ court: bill.court, id: continuedIn })}
+          >
+            {t("bill.continued_in", { bill: formatBillId(continuedIn) })}
+          </DottedInternal>
+        </>
+      )}
+      {!counts && <Detail>{t("bill.not_on_maple")}</Detail>}
       {latestAction && (
         <Action>
           {actionDate
@@ -153,6 +281,16 @@ function BillLine({ bill }: { bill: IssueBill }) {
               })
             : t("bill.latest_action", { action: latestAction.action })}
         </Action>
+      )}
+      {counts && counts.total > 0 && (
+        <Detail>
+          {t("bill.testimony", {
+            count: counts.total,
+            endorse: counts.endorse,
+            neutral: counts.neutral,
+            oppose: counts.oppose
+          })}
+        </Detail>
       )}
     </li>
   )
@@ -171,10 +309,27 @@ function GroupItem({ group }: { group: BillGroup }) {
   )
 }
 
+function ConferenceCallout({ conference }: { conference: IssueConference }) {
+  const { t } = useTranslation("issues")
+  const key = isSitting(conference) ? "sitting" : "closed"
+  return (
+    <Callout>
+      <strong>{t(`conference.${key}`)}</strong>{" "}
+      <DottedInternal href={maple.conference(conference)}>
+        {conference.name}
+      </DottedInternal>
+      {". "}
+      {t(`conference.${key}_more`)}
+    </Callout>
+  )
+}
+
 function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
   const { t, i18n } = useTranslation("issues")
+  const [open, setOpen] = useState(false)
   const { hearing, conferences, groups } = subIssue
   const titleId = `${subIssue.id}-title`
+  const listId = `${subIssue.id}-bills`
   const date = hearing?.startsAt
     ? formatDate(
         DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
@@ -184,6 +339,10 @@ function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
     : null
   const committee = hearing?.committeeName ?? null
   const name = subIssue.name ?? t("unnamed")
+  const counts = tally(billsOf(subIssue))
+  const standing = [...OUTCOMES, "other" as const].filter(o => counts[o] > 0)
+  const lead = leadCount(groups)
+  const shown = open ? groups : groups.slice(0, lead)
 
   return (
     <Section id={subIssue.id} aria-labelledby={titleId}>
@@ -202,47 +361,103 @@ function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
               {t("heard.link")}
             </DottedInternal>
           </Line>
+          {subIssue.billCount > 0 && (
+            <Line>
+              <strong>
+                {t("bill_count", { count: subIssue.billCount })}
+                {": "}
+              </strong>
+              {standing
+                .map(o => t(`outcome.${o}.count`, { count: counts[o] }))
+                .join(", ")}
+              {"."}
+            </Line>
+          )}
           <Line>
-            {t("bill_count", { count: subIssue.billCount })}
-            {" · "}
-            {t("testimony_count", { count: subIssue.testimonyCount })}
+            {subIssue.testimonyCount > 0
+              ? t("testimony_count", { count: subIssue.testimonyCount })
+              : t("no_testimony")}
           </Line>
         </>
       ) : (
         <Line>{t("no_hearing")}</Line>
       )}
       {conferences.map(c => (
-        <Line key={c.id}>
-          {t(isSitting(c) ? "conference.sitting" : "conference.closed")}{" "}
-          <DottedInternal href={maple.conference(c)}>{c.name}</DottedInternal>
-        </Line>
+        <ConferenceCallout key={c.id} conference={c} />
       ))}
       {groups.length > 0 && (
-        <Groups>
-          {groups.map(group => (
+        <Groups id={listId}>
+          {shown.map(group => (
             <GroupItem key={group.bills[0].id} group={group} />
           ))}
         </Groups>
+      )}
+      {lead < groups.length && (
+        <More
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen(!open)}
+        >
+          {open
+            ? t("show_fewer")
+            : t("show_all", { count: subIssue.billCount })}
+        </More>
       )}
     </Section>
   )
 }
 
 /**
- * An issue's page: its name and description, then one section per sub-issue.
- * A sub-issue is a committee hearing, named for the hearing's topic, and its
- * bills are the hearing's agenda, so the page says where each group comes
- * from and links to the hearing.
+ * An issue's page: its name, description and numbers, then one section per
+ * sub-issue. A sub-issue is a committee hearing, named for the hearing's
+ * topic, and its bills are the hearing's agenda, so the page says where each
+ * group comes from and links to the hearing. Each bill says where it stands
+ * in plain words beside the legislature's own wording of its latest action.
  */
 export function IssueDetails({ issue, subIssues }: IssuePageProps) {
   const { t } = useTranslation("issues")
+  const bills = subIssues.flatMap(billsOf)
+  const hearings = subIssues.filter(s => s.hearing).length
+  const advanced = tally(bills).advanced
+  const testimony = subIssues.reduce((n, s) => n + s.testimonyCount, 0)
   return (
     <PageColumn>
       <Header>
         <Eyebrow>{t("eyebrow", { court: issue.court })}</Eyebrow>
         <Title>{issue.name}</Title>
         <Lead>{issue.description}</Lead>
-        <How>{t("how_grouped")}</How>
+        {bills.length > 0 && (
+          <Glance aria-label={t("glance.label")}>
+            <li>{t("bill_count", { count: bills.length })}</li>
+            <li>{t("glance.hearings", { count: hearings })}</li>
+            {advanced > 0 && (
+              <li>{t("outcome.advanced.count", { count: advanced })}</li>
+            )}
+            {testimony > 0 && (
+              <li>{t("testimony_count", { count: testimony })}</li>
+            )}
+          </Glance>
+        )}
+        <About>
+          <summary>{t("about.summary")}</summary>
+          <p>{t("about.grouped")}</p>
+          <p>{t("about.chosen")}</p>
+          <p>{t("about.standing")}</p>
+          <dl>
+            {OUTCOMES.map(o => (
+              <div key={o}>
+                <dt>{t(`outcome.${o}.label`)}</dt>
+                <dd>{t(`outcome.${o}.meaning`)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            <DottedInternal href="/learn/testimony">
+              {t("about.testimony_link")}
+            </DottedInternal>
+          </p>
+        </About>
       </Header>
       {subIssues.length > 1 && (
         <nav aria-label={t("contents")}>

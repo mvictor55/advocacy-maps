@@ -1,7 +1,13 @@
 import "@testing-library/jest-dom"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { IssueDetails } from "./IssueDetails"
-import type { IssuePageProps, SubIssueView } from "./types"
+import type { Outcome } from "./outcome"
+import type {
+  BillGroup,
+  IssueBill,
+  IssuePageProps,
+  SubIssueView
+} from "./types"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -10,6 +16,22 @@ jest.mock("next-i18next", () => ({
     i18n: { language: "en" }
   })
 }))
+
+const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
+  id,
+  court: 194,
+  title: `An Act about ${id}`,
+  counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
+  latestAction: null,
+  outcome: null,
+  continuedIn: null,
+  ...over
+})
+
+const group = (title: string, ...bills: IssueBill[]): BillGroup => ({
+  title,
+  bills: bills.map(b => ({ ...b, title }))
+})
 
 const subIssue = (over: Partial<SubIssueView> = {}): SubIssueView => ({
   id: "pond-safety",
@@ -22,41 +44,28 @@ const subIssue = (over: Partial<SubIssueView> = {}): SubIssueView => ({
     committeeName: "Joint Committee on Ponds"
   },
   groups: [
-    {
-      title: "An Act about pond safety",
-      bills: [
-        {
-          id: "S20",
-          court: 194,
-          title: "An Act about pond safety",
-          counts: { total: 3, endorse: 2, neutral: 0, oppose: 1 },
-          latestAction: {
-            date: "2025-06-16T00:00:00",
-            branch: "Senate",
-            action: "Reported favorably"
-          }
+    group(
+      "An Act about pond safety",
+      bill("S20", {
+        counts: { total: 3, endorse: 2, neutral: 0, oppose: 1 },
+        latestAction: {
+          date: "2025-06-16T00:00:00",
+          branch: "Senate",
+          action: "Bill reported favorably by committee"
         },
-        {
-          id: "H10",
-          court: 194,
-          title: "An Act about pond safety",
-          counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
-          latestAction: null
-        }
-      ]
-    },
-    {
-      title: "An Act about docks",
-      bills: [
-        {
-          id: "H30",
-          court: 194,
-          title: "An Act about docks",
-          counts: null,
-          latestAction: null
-        }
-      ]
-    }
+        outcome: "advanced"
+      }),
+      bill("H10", {
+        latestAction: {
+          date: null,
+          branch: "House",
+          action: "New draft substituted, see S77"
+        },
+        outcome: "continued",
+        continuedIn: "S77"
+      })
+    ),
+    group("An Act about docks", bill("H30", { counts: null }))
   ],
   billCount: 3,
   testimonyCount: 3,
@@ -73,6 +82,14 @@ const page = (subIssues: SubIssueView[]): IssuePageProps => ({
   },
   subIssues
 })
+
+/** A sub-issue of `outcomes.length` one-bill groups, in the order given. */
+const long = (outcomes: (Outcome | null)[]) => {
+  const groups = outcomes.map((outcome, i) =>
+    group(`An Act numbered ${i}`, bill(`H${i}`, { outcome }))
+  )
+  return subIssue({ groups, billCount: groups.length, testimonyCount: 0 })
+}
 
 describe("IssueDetails", () => {
   it("is the issue's name as the one h1, with a section per sub-issue", () => {
@@ -105,6 +122,37 @@ describe("IssueDetails", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument()
   })
 
+  it("sums the issue up in numbers, leaving out a number that is zero", () => {
+    render(
+      <IssueDetails
+        {...page([subIssue(), subIssue({ id: "b", testimonyCount: 0 })])}
+      />
+    )
+    const glance = within(screen.getByRole("list", { name: "glance.label" }))
+    expect(glance.getByText('bill_count {"count":6}')).toBeInTheDocument()
+    expect(glance.getByText('glance.hearings {"count":2}')).toBeInTheDocument()
+    expect(
+      glance.getByText('outcome.advanced.count {"count":2}')
+    ).toBeInTheDocument()
+    expect(glance.getByText('testimony_count {"count":3}')).toBeInTheDocument()
+  })
+
+  it("leaves testimony out of the numbers when there is none", () => {
+    render(<IssueDetails {...page([long([null, null])])} />)
+    const glance = within(screen.getByRole("list", { name: "glance.label" }))
+    expect(glance.queryByText(/testimony_count/)).not.toBeInTheDocument()
+    expect(glance.queryByText(/outcome\.advanced/)).not.toBeInTheDocument()
+  })
+
+  it("explains how the page is built and what each standing means", () => {
+    render(<IssueDetails {...page([subIssue()])} />)
+    expect(screen.getByText("about.chosen")).toBeInTheDocument()
+    expect(screen.getByText("outcome.study.meaning")).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "about.testimony_link" })
+    ).toHaveAttribute("href", "/learn/testimony")
+  })
+
   it("says which hearing a sub-issue comes from and links to it", () => {
     render(<IssueDetails {...page([subIssue()])} />)
     expect(
@@ -116,34 +164,125 @@ describe("IssueDetails", () => {
     )
   })
 
+  it("counts where a sub-issue's bills stand", () => {
+    render(<IssueDetails {...page([subIssue()])} />)
+    const section = screen.getByRole("region", { name: "Pond Safety" })
+    expect(section).toHaveTextContent(
+      'outcome.advanced.count {"count":1}, outcome.continued.count {"count":1}, outcome.other.count {"count":1}.'
+    )
+  })
+
   it("links every bill and groups companions under their shared title", () => {
     render(<IssueDetails {...page([subIssue()])} />)
     expect(screen.getByRole("link", { name: "S.20" })).toHaveAttribute(
       "href",
       "/bills/194/S20"
     )
-    const group = screen
+    const item = screen
       .getByRole("heading", { name: "An Act about pond safety" })
       .closest("li")!
-    expect(within(group).getByRole("link", { name: "H.10" })).toHaveAttribute(
+    expect(within(item).getByRole("link", { name: "H.10" })).toHaveAttribute(
       "href",
       "/bills/194/H10"
     )
     expect(
-      within(group).queryByRole("link", { name: "H.30" })
+      within(item).queryByRole("link", { name: "H.30" })
     ).not.toBeInTheDocument()
   })
 
-  it("shows a bill's counts, or says there is none or the bill isn't on MAPLE", () => {
+  it("says where a bill stands beside the legislature's wording, and links the bill it continued in", () => {
     render(<IssueDetails {...page([subIssue()])} />)
+    const item = screen
+      .getByRole("heading", { name: "An Act about pond safety" })
+      .closest("li")!
+    expect(within(item).getByText("outcome.advanced.label")).toBeInTheDocument()
+    expect(
+      within(item).getByText(
+        /bill\.latest_action_dated .*Bill reported favorably by committee/
+      )
+    ).toHaveTextContent("Jun 16, 2025")
+    expect(
+      within(item).getByRole("link", { name: /bill\.continued_in .*S\.77/ })
+    ).toHaveAttribute("href", "/bills/194/S77")
+  })
+
+  it("shows a bill's testimony only where it has some", () => {
+    render(<IssueDetails {...page([subIssue()])} />)
+    expect(screen.getAllByText(/bill\.testimony /)).toHaveLength(1)
     expect(
       screen.getByText(/bill\.testimony .*"endorse":2/)
     ).toBeInTheDocument()
-    expect(screen.getByText(/bill\.no_testimony/)).toBeInTheDocument()
-    expect(screen.getByText(/bill\.not_on_maple/)).toBeInTheDocument()
-    expect(
-      screen.getByText(/bill\.latest_action_dated .*Reported favorably/)
-    ).toHaveTextContent("Jun 16, 2025")
+    expect(screen.getByText("bill.not_on_maple")).toBeInTheDocument()
+    // Once in the issue's numbers and once for the section.
+    expect(screen.getAllByText('testimony_count {"count":3}')).toHaveLength(2)
+  })
+
+  it("says once, for the section, that no one has testified yet", () => {
+    render(<IssueDetails {...page([long([null, null])])} />)
+    expect(screen.getAllByText("no_testimony")).toHaveLength(1)
+  })
+
+  it("folds a long section to the bills that moved, and opens to all of them", () => {
+    render(
+      <IssueDetails
+        {...page([
+          long([
+            "advanced",
+            "advanced",
+            "continued",
+            "advanced",
+            "pending",
+            "pending",
+            null,
+            "study",
+            "study"
+          ])
+        ])}
+      />
+    )
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(4)
+    const more = screen.getByRole("button", { name: 'show_all {"count":9}' })
+    expect(more).toHaveAttribute("aria-expanded", "false")
+
+    fireEvent.click(more)
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(9)
+    expect(screen.getByRole("button", { name: "show_fewer" })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    )
+  })
+
+  it("shows every bill of a short section, or one that would fold only a couple", () => {
+    render(
+      <IssueDetails
+        {...page([
+          long(["advanced", "study", null, null, null, null]),
+          {
+            ...long([
+              "advanced",
+              "advanced",
+              "advanced",
+              "advanced",
+              "advanced",
+              "study",
+              "study"
+            ]),
+            id: "b"
+          }
+        ])}
+      />
+    )
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(13)
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("opens a long section on at least three groups when nothing moved", () => {
+    render(
+      <IssueDetails
+        {...page([long([null, null, null, null, null, null, null])])}
+      />
+    )
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(3)
   })
 
   it("says so where MAPLE has no record of the hearing", () => {
@@ -157,9 +296,10 @@ describe("IssueDetails", () => {
     expect(screen.getByRole("region", { name: "unnamed" })).toBeInTheDocument()
     expect(screen.getByText("no_hearing")).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "heard.link" })).toBeNull()
+    expect(screen.queryByRole("list", { name: "glance.label" })).toBeNull()
   })
 
-  it("links a conference, worded by whether it is still sitting", () => {
+  it("sets a conference apart, worded by whether it is still sitting", () => {
     render(
       <IssueDetails
         {...page([
@@ -182,8 +322,9 @@ describe("IssueDetails", () => {
         ])}
       />
     )
-    expect(screen.getByText(/conference\.sitting/)).toBeInTheDocument()
-    expect(screen.getByText(/conference\.closed/)).toBeInTheDocument()
+    expect(screen.getByText("conference.sitting")).toBeInTheDocument()
+    expect(screen.getByText(/conference\.sitting_more/)).toBeInTheDocument()
+    expect(screen.getByText("conference.closed")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Pond Act" })).toHaveAttribute(
       "href",
       "/conferences/194/pond-act"

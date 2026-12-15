@@ -81,12 +81,27 @@ describe("groupByTitle", () => {
     expect(groups[0].title).toBe("An Act about ponds")
   })
 
-  it("keeps near matches apart", () => {
+  it("matches titles that differ only in the form of their verbs", () => {
     const groups = groupByTitle([
-      bill("H10", "An Act to protect ponds"),
-      bill("S20", "An Act protecting ponds")
+      bill("H10", "An Act to preserve and protect ponds by restoring dams"),
+      bill("S20", "An Act preserving and protecting ponds by restoring dams"),
+      bill("H11", "An Act to promote pond safety"),
+      bill("S21", "An Act promoting pond safety")
     ])
-    expect(groups).toHaveLength(2)
+    expect(groups.map(g => g.bills.map(b => b.id))).toEqual([
+      ["S20", "H10"],
+      ["S21", "H11"]
+    ])
+  })
+
+  it("keeps titles apart that differ in any other word", () => {
+    const groups = groupByTitle([
+      bill("H10", "An Act to protect ponds in the state park program"),
+      bill("S20", "An Act to protect ponds in the town park program"),
+      bill("H11", "An Act relative to pond safety"),
+      bill("S21", "An Act to provide pond safety")
+    ])
+    expect(groups).toHaveLength(4)
   })
 
   it("orders bills in a group by number within a chamber", () => {

@@ -12,7 +12,9 @@ import {
   hearingTopic
 } from "./grouping"
 import { findIssue } from "./issues"
+import { progressRank, readAction } from "./outcome"
 import type {
+  BillGroup,
   IssueBill,
   IssueConference,
   IssueHearing,
@@ -48,9 +50,23 @@ const billView = (entry: AgendaBill, bill: Bill | undefined): IssueBill => {
       : null,
     latestAction: last
       ? { date: last.Date ?? null, branch: last.Branch, action: last.Action }
-      : null
+      : null,
+    ...(last ? readAction(last.Action) : { outcome: null, continuedIn: null })
   }
 }
+
+const testimonyIn = (group: BillGroup) =>
+  group.bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0)
+
+/** A group is as far along as its furthest bill. */
+const rankOf = (group: BillGroup) =>
+  Math.min(...group.bills.map(b => progressRank(b.outcome)))
+
+/** Groups people have testified on first, then those that moved; the sort is
+ * stable, so groups level on both keep the agenda's order. */
+const byActivity = (a: BillGroup, b: BillGroup) =>
+  Number(testimonyIn(b) > 0) - Number(testimonyIn(a) > 0) ||
+  rankOf(a) - rankOf(b)
 
 /** The conferences a sub-issue names that the site shows. One that is
  * missing is left out rather than failing the page. */
@@ -107,7 +123,7 @@ async function loadSubIssue(
       config.name ??
       hearingTopic(doc?.content?.HearingAgendas, doc?.content?.Description),
     hearing,
-    groups: groupByTitle(bills),
+    groups: groupByTitle(bills).sort(byActivity),
     billCount: bills.length,
     testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0),
     conferences

@@ -2,6 +2,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { IssueDetails } from "components/issues/IssueDetails"
 import { loadIssuePage } from "components/issues/load"
 import { IssuePageProps } from "components/issues/types"
@@ -15,7 +16,12 @@ export default createPage<IssuePageProps>({
     title: issue.name,
     description: issue.description
   }),
-  Page: props => <IssueDetails {...props} />
+  Page: props => (
+    <>
+      <IssueBetaBanner />
+      <IssueDetails {...props} />
+    </>
+  )
 })
 
 export const getServerSideProps: GetServerSideProps = async ctx => {

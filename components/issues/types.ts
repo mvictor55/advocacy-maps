@@ -1,4 +1,5 @@
 import type { ConferenceStatus } from "../../functions/src/conferences/types"
+import type { Outcome } from "./outcome"
 
 /**
  * An issue as it is written by hand (issues.ts): a name, a description, and
@@ -49,6 +50,11 @@ export type IssueBill = {
     oppose: number
   } | null
   latestAction: LatestAction | null
+  /** Where the bill stands, read from its latest action (outcome.ts); null
+   * where the action's wording isn't one the page reads. */
+  outcome: Outcome | null
+  /** The bill a continued bill carries on in. */
+  continuedIn: string | null
 }
 
 /** Bills on one agenda that were filed under the same title, most often a
@@ -85,6 +91,8 @@ export type SubIssueView = {
   /** Null where MAPLE has no record of the hearing; the sub-issue then has
    * no bills. */
   hearing: IssueHearing | null
+  /** Groups with testimony first, then those that moved, then the rest in
+   * the agenda's order. */
   groups: BillGroup[]
   billCount: number
   /** Published testimony on MAPLE across the sub-issue's bills. */
