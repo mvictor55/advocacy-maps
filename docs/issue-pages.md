@@ -50,6 +50,29 @@ in production.
 A hearing or bill that MAPLE has no record of doesn't fail the page. The page
 says the hearing is missing, or lists the bill without counts.
 
+## The Ask helper (demo)
+
+A button in the corner of an issue's page opens a panel where a reader asks
+about the bills on the page. This is a demo for the pilot. It is not Ask MAPLE,
+and it is not meant to ship.
+
+- The page asks `GET /api/issues/ask` whether the helper is on, and shows
+  nothing if it isn't. It is on only where the host has an `ASSEMBLYAI_API_KEY`
+  environment variable. The other settings are listed at the top of
+  `pages/api/issues/ask.ts`.
+- A question goes to `POST /api/issues/ask`. The route builds the page's
+  records as text (`components/issues/ask/context.ts`): each bill's title,
+  standing, latest action, testimony count and summary, under a tag such as
+  `[S.867]`. It sends them with the question to the model through AssemblyAI's
+  LLM Gateway. The model is told to answer only from the records and to cite
+  each bill by its tag. The panel turns each tag into a link to the bill.
+- Questions and answers aren't stored.
+- **The daily limits are kept in the server's memory**
+  (`components/issues/ask/limits.ts`). They start over whenever the host
+  restarts the function, and each running copy keeps its own. They slow a
+  burst down and do not cap a day's cost. Before anything like this is public,
+  the counts need to live in storage that every copy shares.
+
 ## Adding an issue or sub-issue
 
 1. Find the hearing on the committee's hearings page on malegislature.gov. Its

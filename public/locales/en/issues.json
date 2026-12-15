@@ -130,5 +130,34 @@
     "more_other": "{{count}} more passages.",
     "more_link": "Search the full transcript on the hearing's page",
     "note": "A machine made this transcript from the hearing's video, so words and names can be wrong. Each time opens the video at that moment."
+  },
+  "ask": {
+    "open": "Ask about these bills",
+    "title": "Ask about these bills",
+    "demo": "Demo",
+    "close": "Close",
+    "note": "Answers are written by AI from MAPLE's records for the bills on this page, and can be wrong. Each bill number in an answer links to that bill.",
+    "how_summary": "How this works",
+    "how": "Your question is answered by Claude, an AI model made by Anthropic, using only this page's records: each bill's title, where it stands, the Legislature's latest action on it, its testimony count and its summary on MAPLE. The question is sent to Claude through AssemblyAI, so leave out personal details. MAPLE doesn't keep questions or answers. This is a demo, and each visitor gets a few questions a day.",
+    "starters": "Questions to start with",
+    "starter": {
+      "moved": "Which of these bills have moved forward?",
+      "labels": "What do the labels on this page mean?",
+      "both_chambers": "Which bills were filed in both the House and the Senate?"
+    },
+    "input": "Your question about the bills on this page",
+    "placeholder": "Ask a question",
+    "send": "Ask",
+    "working": "Reading the page's records…",
+    "left_one": "{{count}} question left today.",
+    "left_other": "{{count}} questions left today.",
+    "error": {
+      "limit": "You've reached today's limit for questions. It starts over at midnight.",
+      "busy": "The AI model is busy right now. Please try again in a minute.",
+      "slow": "That took too long to answer. Try a narrower question.",
+      "question": "Type a question of a few words first.",
+      "off": "The Ask helper isn't set up on this site.",
+      "failed": "Something went wrong answering that. Please try again."
+    }
   }
 }

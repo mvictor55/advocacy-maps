@@ -2,6 +2,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import { AskHelper } from "components/issues/ask/AskHelper"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { IssueDetails } from "components/issues/IssueDetails"
 import { loadIssuePage } from "components/issues/load"
@@ -20,6 +21,7 @@ export default createPage<IssuePageProps>({
     <>
       <IssueBetaBanner />
       <IssueDetails {...props} />
+      <AskHelper court={props.issue.court} id={props.issue.id} />
     </>
   )
 })
