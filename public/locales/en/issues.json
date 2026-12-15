@@ -1,0 +1,30 @@
+{
+  "eyebrow": "Issue · {{court}}th General Court",
+  "how_grouped": "The bills on this page are grouped by the committee hearing where they were heard together. Each group takes its name and its bills from a hearing agenda published by the Legislature. Bills filed under the same title are listed together.",
+  "contents": "On this page",
+  "unnamed": "Hearing not yet on MAPLE",
+  "heard": {
+    "committee_date": "Heard together by the {{committee}} on {{date}}.",
+    "committee": "Heard together by the {{committee}}.",
+    "date": "Heard together at a committee hearing on {{date}}.",
+    "plain": "Heard together at a committee hearing.",
+    "link": "View the hearing"
+  },
+  "no_hearing": "MAPLE has no record of this hearing yet, so its bills are not listed.",
+  "bill_count_one": "{{count}} bill",
+  "bill_count_other": "{{count}} bills",
+  "testimony_count_one": "{{count}} testimony on MAPLE",
+  "testimony_count_other": "{{count}} testimonies on MAPLE",
+  "conference": {
+    "sitting": "Legislation that grew out of this hearing is now before a conference committee:",
+    "closed": "Legislation that grew out of this hearing went to a conference committee:"
+  },
+  "bill": {
+    "not_on_maple": "Not on MAPLE yet.",
+    "no_testimony": "No testimony on MAPLE yet.",
+    "testimony_one": "{{count}} testimony on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
+    "testimony_other": "{{count}} testimonies on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
+    "latest_action_dated": "Latest action, {{date}}: {{action}}",
+    "latest_action": "Latest action: {{action}}"
+  }
+}

@@ -1,0 +1,140 @@
+import { conferenceName } from "../../functions/src/shared"
+import { isShown } from "../conference/types"
+import { Bill, getBill } from "../db/bills"
+import { loadDoc } from "../db/common"
+import { getConference } from "../db/conferences"
+import { flags } from "../featureFlags"
+import {
+  Agenda,
+  AgendaBill,
+  agendaBills,
+  groupByTitle,
+  hearingTopic
+} from "./grouping"
+import { findIssue } from "./issues"
+import type {
+  IssueBill,
+  IssueConference,
+  IssueHearing,
+  IssuePageProps,
+  SubIssueConfig,
+  SubIssueView
+} from "./types"
+
+/** The parts of a hearing's event document the page reads. */
+type HearingDoc = {
+  content?: {
+    EventId?: number
+    Name?: string | null
+    Description?: string | null
+    HearingAgendas?: Agenda[] | null
+  }
+  startsAt?: { toMillis(): number }
+}
+
+/** MAPLE's copy of a bill joined to its agenda entry. A bill MAPLE has not
+ * fetched keeps its agenda title and has no counts. */
+const billView = (entry: AgendaBill, bill: Bill | undefined): IssueBill => {
+  const last = bill?.history?.[bill.history.length - 1]
+  return {
+    ...entry,
+    counts: bill
+      ? {
+          total: bill.testimonyCount ?? 0,
+          endorse: bill.endorseCount ?? 0,
+          neutral: bill.neutralCount ?? 0,
+          oppose: bill.opposeCount ?? 0
+        }
+      : null,
+    latestAction: last
+      ? { date: last.Date ?? null, branch: last.Branch, action: last.Action }
+      : null
+  }
+}
+
+/** The conferences a sub-issue names that the site shows. One that is
+ * missing is left out rather than failing the page. */
+async function loadConferences(
+  court: number,
+  ids: string[]
+): Promise<IssueConference[]> {
+  if (!flags().conferences) return []
+  const found = await Promise.all(ids.map(id => getConference(court, id)))
+  return found.flatMap((c): IssueConference[] =>
+    c && isShown(c)
+      ? [
+          {
+            court: c.court,
+            id: c.id,
+            name: conferenceName(c),
+            status: c.status
+          }
+        ]
+      : []
+  )
+}
+
+async function loadSubIssue(
+  court: number,
+  config: SubIssueConfig
+): Promise<SubIssueView> {
+  const [doc, conferences] = await Promise.all([
+    loadDoc(`events/${config.hearingId}`) as Promise<HearingDoc | undefined>,
+    loadConferences(court, config.conferenceIds ?? [])
+  ])
+
+  const hearing: IssueHearing | null = doc
+    ? {
+        id: config.hearingId,
+        eventId:
+          doc.content?.EventId ??
+          Number(config.hearingId.replace(/^hearing-/, "")),
+        startsAt: doc.startsAt?.toMillis() ?? 0,
+        committeeName: doc.content?.Name ?? null
+      }
+    : null
+
+  const entries = agendaBills(doc?.content?.HearingAgendas)
+  const bills = await Promise.all(
+    entries.map(async entry =>
+      billView(entry, await getBill(entry.court, entry.id))
+    )
+  )
+
+  return {
+    id: config.id,
+    name:
+      config.name ??
+      hearingTopic(doc?.content?.HearingAgendas, doc?.content?.Description),
+    hearing,
+    groups: groupByTitle(bills),
+    billCount: bills.length,
+    testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0),
+    conferences
+  }
+}
+
+/**
+ * Everything an issue's page renders, resolved server-side: the issue as
+ * written (issues.ts) and, for each sub-issue, its hearing and topic, the
+ * bills on the hearing's agenda with their testimony counts, and any
+ * conference linked to it. Null where there is no such issue.
+ */
+export async function loadIssuePage(
+  court: number,
+  id: string
+): Promise<IssuePageProps | null> {
+  const issue = findIssue(court, id)
+  if (!issue) return null
+  return {
+    issue: {
+      id: issue.id,
+      court: issue.court,
+      name: issue.name,
+      description: issue.description
+    },
+    subIssues: await Promise.all(
+      issue.subIssues.map(s => loadSubIssue(court, s))
+    )
+  }
+}
