@@ -39,7 +39,7 @@ const page: IssuePageProps = {
         eventId: 1,
         startsAt: Date.UTC(2025, 4, 12, 16),
         committeeName: "Joint Committee on Ponds",
-        transcripts: []
+        transcripts: [{ video: 1, transcriptionId: "tr-1" }]
       },
       groups: [
         {
@@ -80,6 +80,25 @@ describe("buildRecords", () => {
       "These 2 bills were heard together by the Joint Committee on Ponds on 2025-05-12."
     )
     expect(text).toContain('a conference committee, "Pond Act"')
+  })
+
+  it("points to the page's search where a hearing has a transcript", () => {
+    expect(text).toContain("The page has a search box over the hearing's")
+    const without = buildRecords({
+      page: {
+        ...page,
+        subIssues: page.subIssues.map(s => ({
+          ...s,
+          hearing: { ...s.hearing!, transcripts: [] }
+        }))
+      },
+      summaries: {}
+    })
+    expect(without).not.toContain("search box")
+  })
+
+  it("asks for plain text, which is all the page shows", () => {
+    expect(systemPrompt("Ponds")).toContain("Plain text only")
   })
 
   it("gives each bill a tag, its standing, the legislature's wording and its testimony", () => {

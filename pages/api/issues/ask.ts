@@ -88,7 +88,10 @@ async function callModel(messages: unknown[], apiKey: string) {
         : Array.isArray(content)
         ? content.map((p: { text?: string }) => p.text ?? "").join("")
         : ""
-    return text.trim() ? { text: text.trim() } : { error: "failed" as const }
+    // The page shows plain text. A model that marks emphasis anyway would
+    // show its asterisks, so they are taken out.
+    const plain = text.replace(/\*\*(.+?)\*\*/g, "$1").trim()
+    return plain ? { text: plain } : { error: "failed" as const }
   } catch (e) {
     return {
       error:

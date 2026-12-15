@@ -81,6 +81,10 @@ function subIssueRecord(s: SubIssueView, summaries: Summaries) {
         hearing.committeeName ? ` by the ${hearing.committeeName}` : ""
       }${date ? ` on ${date}` : ""}.`
     )
+  if (hearing?.transcripts.length)
+    lines.push(
+      "What was said at this hearing isn't in these records. The page has a search box over the hearing's machine-made transcript, in this section."
+    )
   for (const c of s.conferences)
     lines.push(
       `A bill from this hearing went to a conference committee, "${c.name}" (status: ${c.status}). MAPLE has a page on it.`
@@ -112,7 +116,8 @@ Rules:
 - A bill's "standing" is MAPLE's reading of the latest action the Legislature recorded. The latest action is the Legislature's own wording. Bill summaries were written by AI from the bill's text. Say which one an answer rests on when it matters.
 - Be neutral. Don't say whether a bill is good or bad, how anyone should vote, or what will happen next.
 - Explain a legislative term in plain words the first time you use it.
-- Plain English, short paragraphs or short bulleted lists. Keep answers under about 150 words unless asked for more.`
+- Plain English, short paragraphs or short bulleted lists. Keep answers under about 150 words unless asked for more.
+- Plain text only. The page doesn't show Markdown, so no asterisks, pound signs or tables. A list item starts with a hyphen.`
 }
 
 export type Turn = { q: string; a: string }

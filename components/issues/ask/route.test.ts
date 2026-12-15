@@ -107,6 +107,15 @@ describe("/api/issues/ask", () => {
     expect(JSON.parse(init.body).model).toBe("claude-opus-5-5")
   })
 
+  it("takes out the asterisks of an answer that marks emphasis", async () => {
+    ;(fetch as jest.Mock).mockResolvedValueOnce(
+      answer("**14 bills** advanced.\n- **Ways and Means** [S.20]")
+    )
+    expect((await call({ body: fresh() })).body.text).toBe(
+      "14 bills advanced.\n- Ways and Means [S.20]"
+    )
+  })
+
   it("turns away a question from another site", async () => {
     const out = await call({
       body: fresh(),
