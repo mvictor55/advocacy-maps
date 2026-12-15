@@ -6,6 +6,7 @@ import type {
   BillGroup,
   IssueBill,
   IssuePageProps,
+  NeedsConfig,
   SubIssueView
 } from "./types"
 
@@ -27,6 +28,7 @@ const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
   id,
   court: 194,
   title: `An Act about ${id}`,
+  sponsor: null,
   counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
   latestAction: null,
   outcome: null,
@@ -42,6 +44,7 @@ const group = (title: string, ...bills: IssueBill[]): BillGroup => ({
 const subIssue = (over: Partial<SubIssueView> = {}): SubIssueView => ({
   id: "pond-safety",
   name: "Pond Safety",
+  chosen: false,
   hearing: {
     id: "hearing-1",
     eventId: 1,
@@ -80,15 +83,79 @@ const subIssue = (over: Partial<SubIssueView> = {}): SubIssueView => ({
   ...over
 })
 
-const page = (subIssues: SubIssueView[]): IssuePageProps => ({
+const page = (
+  subIssues: SubIssueView[],
+  over: Partial<IssuePageProps["issue"]> = {}
+): IssuePageProps => ({
   issue: {
     id: "ponds",
     court: 194,
     name: "Ponds",
-    description: "Bills about ponds."
+    description: "Bills about ponds.",
+    needs: null,
+    partOf: null,
+    ...over
   },
   subIssues
 })
+
+/** Two surveys of what pond towns need: one need with bills further down
+ * the page, one with bills on another issue's page, one with none. */
+const needs: NeedsConfig = {
+  intro: "Two towns asked their residents.",
+  method: "A need is counted when a survey lists it.",
+  also: "Named once: benches.",
+  assessments: [
+    {
+      id: "north",
+      place: "North Pond",
+      title: "North Pond Survey",
+      by: "North Pond Association",
+      url: "https://example.org/north"
+    },
+    {
+      id: "south",
+      place: "South Pond",
+      title: "South Pond Survey",
+      by: "South Pond Association",
+      url: "https://example.org/south"
+    }
+  ],
+  needs: [
+    {
+      id: "weeds",
+      name: "Fewer weeds",
+      namedBy: ["south"],
+      subIssueId: "pond-weeds",
+      note: "Neither names reeds."
+    },
+    {
+      id: "safety",
+      name: "Safer swimming",
+      namedBy: ["north", "south"],
+      issueId: "pond-safety"
+    },
+    { id: "parking", name: "Parking", namedBy: ["north"] }
+  ]
+}
+
+/** A sub-issue of bills chosen by hand. */
+const chosen = (over: Partial<SubIssueView> = {}) =>
+  subIssue({
+    id: "pond-weeds",
+    name: "Pond Weeds",
+    chosen: true,
+    hearing: null,
+    groups: [
+      group(
+        "An Act about weeds",
+        bill("H40", { sponsor: "Ada Reed", outcome: "advanced" })
+      )
+    ],
+    billCount: 1,
+    testimonyCount: 0,
+    ...over
+  })
 
 /** A sub-issue of `outcomes.length` one-bill groups, in the order given. */
 const long = (outcomes: (Outcome | null)[]) => {
@@ -402,5 +469,120 @@ describe("IssueDetails", () => {
       "href",
       "/conferences/194/pond-act"
     )
+  })
+
+  it("names a bill's sponsor where MAPLE has one", () => {
+    render(<IssueDetails {...page([chosen()])} />)
+    expect(
+      screen.getByText('bill.sponsor {"name":"Ada Reed"}')
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(/^bill\.sponsor/)).toHaveLength(1)
+  })
+
+  it("says a section's bills were chosen by hand, in place of a hearing", () => {
+    render(<IssueDetails {...page([chosen()])} />)
+    const section = screen.getByRole("region", { name: "Pond Weeds" })
+    expect(within(section).getByText("chosen.line")).toBeInTheDocument()
+    expect(within(section).queryByText("no_hearing")).not.toBeInTheDocument()
+    expect(within(section).queryByText(/^heard\./)).not.toBeInTheDocument()
+    expect(
+      within(section).getByText(/outcome\.advanced\.count/)
+    ).toBeInTheDocument()
+    expect(within(section).getByText("no_testimony")).toBeInTheDocument()
+    // The page's numbers leave hearings out, and how to read it covers
+    // chosen bills and not hearings.
+    expect(screen.queryByText(/^glance\.hearings/)).not.toBeInTheDocument()
+    expect(screen.getByText("about.picked")).toBeInTheDocument()
+    expect(screen.queryByText("about.grouped")).not.toBeInTheDocument()
+  })
+
+  it("opens with what communities say they need, most named first", () => {
+    render(<IssueDetails {...page([chosen()], { needs })} />)
+    const block = screen.getByRole("region", { name: "needs.title" })
+    expect(within(block).getByText(needs.intro)).toBeInTheDocument()
+    expect(
+      within(block)
+        .getAllByRole("listitem")
+        .slice(0, 3)
+        .map(li => li.textContent)
+    ).toEqual([
+      expect.stringContaining("Safer swimming"),
+      expect.stringContaining("Fewer weeds"),
+      expect.stringContaining("Parking")
+    ])
+    expect(
+      within(block).getByText('needs.count {"count":2,"total":2}')
+    ).toBeInTheDocument()
+    expect(
+      within(block).getByText(
+        'needs.named_by {"places":"North Pond, South Pond"}'
+      )
+    ).toBeInTheDocument()
+    expect(within(block).getByText(needs.also!)).toBeInTheDocument()
+  })
+
+  it("links a need to its bills: a section of the page, or another issue", () => {
+    render(<IssueDetails {...page([chosen()], { needs })} />)
+    const block = screen.getByRole("region", { name: "needs.title" })
+    expect(
+      within(block).getByRole("link", {
+        name: 'needs.bills_on {"need":"Fewer weeds"}'
+      })
+    ).toHaveAttribute("href", "#pond-weeds")
+    expect(
+      within(block).getByRole("link", {
+        name: 'needs.bills_on {"need":"Safer swimming"}'
+      })
+    ).toHaveAttribute("href", "/issues/194/pond-safety")
+    // A need with no bills on the issue pages has no link.
+    expect(
+      within(block).queryByRole("link", {
+        name: 'needs.bills_on {"need":"Parking"}'
+      })
+    ).not.toBeInTheDocument()
+  })
+
+  it("links each assessment and says how the needs were counted", () => {
+    render(<IssueDetails {...page([chosen()], { needs })} />)
+    expect(screen.getByText(needs.method)).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "North Pond Survey" })
+    ).toHaveAttribute("href", "https://example.org/north")
+    expect(screen.getByText(/South Pond Association/)).toBeInTheDocument()
+  })
+
+  it("repeats a need's count and caution in the section with its bills", () => {
+    render(<IssueDetails {...page([chosen(), subIssue()], { needs })} />)
+    const section = screen.getByRole("region", { name: "Pond Weeds" })
+    expect(
+      within(section).getByText(
+        'chosen.need {"need":"Fewer weeds","count":1,"total":2,"places":"South Pond"} Neither names reeds.'
+      )
+    ).toBeInTheDocument()
+    // A section no need points to says nothing of the assessments.
+    expect(
+      within(screen.getByRole("region", { name: "Pond Safety" })).queryByText(
+        /^chosen\.need/
+      )
+    ).not.toBeInTheDocument()
+  })
+
+  it("has no needs where the issue has none", () => {
+    render(<IssueDetails {...page([subIssue()])} />)
+    expect(
+      screen.queryByRole("region", { name: "needs.title" })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText("about.picked")).not.toBeInTheDocument()
+  })
+
+  it("links back to the issue it is a part of", () => {
+    render(
+      <IssueDetails
+        {...page([subIssue()], { partOf: { id: "water", name: "Water" } })}
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: 'part_of {"name":"Water"}' })
+    ).toHaveAttribute("href", "/issues/194/water")
   })
 })

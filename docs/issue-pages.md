@@ -1,9 +1,13 @@
 # Issue pages (pilot)
 
 An issue page gathers the bills on one subject, such as
-`/issues/194/community-health`. It is a pilot of one way to group bills: a
-committee hears related bills at the same hearing, so a hearing's agenda can
-stand in for a sub-issue.
+`/issues/194/access-to-care`. It is a pilot of two ideas:
+
+- **Hearings as sub-issues.** A committee hears related bills at the same
+  hearing, so a hearing's agenda can stand in for a sub-issue.
+- **Needs first.** An issue can open with what communities say they need,
+  counted from published assessments, and lead from each need to the bills
+  that touch it. `/issues/194/community-health` does this.
 
 The pages sit behind the `issuePages` feature flag, on in development and off
 in production.
@@ -14,6 +18,14 @@ in production.
   description, and for each sub-issue the hearing it comes from (`hearingId`,
   the event document id `hearing-{EventId}`). A sub-issue can also name
   conferences whose bills grew out of a bill heard there (`conferenceIds`).
+  An issue can name the issue it is a part of (`partOf`), and its page then
+  links back to it.
+- **Chosen by hand, for a subject no one hearing covers**: a sub-issue can
+  list bill ids (`billIds`) and a name in place of a hearing. Its title,
+  sponsor, testimony counts and latest action still come from MAPLE's copy of
+  each bill, and a bill MAPLE has no copy of is left out. The page says in the
+  section, and under "About this page", that MAPLE chose the bills and that
+  they are a sample.
 - **Read from Firestore** on each request (`components/issues/load.ts`): the
   hearing's date, committee, topic and agenda from `events/{hearingId}`, then
   MAPLE's copy of each bill on the agenda for its testimony counts and latest
@@ -50,12 +62,43 @@ in production.
 A hearing or bill that MAPLE has no record of doesn't fail the page. The page
 says the hearing is missing, or lists the bill without counts.
 
+## What communities say they need
+
+An issue with `needs` opens with a list of needs, each with how many of a set
+of published assessments name it as a priority and where those assessments
+are from (`components/issues/Needs.tsx`). A need can point to the sub-issue
+with its bills (`subIssueId`) or to another issue's page (`issueId`); the
+section it points to repeats the count. Under the list the page links every
+assessment and says how the needs were counted.
+
+All of it is written by hand in `issues.ts`, from the assessments themselves:
+
+- `assessments`: each one's region, title, publisher and link.
+- `needs`: each need's name and the assessments that list it among their
+  priorities (`namedBy`). A `note` is a caution on reading the count, such as
+  a need that is broader than the sub-issue it points to.
+- `intro` and `method`: what was read and how it was counted. Any count that
+  rests on judgment, such as treating two differently worded priorities as
+  one need, is named in `method` so readers can see it.
+
+Count a need for an assessment only when its published list of priorities
+names it. Don't count a need because the assessment discusses it. When an
+assessment is replaced by a newer one, read the new list and update every
+need's `namedBy`.
+
+The Community Health counts come from each publisher's own priority list,
+except Greater Worcester's, which were read from news coverage of the 2024
+assessment and should be checked against the assessment itself.
+
 ## Adding an issue or sub-issue
 
 1. Find the hearing on the committee's hearings page on malegislature.gov. Its
    id is the number at the end of the hearing's URL.
 2. Add the issue, or a sub-issue, to `components/issues/issues.ts`.
 3. Open the page and read the bill list against the hearing's agenda.
+
+For a sub-issue of chosen bills, list the bill ids and open the page to check
+that every bill appears: one that is missing is not in MAPLE's database.
 
 ## Adding a wording to read
 
@@ -72,6 +115,12 @@ lists them for readers.
   bills at once gives a group that is only a list.
 - A bill that was never heard, or that was heard under another committee,
   isn't on any agenda the issue names, so it isn't on the page.
+- Bills chosen by hand cover a subject that no one hearing does, but someone
+  has to choose them, and the page can only be as even-handed as the choice.
+  The Community Health lists were picked from bills whose titles name the
+  subject, including ones sent to study, and are not complete.
+- Assessments are a published, citable record of what communities say they
+  need, but they come out every few years and five of them are not the state.
 - The issues are written in a source file, so adding one takes a code change.
   If the pilot holds up, they would move to YAML synced to Firestore, as the
   conference committees are (`docs/updating-conferences.md`).

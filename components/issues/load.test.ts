@@ -25,6 +25,27 @@ jest.mock("./issues", () => {
         { id: "pond-funding", hearingId: "hearing-2" },
         { id: "pond-names", hearingId: "hearing-1", name: "Renamed" }
       ]
+    },
+    {
+      id: "weeds",
+      court: 194,
+      name: "Weeds",
+      description: "Bills about weeds.",
+      partOf: "ponds",
+      needs: {
+        intro: "One town asked.",
+        method: "Counted by hand.",
+        assessments: [],
+        needs: []
+      },
+      subIssues: [
+        {
+          id: "pond-weeds",
+          name: "Pond Weeds",
+          billIds: ["H40", "H99", "S20"],
+          conferenceIds: ["pond-act"]
+        }
+      ]
     }
   ]
   return {
@@ -57,7 +78,12 @@ const hearing = (EventId: number, bills: [string, string][]) => ({
   ]
 })
 
-const bill = (testimonyCount: number, Action = "Read second") => ({
+const bill = (
+  testimonyCount: number,
+  Action = "Read second",
+  content: { Title?: string; PrimarySponsor?: { Name: string } } = {}
+) => ({
+  content,
   testimonyCount,
   endorseCount: testimonyCount,
   neutralCount: 0,
@@ -70,8 +96,13 @@ const bill = (testimonyCount: number, Action = "Read second") => ({
 
 const bills: Record<string, ReturnType<typeof bill>> = {
   H10: bill(2),
-  S20: bill(3),
-  H40: bill(0, "Accompanied a study order, see S99"),
+  S20: bill(3, "Read second", {
+    Title: " An Act about pond safety ",
+    PrimarySponsor: { Name: "Ada Reed" }
+  }),
+  H40: bill(0, "Accompanied a study order, see S99", {
+    Title: "An Act about weeds"
+  }),
   H50: bill(0, "New draft substituted, see S77")
 }
 
@@ -115,7 +146,9 @@ describe("loadIssuePage", () => {
       id: "ponds",
       court: 194,
       name: "Ponds",
-      description: "Bills about ponds."
+      description: "Bills about ponds.",
+      needs: null,
+      partOf: null
     })
     expect(safety.hearing).toEqual({
       id: "hearing-1",
@@ -171,6 +204,7 @@ describe("loadIssuePage", () => {
       id: "H30",
       court: 194,
       title: "An Act about docks",
+      sponsor: null,
       counts: null,
       latestAction: null,
       outcome: null,
@@ -214,6 +248,61 @@ describe("loadIssuePage", () => {
   })
 })
 
+describe("a sub-issue of bills chosen by hand", () => {
+  it("lists the chosen bills under MAPLE's titles, with no hearing", async () => {
+    const page = await loadIssuePage(194, "weeds")
+    const [weeds] = page!.subIssues
+
+    expect(weeds).toMatchObject({
+      id: "pond-weeds",
+      name: "Pond Weeds",
+      chosen: true,
+      hearing: null,
+      testimonyCount: 3
+    })
+    expect(loadDoc).not.toHaveBeenCalled()
+    // Testimony first; a bill MAPLE has no copy of (H99) is left out.
+    expect(weeds.groups.map(g => [g.title, g.bills.map(b => b.id)])).toEqual([
+      ["An Act about pond safety", ["S20"]],
+      ["An Act about weeds", ["H40"]]
+    ])
+    expect(weeds.billCount).toBe(2)
+  })
+
+  it("names each bill's sponsor and reads where it stands", async () => {
+    const [weeds] = (await loadIssuePage(194, "weeds"))!.subIssues
+    const [s20, h40] = weeds.groups.map(g => g.bills[0])
+    expect(s20.sponsor).toBe("Ada Reed")
+    expect(h40).toMatchObject({ sponsor: null, outcome: "study" })
+  })
+
+  it("links the conferences it names", async () => {
+    const [weeds] = (await loadIssuePage(194, "weeds"))!.subIssues
+    expect(weeds.conferences).toEqual([
+      { court: 194, id: "pond-act", name: "Pond Act", status: "appointed" }
+    ])
+  })
+})
+
+describe("an issue's needs and the issue it is part of", () => {
+  it("passes the needs through as written, and null where there are none", async () => {
+    const page = await loadIssuePage(194, "weeds")
+    expect(page!.issue.needs).toEqual({
+      intro: "One town asked.",
+      method: "Counted by hand.",
+      assessments: [],
+      needs: []
+    })
+  })
+
+  it("names the issue it is a part of", async () => {
+    expect((await loadIssuePage(194, "weeds"))!.issue.partOf).toEqual({
+      id: "ponds",
+      name: "Ponds"
+    })
+  })
+})
+
 describe("the issues as written", () => {
   it("gives every issue and sub-issue an id that works in a URL", () => {
     const slug = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -225,7 +314,41 @@ describe("the issues as written", () => {
       expect(new Set(ids).size).toBe(ids.length)
       for (const s of issue.subIssues) {
         expect(s.id).toMatch(slug)
-        expect(s.hearingId).toMatch(/^hearing-\d+$/)
+        if ("billIds" in s) {
+          expect(s.billIds.length).toBeGreaterThan(0)
+          expect(new Set(s.billIds).size).toBe(s.billIds.length)
+          for (const id of s.billIds) expect(id).toMatch(/^[HS]\d+$/)
+        } else {
+          expect(s.hearingId).toMatch(/^hearing-\d+$/)
+        }
+      }
+    }
+  })
+
+  it("points every need at assessments, sub-issues and issues that exist", () => {
+    const { issues: written } = jest.requireActual("./issues")
+    for (const issue of written as typeof issues) {
+      if (issue.partOf) {
+        expect(written.map((i: { id: string }) => i.id)).toContain(issue.partOf)
+      }
+      if (!issue.needs) continue
+      const assessments = issue.needs.assessments.map(a => a.id)
+      expect(new Set(assessments).size).toBe(assessments.length)
+      for (const a of issue.needs.assessments) {
+        expect(a.url).toMatch(/^https:\/\//)
+      }
+      for (const need of issue.needs.needs) {
+        expect(need.namedBy.length).toBeGreaterThan(0)
+        expect(new Set(need.namedBy).size).toBe(need.namedBy.length)
+        for (const id of need.namedBy) expect(assessments).toContain(id)
+        if (need.subIssueId) {
+          expect(issue.subIssues.map(s => s.id)).toContain(need.subIssueId)
+        }
+        if (need.issueId) {
+          expect(written.map((i: { id: string }) => i.id)).toContain(
+            need.issueId
+          )
+        }
       }
     }
   })

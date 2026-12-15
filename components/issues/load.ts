@@ -15,11 +15,12 @@ import { findIssue } from "./issues"
 import { progressRank, readAction } from "./outcome"
 import type {
   BillGroup,
+  ChosenSubIssue,
+  HearingSubIssue,
   IssueBill,
   IssueConference,
   IssueHearing,
   IssuePageProps,
-  SubIssueConfig,
   SubIssueView
 } from "./types"
 
@@ -53,6 +54,7 @@ const billView = (entry: AgendaBill, bill: Bill | undefined): IssueBill => {
   const last = bill?.history?.[bill.history.length - 1]
   return {
     ...entry,
+    sponsor: bill?.content?.PrimarySponsor?.Name?.trim() || null,
     counts: bill
       ? {
           total: bill.testimonyCount ?? 0,
@@ -103,9 +105,37 @@ async function loadConferences(
   )
 }
 
-async function loadSubIssue(
+/** A sub-issue of bills chosen by hand. A bill MAPLE has no copy of has no
+ * title to list it under, so it is left out. */
+async function loadChosen(
   court: number,
-  config: SubIssueConfig
+  config: ChosenSubIssue
+): Promise<SubIssueView> {
+  const [found, conferences] = await Promise.all([
+    Promise.all(config.billIds.map(id => getBill(court, id))),
+    loadConferences(court, config.conferenceIds ?? [])
+  ])
+  const bills = found.flatMap((bill, i): IssueBill[] => {
+    const title = bill?.content?.Title?.trim()
+    return title
+      ? [billView({ id: config.billIds[i], court, title }, bill)]
+      : []
+  })
+  return {
+    id: config.id,
+    name: config.name,
+    chosen: true,
+    hearing: null,
+    groups: groupByTitle(bills).sort(byActivity),
+    billCount: bills.length,
+    testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0),
+    conferences
+  }
+}
+
+async function loadHearing(
+  court: number,
+  config: HearingSubIssue
 ): Promise<SubIssueView> {
   const [doc, conferences] = await Promise.all([
     loadDoc(`events/${config.hearingId}`) as Promise<HearingDoc | undefined>,
@@ -136,6 +166,7 @@ async function loadSubIssue(
     name:
       config.name ??
       hearingTopic(doc?.content?.HearingAgendas, doc?.content?.Description),
+    chosen: false,
     hearing,
     groups: groupByTitle(bills).sort(byActivity),
     billCount: bills.length,
@@ -146,9 +177,10 @@ async function loadSubIssue(
 
 /**
  * Everything an issue's page renders, resolved server-side: the issue as
- * written (issues.ts) and, for each sub-issue, its hearing and topic, the
- * bills on the hearing's agenda with their testimony counts, and any
- * conference linked to it. Null where there is no such issue.
+ * written (issues.ts) and, for each sub-issue, its bills with their sponsor,
+ * testimony counts and latest action, and any conference linked to it. A
+ * sub-issue that is a hearing also has the hearing and its topic. Null where
+ * there is no such issue.
  */
 export async function loadIssuePage(
   court: number,
@@ -156,15 +188,20 @@ export async function loadIssuePage(
 ): Promise<IssuePageProps | null> {
   const issue = findIssue(court, id)
   if (!issue) return null
+  const parent = issue.partOf ? findIssue(court, issue.partOf) : undefined
   return {
     issue: {
       id: issue.id,
       court: issue.court,
       name: issue.name,
-      description: issue.description
+      description: issue.description,
+      needs: issue.needs ?? null,
+      partOf: parent ? { id: parent.id, name: parent.name } : null
     },
     subIssues: await Promise.all(
-      issue.subIssues.map(s => loadSubIssue(court, s))
+      issue.subIssues.map(s =>
+        "billIds" in s ? loadChosen(court, s) : loadHearing(court, s)
+      )
     )
   }
 }

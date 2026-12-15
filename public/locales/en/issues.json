@@ -1,5 +1,6 @@
 {
   "eyebrow": "Issue · {{court}}th General Court",
+  "part_of": "Part of {{name}}",
   "beta_feedback": "Issue pages are a pilot. Send feedback to",
   "contents": "On this page",
   "unnamed": "Hearing not yet on MAPLE",
@@ -8,10 +9,23 @@
     "hearings_one": "{{count}} committee hearing",
     "hearings_other": "{{count}} committee hearings"
   },
+  "needs": {
+    "title": "What communities say they need",
+    "count": "{{count}} of {{total}}",
+    "named_by": "Named by: {{places}}",
+    "bills": "See the bills",
+    "bills_on": "See the bills on {{need}}",
+    "sources": "The assessments counted, and how"
+  },
+  "chosen": {
+    "need": "“{{need}}” is named as a priority by {{count}} of the {{total}} assessments above: {{places}}.",
+    "line": "MAPLE chose these bills by hand for this pilot, from bills whose titles name the subject. They are a sample, not every bill on it."
+  },
   "about": {
     "summary": "About this page and how to read it",
     "grouped": "The bills on this page are grouped by the committee hearing where they were heard together. Each group takes its name and its bills from a hearing agenda published by the Legislature. Bills filed under the same title in the House and Senate are listed together.",
     "chosen": "MAPLE chose which hearings belong to this issue. MAPLE did not choose or rank the bills.",
+    "picked": "Where a section says its bills were chosen by hand, MAPLE picked them from bills filed this session whose titles name the subject. They are a sample, listed by activity: bills with testimony first, then bills that moved.",
     "standing": "Beside each bill is where it stands, read from the latest action the Legislature recorded for it. The Legislature's own wording is shown underneath. Tap a label or an underlined term for what it means. A bill with no label is at a step this page doesn't summarize.",
     "testimony_link": "New to testimony? See how testimony works"
   },
@@ -77,6 +91,7 @@
   },
   "bill": {
     "not_on_maple": "Not on MAPLE yet.",
+    "sponsor": "Sponsor: {{name}}",
     "continued_in": "See {{bill}}",
     "testimony_one": "{{count}} testimony on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
     "testimony_other": "{{count}} testimonies on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
