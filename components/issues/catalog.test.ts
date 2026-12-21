@@ -1,0 +1,106 @@
+import {
+  hearingHref,
+  IndexedHearing,
+  issueHolds,
+  issueHref,
+  placeHearings
+} from "./catalog"
+import { issueOf } from "../getStarted/issues"
+
+// The search server is not reached here.
+jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
+jest.mock("../hearing/hearing", () => ({
+  fetchHearingData: jest.fn(),
+  fetchTranscriptionData: jest.fn()
+}))
+
+const hearing = (
+  id: number,
+  committeeCode: string | null,
+  billIds: string[],
+  over: Partial<IndexedHearing> = {}
+): IndexedHearing => ({
+  id,
+  startsAt: id * 1000,
+  committee: committeeCode ? `Committee ${committeeCode}` : null,
+  committeeCode,
+  label: `Hearing ${id}`,
+  billIds,
+  ...over
+})
+
+const issueIn = (catalog: ReturnType<typeof placeHearings>, key: string) =>
+  catalog.topics.flatMap(t => t.issues).find(i => i.key === key)!
+
+describe("issueHolds", () => {
+  const housing = issueOf("housing")
+
+  it("holds its own committee's hearings", () => {
+    expect(issueHolds(housing, { id: 1, committeeCode: "J28" })).toBe(true)
+    expect(issueHolds(housing, { id: 1, committeeCode: "J27" })).toBe(false)
+    expect(issueHolds(housing, { id: 1, committeeCode: null })).toBe(false)
+  })
+
+  it("holds the hearings it lists from other committees", () => {
+    expect(issueHolds(housing, { id: 5366, committeeCode: "J26" })).toBe(true)
+  })
+})
+
+describe("placeHearings", () => {
+  const catalog = placeHearings(194, [
+    hearing(30, "J28", ["H3", "H4"]),
+    hearing(10, "J28", ["H1", "H2", "H3"]),
+    hearing(20, "J28", []),
+    // The Revenue committee's hearing that the housing issue lists.
+    hearing(5366, "J26", ["H9"]),
+    hearing(40, "J99", ["H7"]),
+    hearing(50, null, ["H8"])
+  ])
+
+  it("lists an issue's hearings with bills, the earliest first", () => {
+    const housing = issueIn(catalog, "housing")
+    expect(housing.hearings.map(h => h.id)).toEqual([10, 30, 5366])
+    expect(housing.hearings[0]).toEqual({
+      id: 10,
+      startsAt: 10000,
+      committee: "Committee J28",
+      committeeCode: "J28",
+      label: "Hearing 10",
+      billCount: 3
+    })
+  })
+
+  it("counts a bill heard twice once", () => {
+    expect(issueIn(catalog, "housing").billCount).toBe(5)
+    expect(catalog.billCount).toBe(7)
+  })
+
+  it("puts a hearing an issue lists under its own committee's issue too", () => {
+    expect(issueIn(catalog, "taxes").hearings.map(h => h.id)).toEqual([5366])
+  })
+
+  it("sets apart the hearings no issue holds", () => {
+    expect(catalog.unplaced.map(h => h.id)).toEqual([40, 50])
+    expect(catalog.hearingCount).toBe(5)
+  })
+
+  it("keeps every topic and issue, in the tour's order", () => {
+    expect(catalog.topics.map(t => t.key)).toEqual([
+      "housing",
+      "health",
+      "education",
+      "climate",
+      "democracy",
+      "work"
+    ])
+    expect(catalog.topics.flatMap(t => t.issues)).toHaveLength(29)
+    expect(issueIn(catalog, "schools").hearings).toEqual([])
+  })
+})
+
+describe("links", () => {
+  it("puts a hearing's page under its issue", () => {
+    expect(issueHref(194, "housing")).toBe("/issues/194/housing")
+    expect(hearingHref(194, "housing", 10)).toBe("/issues/194/housing/10")
+  })
+})

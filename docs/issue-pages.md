@@ -75,3 +75,70 @@ lists them for readers.
 - The issues are written in a source file, so adding one takes a code change.
   If the pilot holds up, they would move to YAML synced to Firestore, as the
   conference committees are (`docs/updating-conferences.md`).
+
+## The catalog, hearing pages and threads
+
+Three more pages sit behind the same `issuePages` flag. They extend the pilot
+from one issue to the session, and from a hearing's flat list of bills to the
+bills that move together.
+
+- **`/issues`** lists every hearing of the current session that had bills on
+  its agenda, as topics, issues and sub-issues (`components/issues/catalog.ts`,
+  `IssueCatalog.tsx`). The issues and which committee each one is come from the
+  guided sign-up's list (`components/getStarted/issues.ts`, copied here from
+  that branch unchanged, with `hearings.ts`). The hearings, their names and
+  their bill counts are read from the hearings search index. A hearing held by
+  a committee no issue has is listed at the foot of the page.
+- **`/issues/[court]/[id]`** now also answers for an issue of the catalog,
+  with a list of its hearings. An issue written by hand in `issues.ts` keeps
+  its fuller page.
+- **`/issues/[court]/[id]/[hearing]`** is a hearing's page under an issue
+  (`loadHearing.ts`, `HearingThreads.tsx`). `[hearing]` is the Legislature's
+  number for it. The issue must have the hearing: by its `hearingId` for a
+  written issue, by committee for a catalog issue.
+
+### Threads
+
+A thread is the bills on one agenda that carry the same proposal, followed to
+the bill numbers it moved to (`components/issues/threads.ts`). It is read from
+the record alone:
+
+- **Lineage.** An action in a bill's history that names another bill as its
+  new draft, its substitute, the bill it accompanied or the text it became,
+  such as "Accompanied a new draft, see H4746" or "New draft of S29, S33 and
+  S45". The loader follows these on to bills that were not on the agenda, up
+  to five steps and forty bills.
+- **Title.** Two bills on the agenda filed under the same title, as
+  `grouping.ts` already matches them.
+
+Bills joined by either, through any chain, are one thread. A thread has no
+name of its own; it shows the title of the bill that carries it now, which is
+the bill no action sends on to another and, of those, the one acted on most
+recently. The page lists the reason for every link.
+
+What is left out on purpose:
+
+- A study order is not lineage. It gathers unrelated bills a committee set
+  aside, so the bills in one are not joined.
+- Nor is "Reported on a part of", which ties a bill only to a larger one, or
+  a pointer to a report, a message or a vote.
+- Nothing is joined by subject. Two bills on one subject that the record does
+  not connect stay apart.
+
+`threads.test.ts` runs this on the nineteen bills of the Joint Committee on
+Advanced Information Technology, the Internet and Cybersecurity's hearing of
+April 9, 2025, with the actions the Legislature recorded. It shows both limits
+of the method. The record joins the biometric bills to the data privacy
+thread, because one of them shares a title with a bill folded into the data
+privacy draft. And it keeps a House data breach bill apart from two Senate
+ones on the same subject, because nothing on record ties them.
+
+### Known gaps
+
+- The development database is missing some hearings from early 2025, that
+  April 9 hearing among them, so they are not in the catalog there and have
+  no page.
+- The issue names are in `issues.json` under `catalog.issues`, a copy of the
+  guided sign-up's. When that branch merges, keep one.
+- A hearing's page reads every bill on its agenda and the bills those lead
+  to on each request, as an issue's page does.

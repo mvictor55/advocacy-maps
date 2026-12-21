@@ -24,9 +24,10 @@ import type {
 } from "./types"
 
 /** The parts of a hearing's event document the page reads. */
-type HearingDoc = {
+export type HearingDoc = {
   content?: {
     EventId?: number
+    HearingHost?: { CommitteeCode?: string | null } | null
     Name?: string | null
     Description?: string | null
     HearingAgendas?: Agenda[] | null
@@ -39,7 +40,7 @@ type HearingDoc = {
 
 /** The hearing's videos that have a transcript, numbered as the hearing's
  * page numbers them. */
-const transcriptsOf = (doc: HearingDoc) =>
+export const transcriptsOf = (doc: HearingDoc) =>
   (doc.videos ?? [{ transcriptionId: doc.videoTranscriptionId }]).flatMap(
     (v, i) =>
       v.transcriptionId
@@ -49,7 +50,10 @@ const transcriptsOf = (doc: HearingDoc) =>
 
 /** MAPLE's copy of a bill joined to its agenda entry. A bill MAPLE has not
  * fetched keeps its agenda title and has no counts. */
-const billView = (entry: AgendaBill, bill: Bill | undefined): IssueBill => {
+export const billView = (
+  entry: AgendaBill,
+  bill: Bill | undefined
+): IssueBill => {
   const last = bill?.history?.[bill.history.length - 1]
   return {
     ...entry,

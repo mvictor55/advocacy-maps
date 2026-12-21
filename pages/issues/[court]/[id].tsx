@@ -2,7 +2,9 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import { CatalogIssue, loadCatalogIssue } from "components/issues/catalog"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
+import { IssueOutline } from "components/issues/IssueCatalog"
 import { IssueDetails } from "components/issues/IssueDetails"
 import { loadIssuePage } from "components/issues/load"
 import { IssuePageProps } from "components/issues/types"
@@ -10,16 +12,26 @@ import { createPage } from "../../../components/page"
 
 const Query = z.object({ court: z.coerce.number(), id: z.string() })
 
-export default createPage<IssuePageProps>({
+/** An issue written by hand shows its hearings' bills in full; an issue of
+ * the catalog lists its hearings, each opening onto its own page. */
+type Props =
+  | ({ view: "written" } & IssuePageProps)
+  | { view: "outline"; court: number; outline: CatalogIssue }
+
+export default createPage<Props>({
   titleI18nKey: "titles.issue",
-  head: ({ issue }) => ({
-    title: issue.name,
-    description: issue.description
-  }),
+  head: props =>
+    props.view === "written"
+      ? { title: props.issue.name, description: props.issue.description }
+      : {},
   Page: props => (
     <>
       <IssueBetaBanner />
-      <IssueDetails {...props} />
+      {props.view === "written" ? (
+        <IssueDetails {...props} />
+      ) : (
+        <IssueOutline court={props.court} issue={props.outline} />
+      )}
     </>
   )
 })
@@ -38,11 +50,20 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const query = Query.safeParse(ctx.query)
   if (!query.success) return { notFound: true }
 
+  const { court, id } = query.data
   const [page, translations] = await Promise.all([
-    loadIssuePage(query.data.court, query.data.id),
-    serverSideTranslations(locale, ["auth", "common", "footer", "issues"])
+    loadIssuePage(court, id),
+    serverSideTranslations(locale, [
+      "auth",
+      "common",
+      "footer",
+      "homepage",
+      "issues"
+    ])
   ])
-  if (!page) return { notFound: true }
+  if (page) return { props: { view: "written", ...page, ...translations } }
 
-  return { props: { ...page, ...translations } }
+  const outline = await loadCatalogIssue(court, id)
+  if (!outline) return { notFound: true }
+  return { props: { view: "outline", court, outline, ...translations } }
 }

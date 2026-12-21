@@ -1,0 +1,208 @@
+import { groupByTitle } from "./grouping"
+
+/**
+ * Threads: the bills on one hearing's agenda that carry the same policy,
+ * with the later bill numbers the policy moved to.
+ *
+ * A thread is read from the legislature's own record and nothing else:
+ *
+ * - lineage: an action in a bill's history that names another bill as its
+ *   new draft, its substitute, the bill it accompanied or the text it
+ *   became ("Accompanied a new draft, see H4746", "Accompanied S43", "New
+ *   draft of S29, S33 and S45", "Reprinted, as amended, see S2619");
+ * - title: two bills on the agenda filed under the same title, most often a
+ *   House bill and its Senate companion (grouping.ts).
+ *
+ * Bills joined by either, directly or through other bills, are one thread.
+ * A thread has no name of its own: it shows the title of the bill that
+ * carries it now. What a thread is about, and whether two threads belong
+ * together, is not read here: that takes judgment the record doesn't hold.
+ */
+
+/** A bill as the reader needs it: its id, its title, and the legislature's
+ * actions on it, oldest first. */
+export type ThreadBill = {
+  id: string
+  title: string
+  actions: string[]
+  /** The date of its latest action, to tell which bill is furthest along. */
+  lastDate?: string | null
+}
+
+/** Why two bills are in one thread. A lineage link quotes the action that
+ * makes it, as the bill `from` has it. */
+export type ThreadLink =
+  | { kind: "lineage"; from: string; to: string; action: string }
+  | { kind: "title"; from: string; to: string }
+
+export type Thread = {
+  /** The agenda's bills in the thread, in the agenda's order. */
+  heard: string[]
+  /** Bill numbers the thread moved to that were not on the agenda, in the
+   * order the record leads to them. */
+  later: string[]
+  /** The bill that carries the thread now: one no action sends on to
+   * another, and of those the one acted on most recently. */
+  carriedBy: string
+  links: ThreadLink[]
+}
+
+/**
+ * Actions that name another bill without making it the same policy. A study
+ * order gathers unrelated bills a committee set aside, so the bills in one
+ * are not a thread. A bill "reported on a part of" a larger one shares only
+ * that larger bill with its siblings. The rest point at reports, messages,
+ * hearings and votes.
+ */
+const NOT_LINEAGE =
+  /study order|for (the )?(majority|minority) report|for message|reported on (a part|the residue) of|hearing|roll call|yea and nay/i
+
+/** The wordings that pass a policy from one bill number to another. */
+const LINEAGE = [
+  /^accompanied (by )?[HS]\.?\s?\d/i,
+  /new draft/i,
+  /substitut/i,
+  /reprinted|published as amended/i,
+  /consolidated with/i,
+  /^also based on/i,
+  /text of/i,
+  /^see [HS]\.?\s?\d+$/i
+]
+
+const BILL_NUMBER = /\b([HS])\.?\s?(\d+)\b/g
+
+/**
+ * The bills a lineage action names, as bill ids ("H4746"). Empty for an
+ * action that names none, or that names a bill for another reason.
+ */
+export function lineageRefs(action: string): string[] {
+  const text = action.trim()
+  if (NOT_LINEAGE.test(text) || !LINEAGE.some(l => l.test(text))) return []
+  return Array.from(
+    new Set(Array.from(text.matchAll(BILL_NUMBER), m => `${m[1]}${m[2]}`))
+  )
+}
+
+/** Whether a lineage action sends its bill on to the bills it names ("see
+ * S2608", "Accompanied S43") rather than naming where it came from ("New
+ * draft of S29", "Accompanied by S36"). */
+const sendsOn = (action: string) =>
+  /\bsee\b/i.test(action) || /^accompanied [HS]\.?\s?\d/i.test(action.trim())
+
+/** Every lineage link a bill's actions make, in the order it took them. */
+export function lineageLinks(bill: ThreadBill): ThreadLink[] {
+  return bill.actions.flatMap(action =>
+    lineageRefs(action)
+      .filter(to => to !== bill.id)
+      .map(
+        (to): ThreadLink => ({
+          kind: "lineage",
+          from: bill.id,
+          to,
+          action: action.trim().replace(/\s+/g, " ")
+        })
+      )
+  )
+}
+
+/** The bills not yet known that the known bills' lineage names: the next
+ * bills to fetch when following a hearing's threads forward. */
+export function unknownRefs(known: Map<string, ThreadBill>): string[] {
+  const refs = new Set<string>()
+  for (const bill of known.values()) {
+    for (const link of lineageLinks(bill)) {
+      if (!known.has(link.to)) refs.add(link.to)
+    }
+  }
+  return [...refs]
+}
+
+/**
+ * The threads on a hearing's agenda.
+ *
+ * `heard` is the agenda's bills in the agenda's order. `others` holds any
+ * further bills the caller fetched by following lineage (unknownRefs); a
+ * bill named by lineage but not fetched still joins its thread, by number
+ * alone. Every heard bill is in exactly one thread, alone where nothing
+ * joins it to another. Threads keep the order of their first heard bill.
+ */
+export function deriveThreads(
+  heard: ThreadBill[],
+  others: ThreadBill[] = []
+): Thread[] {
+  const bills = new Map<string, ThreadBill>()
+  for (const bill of [...heard, ...others])
+    if (!bills.has(bill.id)) bills.set(bill.id, bill)
+  const heardIds = new Set(heard.map(b => b.id))
+
+  // The links: lineage outward from the heard bills, through the fetched
+  // bills each one reaches, then titles among the heard bills. A fetched
+  // bill no heard bill reaches is left out.
+  const links: ThreadLink[] = []
+  const reached = new Set<string>(heardIds)
+  const queue = heard.map(b => b.id)
+  while (queue.length > 0) {
+    const bill = bills.get(queue.shift()!)
+    if (!bill) continue
+    for (const link of lineageLinks(bill)) {
+      links.push(link)
+      if (!reached.has(link.to)) {
+        reached.add(link.to)
+        queue.push(link.to)
+      }
+    }
+  }
+  for (const group of groupByTitle(heard)) {
+    for (let i = 1; i < group.bills.length; i++) {
+      links.push({
+        kind: "title",
+        from: group.bills[0].id,
+        to: group.bills[i].id
+      })
+    }
+  }
+
+  // Bills joined by any chain of links are one thread.
+  const parent = new Map<string, string>()
+  const find = (id: string): string => {
+    const up = parent.get(id) ?? id
+    if (up === id) return id
+    const root = find(up)
+    parent.set(id, root)
+    return root
+  }
+  for (const link of links) parent.set(find(link.from), find(link.to))
+
+  const order = [...reached]
+  const threads = new Map<string, Thread>()
+  for (const id of order) {
+    const root = find(id)
+    let thread = threads.get(root)
+    if (!thread) {
+      thread = { heard: [], later: [], carriedBy: id, links: [] }
+      threads.set(root, thread)
+    }
+    ;(heardIds.has(id) ? thread.heard : thread.later).push(id)
+  }
+  for (const link of links) threads.get(find(link.from))!.links.push(link)
+
+  for (const thread of threads.values()) {
+    const members = [...thread.heard, ...thread.later]
+    const inThread = new Set(members)
+    const sentOn = new Set(
+      thread.links
+        .filter(
+          l => l.kind === "lineage" && sendsOn(l.action) && inThread.has(l.to)
+        )
+        .map(l => l.from)
+    )
+    const ends = members.filter(id => !sentOn.has(id))
+    const date = (id: string) => bills.get(id)?.lastDate ?? ""
+    // The latest date wins; among equals, the bill the record reached last.
+    thread.carriedBy = (ends.length > 0 ? ends : members).reduce((a, b) =>
+      date(b) >= date(a) ? b : a
+    )
+  }
+
+  return [...threads.values()].filter(t => t.heard.length > 0)
+}

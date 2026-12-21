@@ -14,6 +14,7 @@ import {
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
+import { hearingHref } from "./catalog"
 import { splitTerms, TextPart } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import { Outcome, OUTCOMES, progressRank } from "./outcome"
@@ -26,11 +27,11 @@ import type {
   SubIssueView
 } from "./types"
 
-const Header = styled.header`
+export const Header = styled.header`
   padding: 2rem 0 1.5rem;
 `
 
-const Lead = styled.p`
+export const Lead = styled.p`
   max-width: 48rem;
   margin: 0.75rem 0 0;
   font-size: 1.125rem;
@@ -39,7 +40,7 @@ const Lead = styled.p`
 `
 
 /** The page in numbers, under its description. */
-const Glance = styled.ul`
+export const Glance = styled.ul`
   list-style: none;
   margin: 1rem 0 0;
   padding: 0;
@@ -53,7 +54,7 @@ const Glance = styled.ul`
 
 /** How the page was put together and how to read it, folded away under the
  * description. */
-const About = styled.details`
+export const About = styled.details`
   max-width: 48rem;
   margin: 1rem 0 0;
   font-size: 0.875rem;
@@ -91,17 +92,17 @@ const Contents = styled.ul`
   font-size: 0.9375rem;
 `
 
-const Section = styled(Card)`
+export const Section = styled(Card)`
   margin-bottom: 1.5rem;
   /* Clear of a pinned navbar when reached from the list above. */
   scroll-margin-top: 5rem;
 `
 
-const SectionTitle = styled(CardTitle)`
+export const SectionTitle = styled(CardTitle)`
   margin-bottom: 0.5rem;
 `
 
-const Line = styled.p`
+export const Line = styled.p`
   margin: 0.25rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -121,13 +122,13 @@ const Callout = styled.p`
   border-radius: var(--maple-radius-md);
 `
 
-const Groups = styled.ul`
+export const Groups = styled.ul`
   list-style: none;
   margin: 1.25rem 0 0;
   padding: 0;
 `
 
-const Group = styled.li`
+export const Group = styled.li`
   padding: 1rem 0;
   border-top: 1px solid var(--maple-surface-border);
 
@@ -136,7 +137,7 @@ const Group = styled.li`
   }
 `
 
-const GroupTitle = styled.h3`
+export const GroupTitle = styled.h3`
   margin: 0;
   font-family: var(--maple-font-body);
   font-size: 1rem;
@@ -145,7 +146,7 @@ const GroupTitle = styled.h3`
   color: var(--maple-text-strong);
 `
 
-const Bills = styled.ul`
+export const Bills = styled.ul`
   list-style: none;
   margin: 0.375rem 0 0;
   padding: 0;
@@ -214,7 +215,7 @@ const More = styled.button`
 `
 
 /** A date the legislature gives without a zone, read in its own. */
-const formatDate = (
+export const formatDate = (
   date: DateTime,
   language: string,
   format: Intl.DateTimeFormatOptions
@@ -272,7 +273,13 @@ function actionParts(groups: BillGroup[]) {
   )
 }
 
-function BillLine({ bill, action }: { bill: IssueBill; action: TextPart[] }) {
+export function BillLine({
+  bill,
+  action
+}: {
+  bill: IssueBill
+  action: TextPart[]
+}) {
   const { t, i18n } = useTranslation("issues")
   const { counts, latestAction, outcome, continuedIn } = bill
   const actionDate = latestAction?.date
@@ -388,7 +395,13 @@ function ConferenceCallout({ conference }: { conference: IssueConference }) {
   )
 }
 
-function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
+function SubIssue({
+  subIssue,
+  issue
+}: {
+  subIssue: SubIssueView
+  issue: IssuePageProps["issue"]
+}) {
   const { t, i18n } = useTranslation("issues")
   const [open, setOpen] = useState(false)
   const { hearing, conferences, groups } = subIssue
@@ -426,6 +439,15 @@ function SubIssue({ subIssue }: { subIssue: SubIssueView }) {
               {t("heard.link")}
             </DottedInternal>
           </Line>
+          {subIssue.billCount > 0 && (
+            <Line>
+              <DottedInternal
+                href={hearingHref(issue.court, issue.id, hearing.eventId)}
+              >
+                {t("heard.threads")}
+              </DottedInternal>
+            </Line>
+          )}
           {subIssue.billCount > 0 && (
             <Line>
               <strong>
@@ -545,7 +567,7 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
         </nav>
       )}
       {subIssues.map(s => (
-        <SubIssue key={s.id} subIssue={s} />
+        <SubIssue key={s.id} subIssue={s} issue={issue} />
       ))}
     </PageColumn>
   )

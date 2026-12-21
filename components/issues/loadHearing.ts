@@ -1,0 +1,178 @@
+import { Bill, getBill } from "../db/bills"
+import { loadDoc } from "../db/common"
+import { isIssue, issueOf } from "../getStarted/issues"
+import { issueHolds } from "./catalog"
+import { agendaBills, hearingTopic } from "./grouping"
+import { findIssue } from "./issues"
+import { billView, HearingDoc, transcriptsOf } from "./load"
+import { deriveThreads, ThreadBill, ThreadLink, unknownRefs } from "./threads"
+import type { IssueBill, IssueHearing } from "./types"
+
+/** A thread as a hearing's page shows it (threads.ts). */
+export type ThreadView = {
+  /** The first heard bill's id: the thread's anchor on the page. */
+  id: string
+  /** The bill that carries the thread now; its title names the thread. */
+  carriedBy: IssueBill
+  /** The agenda's bills in the thread, in the agenda's order. */
+  heard: IssueBill[]
+  /** Bill numbers the thread moved to that were not on the agenda. */
+  later: IssueBill[]
+  links: ThreadLink[]
+  /** Published testimony on MAPLE across the thread's bills. */
+  testimonyCount: number
+}
+
+export type HearingPageProps = {
+  issue: {
+    id: string
+    court: number
+    /** The name as written, for an issue written by hand (issues.ts); null
+     * for an issue of the catalog, whose name is a translation. */
+    name: string | null
+  }
+  hearing: IssueHearing
+  /** The hearing's topic in the legislature's words; null where it gave
+   * none. */
+  name: string | null
+  threads: ThreadView[]
+  billCount: number
+  testimonyCount: number
+}
+
+/** How many times a hearing's threads are followed on to bills not yet
+ * read, and how many such bills are read in all: enough for a bill redrafted
+ * in committee, again in Ways and Means and again on the floor, and a bound
+ * on a page's reads. */
+const MAX_STEPS = 5
+const MAX_LATER = 40
+
+const threadBill = (id: string, title: string, bill?: Bill): ThreadBill => {
+  const history = bill?.history ?? []
+  return {
+    id,
+    title,
+    actions: history.map(h => h.Action),
+    lastDate: history[history.length - 1]?.Date ?? null
+  }
+}
+
+/** The bills a hearing's threads lead to beyond its agenda, read a step at
+ * a time. A bill MAPLE has no copy of is skipped; its thread keeps its
+ * number. */
+async function followLineage(court: number, heard: ThreadBill[]) {
+  const known = new Map(heard.map(b => [b.id, b]))
+  const later = new Map<string, Bill>()
+  const tried = new Set<string>()
+  for (let step = 0; step < MAX_STEPS; step++) {
+    const next = unknownRefs(known)
+      .filter(id => !tried.has(id))
+      .slice(0, MAX_LATER - tried.size)
+    if (next.length === 0) break
+    const found = await Promise.all(next.map(id => getBill(court, id)))
+    next.forEach((id, i) => {
+      tried.add(id)
+      const bill = found[i]
+      if (!bill) return
+      later.set(id, bill)
+      known.set(id, threadBill(id, bill.content?.Title?.trim() ?? "", bill))
+    })
+  }
+  return later
+}
+
+/** Whether an issue has a hearing among its sub-issues: written there by
+ * hand, or held by one of a catalog issue's committees. */
+function issueOfHearing(
+  court: number,
+  id: string,
+  eventId: number,
+  committeeCode: string | null
+): HearingPageProps["issue"] | null {
+  const written = findIssue(court, id)
+  if (written)
+    return written.subIssues.some(s => s.hearingId === `hearing-${eventId}`)
+      ? { id, court, name: written.name }
+      : null
+  return isIssue(id) && issueHolds(issueOf(id), { id: eventId, committeeCode })
+    ? { id, court, name: null }
+    : null
+}
+
+/**
+ * Everything a hearing's page renders, resolved server-side: the hearing, the
+ * bills on its agenda, and the threads the legislature's record joins them
+ * into, each followed on to the bill numbers it moved to. Null where MAPLE
+ * has no record of the hearing or the issue doesn't have it.
+ */
+export async function loadHearingPage(
+  court: number,
+  issueId: string,
+  eventId: number
+): Promise<HearingPageProps | null> {
+  const hearingId = `hearing-${eventId}`
+  const doc = (await loadDoc(`events/${hearingId}`)) as HearingDoc | undefined
+  if (!doc) return null
+  const issue = issueOfHearing(
+    court,
+    issueId,
+    eventId,
+    doc.content?.HearingHost?.CommitteeCode ?? null
+  )
+  if (!issue) return null
+
+  const entries = agendaBills(doc.content?.HearingAgendas)
+  const docs = await Promise.all(entries.map(e => getBill(e.court, e.id)))
+  const heard = entries.map((e, i) => threadBill(e.id, e.title, docs[i]))
+  const later = await followLineage(court, heard)
+
+  const views = new Map<string, IssueBill>(
+    entries.map((e, i) => [e.id, billView(e, docs[i])])
+  )
+  const view = (id: string): IssueBill => {
+    const known = views.get(id)
+    if (known) return known
+    const bill = later.get(id)
+    const made = billView(
+      { id, court, title: bill?.content?.Title?.trim() ?? "" },
+      bill
+    )
+    views.set(id, made)
+    return made
+  }
+
+  const threads = deriveThreads(
+    heard,
+    [...later].map(([id, bill]) =>
+      threadBill(id, bill.content?.Title?.trim() ?? "", bill)
+    )
+  ).map((thread): ThreadView => {
+    const bills = [...thread.heard, ...thread.later].map(view)
+    return {
+      id: thread.heard[0],
+      carriedBy: view(thread.carriedBy),
+      heard: thread.heard.map(view),
+      later: thread.later.map(view),
+      links: thread.links,
+      testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0)
+    }
+  })
+
+  return {
+    issue,
+    hearing: {
+      id: hearingId,
+      eventId,
+      startsAt: doc.startsAt?.toMillis() ?? 0,
+      committeeName: doc.content?.Name ?? null,
+      transcripts: transcriptsOf(doc)
+    },
+    name: hearingTopic(doc.content?.HearingAgendas, doc.content?.Description),
+    threads,
+    billCount: entries.length,
+    testimonyCount: entries.reduce(
+      (n, e) => n + (views.get(e.id)?.counts?.total ?? 0),
+      0
+    )
+  }
+}
