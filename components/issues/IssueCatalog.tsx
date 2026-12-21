@@ -8,6 +8,7 @@ import {
   Title
 } from "../conference/styles"
 import { timeZone } from "../db/events"
+import { Internal } from "../links"
 import {
   Catalog,
   CatalogHearing,
@@ -64,7 +65,66 @@ const IssueFold = styled.details`
   }
 `
 
-const IssueName = styled.h3`
+/** The topics, each a label over its issues, as the guided sign-up lays
+ * them out. */
+const Topics = styled.div`
+  display: grid;
+  row-gap: 1.25rem;
+  margin-top: 1rem;
+`
+
+const TopicLabel = styled.h3`
+  margin: 0 0 0.5rem;
+  font-family: var(--maple-font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--maple-text-muted);
+`
+
+const IssueGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.5rem;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+`
+
+/** An issue to open: its name and its numbers. */
+const IssueLink = styled(Internal)`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  padding: 0.5rem 0.625rem;
+  border: 2px solid var(--maple-brand-primary);
+  border-radius: var(--maple-radius-lg);
+  background: var(--maple-surface-base);
+  color: var(--maple-brand-primary);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+
+  span {
+    margin-top: 0.125rem;
+  }
+  @media (hover: hover) {
+    &:hover {
+      color: var(--maple-brand-primary);
+      background: var(--maple-color-blue-subtle-bg);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-brand-primary);
+    outline-offset: 2px;
+  }
+`
+
+const IssueName = styled.h4`
   display: inline;
   margin: 0;
   font-family: var(--maple-font-body);
@@ -75,6 +135,7 @@ const IssueName = styled.h3`
 
 const Numbers = styled.span`
   font-size: 0.875rem;
+  font-weight: 400;
   color: var(--maple-text-muted);
 `
 
@@ -164,29 +225,55 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
           <p>{t("catalog.about.limits")}</p>
         </About>
       </Header>
-      {catalog.topics.map(topic => (
-        <Section key={topic.key} aria-labelledby={`topic-${topic.key}`}>
-          <SectionTitle id={`topic-${topic.key}`}>
-            {tHome(`topics.${topic.key}`)}
-          </SectionTitle>
-          {topic.issues.map(issue => (
-            <IssueFold key={issue.key}>
-              <summary>
-                <IssueName>{t(`catalog.issues.${issue.key}`)}</IssueName>
-                <IssueNumbers issue={issue} />
-              </summary>
-              <DottedInternal href={issueHref(catalog.court, issue.key)}>
-                {t("catalog.open_issue")}
-              </DottedInternal>
-              <HearingList
-                court={catalog.court}
-                issueKey={issue.key}
-                hearings={issue.hearings}
-              />
-            </IssueFold>
+      <Section aria-labelledby="pick-title">
+        <SectionTitle id="pick-title">{t("catalog.pick_title")}</SectionTitle>
+        <Line>{t("catalog.pick_lead")}</Line>
+        <Topics>
+          {catalog.topics.map(topic => (
+            <div key={topic.key}>
+              <TopicLabel>{tHome(`topics.${topic.key}`)}</TopicLabel>
+              <IssueGrid>
+                {topic.issues.map(issue => (
+                  <IssueLink
+                    key={issue.key}
+                    href={issueHref(catalog.court, issue.key)}
+                  >
+                    {t(`catalog.issues.${issue.key}`)}
+                    <IssueNumbers issue={issue} />
+                  </IssueLink>
+                ))}
+              </IssueGrid>
+            </div>
           ))}
-        </Section>
-      ))}
+        </Topics>
+      </Section>
+      <Section aria-labelledby="all-title">
+        <SectionTitle id="all-title">{t("catalog.all_title")}</SectionTitle>
+        <Line>{t("catalog.all_lead")}</Line>
+        <Topics>
+          {catalog.topics.map(topic => (
+            <div key={topic.key}>
+              <TopicLabel>{tHome(`topics.${topic.key}`)}</TopicLabel>
+              {topic.issues.map(issue => (
+                <IssueFold key={issue.key}>
+                  <summary>
+                    <IssueName>{t(`catalog.issues.${issue.key}`)}</IssueName>
+                    <IssueNumbers issue={issue} />
+                  </summary>
+                  <DottedInternal href={issueHref(catalog.court, issue.key)}>
+                    {t("catalog.open_issue")}
+                  </DottedInternal>
+                  <HearingList
+                    court={catalog.court}
+                    issueKey={issue.key}
+                    hearings={issue.hearings}
+                  />
+                </IssueFold>
+              ))}
+            </div>
+          ))}
+        </Topics>
+      </Section>
       {catalog.unplaced.length > 0 && (
         <Section aria-labelledby="unplaced-title">
           <SectionTitle id="unplaced-title">

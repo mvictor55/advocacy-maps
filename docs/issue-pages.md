@@ -82,8 +82,9 @@ Three more pages sit behind the same `issuePages` flag. They extend the pilot
 from one issue to the session, and from a hearing's flat list of bills to the
 bills that move together.
 
-- **`/issues`** lists every hearing of the current session that had bills on
-  its agenda, as topics, issues and sub-issues (`components/issues/catalog.ts`,
+- **`/issues`** shows the issues as a grid under their topics, as the guided
+  sign-up's picker does, and under it lists every hearing of the current
+  session that had bills on its agenda, as topics, issues and sub-issues (`components/issues/catalog.ts`,
   `IssueCatalog.tsx`). The issues and which committee each one is come from the
   guided sign-up's list (`components/getStarted/issues.ts`, copied here from
   that branch unchanged, with `hearings.ts`). The hearings, their names and
@@ -132,6 +133,29 @@ of the method. The record joins the biometric bills to the data privacy
 thread, because one of them shares a title with a bill folded into the data
 privacy draft. And it keeps a House data breach bill apart from two Senate
 ones on the same subject, because nothing on record ties them.
+
+### A hearing's page
+
+The page follows the October 2026 bill-page prototype's hearing view: the
+hearing and its threads at the head with how to testify beside them, then a
+list of the page's parts beside the parts themselves.
+
+- **Overview.** How far each thread got, as a line of stages and in words
+  (`stage.ts`): filed, hearing, reported, passed one chamber, passed both,
+  conference, law. A thread is as far along as its furthest bill number. Only
+  settled wordings are read, so a thread can be further along than shown.
+- **Bills and threads.** Each thread, then the bills heard on their own. Each
+  links to the testimony form for the bill that carries it now.
+- **Testimony.** Testimony is still filed on one bill. A thread lists what was
+  filed on any of its numbers, read from the testimony search index
+  (`testimony.ts`). One text an author filed on several numbers shows once,
+  with every number. Positions are not added up across numbers, because a
+  position is on one bill's text.
+- **Hearing record.** The link to the hearing's own page and the search of
+  what was said.
+
+The prototype's Follow button, lobbying tab and prior-hearings tab are not
+here: nothing on MAPLE backs them for a hearing yet.
 
 ### Known gaps
 

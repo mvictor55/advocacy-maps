@@ -6,6 +6,8 @@ import { issueHolds } from "./catalog"
 import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
 import { billView, HearingDoc, transcriptsOf } from "./load"
+import { Stage, StageAction, stageOf } from "./stage"
+import { listTestimony, rollUp, TestimonyView } from "./testimony"
 import { deriveThreads, ThreadBill, ThreadLink, unknownRefs } from "./threads"
 import type { IssueBill, IssueHearing } from "./types"
 
@@ -20,7 +22,13 @@ export type ThreadView = {
   /** Bill numbers the thread moved to that were not on the agenda. */
   later: IssueBill[]
   links: ThreadLink[]
-  /** Published testimony on MAPLE across the thread's bills. */
+  /** The furthest stage any of the thread's bills reached (stage.ts). */
+  stage: Stage
+  /** Testimony on MAPLE filed on any of the thread's bill numbers, each
+   * text once (testimony.ts); empty where the list could not be read. */
+  testimony: TestimonyView[]
+  /** Published testimony on MAPLE across the thread's bills, as the bills
+   * count it: a text filed on two numbers counts twice. */
   testimonyCount: number
 }
 
@@ -39,6 +47,11 @@ export type HearingPageProps = {
   threads: ThreadView[]
   billCount: number
   testimonyCount: number
+  /** Whether the hearing has been held. */
+  held: boolean
+  /** False where the testimony search could not be reached, so the threads
+   * list none though their bills may have some. */
+  testimonyListed: boolean
 }
 
 /** How many times a hearing's threads are followed on to bills not yet
@@ -142,20 +155,44 @@ export async function loadHearingPage(
     return made
   }
 
-  const threads = deriveThreads(
+  const derived = deriveThreads(
     heard,
     [...later].map(([id, bill]) =>
       threadBill(id, bill.content?.Title?.trim() ?? "", bill)
     )
-  ).map((thread): ThreadView => {
-    const bills = [...thread.heard, ...thread.later].map(view)
+  )
+
+  // Testimony is read only for the bills that have some, in one search.
+  const withTestimony = derived
+    .flatMap(t => [...t.heard, ...t.later])
+    .filter(id => (view(id).counts?.total ?? 0) > 0)
+  const filed = await listTestimony(court, withTestimony).catch(() => null)
+
+  const historyOf = (id: string): StageAction[] => {
+    const at = entries.findIndex(e => e.id === id)
+    const bill = at >= 0 ? docs[at] : later.get(id)
+    return (bill?.history ?? []).map(h => ({
+      branch: h.Branch,
+      action: h.Action
+    }))
+  }
+  const startsAt = doc.startsAt?.toMillis() ?? 0
+  const held = startsAt > 0 && startsAt < Date.now()
+
+  const threads = derived.map((thread): ThreadView => {
+    const ids = [...thread.heard, ...thread.later]
     return {
       id: thread.heard[0],
       carriedBy: view(thread.carriedBy),
       heard: thread.heard.map(view),
       later: thread.later.map(view),
       links: thread.links,
-      testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0)
+      stage: stageOf(ids.map(historyOf), held),
+      testimony: rollUp((filed ?? []).filter(t => ids.includes(t.billId))),
+      testimonyCount: ids.reduce(
+        (n, id) => n + (view(id).counts?.total ?? 0),
+        0
+      )
     }
   })
 
@@ -164,7 +201,7 @@ export async function loadHearingPage(
     hearing: {
       id: hearingId,
       eventId,
-      startsAt: doc.startsAt?.toMillis() ?? 0,
+      startsAt,
       committeeName: doc.content?.Name ?? null,
       transcripts: transcriptsOf(doc)
     },
@@ -178,6 +215,8 @@ export async function loadHearingPage(
     testimonyCount: entries.reduce(
       (n, e) => n + (views.get(e.id)?.counts?.total ?? 0),
       0
-    )
+    ),
+    held,
+    testimonyListed: filed !== null
   }
 }

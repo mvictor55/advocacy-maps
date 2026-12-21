@@ -188,27 +188,21 @@
       "insurance": "Insurance and banking",
       "cannabis": "Cannabis",
       "small-business": "Small business and community development"
-    }
+    },
+    "pick_title": "Pick an issue",
+    "pick_lead": "Each one is a subject that a committee of the Legislature works on.",
+    "all_title": "Every sub-issue",
+    "all_lead": "Open an issue to see the hearings under it, each a group of bills heard together."
   },
   "hearing": {
     "eyebrow": "Sub-issue · {{court}}th General Court",
     "back": "Back to {{issue}}",
-    "held": {
-      "committee_date": "Heard by the {{committee}} on {{date}}.",
-      "committee": "Heard by the {{committee}}.",
-      "date": "Heard at a committee hearing on {{date}}.",
-      "plain": "Heard at a committee hearing."
-    },
-    "glance": "This hearing in numbers",
-    "joined_count_one": "{{count}} thread of connected bills",
-    "joined_count_other": "{{count}} threads of connected bills",
-    "alone_count_one": "{{count}} bill heard on its own",
-    "alone_count_other": "{{count}} bills heard on their own",
     "about": {
       "summary": "About this page and how to read it",
       "threads": "A thread is a set of bills from this hearing that carry the same proposal, followed to the bill number that carries it now. A thread takes its title from that bill.",
       "record": "Threads come only from the Legislature's record. Two bills are joined when an action in one's history names the other as its new draft, its substitute or the bill it accompanied, or when they were filed under the same title. Open “Why these are grouped” under a thread to see each reason.",
-      "limits": "MAPLE did not decide which bills belong together. Bills on the same subject that the record does not connect are listed apart, and a bill sent to study is not joined to the other bills in the same study order."
+      "limits": "MAPLE did not decide which bills belong together. Bills on the same subject that the record does not connect are listed apart, and a bill sent to study is not joined to the other bills in the same study order.",
+      "stages": "The dots show the furthest step any bill number in a thread reached, read from the wording of the Legislature's actions. A thread can be further along than shown, where the record uses wording this page does not read."
     },
     "joined_title": "Threads",
     "joined_lead": "Bills from this hearing that the Legislature's record connects, each group followed to the bill that carries it now.",
@@ -223,6 +217,61 @@
     "later_numbers": "Later bill numbers",
     "why": "Why these are grouped",
     "why_title": "{{from}} and {{to}} were filed under the same title.",
-    "why_lineage": "{{from}}: “{{action}}”"
+    "why_lineage": "{{from}}: “{{action}}”",
+    "nav": {
+      "overview": "Overview",
+      "threads": "Bills and threads",
+      "testimony": "Testimony",
+      "record": "Hearing record"
+    },
+    "overview": {
+      "title": "How far each thread got",
+      "lead": "The committee heard these bills together. Bills the Legislature's record ties to each other are shown as one thread, followed to the furthest step any of its bill numbers reached. Testimony stays attached to the bill number it was filed on.",
+      "rest_one": "{{count}} other bill heard on its own has no committee report on record.",
+      "rest_other": "{{count}} other bills heard on their own have no committee report on record."
+    },
+    "stage": {
+      "filed": "Filed",
+      "hearing": "Hearing",
+      "reported": "Reported",
+      "passedOne": "Passed one chamber",
+      "passedBoth": "Passed both",
+      "conference": "Conference",
+      "law": "Law"
+    },
+    "status": {
+      "filed": "Filed; hearing not yet held",
+      "hearing": "Heard; no committee report on record",
+      "reported": "Reported by a committee",
+      "passedOne": "Passed one chamber",
+      "passedBoth": "Passed both chambers",
+      "conference": "Went to a conference committee",
+      "law": "Became law",
+      "study": "Sent to study",
+      "adverse": "Committee recommended against"
+    },
+    "your": {
+      "title": "Your testimony",
+      "body": "Testimony is filed on a bill, not on a hearing. Pick the thread or bill you want to write about, and MAPLE opens the form for the bill number that carries it now.",
+      "button": "Choose a thread or bill"
+    },
+    "write": "Write testimony on {{bill}}",
+    "testimony": {
+      "title": "Testimony on MAPLE",
+      "lead": "Testimony filed on any bill number in a thread, newest first. A text filed on several numbers is shown once. Positions are not added up across bill numbers, because each position is on one bill's text.",
+      "none": "No testimony on MAPLE yet for the bills from this hearing. Open any bill to add yours.",
+      "unread": "MAPLE could not load the testimony list just now. Each bill's own page has its testimony.",
+      "filed_on": "Filed on {{bills}}",
+      "read": "Read the full testimony",
+      "position": {
+        "endorse": "Endorse",
+        "neutral": "Neutral",
+        "oppose": "Oppose"
+      }
+    },
+    "record": {
+      "lead": "Watch the hearing or read its transcript on its own page."
+    },
+    "chips": "Jump to a thread"
   }
 }

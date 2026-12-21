@@ -45,7 +45,19 @@ const ponds: ThreadView = {
     },
     { kind: "title", from: "S20", to: "H10" }
   ],
-  testimonyCount: 0
+  stage: "reported",
+  testimony: [
+    {
+      id: "t1",
+      author: "River Stone",
+      position: "endorse",
+      bills: ["H10", "S20"],
+      // Noon in Boston on June 2, 2025.
+      publishedAt: Date.UTC(2025, 5, 2, 16),
+      excerpt: "Ponds need lifeguards."
+    }
+  ],
+  testimonyCount: 2
 }
 
 const docks: ThreadView = {
@@ -54,6 +66,8 @@ const docks: ThreadView = {
   heard: [bill("H30", { title: "An Act about docks" })],
   later: [],
   links: [],
+  stage: "hearing",
+  testimony: [],
   testimonyCount: 0
 }
 
@@ -70,7 +84,9 @@ const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
   name: "Ponds and docks",
   threads: [ponds, docks],
   billCount: 3,
-  testimonyCount: 0,
+  testimonyCount: 2,
+  held: true,
+  testimonyListed: true,
   ...over
 })
 
@@ -99,7 +115,7 @@ describe("HearingThreads", () => {
 
   it("shows a thread under the title of the bill that carries it", () => {
     render(<HearingThreads {...page()} />)
-    const threads = screen.getByRole("region", { name: "hearing.joined_title" })
+    const threads = screen.getByRole("list", { name: "hearing.joined_title" })
     expect(
       within(threads).getByRole("heading", { name: "An Act about pond safety" })
     ).toBeInTheDocument()
@@ -112,6 +128,14 @@ describe("HearingThreads", () => {
     ).toBeInTheDocument()
   })
 
+  it("opens the testimony form for the bill that carries a thread", () => {
+    render(<HearingThreads {...page()} />)
+    const threads = screen.getByRole("list", { name: "hearing.joined_title" })
+    expect(
+      within(threads).getByRole("link", { name: /hearing\.write.*S\.77/ })
+    ).toHaveAttribute("href", "/submit-testimony?billId=S77&court=194")
+  })
+
   it("gives the reason for each link in a thread", () => {
     render(<HearingThreads {...page()} />)
     expect(
@@ -122,18 +146,73 @@ describe("HearingThreads", () => {
 
   it("lists a bill nothing joins on its own", () => {
     render(<HearingThreads {...page()} />)
-    const alone = screen.getByRole("region", { name: "hearing.alone_title" })
+    const alone = screen.getByRole("list", { name: "hearing.alone_title" })
     expect(
       within(alone).getByRole("heading", { name: "An Act about docks" })
     ).toBeInTheDocument()
     expect(within(alone).queryByText("hearing.why")).not.toBeInTheDocument()
   })
 
-  it("leaves out a section with nothing in it", () => {
+  it("leaves out the threads where a hearing has none", () => {
     render(<HearingThreads {...page({ threads: [docks], billCount: 1 })} />)
     expect(
-      screen.queryByRole("region", { name: "hearing.joined_title" })
+      screen.queryByRole("list", { name: "hearing.joined_title" })
     ).not.toBeInTheDocument()
+  })
+
+  it("says how far each thread got, in words", () => {
+    render(<HearingThreads {...page()} />)
+    const overview = screen.getByRole("list", {
+      name: "hearing.overview.title"
+    })
+    expect(within(overview).getAllByRole("listitem")).toHaveLength(1)
+    expect(
+      within(overview).getByRole("link", { name: "About pond safety" })
+    ).toHaveAttribute("href", "#thread-H10")
+    expect(
+      within(overview).getByText("hearing.status.reported")
+    ).toBeInTheDocument()
+    // The bill heard on its own has no report, so it is counted, not listed.
+    expect(
+      screen.getByText('hearing.overview.rest {"count":1}')
+    ).toBeInTheDocument()
+  })
+
+  it("says a thread was sent to study where every bill heard was", () => {
+    const studied = {
+      ...docks,
+      heard: [bill("H30", { title: "An Act about docks", outcome: "study" })],
+      later: [bill("H99")]
+    }
+    render(<HearingThreads {...page({ threads: [studied] })} />)
+    expect(screen.getByText("hearing.status.study")).toBeInTheDocument()
+  })
+
+  it("lists a thread's testimony once, with every bill it was filed on", () => {
+    render(<HearingThreads {...page()} />)
+    const testimony = screen.getByRole("region", {
+      name: "hearing.testimony.title"
+    })
+    expect(within(testimony).getByText("River Stone")).toBeInTheDocument()
+    expect(
+      within(testimony).getByText(/hearing\.testimony\.filed_on.*H\.10, S\.20/)
+    ).toBeInTheDocument()
+    expect(
+      within(testimony).getByRole("link", { name: "hearing.testimony.read" })
+    ).toHaveAttribute("href", "/testimony/t1")
+  })
+
+  it("says so where there is no testimony, or none could be read", () => {
+    const quiet = { ...ponds, testimony: [] }
+    const { unmount } = render(
+      <HearingThreads {...page({ threads: [quiet] })} />
+    )
+    expect(screen.getByText("hearing.testimony.none")).toBeInTheDocument()
+    unmount()
+    render(
+      <HearingThreads {...page({ threads: [quiet], testimonyListed: false })} />
+    )
+    expect(screen.getByText("hearing.testimony.unread")).toBeInTheDocument()
   })
 
   it("says so where the committee gave the hearing no title", () => {
