@@ -228,16 +228,8 @@
       "title": "How far each thread got",
       "lead": "The committee heard these bills together. Bills the Legislature's record ties to each other are shown as one thread, followed to the furthest step any of its bill numbers reached. Testimony stays attached to the bill number it was filed on.",
       "rest_one": "{{count}} other bill heard on its own has no committee report on record.",
-      "rest_other": "{{count}} other bills heard on their own have no committee report on record."
-    },
-    "stage": {
-      "filed": "Filed",
-      "hearing": "Hearing",
-      "reported": "Reported",
-      "passedOne": "Passed one chamber",
-      "passedBoth": "Passed both",
-      "conference": "Conference",
-      "law": "Law"
+      "rest_other": "{{count}} other bills heard on their own have no committee report on record.",
+      "steps": "The dots, left to right: filed, hearing, reported by a committee, passed one chamber, passed both, conference committee, law."
     },
     "status": {
       "filed": "Filed; hearing not yet held",

@@ -27,7 +27,7 @@ import {
   SectionTitle
 } from "./IssueDetails"
 import type { HearingPageProps, ThreadView } from "./loadHearing"
-import { Stage, STAGES } from "./stage"
+import { STAGES } from "./stage"
 import type { TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
 import type { IssueBill } from "./types"
@@ -186,8 +186,15 @@ const Row = styled.li`
 
 const Rows = styled.ul`
   list-style: none;
-  margin: 0;
+  margin: 0.5rem 0 0;
   padding: 0;
+`
+
+/** What the dots stand for, in order, over the rows. */
+const Steps = styled.p`
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--maple-text-muted);
 `
 
 const Size = styled.span`
@@ -245,32 +252,6 @@ const Dots = styled.ol`
   li[data-reached="true"]::after {
     background: var(--maple-brand-primary);
     border-color: var(--maple-brand-primary);
-  }
-`
-
-/** The stages' names over the dots, where there is room for them. */
-const StageNames = styled.div`
-  display: none;
-  gap: 0 1rem;
-  margin-top: 1rem;
-
-  @media (min-width: 48rem) {
-    display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem);
-    align-items: end;
-  }
-  ol {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(${STAGES.length}, 1fr);
-    margin: 0;
-    padding: 0 0 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    text-transform: uppercase;
-    color: var(--maple-text-muted);
   }
 `
 
@@ -485,15 +466,7 @@ function Overview({ threads }: { threads: ThreadView[] }) {
       </About>
       {shown.length > 0 && (
         <>
-          <StageNames aria-hidden="true">
-            <span />
-            <ol>
-              {STAGES.map((stage: Stage) => (
-                <li key={stage}>{t(`hearing.stage.${stage}`)}</li>
-              ))}
-            </ol>
-            <span />
-          </StageNames>
+          <Steps>{t("hearing.overview.steps")}</Steps>
           <Rows aria-label={t("hearing.overview.title")}>
             {shown.map(thread => (
               <StageRow key={thread.id} thread={thread} />
