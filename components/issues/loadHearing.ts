@@ -1,8 +1,9 @@
 import { Bill, getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
+import { hearingLabel } from "../getStarted/hearings"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { issueHolds } from "./catalog"
-import { agendaBills, hearingTopic } from "./grouping"
+import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { deriveThreads, ThreadBill, ThreadLink, unknownRefs } from "./threads"
@@ -32,8 +33,8 @@ export type HearingPageProps = {
     name: string | null
   }
   hearing: IssueHearing
-  /** The hearing's topic in the legislature's words; null where it gave
-   * none. */
+  /** The committee's name for what the hearing covered, tidied as the
+   * catalog lists it; null where it gave none. */
   name: string | null
   threads: ThreadView[]
   billCount: number
@@ -167,7 +168,11 @@ export async function loadHearingPage(
       committeeName: doc.content?.Name ?? null,
       transcripts: transcriptsOf(doc)
     },
-    name: hearingTopic(doc.content?.HearingAgendas, doc.content?.Description),
+    name:
+      hearingLabel(
+        (doc.content?.HearingAgendas ?? []).map(a => a.Topic ?? ""),
+        doc.content?.Description ?? undefined
+      ) || null,
     threads,
     billCount: entries.length,
     testimonyCount: entries.reduce(
