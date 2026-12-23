@@ -91,14 +91,20 @@ const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
 })
 
 describe("HearingThreads", () => {
-  it("names the hearing and links back to its issue", () => {
+  it("names the hearing and shows where it sits, each level a link", () => {
     render(<HearingThreads {...page()} />)
     expect(
       screen.getByRole("heading", { level: 1, name: "Ponds and docks" })
     ).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /hearing\.back/ })).toHaveAttribute(
-      "href",
-      "/issues/194/environment"
+    const trail = within(
+      screen.getByRole("navigation", { name: "trail.label" })
+    )
+    expect(
+      trail.getAllByRole("link").map(link => link.getAttribute("href"))
+    ).toEqual(["/issues", "/issues#topic-climate", "/issues/194/environment"])
+    expect(trail.getByText("Ponds and docks")).toHaveAttribute(
+      "aria-current",
+      "page"
     )
   })
 

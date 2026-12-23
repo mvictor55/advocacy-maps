@@ -16,6 +16,7 @@ import {
   hearingHref,
   issueHref
 } from "./catalog"
+import { HowFar } from "./HowFar"
 import {
   About,
   formatDate,
@@ -26,6 +27,7 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
+import { Trail } from "./Trail"
 
 const Hearings = styled.ul`
   list-style: none;
@@ -79,6 +81,13 @@ const TopicLabel = styled.h3`
   font-size: 0.9375rem;
   font-weight: 700;
   color: var(--maple-text-muted);
+  /* Clear of a pinned navbar when reached from a page's trail. */
+  scroll-margin-top: 5rem;
+
+  span {
+    margin-left: 0.5rem;
+    font-weight: 400;
+  }
 `
 
 const IssueGrid = styled.div`
@@ -109,7 +118,7 @@ const IssueLink = styled(Internal)`
   text-align: center;
   text-decoration: none;
 
-  span {
+  > span {
     margin-top: 0.125rem;
   }
   @media (hover: hover) {
@@ -121,6 +130,26 @@ const IssueLink = styled(Internal)`
   &:focus-visible {
     outline: 2px solid var(--maple-brand-primary);
     outline-offset: 2px;
+  }
+`
+
+/** How many bills an issue's hearings heard, as a bar beside the busiest
+ * issue's: the issues differ in size by far more than their buttons show. */
+const Meter = styled.span<{ $share: number }>`
+  align-self: stretch;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: var(--maple-radius-pill);
+  background: var(--maple-color-blue-subtle-border);
+
+  &::before {
+    content: "";
+    display: block;
+    width: ${p => p.$share * 100}%;
+    min-width: 4px;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--maple-brand-primary);
   }
 `
 
@@ -216,6 +245,7 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
   const { t } = useTranslation("issues")
   const { t: tHome } = useTranslation("homepage")
   const issues = catalog.topics.flatMap(topic => topic.issues)
+  const most = Math.max(1, ...issues.map(issue => issue.billCount))
   return (
     <PageColumn>
       <Header>
@@ -245,7 +275,10 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
         <Topics>
           {catalog.topics.map(topic => (
             <div key={topic.key}>
-              <TopicLabel>{tHome(`topics.${topic.key}`)}</TopicLabel>
+              <TopicLabel id={`topic-${topic.key}`}>
+                {tHome(`topics.${topic.key}`)}
+                <span>{t("bill_count", { count: topic.billCount })}</span>
+              </TopicLabel>
               <IssueGrid>
                 {topic.issues.map(issue => (
                   <IssueLink
@@ -254,6 +287,7 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
                   >
                     {t(`catalog.issues.${issue.key}`)}
                     <IssueNumbers issue={issue} />
+                    <Meter $share={issue.billCount / most} aria-hidden />
                   </IssueLink>
                 ))}
               </IssueGrid>
@@ -261,6 +295,9 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
           ))}
         </Topics>
       </Section>
+      {catalog.progress && (
+        <HowFar progress={catalog.progress} scope="session" />
+      )}
       <Section aria-labelledby="all-title">
         <SectionTitle id="all-title">{t("catalog.all_title")}</SectionTitle>
         <Line>{t("catalog.all_lead")}</Line>
@@ -314,10 +351,12 @@ export function IssueOutline({
   const { t: tHome } = useTranslation("homepage")
   return (
     <PageColumn>
+      <Trail
+        court={court}
+        topic={issue.topic}
+        here={t(`catalog.issues.${issue.key}`)}
+      />
       <Header>
-        <p>
-          <DottedInternal href="/issues">{t("catalog.back")}</DottedInternal>
-        </p>
         <Eyebrow>
           {t("catalog.issue_eyebrow", {
             topic: tHome(`topics.${issue.topic}`),
@@ -334,6 +373,7 @@ export function IssueOutline({
           )}
         </Glance>
       </Header>
+      {issue.progress && <HowFar progress={issue.progress} scope="issue" />}
       <Section aria-labelledby="sub-issues-title">
         <SectionTitle id="sub-issues-title">
           {t("catalog.sub_issues_title")}

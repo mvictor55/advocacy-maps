@@ -2,6 +2,7 @@ import {
   deriveThreads,
   laterNumbers,
   lineageLinks,
+  lineageReach,
   lineageRefs,
   studyOrders,
   ThreadBill,
@@ -156,6 +157,14 @@ describe("laterNumbers", () => {
   it("leaves out a number already heard and the study orders", () => {
     expect(laterNumbers(["H1", "H4", "H2"], bills)).toEqual(["S1", "H5", "S7"])
     expect(laterNumbers(["H2"], bills)).toEqual([])
+  })
+
+  it("gives each bill its own lineage, itself first", () => {
+    const reach = lineageReach(bills)
+    expect(reach("H1")).toEqual(["H1", "H4", "S1", "H5", "S7"])
+    expect(reach("H2")).toEqual(["H2"])
+    expect(reach("H8")).toEqual(["H8", "H3"])
+    expect(reach("H99")).toEqual(["H99"])
   })
 })
 

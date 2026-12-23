@@ -24,8 +24,8 @@
     "threads": "See these bills as threads"
   },
   "no_hearing": "MAPLE has no record of this hearing yet, so its bills are not listed.",
-  "bill_count_one": "{{count}} bill",
-  "bill_count_other": "{{count}} bills",
+  "bill_count_one": "{{count, number}} bill",
+  "bill_count_other": "{{count, number}} bills",
   "testimony_count_one": "{{count}} testimony on MAPLE",
   "testimony_count_other": "{{count}} testimonies on MAPLE",
   "no_testimony": "No testimony on MAPLE yet. Open any bill to read it and add yours.",
@@ -143,8 +143,8 @@
     "issue_count_other": "{{count}} issues",
     "sub_issues_one": "{{count}} sub-issue",
     "sub_issues_other": "{{count}} sub-issues",
-    "later_one": "{{count}} later bill number",
-    "later_other": "{{count}} later bill numbers",
+    "later_one": "{{count, number}} later bill number",
+    "later_other": "{{count, number}} later bill numbers",
     "about": {
       "summary": "About this list and how it was made",
       "issues": "An issue is what one committee, or two, works on. MAPLE wrote the issue names and chose which committee belongs to which issue. A few hearings held by other committees are listed under an issue because their own titles name it.",
@@ -156,7 +156,6 @@
     "unplaced_title": "Hearings not under any issue",
     "unplaced_lead": "These hearings had bills on their agendas, but the committee that held them is not assigned to an issue.",
     "unnamed": "A hearing the committee gave no title",
-    "back": "All issues",
     "issue_eyebrow": "{{topic}} · {{court}}th General Court",
     "issue_lead": "Each sub-issue below is a hearing where a committee heard a group of bills on this issue together, under the committee's own name for it. Open one to see its bills and how they connect.",
     "sub_issues_title": "Sub-issues",
@@ -193,13 +192,12 @@
       "small-business": "Small business and community development"
     },
     "pick_title": "Pick an issue",
-    "pick_lead": "Each one is a subject that a committee of the Legislature works on.",
+    "pick_lead": "Each one is a subject that a committee of the Legislature works on. The bar under each shows how many bills its hearings heard, beside the busiest issue's.",
     "all_title": "Every sub-issue",
     "all_lead": "Open an issue to see the hearings under it, each a group of bills heard together."
   },
   "hearing": {
     "eyebrow": "Sub-issue · {{court}}th General Court",
-    "back": "Back to {{issue}}",
     "about": {
       "summary": "About this page and how to read it",
       "threads": "A thread is a set of bills from this hearing that carry the same proposal, followed to the bill number that carries it now. A thread takes its title from that bill.",
@@ -268,5 +266,28 @@
       "lead": "Watch the hearing or read its transcript on its own page."
     },
     "chips": "Jump to a thread"
+  },
+  "trail": {
+    "label": "Where this page is",
+    "issues": "All issues"
+  },
+  "progress": {
+    "title": {
+      "session": "How far this session's bills got",
+      "issue": "How far this issue's bills got"
+    },
+    "lead": "Of the bills committees heard, how many got at least as far as each step. A bill counts for a step where any bill number its history leads to reached it.",
+    "steps_label": "Steps of the process, with the number of bills that reached each",
+    "steps": {
+      "heard": "Heard by a committee",
+      "reported": "Reported by a committee",
+      "passedOne": "Passed one chamber",
+      "passedBoth": "Passed both chambers",
+      "law": "Became law",
+      "study": "Sent to study"
+    },
+    "share": "{{share}} of the bills heard",
+    "study_label": "Bills set aside",
+    "note": "Sending a bill to study is how a committee sets it aside. The counts are read from the wording of the Legislature's actions on each bill. Only settled wordings are counted, so a bill can be further along than shown."
   }
 }

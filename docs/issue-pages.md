@@ -155,6 +155,26 @@ bills to a request, because it returns only the title and history where the
 SDK would read each bill's full text. Lineage is followed from the bills
 heard, five steps at most. Where the read fails the pages show no count.
 
+### Finding your way
+
+Three things help a reader see where they are and how much is there.
+
+- **The trail.** An issue's page and a sub-issue's page open with the levels
+  above them, each a link: all issues, the topic, the issue (`Trail.tsx`). A
+  topic has no page, so its link goes to its issues on the catalog. An issue
+  written by hand has no topic.
+- **Size.** On the catalog each issue's button carries a bar: the bills its
+  hearings heard, beside the busiest issue's. Each topic's label counts its
+  bills once. The issues are not drawn as shares of a whole, because a bill
+  heard under two issues would be counted twice.
+- **How far the bills got.** The catalog and a catalog issue's page show, for
+  the bills heard, how many reached at least each step: reported by a
+  committee, passed one chamber, passed both, became law (`progress.ts`,
+  `HowFar.tsx`). A bill counts for a step where any bill number its own
+  lineage leads to reached it. Bills sent to study are counted beside the
+  steps, since that ends a bill. The steps are read as `stage.ts` reads them,
+  so the counts can run low, never high.
+
 ### A hearing's page
 
 The page follows the October 2026 bill-page prototype's hearing view: the

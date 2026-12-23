@@ -11,7 +11,13 @@ const doc = (id: string, title: string, history: [string, string][]) => ({
     history: {
       arrayValue: {
         values: history.map(([Date, Action]) => ({
-          mapValue: { fields: { Date: text(Date), Action: text(Action) } }
+          mapValue: {
+            fields: {
+              Date: text(Date),
+              Action: text(Action),
+              Branch: text("House")
+            }
+          }
         }))
       }
     }
@@ -68,7 +74,8 @@ describe("toThreadBill", () => {
         "Referred to the committee on Ponds",
         "Accompanied a new draft, see H4"
       ],
-      lastDate: "2025-06-01"
+      lastDate: "2025-06-01",
+      branches: ["House", "House"]
     })
   })
 
@@ -77,7 +84,8 @@ describe("toThreadBill", () => {
       id: "H7",
       title: "",
       actions: [],
-      lastDate: null
+      lastDate: null,
+      branches: []
     })
   })
 })

@@ -2,6 +2,7 @@ import type { TopicKey } from "components/homepage/TopicChips"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { readWithLater } from "./histories"
+import { Progress, progressReader } from "./progress"
 import { laterNumbers, ThreadBill } from "./threads"
 
 /**
@@ -45,12 +46,16 @@ export type CatalogIssue = {
   /** The bill numbers those bills moved to that its hearings did not hear;
    * null where the bills' histories could not be read. */
   laterCount: number | null
+  /** How far its bills got (progress.ts); null where the histories could
+   * not be read. */
+  progress: Progress | null
 }
 
 export type Catalog = {
   court: number
-  /** The topics in the order the tour lists them, each with its issues. */
-  topics: { key: TopicKey; issues: CatalogIssue[] }[]
+  /** The topics in the order the tour lists them, each with its issues and
+   * the bills their hearings heard, each counted once. */
+  topics: { key: TopicKey; issues: CatalogIssue[]; billCount: number }[]
   /** Hearings with bills that no issue holds. */
   unplaced: CatalogHearing[]
   hearingCount: number
@@ -58,6 +63,9 @@ export type Catalog = {
   /** The bill numbers the heard bills moved to that no hearing here heard;
    * null where the bills' histories could not be read. */
   laterCount: number | null
+  /** How far the bills heard got; null where the histories could not be
+   * read. */
+  progress: Progress | null
 }
 
 /** A hearing with the ids of the bills on its agenda, as the search index
@@ -132,6 +140,7 @@ export function placeHearings(
   const withBills = hearings
     .filter(h => h.billIds.length > 0)
     .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
+  const progress = bills ? progressReader(bills) : null
   const issues = ISSUES.map((issue): CatalogIssue => {
     const held = withBills.filter(h => issueHolds(issue, h))
     return {
@@ -139,7 +148,8 @@ export function placeHearings(
       topic: issue.topic,
       hearings: held.map(listed),
       billCount: countBills(held),
-      laterCount: countLater(held, bills)
+      laterCount: countLater(held, bills),
+      progress: progress ? progress(heardAt(held)) : null
     }
   })
   const topics = Array.from(new Set(ISSUES.map(i => i.topic)))
@@ -147,14 +157,20 @@ export function placeHearings(
     court,
     topics: topics.map(key => ({
       key,
-      issues: issues.filter(i => i.topic === key)
+      issues: issues.filter(i => i.topic === key),
+      billCount: countBills(
+        withBills.filter(h =>
+          ISSUES.some(issue => issue.topic === key && issueHolds(issue, h))
+        )
+      )
     })),
     unplaced: withBills
       .filter(h => !ISSUES.some(issue => issueHolds(issue, h)))
       .map(listed),
     hearingCount: withBills.length,
     billCount: countBills(withBills),
-    laterCount: countLater(withBills, bills)
+    laterCount: countLater(withBills, bills),
+    progress: progress ? progress(heardAt(withBills)) : null
   }
 }
 

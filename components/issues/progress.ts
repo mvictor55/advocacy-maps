@@ -1,0 +1,67 @@
+import { STAGES, Stage, stageOf } from "./stage"
+import { lineageReach, ThreadBill } from "./threads"
+
+/**
+ * How far the bills heard got: of the bills on a set of agendas, how many
+ * reached at least each step of the process.
+ *
+ * A bill counts for a step where any bill number its own lineage leads to
+ * reached it (threads.ts), since a proposal moves on under new numbers: a
+ * bill folded into a committee's redraft that became law counts as law. The
+ * steps are read as stage.ts reads them, from settled wordings only, so a
+ * bill can be further along than counted, never less far.
+ */
+export type Progress = {
+  /** The bills heard: every bill here was on a hearing's agenda. */
+  heard: number
+  /** A committee reported it favorably, or a redraft in its place. */
+  reported: number
+  /** At least one chamber passed it to be engrossed. */
+  passedOne: number
+  /** Both chambers did; it may then have gone to a conference committee. */
+  passedBoth: number
+  law: number
+  /** Sent to a study order: a way a bill ends, not a step, so it is counted
+   * beside the steps. */
+  study: number
+}
+
+const rank = (stage: Stage) => STAGES.indexOf(stage)
+
+/**
+ * Counts progress for any set of heard bills among the bills at hand. Each
+ * bill's stage is read once, so the reader can be asked issue by issue.
+ */
+export function progressReader(bills: Map<string, ThreadBill>) {
+  const reach = lineageReach(bills)
+  const history = (id: string) => {
+    const bill = bills.get(id)
+    return (bill?.actions ?? []).map((action, i) => ({
+      action,
+      branch: bill?.branches?.[i] ?? ""
+    }))
+  }
+  const stages = new Map<string, Stage>()
+  const stageOfBill = (id: string) => {
+    let stage = stages.get(id)
+    if (!stage) {
+      stage = stageOf(reach(id).map(history))
+      stages.set(id, stage)
+    }
+    return stage
+  }
+  return (heard: string[]): Progress => {
+    const reached = (step: Stage) =>
+      heard.filter(id => rank(stageOfBill(id)) >= rank(step)).length
+    return {
+      heard: heard.length,
+      reported: reached("reported"),
+      passedOne: reached("passedOne"),
+      passedBoth: reached("passedBoth"),
+      law: reached("law"),
+      study: heard.filter(id =>
+        (bills.get(id)?.actions ?? []).some(a => /study order/i.test(a))
+      ).length
+    }
+  }
+}

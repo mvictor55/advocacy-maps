@@ -27,6 +27,10 @@ export type ThreadBill = {
   actions: string[]
   /** The date of its latest action, to tell which bill is furthest along. */
   lastDate?: string | null
+  /** The branch that took each action ("House", "Senate", "Joint"), where
+   * the reader has them: what tells one chamber's vote from the other's
+   * (stage.ts). */
+  branches?: string[]
 }
 
 /** Why two bills are in one thread. A lineage link quotes the action that
@@ -170,6 +174,42 @@ function follow(heard: string[], bills: Map<string, ThreadBill>) {
     }
   }
   return { links, reached }
+}
+
+/**
+ * A bill's own lineage: the bill, then the bill numbers its record leads to
+ * through the bills at hand. The study orders are found once, so this can be
+ * asked of every bill of a session.
+ */
+export function lineageReach(bills: Map<string, ThreadBill>) {
+  const orders = studyOrders(bills.values())
+  const next = new Map<string, string[]>()
+  const nextOf = (id: string) => {
+    let to = next.get(id)
+    if (!to) {
+      const bill = bills.get(id)
+      to =
+        bill && !orders.has(id)
+          ? lineageLinks(bill)
+              .map(link => link.to)
+              .filter(id => !orders.has(id))
+          : []
+      next.set(id, to)
+    }
+    return to
+  }
+  return (id: string): string[] => {
+    const reached = [id]
+    const seen = new Set(reached)
+    for (let at = 0; at < reached.length; at++) {
+      for (const to of nextOf(reached[at])) {
+        if (seen.has(to)) continue
+        seen.add(to)
+        reached.push(to)
+      }
+    }
+    return reached
+  }
 }
 
 /**

@@ -80,6 +80,10 @@ describe("placeHearings", () => {
     expect(issueIn(catalog, "taxes").hearings.map(h => h.id)).toEqual([5366])
   })
 
+  it("counts a topic's bills once, whichever of its issues heard them", () => {
+    expect(catalog.topics.map(t => t.billCount)).toEqual([5, 0, 0, 0, 0, 1])
+  })
+
   it("sets apart the hearings no issue holds", () => {
     expect(catalog.unplaced.map(h => h.id)).toEqual([40, 50])
     expect(catalog.hearingCount).toBe(5)
@@ -130,10 +134,23 @@ describe("placeHearings with the bills' histories", () => {
     expect(issueIn(catalog, "schools").laterCount).toBe(0)
   })
 
+  it("counts how far an issue's bills got", () => {
+    expect(issueIn(catalog, "housing").progress).toEqual({
+      heard: 2,
+      reported: 1,
+      passedOne: 0,
+      passedBoth: 0,
+      law: 0,
+      study: 1
+    })
+    expect(catalog.progress).toMatchObject({ heard: 4, reported: 2 })
+  })
+
   it("counts none where the histories could not be read", () => {
     const bare = placeHearings(194, hearings)
     expect(bare.laterCount).toBeNull()
     expect(issueIn(bare, "housing").laterCount).toBeNull()
+    expect(bare.progress).toBeNull()
   })
 })
 

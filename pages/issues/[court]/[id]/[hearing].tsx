@@ -44,7 +44,13 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
 
   const [page, translations] = await Promise.all([
     loadHearingPage(query.data.court, query.data.id, query.data.hearing),
-    serverSideTranslations(locale, ["auth", "common", "footer", "issues"])
+    serverSideTranslations(locale, [
+      "auth",
+      "common",
+      "footer",
+      "homepage",
+      "issues"
+    ])
   ])
   if (!page) return { notFound: true }
 

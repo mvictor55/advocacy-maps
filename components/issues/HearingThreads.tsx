@@ -11,7 +11,7 @@ import {
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { Internal, maple } from "../links"
-import { issueHref } from "./catalog"
+import { isIssue, issueOf } from "../getStarted/issues"
 import { splitTerms } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import {
@@ -30,15 +30,11 @@ import type { HearingPageProps, ThreadView } from "./loadHearing"
 import { STAGES } from "./stage"
 import type { TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
+import { Trail } from "./Trail"
 import type { IssueBill } from "./types"
 
 /** Where the page's two-column layouts begin. */
 const WIDE = "(min-width: 62rem)"
-
-const Back = styled.p`
-  margin: 1.5rem 0 0.75rem;
-  font-size: 0.9375rem;
-`
 
 /** The hearing at the head of the page: what it was and its threads on one
  * side, how to testify on the other. */
@@ -583,11 +579,12 @@ export function HearingThreads({
   ]
   return (
     <PageColumn>
-      <Back>
-        <DottedInternal href={issueHref(issue.court, issue.id)}>
-          {t("hearing.back", { issue: issueName })}
-        </DottedInternal>
-      </Back>
+      <Trail
+        court={issue.court}
+        topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
+        issue={{ id: issue.id, name: issueName }}
+        here={name ?? t("catalog.unnamed")}
+      />
       <Top as="header">
         <div>
           <Eyebrow>{t("hearing.eyebrow", { court: issue.court })}</Eyebrow>

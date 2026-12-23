@@ -65,7 +65,8 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     id: doc.fields?.id?.stringValue ?? doc.name.split("/").pop()!,
     title: (field(doc.fields?.content, "Title") ?? "").trim(),
     actions: history.map(entry => field(entry, "Action") ?? ""),
-    lastDate: field(history[history.length - 1], "Date") ?? null
+    lastDate: field(history[history.length - 1], "Date") ?? null,
+    branches: history.map(entry => field(entry, "Branch") ?? "")
   }
 }
 
