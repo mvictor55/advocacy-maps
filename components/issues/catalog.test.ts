@@ -92,6 +92,14 @@ describe("placeHearings", () => {
     expect(catalog.hearingCount).toBe(5)
   })
 
+  it("counts as sub-issues only the hearings an issue holds, each once", () => {
+    expect(catalog.subIssueCount).toBe(3)
+    const listings = catalog.topics
+      .flatMap(t => t.issues)
+      .reduce((n, issue) => n + issue.hearings.length, 0)
+    expect(listings).toBeGreaterThan(catalog.subIssueCount)
+  })
+
   it("keeps every topic and issue, in the tour's order", () => {
     expect(catalog.topics.map(t => t.key)).toEqual([
       "housing",

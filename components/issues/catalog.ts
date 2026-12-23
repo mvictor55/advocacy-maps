@@ -64,7 +64,12 @@ export type Catalog = {
   topics: { key: TopicKey; issues: CatalogIssue[]; billCount: number }[]
   /** Hearings with bills that no issue holds. */
   unplaced: CatalogHearing[]
+  /** Every hearing with bills, the unplaced among them. */
   hearingCount: number
+  /** The hearings an issue holds, each counted once: the sub-issues. A
+   * hearing under two issues is one sub-issue, and an unplaced hearing is
+   * none. */
+  subIssueCount: number
   billCount: number
   /** The bill numbers the heard bills moved to that no hearing here heard;
    * null where the bills' histories could not be read. */
@@ -159,6 +164,9 @@ export function placeHearings(
     }
   })
   const topics = Array.from(new Set(ISSUES.map(i => i.topic)))
+  const unplaced = withBills.filter(
+    h => !ISSUES.some(issue => issueHolds(issue, h))
+  )
   return {
     court,
     topics: topics.map(key => ({
@@ -170,10 +178,9 @@ export function placeHearings(
         )
       )
     })),
-    unplaced: withBills
-      .filter(h => !ISSUES.some(issue => issueHolds(issue, h)))
-      .map(listed),
+    unplaced: unplaced.map(listed),
     hearingCount: withBills.length,
+    subIssueCount: withBills.length - unplaced.length,
     billCount: countBills(withBills),
     laterCount: countLater(withBills, bills),
     progress: progress ? progress(heardAt(withBills)) : null

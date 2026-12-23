@@ -89,7 +89,8 @@ bills that move together.
   guided sign-up's list (`components/getStarted/issues.ts`, copied here from
   that branch unchanged, with `hearings.ts`). The hearings, their names and
   their bill counts are read from the hearings search index. A hearing held by
-  a committee no issue has is listed at the foot of the page. Beside the bills
+  a committee no issue has is listed at the foot of the page and is not
+  counted as a sub-issue; a hearing under two issues is counted once. Beside the bills
   heard, the page counts the later bill numbers they moved to (below).
 - **`/issues/[court]/[id]`** now also answers for an issue of the catalog,
   with a list of its hearings and the same count for the issue. An issue

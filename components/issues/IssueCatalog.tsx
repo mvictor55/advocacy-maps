@@ -299,7 +299,7 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
         <Glance aria-label={t("catalog.glance")}>
           <li>{t("catalog.topics", { count: catalog.topics.length })}</li>
           <li>{t("catalog.issue_count", { count: issues.length })}</li>
-          <li>{t("catalog.sub_issues", { count: catalog.hearingCount })}</li>
+          <li>{t("catalog.sub_issues", { count: catalog.subIssueCount })}</li>
           <li>{t("bill_count", { count: catalog.billCount })}</li>
           {catalog.laterCount !== null && (
             <li>{t("catalog.later", { count: catalog.laterCount })}</li>
@@ -347,7 +347,7 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
         <Line>{t("catalog.all_lead")}</Line>
         <AllFold>
           <summary>
-            {t("catalog.all_show", { count: catalog.hearingCount })}
+            {t("catalog.all_show", { count: catalog.subIssueCount })}
           </summary>
           <Topics>
             {catalog.topics.map(topic => (
