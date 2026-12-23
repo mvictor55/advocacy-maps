@@ -47,6 +47,7 @@ import type { NamedMember, ThreadReport } from "./reports"
 import { STAGES } from "./stage"
 import { Term } from "./Term"
 import { ThreadLobbying } from "./ThreadLobbying"
+import { ThreadSynthesis } from "./ThreadSynthesis"
 import { Trail } from "./Trail"
 import type { ThreadVote } from "./votes"
 
@@ -548,6 +549,7 @@ export function ThreadPage({
   votes,
   reports,
   texts,
+  synthesis,
   conference,
   testimonyListed,
   neighbors,
@@ -580,6 +582,7 @@ export function ThreadPage({
         reports.filter(r => r.votes.length > 0).length || null
     ],
     ["testimony", testimonyListed ? thread.testimony.length : null],
+    ...(synthesis ? [["said", null] as [string, null]] : []),
     ["hearing", null],
     ...(lobbyingTable ? [["lobbying", null] as [string, null]] : []),
     ["bills", heard.length + later.length]
@@ -782,6 +785,9 @@ export function ThreadPage({
           </DottedInternal>
         </Line>
       </Section>
+      {synthesis && (
+        <ThreadSynthesis record={synthesis} eventId={hearing.eventId} />
+      )}
       <Section id="hearing" aria-labelledby="hearing-title">
         <SectionTitle id="hearing-title">
           {t("thread.nav.hearing")}

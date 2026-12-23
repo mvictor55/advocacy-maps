@@ -334,3 +334,31 @@ as two texts.
   hearing's page does. Stored threads would make that one read.
 - The picture's direction for a tie two records make between them is a rule
   of thumb (the later bill), not something the record says.
+
+### Testimony synthesis on a thread
+
+A thread's page can carry a synthesis of the testimony on it, after the
+seven-layer method worked out on MEPLE's LD 676: who took which side, where
+they came from, organized efforts, arguments by how many made them, common
+ground and open questions, claims checked against official sources, and what
+happened next (`components/issues/synthesis/`, `ThreadSynthesis.tsx`).
+
+Massachusetts committees do not publish written testimony, and the
+development database holds little of MAPLE's own, so the first source is a
+hearing's transcript: a sentence cites moments in the recording, each a link
+that opens the hearing there. A record says what was read and what was not,
+what wrote it and when, and whether a person has signed it off; the page
+shows all of that before anything the record says.
+
+One record exists, for the primary care thread (hearing 5162, S.867). It was
+made by hand to try the method on a thread, and it is partial: it rests on
+the passages in which a speaker named the bills, a little over half of the
+time the committee gave them. Its counts are of the speakers read. It has not
+been checked by a person, and says so. `records.test.ts` holds every record
+to the method's rules: each sentence cited, the sides adding up, arguments in
+order of breadth, each open question with two views and a way to settle it.
+
+Making records for more threads is a pipeline's job, not a page's: read the
+whole of the testimony, write the record, check each citation against its
+sentence, and have a person sign it off before it shows without the draft
+label. Paid model runs for that are a decision for the project's director.

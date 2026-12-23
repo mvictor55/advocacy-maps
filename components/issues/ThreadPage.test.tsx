@@ -5,6 +5,7 @@ import { lineageChartOf } from "./lineageChart"
 import type { ThreadView } from "./loadHearing"
 import type { ThreadPageProps } from "./loadThread"
 import { PRIMARY_CARE } from "./primaryCare.fixture"
+import { synthesisFor } from "./synthesis"
 import { ThreadPage, threadTitle } from "./ThreadPage"
 import type { IssueBill } from "./types"
 import { votesOf } from "./votes"
@@ -149,6 +150,7 @@ const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
       words: { from: 1200, to: 1500 }
     }
   ],
+  synthesis: null,
   conference: null,
   testimonyListed: true,
   neighbors: [
@@ -457,6 +459,30 @@ describe("ThreadPage", () => {
         name: "follow S867 S3116 S3141 H5618 H5630"
       })
     ).toBeInTheDocument()
+  })
+
+  it("shows a synthesis as a draft, with what was read, and cites each sentence to the hearing", () => {
+    render(
+      <ThreadPage {...page({ synthesis: synthesisFor(194, 5162, "S867") })} />
+    )
+    const said = within(screen.getByRole("region", { name: "thread.nav.said" }))
+    expect(said.getByText("synthesis.unchecked")).toBeInTheDocument()
+    expect(said.getByText(/176 of the 331 paragraphs/)).toBeInTheDocument()
+    expect(
+      said.getByText(/synthesis\.sides \{"count":25,"support":25,"oppose":0/)
+    ).toBeInTheDocument()
+    // A moment opens the hearing's recording there.
+    expect(said.getAllByRole("link", { name: "1:37:30" })[0]).toHaveAttribute(
+      "href",
+      "/hearing/5162?t=5850"
+    )
+  })
+
+  it("has no synthesis section where none has been made", () => {
+    render(<ThreadPage {...page()} />)
+    expect(
+      screen.queryByRole("region", { name: "thread.nav.said" })
+    ).not.toBeInTheDocument()
   })
 
   it("leads on to the hearing's other threads and back to the sub-issue", () => {

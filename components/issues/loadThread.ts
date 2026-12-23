@@ -14,6 +14,7 @@ import {
 } from "./loadHearing"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
 import type { Stage } from "./stage"
+import { SynthesisRecord, synthesisFor } from "./synthesis"
 import { compareTexts, TextComparison } from "./textChanges"
 import type { IssueConference, IssueHearing } from "./types"
 import { ThreadVote, votesOf } from "./votes"
@@ -59,6 +60,9 @@ export type ThreadPageProps = {
   /** The committee reports on the thread's bills, members named
    * (reports.ts). */
   reports: ThreadReport[]
+  /** The synthesis of the testimony on the thread, where one has been
+   * made (synthesis/). */
+  synthesis: SynthesisRecord | null
   /** The pairs of bill numbers the record ties whose two texts MAPLE has,
    * compared, in the order the ties were made. */
   texts: TextPair[]
@@ -257,6 +261,7 @@ export async function loadThreadPage(
     }),
     chart,
     texts,
+    synthesis: synthesisFor(court, eventId, thread.heard[0]),
     votes: votesOf(court, histories),
     reports: reportsOf(recommended, names),
     conference,

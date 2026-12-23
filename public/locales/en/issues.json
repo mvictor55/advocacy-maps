@@ -336,7 +336,8 @@
       "hearing": "At the hearing",
       "bills": "Bills in this thread",
       "lobbying": "Lobbying",
-      "text": "What changed in the text"
+      "text": "What changed in the text",
+      "said": "What witnesses said"
     },
     "summary": {
       "of_now": "MAPLE's summary of {{bill}}, the bill that carries this proposal now.",
@@ -507,5 +508,34 @@
       "new": "New: nothing like it in {{bill}}",
       "removed": "Left out"
     }
+  },
+  "synthesis": {
+    "unchecked": "A draft no person has checked.",
+    "checked": "Checked by a person.",
+    "made": "Written by {{model}} on {{date}}.",
+    "heard_at": "Heard at",
+    "sides_one": "{{count}} speaker read: {{support}} in support, {{oppose}} opposed, {{neutral}} neutral, {{unclear}} unclear. {{stated}} said which side they were on; {{inferred}} did not say, and the side was read from what they said.",
+    "sides_other": "{{count}} speakers read: {{support}} in support, {{oppose}} opposed, {{neutral}} neutral, {{unclear}} unclear. {{stated}} said which side they were on; {{inferred}} did not say, and the side was read from what they said.",
+    "not_opinion": "People choose to testify, so this is not a measure of public opinion.",
+    "more": "Who spoke, their arguments, and what is still open",
+    "who": "Who spoke",
+    "arguments": "Arguments, the most widely made first",
+    "arguments_lead": "Each is a claim speakers made, with how many of the speakers read made it. It is given as they put it, not as MAPLE's view.",
+    "breadth_one": "{{count}} of {{total}}:",
+    "breadth_other": "{{count}} of {{total}}:",
+    "also": "Also raised",
+    "common": "Common ground",
+    "cruxes": "Open questions",
+    "cruxes_lead": "Where speakers differed, what each said, and what would settle it. MAPLE does not settle it.",
+    "would_settle": "Would settle it:",
+    "claims": "Claims checked against the bill's text",
+    "claims_lead": "Only claims an official source can settle are checked, and here only against S.867's text as filed. Opinions and predictions are not checked.",
+    "status": {
+      "accurate": "Accurate.",
+      "partly": "Partly.",
+      "not checked": "Not checked.",
+      "disputed": "Disputed."
+    },
+    "next": "What happened after the hearing is in \"How it moved\" above. Nothing here says the testimony caused it."
   }
 }
