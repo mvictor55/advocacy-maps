@@ -1,0 +1,132 @@
+import { chunk } from "lodash"
+import { app } from "../firebase"
+import { ThreadBill, unknownRefs } from "./threads"
+
+/**
+ * The titles and histories of many bills, read a few hundred at a time.
+ *
+ * The catalog counts the bill numbers its hearings' bills moved to, which
+ * takes the history of every bill heard in a session. The Firestore SDK reads
+ * whole documents, each with its bill's full text, so these are read through
+ * Firestore's REST API, which returns only the fields asked for. Like the
+ * SDK, it answers without a sign-in wherever the bills are public.
+ */
+
+const FIELDS = ["id", "content.Title", "history"]
+
+/** Bills to a request, and requests in flight at once. */
+const BATCH = 200
+const AT_ONCE = 8
+
+/** How many times lineage is followed on to bills not yet read: enough for a
+ * bill redrafted in committee, again in Ways and Means and again on the
+ * floor (loadHearing.ts follows a hearing's as far). */
+const MAX_STEPS = 5
+
+/** A field as the REST API writes it; only the kinds read here. */
+type Value = {
+  stringValue?: string
+  mapValue?: { fields?: Fields }
+  arrayValue?: { values?: Value[] }
+}
+type Fields = Record<string, Value | undefined>
+
+/** A bill's document as the REST API returns it. */
+export type RestDocument = { name: string; fields?: Fields }
+
+/** One answer of a batch: the document, or nothing for a bill MAPLE has no
+ * copy of. */
+type Read = { found?: RestDocument }
+
+/** Where the documents are, as a web address and as the path the API names
+ * them by. The emulator is used where the SDK uses it (firebase.ts). */
+function database() {
+  const emulated =
+    process.env.NODE_ENV !== "production" &&
+    ["1", "true"].includes(process.env.NEXT_PUBLIC_USE_EMULATOR ?? "")
+  const host =
+    process.env.SERVER_EMULATOR_HOST ??
+    process.env.NEXT_PUBLIC_EMULATOR_HOST ??
+    "127.0.0.1"
+  const origin = emulated
+    ? `http://${host}:8080`
+    : "https://firestore.googleapis.com"
+  const project = (app.options as { projectId?: string }).projectId
+  const path = `projects/${project}/databases/(default)/documents`
+  return { url: `${origin}/v1/${path}`, path }
+}
+
+/** A bill as threads read it, from its document. */
+export function toThreadBill(doc: RestDocument): ThreadBill {
+  const history = doc.fields?.history?.arrayValue?.values ?? []
+  const field = (entry: Value | undefined, name: string) =>
+    entry?.mapValue?.fields?.[name]?.stringValue
+  return {
+    id: doc.fields?.id?.stringValue ?? doc.name.split("/").pop()!,
+    title: (field(doc.fields?.content, "Title") ?? "").trim(),
+    actions: history.map(entry => field(entry, "Action") ?? ""),
+    lastDate: field(history[history.length - 1], "Date") ?? null
+  }
+}
+
+/** A bill's id as MAPLE writes it; anything else is not asked for. */
+const BILL_ID = /^[A-Za-z0-9]+$/
+
+/** The bills of a session by id, each with its title and history. A bill
+ * MAPLE has no copy of is left out. */
+export async function readHistories(
+  court: number,
+  ids: string[]
+): Promise<Map<string, ThreadBill>> {
+  const { url, path } = database()
+  const batches = chunk(
+    Array.from(new Set(ids)).filter(id => BILL_ID.test(id)),
+    BATCH
+  )
+  const bills = new Map<string, ThreadBill>()
+  for (const group of chunk(batches, AT_ONCE)) {
+    const answers = await Promise.all(
+      group.map(async batch => {
+        const res = await fetch(`${url}:batchGet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            documents: batch.map(
+              id => `${path}/generalCourts/${court}/bills/${id}`
+            ),
+            mask: { fieldPaths: FIELDS }
+          })
+        })
+        if (!res.ok) throw Error(`Reading bill histories: ${res.status}`)
+        return (await res.json()) as Read[]
+      })
+    )
+    for (const { found } of answers.flat()) {
+      if (!found) continue
+      const bill = toThreadBill(found)
+      bills.set(bill.id, bill)
+    }
+  }
+  return bills
+}
+
+/**
+ * The heard bills and the bills their lineage leads to, read a step at a
+ * time (threads.ts). A bill MAPLE has no copy of is skipped; whatever names
+ * it still counts it, by number.
+ */
+export async function readWithLater(
+  court: number,
+  heard: string[]
+): Promise<Map<string, ThreadBill>> {
+  const known = await readHistories(court, heard)
+  const tried = new Set(heard)
+  for (let step = 0; step < MAX_STEPS; step++) {
+    const next = unknownRefs(known).filter(id => !tried.has(id))
+    if (next.length === 0) break
+    next.forEach(id => tried.add(id))
+    for (const [id, bill] of await readHistories(court, next))
+      known.set(id, bill)
+  }
+  return known
+}

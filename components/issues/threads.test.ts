@@ -1,7 +1,9 @@
 import {
   deriveThreads,
+  laterNumbers,
   lineageLinks,
   lineageRefs,
+  studyOrders,
   ThreadBill,
   unknownRefs
 } from "./threads"
@@ -88,6 +90,75 @@ describe("lineageLinks and unknownRefs", () => {
   })
 })
 
+describe("studyOrders", () => {
+  it("finds the orders bills are sent to and the bills titled as one", () => {
+    const orders = studyOrders([
+      bill("H1", "An Act about ponds", ["Accompanied a study order, see H9"]),
+      bill("S1", "An Act about roads", [
+        "Accompanied a study order (under JR10), see S8"
+      ]),
+      bill("H7", "Study Order", []),
+      bill(
+        "H6",
+        "Order relative to authorizing the joint committee on Ponds to make an investigation and study of certain current House documents",
+        []
+      )
+    ])
+    expect([...orders].sort()).toEqual(["H6", "H7", "H9", "S8"])
+  })
+
+  it("leaves a resolve for a study, and an order naming itself, alone", () => {
+    const orders = studyOrders([
+      bill(
+        "H3",
+        "Resolve providing for an investigation and study by a special commission relative to ponds",
+        ["Accompanied a new draft, see H4"]
+      ),
+      bill("H9", "An Act about roads", ["Study order H9 reported"])
+    ])
+    expect(orders.size).toBe(0)
+  })
+
+  it("keeps a study order out of the bills to fetch next", () => {
+    const known = new Map(
+      [
+        bill("H1", "An Act about ponds", [
+          "Accompanied a study order, see H9",
+          "Accompanied by H9",
+          "Accompanied a new draft, see H4"
+        ]),
+        bill("H7", "Study Order", ["Accompanied by H2"])
+      ].map(b => [b.id, b])
+    )
+    expect(unknownRefs(known)).toEqual(["H4"])
+  })
+})
+
+describe("laterNumbers", () => {
+  const bills = new Map(
+    [
+      bill("H1", "An Act about ponds", ["Accompanied a new draft, see H4"]),
+      bill("S1", "An Act about ponds", ["Accompanied a new draft, see H4"]),
+      bill("H2", "An Act about roads", ["Accompanied a study order, see H9"]),
+      bill("H4", "An Act about ponds", [
+        "New draft of H1 and S1",
+        "New draft substituted, see H5"
+      ]),
+      bill("H5", "An Act about ponds", ["New draft of H4", "See S7"]),
+      bill("H8", "An Act about bridges", ["New draft of H3"])
+    ].map(b => [b.id, b])
+  )
+
+  it("counts the numbers the heard bills lead to, each once", () => {
+    expect(laterNumbers(["H1", "S1", "H2"], bills)).toEqual(["H4", "H5", "S7"])
+  })
+
+  it("leaves out a number already heard and the study orders", () => {
+    expect(laterNumbers(["H1", "H4", "H2"], bills)).toEqual(["S1", "H5", "S7"])
+    expect(laterNumbers(["H2"], bills)).toEqual([])
+  })
+})
+
 describe("deriveThreads", () => {
   it("leaves a bill nothing joins in a thread of its own", () => {
     const threads = deriveThreads([
@@ -113,6 +184,24 @@ describe("deriveThreads", () => {
       bill("H2", "An Act about roads", ["Accompanied a study order, see H9"])
     ])
     expect(threads.map(t => t.heard)).toEqual([["H1"], ["H2"]])
+  })
+
+  it("does not follow a study order a heard bill names as lineage does", () => {
+    // The order's own record lists every bill it gathered, in lineage's words.
+    const threads = deriveThreads(
+      [
+        bill("H1", "An Act about ponds", [
+          "Accompanied a study order, see H9",
+          "Accompanied by H9"
+        ]),
+        bill("H2", "An Act about roads", [])
+      ],
+      [bill("H9", "Study Order", ["Accompanied by H1", "Accompanied by H2"])]
+    )
+    expect(threads.map(t => [t.heard, t.later])).toEqual([
+      [["H1"], []],
+      [["H2"], []]
+    ])
   })
 
   it("keeps a bill named by lineage but never fetched, by its number", () => {

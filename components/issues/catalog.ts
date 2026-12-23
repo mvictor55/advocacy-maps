@@ -1,6 +1,8 @@
 import type { TopicKey } from "components/homepage/TopicChips"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
-import { Issue, IssueKey, ISSUES } from "../getStarted/issues"
+import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
+import { readWithLater } from "./histories"
+import { laterNumbers, ThreadBill } from "./threads"
 
 /**
  * The catalog: every committee hearing of a session that had bills on its
@@ -12,6 +14,11 @@ import { Issue, IssueKey, ISSUES } from "../getStarted/issues"
  * each under the committee's own name for it. Which committee is which issue
  * is written by hand there; which hearings exist, what they are called and
  * what they heard is read from the hearings search index.
+ *
+ * Beside the bills heard, the catalog counts the bill numbers they moved to:
+ * the redrafts, substitutes and other numbers the heard bills' histories lead
+ * to (threads.ts). Those never had a hearing of their own, so nothing else
+ * places them.
  */
 
 /** A hearing as the catalog lists it. */
@@ -35,6 +42,9 @@ export type CatalogIssue = {
   hearings: CatalogHearing[]
   /** The bills its hearings heard, each counted once. */
   billCount: number
+  /** The bill numbers those bills moved to that its hearings did not hear;
+   * null where the bills' histories could not be read. */
+  laterCount: number | null
 }
 
 export type Catalog = {
@@ -45,6 +55,9 @@ export type Catalog = {
   unplaced: CatalogHearing[]
   hearingCount: number
   billCount: number
+  /** The bill numbers the heard bills moved to that no hearing here heard;
+   * null where the bills' histories could not be read. */
+  laterCount: number | null
 }
 
 /** A hearing with the ids of the bills on its agenda, as the search index
@@ -93,17 +106,28 @@ const listed = ({ billIds, ...hearing }: IndexedHearing): CatalogHearing => ({
   billCount: billIds.length
 })
 
-const countBills = (hearings: IndexedHearing[]) =>
-  new Set(hearings.flatMap(h => h.billIds)).size
+const heardAt = (hearings: IndexedHearing[]) =>
+  Array.from(new Set(hearings.flatMap(h => h.billIds)))
+
+const countBills = (hearings: IndexedHearing[]) => heardAt(hearings).length
+
+const countLater = (
+  hearings: IndexedHearing[],
+  bills: Map<string, ThreadBill> | undefined
+) => (bills ? laterNumbers(heardAt(hearings), bills).length : null)
 
 /**
  * Hearings placed under the issues. A hearing an issue lists from another
  * committee is under both that issue and its own committee's; a hearing no
  * issue holds is unplaced. Hearings with no bills are left out.
+ *
+ * `bills` holds the heard bills' histories and those of the bills they lead
+ * to (histories.ts); without it the later bill numbers are not counted.
  */
 export function placeHearings(
   court: number,
-  hearings: IndexedHearing[]
+  hearings: IndexedHearing[],
+  bills?: Map<string, ThreadBill>
 ): Catalog {
   const withBills = hearings
     .filter(h => h.billIds.length > 0)
@@ -114,7 +138,8 @@ export function placeHearings(
       key: issue.key,
       topic: issue.topic,
       hearings: held.map(listed),
-      billCount: countBills(held)
+      billCount: countBills(held),
+      laterCount: countLater(held, bills)
     }
   })
   const topics = Array.from(new Set(ISSUES.map(i => i.topic)))
@@ -128,7 +153,8 @@ export function placeHearings(
       .filter(h => !ISSUES.some(issue => issueHolds(issue, h)))
       .map(listed),
     hearingCount: withBills.length,
-    billCount: countBills(withBills)
+    billCount: countBills(withBills),
+    laterCount: countLater(withBills, bills)
   }
 }
 
@@ -156,19 +182,32 @@ export async function listCourtHearings(
   return hearings
 }
 
+/** The histories of the hearings' bills and of the bills those lead to;
+ * nothing where they could not be read, so the catalog still lists what the
+ * search index has. */
+const historiesFor = (court: number, hearings: IndexedHearing[]) =>
+  readWithLater(court, heardAt(hearings)).catch(() => undefined)
+
 export async function loadCatalog(court: number): Promise<Catalog> {
-  return placeHearings(court, await listCourtHearings(court))
+  const hearings = await listCourtHearings(court)
+  return placeHearings(court, hearings, await historiesFor(court, hearings))
 }
 
-/** One issue of the catalog; null where the key is no issue's. */
+/** One issue of the catalog; null where the key is no issue's. Only its own
+ * hearings' bills are read. */
 export async function loadCatalogIssue(
   court: number,
   key: string
 ): Promise<CatalogIssue | null> {
-  const catalog = await loadCatalog(court)
+  if (!isIssue(key)) return null
+  const issue = issueOf(key)
+  const held = (await listCourtHearings(court)).filter(h =>
+    issueHolds(issue, h)
+  )
   return (
-    catalog.topics.flatMap(t => t.issues).find(issue => issue.key === key) ??
-    null
+    placeHearings(court, held, await historiesFor(court, held))
+      .topics.flatMap(t => t.issues)
+      .find(i => i.key === key) ?? null
   )
 }
 

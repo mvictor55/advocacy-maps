@@ -105,16 +105,85 @@ export function lineageLinks(bill: ThreadBill): ThreadLink[] {
   )
 }
 
+/** A study order as its own record titles it: "Study Order", or an order
+ * "authorizing the joint committee on … to make an investigation and study".
+ * A resolve "providing for an investigation and study" is a bill like any
+ * other. */
+const STUDY_ORDER_TITLE =
+  /^study order$|authorizing the (joint )?committees? on .+ to make an investigation and study/i
+
+/**
+ * The study orders among the bills at hand, and those they name: a bill
+ * another's record sends to "a study order", or one titled as a study order.
+ *
+ * A study order's own record names every bill it gathered in the words
+ * lineage uses ("Accompanied by H1581"), and a bill sent to one sometimes
+ * names it that way too. Followed, one study order would join every bill its
+ * committee set aside, so wherever lineage is followed a study order is
+ * neither reached nor followed.
+ */
+export function studyOrders(bills: Iterable<ThreadBill>): Set<string> {
+  const orders = new Set<string>()
+  for (const bill of bills) {
+    if (STUDY_ORDER_TITLE.test(bill.title.trim())) orders.add(bill.id)
+    for (const action of bill.actions) {
+      if (!/study order/i.test(action)) continue
+      for (const m of action.matchAll(BILL_NUMBER)) {
+        if (`${m[1]}${m[2]}` !== bill.id) orders.add(`${m[1]}${m[2]}`)
+      }
+    }
+  }
+  return orders
+}
+
 /** The bills not yet known that the known bills' lineage names: the next
- * bills to fetch when following a hearing's threads forward. */
+ * bills to fetch when following lineage forward. */
 export function unknownRefs(known: Map<string, ThreadBill>): string[] {
+  const orders = studyOrders(known.values())
   const refs = new Set<string>()
   for (const bill of known.values()) {
+    if (orders.has(bill.id)) continue
     for (const link of lineageLinks(bill)) {
-      if (!known.has(link.to)) refs.add(link.to)
+      if (!known.has(link.to) && !orders.has(link.to)) refs.add(link.to)
     }
   }
   return [...refs]
+}
+
+/** Lineage followed outward from the heard bills, through every bill at hand
+ * that it reaches. */
+function follow(heard: string[], bills: Map<string, ThreadBill>) {
+  const orders = studyOrders(bills.values())
+  const links: ThreadLink[] = []
+  const reached = new Set(heard)
+  const queue = [...heard]
+  for (let next = 0; next < queue.length; next++) {
+    const bill = bills.get(queue[next])
+    if (!bill || orders.has(bill.id)) continue
+    for (const link of lineageLinks(bill)) {
+      if (orders.has(link.to)) continue
+      links.push(link)
+      if (!reached.has(link.to)) {
+        reached.add(link.to)
+        queue.push(link.to)
+      }
+    }
+  }
+  return { links, reached }
+}
+
+/**
+ * The bill numbers the heard bills' lineage leads to that are not among
+ * them, in the order the record leads to them. `bills` holds the heard bills
+ * and any further bills the caller fetched by following lineage; a bill
+ * named but not fetched is still counted, by number alone.
+ */
+export function laterNumbers(
+  heard: string[],
+  bills: Map<string, ThreadBill>
+): string[] {
+  const own = new Set(heard)
+  return [...follow(heard, bills).reached].filter(id => !own.has(id))
 }
 
 /**
@@ -138,20 +207,10 @@ export function deriveThreads(
   // The links: lineage outward from the heard bills, through the fetched
   // bills each one reaches, then titles among the heard bills. A fetched
   // bill no heard bill reaches is left out.
-  const links: ThreadLink[] = []
-  const reached = new Set<string>(heardIds)
-  const queue = heard.map(b => b.id)
-  while (queue.length > 0) {
-    const bill = bills.get(queue.shift()!)
-    if (!bill) continue
-    for (const link of lineageLinks(bill)) {
-      links.push(link)
-      if (!reached.has(link.to)) {
-        reached.add(link.to)
-        queue.push(link.to)
-      }
-    }
-  }
+  const { links, reached } = follow(
+    heard.map(b => b.id),
+    bills
+  )
   for (const group of groupByTitle(heard)) {
     for (let i = 1; i < group.bills.length; i++) {
       links.push({

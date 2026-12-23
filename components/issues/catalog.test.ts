@@ -68,6 +68,7 @@ describe("placeHearings", () => {
       label: "Hearing 10",
       billCount: 3
     })
+    expect(housing.laterCount).toBeNull()
   })
 
   it("counts a bill heard twice once", () => {
@@ -95,6 +96,44 @@ describe("placeHearings", () => {
     ])
     expect(catalog.topics.flatMap(t => t.issues)).toHaveLength(29)
     expect(issueIn(catalog, "schools").hearings).toEqual([])
+  })
+})
+
+describe("placeHearings with the bills' histories", () => {
+  const bill = (id: string, actions: string[]) => ({ id, title: id, actions })
+  const hearings = [
+    hearing(10, "J28", ["H1", "H2"]),
+    hearing(30, "J27", ["H3", "H4"])
+  ]
+  const bills = new Map(
+    [
+      bill("H1", ["Accompanied a new draft, see H9"]),
+      bill("H2", ["Accompanied a study order, see H8"]),
+      // A transportation bill redrafted into a bill the housing hearing heard.
+      bill("H3", ["Accompanied a new draft, see H2"]),
+      bill("H4", []),
+      bill("H9", ["New draft of H1", "New draft substituted, see H10"])
+    ].map(b => [b.id, b])
+  )
+  const catalog = placeHearings(194, hearings, bills)
+
+  it("counts the bill numbers an issue's bills moved to", () => {
+    expect(issueIn(catalog, "housing").laterCount).toBe(2)
+  })
+
+  it("counts a number another issue heard for the issue it was not heard by", () => {
+    expect(issueIn(catalog, "transportation").laterCount).toBe(1)
+  })
+
+  it("counts for the session only the numbers no hearing heard", () => {
+    expect(catalog.laterCount).toBe(2)
+    expect(issueIn(catalog, "schools").laterCount).toBe(0)
+  })
+
+  it("counts none where the histories could not be read", () => {
+    const bare = placeHearings(194, hearings)
+    expect(bare.laterCount).toBeNull()
+    expect(issueIn(bare, "housing").laterCount).toBeNull()
   })
 })
 

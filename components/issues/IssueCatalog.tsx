@@ -186,13 +186,23 @@ function HearingList({
   )
 }
 
-function IssueNumbers({ issue }: { issue: CatalogIssue }) {
+function IssueNumbers({
+  issue,
+  later = false
+}: {
+  issue: CatalogIssue
+  /** Whether to count the later bill numbers too, where there is room. */
+  later?: boolean
+}) {
   const { t } = useTranslation("issues")
   return (
     <Numbers>
       {t("catalog.sub_issues", { count: issue.hearings.length })}
       {" · "}
       {t("bill_count", { count: issue.billCount })}
+      {later &&
+        !!issue.laterCount &&
+        ` · ${t("catalog.later", { count: issue.laterCount })}`}
     </Numbers>
   )
 }
@@ -217,11 +227,15 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
           <li>{t("catalog.issue_count", { count: issues.length })}</li>
           <li>{t("catalog.sub_issues", { count: catalog.hearingCount })}</li>
           <li>{t("bill_count", { count: catalog.billCount })}</li>
+          {catalog.laterCount !== null && (
+            <li>{t("catalog.later", { count: catalog.laterCount })}</li>
+          )}
         </Glance>
         <About>
           <summary>{t("catalog.about.summary")}</summary>
           <p>{t("catalog.about.issues")}</p>
           <p>{t("catalog.about.sub_issues")}</p>
+          <p>{t("catalog.about.later")}</p>
           <p>{t("catalog.about.limits")}</p>
         </About>
       </Header>
@@ -258,7 +272,7 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
                 <IssueFold key={issue.key}>
                   <summary>
                     <IssueName>{t(`catalog.issues.${issue.key}`)}</IssueName>
-                    <IssueNumbers issue={issue} />
+                    <IssueNumbers issue={issue} later />
                   </summary>
                   <DottedInternal href={issueHref(catalog.court, issue.key)}>
                     {t("catalog.open_issue")}
@@ -315,6 +329,9 @@ export function IssueOutline({
         <Glance aria-label={t("glance.label")}>
           <li>{t("catalog.sub_issues", { count: issue.hearings.length })}</li>
           <li>{t("bill_count", { count: issue.billCount })}</li>
+          {issue.laterCount !== null && (
+            <li>{t("catalog.later", { count: issue.laterCount })}</li>
+          )}
         </Glance>
       </Header>
       <Section aria-labelledby="sub-issues-title">

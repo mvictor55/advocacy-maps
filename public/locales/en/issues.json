@@ -143,10 +143,13 @@
     "issue_count_other": "{{count}} issues",
     "sub_issues_one": "{{count}} sub-issue",
     "sub_issues_other": "{{count}} sub-issues",
+    "later_one": "{{count}} later bill number",
+    "later_other": "{{count}} later bill numbers",
     "about": {
       "summary": "About this list and how it was made",
       "issues": "An issue is what one committee, or two, works on. MAPLE wrote the issue names and chose which committee belongs to which issue. A few hearings held by other committees are listed under an issue because their own titles name it.",
       "sub_issues": "A sub-issue is one committee hearing. Its name is the topic the committee gave the hearing, and its bills are the bills on that hearing's agenda. MAPLE did not write the names or choose the bills.",
+      "later": "A later bill number is a redraft, a substitute or another bill number that the history of a heard bill leads to. These never had a hearing of their own, so they are counted here and listed on each sub-issue's page. A study order is not counted: it gathers unrelated bills a committee set aside.",
       "limits": "This is a draft for review. A bill that never had a hearing is not here. A hearing can cover several unrelated subjects, and some hearings have no title. Hearings MAPLE has not recorded are missing."
     },
     "open_issue": "Open this issue's page",

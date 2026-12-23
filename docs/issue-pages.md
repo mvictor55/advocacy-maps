@@ -89,10 +89,11 @@ bills that move together.
   guided sign-up's list (`components/getStarted/issues.ts`, copied here from
   that branch unchanged, with `hearings.ts`). The hearings, their names and
   their bill counts are read from the hearings search index. A hearing held by
-  a committee no issue has is listed at the foot of the page.
+  a committee no issue has is listed at the foot of the page. Beside the bills
+  heard, the page counts the later bill numbers they moved to (below).
 - **`/issues/[court]/[id]`** now also answers for an issue of the catalog,
-  with a list of its hearings. An issue written by hand in `issues.ts` keeps
-  its fuller page.
+  with a list of its hearings and the same count for the issue. An issue
+  written by hand in `issues.ts` keeps its fuller page.
 - **`/issues/[court]/[id]/[hearing]`** is a hearing's page under an issue
   (`loadHearing.ts`, `HearingThreads.tsx`). `[hearing]` is the Legislature's
   number for it. The issue must have the hearing: by its `hearingId` for a
@@ -120,7 +121,11 @@ recently. The page lists the reason for every link.
 What is left out on purpose:
 
 - A study order is not lineage. It gathers unrelated bills a committee set
-  aside, so the bills in one are not joined.
+  aside, so the bills in one are not joined. Its own record lists every bill
+  it gathered in the words lineage uses ("Accompanied by H1581"), and a bill
+  sent to one sometimes names it that way too, so a study order is neither
+  reached nor followed (`studyOrders`). It is known by another bill's record
+  sending that bill to "a study order", or by its own title.
 - Nor is "Reported on a part of", which ties a bill only to a larger one, or
   a pointer to a report, a message or a vote.
 - Nothing is joined by subject. Two bills on one subject that the record does
@@ -133,6 +138,22 @@ of the method. The record joins the biometric bills to the data privacy
 thread, because one of them shares a title with a bill folded into the data
 privacy draft. And it keeps a House data breach bill apart from two Senate
 ones on the same subject, because nothing on record ties them.
+
+### Later bill numbers
+
+A redraft, a substitute or a bill reported out of Ways and Means gets a new
+number and no hearing of its own, so no hearing places it under an issue. The
+catalog and an issue's page count these as later bill numbers: the numbers the
+histories of the bills heard lead to, by the same lineage threads use
+(`laterNumbers`). For an issue, a number another issue's hearing heard counts
+too, where the record leads to it; for the session, only numbers no hearing
+heard.
+
+The count takes the history of every bill heard, several thousand for the
+catalog. `histories.ts` reads them through Firestore's REST API, two hundred
+bills to a request, because it returns only the title and history where the
+SDK would read each bill's full text. Lineage is followed from the bills
+heard, five steps at most. Where the read fails the pages show no count.
 
 ### A hearing's page
 
@@ -165,4 +186,11 @@ here: nothing on MAPLE backs them for a hearing yet.
 - The issue names are in `issues.json` under `catalog.issues`, a copy of the
   guided sign-up's. When that branch merges, keep one.
 - A hearing's page reads every bill on its agenda and the bills those lead
-  to on each request, as an issue's page does.
+  to on each request, as an issue's page does. The catalog reads the history
+  of every bill heard in the session on each request the CDN does not answer.
+  A job that stores each bill's thread would replace both.
+- Lineage is followed outward from the bills heard. A later number whose own
+  history names a heard bill, where that bill's history does not name it
+  back, is not reached, so it is not counted or listed. Finding those takes
+  reading every bill of the session, which the stored threads would do.
+- Study orders are left out of threads and are not listed anywhere yet.
