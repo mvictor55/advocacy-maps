@@ -1,6 +1,6 @@
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
@@ -26,15 +26,6 @@ const Figure = styled.figure`
     line-height: 1.5;
     color: var(--maple-text-muted);
   }
-  /* Said only where the picture may be wider than the screen. */
-  figcaption span[data-narrow] {
-    display: none;
-  }
-  @media (max-width: 47.99rem) {
-    figcaption span[data-narrow] {
-      display: inline;
-    }
-  }
 `
 
 /** A thread that changed number many times is wider than a phone; it slides
@@ -53,7 +44,7 @@ const Slide = styled.div`
  * of half a dozen such days still fits one. */
 const Plot = styled.div`
   position: relative;
-  --day: 2rem;
+  --day: 1.875rem;
 
   @media (min-width: 48rem) {
     --day: 2.75rem;
@@ -276,10 +267,12 @@ export function LineagePicture({
   // A picture wider than its frame opens at its end: where the proposal is
   // now.
   const slide = useRef<HTMLDivElement>(null)
+  const [slides, setSlides] = useState(false)
   useEffect(() => {
     const frame = slide.current
-    if (frame && frame.scrollWidth > frame.clientWidth)
-      frame.scrollLeft = frame.scrollWidth
+    if (!frame || frame.scrollWidth <= frame.clientWidth + 1) return
+    frame.scrollLeft = frame.scrollWidth
+    setSlides(true)
   }, [])
 
   return (
@@ -382,9 +375,7 @@ export function LineagePicture({
         {t("thread.picture.caption")}
         {hearingDay && ` ${t("thread.picture.caption_hearing")}`}{" "}
         {t("thread.picture.caption_scale")}
-        {knots.length > 4 && (
-          <span data-narrow> {t("thread.picture.caption_slide")}</span>
-        )}
+        {slides && ` ${t("thread.picture.caption_slide")}`}
       </figcaption>
     </Figure>
   )
