@@ -1,10 +1,15 @@
 import type { TopicKey } from "components/homepage/TopicChips"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
-import { readWithLater } from "./histories"
+import { readHistories, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { Stage, STAGES, stageOf } from "./stage"
-import { deriveThreads, laterNumbers, ThreadBill } from "./threads"
+import {
+  deriveThreads,
+  laterNumbers,
+  studyOrderRefs,
+  ThreadBill
+} from "./threads"
 
 /**
  * The catalog: every committee hearing of a session that had bills on its
@@ -202,7 +207,7 @@ export async function listCourtHearings(
 /** The histories of the hearings' bills and of the bills those lead to;
  * nothing where they could not be read, so the catalog still lists what the
  * search index has. */
-const historiesFor = (court: number, hearings: IndexedHearing[]) =>
+export const historiesFor = (court: number, hearings: IndexedHearing[]) =>
   readWithLater(court, heardAt(hearings)).catch(() => undefined)
 
 export async function loadCatalog(court: number): Promise<Catalog> {
@@ -298,6 +303,50 @@ export function movedThreads(
     .map(({ last: _, ...thread }) => thread)
 }
 
+/** A study order, with the bills heard under an issue that were sent to
+ * it. A study order ends a bill for the session unless the committee takes
+ * it up again; it is a bill number of its own, with a record of its own. */
+export type StudyOrder = {
+  id: string
+  /** Its title as recorded; "" where MAPLE has no record of the order. */
+  title: string
+  /** Each bill with the hearing whose page has its thread. */
+  bills: { id: string; title: string; hearingId: number }[]
+}
+
+/**
+ * The bills of some hearings that a study order took, by the order. A
+ * bill's record names its order ("Accompanied a study order, see H4714");
+ * one sent to study twice is listed under the later order. A bill heard at
+ * two of the hearings is listed once, under the earlier.
+ */
+export function sentToStudy(
+  hearings: IndexedHearing[],
+  bills: Map<string, ThreadBill>
+): Map<string, StudyOrder["bills"]> {
+  const byOrder = new Map<string, StudyOrder["bills"]>()
+  const seen = new Set<string>()
+  for (const hearing of [...hearings].sort(
+    (a, b) => a.startsAt - b.startsAt || a.id - b.id
+  )) {
+    for (const id of hearing.billIds) {
+      const bill = bills.get(id)
+      if (!bill || seen.has(id)) continue
+      seen.add(id)
+      const orders = bill.actions
+        .flatMap(studyOrderRefs)
+        .filter(order => order !== id)
+      const order = orders[orders.length - 1]
+      if (!order) continue
+      byOrder.set(order, [
+        ...(byOrder.get(order) ?? []),
+        { id, title: bill.title, hearingId: hearing.id }
+      ])
+    }
+  }
+  return byOrder
+}
+
 /** An issue of the catalog as its own page shows it. */
 export type IssueOutlineRead = {
   issue: CatalogIssue
@@ -307,6 +356,8 @@ export type IssueOutlineRead = {
   /** How far each hearing's bills got, by the hearing's number; empty where
    * the histories could not be read. */
   byHearing: Record<number, Progress>
+  /** The study orders that took the issue's bills, the largest first. */
+  study: StudyOrder[]
 }
 
 /** One issue of the catalog with what its page adds: the threads that
@@ -326,8 +377,29 @@ export async function loadIssueOutline(
     .find(i => i.key === key)
   if (!placed) return null
   const progress = bills ? progressReader(bills) : null
+  const sent = bills
+    ? sentToStudy(held, bills)
+    : new Map<string, StudyOrder["bills"]>()
+  // The orders' own records, for their titles. Without them an order is
+  // listed by its number alone.
+  const orders =
+    sent.size > 0
+      ? await readHistories(court, [...sent.keys()]).catch(
+          () => new Map<string, ThreadBill>()
+        )
+      : new Map<string, ThreadBill>()
+  const study = [...sent]
+    .map(
+      ([id, list]): StudyOrder => ({
+        id,
+        title: orders.get(id)?.title ?? "",
+        bills: list
+      })
+    )
+    .sort((a, b) => b.bills.length - a.bills.length || a.id.localeCompare(b.id))
   return {
     issue: placed,
+    study,
     moved: bills ? movedThreads(held, bills) : null,
     byHearing: progress
       ? Object.fromEntries(held.map(h => [h.id, progress(h.billIds)]))

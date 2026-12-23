@@ -212,7 +212,16 @@
       "passed_other": "{{count}} passed a chamber",
       "law_one": "{{count}} became law",
       "law_other": "{{count}} became law"
-    }
+    },
+    "study": {
+      "title": "Sent to study",
+      "lead_one": "{{count}} bill heard under this issue was sent to a study order. That ends a bill for the session unless the committee takes it up again. Each order is listed with the bills it took.",
+      "lead_other": "{{count, number}} bills heard under this issue were sent to a study order. That ends a bill for the session unless the committee takes it up again. Each order is listed with the bills it took.",
+      "order": "Study order {{bill}}",
+      "record": "See {{bill}}'s record"
+    },
+    "money_lead": "An appropriations bill or a bond bill is not about one issue, and a large bill often takes in proposals heard under several.",
+    "money_link": "See the budget, bond and omnibus bills"
   },
   "hearing": {
     "eyebrow": "Sub-issue · {{court}}th General Court",
@@ -355,7 +364,8 @@
     "step": {
       "undated": "No date on record",
       "tally": "{{yeas}} to {{nays}}",
-      "with": "with {{bills}}"
+      "with": "with {{bills}}",
+      "order": "in study order"
     },
     "chamber": {
       "House": "House",
@@ -433,6 +443,29 @@
       "count_other": "{{bill}}: {{count}} disclosures, for {{clients}} clients",
       "positions": "{{support}} in support, {{oppose}} opposed, {{neutral}} neutral, {{none}} gave no position.",
       "open": "See them in the Lobbying Explorer"
+    }
+  },
+  "money": {
+    "eyebrow": "{{court}}th General Court",
+    "title": "Budget, bond and omnibus bills",
+    "lead": "The bills that fund the government, and the bills that took in proposals heard separately. A proposal's thread often ends in one of these. They are found by the rules below, each from the Legislature's record, so a bill the rules miss is not here.",
+    "none": "None found.",
+    "numbers_one": "{{count}} bill number",
+    "numbers_other": "{{count}} bill numbers",
+    "took_in_one": "took in {{count}} bill heard at a hearing",
+    "took_in_other": "took in {{count}} bills heard at hearings",
+    "appropriations": {
+      "title": "Appropriations bills",
+      "rule": "Bills whose titles begin \"An Act making appropriations\" or \"An Act making certain appropriations\". One title is often several bills: each chamber's version, and each later draft. A supplemental budget's title is the same each time, so separate supplemental budgets share a group."
+    },
+    "bonds": {
+      "title": "Bond bills",
+      "rule": "Bills whose titles begin \"An Act financing\" or \"An Act providing for the financing\", or that set the terms of bonds to be issued by the Commonwealth. A bond bill under another title is not found by this rule; it may be among the omnibus bills below."
+    },
+    "omnibus": {
+      "title": "Other bills that took in many",
+      "rule_one": "Any other bill that the record leads to from at least {{count}} bill heard at a hearing. Where such a bill changed number afterwards, only its latest number is listed.",
+      "rule_other": "Any other bill that the record leads to from at least {{count}} bills heard at hearings. Where such a bill changed number afterwards, only its latest number is listed."
     }
   }
 }

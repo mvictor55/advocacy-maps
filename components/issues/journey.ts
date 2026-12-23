@@ -1,7 +1,7 @@
 import { isRollCall, parseRollCallLine } from "../bill/rollCalls"
 import { oneLineActionText } from "../bill/v2/actionText"
 import { CONFERENCE, ENGROSSED, LAW, REPORTED } from "./stage"
-import { lineageRefs } from "./threads"
+import { lineageRefs, studyOrderRefs } from "./threads"
 
 /**
  * A thread's record in date order: the actions on any of its bill numbers
@@ -56,7 +56,8 @@ export type JourneyStep = {
   action: string | null
   /** The roll call the line cites, as it gives the tally. */
   tally: { yeas: number; nays: number } | null
-  /** For a move: the other bills its line names. Empty otherwise. */
+  /** For a move: the other bills its line names. For a step to study: the
+   * study order. Empty otherwise. */
   names: string[]
 }
 
@@ -133,8 +134,13 @@ export function journeyOf(
       const kind = kindOf(line.action, line.branch)
       if (!kind) continue
       const text = oneLineActionText(line.action)
-      const names =
-        kind === "moved" ? lineageRefs(text).filter(ref => ref !== bill.id) : []
+      const names = (
+        kind === "moved"
+          ? lineageRefs(text)
+          : kind === "study"
+          ? studyOrderRefs(text)
+          : []
+      ).filter(ref => ref !== bill.id)
       if (kind === "moved") {
         const pairs = names.map(ref => pair(bill.id, ref))
         if (pairs.length === 0 || pairs.every(p => told.has(p))) continue

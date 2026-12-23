@@ -5,6 +5,7 @@ import {
   issueHref,
   movedThreads,
   placeHearings,
+  sentToStudy,
   threadHref
 } from "./catalog"
 import { issueOf } from "../getStarted/issues"
@@ -254,5 +255,47 @@ describe("threadHref", () => {
     expect(threadHref(194, "health-costs", 5162, "S867")).toBe(
       "/issues/194/health-costs/5162/S867"
     )
+  })
+})
+
+describe("sentToStudy", () => {
+  const at = (id: number, startsAt: number, billIds: string[]) => ({
+    id,
+    startsAt,
+    committee: "Joint Committee on Ponds",
+    committeeCode: "J21",
+    label: "Ponds",
+    billIds
+  })
+  const record = (id: string, actions: string[]) => ({
+    id,
+    title: `An Act about ${id}`,
+    actions
+  })
+  const bills = new Map(
+    [
+      record("H1", ["Accompanied a study order, see H70"]),
+      record("S2", ["Accompanied a study order, see H70"]),
+      // Sent to study twice: listed under the later order.
+      record("H3", [
+        "Accompanied a study order, see H70",
+        "Accompanied a study order, see S80"
+      ]),
+      record("H4", ["Bill reported favorably by committee"])
+    ].map(bill => [bill.id, bill])
+  )
+
+  it("lists each bill under its study order, with the hearing it was first heard at", () => {
+    const sent = sentToStudy(
+      [at(2, 2000, ["S2", "H1", "H3", "H4"]), at(1, 1000, ["H1", "H9"])],
+      bills
+    )
+    expect(Object.fromEntries(sent)).toEqual({
+      H70: [
+        { id: "H1", title: "An Act about H1", hearingId: 1 },
+        { id: "S2", title: "An Act about S2", hearingId: 2 }
+      ],
+      S80: [{ id: "H3", title: "An Act about H3", hearingId: 2 }]
+    })
   })
 })

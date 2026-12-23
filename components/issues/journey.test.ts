@@ -174,5 +174,7 @@ describe("journeyOf", () => {
       ["2025-03-01", "reported", "Bill reported favorably by committee"],
       [null, "study", "Accompanied a study order, see H50"]
     ])
+    // A step to study names its order.
+    expect(steps[2].names).toEqual(["H50"])
   })
 })

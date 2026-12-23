@@ -9,7 +9,7 @@ import {
 } from "../conference/styles"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
-import { Internal } from "../links"
+import { Internal, maple } from "../links"
 import {
   Catalog,
   CatalogHearing,
@@ -17,6 +17,7 @@ import {
   hearingHref,
   issueHref,
   MovedThread,
+  StudyOrder,
   threadHref
 } from "./catalog"
 import { shortTitle } from "./HearingThreads"
@@ -373,6 +374,15 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
           </Topics>
         </AllFold>
       </Section>
+      <Section aria-labelledby="money-title">
+        <SectionTitle id="money-title">{t("money.title")}</SectionTitle>
+        <Line>
+          {t("catalog.money_lead")}{" "}
+          <DottedInternal href={`/issues/${catalog.court}/budget-and-bonds`}>
+            {t("catalog.money_link")}
+          </DottedInternal>
+        </Line>
+      </Section>
       {catalog.unplaced.length > 0 && (
         <Section aria-labelledby="unplaced-title">
           <SectionTitle id="unplaced-title">
@@ -392,10 +402,13 @@ export function IssueOutline({
   court,
   issue,
   moved = null,
-  byHearing = {}
+  byHearing = {},
+  study = []
 }: {
   court: number
   issue: CatalogIssue
+  /** The study orders that took the issue's bills. */
+  study?: StudyOrder[]
   /** The issue's threads that passed a chamber; null where they could not
    * be read. */
   moved?: MovedThread[] | null
@@ -491,6 +504,53 @@ export function IssueOutline({
           <Line>{t("catalog.no_hearings")}</Line>
         )}
       </Section>
+      {study.length > 0 && (
+        <Section id="study" aria-labelledby="study-title">
+          <SectionTitle id="study-title">
+            {t("catalog.study.title")}
+          </SectionTitle>
+          <Line>
+            {t("catalog.study.lead", {
+              count: study.reduce((n, order) => n + order.bills.length, 0)
+            })}
+          </Line>
+          {study.map(order => (
+            <IssueFold key={order.id}>
+              <summary>
+                <IssueName>
+                  {t("catalog.study.order", { bill: formatBillId(order.id) })}
+                </IssueName>
+                <span>{t("bill_count", { count: order.bills.length })}</span>
+              </summary>
+              <Line>
+                {order.title && `${order.title} `}
+                <DottedInternal href={maple.bill({ court, id: order.id })}>
+                  {t("catalog.study.record", { bill: formatBillId(order.id) })}
+                </DottedInternal>
+              </Line>
+              <Hearings>
+                {order.bills.map(bill => (
+                  <li key={bill.id}>
+                    <DottedInternal
+                      href={threadHref(
+                        court,
+                        issue.key,
+                        bill.hearingId,
+                        bill.id
+                      )}
+                    >
+                      {bill.title
+                        ? shortTitle(bill.title)
+                        : formatBillId(bill.id)}
+                    </DottedInternal>
+                    <Meta>{formatBillId(bill.id)}</Meta>
+                  </li>
+                ))}
+              </Hearings>
+            </IssueFold>
+          ))}
+        </Section>
+      )}
     </PageColumn>
   )
 }

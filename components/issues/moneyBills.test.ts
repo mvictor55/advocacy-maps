@@ -1,0 +1,100 @@
+import { byTitle, moneyKindOf, omnibusOf, takenIn } from "./moneyBills"
+import type { ThreadBill } from "./threads"
+
+describe("moneyKindOf", () => {
+  it("reads an appropriations bill and a bond bill by its title", () => {
+    expect(
+      moneyKindOf(
+        "An Act making appropriations for the fiscal year 2026 to provide for supplementing certain existing appropriations and for certain other activities and projects"
+      )
+    ).toBe("appropriations")
+    expect(
+      moneyKindOf(
+        "An Act making certain appropriations for fiscal year 2026 before final action on the General Appropriation Bill"
+      )
+    ).toBe("appropriations")
+    expect(
+      moneyKindOf(
+        "An Act financing long-term improvements to municipal roads and bridges"
+      )
+    ).toBe("bonds")
+    expect(
+      moneyKindOf(
+        "An Act providing for the terms of certain bonds for transportation purposes to be issued by the Commonwealth"
+      )
+    ).toBe("bonds")
+  })
+
+  it("leaves a bill that only mentions bonds or financing where it is", () => {
+    for (const title of [
+      "An Act relative to surety bonds",
+      "An Act establishing a Massachusetts Baby Bonds program",
+      "An Act authorizing the town of Nantucket to issue pension obligation bonds or notes",
+      "An Act to preserve family and sibling bonds for children in foster care",
+      "An Act relative to litigation financing",
+      "An Act updating the public financing law",
+      "FY2026 Supplemental Appropriations"
+    ])
+      expect(moneyKindOf(title)).toBeNull()
+  })
+})
+
+const bill = (
+  id: string,
+  actions: string[],
+  lastDate = "2026-01-01T00:00:00"
+): ThreadBill => ({ id, title: `An Act about ${id}`, actions, lastDate })
+
+describe("takenIn and omnibusOf", () => {
+  // Three heard bills go into a new draft, which is then reprinted under
+  // another number; a fourth goes to a draft of its own.
+  const bills = new Map(
+    [
+      bill("H1", ["Accompanied a new draft, see H90"]),
+      bill("H2", ["Accompanied a new draft, see H90"]),
+      bill("S3", ["Accompanied H90"]),
+      bill("H90", ["Reprinted, as amended, see H95"], "2026-03-01T00:00:00"),
+      bill("H95", ["H90, reprinted as amended"], "2026-04-01T00:00:00"),
+      bill("H4", ["Accompanied a new draft, see H80"]),
+      bill("H80", ["New draft of H4"]),
+      bill("H5", ["Accompanied a study order, see H70"])
+    ].map(b => [b.id, b])
+  )
+  const into = takenIn(["H1", "H2", "S3", "H4", "H5", "H1"], bills)
+
+  it("finds the heard bills that lead to each later bill, and none through a study order", () => {
+    expect([...into.get("H90")!].sort()).toEqual(["H1", "H2", "S3"])
+    expect([...into.get("H95")!].sort()).toEqual(["H1", "H2", "S3"])
+    expect([...into.get("H80")!]).toEqual(["H4"])
+    expect(into.has("H70")).toBe(false)
+  })
+
+  it("lists a bill that took in enough, once, under its latest number", () => {
+    const omnibus = omnibusOf(into, bills, new Set(), 3)
+    expect(omnibus.map(b => [b.id, b.tookIn])).toEqual([["H95", 3]])
+    // Left out where it is already listed as a budget or bond bill.
+    expect(omnibusOf(into, bills, new Set(["H90", "H95"]), 3)).toEqual([])
+  })
+})
+
+describe("byTitle", () => {
+  it("groups the versions of one bill, the latest first, and the largest group first", () => {
+    const money = (id: string, title: string, last: string) => ({
+      id,
+      title,
+      stage: "filed" as const,
+      tookIn: 0,
+      last
+    })
+    expect(
+      byTitle([
+        money("H1", "An Act financing ponds", "2026-01-01"),
+        money("H2", "An Act making appropriations for ponds.", "2026-02-01"),
+        money("S3", "An Act making appropriations for ponds", "2026-03-01")
+      ]).map(g => [g.title, g.bills.map(b => b.id)])
+    ).toEqual([
+      ["An Act making appropriations for ponds", ["S3", "H2"]],
+      ["An Act financing ponds", ["H1"]]
+    ])
+  })
+})

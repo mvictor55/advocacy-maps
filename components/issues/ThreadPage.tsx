@@ -322,7 +322,22 @@ function Step({
             </span>
           ))}
           {step.names.length > 0 &&
-            ` ${t("thread.step.with", { bills: billList(step.names) })}`}
+            (step.kind === "study" ? (
+              <>
+                {" "}
+                {t("thread.step.order")}{" "}
+                {step.names.map((id, i) => (
+                  <span key={id}>
+                    {i > 0 && ", "}
+                    <DottedInternal href={maple.bill({ court, id })}>
+                      {formatBillId(id)}
+                    </DottedInternal>
+                  </span>
+                ))}
+              </>
+            ) : (
+              ` ${t("thread.step.with", { bills: billList(step.names) })}`
+            ))}
         </Refs>
         {step.action ? (
           <Words>

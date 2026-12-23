@@ -140,6 +140,13 @@ export function studyOrders(bills: Iterable<ThreadBill>): Set<string> {
   return orders
 }
 
+/** The study orders a line of a bill's history sends it to: the bill
+ * numbers a line about a study order names. */
+export const studyOrderRefs = (action: string): string[] =>
+  /study order/i.test(action)
+    ? Array.from(action.matchAll(BILL_NUMBER), m => `${m[1]}${m[2]}`)
+    : []
+
 /** The bills not yet known that the known bills' lineage names: the next
  * bills to fetch when following lineage forward. */
 export function unknownRefs(known: Map<string, ThreadBill>): string[] {

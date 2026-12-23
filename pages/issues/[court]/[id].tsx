@@ -42,6 +42,7 @@ export default createPage<Props>({
           issue={props.issue}
           moved={props.moved}
           byHearing={props.byHearing}
+          study={props.study}
         />
       )}
     </>
