@@ -19,6 +19,12 @@ jest.mock("next-i18next", () => ({
 
 // The page reads its feature flags, which can be set from the address.
 jest.mock("next/router", () => ({ useRouter: () => ({ query: {} }) }))
+// The follow button has its own tests; here it is a mark that it is there.
+jest.mock("./FollowThread", () => ({
+  FollowThread: ({ thread }: { thread: { billIds: string[] } }) => (
+    <button type="button">follow {thread.billIds.join(" ")}</button>
+  )
+}))
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../db/lobbying", () => ({
   fetchFilingsForBill: jest.fn(async (_court: number, id: string) =>
@@ -442,6 +448,15 @@ describe("ThreadPage", () => {
     expect(
       screen.queryByRole("list", { name: "thread.nav.text" })
     ).not.toBeInTheDocument()
+  })
+
+  it("offers to follow the thread across all its bill numbers", () => {
+    render(<ThreadPage {...page()} />)
+    expect(
+      screen.getByRole("button", {
+        name: "follow S867 S3116 S3141 H5618 H5630"
+      })
+    ).toBeInTheDocument()
   })
 
   it("leads on to the hearing's other threads and back to the sub-issue", () => {

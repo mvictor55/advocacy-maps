@@ -13,6 +13,7 @@ import { isIssue, issueOf } from "../getStarted/issues"
 import { External, Internal, maple } from "../links"
 import { compareHref, hearingHref, threadHref } from "./catalog"
 import { useFlags } from "../featureFlags"
+import { FollowThread } from "./FollowThread"
 import { splitTerms } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import {
@@ -628,6 +629,16 @@ export function ThreadPage({
               {t("hearing.write", { bill: now })}
             </Primary>
           </div>
+          <FollowThread
+            thread={{
+              court: issue.court,
+              issueId: issue.id,
+              hearingId: hearing.eventId,
+              billId: thread.id,
+              title: carriedBy.title,
+              billIds: [...heard, ...later].map(b => b.id)
+            }}
+          />
         </Testify>
       </Top>
       {conference && <ConferenceCallout conference={conference} of="thread" />}

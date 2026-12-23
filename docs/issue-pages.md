@@ -263,11 +263,53 @@ The wordings `journey.ts` reads for a final vote, a conference report, the
 Governor's return and a bill placed on file are the ones that branch's status
 reader settled against the session's records.
 
-Left out on purpose: committee votes (the bill page has them by member code
-only), a Follow button (following one bill number goes stale when the thread
-moves on), lobbying filings across a thread's numbers (not checked against
-the development data yet), and a comparison of the text from one number to
-the next.
+Added after the first pass:
+
+- **Committee reports** (`reports.ts`) open the Votes section: each
+  committee's recommendation on the thread's bills and, where the record has
+  them, how each member voted, by name. The reader is the bill page's
+  `components/bill/committeeVotes.ts`, another copy from `bill-page-v2-votes`.
+  Names come from the committees' and members' own records; a code with no
+  name is shown as a code.
+- **What changed in the text** (`textChanges.ts`, `loadCompare.ts`,
+  `TextCompare.tsx`). For each two bill numbers the record ties, the page
+  counts the later text's sections that are word for word in the earlier,
+  changed, or new, and the earlier text's that were left out; a page under
+  the thread shows the later text with the words that differ marked.
+  Sections are matched by shared wording, one to one, because a new draft
+  renumbers them. A section that was split or heavily rewritten can show as
+  new. Past 700,000 characters the words are not marked.
+- **Lobbying** (`ThreadLobbying.tsx`): the disclosures that name each of the
+  thread's bill numbers, counted with their positions and linked to the
+  Lobbying Explorer. Read in the browser, behind the `lobbyingTable` flag.
+- **Follow this thread** (`FollowThread.tsx`,
+  `shared/FollowingQueries.tsx`). MAPLE sends updates by bill number, so
+  following a thread follows each of its numbers as a bill, and keeps a
+  record of the thread with the numbers it added. Unfollowing takes away
+  only those. A follower who opens the page after the thread has moved is
+  brought up to date and told which numbers were added. Nothing adds a new
+  number while the follower is away: that takes a job on the server that
+  reads a bill's new lineage lines and extends its followers' threads. The
+  profile's Following tab lists followed threads.
+- **A bill's page links to its thread** (`threadOfBill.ts`,
+  `PartOfThread.tsx`), where the issue pages flag is on. A later number is
+  followed back through the bills its record names to one that was heard.
+
+Still left out: following an issue (there is no update MAPLE could send for
+one yet), and a comparison that understands amendments as such rather than
+as two texts.
+
+### Study orders, and the bills the issues don't hold
+
+- **Sent to study.** A catalog issue's page lists the study orders that took
+  its bills, each with the bills it took and a link to each one's thread
+  (`sentToStudy` in `catalog.ts`). A thread's step to study names its order.
+- **Budget, bond and omnibus bills** (`moneyBills.ts`, `MoneyBills.tsx`,
+  `/issues/{court}/budget-and-bonds`, linked from the catalog).
+  Appropriations bills and bond bills are found by their titles; any other
+  bill the record leads to from ten or more bills heard at hearings is
+  listed as an omnibus. Each rule is stated on the page with what it misses:
+  a bond bill under another title is found only if it took in ten bills.
 
 ### Known gaps
 

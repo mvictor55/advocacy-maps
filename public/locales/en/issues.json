@@ -451,6 +451,14 @@
       "counts": "Of {{to}}'s {{total, number}} sections, {{same, number}} are word for word in {{from}}, {{changed, number}} are changed and {{added, number}} are new. {{removed, number}} of {{from}}'s sections are not in {{to}}.",
       "words": "{{before, number}} words in the first, {{after, number}} in the second.",
       "compare": "Compare the two texts"
+    },
+    "follow": {
+      "follow": "Follow this thread",
+      "following": "Following this thread",
+      "note_one": "MAPLE sends updates by bill number, so following the thread follows its {{count}} bill number. If the thread moves to a new number, MAPLE adds it the next time you open this page.",
+      "note_other": "MAPLE sends updates by bill number, so following the thread follows each of its {{count}} bill numbers. If the thread moves to a new number, MAPLE adds it the next time you open this page.",
+      "gained_one": "This thread has moved to {{bills}} since you followed it. You now follow that number too.",
+      "gained_other": "This thread has moved to {{bills}} since you followed it. You now follow those numbers too."
     }
   },
   "money": {
