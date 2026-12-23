@@ -1,5 +1,6 @@
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
+import { useEffect, useRef } from "react"
 import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
@@ -13,8 +14,8 @@ const ROW = 2.75
  * a mark on the first or last is not cut off. */
 const LABEL = "4.75rem"
 const PAD = "0.875rem"
-/** The width a marked day needs for its date to be read. */
-const DAY_WIDTH = 2.75
+/** Half the height of a bill number's bar. */
+const HALF_BAR = "0.3125rem"
 
 const Figure = styled.figure`
   margin: 1rem 0 0;
@@ -48,15 +49,22 @@ const Slide = styled.div`
   }
 `
 
+/** The width a marked day is sure of: less on a phone, so that a thread
+ * of half a dozen such days still fits one. */
 const Plot = styled.div`
   position: relative;
+  --day: 2rem;
+
+  @media (min-width: 48rem) {
+    --day: 2.75rem;
+  }
 `
 
-/** The dates of the marked days, on two lines turn about so neighbours
+/** The dates of the marked days, on three lines turn about so neighbours
  * don't run into each other. */
 const Days = styled.div`
   position: relative;
-  height: 2.5rem;
+  height: 3.75rem;
   margin: 0 ${PAD} 0 calc(${LABEL} + ${PAD});
   font-size: 0.75rem;
   line-height: 1.25rem;
@@ -70,6 +78,9 @@ const Days = styled.div`
   }
   span[data-line="1"] {
     top: 1.25rem;
+  }
+  span[data-line="2"] {
+    top: 2.5rem;
   }
   span[data-edge="start"] {
     transform: none;
@@ -92,9 +103,20 @@ const Rows = styled.ul`
     height: ${ROW}rem;
     border-top: 1px solid var(--maple-surface-border);
   }
-  > li a {
-    position: relative;
+  /* The bill numbers stay put while the days slide under them. */
+  > li > span:first-child {
+    position: sticky;
+    left: 0;
     z-index: 3;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    background: var(--maple-surface-base);
+  }
+  > li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: ${ROW}rem;
     font-weight: 600;
   }
   > li[data-now] a {
@@ -144,6 +166,13 @@ const Bar = styled.span`
   border-radius: var(--maple-radius-pill);
   z-index: 1;
 
+  /* A bill on record for a single day: a mark wide enough to be seen, to
+     the left of its day, where the ties of that day land. */
+  &[data-day] {
+    min-width: 1.5rem;
+    margin-left: -1.125rem;
+  }
+
   /* The bill that carries the thread now ends in a ringed dot. */
   &[data-now]::after {
     content: "";
@@ -160,8 +189,9 @@ const Bar = styled.span`
   }
 `
 
-/** A tie between two bills, on its day: a line from one's row to the
- * other's, with a head at the bill the proposal moved to. */
+/** A tie between two bills, on its day: a line from the edge of one's bar
+ * to the edge of the other's, with a head at the bill the proposal moved
+ * to. */
 const Tie = styled.span`
   position: absolute;
   width: 0;
@@ -171,17 +201,17 @@ const Tie = styled.span`
   &[data-head]::after {
     content: "";
     position: absolute;
-    left: -6px;
-    border: 5px solid transparent;
+    left: -7px;
+    border: 6px solid transparent;
   }
   &[data-head="down"]::after {
-    bottom: -2px;
-    border-top: 7px solid var(--maple-text-strong);
+    bottom: 0;
+    border-top: 8px solid var(--maple-text-strong);
     border-bottom: 0;
   }
   &[data-head="up"]::after {
-    top: -2px;
-    border-bottom: 7px solid var(--maple-text-strong);
+    top: 0;
+    border-bottom: 8px solid var(--maple-text-strong);
     border-top: 0;
   }
 `
@@ -225,24 +255,44 @@ export function LineagePicture({
   const fullDate = (date: string) =>
     formatDate(DateTime.fromISO(date), i18n.language, DateTime.DATE_MED)
 
-  // Ties made on one day stand a little apart, so each can be followed.
+  // Ties made on one day stand a little apart, so each can be followed:
+  // the shortest on the day itself, the longer ones stepping to its left,
+  // clear of the rows they pass.
   const onDay = new Map<string, number>()
-  const drawn = chart.ties.flatMap(tie => {
-    const [from, to] = [rowOf.get(tie.from), rowOf.get(tie.to)]
-    if (tie.date === null || from === undefined || to === undefined) return []
-    const nth = onDay.get(tie.date) ?? 0
-    onDay.set(tie.date, nth + 1)
-    return [{ tie, from, to, nth }]
-  })
+  const drawn = chart.ties
+    .flatMap(tie => {
+      const [from, to] = [rowOf.get(tie.from), rowOf.get(tie.to)]
+      return tie.date === null || from === undefined || to === undefined
+        ? []
+        : [{ tie, date: tie.date, from, to }]
+    })
+    .sort((a, b) => Math.abs(a.to - a.from) - Math.abs(b.to - b.from))
+    .map(tie => {
+      const nth = onDay.get(tie.date) ?? 0
+      onDay.set(tie.date, nth + 1)
+      return { ...tie, nth }
+    })
+
+  // A picture wider than its frame opens at its end: where the proposal is
+  // now.
+  const slide = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const frame = slide.current
+    if (frame && frame.scrollWidth > frame.clientWidth)
+      frame.scrollLeft = frame.scrollWidth
+  }, [])
 
   return (
     <Figure>
-      <Slide tabIndex={0} role="group" aria-label={t("thread.picture.label")}>
+      <Slide
+        ref={slide}
+        tabIndex={0}
+        role="group"
+        aria-label={t("thread.picture.label")}
+      >
         <Plot
           style={{
-            minWidth: `calc(${LABEL} + ${PAD} + ${PAD} + ${
-              knots.length * DAY_WIDTH
-            }rem)`
+            minWidth: `calc(${LABEL} + ${PAD} + ${PAD} + ${knots.length} * var(--day))`
           }}
         >
           <Days aria-hidden="true">
@@ -250,7 +300,7 @@ export function LineagePicture({
               <span
                 key={knot.date}
                 style={{ left: pct(knot.at) }}
-                data-line={i % 2}
+                data-line={i % 3}
                 data-edge={
                   knots.length === 1
                     ? undefined
@@ -288,6 +338,7 @@ export function LineagePicture({
                     {row.start && row.end && (
                       <Bar
                         data-now={now || undefined}
+                        data-day={row.start === row.end || undefined}
                         style={{
                           left: pct(place(row.start)),
                           width: pct(place(row.end) - place(row.start))
@@ -306,22 +357,23 @@ export function LineagePicture({
                   data-hearing={knot.date === hearingDay || undefined}
                 />
               ))}
-              {drawn.map(({ tie, from, to, nth }) => {
-                const shift = (nth - ((onDay.get(tie.date!) ?? 1) - 1) / 2) * 8
-                return (
-                  <Tie
-                    key={`${tie.from}-${tie.to}`}
-                    data-head={
-                      tie.directed ? (to > from ? "down" : "up") : undefined
-                    }
-                    style={{
-                      left: `calc(${pct(place(tie.date!))} + ${shift - 1}px)`,
-                      top: `${(Math.min(from, to) + 0.5) * ROW}rem`,
-                      height: `${Math.abs(to - from) * ROW}rem`
-                    }}
-                  />
-                )
-              })}
+              {drawn.map(({ tie, date, from, to, nth }) => (
+                <Tie
+                  key={`${tie.from}-${tie.to}`}
+                  data-head={
+                    tie.directed ? (to > from ? "down" : "up") : undefined
+                  }
+                  style={{
+                    left: `calc(${pct(place(date))} - ${nth * 8 + 1}px)`,
+                    top: `calc(${
+                      (Math.min(from, to) + 0.5) * ROW
+                    }rem + ${HALF_BAR})`,
+                    height: `calc(${
+                      Math.abs(to - from) * ROW
+                    }rem - 2 * ${HALF_BAR})`
+                  }}
+                />
+              ))}
             </Over>
           </Rows>
         </Plot>

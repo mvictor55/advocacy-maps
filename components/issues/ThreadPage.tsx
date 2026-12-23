@@ -63,7 +63,7 @@ const Standing = styled.div`
 
 /** The page's parts, each a link of a size to tap. */
 const Jump = styled.nav`
-  margin: 0 0 1.5rem;
+  margin: 1rem 0 1.5rem;
 
   ul {
     list-style: none;
@@ -164,6 +164,16 @@ const Steps = styled.ol`
       grid-template-columns: 7.5rem minmax(0, 1fr);
       column-gap: 1rem;
     }
+  }
+`
+
+/** A step's bills, and the hearing's link: each of a size to tap. */
+const Refs = styled.span`
+  display: block;
+
+  a {
+    display: inline-block;
+    padding: 0.25rem 0;
   }
 `
 
@@ -299,7 +309,7 @@ function Step({
       <div>
         <What>{kind}</What>
         {step.tally && ` ${t("thread.step.tally", step.tally)}`}
-        <span className="d-block">
+        <Refs>
           {step.bills.map((id, i) => (
             <span key={id}>
               {i > 0 && ", "}
@@ -310,7 +320,7 @@ function Step({
           ))}
           {step.names.length > 0 &&
             ` ${t("thread.step.with", { bills: billList(step.names) })}`}
-        </span>
+        </Refs>
         {step.action ? (
           <Words>
             “
@@ -331,7 +341,11 @@ function Step({
             ”
           </Words>
         ) : (
-          <DottedInternal href={hearingLink}>{t("heard.link")}</DottedInternal>
+          <Refs>
+            <DottedInternal href={hearingLink}>
+              {t("heard.link")}
+            </DottedInternal>
+          </Refs>
         )}
       </div>
     </li>
@@ -500,7 +514,7 @@ export function ThreadPage({
           </div>
         </Testify>
       </Top>
-      {conference && <ConferenceCallout conference={conference} />}
+      {conference && <ConferenceCallout conference={conference} of="thread" />}
       <Jump aria-label={t("contents")}>
         <ul>
           {parts.map(([part, count]) => (

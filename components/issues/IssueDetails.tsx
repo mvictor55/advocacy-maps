@@ -374,15 +374,21 @@ function GroupItem({
 }
 
 export function ConferenceCallout({
-  conference
+  conference,
+  of = "hearing"
 }: {
   conference: IssueConference
+  /** What the callout is on: a hearing one of whose bills went to the
+   * conference, or the thread that did. */
+  of?: "hearing" | "thread"
 }) {
   const { t } = useTranslation("issues")
   const key = isSitting(conference) ? "sitting" : "closed"
   return (
     <Callout>
-      <strong>{t(`conference.${key}`)}</strong>{" "}
+      <strong>
+        {t(of === "thread" ? `conference.thread_${key}` : `conference.${key}`)}
+      </strong>{" "}
       <DottedInternal href={maple.conference(conference)}>
         {conference.name}
       </DottedInternal>

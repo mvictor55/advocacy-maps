@@ -29,6 +29,23 @@ const Steps = styled.ol`
     content: "/";
     color: var(--maple-text-muted);
   }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  /* On a phone the levels would fill three lines before the page begins,
+     so the trail is the level just above, as a way back. */
+  @media (max-width: 47.99rem) {
+    li:not(:last-child) {
+      display: none;
+    }
+    li:last-child::before {
+      content: "‹";
+      font-weight: 700;
+      color: var(--maple-brand-primary);
+    }
+  }
   /* A sub-issue's name can run to several lines; in the trail it keeps to
      one. */
   li[data-long] {
@@ -36,6 +53,8 @@ const Steps = styled.ol`
     max-width: 100%;
   }
   li[data-long] a {
+    display: block;
+    line-height: 2.75rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

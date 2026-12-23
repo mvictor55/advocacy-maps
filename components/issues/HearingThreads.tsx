@@ -321,13 +321,17 @@ const isJoined = (thread: ThreadView) =>
   thread.heard.length + thread.later.length > 1
 
 /** A bill's title without the stock words most titles open with ("An Act",
- * then "relative to", "relating to", "concerning" or "regarding"), for a
- * thread's name where room is short. The words left are the bill's own. */
+ * then "relative to", "relating to", "related to", "concerning" or
+ * "regarding"), for a thread's name where room is short. The words left are
+ * the bill's own. */
 export const shortTitle = (title: string) => {
   const rest = title
     .trim()
     .replace(/^an act\s+/i, "")
-    .replace(/^(relative to|relating to|concerning|regarding)\s+/i, "")
+    .replace(
+      /^(relative to|relating to|related to|concerning|regarding)\s+/i,
+      ""
+    )
   return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : title.trim()
 }
 

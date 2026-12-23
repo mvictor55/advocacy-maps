@@ -293,6 +293,9 @@ describe("shortTitle", () => {
       "Primary care for you"
     )
     expect(shortTitle("An Act concerning pond safety")).toBe("Pond safety")
+    expect(shortTitle("An Act related to the safety of ponds")).toBe(
+      "The safety of ponds"
+    )
     expect(shortTitle("An Act to protect ponds")).toBe("To protect ponds")
     expect(shortTitle("Resolve providing for a study of ponds")).toBe(
       "Resolve providing for a study of ponds"

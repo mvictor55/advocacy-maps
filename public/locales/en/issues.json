@@ -74,7 +74,9 @@
     "closed_more": "See how it came out.",
     "term": "Conference committee",
     "def": "When the House and Senate pass different versions of a bill, three members from each are appointed to work out one version. Both chambers then vote on it.",
-    "what": "What is a conference committee?"
+    "what": "What is a conference committee?",
+    "thread_sitting": "This proposal is now before a conference committee:",
+    "thread_closed": "This proposal went to a conference committee:"
   },
   "bill": {
     "not_on_maple": "Not on MAPLE yet.",
@@ -347,7 +349,7 @@
       "caption": "Each bar is a bill number, from its first recorded action to its latest. A line with an arrowhead marks the day the proposal moved from one number to another; a line without one joins two numbers the record ties both ways. The bar ending in a ringed dot carries the proposal now.",
       "caption_hearing": "The dashed line is the hearing.",
       "caption_scale": "The days are not evenly spaced: steps that fell close together are spread apart so each can be seen.",
-      "caption_slide": "Slide the picture sideways to see all of it."
+      "caption_slide": "The picture opens at its latest day. Slide it sideways to see the start."
     },
     "step": {
       "undated": "No date on record",
