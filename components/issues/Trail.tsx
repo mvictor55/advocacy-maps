@@ -31,31 +31,25 @@ const Steps = styled.ol`
   }
 `
 
-const Here = styled.span`
-  font-weight: 700;
-  color: var(--maple-text-strong);
-`
-
 /** The catalog's address for a topic's issues (IssueCatalog.tsx). */
 export const topicHref = (topic: TopicKey) => `/issues#topic-${topic}`
 
 /**
- * Where a page sits in the hierarchy: all issues, the topic, the issue and,
- * on a sub-issue's page, the sub-issue. Each level above the page links to
- * it. An issue written by hand has no topic, so its trail leaves that out.
+ * Where a page sits in the hierarchy: the levels above it, each a link. All
+ * issues, the topic and, on a sub-issue's page, the issue. The page itself
+ * is its title, just below, so the trail does not repeat it: a sub-issue's
+ * name can run to several lines. An issue written by hand has no topic, so
+ * its trail leaves that out.
  */
 export function Trail({
   court,
   topic,
-  issue,
-  here
+  issue
 }: {
   court: number
   topic: TopicKey | null
   /** The issue above the page; none on the issue's own page. */
   issue?: { id: string; name: string }
-  /** The page itself, as its title names it. */
-  here: string
 }) {
   const { t } = useTranslation("issues")
   const { t: tHome } = useTranslation("homepage")
@@ -79,9 +73,6 @@ export function Trail({
             </DottedInternal>
           </li>
         )}
-        <li>
-          <Here aria-current="page">{here}</Here>
-        </li>
       </Steps>
     </Nav>
   )

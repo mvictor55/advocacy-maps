@@ -583,7 +583,6 @@ export function HearingThreads({
         court={issue.court}
         topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
         issue={{ id: issue.id, name: issueName }}
-        here={name ?? t("catalog.unnamed")}
       />
       <Top as="header">
         <div>

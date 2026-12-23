@@ -160,9 +160,10 @@ heard, five steps at most. Where the read fails the pages show no count.
 Three things help a reader see where they are and how much is there.
 
 - **The trail.** An issue's page and a sub-issue's page open with the levels
-  above them, each a link: all issues, the topic, the issue (`Trail.tsx`). A
-  topic has no page, so its link goes to its issues on the catalog. An issue
-  written by hand has no topic.
+  above them, each a link: all issues, the topic, the issue (`Trail.tsx`). The
+  page itself is not repeated there; its title is just below. A topic has no
+  page, so its link goes to its issues on the catalog. An issue written by
+  hand has no topic.
 - **Size.** On the catalog each issue's button carries a bar: the bills its
   hearings heard, beside the busiest issue's. Each topic's label counts its
   bills once. The issues are not drawn as shares of a whole, because a bill

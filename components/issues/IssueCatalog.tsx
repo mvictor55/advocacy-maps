@@ -351,11 +351,7 @@ export function IssueOutline({
   const { t: tHome } = useTranslation("homepage")
   return (
     <PageColumn>
-      <Trail
-        court={court}
-        topic={issue.topic}
-        here={t(`catalog.issues.${issue.key}`)}
-      />
+      <Trail court={court} topic={issue.topic} />
       <Header>
         <Eyebrow>
           {t("catalog.issue_eyebrow", {

@@ -91,7 +91,7 @@ const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
 })
 
 describe("HearingThreads", () => {
-  it("names the hearing and shows where it sits, each level a link", () => {
+  it("names the hearing and links to each level above it", () => {
     render(<HearingThreads {...page()} />)
     expect(
       screen.getByRole("heading", { level: 1, name: "Ponds and docks" })
@@ -102,10 +102,6 @@ describe("HearingThreads", () => {
     expect(
       trail.getAllByRole("link").map(link => link.getAttribute("href"))
     ).toEqual(["/issues", "/issues#topic-climate", "/issues/194/environment"])
-    expect(trail.getByText("Ponds and docks")).toHaveAttribute(
-      "aria-current",
-      "page"
-    )
   })
 
   it("uses a written issue's name as written", () => {
