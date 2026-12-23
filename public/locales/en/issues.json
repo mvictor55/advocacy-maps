@@ -449,8 +449,8 @@
     "text": {
       "lead": "A bill's text does not change once it is filed; a change arrives as a new bill number. For each two numbers the record ties, MAPLE has matched the sections of one text to the other's by their wording. It is a mechanical comparison of the texts as MAPLE has them: it shows which words differ, not what the difference means.",
       "pair": "{{from}} and {{to}}",
-      "counts": "Of {{to}}'s {{total, number}} sections, {{same, number}} are word for word in {{from}}, {{changed, number}} are changed and {{added, number}} are new. {{removed, number}} of {{from}}'s sections are not in {{to}}.",
-      "words": "{{before, number}} words in the first, {{after, number}} in the second.",
+      "counts": "{{to}} has {{total, number}} sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
+      "words": "Words: {{before, number}} in the first, {{after, number}} in the second.",
       "compare": "Compare the two texts"
     },
     "follow": {
@@ -481,14 +481,14 @@
     },
     "omnibus": {
       "title": "Other bills that took in many",
-      "rule_one": "Any other bill that the record leads to from at least {{count}} bill heard at a hearing. Where such a bill changed number afterwards, only its latest number is listed.",
-      "rule_other": "Any other bill that the record leads to from at least {{count}} bills heard at hearings. Where such a bill changed number afterwards, only its latest number is listed."
+      "rule_one": "Any other bill, not itself heard at a hearing, that the record leads to from at least {{count}} bill that was. A bill that gave way to a later number is listed under that number.",
+      "rule_other": "Any other bill, not itself heard at a hearing, that the record leads to from at least {{count}} bills that were. A bill that gave way to a later number is listed under that number."
     }
   },
   "compare": {
     "eyebrow": "Text comparison",
     "title": "{{from}} and {{to}}",
-    "counts": "Of {{to}}'s {{total, number}} sections, {{same, number}} are word for word in {{from}}, {{changed, number}} are changed and {{added, number}} are new. {{removed, number}} of {{from}}'s sections are not in {{to}}.",
+    "counts": "{{to}} has {{total, number}} sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
     "words": "{{from_bill}} runs to {{from, number}} words and {{to_bill}} to {{to, number}}.",
     "method": "A new draft renumbers its sections, so each section here is matched to the section of the other text it shares the most wording with. The match is mechanical. A section that was split, merged or heavily rewritten can show as new, and the Legislature's own texts are the ones that count.",
     "back": "Back to the thread",

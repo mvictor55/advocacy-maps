@@ -69,11 +69,30 @@ describe("takenIn and omnibusOf", () => {
     expect(into.has("H70")).toBe(false)
   })
 
-  it("lists a bill that took in enough, once, under its latest number", () => {
-    const omnibus = omnibusOf(into, bills, new Set(), 3)
+  it("lists a bill that took in enough, once, at the end of its line", () => {
+    const heard = new Set(["H1", "H2", "S3", "H4", "H5"])
+    const omnibus = omnibusOf(into, bills, heard, new Set(), 3)
+    // H90 took the same three, and gave way to H95.
     expect(omnibus.map(b => [b.id, b.tookIn])).toEqual([["H95", 3]])
     // Left out where it is already listed as a budget or bond bill.
-    expect(omnibusOf(into, bills, new Set(["H90", "H95"]), 3)).toEqual([])
+    expect(omnibusOf(into, bills, heard, new Set(["H95"]), 3)).toEqual([])
+  })
+
+  it("does not list bills heard together as having taken each other in", () => {
+    // Four heard bills the record ties to one another, and nothing later.
+    const tied = new Map(
+      [
+        bill("H1", ["Accompanied by H2", "Accompanied by H3"]),
+        bill("H2", ["Accompanied by H1", "Accompanied by S4"]),
+        bill("H3", ["Accompanied by H1"]),
+        bill("S4", ["Accompanied by H2"])
+      ].map(b => [b.id, b])
+    )
+    const ids = ["H1", "H2", "H3", "S4"]
+    expect(takenIn(ids, tied).get("H1")!.size).toBe(3)
+    expect(
+      omnibusOf(takenIn(ids, tied), tied, new Set(ids), new Set(), 3)
+    ).toEqual([])
   })
 })
 

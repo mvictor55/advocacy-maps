@@ -19,8 +19,9 @@ import { lineageReach, ThreadBill } from "./threads"
  * - Bonds: the title begins "An Act financing" or "providing for the
  *   financing", or speaks of bonds "to be issued by the Commonwealth". A
  *   bond bill under another title is not found this way.
- * - Omnibus: any other bill that the record leads to from at least ten
- *   bills heard at hearings.
+ * - Omnibus: any other bill, not itself heard at a hearing, that the record
+ *   leads to from at least ten bills that were, and that did not give way
+ *   to a later number.
  */
 export type MoneyKind = "appropriations" | "bonds"
 
@@ -120,28 +121,49 @@ export function byTitle(bills: MoneyBill[]): MoneyGroup[] {
 }
 
 /**
- * The bills that took in at least `min` heard bills, leaving out `not`,
- * the most first. A proposal that changed number after it took them in is
- * reached by the same heard bills under each number; only the number acted
- * on most recently is kept.
+ * The bills that took in at least `min` heard bills, the most first.
+ *
+ * Only a bill that was not itself heard counts: bills heard together and
+ * joined by the record all lead to one another, and each would otherwise be
+ * listed as having taken in the rest. And only the end of the line counts:
+ * a bill whose own record leads on to another such bill gave way to it.
+ * Bills in `not` are left out; they are listed elsewhere.
  */
 export function omnibusOf(
   into: Map<string, Set<string>>,
   bills: Map<string, ThreadBill>,
+  heard: Set<string>,
   not: Set<string>,
   min = OMNIBUS
 ): MoneyBill[] {
-  const latest = new Map<string, MoneyBill>()
-  for (const [id, heard] of into) {
-    const bill = bills.get(id)
-    if (!bill || heard.size < min || not.has(id)) continue
-    const key = [...heard].sort().join(",")
-    const candidate = asMoneyBill(bill, into)
-    const kept = latest.get(key)
-    if (!kept || latestFirst(candidate, kept) < 0) latest.set(key, candidate)
-  }
-  return [...latest.values()].sort(
-    (a, b) => (b.tookIn ?? 0) - (a.tookIn ?? 0) || a.id.localeCompare(b.id)
+  const large = [...into]
+    .filter(
+      ([id, taken]) => taken.size >= min && bills.has(id) && !heard.has(id)
+    )
+    .map(([id]) => id)
+  const reach = lineageReach(bills)
+  const leadsTo = new Map(large.map(id => [id, new Set(reach(id))]))
+  const last = (id: string) => bills.get(id)?.lastDate ?? ""
+  return (
+    large
+      .filter(
+        id =>
+          !large.some(
+            other =>
+              other !== id &&
+              leadsTo.get(id)!.has(other) &&
+              // Two that lead to each other: the one acted on later stays.
+              (!leadsTo.get(other)!.has(id) ||
+                last(other) > last(id) ||
+                (last(other) === last(id) && other < id))
+          )
+      )
+      // A bill that gave way to one listed elsewhere is left out with it.
+      .filter(id => !not.has(id))
+      .map(id => asMoneyBill(bills.get(id)!, into))
+      .sort(
+        (a, b) => (b.tookIn ?? 0) - (a.tookIn ?? 0) || a.id.localeCompare(b.id)
+      )
   )
 }
 
@@ -200,6 +222,13 @@ export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
     court,
     appropriations: listed("appropriations"),
     bonds: listed("bonds"),
-    omnibus: into ? omnibusOf(into, bills, new Set(kinds.keys())) : []
+    omnibus: into
+      ? omnibusOf(
+          into,
+          bills,
+          new Set(held.flatMap(h => h.billIds)),
+          new Set(kinds.keys())
+        )
+      : []
   }
 }
