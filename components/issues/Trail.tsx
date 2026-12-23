@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
 import type { TopicKey } from "../homepage/TopicChips"
-import { issueHref } from "./catalog"
+import { hearingHref, issueHref } from "./catalog"
 
 const Nav = styled.nav`
   margin: 1rem 0 0.25rem;
@@ -29,6 +29,17 @@ const Steps = styled.ol`
     content: "/";
     color: var(--maple-text-muted);
   }
+  /* A sub-issue's name can run to several lines; in the trail it keeps to
+     one. */
+  li[data-long] {
+    min-width: 0;
+    max-width: 100%;
+  }
+  li[data-long] a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 `
 
 /** The catalog's address for a topic's issues (IssueCatalog.tsx). */
@@ -36,20 +47,23 @@ export const topicHref = (topic: TopicKey) => `/issues#topic-${topic}`
 
 /**
  * Where a page sits in the hierarchy: the levels above it, each a link. All
- * issues, the topic and, on a sub-issue's page, the issue. The page itself
- * is its title, just below, so the trail does not repeat it: a sub-issue's
- * name can run to several lines. An issue written by hand has no topic, so
- * its trail leaves that out.
+ * issues, the topic, on a sub-issue's page the issue, and on a thread's
+ * page the sub-issue too. The page itself is its title, just below, so the
+ * trail does not repeat it. An issue written by hand has no topic, so its
+ * trail leaves that out.
  */
 export function Trail({
   court,
   topic,
-  issue
+  issue,
+  hearing
 }: {
   court: number
   topic: TopicKey | null
   /** The issue above the page; none on the issue's own page. */
   issue?: { id: string; name: string }
+  /** The sub-issue above a thread's page, by its hearing's number. */
+  hearing?: { id: number; name: string }
 }) {
   const { t } = useTranslation("issues")
   const { t: tHome } = useTranslation("homepage")
@@ -70,6 +84,13 @@ export function Trail({
           <li>
             <DottedInternal href={issueHref(court, issue.id)}>
               {issue.name}
+            </DottedInternal>
+          </li>
+        )}
+        {issue && hearing && (
+          <li data-long>
+            <DottedInternal href={hearingHref(court, issue.id, hearing.id)}>
+              {hearing.name}
             </DottedInternal>
           </li>
         )}

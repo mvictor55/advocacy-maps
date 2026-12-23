@@ -8,14 +8,18 @@ import {
   Title
 } from "../conference/styles"
 import { timeZone } from "../db/events"
+import { formatBillId } from "../formatting"
 import { Internal } from "../links"
 import {
   Catalog,
   CatalogHearing,
   CatalogIssue,
   hearingHref,
-  issueHref
+  issueHref,
+  MovedThread,
+  threadHref
 } from "./catalog"
+import { shortTitle } from "./HearingThreads"
 import { HowFar } from "./HowFar"
 import {
   About,
@@ -27,6 +31,7 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
+import type { Progress } from "./progress"
 import { Trail } from "./Trail"
 
 const Hearings = styled.ul`
@@ -37,8 +42,15 @@ const Hearings = styled.ul`
   line-height: 1.5;
 
   li {
+    position: relative;
     padding: 0.5rem 0;
     border-top: 1px solid var(--maple-surface-border);
+  }
+  /* The whole row opens its page, so there is a target of a size to tap. */
+  li > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
 `
 
@@ -66,6 +78,26 @@ const IssueFold = styled.details`
     padding-bottom: 0.75rem;
   }
 `
+
+/** The second way in: every issue again, each opening onto its hearings.
+ * Folded, so the page lists the issues once until a reader asks for all
+ * the sub-issues. */
+const AllFold = styled.details`
+  margin-top: 0.75rem;
+
+  > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+`
+
+/** How many threads that moved an issue's page lists before saying how many
+ * more there are. */
+const MOVED_SHOWN = 12
 
 /** The topics, each a label over its issues, as the guided sign-up lays
  * them out. */
@@ -171,13 +203,16 @@ const Numbers = styled.span`
 function HearingList({
   court,
   issueKey,
-  hearings
+  hearings,
+  byHearing = {}
 }: {
   court: number
   /** The issue the hearings' pages sit under; without one a hearing links
    * to its own page on MAPLE. */
   issueKey?: string
   hearings: CatalogHearing[]
+  /** How far each hearing's bills got, where the page has read it. */
+  byHearing?: Record<number, Progress>
 }) {
   const { t, i18n } = useTranslation("issues")
   return (
@@ -203,7 +238,15 @@ function HearingList({
               {[
                 date,
                 hearing.committee,
-                t("bill_count", { count: hearing.billCount })
+                t("bill_count", { count: hearing.billCount }),
+                byHearing[hearing.id]?.passedOne
+                  ? t("catalog.moved.passed", {
+                      count: byHearing[hearing.id].passedOne
+                    })
+                  : null,
+                byHearing[hearing.id]?.law
+                  ? t("catalog.moved.law", { count: byHearing[hearing.id].law })
+                  : null
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -301,29 +344,34 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
       <Section aria-labelledby="all-title">
         <SectionTitle id="all-title">{t("catalog.all_title")}</SectionTitle>
         <Line>{t("catalog.all_lead")}</Line>
-        <Topics>
-          {catalog.topics.map(topic => (
-            <div key={topic.key}>
-              <TopicLabel>{tHome(`topics.${topic.key}`)}</TopicLabel>
-              {topic.issues.map(issue => (
-                <IssueFold key={issue.key}>
-                  <summary>
-                    <IssueName>{t(`catalog.issues.${issue.key}`)}</IssueName>
-                    <IssueNumbers issue={issue} later />
-                  </summary>
-                  <DottedInternal href={issueHref(catalog.court, issue.key)}>
-                    {t("catalog.open_issue")}
-                  </DottedInternal>
-                  <HearingList
-                    court={catalog.court}
-                    issueKey={issue.key}
-                    hearings={issue.hearings}
-                  />
-                </IssueFold>
-              ))}
-            </div>
-          ))}
-        </Topics>
+        <AllFold>
+          <summary>
+            {t("catalog.all_show", { count: catalog.hearingCount })}
+          </summary>
+          <Topics>
+            {catalog.topics.map(topic => (
+              <div key={topic.key}>
+                <TopicLabel>{tHome(`topics.${topic.key}`)}</TopicLabel>
+                {topic.issues.map(issue => (
+                  <IssueFold key={issue.key}>
+                    <summary>
+                      <IssueName>{t(`catalog.issues.${issue.key}`)}</IssueName>
+                      <IssueNumbers issue={issue} later />
+                    </summary>
+                    <DottedInternal href={issueHref(catalog.court, issue.key)}>
+                      {t("catalog.open_issue")}
+                    </DottedInternal>
+                    <HearingList
+                      court={catalog.court}
+                      issueKey={issue.key}
+                      hearings={issue.hearings}
+                    />
+                  </IssueFold>
+                ))}
+              </div>
+            ))}
+          </Topics>
+        </AllFold>
       </Section>
       {catalog.unplaced.length > 0 && (
         <Section aria-labelledby="unplaced-title">
@@ -342,10 +390,16 @@ export function IssueCatalog({ catalog }: { catalog: Catalog }) {
  * opens onto its bills and threads. */
 export function IssueOutline({
   court,
-  issue
+  issue,
+  moved = null,
+  byHearing = {}
 }: {
   court: number
   issue: CatalogIssue
+  /** The issue's threads that passed a chamber; null where they could not
+   * be read. */
+  moved?: MovedThread[] | null
+  byHearing?: Record<number, Progress>
 }) {
   const { t } = useTranslation("issues")
   const { t: tHome } = useTranslation("homepage")
@@ -370,6 +424,58 @@ export function IssueOutline({
         </Glance>
       </Header>
       {issue.progress && <HowFar progress={issue.progress} scope="issue" />}
+      {moved && (
+        <Section aria-labelledby="moved-title">
+          <SectionTitle id="moved-title">
+            {t("catalog.moved.title")}
+          </SectionTitle>
+          {moved.length === 0 ? (
+            <Line>{t("catalog.moved.none")}</Line>
+          ) : (
+            <>
+              <Line>{t("catalog.moved.lead")}</Line>
+              <Hearings>
+                {moved.slice(0, MOVED_SHOWN).map(thread => (
+                  <li key={thread.billId}>
+                    <DottedInternal
+                      href={threadHref(
+                        court,
+                        issue.key,
+                        thread.hearingId,
+                        thread.id
+                      )}
+                    >
+                      {thread.title
+                        ? shortTitle(thread.title)
+                        : formatBillId(thread.billId)}
+                    </DottedInternal>
+                    <Meta>
+                      {[
+                        t(`hearing.status.${thread.stage}`),
+                        formatBillId(thread.billId),
+                        thread.hearings > 1
+                          ? t("catalog.moved.hearings", {
+                              count: thread.hearings
+                            })
+                          : null
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Meta>
+                  </li>
+                ))}
+              </Hearings>
+              {moved.length > MOVED_SHOWN && (
+                <Line>
+                  {t("catalog.moved.more", {
+                    count: moved.length - MOVED_SHOWN
+                  })}
+                </Line>
+              )}
+            </>
+          )}
+        </Section>
+      )}
       <Section aria-labelledby="sub-issues-title">
         <SectionTitle id="sub-issues-title">
           {t("catalog.sub_issues_title")}
@@ -379,6 +485,7 @@ export function IssueOutline({
             court={court}
             issueKey={issue.key}
             hearings={issue.hearings}
+            byHearing={byHearing}
           />
         ) : (
           <Line>{t("catalog.no_hearings")}</Line>

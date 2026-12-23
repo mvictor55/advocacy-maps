@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
-import { HearingThreads } from "./HearingThreads"
+import { HearingThreads, shortTitle } from "./HearingThreads"
 import type { HearingPageProps, ThreadView } from "./loadHearing"
 import type { IssueBill } from "./types"
 
@@ -170,7 +170,7 @@ describe("HearingThreads", () => {
     expect(within(overview).getAllByRole("listitem")).toHaveLength(1)
     expect(
       within(overview).getByRole("link", { name: "About pond safety" })
-    ).toHaveAttribute("href", "#thread-H10")
+    ).toHaveAttribute("href", "/issues/194/environment/1/H10")
     expect(
       within(overview).getByText("hearing.status.reported")
     ).toBeInTheDocument()
@@ -217,10 +217,86 @@ describe("HearingThreads", () => {
     expect(screen.getByText("hearing.testimony.unread")).toBeInTheDocument()
   })
 
+  it("opens a thread's own page from its title, and a lone bill's from its line", () => {
+    render(<HearingThreads {...page()} />)
+    const threads = screen.getByRole("list", { name: "hearing.joined_title" })
+    expect(
+      within(threads).getByRole("link", { name: "An Act about pond safety" })
+    ).toHaveAttribute("href", "/issues/194/environment/1/H10")
+    expect(
+      within(threads).getByRole("link", { name: "hearing.open_thread" })
+    ).toHaveAttribute("href", "/issues/194/environment/1/H10")
+    const alone = screen.getByRole("list", { name: "hearing.alone_title" })
+    expect(
+      within(alone).getByRole("link", { name: "hearing.open_bill_path" })
+    ).toHaveAttribute("href", "/issues/194/environment/1/H30")
+  })
+
+  it("names five threads at its head, the furthest along first, and counts the rest", () => {
+    const stages = [
+      "hearing",
+      "law",
+      "reported",
+      "hearing",
+      "passedOne",
+      "hearing",
+      "hearing"
+    ] as const
+    const threads = stages.map(
+      (stage, i): ThreadView => ({
+        ...ponds,
+        id: `H${i}`,
+        carriedBy: bill(`S${i}`, { title: `An Act relative to pond ${i}` }),
+        stage
+      })
+    )
+    render(<HearingThreads {...page({ threads })} />)
+    const chips = within(screen.getByRole("list", { name: "hearing.chips" }))
+    expect(chips.getAllByRole("link").map(link => link.textContent)).toEqual([
+      "Pond 1",
+      "Pond 4",
+      "Pond 2",
+      "Pond 0",
+      "Pond 3",
+      'hearing.all_threads {"count":7}'
+    ])
+    expect(chips.getByRole("link", { name: "Pond 1" })).toHaveAttribute(
+      "href",
+      "/issues/194/environment/1/H1"
+    )
+    expect(
+      chips.getByRole("link", { name: /hearing\.all_threads/ })
+    ).toHaveAttribute("href", "#overview")
+    // The overview has them all, in the same order.
+    const overview = screen.getByRole("list", {
+      name: "hearing.overview.title"
+    })
+    expect(
+      within(overview)
+        .getAllByRole("link")
+        .map(link => link.textContent)
+        .slice(0, 3)
+    ).toEqual(["Pond 1", "Pond 4", "Pond 2"])
+  })
+
   it("says so where the committee gave the hearing no title", () => {
     render(<HearingThreads {...page({ name: null })} />)
     expect(
       screen.getByRole("heading", { level: 1, name: "catalog.unnamed" })
     ).toBeInTheDocument()
+  })
+})
+
+describe("shortTitle", () => {
+  it("drops the stock words a title opens with, and keeps the rest", () => {
+    expect(shortTitle("An Act relative to primary care for you")).toBe(
+      "Primary care for you"
+    )
+    expect(shortTitle("An Act concerning pond safety")).toBe("Pond safety")
+    expect(shortTitle("An Act to protect ponds")).toBe("To protect ponds")
+    expect(shortTitle("Resolve providing for a study of ponds")).toBe(
+      "Resolve providing for a study of ponds"
+    )
+    expect(shortTitle("An Act relative to")).toBe("Relative to")
   })
 })

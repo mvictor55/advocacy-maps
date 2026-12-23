@@ -3,7 +3,8 @@ import { hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
-import { laterNumbers, ThreadBill } from "./threads"
+import { Stage, STAGES, stageOf } from "./stage"
+import { deriveThreads, laterNumbers, ThreadBill } from "./threads"
 
 /**
  * The catalog: every committee hearing of a session that had bills on its
@@ -227,8 +228,123 @@ export async function loadCatalogIssue(
   )
 }
 
+/** A thread that passed at least one chamber, as an issue's page lists
+ * it. */
+export type MovedThread = {
+  /** The hearing it is from and its first bill heard there: its page's
+   * address. */
+  hearingId: number
+  id: string
+  /** The bill that carries it now, and that bill's title. */
+  billId: string
+  title: string
+  stage: Stage
+  /** How many of the issue's hearings heard a bill this one now carries:
+   * an omnibus draws bills from several. */
+  hearings: number
+}
+
+const rank = (stage: Stage) => STAGES.indexOf(stage)
+
+/**
+ * The threads of some hearings that passed a chamber or went further, the
+ * furthest along first and, among those level, the one acted on most
+ * recently. A thread belongs to one hearing (threads.ts), so a bill that
+ * drew on bills from several hearings would be listed once for each; it is
+ * listed once, under the earliest.
+ */
+export function movedThreads(
+  hearings: IndexedHearing[],
+  bills: Map<string, ThreadBill>
+): MovedThread[] {
+  const history = (id: string) => {
+    const bill = bills.get(id)
+    return (bill?.actions ?? []).map((action, i) => ({
+      action,
+      branch: bill?.branches?.[i] ?? ""
+    }))
+  }
+  const byCarrier = new Map<string, MovedThread & { last: string }>()
+  for (const hearing of [...hearings].sort(
+    (a, b) => a.startsAt - b.startsAt || a.id - b.id
+  )) {
+    const heard = hearing.billIds.flatMap(id => bills.get(id) ?? [])
+    const later = laterNumbers(hearing.billIds, bills).flatMap(
+      id => bills.get(id) ?? []
+    )
+    for (const thread of deriveThreads(heard, later)) {
+      const stage = stageOf([...thread.heard, ...thread.later].map(history))
+      if (rank(stage) < rank("passedOne")) continue
+      const listed = byCarrier.get(thread.carriedBy)
+      if (listed) listed.hearings += 1
+      else {
+        const carrier = bills.get(thread.carriedBy)
+        byCarrier.set(thread.carriedBy, {
+          hearingId: hearing.id,
+          id: thread.heard[0],
+          billId: thread.carriedBy,
+          title: carrier?.title ?? "",
+          stage,
+          hearings: 1,
+          last: carrier?.lastDate ?? ""
+        })
+      }
+    }
+  }
+  return [...byCarrier.values()]
+    .sort(
+      (a, b) => rank(b.stage) - rank(a.stage) || b.last.localeCompare(a.last)
+    )
+    .map(({ last: _, ...thread }) => thread)
+}
+
+/** An issue of the catalog as its own page shows it. */
+export type IssueOutlineRead = {
+  issue: CatalogIssue
+  /** Its threads that passed a chamber (movedThreads); null where the
+   * bills' histories could not be read. */
+  moved: MovedThread[] | null
+  /** How far each hearing's bills got, by the hearing's number; empty where
+   * the histories could not be read. */
+  byHearing: Record<number, Progress>
+}
+
+/** One issue of the catalog with what its page adds: the threads that
+ * moved, and each hearing's progress. Null where the key is no issue's. */
+export async function loadIssueOutline(
+  court: number,
+  key: string
+): Promise<IssueOutlineRead | null> {
+  if (!isIssue(key)) return null
+  const issue = issueOf(key)
+  const held = (await listCourtHearings(court)).filter(
+    h => h.billIds.length > 0 && issueHolds(issue, h)
+  )
+  const bills = await historiesFor(court, held)
+  const placed = placeHearings(court, held, bills)
+    .topics.flatMap(t => t.issues)
+    .find(i => i.key === key)
+  if (!placed) return null
+  const progress = bills ? progressReader(bills) : null
+  return {
+    issue: placed,
+    moved: bills ? movedThreads(held, bills) : null,
+    byHearing: progress
+      ? Object.fromEntries(held.map(h => [h.id, progress(h.billIds)]))
+      : {}
+  }
+}
+
 export const issueHref = (court: number, key: string) =>
   `/issues/${court}/${key}`
 
 export const hearingHref = (court: number, key: string, hearingId: number) =>
   `/issues/${court}/${key}/${hearingId}`
+
+/** A thread's page: under its hearing, by the first of its bills heard. */
+export const threadHref = (
+  court: number,
+  key: string,
+  hearingId: number,
+  billId: string
+) => `${hearingHref(court, key, hearingId)}/${billId}`

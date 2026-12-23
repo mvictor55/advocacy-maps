@@ -1,0 +1,339 @@
+import "@testing-library/jest-dom"
+import { render, screen, within } from "@testing-library/react"
+import { journeyOf } from "./journey"
+import { lineageChartOf } from "./lineageChart"
+import type { ThreadView } from "./loadHearing"
+import type { ThreadPageProps } from "./loadThread"
+import { PRIMARY_CARE } from "./primaryCare.fixture"
+import { ThreadPage, threadTitle } from "./ThreadPage"
+import type { IssueBill } from "./types"
+import { votesOf } from "./votes"
+
+jest.mock("next-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: Record<string, unknown>) =>
+      opts ? `${key} ${JSON.stringify(opts)}` : key,
+    i18n: { language: "en" }
+  })
+}))
+
+jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
+jest.mock("../hearing/hearing", () => ({
+  fetchHearingData: jest.fn(),
+  fetchTranscriptionData: jest.fn(),
+  formatMilliseconds: () => "00:00",
+  formatTotalSeconds: () => "0"
+}))
+
+const TITLE = "An Act relative to primary care for you"
+
+const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
+  id,
+  court: 194,
+  title: TITLE,
+  counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
+  latestAction: null,
+  outcome: null,
+  continuedIn: null,
+  ...over
+})
+
+const thread: ThreadView = {
+  id: "S867",
+  carriedBy: bill("S3141"),
+  heard: [bill("S867")],
+  later: ["S3116", "S3141", "H5618", "H5630"].map(id => bill(id)),
+  links: [
+    {
+      kind: "lineage",
+      from: "S867",
+      to: "S3116",
+      action: "New draft substituted, see S3116"
+    }
+  ],
+  stage: "conference",
+  testimony: [
+    {
+      id: "t1",
+      author: "River Stone",
+      position: "endorse",
+      bills: ["S867"],
+      publishedAt: Date.UTC(2025, 4, 14, 16),
+      excerpt: "Primary care needs this."
+    }
+  ],
+  testimonyCount: 1
+}
+
+const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
+  issue: { id: "health-costs", court: 194, name: null },
+  hearing: {
+    id: "hearing-5162",
+    eventId: 5162,
+    // One in the afternoon in Boston on May 12, 2025.
+    startsAt: Date.UTC(2025, 4, 12, 17),
+    committeeName: "Joint Committee on Health Care Financing",
+    transcripts: []
+  },
+  hearingName: "Primary care and the health care workforce",
+  held: true,
+  thread,
+  summary: { billId: "S3141", text: "It would raise primary care spending." },
+  journey: journeyOf(PRIMARY_CARE, { date: "2025-05-12", heard: ["S867"] }),
+  chart: lineageChartOf(PRIMARY_CARE),
+  votes: votesOf(
+    194,
+    PRIMARY_CARE.map(b => ({
+      id: b.id,
+      history: b.history.map(h => ({
+        Date: h.date,
+        Branch: h.branch,
+        Action: h.action
+      }))
+    }))
+  ),
+  conference: null,
+  testimonyListed: true,
+  neighbors: [
+    {
+      id: "H1370",
+      title: "An Act relative to hospital pricing",
+      billId: "H4999",
+      stage: "passedOne"
+    }
+  ],
+  threadCount: 41,
+  ...over
+})
+
+describe("ThreadPage", () => {
+  it("is named for the bill that carries it, and says how far it got", () => {
+    render(<ThreadPage {...page()} />)
+    expect(
+      screen.getByRole("heading", { level: 1, name: TITLE })
+    ).toBeInTheDocument()
+    expect(screen.getByText("hearing.status.conference")).toBeInTheDocument()
+    expect(
+      screen.getByText(/thread\.heard \{"count":1,"date":"May 12, 2025"\}/)
+    ).toBeInTheDocument()
+    expect(threadTitle(page())).toBe("Primary care for you")
+  })
+
+  it("links to each level above it, the sub-issue last", () => {
+    render(<ThreadPage {...page()} />)
+    const trail = within(
+      screen.getByRole("navigation", { name: "trail.label" })
+    )
+    expect(
+      trail.getAllByRole("link").map(link => link.getAttribute("href"))
+    ).toEqual([
+      "/issues",
+      "/issues#topic-health",
+      "/issues/194/health-costs",
+      "/issues/194/health-costs/5162"
+    ])
+    expect(
+      trail.getByRole("link", {
+        name: "Primary care and the health care workforce"
+      })
+    ).toBeInTheDocument()
+  })
+
+  it("sends testimony to the bill that carries the thread now", () => {
+    render(<ThreadPage {...page()} />)
+    const links = screen.getAllByRole("link", {
+      name: 'hearing.write {"bill":"S.3141"}'
+    })
+    expect(links.length).toBeGreaterThan(0)
+    links.forEach(link =>
+      expect(link).toHaveAttribute(
+        "href",
+        "/submit-testimony?billId=S3141&court=194"
+      )
+    )
+  })
+
+  it("says whose summary it shows", () => {
+    const { unmount } = render(<ThreadPage {...page()} />)
+    const summary = screen.getByRole("region", { name: "thread.nav.summary" })
+    expect(
+      within(summary).getByText("It would raise primary care spending.")
+    ).toBeInTheDocument()
+    expect(
+      within(summary).getByText(/thread\.summary\.of_now.*S\.3141/)
+    ).toBeInTheDocument()
+    unmount()
+
+    render(
+      <ThreadPage
+        {...page({ summary: { billId: "S867", text: "As first filed." } })}
+      />
+    )
+    expect(
+      screen.getByText(/thread\.summary\.of_earlier \{"bill":"S\.867"/)
+    ).toBeInTheDocument()
+  })
+
+  it("leaves out the summary where MAPLE has none", () => {
+    render(<ThreadPage {...page({ summary: null })} />)
+    expect(
+      screen.queryByRole("region", { name: "thread.nav.summary" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("link", { name: /thread\.nav\.summary/ })
+    ).not.toBeInTheDocument()
+  })
+
+  it("draws a row for each bill number and says the same of each in words", () => {
+    render(<ThreadPage {...page()} />)
+    const picture = within(
+      screen.getByRole("group", { name: "thread.picture.label" })
+    )
+    expect(
+      picture.getAllByRole("link").map(link => link.getAttribute("href"))
+    ).toEqual([
+      "/bills/194/S867",
+      "/bills/194/S3116",
+      "/bills/194/S3141",
+      "/bills/194/H5618",
+      "/bills/194/H5630"
+    ])
+    expect(
+      picture.getByText(
+        /thread\.picture\.row \{"from":"Feb 27, 2025","to":"Jun 18, 2026"\}/
+      )
+    ).toBeInTheDocument()
+    // Only the bill that carries the thread is said to.
+    expect(picture.getAllByText(/thread\.picture\.row_now/)).toHaveLength(1)
+  })
+
+  it("tells the record in date order, each step in the record's words", () => {
+    render(<ThreadPage {...page()} />)
+    const steps = within(
+      screen.getByRole("list", { name: "thread.path.steps" })
+    )
+    expect(steps.getAllByRole("listitem")).toHaveLength(12)
+    expect(steps.getByText("thread.kind.hearing_plain")).toBeInTheDocument()
+    expect(
+      steps.getByText('thread.kind.passed {"chamber":"thread.chamber.Senate"}')
+    ).toBeInTheDocument()
+    expect(
+      steps.getByText(/thread\.step\.tally \{"yeas":35,"nays":4\}/)
+    ).toBeInTheDocument()
+    expect(
+      steps.getByText(/Reprinted, as amended, see S3141/)
+    ).toBeInTheDocument()
+    expect(
+      steps.getAllByText(/thread\.step\.with \{"bills":"S\.3116"\}/)
+    ).toHaveLength(1)
+  })
+
+  it("lists the votes on the bill, and folds the votes on amendments", () => {
+    render(<ThreadPage {...page()} />)
+    const votes = within(
+      screen.getByRole("region", { name: "thread.votes.title" })
+    )
+    expect(
+      votes.getByText('thread.votes.amendments {"count":4}')
+    ).toBeInTheDocument()
+    expect(
+      votes.getByText('thread.votes.tally {"yeas":35,"nays":4}')
+    ).toBeInTheDocument()
+    expect(
+      votes.getByRole("link", { name: 'thread.votes.roll_call {"number":197}' })
+    ).toHaveAttribute(
+      "href",
+      "https://malegislature.gov/RollCall/194/SenateRollCall197.pdf"
+    )
+  })
+
+  it("says in a line where there is no vote, no move or no testimony", () => {
+    const alone: ThreadView = {
+      ...thread,
+      carriedBy: bill("S867"),
+      later: [],
+      links: [],
+      stage: "hearing",
+      testimony: []
+    }
+    render(
+      <ThreadPage
+        {...page({
+          thread: alone,
+          votes: [],
+          chart: lineageChartOf(PRIMARY_CARE.slice(0, 1)),
+          journey: []
+        })}
+      />
+    )
+    expect(screen.getByText("thread.votes.none")).toBeInTheDocument()
+    expect(screen.getByText("thread.path.one_number")).toBeInTheDocument()
+    expect(screen.getByText("thread.path.no_steps")).toBeInTheDocument()
+    expect(screen.getByText("thread.testimony.none")).toBeInTheDocument()
+    expect(screen.getByText("thread.bills.alone")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("group", { name: "thread.picture.label" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows the testimony filed on any of its bill numbers", () => {
+    render(<ThreadPage {...page()} />)
+    const testimony = within(
+      screen.getByRole("region", { name: "hearing.testimony.title" })
+    )
+    expect(testimony.getByText("River Stone")).toBeInTheDocument()
+    expect(
+      testimony.getByRole("link", { name: "hearing.testimony.read" })
+    ).toHaveAttribute("href", "/testimony/t1")
+  })
+
+  it("links the conference committee where one has the bill", () => {
+    render(
+      <ThreadPage
+        {...page({
+          conference: {
+            court: 194,
+            id: "primary-care",
+            name: "Primary care",
+            status: "appointed"
+          }
+        })}
+      />
+    )
+    expect(screen.getByRole("link", { name: "Primary care" })).toHaveAttribute(
+      "href",
+      "/conferences/194/primary-care"
+    )
+  })
+
+  it("offers the hearing's record to search by bill number, where there is a transcript", () => {
+    const { unmount } = render(<ThreadPage {...page()} />)
+    expect(screen.getByText("thread.hearing.no_transcript")).toBeInTheDocument()
+    unmount()
+
+    const heard = page()
+    render(
+      <ThreadPage
+        {...heard}
+        hearing={{
+          ...heard.hearing,
+          transcripts: [{ video: 1, transcriptionId: "abc" }]
+        }}
+      />
+    )
+    expect(screen.getByRole("button", { name: "867" })).toBeInTheDocument()
+  })
+
+  it("leads on to the hearing's other threads and back to the sub-issue", () => {
+    render(<ThreadPage {...page()} />)
+    const others = within(
+      screen.getByRole("region", { name: "thread.others.title" })
+    )
+    expect(
+      others.getByRole("link", { name: "Hospital pricing" })
+    ).toHaveAttribute("href", "/issues/194/health-costs/5162/H1370")
+    expect(
+      others.getByRole("link", { name: 'thread.others.all {"count":41}' })
+    ).toHaveAttribute("href", "/issues/194/health-costs/5162")
+  })
+})

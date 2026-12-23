@@ -90,7 +90,7 @@ export function lineageRefs(action: string): string[] {
 /** Whether a lineage action sends its bill on to the bills it names ("see
  * S2608", "Accompanied S43") rather than naming where it came from ("New
  * draft of S29", "Accompanied by S36"). */
-const sendsOn = (action: string) =>
+export const sendsOn = (action: string) =>
   /\bsee\b/i.test(action) || /^accompanied [HS]\.?\s?\d/i.test(action.trim())
 
 /** Every lineage link a bill's actions make, in the order it took them. */

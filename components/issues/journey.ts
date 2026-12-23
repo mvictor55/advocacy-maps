@@ -1,0 +1,181 @@
+import { isRollCall, parseRollCallLine } from "../bill/rollCalls"
+import { oneLineActionText } from "../bill/v2/actionText"
+import { CONFERENCE, ENGROSSED, LAW, REPORTED } from "./stage"
+import { lineageRefs } from "./threads"
+
+/**
+ * A thread's record in date order: the actions on any of its bill numbers
+ * that moved the proposal on or ended it, each in the legislature's words.
+ *
+ * A bill's own history runs to dozens of lines (every amendment offered,
+ * every reading), and a thread has several bills. The journey keeps the
+ * lines a reader follows a proposal by: a committee's report, a move to
+ * another bill number, a chamber's vote, a conference committee and its
+ * report, the Governor sending it back or signing it, a study order. What
+ * kind a line is comes from its wording, read as stage.ts and threads.ts
+ * read it; a line of no kind is left to the bill's own page.
+ *
+ * The wordings for a final vote, a conference report, the Governor's return
+ * and a bill placed on file are the ones the bill page's status reader
+ * settled against the session's records (components/bill/whereItStands.ts
+ * on the bill-page-v2-status branch).
+ */
+
+/** A line of a bill's history. */
+export type DatedAction = {
+  date: string | null
+  branch: string
+  action: string
+}
+
+export const JOURNEY_KINDS = [
+  "hearing",
+  "reported",
+  "moved",
+  "passed",
+  "enacted",
+  "conference",
+  "conferenceReport",
+  "sentBack",
+  "law",
+  "study",
+  "adverse",
+  "onFile"
+] as const
+export type JourneyKind = (typeof JOURNEY_KINDS)[number]
+
+export type JourneyStep = {
+  /** The day, "2026-06-18"; null where the record gives none. */
+  date: string | null
+  kind: JourneyKind
+  /** The bills whose records have the action, in the thread's order. */
+  bills: string[]
+  /** The chamber that acted, where the record names one of the two. */
+  branch: "House" | "Senate" | null
+  /** The line as recorded; null for the hearing, which is the page's own. */
+  action: string | null
+  /** The roll call the line cites, as it gives the tally. */
+  tally: { yeas: number; nays: number } | null
+  /** For a move: the other bills its line names. Empty otherwise. */
+  names: string[]
+}
+
+/** A chamber's last vote on a bill, after both passed it to be engrossed. */
+const ENACTED = /^(?:re-)?enacted|^again enacted|^resolve passed/i
+const CONFERENCE_REPORT = /conference report accepted/i
+/** With a veto, or with an amendment the Governor recommends. */
+const SENT_BACK = /governor returned to the (?:house|senate) with/i
+const ON_FILE = /^placed on file/i
+const STUDY = /study order/i
+const ADVERSE = /ought not to pass|reported adversely/i
+
+const chamber = (branch: string) => {
+  const name = branch.trim().toLowerCase()
+  return name === "house" ? "House" : name === "senate" ? "Senate" : null
+}
+
+/** The kind of step a line is, if it is one. A vote is read before a move:
+ * a bill "amended by substitution of a new text and passed to be engrossed"
+ * is a chamber passing it. */
+export function kindOf(action: string, branch: string): JourneyKind | null {
+  const text = oneLineActionText(action)
+  if (LAW.test(text)) return "law"
+  if (SENT_BACK.test(text)) return "sentBack"
+  if (CONFERENCE_REPORT.test(text)) return "conferenceReport"
+  if (CONFERENCE.test(text)) return "conference"
+  if (ENACTED.test(text)) return "enacted"
+  if (ENGROSSED.test(text) && chamber(branch)) return "passed"
+  if (STUDY.test(text)) return "study"
+  if (lineageRefs(text).length > 0) return "moved"
+  if (ADVERSE.test(text)) return "adverse"
+  if (ON_FILE.test(text)) return "onFile"
+  if (REPORTED.test(text)) return "reported"
+  return null
+}
+
+const day = (date: string | null) =>
+  /^\d{4}-\d{2}-\d{2}/.exec(date ?? "")?.[0] ?? null
+
+const pair = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
+
+/**
+ * The journey of a thread's bills. `bills` are the thread's, in its order,
+ * each with its history as recorded; `hearing` is the hearing the thread is
+ * from, the day it was held and the bills it heard.
+ *
+ * Bills that took the same action on the same day share a step. A move is
+ * told once: where two bills' records both tell it ("see S3116" on one,
+ * "new draft for S867" on the other), the later line adds nothing and is
+ * left out.
+ */
+export function journeyOf(
+  bills: { id: string; history: DatedAction[] }[],
+  hearing: { date: string | null; heard: string[] }
+): JourneyStep[] {
+  type Found = JourneyStep & { order: number }
+  const found: Found[] = []
+  if (hearing.heard.length > 0)
+    found.push({
+      date: day(hearing.date),
+      kind: "hearing",
+      bills: hearing.heard,
+      branch: null,
+      action: null,
+      tally: null,
+      names: [],
+      order: -1
+    })
+
+  const told = new Set<string>()
+  let order = 0
+  for (const bill of bills) {
+    for (const line of bill.history) {
+      const kind = kindOf(line.action, line.branch)
+      if (!kind) continue
+      const text = oneLineActionText(line.action)
+      const names =
+        kind === "moved" ? lineageRefs(text).filter(ref => ref !== bill.id) : []
+      if (kind === "moved") {
+        const pairs = names.map(ref => pair(bill.id, ref))
+        if (pairs.length === 0 || pairs.every(p => told.has(p))) continue
+        pairs.forEach(p => told.add(p))
+      }
+      const cited = parseRollCallLine(text, 0, line.date, line.branch)
+      found.push({
+        date: day(line.date),
+        kind,
+        bills: [bill.id],
+        branch: chamber(line.branch),
+        action: text,
+        tally:
+          cited && isRollCall(cited) && !cited.quorum
+            ? { yeas: cited.yeas, nays: cited.nays }
+            : null,
+        names,
+        order: order++
+      })
+    }
+  }
+
+  // By day, undated lines last; within a day, the order the bills and their
+  // histories have them, the hearing first.
+  found.sort(
+    (a, b) =>
+      (a.date ?? "9999").localeCompare(b.date ?? "9999") || a.order - b.order
+  )
+
+  const steps: JourneyStep[] = []
+  for (const { order: _, ...step } of found) {
+    const same = steps.find(
+      s =>
+        s.date === step.date &&
+        s.kind === step.kind &&
+        s.action === step.action &&
+        s.branch === step.branch
+    )
+    if (same && step.action !== null) {
+      if (!same.bills.includes(step.bills[0])) same.bills.push(step.bills[0])
+    } else steps.push(step)
+  }
+  return steps
+}

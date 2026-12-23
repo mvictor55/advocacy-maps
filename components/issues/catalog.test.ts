@@ -3,7 +3,9 @@ import {
   IndexedHearing,
   issueHolds,
   issueHref,
-  placeHearings
+  movedThreads,
+  placeHearings,
+  threadHref
 } from "./catalog"
 import { issueOf } from "../getStarted/issues"
 
@@ -158,5 +160,99 @@ describe("links", () => {
   it("puts a hearing's page under its issue", () => {
     expect(issueHref(194, "housing")).toBe("/issues/194/housing")
     expect(hearingHref(194, "housing", 10)).toBe("/issues/194/housing/10")
+  })
+})
+
+describe("movedThreads", () => {
+  const at = (id: number, startsAt: number, billIds: string[]) => ({
+    id,
+    startsAt,
+    committee: "Joint Committee on Ponds",
+    committeeCode: "J21",
+    label: "Ponds",
+    billIds
+  })
+  const record = (
+    id: string,
+    title: string,
+    lines: [string, string][],
+    lastDate = "2026-01-01T00:00:00"
+  ) => ({
+    id,
+    title,
+    actions: lines.map(([, action]) => action),
+    branches: lines.map(([branch]) => branch),
+    lastDate
+  })
+  const bills = new Map(
+    [
+      // Heard at the first hearing, redrafted, and the redraft passed both.
+      record("H1", "An Act about ponds", [
+        ["House", "Accompanied a new draft, see H90"]
+      ]),
+      record(
+        "H90",
+        "An Act about pond safety",
+        [
+          ["House", "New draft of H1 and H5"],
+          ["House", "Passed to be engrossed"],
+          ["Senate", "Passed to be engrossed"]
+        ],
+        "2026-03-01T00:00:00"
+      ),
+      // Heard at the second hearing, and folded into the same redraft.
+      record("H5", "An Act about pond fences", [
+        ["House", "Accompanied a new draft, see H90"]
+      ]),
+      // Heard and signed, under its own number.
+      record(
+        "S7",
+        "An Act about docks",
+        [
+          ["Senate", "Passed to be engrossed"],
+          ["House", "Passed to be engrossed"],
+          ["Executive", "Signed by the Governor, Chapter 9 of the Acts of 2026"]
+        ],
+        "2026-02-01T00:00:00"
+      ),
+      // Heard and reported, no further.
+      record("H3", "An Act about reeds", [
+        ["House", "Bill reported favorably by committee"]
+      ])
+    ].map(bill => [bill.id, bill])
+  )
+
+  it("lists what passed a chamber, the furthest along first, each bill once", () => {
+    const moved = movedThreads(
+      [at(2, 2000, ["H5", "S7"]), at(1, 1000, ["H1", "H3"])],
+      bills
+    )
+    expect(moved).toEqual([
+      {
+        hearingId: 2,
+        id: "S7",
+        billId: "S7",
+        title: "An Act about docks",
+        stage: "law",
+        hearings: 1
+      },
+      {
+        // Under the earlier of the two hearings that heard a bill it took in.
+        hearingId: 1,
+        id: "H1",
+        billId: "H90",
+        title: "An Act about pond safety",
+        stage: "passedBoth",
+        hearings: 2
+      }
+    ])
+  })
+})
+
+describe("threadHref", () => {
+  it("puts a thread under its hearing, by its first bill heard", () => {
+    expect(threadHref(194, "health-costs", 5162, "S867")).toBe(
+      "/issues/194/health-costs/5162/S867"
+    )
   })
 })

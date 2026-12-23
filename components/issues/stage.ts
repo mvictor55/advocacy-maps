@@ -27,11 +27,11 @@ export type Stage = (typeof STAGES)[number]
 /** An action and the branch that took it ("House", "Senate", "Joint"). */
 export type StageAction = { branch: string; action: string }
 
-const REPORTED =
+export const REPORTED =
   /reported favorably|ought to pass|^reported from the committee|accompanied a new draft|new draft substituted/i
-const ENGROSSED = /passed to be engrossed/i
-const CONFERENCE = /committee of conference appointed/i
-const LAW = /signed by the governor|chapter \d+ of the acts/i
+export const ENGROSSED = /passed to be engrossed/i
+export const CONFERENCE = /committee of conference appointed/i
+export const LAW = /signed by the governor|chapter \d+ of the acts/i
 
 /**
  * The furthest stage any of a thread's bills reached. `heard` is whether the

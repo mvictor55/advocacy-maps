@@ -1,0 +1,189 @@
+import { conferenceName } from "../../functions/src/shared"
+import { isShown } from "../conference/types"
+import { listConferences } from "../db/conferences"
+import { flags } from "../featureFlags"
+import { DatedAction, JourneyStep, journeyOf } from "./journey"
+import { LineageChart, lineageChartOf } from "./lineageChart"
+import {
+  HearingPageProps,
+  readAgenda,
+  testimonyOn,
+  ThreadView
+} from "./loadHearing"
+import type { Stage } from "./stage"
+import type { IssueConference, IssueHearing } from "./types"
+import { ThreadVote, votesOf } from "./votes"
+
+/** Another thread of the same hearing, as a thread's page links to it. */
+export type ThreadNeighbor = {
+  id: string
+  /** The title of the bill that carries it now. */
+  title: string
+  billId: string
+  stage: Stage
+}
+
+export type ThreadPageProps = {
+  issue: HearingPageProps["issue"]
+  hearing: IssueHearing
+  /** The committee's name for what the hearing covered: the sub-issue. */
+  hearingName: string | null
+  /** Whether the hearing has been held. */
+  held: boolean
+  thread: ThreadView
+  /** What the proposal would do, as MAPLE's summary of one of the thread's
+   * bills has it: the bill that carries it now where that has one, else the
+   * first bill heard that has. Null where none has. */
+  summary: { billId: string; text: string } | null
+  /** The thread's record in date order (journey.ts). */
+  journey: JourneyStep[]
+  /** The thread's bill numbers over time (lineageChart.ts); null where no
+   * bill has a dated history. */
+  chart: LineageChart | null
+  /** The roll calls on any of the thread's bill numbers (votes.ts). */
+  votes: ThreadVote[]
+  /** The conference committee on one of the thread's bills, if the site
+   * shows one. */
+  conference: IssueConference | null
+  /** False where the testimony search could not be reached. */
+  testimonyListed: boolean
+  /** The hearing's other threads that join bills or moved, furthest along
+   * first; at most six. */
+  neighbors: ThreadNeighbor[]
+  /** How many threads and bills heard alone the hearing has in all. */
+  threadCount: number
+}
+
+const NEIGHBORS = 6
+const STAGE_ORDER: Stage[] = [
+  "filed",
+  "hearing",
+  "reported",
+  "passedOne",
+  "passedBoth",
+  "conference",
+  "law"
+]
+
+/** The conference on any of a thread's bills. A conference names the two
+ * bills it reconciles; the session's conferences are few, so they are read
+ * in one go. One that can't be read leaves the page without it. */
+async function conferenceOn(
+  court: number,
+  ids: string[]
+): Promise<IssueConference | null> {
+  if (!flags().conferences) return null
+  const all = await listConferences(court).catch(() => [])
+  const found = all.find(
+    c =>
+      isShown(c) &&
+      (ids.includes(c.senateBillId ?? "") || ids.includes(c.houseBillId ?? ""))
+  )
+  return found
+    ? {
+        court: found.court,
+        id: found.id,
+        name: conferenceName(found),
+        status: found.status
+      }
+    : null
+}
+
+/**
+ * Everything a thread's page renders. `billId` is any bill of the thread.
+ * The page's address names the thread by its first bill heard, so a thread
+ * asked for by another of its bills comes back as `{ moved }`, the id to
+ * send the reader to. Null where the hearing isn't the issue's, or no
+ * thread of it has the bill.
+ */
+export async function loadThreadPage(
+  court: number,
+  issueId: string,
+  eventId: number,
+  billId: string
+): Promise<ThreadPageProps | { moved: string } | null> {
+  const read = await readAgenda(court, issueId, eventId)
+  if (!read) return null
+  const thread = read.threads.find(
+    t => t.heard.includes(billId) || t.later.includes(billId)
+  )
+  if (!thread) return null
+  if (thread.heard[0] !== billId) return { moved: thread.heard[0] }
+
+  const ids = [...thread.heard, ...thread.later]
+  const [filed, conference] = await Promise.all([
+    testimonyOn(court, read, [thread]),
+    conferenceOn(court, ids)
+  ])
+
+  const histories = ids.map(id => ({
+    id,
+    heard: thread.heard.includes(id),
+    history: read.billOf(id)?.history ?? []
+  }))
+  const dated = histories.map(bill => ({
+    ...bill,
+    history: bill.history.map(
+      (h): DatedAction => ({
+        date: h.Date ?? null,
+        branch: h.Branch,
+        action: h.Action
+      })
+    )
+  }))
+  const startsAt = read.hearing.startsAt
+  const hearingDay = startsAt
+    ? // The day in Massachusetts, where the hearing was.
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/New_York"
+      }).format(new Date(startsAt))
+    : null
+
+  const summaryOf = (id: string) => {
+    const text = read.billOf(id)?.summary?.trim()
+    return text ? { billId: id, text } : null
+  }
+
+  const view = read.threadView(thread, filed ?? [])
+  const neighbors = read.threads
+    .filter(t => t !== thread)
+    .map(t => read.threadView(t, []))
+    .filter(
+      t =>
+        t.heard.length + t.later.length > 1 ||
+        STAGE_ORDER.indexOf(t.stage) >= STAGE_ORDER.indexOf("reported")
+    )
+    // Stable, so threads level in stage keep the agenda's order.
+    .sort((a, b) => STAGE_ORDER.indexOf(b.stage) - STAGE_ORDER.indexOf(a.stage))
+    .slice(0, NEIGHBORS)
+    .map(
+      (t): ThreadNeighbor => ({
+        id: t.id,
+        title: t.carriedBy.title,
+        billId: t.carriedBy.id,
+        stage: t.stage
+      })
+    )
+
+  return {
+    issue: read.issue,
+    hearing: read.hearing,
+    hearingName: read.name,
+    held: read.held,
+    thread: view,
+    summary:
+      summaryOf(thread.carriedBy) ??
+      thread.heard.map(summaryOf).find(Boolean) ??
+      null,
+    journey: journeyOf(dated, {
+      date: read.held ? hearingDay : null,
+      heard: read.held ? thread.heard : []
+    }),
+    chart: lineageChartOf(dated),
+    votes: votesOf(court, histories),
+    conference,
+    testimonyListed: filed !== null,
+    neighbors,
+    threadCount: read.threads.length
+  }
+}

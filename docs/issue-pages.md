@@ -159,8 +159,9 @@ heard, five steps at most. Where the read fails the pages show no count.
 
 Three things help a reader see where they are and how much is there.
 
-- **The trail.** An issue's page and a sub-issue's page open with the levels
-  above them, each a link: all issues, the topic, the issue (`Trail.tsx`). The
+- **The trail.** An issue's page, a sub-issue's page and a thread's page open
+  with the levels above them, each a link: all issues, the topic, the issue
+  and, on a thread's page, the sub-issue, kept to one line (`Trail.tsx`). The
   page itself is not repeated there; its title is just below. A topic has no
   page, so its link goes to its issues on the catalog. An issue written by
   hand has no topic.
@@ -175,6 +176,15 @@ Three things help a reader see where they are and how much is there.
   lineage leads to reached it. Bills sent to study are counted beside the
   steps, since that ends a bill. The steps are read as `stage.ts` reads them,
   so the counts can run low, never high.
+- **Furthest along.** A catalog issue's page lists the proposals from its
+  hearings that passed at least one chamber, the furthest along first, each
+  opening its thread's page (`movedThreads` in `catalog.ts`). A bill that drew
+  on bills from several hearings is listed once, under the earliest. Each
+  sub-issue in the list below says how many of its bills passed a chamber and
+  how many became law.
+
+The catalog lists the issues once. Its second list, every issue again with
+its hearings, is folded until a reader opens it.
 
 ### A hearing's page
 
@@ -182,12 +192,17 @@ The page follows the October 2026 bill-page prototype's hearing view: the
 hearing and its threads at the head with how to testify beside them, then a
 list of the page's parts beside the parts themselves.
 
+- **Head.** Up to five threads by name, the furthest along first, then a link
+  to all of them. A name is the carrying bill's title without the stock words
+  it opens with ("An Act", "relative to"), on one line.
 - **Overview.** How far each thread got, as a line of stages and in words
   (`stage.ts`): filed, hearing, reported, passed one chamber, passed both,
-  conference, law. A thread is as far along as its furthest bill number. Only
-  settled wordings are read, so a thread can be further along than shown.
+  conference, law. The furthest along come first. A thread is as far along as
+  its furthest bill number. Only settled wordings are read, so a thread can be
+  further along than shown.
 - **Bills and threads.** Each thread, then the bills heard on their own. Each
-  links to the testimony form for the bill that carries it now.
+  opens its own page, and links to the testimony form for the bill that
+  carries it now.
 - **Testimony.** Testimony is still filed on one bill. A thread lists what was
   filed on any of its numbers, read from the testimony search index
   (`testimony.ts`). One text an author filed on several numbers shows once,
@@ -198,6 +213,61 @@ list of the page's parts beside the parts themselves.
 
 The prototype's Follow button, lobbying tab and prior-hearings tab are not
 here: nothing on MAPLE backs them for a hearing yet.
+
+### A thread's page
+
+`/issues/{court}/{issue}/{hearing}/{bill}` is one proposal, followed across
+its bill numbers. The address names the thread by its first bill heard; any
+other bill of the thread redirects there. A bill heard on its own has a page
+too: it is a thread of one. The page reads what the hearing's page reads
+(`readAgenda` in `loadHearing.ts`) and adds the rest for its one thread
+(`loadThread.ts`).
+
+- **Head.** The title of the bill that carries the proposal now, how far it
+  got, and the testimony form for that bill. Where one of its bills is before
+  a conference committee, a link to the conference's page
+  (`components/db/conferences.ts`).
+- **What it would do.** MAPLE's summary of the carrying bill, or of the first
+  bill heard that has one, saying which, and that it was written with AI.
+- **How it moved.** A picture and a list.
+  - The picture (`lineageChart.ts`, `LineagePicture.tsx`) has a row for each
+    bill number, a bar as long as its record runs, and a line wherever the
+    record ties two numbers, on the day it does. A tie's direction is the
+    record's own; where two records name each other it points to the bill
+    that began later, and has no direction where both began the same day.
+    The days are not evenly spaced. A proposal waits for months and then
+    changes number three times in a week, so each day something moved is
+    given room, the rest of the width goes to the time between, and every
+    marked day carries its date. A thread with many such days is wider than
+    a phone and slides sideways.
+  - The list (`journey.ts`) is the record in date order: the hearing, each
+    committee report, each move between numbers, each chamber's vote, a
+    conference committee and its report, the Governor sending it back or
+    signing it, a study order. Each step quotes the record. A move both
+    bills record is told once. Everything in the picture is in the list.
+- **Votes.** The roll calls the record cites on any of the thread's numbers
+  (`votes.ts`), votes on the bill first and votes on amendments folded
+  under them, each linked to the legislature's roll call. MAPLE does not have
+  how each member voted, and the page says so.
+- **Testimony.** As on the hearing's page, for this thread alone.
+- **At the hearing.** The search of what was said, with the heard bills'
+  numbers offered as searches.
+- **Bills in this thread**, with what joins them, and the hearing's other
+  threads that moved.
+
+Three pieces come from the bill page's work on the `bill-page-v2-votes`
+branch, copied here at the same paths so the two meet cleanly:
+`components/bill/rollCalls.ts` with its test, and
+`components/bill/v2/actionText.ts`. When both branches merge, keep one copy.
+The wordings `journey.ts` reads for a final vote, a conference report, the
+Governor's return and a bill placed on file are the ones that branch's status
+reader settled against the session's records.
+
+Left out on purpose: committee votes (the bill page has them by member code
+only), a Follow button (following one bill number goes stale when the thread
+moves on), lobbying filings across a thread's numbers (not checked against
+the development data yet), and a comparison of the text from one number to
+the next.
 
 ### Known gaps
 
@@ -215,3 +285,10 @@ here: nothing on MAPLE backs them for a hearing yet.
   back, is not reached, so it is not counted or listed. Finding those takes
   reading every bill of the session, which the stored threads would do.
 - Study orders are left out of threads and are not listed anywhere yet.
+- A thread belongs to one hearing. A proposal that drew on bills from several
+  hearings has a thread page under each, and the pages do not yet link to
+  each other.
+- A thread's page reads its hearing's whole agenda to find its thread, as the
+  hearing's page does. Stored threads would make that one read.
+- The picture's direction for a tie two records make between them is a rule
+  of thumb (the later bill), not something the record says.

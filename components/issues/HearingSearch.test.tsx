@@ -151,4 +151,30 @@ describe("HearingSearch", () => {
       expect(screen.getByText('said.count {"count":1}')).toBeInTheDocument()
     )
   })
+
+  it("runs a search it offers by name, and shows what was asked", async () => {
+    render(
+      <HearingSearch
+        hearing={hearing([{ video: 1, transcriptionId: "tr-1" }])}
+        inputId="x"
+        suggestions={["health", "867"]}
+      />
+    )
+    expect(fetchTranscriptionData).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "health" }))
+    await waitFor(() =>
+      expect(screen.getByText('said.count {"count":1}')).toBeInTheDocument()
+    )
+    expect(screen.getByRole("searchbox")).toHaveValue("health")
+  })
+
+  it("offers nothing where no searches are given", () => {
+    render(
+      <HearingSearch
+        hearing={hearing([{ video: 1, transcriptionId: "tr-1" }])}
+        inputId="x"
+      />
+    )
+    expect(screen.queryByText("said.try")).not.toBeInTheDocument()
+  })
 })

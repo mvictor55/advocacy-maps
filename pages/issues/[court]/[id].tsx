@@ -2,7 +2,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
-import { CatalogIssue, loadCatalogIssue } from "components/issues/catalog"
+import { IssueOutlineRead, loadIssueOutline } from "components/issues/catalog"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { IssueOutline } from "components/issues/IssueCatalog"
 import { IssueDetails } from "components/issues/IssueDetails"
@@ -16,13 +16,20 @@ const Query = z.object({ court: z.coerce.number(), id: z.string() })
  * the catalog lists its hearings, each opening onto its own page. */
 type Props =
   | ({ view: "written" } & IssuePageProps)
-  | { view: "outline"; court: number; outline: CatalogIssue }
+  | ({
+      view: "outline"
+      court: number
+      /** The issue's name, for the browser's tab. */
+      title: string | null
+    } & IssueOutlineRead)
 
 export default createPage<Props>({
   titleI18nKey: "titles.issue",
   head: props =>
     props.view === "written"
       ? { title: props.issue.name, description: props.issue.description }
+      : props.title
+      ? { title: props.title }
       : {},
   Page: props => (
     <>
@@ -30,7 +37,12 @@ export default createPage<Props>({
       {props.view === "written" ? (
         <IssueDetails {...props} />
       ) : (
-        <IssueOutline court={props.court} issue={props.outline} />
+        <IssueOutline
+          court={props.court}
+          issue={props.issue}
+          moved={props.moved}
+          byHearing={props.byHearing}
+        />
       )}
     </>
   )
@@ -63,7 +75,15 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   ])
   if (page) return { props: { view: "written", ...page, ...translations } }
 
-  const outline = await loadCatalogIssue(court, id)
+  const outline = await loadIssueOutline(court, id)
   if (!outline) return { notFound: true }
-  return { props: { view: "outline", court, outline, ...translations } }
+  // A catalog issue's name is a translation, which the page's head cannot
+  // read, so it is passed along.
+  const names =
+    translations._nextI18Next?.initialI18nStore?.[locale]?.issues?.catalog
+      ?.issues ?? {}
+  const title = typeof names[id] === "string" ? (names[id] as string) : null
+  return {
+    props: { view: "outline", court, title, ...outline, ...translations }
+  }
 }

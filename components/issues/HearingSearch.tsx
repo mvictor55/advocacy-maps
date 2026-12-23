@@ -85,6 +85,34 @@ const Results = styled.ul`
  * hearing's own page. */
 const SHOWN = 6
 
+/** Searches offered by name, each a button of a size to tap. */
+const Offered = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--maple-text-muted);
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    font-weight: 600;
+    color: var(--maple-brand-primary);
+    background: var(--maple-surface-base);
+    border: 1px solid var(--maple-surface-border);
+    border-radius: var(--maple-radius-pill);
+  }
+  button:hover {
+    border-color: var(--maple-text-muted);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
 type Hit = { video: number; paragraph: Paragraph }
 
 type State =
@@ -101,10 +129,14 @@ type State =
  */
 export function HearingSearch({
   hearing,
-  inputId
+  inputId,
+  suggestions = []
 }: {
   hearing: IssueHearing
   inputId: string
+  /** Searches to offer under the box, each run on a click: a thread's bill
+   * numbers, as a witness would say them. */
+  suggestions?: string[]
 }) {
   const { t } = useTranslation("issues")
   const [query, setQuery] = useState("")
@@ -123,9 +155,13 @@ export function HearingSearch({
       )
     ).then(all => all.flat()))
 
-  const search = async (e: FormEvent) => {
+  const search = (e: FormEvent) => {
     e.preventDefault()
-    const terms = searchTerms(query)
+    return run(query)
+  }
+
+  const run = async (asked: string) => {
+    const terms = searchTerms(asked)
     if (terms.length === 0) return setState({ status: "idle" })
     setState({ status: "loading" })
     try {
@@ -160,6 +196,23 @@ export function HearingSearch({
         />
         <button type="submit">{t("said.search")}</button>
       </Form>
+      {suggestions.length > 0 && (
+        <Offered>
+          {t("said.try")}
+          {suggestions.map(asked => (
+            <button
+              key={asked}
+              type="button"
+              onClick={() => {
+                setQuery(asked)
+                run(asked)
+              }}
+            >
+              {asked}
+            </button>
+          ))}
+        </Offered>
+      )}
       <div aria-live="polite">
         {state.status === "loading" && <Note>{t("said.loading")}</Note>}
         {state.status === "failed" && <Note>{t("said.failed")}</Note>}

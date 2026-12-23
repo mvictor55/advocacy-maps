@@ -1,0 +1,178 @@
+import { journeyOf, kindOf } from "./journey"
+import { PRIMARY_CARE } from "./primaryCare.fixture"
+
+describe("kindOf", () => {
+  it("reads the lines a proposal is followed by", () => {
+    expect(kindOf("Bill reported favorably by committee", "Senate")).toBe(
+      "reported"
+    )
+    expect(kindOf("Accompanied a new draft, see H4746", "House")).toBe("moved")
+    expect(kindOf("Accompanied a study order, see H4714", "House")).toBe(
+      "study"
+    )
+    expect(kindOf("Committee recommended ought NOT to pass", "House")).toBe(
+      "adverse"
+    )
+    expect(kindOf("Passed to be engrossed", "House")).toBe("passed")
+    expect(
+      kindOf("Enacted - 151 YEAS to 0 NAYS (See YEA and NAY No. 270)", "House")
+    ).toBe("enacted")
+    expect(
+      kindOf("Committee of conference appointed (Alder-Birch-Rowe)", "Senate")
+    ).toBe("conference")
+    expect(
+      kindOf(
+        "Signed by the Governor, Chapter 20 of the Acts of 2026",
+        "Executive"
+      )
+    ).toBe("law")
+  })
+
+  it("reads a vote before a move, and a move before a report", () => {
+    expect(
+      kindOf(
+        "Read third, amended by substitution of a new text (S2722) and passed to be engrossed",
+        "Senate"
+      )
+    ).toBe("passed")
+    expect(
+      kindOf(
+        "Committee recommended ought to pass with an amendment, substituting a new draft, see S3116",
+        "Senate"
+      )
+    ).toBe("moved")
+  })
+
+  it("leaves the rest to the bill's own page", () => {
+    expect(kindOf("Read second", "Senate")).toBeNull()
+    expect(kindOf("Amendment #7 (Lind) rejected", "Senate")).toBeNull()
+    expect(
+      kindOf(
+        "Amendment #37 (Rowe) rejected -see Roll Call #193 (Yeas 5 to Nays 33)",
+        "Senate"
+      )
+    ).toBeNull()
+    expect(
+      kindOf("Hearing scheduled for 05/12/2025 from 01:00 PM", "Joint")
+    ).toBeNull()
+    // Passed to be engrossed by a branch that is neither chamber is not read.
+    expect(kindOf("Passed to be engrossed", "Joint")).toBeNull()
+  })
+})
+
+describe("journeyOf, on the primary care thread", () => {
+  const steps = journeyOf(PRIMARY_CARE, {
+    date: "2025-05-12T13:00:00",
+    heard: ["S867"]
+  })
+
+  it("tells the thread in date order, the hearing among its steps", () => {
+    expect(steps.map(s => [s.date, s.kind, s.bills.join(" ")])).toEqual([
+      ["2025-05-12", "hearing", "S867"],
+      ["2025-06-16", "reported", "S867"],
+      ["2026-06-11", "moved", "S867"],
+      ["2026-06-11", "reported", "S3116"],
+      ["2026-06-18", "moved", "S3116"],
+      ["2026-06-18", "passed", "S3141"],
+      ["2026-07-30", "moved", "S3141"],
+      ["2026-07-30", "moved", "S3141"],
+      ["2026-07-30", "passed", "S3141"],
+      ["2026-07-30", "moved", "H5618"],
+      ["2026-07-31", "conference", "S3141"],
+      ["2026-07-31", "conference", "S3141"]
+    ])
+  })
+
+  it("keeps each line as recorded, and the tally a vote's line cites", () => {
+    const [senate, house] = steps.filter(s => s.kind === "passed")
+    expect(senate).toMatchObject({
+      branch: "Senate",
+      action: "Passed to be engrossed -see Roll Call #197 (Yeas 35 to Nays 4)",
+      tally: { yeas: 35, nays: 4 }
+    })
+    expect(house).toMatchObject({
+      branch: "House",
+      tally: { yeas: 158, nays: 0 }
+    })
+    expect(steps[0]).toMatchObject({ action: null, tally: null, branch: null })
+    expect(steps[2].names).toEqual(["S3116"])
+    expect(steps[1].names).toEqual([])
+  })
+
+  it("tells a move once, though both bills' records have it", () => {
+    const moves = steps.filter(s => s.kind === "moved").map(s => s.action)
+    expect(moves).toEqual([
+      "Committee recommended ought to pass with an amendment, substituting a new draft, see S3116",
+      "Reprinted, as amended, see S3141",
+      "Committee recommended ought to pass with an amendment, striking out all after the enacting clause and inserting the text of H5618, and referred to the committee on House Steering, Policy and Scheduling",
+      "Text of H5618, published as H5630",
+      "Published as amended, see H5630"
+    ])
+  })
+})
+
+describe("journeyOf", () => {
+  const line = (date: string | null, action: string, branch = "House") => ({
+    date,
+    branch,
+    action
+  })
+
+  it("gives bills that took one action on one day a shared step", () => {
+    const steps = journeyOf(
+      [
+        {
+          id: "H1",
+          history: [
+            line("2025-06-05T00:00:00", "Accompanied a new draft, see H9")
+          ]
+        },
+        {
+          id: "H2",
+          history: [
+            line("2025-06-05T00:00:00", "Accompanied a new draft, see H9")
+          ]
+        },
+        {
+          id: "H9",
+          history: [line("2025-06-05T00:00:00", "New draft of H1 and H2")]
+        }
+      ],
+      { date: null, heard: [] }
+    )
+    expect(steps).toEqual([
+      {
+        date: "2025-06-05",
+        kind: "moved",
+        bills: ["H1", "H2"],
+        branch: "House",
+        action: "Accompanied a new draft, see H9",
+        tally: null,
+        names: ["H9"]
+      }
+    ])
+  })
+
+  it("puts a line with no date last, and reads marked-up lines as text", () => {
+    const steps = journeyOf(
+      [
+        {
+          id: "H1",
+          history: [
+            line(null, "Accompanied a study order, see H50"),
+            line(
+              "2025-03-01T00:00:00",
+              "Bill reported favorably<br>by committee"
+            )
+          ]
+        }
+      ],
+      { date: "2025-02-01T10:00:00", heard: ["H1"] }
+    )
+    expect(steps.map(s => [s.date, s.kind, s.action])).toEqual([
+      ["2025-02-01", "hearing", null],
+      ["2025-03-01", "reported", "Bill reported favorably by committee"],
+      [null, "study", "Accompanied a study order, see H50"]
+    ])
+  })
+})

@@ -111,7 +111,7 @@ export const Line = styled.p`
 
 /** A conference a bill from the hearing went to: the one thing in a section
  * that is still being decided, so it is set apart above the bills. */
-const Callout = styled.p`
+export const Callout = styled.p`
   margin: 1rem 0 0;
   padding: 0.75rem 1rem;
   font-size: 0.9375rem;
@@ -373,7 +373,11 @@ function GroupItem({
   )
 }
 
-function ConferenceCallout({ conference }: { conference: IssueConference }) {
+export function ConferenceCallout({
+  conference
+}: {
+  conference: IssueConference
+}) {
   const { t } = useTranslation("issues")
   const key = isSitting(conference) ? "sitting" : "closed"
   return (

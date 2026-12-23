@@ -7,8 +7,19 @@ import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { Stage, StageAction, stageOf } from "./stage"
-import { listTestimony, rollUp, TestimonyView } from "./testimony"
-import { deriveThreads, ThreadBill, ThreadLink, unknownRefs } from "./threads"
+import {
+  listTestimony,
+  rollUp,
+  TestimonyRecord,
+  TestimonyView
+} from "./testimony"
+import {
+  deriveThreads,
+  Thread,
+  ThreadBill,
+  ThreadLink,
+  unknownRefs
+} from "./threads"
 import type { IssueBill, IssueHearing } from "./types"
 
 /** A thread as a hearing's page shows it (threads.ts). */
@@ -113,17 +124,39 @@ function issueOfHearing(
     : null
 }
 
+/** A hearing as read for its pages: the hearing, the bills on its agenda,
+ * and the threads the record joins them into, each followed on to the bill
+ * numbers it moved to. */
+export type AgendaRead = {
+  issue: HearingPageProps["issue"]
+  hearing: IssueHearing
+  /** The committee's name for what the hearing covered; null where it gave
+   * none. */
+  name: string | null
+  held: boolean
+  billCount: number
+  /** Published testimony on MAPLE across the agenda's bills. */
+  testimonyCount: number
+  threads: Thread[]
+  /** A bill of the agenda or of a thread, as the pages show it. */
+  view: (id: string) => IssueBill
+  /** MAPLE's copy of such a bill; undefined where it has none. */
+  billOf: (id: string) => Bill | undefined
+  /** A thread as the pages show it, with the testimony filed on its bills
+   * out of `filed`. */
+  threadView: (thread: Thread, filed: TestimonyRecord[]) => ThreadView
+}
+
 /**
- * Everything a hearing's page renders, resolved server-side: the hearing, the
- * bills on its agenda, and the threads the legislature's record joins them
- * into, each followed on to the bill numbers it moved to. Null where MAPLE
- * has no record of the hearing or the issue doesn't have it.
+ * Reads a hearing under an issue: its event, every bill on its agenda and
+ * the bills those lead to. Null where MAPLE has no record of the hearing or
+ * the issue doesn't have it.
  */
-export async function loadHearingPage(
+export async function readAgenda(
   court: number,
   issueId: string,
   eventId: number
-): Promise<HearingPageProps | null> {
+): Promise<AgendaRead | null> {
   const hearingId = `hearing-${eventId}`
   const doc = (await loadDoc(`events/${hearingId}`)) as HearingDoc | undefined
   if (!doc) return null
@@ -154,32 +187,27 @@ export async function loadHearingPage(
     views.set(id, made)
     return made
   }
+  const billOf = (id: string) => {
+    const at = entries.findIndex(e => e.id === id)
+    return at >= 0 ? docs[at] : later.get(id)
+  }
 
-  const derived = deriveThreads(
+  const threads = deriveThreads(
     heard,
     [...later].map(([id, bill]) =>
       threadBill(id, bill.content?.Title?.trim() ?? "", bill)
     )
   )
 
-  // Testimony is read only for the bills that have some, in one search.
-  const withTestimony = derived
-    .flatMap(t => [...t.heard, ...t.later])
-    .filter(id => (view(id).counts?.total ?? 0) > 0)
-  const filed = await listTestimony(court, withTestimony).catch(() => null)
-
-  const historyOf = (id: string): StageAction[] => {
-    const at = entries.findIndex(e => e.id === id)
-    const bill = at >= 0 ? docs[at] : later.get(id)
-    return (bill?.history ?? []).map(h => ({
+  const historyOf = (id: string): StageAction[] =>
+    (billOf(id)?.history ?? []).map(h => ({
       branch: h.Branch,
       action: h.Action
     }))
-  }
   const startsAt = doc.startsAt?.toMillis() ?? 0
   const held = startsAt > 0 && startsAt < Date.now()
 
-  const threads = derived.map((thread): ThreadView => {
+  const threadView = (thread: Thread, filed: TestimonyRecord[]): ThreadView => {
     const ids = [...thread.heard, ...thread.later]
     return {
       id: thread.heard[0],
@@ -188,13 +216,13 @@ export async function loadHearingPage(
       later: thread.later.map(view),
       links: thread.links,
       stage: stageOf(ids.map(historyOf), held),
-      testimony: rollUp((filed ?? []).filter(t => ids.includes(t.billId))),
+      testimony: rollUp(filed.filter(t => ids.includes(t.billId))),
       testimonyCount: ids.reduce(
         (n, id) => n + (view(id).counts?.total ?? 0),
         0
       )
     }
-  })
+  }
 
   return {
     issue,
@@ -210,13 +238,56 @@ export async function loadHearingPage(
         (doc.content?.HearingAgendas ?? []).map(a => a.Topic ?? ""),
         doc.content?.Description ?? undefined
       ) || null,
-    threads,
+    held,
     billCount: entries.length,
     testimonyCount: entries.reduce(
       (n, e) => n + (views.get(e.id)?.counts?.total ?? 0),
       0
     ),
-    held,
+    threads,
+    view,
+    billOf,
+    threadView
+  }
+}
+
+/** The published testimony on the bills of some threads that have any, in
+ * one search; null where the search could not be reached. */
+export const testimonyOn = (
+  court: number,
+  read: AgendaRead,
+  threads: Thread[]
+) =>
+  listTestimony(
+    court,
+    threads
+      .flatMap(t => [...t.heard, ...t.later])
+      .filter(id => (read.view(id).counts?.total ?? 0) > 0)
+  ).catch(() => null)
+
+/**
+ * Everything a hearing's page renders, resolved server-side: the hearing, the
+ * bills on its agenda, and the threads the legislature's record joins them
+ * into, each followed on to the bill numbers it moved to. Null where MAPLE
+ * has no record of the hearing or the issue doesn't have it.
+ */
+export async function loadHearingPage(
+  court: number,
+  issueId: string,
+  eventId: number
+): Promise<HearingPageProps | null> {
+  const read = await readAgenda(court, issueId, eventId)
+  if (!read) return null
+  // Testimony is read only for the bills that have some.
+  const filed = await testimonyOn(court, read, read.threads)
+  return {
+    issue: read.issue,
+    hearing: read.hearing,
+    name: read.name,
+    threads: read.threads.map(thread => read.threadView(thread, filed ?? [])),
+    billCount: read.billCount,
+    testimonyCount: read.testimonyCount,
+    held: read.held,
     testimonyListed: filed !== null
   }
 }
