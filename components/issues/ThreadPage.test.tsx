@@ -23,7 +23,7 @@ jest.mock("next/router", () => ({ useRouter: () => ({ query: {} }) }))
 // The follow button has its own tests; here it is a mark that it is there.
 jest.mock("./FollowThread", () => ({
   FollowThread: ({ thread }: { thread: { billIds: string[] } }) => (
-    <button type="button">follow {thread.billIds.join(" ")}</button>
+    <button type="button">{`follow ${thread.billIds.join(" ")}`}</button>
   )
 }))
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
