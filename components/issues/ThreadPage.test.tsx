@@ -135,6 +135,14 @@ const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
       ]
     }
   ],
+  texts: [
+    {
+      from: "S867",
+      to: "S3116",
+      counts: { same: 3, changed: 5, added: 2, removed: 1 },
+      words: { from: 1200, to: 1500 }
+    }
+  ],
   conference: null,
   testimonyListed: true,
   neighbors: [
@@ -411,6 +419,29 @@ describe("ThreadPage", () => {
     ).toHaveAttribute("href", "/lobbying/bills/194/S867")
     // The four numbers with no disclosures are not listed.
     expect(screen.getAllByText(/thread\.lobbying\.count/)).toHaveLength(1)
+  })
+
+  it("says what differs between two tied bills' texts, and opens the comparison", () => {
+    render(<ThreadPage {...page()} />)
+    const text = within(screen.getByRole("list", { name: "thread.nav.text" }))
+    expect(
+      text.getByText(
+        /thread\.text\.counts \{"from":"S\.867","to":"S\.3116","same":3,"changed":5,"added":2,"removed":1,"total":10\}/
+      )
+    ).toBeInTheDocument()
+    expect(
+      text.getByRole("link", { name: "thread.text.compare" })
+    ).toHaveAttribute(
+      "href",
+      "/issues/194/health-costs/5162/S867/compare?from=S867&to=S3116"
+    )
+  })
+
+  it("has no text section where MAPLE lacks the texts", () => {
+    render(<ThreadPage {...page({ texts: [] })} />)
+    expect(
+      screen.queryByRole("list", { name: "thread.nav.text" })
+    ).not.toBeInTheDocument()
   })
 
   it("leads on to the hearing's other threads and back to the sub-issue", () => {

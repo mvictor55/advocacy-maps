@@ -108,7 +108,7 @@ async function followLineage(court: number, heard: ThreadBill[]) {
 
 /** Whether an issue has a hearing among its sub-issues: written there by
  * hand, or held by one of a catalog issue's committees. */
-function issueOfHearing(
+export function issueOfHearing(
   court: number,
   id: string,
   eventId: number,

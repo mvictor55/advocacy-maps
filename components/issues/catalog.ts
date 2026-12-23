@@ -420,3 +420,14 @@ export const threadHref = (
   hearingId: number,
   billId: string
 ) => `${hearingHref(court, key, hearingId)}/${billId}`
+
+/** The comparison of two of a thread's bill texts. */
+export const compareHref = (
+  court: number,
+  key: string,
+  hearingId: number,
+  thread: string,
+  from: string,
+  to: string
+) =>
+  `${threadHref(court, key, hearingId, thread)}/compare?from=${from}&to=${to}`

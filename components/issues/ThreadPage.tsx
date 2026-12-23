@@ -11,7 +11,7 @@ import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { External, Internal, maple } from "../links"
-import { hearingHref, threadHref } from "./catalog"
+import { compareHref, hearingHref, threadHref } from "./catalog"
 import { useFlags } from "../featureFlags"
 import { splitTerms } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
@@ -546,6 +546,7 @@ export function ThreadPage({
   chart,
   votes,
   reports,
+  texts,
   conference,
   testimonyListed,
   neighbors,
@@ -571,6 +572,7 @@ export function ThreadPage({
   const parts: [string, number | null][] = [
     ...(summary ? [["summary", null] as [string, null]] : []),
     ["path", null],
+    ...(texts.length > 0 ? [["text", texts.length] as [string, number]] : []),
     [
       "votes",
       votes.filter(v => !v.onAmendment).length +
@@ -697,6 +699,53 @@ export function ThreadPage({
         )}
         <Small>{t("thread.path.note")}</Small>
       </Section>
+      {texts.length > 0 && (
+        <Section id="text" aria-labelledby="text-title">
+          <SectionTitle id="text-title">{t("thread.nav.text")}</SectionTitle>
+          <Line>{t("thread.text.lead")}</Line>
+          <VoteList aria-label={t("thread.nav.text")}>
+            {texts.map(pair => {
+              const names = {
+                from: formatBillId(pair.from),
+                to: formatBillId(pair.to)
+              }
+              return (
+                <li key={`${pair.from}-${pair.to}`}>
+                  <What>{t("thread.text.pair", names)}</What>
+                  <Words as="span">
+                    {t("thread.text.counts", {
+                      ...names,
+                      ...pair.counts,
+                      total:
+                        pair.counts.same +
+                        pair.counts.changed +
+                        pair.counts.added
+                    })}{" "}
+                    {t("thread.text.words", {
+                      before: pair.words.from,
+                      after: pair.words.to
+                    })}
+                  </Words>
+                  <Refs>
+                    <DottedInternal
+                      href={compareHref(
+                        issue.court,
+                        issue.id,
+                        hearing.eventId,
+                        thread.id,
+                        pair.from,
+                        pair.to
+                      )}
+                    >
+                      {t("thread.text.compare")}
+                    </DottedInternal>
+                  </Refs>
+                </li>
+              )
+            })}
+          </VoteList>
+        </Section>
+      )}
       <Votes votes={votes} reports={reports} />
       <Section id="testimony" aria-labelledby="testimony-title">
         <SectionTitle id="testimony-title">

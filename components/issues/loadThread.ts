@@ -14,8 +14,19 @@ import {
 } from "./loadHearing"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
 import type { Stage } from "./stage"
+import { compareTexts, TextComparison } from "./textChanges"
 import type { IssueConference, IssueHearing } from "./types"
 import { ThreadVote, votesOf } from "./votes"
+
+/** Two of a thread's bill numbers that the record ties, and what differs
+ * between their texts (textChanges.ts). `to` is the bill the tie points to:
+ * the later text. */
+export type TextPair = {
+  from: string
+  to: string
+  counts: TextComparison["counts"]
+  words: TextComparison["words"]
+}
 
 /** Another thread of the same hearing, as a thread's page links to it. */
 export type ThreadNeighbor = {
@@ -48,6 +59,9 @@ export type ThreadPageProps = {
   /** The committee reports on the thread's bills, members named
    * (reports.ts). */
   reports: ThreadReport[]
+  /** The pairs of bill numbers the record ties whose two texts MAPLE has,
+   * compared, in the order the ties were made. */
+  texts: TextPair[]
   /** The conference committee on one of the thread's bills, if the site
    * shows one. */
   conference: IssueConference | null
@@ -196,6 +210,16 @@ export async function loadThreadPage(
     return text ? { billId: id, text } : null
   }
 
+  const chart = lineageChartOf(dated)
+  const textOf = (id: string) =>
+    read.billOf(id)?.content?.DocumentText?.trim() ?? ""
+  const texts = (chart?.ties ?? []).flatMap((tie): TextPair[] => {
+    const [from, to] = [textOf(tie.from), textOf(tie.to)]
+    if (!from || !to) return []
+    const { counts, words } = compareTexts(from, to)
+    return [{ from: tie.from, to: tie.to, counts, words }]
+  })
+
   const view = read.threadView(thread, filed ?? [])
   const neighbors = read.threads
     .filter(t => t !== thread)
@@ -231,7 +255,8 @@ export async function loadThreadPage(
       date: read.held ? hearingDay : null,
       heard: read.held ? thread.heard : []
     }),
-    chart: lineageChartOf(dated),
+    chart,
+    texts,
     votes: votesOf(court, histories),
     reports: reportsOf(recommended, names),
     conference,
