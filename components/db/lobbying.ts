@@ -110,7 +110,7 @@ export async function fetchLobbyingStats(): Promise<LobbyingStats | undefined> {
   return snap.exists() ? (snap.data() as LobbyingStats) : undefined
 }
 
-async function fetchFilingsForBill(
+export async function fetchFilingsForBill(
   court: number,
   billId: string
 ): Promise<LobbyingFiling[]> {

@@ -17,7 +17,24 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// The page reads its feature flags, which can be set from the address.
+jest.mock("next/router", () => ({ useRouter: () => ({ query: {} }) }))
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
+jest.mock("../db/lobbying", () => ({
+  fetchFilingsForBill: jest.fn(async (_court: number, id: string) =>
+    id === "S867"
+      ? [
+          { clientNameNorm: "pond owners", position: "Support" },
+          {
+            clientNameNorm: "pond owners",
+            position: "Support - with amendment"
+          },
+          { clientNameNorm: "reed growers", position: "Oppose" },
+          { clientNameNorm: "dock builders", position: "" }
+        ]
+      : []
+  )
+}))
 jest.mock("../hearing/hearing", () => ({
   fetchHearingData: jest.fn(),
   fetchTranscriptionData: jest.fn(),
@@ -92,6 +109,32 @@ const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
       }))
     }))
   ),
+  reports: [
+    {
+      bill: "S867",
+      committee: { code: "J24", name: "Joint Committee on Ponds" },
+      action: "Favorable",
+      votes: []
+    },
+    {
+      bill: "S867",
+      committee: { code: "S30", name: null },
+      action: "Favorable with Amendment",
+      votes: [
+        {
+          question: "Ought to pass with an amendment - New Draft",
+          date: "2026-06-11",
+          favorable: [
+            { code: "AAA1", name: "Ada Pond" },
+            { code: "BBB1", name: null }
+          ],
+          adverse: [],
+          reserveRight: [{ code: "CCC1", name: "Cy Reed" }],
+          noVoteRecorded: []
+        }
+      ]
+    }
+  ],
   conference: null,
   testimonyListed: true,
   neighbors: [
@@ -322,6 +365,52 @@ describe("ThreadPage", () => {
       />
     )
     expect(screen.getByRole("button", { name: "867" })).toBeInTheDocument()
+  })
+
+  it("lists each committee's report, and names the members where votes are recorded", () => {
+    render(<ThreadPage {...page()} />)
+    const reports = within(
+      screen.getByRole("list", { name: "thread.reports.title" })
+    )
+    expect(
+      reports.getByText(
+        'thread.reports.line {"committee":"Joint Committee on Ponds","action":"Favorable"}'
+      )
+    ).toBeInTheDocument()
+    expect(reports.getByText("thread.reports.no_vote")).toBeInTheDocument()
+    // A committee MAPLE has no name for is shown by its code.
+    expect(
+      reports.getByText(/thread\.reports\.unnamed \{\\"code\\":\\"S30\\"\}/)
+    ).toBeInTheDocument()
+    expect(
+      reports.getByText(
+        'thread.reports.tally {"favorable":2,"adverse":0,"reserveRight":1,"noVoteRecorded":0}'
+      )
+    ).toBeInTheDocument()
+    // A member MAPLE has no name for is shown by code too.
+    expect(reports.getByText("Ada Pond, BBB1")).toBeInTheDocument()
+    expect(reports.getByText("Cy Reed")).toBeInTheDocument()
+  })
+
+  it("counts the lobbying disclosures on each bill number that has any", async () => {
+    render(<ThreadPage {...page()} />)
+    expect(
+      await screen.findByText(
+        'thread.lobbying.count {"bill":"S.867","count":4,"clients":3}'
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /thread\.lobbying\.positions \{"support":2,"oppose":1,"neutral":0,"none":1\}/
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", {
+        name: 'thread.lobbying.open {"bill":"S.867"}'
+      })
+    ).toHaveAttribute("href", "/lobbying/bills/194/S867")
+    // The four numbers with no disclosures are not listed.
+    expect(screen.getAllByText(/thread\.lobbying\.count/)).toHaveLength(1)
   })
 
   it("leads on to the hearing's other threads and back to the sub-issue", () => {

@@ -325,7 +325,8 @@
       "votes": "Votes",
       "testimony": "Testimony",
       "hearing": "At the hearing",
-      "bills": "Bills in this thread"
+      "bills": "Bills in this thread",
+      "lobbying": "Lobbying"
     },
     "summary": {
       "of_now": "MAPLE's summary of {{bill}}, the bill that carries this proposal now.",
@@ -386,7 +387,8 @@
       "tally": "{{yeas}} yeas, {{nays}} nays",
       "roll_call": "Roll call {{number}} (PDF)",
       "amendments_one": "{{count}} roll call on an amendment",
-      "amendments_other": "{{count}} roll calls on amendments"
+      "amendments_other": "{{count}} roll calls on amendments",
+      "floor": "On the floor"
     },
     "testimony": {
       "none": "No testimony on MAPLE yet for any of this thread's bill numbers."
@@ -401,6 +403,36 @@
       "title": "More from this hearing",
       "all_one": "See the hearing's {{count}} bill",
       "all_other": "See all {{count}} threads and bills from this hearing"
+    },
+    "reports": {
+      "title": "In committee",
+      "lead": "Each committee's recommendation on one of this thread's bills, as the Legislature labels it. Where members' votes are recorded, they are votes on the recommendation, not on the bill: a favorable vote on a study order sends the bill to study.",
+      "line": "{{committee}}: {{action}}",
+      "unnamed": "Committee {{code}}",
+      "no_vote": "No vote of the members is on record.",
+      "tally": "{{favorable}} favorable, {{adverse}} adverse, {{reserveRight}} reserved their rights, {{noVoteRecorded}} with no vote recorded",
+      "members": "How each member voted",
+      "side": {
+        "favorable_one": "Favorable ({{count}}):",
+        "favorable_other": "Favorable ({{count}}):",
+        "adverse_one": "Adverse ({{count}}):",
+        "adverse_other": "Adverse ({{count}}):",
+        "reserveRight_one": "Reserved their rights ({{count}}):",
+        "reserveRight_other": "Reserved their rights ({{count}}):",
+        "noVoteRecorded_one": "No vote recorded ({{count}}):",
+        "noVoteRecorded_other": "No vote recorded ({{count}}):"
+      }
+    },
+    "lobbying": {
+      "title": "Lobbying",
+      "lead": "Lobbyists report the bills they worked on, by bill number, to the Secretary of the Commonwealth. These are the disclosures that name any of this thread's numbers. A lobbyist who worked on the proposal under two numbers is counted under each.",
+      "reading": "Reading the lobbying disclosures.",
+      "unread": "The lobbying disclosures could not be read just now.",
+      "none": "No lobbying disclosure names any of this thread's bill numbers.",
+      "count_one": "{{bill}}: {{count}} disclosure, for {{clients}} clients",
+      "count_other": "{{bill}}: {{count}} disclosures, for {{clients}} clients",
+      "positions": "{{support}} in support, {{oppose}} opposed, {{neutral}} neutral, {{none}} gave no position.",
+      "open": "See them in the Lobbying Explorer"
     }
   }
 }

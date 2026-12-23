@@ -12,6 +12,7 @@ import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { External, Internal, maple } from "../links"
 import { hearingHref, threadHref } from "./catalog"
+import { useFlags } from "../featureFlags"
 import { splitTerms } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import {
@@ -41,8 +42,10 @@ import {
 import type { JourneyStep } from "./journey"
 import { LineagePicture } from "./LineagePicture"
 import type { ThreadPageProps } from "./loadThread"
+import type { NamedMember, ThreadReport } from "./reports"
 import { STAGES } from "./stage"
 import { Term } from "./Term"
+import { ThreadLobbying } from "./ThreadLobbying"
 import { Trail } from "./Trail"
 import type { ThreadVote } from "./votes"
 
@@ -383,13 +386,102 @@ function Vote({ vote }: { vote: ThreadVote }) {
   )
 }
 
-function Votes({ votes }: { votes: ThreadVote[] }) {
+const SIDES = [
+  "favorable",
+  "adverse",
+  "reserveRight",
+  "noVoteRecorded"
+] as const
+
+const memberList = (members: NamedMember[]) =>
+  members.map(m => m.name ?? m.code).join(", ")
+
+/** A committee's report on one of the thread's bills, and how its members
+ * voted on it where the record says. */
+function Report({ report }: { report: ThreadReport }) {
+  const { t, i18n } = useTranslation("issues")
+  const committee =
+    report.committee.name ??
+    t("thread.reports.unnamed", { code: report.committee.code ?? "" })
+  return (
+    <li>
+      <What>
+        {t("thread.reports.line", { committee, action: report.action })}
+      </What>
+      <Words as="span">{formatBillId(report.bill)}</Words>
+      {report.votes.length === 0 ? (
+        <Words as="span">{t("thread.reports.no_vote")}</Words>
+      ) : (
+        report.votes.map((vote, i) => {
+          const cast = vote.favorable.length + vote.adverse.length
+          return (
+            <div key={i} className="mt-2">
+              {vote.question && <Words as="span">“{vote.question}”</Words>}
+              <Split
+                $share={cast > 0 ? vote.favorable.length / cast : 0}
+                aria-hidden="true"
+              />
+              {t("thread.reports.tally", {
+                favorable: vote.favorable.length,
+                adverse: vote.adverse.length,
+                reserveRight: vote.reserveRight.length,
+                noVoteRecorded: vote.noVoteRecorded.length
+              })}
+              {vote.date && (
+                <Words as="span">
+                  {formatDate(
+                    DateTime.fromISO(vote.date),
+                    i18n.language,
+                    DateTime.DATE_MED
+                  )}
+                </Words>
+              )}
+              <Fold>
+                <summary>{t("thread.reports.members")}</summary>
+                {SIDES.filter(side => vote[side].length > 0).map(side => (
+                  <Words key={side}>
+                    <strong>
+                      {t(`thread.reports.side.${side}`, {
+                        count: vote[side].length
+                      })}
+                    </strong>{" "}
+                    {memberList(vote[side])}
+                  </Words>
+                ))}
+              </Fold>
+            </div>
+          )
+        })
+      )}
+    </li>
+  )
+}
+
+function Votes({
+  votes,
+  reports
+}: {
+  votes: ThreadVote[]
+  reports: ThreadReport[]
+}) {
   const { t } = useTranslation("issues")
   const onBill = votes.filter(v => !v.onAmendment)
   const onAmendments = votes.filter(v => v.onAmendment)
   return (
     <Section id="votes" aria-labelledby="votes-title">
       <SectionTitle id="votes-title">{t("thread.votes.title")}</SectionTitle>
+      {reports.length > 0 && (
+        <>
+          <Part as="h3">{t("thread.reports.title")}</Part>
+          <Line>{t("thread.reports.lead")}</Line>
+          <VoteList aria-label={t("thread.reports.title")}>
+            {reports.map((report, i) => (
+              <Report key={i} report={report} />
+            ))}
+          </VoteList>
+          <Part as="h3">{t("thread.votes.floor")}</Part>
+        </>
+      )}
       {votes.length === 0 ? (
         <Line>{t("thread.votes.none")}</Line>
       ) : (
@@ -438,12 +530,14 @@ export function ThreadPage({
   journey,
   chart,
   votes,
+  reports,
   conference,
   testimonyListed,
   neighbors,
   threadCount
 }: ThreadPageProps) {
   const { t, i18n } = useTranslation("issues")
+  const { lobbyingTable } = useFlags()
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const { carriedBy, heard, later, links } = thread
   const now = formatBillId(carriedBy.id)
@@ -462,9 +556,14 @@ export function ThreadPage({
   const parts: [string, number | null][] = [
     ...(summary ? [["summary", null] as [string, null]] : []),
     ["path", null],
-    ["votes", votes.filter(v => !v.onAmendment).length || null],
+    [
+      "votes",
+      votes.filter(v => !v.onAmendment).length +
+        reports.filter(r => r.votes.length > 0).length || null
+    ],
     ["testimony", testimonyListed ? thread.testimony.length : null],
     ["hearing", null],
+    ...(lobbyingTable ? [["lobbying", null] as [string, null]] : []),
     ["bills", heard.length + later.length]
   ]
   return (
@@ -583,7 +682,7 @@ export function ThreadPage({
         )}
         <Small>{t("thread.path.note")}</Small>
       </Section>
-      <Votes votes={votes} />
+      <Votes votes={votes} reports={reports} />
       <Section id="testimony" aria-labelledby="testimony-title">
         <SectionTitle id="testimony-title">
           {t("hearing.testimony.title")}
@@ -626,6 +725,12 @@ export function ThreadPage({
           <Line>{t("thread.hearing.no_transcript")}</Line>
         )}
       </Section>
+      {lobbyingTable && (
+        <ThreadLobbying
+          court={issue.court}
+          ids={[...heard, ...later].map(b => b.id)}
+        />
+      )}
       <Section id="bills" aria-labelledby="bills-title">
         <SectionTitle id="bills-title">{t("thread.nav.bills")}</SectionTitle>
         <Part as="h3">{t("hearing.heard_here")}</Part>

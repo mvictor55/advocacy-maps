@@ -1,7 +1,9 @@
 import { conferenceName } from "../../functions/src/shared"
 import { isShown } from "../conference/types"
 import { listConferences } from "../db/conferences"
+import { loadDoc } from "../db/common"
 import { flags } from "../featureFlags"
+import type { CommitteeRecommendation } from "../hearing/hearing"
 import { DatedAction, JourneyStep, journeyOf } from "./journey"
 import { LineageChart, lineageChartOf } from "./lineageChart"
 import {
@@ -10,6 +12,7 @@ import {
   testimonyOn,
   ThreadView
 } from "./loadHearing"
+import { codesIn, reportsOf, ThreadReport } from "./reports"
 import type { Stage } from "./stage"
 import type { IssueConference, IssueHearing } from "./types"
 import { ThreadVote, votesOf } from "./votes"
@@ -42,6 +45,9 @@ export type ThreadPageProps = {
   chart: LineageChart | null
   /** The roll calls on any of the thread's bill numbers (votes.ts). */
   votes: ThreadVote[]
+  /** The committee reports on the thread's bills, members named
+   * (reports.ts). */
+  reports: ThreadReport[]
   /** The conference committee on one of the thread's bills, if the site
    * shows one. */
   conference: IssueConference | null
@@ -90,6 +96,43 @@ async function conferenceOn(
 }
 
 /**
+ * The names behind the committee and member codes in a thread's reports. A
+ * committee's record lists its members by code and name; a member who has
+ * left the committee since is read from the member's own record. A name
+ * that can't be read is left out, and the page shows the code.
+ */
+async function namesFor(
+  court: number,
+  codes: { committees: string[]; members: string[] }
+) {
+  const read = (path: string) => loadDoc(path).catch(() => undefined)
+  const committees = new Map<string, string>()
+  const members = new Map<string, string>()
+  await Promise.all(
+    codes.committees.map(async code => {
+      const doc = await read(`generalCourts/${court}/committees/${code}`)
+      const name = doc?.content?.FullName
+      if (typeof name === "string") committees.set(code, name)
+      for (const m of (doc?.members ?? []) as { id?: string; name?: string }[])
+        if (m.id && m.name) members.set(m.id, m.name)
+    })
+  )
+  await Promise.all(
+    codes.members
+      .filter(code => !members.has(code))
+      .map(async code => {
+        const doc = await read(`generalCourts/${court}/members/${code}`)
+        const name = doc?.content?.Name
+        if (typeof name === "string") members.set(code, name)
+      })
+  )
+  return {
+    committee: (code: string) => committees.get(code),
+    member: (code: string) => members.get(code)
+  }
+}
+
+/**
  * Everything a thread's page renders. `billId` is any bill of the thread.
  * The page's address names the thread by its first bill heard, so a thread
  * asked for by another of its bills comes back as `{ moved }`, the id to
@@ -111,9 +154,18 @@ export async function loadThreadPage(
   if (thread.heard[0] !== billId) return { moved: thread.heard[0] }
 
   const ids = [...thread.heard, ...thread.later]
-  const [filed, conference] = await Promise.all([
+  const recommended = ids.map(id => ({
+    id,
+    recommendations: (
+      read.billOf(id)?.content as
+        | { CommitteeRecommendations?: CommitteeRecommendation[] }
+        | undefined
+    )?.CommitteeRecommendations
+  }))
+  const [filed, conference, names] = await Promise.all([
     testimonyOn(court, read, [thread]),
-    conferenceOn(court, ids)
+    conferenceOn(court, ids),
+    namesFor(court, codesIn(recommended))
   ])
 
   const histories = ids.map(id => ({
@@ -181,6 +233,7 @@ export async function loadThreadPage(
     }),
     chart: lineageChartOf(dated),
     votes: votesOf(court, histories),
+    reports: reportsOf(recommended, names),
     conference,
     testimonyListed: filed !== null,
     neighbors,
