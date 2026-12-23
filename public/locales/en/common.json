@@ -68,7 +68,11 @@
     "status_and_history": "Status & History",
     "status_history": "Status History",
     "view_bill": "View Bill Text",
-    "view_full_summary": "View Full Summary"
+    "view_full_summary": "View Full Summary",
+    "thread": {
+      "lead": "A proposal often changes bill number as it moves through the Legislature. This bill is one number of a proposal MAPLE follows from its hearing.",
+      "link": "See the whole thread: its path, votes and testimony"
+    }
   },
   "bill_updates": "Bill Updates",
   "browse_bills": "browse bills",

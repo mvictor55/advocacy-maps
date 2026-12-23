@@ -13,6 +13,7 @@ import { Summary } from "./Summary"
 import { BillProps } from "./types"
 import { Back } from "components/shared/CommonComponents"
 import { useFlags } from "components/featureFlags"
+import { PartOfThread } from "components/issues/PartOfThread"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { ConferenceBanner } from "components/conference/ConferenceBanner"
@@ -94,6 +95,7 @@ export const BillDetails = ({
             </Col>
           </Row>
         )}
+        {flags.issuePages && <PartOfThread bill={bill} />}
         <Row className="my-2">
           <Col>
             <Summary bill={bill} />
