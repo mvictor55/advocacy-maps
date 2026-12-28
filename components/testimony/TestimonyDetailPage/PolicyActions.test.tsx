@@ -1,5 +1,10 @@
 import "@testing-library/jest-dom"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import {
+  forgetAsked,
+  readAsked,
+  rememberAsked
+} from "components/auth/signInResume"
 import { FollowContext } from "components/shared/FollowContext"
 import { PolicyActions } from "./PolicyActions"
 
@@ -30,6 +35,11 @@ jest.mock("components/auth", () => ({
 const push = jest.fn()
 jest.mock("next/router", () => ({
   useRouter: () => ({ push, asPath: "/testimony/abc/1" })
+}))
+// Where the signInResume flag is read from the address.
+let mockQuery: Record<string, string> = {}
+jest.mock("next/compat/router", () => ({
+  useRouter: () => ({ query: mockQuery })
 }))
 
 jest.mock("components/db/api", () => ({
@@ -87,6 +97,8 @@ describe("PolicyActions", () => {
   beforeEach(() => {
     jest.clearAllMocks()
     uid = "user-1"
+    mockQuery = {}
+    forgetAsked()
     mockDetails = ballotQuestionDetails
     push.mockClear()
     mockFollowsTopic.mockResolvedValue(false)
@@ -163,6 +175,67 @@ describe("PolicyActions", () => {
 
     expect(mockFollowBallotQuestion).not.toHaveBeenCalled()
     expect(mockFollowBill).not.toHaveBeenCalled()
+  })
+
+  describe("with signInResume on", () => {
+    const asked = {
+      action: "follow" as const,
+      target: "ballot-question-194-25-14",
+      name: "Ballot Question 25-14: Should we do the thing?",
+      path: "/testimony/abc/1"
+    }
+    const page = () =>
+      render(
+        <FollowContext.Provider
+          value={{ followStatus: {}, setFollowStatus: jest.fn() }}
+        >
+          <PolicyActions
+            isReporting={false}
+            setReporting={jest.fn()}
+            isUser={false}
+          />
+        </FollowContext.Provider>
+      )
+
+    beforeEach(() => {
+      mockQuery = { signInResume: "enabled" }
+    })
+
+    it("sends a logged-out visitor to a log-in page that knows what they pressed", () => {
+      uid = undefined
+      page()
+      fireEvent.click(
+        screen.getByText(
+          "Follow Ballot Question 25-14: Should we do the thing?"
+        )
+      )
+      expect(push).toHaveBeenCalledWith(
+        "/login?redirect=%2Ftestimony%2Fabc%2F1&action=follow"
+      )
+      expect(readAsked()).toEqual(asked)
+      expect(mockFollowBallotQuestion).not.toHaveBeenCalled()
+    })
+
+    it("follows for them once they are back and signed in", async () => {
+      rememberAsked(asked)
+      page()
+      await waitFor(() =>
+        expect(mockFollowBallotQuestion).toHaveBeenCalledWith("user-1", {
+          court: 194,
+          id: "25-14"
+        })
+      )
+      expect(mockFollowBallotQuestion).toHaveBeenCalledTimes(1)
+      expect(readAsked()).toBeUndefined()
+    })
+
+    it("leaves a follow they already had alone", async () => {
+      rememberAsked(asked)
+      mockFollowsTopic.mockResolvedValue(true)
+      page()
+      await waitFor(() => expect(readAsked()).toBeUndefined())
+      expect(mockFollowBallotQuestion).not.toHaveBeenCalled()
+    })
   })
 
   describe("on conference testimony", () => {

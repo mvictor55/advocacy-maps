@@ -6,6 +6,11 @@ import { useRouter } from "next/router"
 import { useEffect, useContext, useMemo, useState } from "react"
 import { Button } from "react-bootstrap"
 import { useAuth } from "../auth"
+import {
+  askToSignIn,
+  takeAsked,
+  useSignInResumeFlag
+} from "../auth/signInResume"
 import { BallotQuestion, Bill } from "../db"
 import {
   followsTopic,
@@ -88,18 +93,29 @@ export function useFollowTopic(
   followAction: () => Promise<void>,
   unfollowAction: () => Promise<void>,
   /** False skips reading the follow status, for a control that can't show. */
-  enabled = true
+  enabled = true,
+  /** What it follows, for the log-in page to name to a signed-out reader. */
+  name?: string
 ) {
   const uid = useAuth().user?.uid
   const router = useRouter()
+  const resume = useSignInResumeFlag()
   const { followStatus, setFollowStatus } = useContext(FollowContext)
 
   useEffect(() => {
     if (!uid || !enabled) return
-    followsTopic(uid, topicName).then(result =>
+    followsTopic(uid, topicName).then(result => {
       setFollowStatus(prev => ({ ...prev, [topicName]: result }))
-    )
-  }, [uid, topicName, setFollowStatus, enabled])
+      // With signInResume on, a follow pressed while signed out is made now
+      // that the reader is back and signed in, unless they turn out to
+      // follow it already (components/auth/signInResume.ts). One that can't
+      // be made is left unfollowed, with the button there to press.
+      if (resume && takeAsked("follow", topicName) && !result)
+        follow().catch(() => undefined)
+    })
+    // `follow` does the same for the same reader and topic.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, topicName, setFollowStatus, enabled, resume])
 
   const follow = async () => {
     await followAction()
@@ -116,7 +132,16 @@ export function useFollowTopic(
 
   const toggle = () => {
     if (!uid) {
-      router.push(`/login?redirect=${encodeURIComponent(router.asPath)}`)
+      router.push(
+        resume
+          ? askToSignIn({
+              action: "follow",
+              target: topicName,
+              name,
+              path: router.asPath
+            })
+          : `/login?redirect=${encodeURIComponent(router.asPath)}`
+      )
       return
     }
     return following ? unfollow() : follow()
@@ -156,7 +181,13 @@ export const BaseFollowButton = ({
     follow: FollowClick,
     unfollow: UnfollowClick,
     toggle
-  } = useFollowTopic(topicName, followAction, unfollowAction)
+  } = useFollowTopic(
+    topicName,
+    followAction,
+    unfollowAction,
+    true,
+    displayName || undefined
+  )
 
   const handleClick = (event: any) => {
     event.preventDefault()

@@ -54,7 +54,12 @@ export const FeatureFlags = z.object({
   districtProfile: z.boolean().default(false),
   /** Cosign someone's testimony on a bill. Cloud Functions accept one only
    * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
-  billCosigns: z.boolean().default(false)
+  billCosigns: z.boolean().default(false),
+  /** Signing in from a Follow, Cosign or Write testimony button: the log-in
+   * page says what it is for, offers a new account and a forgotten
+   * password, and the reader is taken back with what they asked for done
+   * (components/auth/signInResume.ts). Off, the log-in page is as before. */
+  signInResume: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -89,7 +94,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: true,
     legislatorAddressLookup: true,
     districtProfile: true,
-    billCosigns: true
+    billCosigns: true,
+    signInResume: true
   },
   production: {
     testimonyDiffing: false,
@@ -113,7 +119,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: false,
     legislatorAddressLookup: false,
     districtProfile: false,
-    billCosigns: false
+    billCosigns: false,
+    signInResume: false
   },
   test: {
     testimonyDiffing: false,
@@ -137,7 +144,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: false,
     legislatorAddressLookup: false,
     districtProfile: false,
-    billCosigns: false
+    billCosigns: false,
+    signInResume: false
   }
 }
 

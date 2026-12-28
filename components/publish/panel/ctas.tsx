@@ -2,6 +2,7 @@ import { ReactElement } from "react"
 import { Button, ButtonProps, Image } from "react-bootstrap"
 import styled from "styled-components"
 import { SignInWithButton, useAuth } from "../../auth"
+import { signInHref, useSignInResumeFlag } from "../../auth/signInResume"
 import { Wrap } from "../../links"
 import { formUrl, usePublishState } from "../hooks"
 import { useTranslation } from "next-i18next"
@@ -142,14 +143,24 @@ export const SignedOut = ({
     variant === "ballotQuestion"
       ? t(`${namespace}.createTestimony.title`)
       : t("panel.signedOut.title")
+  // With signInResume on, the button leads to the log-in page for this
+  // testimony, and from there to the form, in place of the sign-in window
+  // that leaves the reader on this page (components/auth/signInResume.ts).
+  const { bill, ballotQuestionId } = usePublishState()
+  const resume = useSignInResumeFlag()
+  const href =
+    resume && bill
+      ? signInHref(formUrl(bill.id, bill.court, "position", ballotQuestionId))
+      : undefined
   const cta =
     variant === "ballotQuestion" ? (
       <SignInWithButton
         label={t(`${namespace}.createTestimony.label`)}
         buttonClassName="py-2 small fw-semibold"
+        href={href}
       />
     ) : (
-      <SignInWithButton />
+      <SignInWithButton href={href} />
     )
 
   return variant === "ballotQuestion" ? (

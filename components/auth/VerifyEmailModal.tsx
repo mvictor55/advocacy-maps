@@ -4,6 +4,7 @@ import { Internal, maple } from "components/links"
 import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
 import { useRecheckEmailVerified } from "./hooks"
+import { useSignInResumeFlag } from "./signInResume"
 
 export default function VerifyEmailModal({
   show,
@@ -12,8 +13,13 @@ export default function VerifyEmailModal({
   const { t } = useTranslation("auth")
   // Signing up from the guided sign-up, the next step (the legislators, which
   // are part of the profile) is on the page beneath this window: carry on
-  // there, where "set up your profile" would lead off to another page.
-  const onTour = useRouter().pathname === maple.guidedSignUp()
+  // there, where "set up your profile" would lead off to another page. The
+  // same from the log-in page with signInResume on, which goes on to what
+  // the reader was signing up to do.
+  const { pathname } = useRouter()
+  const resume = useSignInResumeFlag()
+  const onTour =
+    pathname === maple.guidedSignUp() || (resume && pathname === "/login")
   // For an email verified in another tab, which this one can't see by itself.
   const recheck = useRecheckEmailVerified()
   // A failed check shows its error below; the button is there to try again.

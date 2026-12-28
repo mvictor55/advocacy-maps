@@ -47,6 +47,7 @@ const Note = styled.p`
  */
 export function FollowGroup({
   words,
+  name,
   topicName,
   billIds,
   count = billIds.length,
@@ -58,6 +59,8 @@ export function FollowGroup({
 }: {
   /** Where its wording is in issues.json: "thread.follow". */
   words: string
+  /** What it is called, for the log-in page to name. */
+  name?: string
   topicName: string
   billIds: string[]
   /** How many bills the note says, where that is not every number. */
@@ -74,7 +77,9 @@ export function FollowGroup({
   const { following, loaded, toggle } = useFollowTopic(
     topicName,
     () => follow(uid),
-    () => unfollow(uid)
+    () => unfollow(uid),
+    true,
+    name
   )
 
   const [gained, setGained] = useState<string[]>([])

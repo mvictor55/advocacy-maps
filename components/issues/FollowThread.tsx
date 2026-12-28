@@ -6,6 +6,7 @@ import {
   unfollowThread
 } from "../shared/FollowingQueries"
 import { FollowGroup } from "./FollowGroup"
+import { shortTitle } from "./shortTitle"
 
 /** Follows one proposal across all of its bill numbers. */
 export const FollowThread = ({
@@ -17,6 +18,7 @@ export const FollowThread = ({
 }) => (
   <FollowGroup
     words="thread.follow"
+    name={shortTitle(thread.title)}
     topicName={threadTopicName(thread)}
     billIds={thread.billIds}
     ended={ended}

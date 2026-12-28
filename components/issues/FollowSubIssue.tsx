@@ -21,6 +21,7 @@ export const FollowSubIssue = ({
 }) => (
   <FollowGroup
     words="sub_issue.follow"
+    name={subIssue.name}
     topicName={subIssueTopicName(subIssue.court, subIssue.subIssueId)}
     billIds={subIssue.billIds}
     count={count}

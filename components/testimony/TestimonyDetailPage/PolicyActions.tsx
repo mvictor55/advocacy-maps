@@ -12,6 +12,11 @@ import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import { useAuth } from "components/auth"
 import {
+  askToSignIn,
+  takeAsked,
+  useSignInResumeFlag
+} from "components/auth/signInResume"
+import {
   ballotQuestionTopicName,
   billTopicName,
   followBallotQuestion,
@@ -63,6 +68,7 @@ export const PolicyActions: FC<React.PropsWithChildren<PolicyActionsProps>> = ({
   const uid = user?.uid
 
   const router = useRouter()
+  const resume = useSignInResumeFlag()
 
   const ballotQuestionId = revision.ballotQuestionId ?? undefined
   const ballotQuestionTopic = ballotQuestionId
@@ -83,9 +89,16 @@ export const PolicyActions: FC<React.PropsWithChildren<PolicyActionsProps>> = ({
     uid
       ? followsTopic(uid, topicName).then(result => {
           setFollowStatus(prev => ({ ...prev, [topicName]: result }))
+          // With signInResume on, a follow pressed while signed out is made
+          // now that the reader is back and signed in, unless they turn out
+          // to follow it already (components/auth/signInResume.ts).
+          if (resume && takeAsked("follow", topicName) && !result)
+            FollowClick().catch(() => undefined)
         })
       : null
-  }, [uid, topicName, setFollowStatus])
+    // `FollowClick` does the same for the same reader and topic.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, topicName, setFollowStatus, resume])
 
   useEffect(() => {
     if (!ballotQuestionId) {
@@ -149,7 +162,16 @@ export const PolicyActions: FC<React.PropsWithChildren<PolicyActionsProps>> = ({
     event.preventDefault()
     if (!uid) {
       const currentPath = router.asPath
-      router.push(`/login?redirect=${encodeURIComponent(currentPath)}`)
+      router.push(
+        resume
+          ? askToSignIn({
+              action: "follow",
+              target: topicName,
+              name: policyLabel,
+              path: currentPath
+            })
+          : `/login?redirect=${encodeURIComponent(currentPath)}`
+      )
       return
     }
     isFollowing ? UnfollowClick() : FollowClick()
