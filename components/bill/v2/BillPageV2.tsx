@@ -54,7 +54,9 @@ const Page = styled(Container)`
 /**
  * On phones the testimony panel comes right after the stat tiles, then the
  * tabs, then the research brief and the tracker. On wider screens the panel,
- * the brief and the tracker form the sidebar beside the tabs.
+ * the brief and the tracker form the sidebar beside the tabs. A signed-out
+ * reader's panel is its sign-in button alone on a phone, where the panel
+ * and its drawing would fill the screen ahead of the summary.
  */
 const Layout = styled.div`
   display: grid;
@@ -285,7 +287,10 @@ function BillPageBody({
         {long && <BillTabs tabs={tabs} />}
         <Layout>
           <div style={{ gridArea: "form" }}>
-            <TestimonyFormPanel bill={bill} />
+            <TestimonyFormPanel
+              bill={bill}
+              signedOutAsButton={phone === true}
+            />
           </div>
           <div style={{ gridArea: "main" }}>
             {long ? (

@@ -59,6 +59,30 @@ describe("the testimony panel for a signed-out reader", () => {
     )
   })
 
+  it("as a button alone, is the panel's own button under the panel's title", () => {
+    const { container } = render(<SignedOut asButton />)
+    // One button, named for what signing in is for; no panel, no drawing.
+    expect(
+      screen.getByRole("button", { name: "panel.signedOut.title" })
+    ).toBeVisible()
+    expect(screen.getAllByText("panel.signedOut.title")).toHaveLength(1)
+    expect(container.querySelector("img")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
+  it("as a button alone with signInResume on, leads where the panel's button leads", () => {
+    mockQuery = { signInResume: "enabled" }
+    const panel = render(<SignedOut />)
+    const href = screen.getByRole("link").getAttribute("href")
+    panel.unmount()
+
+    render(<SignedOut asButton />)
+    expect(
+      screen.getByRole("link", { name: "panel.signedOut.title" })
+    ).toHaveAttribute("href", href)
+    expect(href).toContain("%2Fsubmit-testimony%3FbillId%3DH1234")
+  })
+
   it("leads to the ballot question's form from a ballot question", () => {
     mockQuery = { signInResume: "enabled" }
     mockPublish = {

@@ -803,6 +803,32 @@ describe("BillPageV2", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("gives a signed-out reader the sign-in panel, and on a phone its button alone", () => {
+    const drawing = 'img[src="/testimony-panel-empty.svg"]'
+    const wide = renderPage(heard)
+    expect(screen.getByText("panel.signedOut.title")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "logInSignUp" })
+    ).toBeInTheDocument()
+    expect(wide.container.querySelector(drawing)).toBeInTheDocument()
+    wide.unmount()
+
+    // With tabs or as one long page.
+    mockPhone = true
+    for (const jumpLinks of [false, true]) {
+      mockFlags.billPageJumpLinks = jumpLinks
+      const phone = renderPage(heard)
+      expect(
+        screen.getByRole("button", { name: "panel.signedOut.title" })
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "logInSignUp" })
+      ).not.toBeInTheDocument()
+      expect(phone.container.querySelector(drawing)).not.toBeInTheDocument()
+      phone.unmount()
+    }
+  })
+
   it("links a committee that sponsors a bill to the committee's page, with no photo", () => {
     const { container } = renderPage(newDraft)
     const sponsor = screen.getAllByRole("link", {
