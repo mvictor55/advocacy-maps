@@ -54,7 +54,10 @@ committee's name leads.
   committee's record is out of date.
 - **Bills reported out**: the committee's record, less those still before it.
 - **Where a bill stands**: worked out as the bill's own page works it out, in
-  the words of `public/locales/en/billStatus.json` (`standing.ts`).
+  the words of `public/locales/en/billStatus.json` (`standing.ts`). An
+  initiative petition's result is read from its ballot question's record. The
+  194th session's petitions all went to a special joint committee, which has no
+  page here.
 - **Testimony and co-signs**: the bill's two counts, shown apart.
 - **Votes**: the recommendations on the bills it has reported out. A vote taken
   on many bills at once is listed once, with all of them.

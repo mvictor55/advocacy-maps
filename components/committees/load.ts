@@ -1,4 +1,6 @@
+import { BallotRecord, isInitiativePetition } from "../../functions/src/shared"
 import type { MemberSearchIndex } from "../db"
+import { getBallotRecords } from "../db/ballotRecords"
 import type { BillHistory } from "../db/bills"
 import { oneLineActionText } from "../bill/v2/actionText"
 import { committeeReports } from "../bill/committeeVotes"
@@ -309,8 +311,23 @@ const clip = (title: string) =>
 const latestOf = (bill: BillRecord) =>
   (bill.history?.[bill.history.length - 1]?.Date ?? "").slice(0, 10)
 
+type BallotRecords = Map<string, BallotRecord>
+
+/** The records of the ballot questions that initiative petitions among some
+ * bills became, by bill. Petitions go to a special joint committee, so a
+ * committee's lists seldom hold one, and then nothing is read. */
+async function ballotRecordsFor(court: number, bills: BillRecord[]) {
+  const petitions = bills.some(b =>
+    isInitiativePetition((b.history ?? []).map(h => h.Action))
+  )
+  return petitions ? getBallotRecords(court).catch(() => undefined) : undefined
+}
+
 /** Bills as the lists show them, the latest action first. */
-export const toListed = (bills: BillRecord[]): ListedBill[] =>
+export const toListed = (
+  bills: BillRecord[],
+  ballots?: BallotRecords
+): ListedBill[] =>
   bills
     .map(
       (bill): ListedBill => [
@@ -319,7 +336,8 @@ export const toListed = (bills: BillRecord[]): ListedBill[] =>
         standsOf({
           id: bill.id,
           type: bill.content?.LegislationTypeName,
-          history: bill.history ?? []
+          history: bill.history ?? [],
+          ballot: ballots?.get(bill.id)
         }),
         bill.testimonyCount ?? 0,
         latestOf(bill),
@@ -547,6 +565,7 @@ export async function loadCommittee(
   ])
   const name = tidy(record.content.FullName) || code
   const { before, out } = sortBills(name, record, own, [...unsure, ...reported])
+  const ballots = await ballotRecordsFor(court, [...before, ...out])
   const names = new Map(
     [...(index?.senators ?? []), ...(index?.representatives ?? [])].map(m => [
       m.MemberCode,
@@ -564,8 +583,8 @@ export async function loadCommittee(
     issue: issueOfCommittee(code),
     readAt: record.fetchedAt,
     people: peopleOf(record, index),
-    before: toListed(before),
-    out: toListed(out),
+    before: toListed(before, ballots),
+    out: toListed(out, ballots),
     votes: votesOf(code, out, member => names.get(member) ?? member),
     hearings
   }

@@ -138,6 +138,24 @@ describe("a committee's bills", () => {
     expect(second).toEqual(["H2", "H2", "filed", 3, ""])
   })
 
+  it("reads how an initiative petition came out from its ballot question", () => {
+    const petition = bill(
+      "H5000",
+      "Referred to the Special Joint Committee on Initiative Petitions",
+      "Placed on file"
+    )
+    const ballot = {
+      id: "25-01",
+      electionYear: 2024,
+      ballotStatus: "rejected",
+      ballotQuestionNumber: 4
+    } as const
+    expect(toListed([petition])[0][2]).toBe("noResult")
+    expect(toListed([petition], new Map([["H5000", ballot]]))[0][2]).toBe(
+      "rejected"
+    )
+  })
+
   it("cuts a title that lists all a bill does at a whole word", () => {
     const long = bill("H1")
     long.content!.Title = `An Act making ${"many appropriations, ".repeat(30)}`

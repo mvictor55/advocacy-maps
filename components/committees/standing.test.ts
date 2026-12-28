@@ -1,5 +1,8 @@
 import { renderHook } from "@testing-library/react"
+import { createElement } from "react"
+import type { BallotRecord } from "../../functions/src/shared"
 import type { Bill, BillHistory } from "../db"
+import { BallotRecordProvider } from "../bill/v2/ballotRecord"
 import { useStandsSummary } from "../bill/v2/WhereItStands"
 import { standsOf, standsWords } from "./standing"
 
@@ -88,7 +91,82 @@ const cases: Record<string, [string, BillHistory]> = {
   "an amendment": ["Amendment", history(PONDS)]
 }
 
+const PETITION: [string, string] = [
+  "Joint",
+  "Referred to the Special Joint Committee on Initiative Petitions"
+]
+const onBallot = (
+  ballotStatus: BallotRecord["ballotStatus"],
+  electionYear = 2024
+): BallotRecord => ({
+  id: "25-01",
+  electionYear,
+  ballotStatus,
+  ballotQuestionNumber: 4
+})
+const FILED: [string, string] = ["House", "Placed on file"]
+
+/** Initiative petitions, with the record of the ballot question where MAPLE
+ * has one, and what the list says. */
+const petitions: Record<
+  string,
+  [lines: BillHistory, ballot: BallotRecord | null, stands: string]
+> = {
+  "before the Legislature": [history(PETITION), null, "inCommittee"],
+  "on a ballot to come": [
+    history(PETITION, FILED),
+    onBallot("expectedOnBallot", 2098),
+    "toVoters"
+  ],
+  "approved, by its history": [
+    history(PETITION, FILED, [
+      "Joint",
+      "Approved by people at state election, Chapter 282 of the Acts of 2026"
+    ]),
+    null,
+    "lawByVoters"
+  ],
+  "approved, by its ballot record": [
+    history(PETITION, FILED),
+    onBallot("accepted"),
+    "lawByVoters"
+  ],
+  rejected: [history(PETITION, FILED), onBallot("rejected"), "rejected"],
+  "not on the ballot": [
+    history(PETITION, FILED),
+    onBallot("failedToAppear"),
+    "notOnBallot"
+  ],
+  "with no result on record": [history(PETITION, FILED), null, "noResult"]
+}
+
 describe("where a listed bill stands", () => {
+  it.each(Object.entries(petitions))(
+    "says what an initiative petition's own page says: %s",
+    (_, [lines, ballot, expected]) => {
+      const bill = {
+        id: "H5000",
+        history: lines,
+        content: { LegislationTypeName: "Bill" }
+      } as unknown as Bill
+      const { result } = renderHook(() => useStandsSummary(bill), {
+        wrapper: ({ children }) =>
+          createElement(BallotRecordProvider, { value: ballot }, children)
+      })
+      const stands = standsOf({
+        id: bill.id,
+        type: "Bill",
+        history: lines,
+        ballot
+      })
+      expect(stands).toBe(expected)
+      // Its page adds the committee's name.
+      expect(result.current.text).toContain(
+        standsWords(mockT, stands).replace("billStatus:stage.inCommittee", "")
+      )
+    }
+  )
+
   it.each(Object.entries(cases))(
     "says what the bill's own page says: %s",
     (_, [type, lines]) => {

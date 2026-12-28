@@ -1,4 +1,4 @@
-import type { BillStatusKey, Chamber } from "functions/src/shared"
+import type { BallotRecord, BillStatusKey, Chamber } from "functions/src/shared"
 import { BILL_PAGE_STATES, BILL_PAGE_STEPS } from "functions/src/shared"
 import type { BillHistory } from "../db"
 import { formatBillId } from "../formatting"
@@ -6,6 +6,7 @@ import {
   adoptedWords,
   conferenceSince,
   continuesAs,
+  lawByVotersWords,
   passedBy,
   recordedAs,
   sentBackAmended,
@@ -34,20 +35,32 @@ export function standsOf(bill: {
   id: string
   type?: string
   history: BillHistory
+  /** For an initiative petition: the record of its ballot question, which
+   * says more often than its history how the vote came out. */
+  ballot?: BallotRecord | null
 }): Stands {
   if (isOrder(bill.type))
     return whereAnOrderStands(bill.history).adopted ? "adopted" : "filed"
   // A bill read without its type is taken for a bill.
   if (bill.type && !isBillOrResolve(bill.type)) return `recorded:${bill.type}`
-  const { status, furthest, origin } = whereItStands(bill.history, bill.id)
+  const { status, furthest, origin, petition } = whereItStands(
+    bill.history,
+    bill.id,
+    { ballot: bill.ballot }
+  )
   if (status?.key === "supersededBy" && status.billId)
     return `continues:${status.billId}`
   if (status?.key === "inConference")
     return `conference:${status.date?.slice(0, 10) ?? ""}`
   if (status?.key === "returnedWithAmendment") return "sentBackAmended"
+  if (status?.byVoters) return "lawByVoters"
   if (status) return BILL_PAGE_STATES[status.key]
   if (furthest === "passedFirst")
     return `passed:${floorBranch(furthest, origin)}`
+  // A petition's own steps (bill/whereItStands.ts): the vote, and no step for
+  // reaching its committee.
+  if (furthest === "voted") return "toVoters"
+  if (petition && furthest === "filed") return "inCommittee"
   return BILL_PAGE_STEPS[furthest]
 }
 
@@ -68,6 +81,8 @@ export function standsWords(t: Translate, stands: Stands): string {
       return what
         ? conferenceSince(t, formatHistoryDate(what))
         : t(stageWords("conference"))
+    case "lawByVoters":
+      return t(lawByVotersWords)
     case "sentBackAmended":
       return t(sentBackAmended)
     case "passed":
