@@ -5,6 +5,7 @@ import { ConferenceSummary } from "components/conference/types"
 import { loadConferenceForHearing } from "components/conference/load"
 import { flags } from "components/featureFlags"
 import { HearingDetails } from "components/hearing/HearingDetails"
+import { hearingHead } from "components/hearing/hearingHead"
 import { createPage } from "../../components/page"
 import { fetchHearingData, HearingData } from "components/hearing/hearing"
 
@@ -13,8 +14,13 @@ const Query = z.object({ hearingId: z.coerce.number() })
 export default createPage<{
   hearingData: HearingData
   conference: ConferenceSummary | null
+  /** Whether `livePagePolish` is on for this visit: the title then names
+   * the committee and the day. */
+  polish: boolean
 }>({
   titleI18nKey: "navigation.hearing",
+  head: ({ hearingData, polish }, t) =>
+    polish ? hearingHead(hearingData, t) : {},
   Page: ({ hearingData, conference }) => {
     return <HearingDetails hearingData={hearingData} conference={conference} />
   }
@@ -55,10 +61,18 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     ])
   ])
 
+  // As the page's own switches are read (useFlags): on or off by default,
+  // or as the address says for this visit.
+  const polish =
+    "livePagePolish" in ctx.query
+      ? ctx.query.livePagePolish === "enabled"
+      : flags().livePagePolish
+
   return {
     props: {
       hearingData: hearingData,
       conference,
+      polish,
       ...translations
     }
   }

@@ -5,7 +5,9 @@ import { useCallback, useEffect, useState } from "react"
 import type { ModalProps } from "react-bootstrap"
 import styled from "styled-components"
 import { Col, Image, Modal, Row, Dropdown } from "../bootstrap"
+import { useFlags } from "../featureFlags"
 import { firestore } from "../firebase"
+import { formatBillId } from "../formatting"
 import * as links from "../links"
 import { billSiteURL, Internal } from "../links"
 import { LabeledIcon } from "../shared"
@@ -375,8 +377,11 @@ function AgendaBill({
   generalCourtNumber: string | null
 }) {
   const { t } = useTranslation(["common", "hearing"])
+  const { livePagePolish } = useFlags()
   const BillNumber = element.BillNumber
   const CourtNumber = element.GeneralCourtNumber
+  // The number as the rest of the site prints it: "S.22", not "S22".
+  const billLabel = livePagePolish ? formatBillId(BillNumber) : BillNumber
   const [committeeActions, setCommitteeActions] = useState<
     CommitteeRecommendation[]
   >([])
@@ -425,7 +430,7 @@ function AgendaBill({
       <div className={`border border-2 my-3 rounded`}>
         <div className={`m-2`}>
           <Internal href={billSiteURL(BillNumber, CourtNumber)}>
-            {BillNumber}
+            {billLabel}
           </Internal>
           <SidebarSubbody className={`my-2`}>{element.Title}</SidebarSubbody>
           {committeeActions.length > 0 ? (
@@ -445,6 +450,7 @@ function AgendaBill({
       {committeeActions.length > 0 ? (
         <VotesModal
           BillNumber={BillNumber}
+          billLabel={billLabel}
           committeeActions={committeeActions}
           CourtNumber={CourtNumber}
           generalCourtNumber={generalCourtNumber}
@@ -459,6 +465,8 @@ function AgendaBill({
 
 type Props = Pick<ModalProps, "show" | "onHide"> & {
   BillNumber: string
+  /** The bill's number as the agenda prints it. */
+  billLabel: string
   committeeActions: CommitteeRecommendation[]
   CourtNumber: number
   generalCourtNumber: string | null
@@ -467,6 +475,7 @@ type Props = Pick<ModalProps, "show" | "onHide"> & {
 
 function VotesModal({
   BillNumber,
+  billLabel,
   committeeActions,
   CourtNumber,
   generalCourtNumber,
@@ -499,7 +508,7 @@ function VotesModal({
     <Modal show={show} onHide={onHide} aria-labelledby="votes-modal" centered>
       <Modal.Header className={`px-3 py-1`}>
         <Modal.Title id="votes-modal">
-          {BillNumber} {t("votes", { ns: "hearing" })}
+          {billLabel} {t("votes", { ns: "hearing" })}
         </Modal.Title>
         <Image
           src="/x_cancel.png"

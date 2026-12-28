@@ -202,6 +202,19 @@
       "issue": "See the rest of the issue"
     }
   },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "There is nothing at this address. The link may be out of date or mistyped.",
+    "search": {
+      "label": "Search this session's proposals",
+      "placeholder": "Subject or bill number",
+      "button": "Search"
+    },
+    "ways": "Places to start again",
+    "issues": "Browse issues",
+    "bills": "Browse bills",
+    "home": "Go to the home page"
+  },
   "notInCommittee": "Bill not currently in committee",
   "noResults": "No Results",
   "looksPrettyEmptyHere": "Looks Pretty Empty Here",
@@ -273,6 +286,9 @@
     "conference_title": "{{name}} Conference Committee ({{bills}})",
     "conference_description": "See the open questions between the House and Senate versions of {{title}}, who the conferees are, and how to share your input.",
     "conference_description_not_covered": "See who is negotiating the final version of {{title}} in conference committee.",
+    "hearing_title": "{{committee}} hearing, {{date}}",
+    "hearing_title_no_date": "{{committee}} hearing",
+    "hearing_title_no_committee": "Hearing on {{date}}",
     "issue_description": "{{name}}, {{session}} session. {{covers}}. See what was proposed in the Massachusetts Legislature and where each proposal stands.",
     "issue_description_written": "{{name}}, {{session}} session. {{covers}}",
     "sub_issue_description": "{{name}}, part of {{issue}} in the {{session}} session. See its proposals and where each stands.",
