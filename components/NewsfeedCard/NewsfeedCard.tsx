@@ -76,6 +76,7 @@ export const NewsfeedCard = (props: {
       isBillMatch={props.isBillMatch}
       isConferenceMatch={props.isConferenceMatch}
       isUserMatch={props.isUserMatch}
+      position={props.position}
       subheader={props.subheader}
       timestamp={formattedTimestamp}
       type={props.type}

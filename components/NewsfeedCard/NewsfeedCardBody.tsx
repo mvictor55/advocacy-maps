@@ -474,7 +474,7 @@ const NewsfeedTestimonyCardTail = (props: NewsfeedCardBodyProps) => {
         <Col className={`d-flex flex-wrap mt-2 mb-2`}>
           <Row className={`w-100`}>
             <div>
-              {t("newsfeed.endorsementPost")}
+              {t("newsfeed.testimonyPost")}
               {timestamp}
             </div>
           </Row>
@@ -487,7 +487,7 @@ const NewsfeedTestimonyCardTail = (props: NewsfeedCardBodyProps) => {
       ) : (
         <div className={`d-flex justify-content-between mt-2 mb-2`}>
           <div>
-            {t("newsfeed.endorsementPost")}
+            {t("newsfeed.testimonyPost")}
             {timestamp}
           </div>
           <Internal href={`/testimony/${testimonyId}`}>
