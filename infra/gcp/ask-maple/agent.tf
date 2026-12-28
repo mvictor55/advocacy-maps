@@ -48,12 +48,13 @@ resource "google_cloud_run_v2_service" "agent" {
       # (chat-agent/src/db.ts, graph.ts): stored memories are tied to them.
       dynamic "env" {
         for_each = merge(local.db_env, {
-          FIREBASE_PROJECT_ID         = var.project_id
-          CHAT_MODEL                  = var.chat_model
-          MONTHLY_TOKEN_BUDGET        = tostring(var.token_budgets.per_user)
-          GLOBAL_MONTHLY_TOKEN_BUDGET = tostring(var.token_budgets.global)
-          BRIEF_MONTHLY_TOKEN_BUDGET  = tostring(var.token_budgets.briefs)
-          DB_USER                     = google_sql_user.agent.name
+          FIREBASE_PROJECT_ID           = var.project_id
+          CHAT_MODEL                    = var.chat_model
+          MONTHLY_TOKEN_BUDGET          = tostring(var.token_budgets.per_user)
+          GLOBAL_MONTHLY_TOKEN_BUDGET   = tostring(var.token_budgets.global)
+          BRIEF_MONTHLY_TOKEN_BUDGET    = tostring(var.token_budgets.briefs)
+          FEEDBACK_MONTHLY_TOKEN_BUDGET = tostring(var.token_budgets.feedback)
+          DB_USER                       = google_sql_user.agent.name
         })
         content {
           name  = env.key

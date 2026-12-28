@@ -2,6 +2,7 @@ import React from "react"
 import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
 import { Container } from "components/bootstrap"
+import { flags } from "components/featureFlags"
 import { BetaBanner } from "components/shared/BetaBanner"
 import { MAPLE_COLORS } from "./chartTheme"
 
@@ -19,7 +20,9 @@ export function LobbyingSubnav() {
   return (
     <>
       {/* The beta note: a slim pale orange note asking for feedback. */}
-      <BetaBanner tagOnlyOnMobile>{t("banner.feedback")}</BetaBanner>
+      <BetaBanner tagOnlyOnMobile>
+        {t(flags().siteFeedback ? "banner.beta" : "banner.feedback")}
+      </BetaBanner>
       <div style={barStyle}>
         <Container>
           <div style={innerStyle}>

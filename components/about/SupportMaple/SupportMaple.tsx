@@ -6,6 +6,7 @@ import { ComponentType } from "react"
 import styled from "styled-components"
 import AboutPagesCard from "../../AboutPagesCard/AboutPagesCard"
 import { FEEDBACK_URL } from "../../common"
+import { flags } from "../../featureFlags"
 import { ArrowRightIcon, CheckIcon } from "../../learn/icons"
 import { Internal } from "../../links"
 import LearnBreadcrumb from "../../learn/LearnBreadcrumb"
@@ -32,7 +33,11 @@ const OTHER_WAYS: OtherWay[] = [
     href: VOLUNTEER_EMAIL,
     bodyLink: GITHUB_URL
   },
-  { key: "feedback", Icon: ChatBubbleOutlineIcon, href: FEEDBACK_URL }
+  {
+    key: "feedback",
+    Icon: ChatBubbleOutlineIcon,
+    href: flags().siteFeedback ? "/feedback" : FEEDBACK_URL
+  }
 ]
 
 /* What a gift pays for, in the order shown (keys in supportmaple.json). */

@@ -18,6 +18,8 @@ import { z } from "zod"
 import { textOf, toAgUiEvents, toAgUiMessages } from "./agui"
 import { BriefBudgetError, briefServiceFromEnv, type Brief } from "./brief"
 import { getPool, type Queryable } from "./db"
+import { FeedbackBudgetError, feedbackServiceFromEnv } from "./feedback"
+import { IntakeError, IntakeInput, type IntakeReply } from "./feedbackIntake"
 import { graphFromEnv } from "./graph"
 import * as threads from "./threads"
 import { UserId } from "./tools"
@@ -103,13 +105,16 @@ export function createApp({
   db,
   graph,
   token,
-  briefs
+  briefs,
+  feedback
 }: {
   db: Queryable
   graph: Graph
   token: string
   /** Research briefs on bills (src/brief.ts); the route answers 404 without it. */
   briefs?: (billId: string, court?: number) => Promise<Brief | null>
+  /** One turn of the feedback chat (src/feedback.ts); the route answers 404 without it. */
+  feedback?: (input: IntakeInput) => Promise<IntakeReply>
 }) {
   const app = express()
   // Not /healthz: Cloud Run reserves paths ending in "z" and never forwards them.
@@ -322,6 +327,25 @@ export function createApp({
     })
   )
 
+  // One turn of the feedback chat. The site calls it for visitors who aren't signed in too, under
+  // one shared id, so it reads nothing of anyone's and stores nothing.
+  app.post(
+    "/feedback",
+    route(async (req, res) => {
+      if (!feedback) return res.status(404).end()
+      const input = IntakeInput.safeParse(req.body)
+      if (!input.success) return res.status(400).end()
+      try {
+        res.json(await feedback(input.data))
+      } catch (err) {
+        if (err instanceof FeedbackBudgetError)
+          return res.status(429).json({ code: "FEEDBACK_BUDGET" })
+        if (err instanceof IntakeError) return res.status(502).end()
+        throw err
+      }
+    })
+  )
+
   return app
 }
 
@@ -334,7 +358,8 @@ async function main() {
     db: pool,
     graph: graphFromEnv(new PostgresSaver(pool)),
     token,
-    briefs: briefServiceFromEnv(pool)
+    briefs: briefServiceFromEnv(pool),
+    feedback: feedbackServiceFromEnv(pool)
   })
   const port = Number(process.env.PORT ?? 2024)
   const host = process.env.HOST ?? "127.0.0.1"

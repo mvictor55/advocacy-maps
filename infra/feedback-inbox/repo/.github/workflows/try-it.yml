@@ -1,0 +1,181 @@
+# Builds a sketch of a ticket when someone on the team adds the label "try it".
+#
+# The ticket's words come from the public, so they are treated as untrusted even
+# after a teammate has read them. The work is split so that nothing which reads
+# those words can also reach anything worth taking:
+#
+#   sketch   an AI agent edits a fresh copy of MAPLE's public code. It can read and
+#            edit files there and nothing else: no commands, no web, and no key but
+#            the one that pays for it.
+#   publish  no AI. Checks which files changed, then pushes to the sketch
+#            repository, whose site has no MAPLE keys and marks itself as a sketch.
+#
+# Nothing is opened on codeforboston/maple, and nobody outside the team is told: a
+# teammate looks at the preview and sends the link on.
+name: Try it
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: try-it-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  sketch:
+    # Only people with access to this private repository can add a label.
+    if: github.event.label.name == 'try it' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: inbox
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: codeforboston/maple
+          ref: main
+          path: maple
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git -C maple rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      # The person's email and chat stay behind: only the part above them goes on.
+      - name: Take the ticket's public part
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+        run: node inbox/scripts/ticket-text.mjs > ticket.md
+      - name: Build the sketch
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        working-directory: maple
+        run: |
+          npm install --global @anthropic-ai/claude-code@2.1.352
+          claude --print --restricted \
+            --tools "Read,Edit,Write,Glob,Grep" \
+            --permission-mode acceptEdits --permission-prompts none \
+            --strict-mcp-config --no-session-persistence \
+            --model sonnet --max-turns 80 --max-budget-usd 3 \
+            --append-system-prompt-file ../inbox/sketch-prompt.md \
+            --output-format json < ../ticket.md > ../run.json
+          node ../inbox/scripts/run-summary.mjs ../run.json > ../summary.md
+      - name: Save what changed
+        working-directory: maple
+        run: |
+          git add --all
+          git diff --cached --binary --no-renames > ../sketch.patch
+          test -s ../sketch.patch || { echo "::error::The agent changed nothing"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sketch
+          path: |
+            sketch.patch
+            summary.md
+          retention-days: 14
+
+  publish:
+    needs: sketch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      SKETCH_REPO: ${{ vars.SKETCH_REPO }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: inbox
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: codeforboston/maple
+          ref: ${{ needs.sketch.outputs.base }}
+          path: maple
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v8
+        with:
+          name: sketch
+          path: sketch
+      - name: Check what changed
+        working-directory: maple
+        run: |
+          git apply --index ../sketch/sketch.patch
+          node ../inbox/scripts/check-sketch.mjs > ../notes.md
+      # One commit with no history, and without MAPLE's own workflows, so nothing runs
+      # in the sketch repository.
+      - name: Push it to the sketch repository
+        id: push
+        working-directory: maple
+        env:
+          SKETCH_PUSH_TOKEN: ${{ secrets.SKETCH_PUSH_TOKEN }}
+        run: |
+          git config user.name "MAPLE sketch"
+          git config user.email "info@mapletestimony.org"
+          git rm -r --quiet --cached .github
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" -m "Sketch for inbox ticket $ISSUE")
+          git push --force "https://x-access-token:${SKETCH_PUSH_TOKEN}@github.com/${SKETCH_REPO}.git" "$commit:refs/heads/try-$ISSUE"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Wait for the preview
+        id: preview
+        env:
+          GH_TOKEN: ${{ secrets.SKETCH_PUSH_TOKEN }}
+          COMMIT: ${{ steps.push.outputs.commit }}
+        run: node inbox/scripts/wait-for-preview.mjs >> "$GITHUB_OUTPUT"
+      - name: Tell the team
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          URL: ${{ steps.preview.outputs.url }}
+        run: |
+          {
+            echo "### A sketch is ready"
+            echo
+            echo "**Preview:** $URL"
+            echo
+            echo "What the agent says it did (check it against the preview):"
+            echo
+            cat sketch/summary.md
+            echo
+            cat notes.md
+            echo
+            echo "**Next**"
+            echo "- Open the preview yourself first. It runs on MAPLE's dev data."
+            echo "- If it's fit to share and they asked for a link, email it to the address above. Say it's a sketch and that it may not be built."
+            echo "- If the team wants it, open a pull request from the changes. Nothing has been opened on the main project."
+          } > comment.md
+          gh issue comment "$ISSUE" --body-file comment.md
+          gh label create "preview ready" --color 0E8A16 --force
+          gh issue edit "$ISSUE" --add-label "preview ready" --remove-label "try it"
+
+  failed:
+    needs: [sketch, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue comment "$ISSUE" --body "The sketch didn't work. [What happened]($RUN). Add the label again to retry."
+          gh issue edit "$ISSUE" --remove-label "try it"

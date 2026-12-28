@@ -2,6 +2,7 @@ import { faArrowRight, faChevronRight } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { Trans, useTranslation } from "next-i18next"
 import { flags } from "components/featureFlags"
+import { FeedbackButton } from "components/feedback/FeedbackButton"
 import { Internal, maple } from "components/links"
 import {
   BetaTag,
@@ -48,12 +49,17 @@ export default function NewFeaturesCard({ className }: { className?: string }) {
       <p className={styles.newFeaturesSubtitle}>
         <Trans
           t={t}
-          i18nKey="newFeatures.subtitle"
+          i18nKey={
+            flags().siteFeedback
+              ? "newFeatures.subtitle_form"
+              : "newFeatures.subtitle"
+          }
           values={{ email: FEEDBACK_EMAIL }}
           // The address, which copies itself (CopyEmail); and a line break
           // before "Send feedback" on a phone only.
           components={{
             mail: <CopyEmail />,
+            send: <FeedbackButton key="send" />,
             phoneBreak: <br className={styles.phoneBreak} />
           }}
         />

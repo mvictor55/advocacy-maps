@@ -1,6 +1,7 @@
 {
   "in_conference": "In conference",
   "back_to_home": "Back to Conference Home",
+  "beta": "Conference committee pages are in beta.",
   "beta_feedback": "Conference committee pages are in beta. Send feedback to",
   "byline": "{{senators}} and {{representatives}} are negotiating a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>. Their report goes back to both chambers for a final vote.",
   "byline_closed": "{{senators}} and {{representatives}} were appointed to negotiate a compromise between the Senate’s version <3>{{senate}}</3> and the House’s version <5>{{house}}</5> of <1>{{title}}</1>.",

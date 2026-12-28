@@ -1,4 +1,5 @@
 import { useTranslation } from "next-i18next"
+import { flags } from "../featureFlags"
 import { BetaBanner } from "../shared/BetaBanner"
 
 /**
@@ -17,7 +18,7 @@ export function ConferenceBetaBanner({
   return (
     <div className="conference-beta-banner">
       <BetaBanner tagOnlyOnMobile={tagOnlyOnMobile}>
-        {t("beta_feedback")}
+        {t(flags().siteFeedback ? "beta" : "beta_feedback")}
       </BetaBanner>
     </div>
   )

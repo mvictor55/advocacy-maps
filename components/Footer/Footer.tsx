@@ -4,6 +4,7 @@ import { authStepChanged } from "components/auth/redux"
 import { useAppDispatch } from "components/hooks"
 import { User } from "firebase/auth"
 import { useTranslation } from "next-i18next"
+import { MouseEvent } from "react"
 import styled from "styled-components"
 import { ExternalNavLink, NavLink } from "../Navlink"
 import { Button, Col, Image, Container, Row, Nav, Navbar } from "../bootstrap"
@@ -13,6 +14,7 @@ import CustomDropdown, {
 import { FooterContainer } from "./FooterContainer"
 import { NEWSLETTER_SIGNUP_URL } from "components/common"
 import { flags } from "../featureFlags"
+import { useOpenFeedback } from "../feedback/FeedbackContext"
 import { maple } from "../links"
 import { BetaTag } from "../shared/CommonComponents"
 
@@ -235,6 +237,7 @@ const LearnLinks = () => {
 
 const AboutLinks = () => {
   const { t } = useTranslation(["footer", "common"])
+  const openFeedback = useOpenFeedback()
   return (
     <>
       <StyledInternalLink href="/about/mission-and-goals">
@@ -252,6 +255,17 @@ const AboutLinks = () => {
       <StyledInternalLink href="/about/faq-page">
         {t("links.faq")}
       </StyledInternalLink>
+      {openFeedback ? (
+        <StyledInternalLink
+          handleClick={(e: MouseEvent) => {
+            // Without this the link also reloads the page it is on.
+            e.preventDefault()
+            openFeedback()
+          }}
+        >
+          {t("site_feedback.open", { ns: "common" })}
+        </StyledInternalLink>
+      ) : null}
     </>
   )
 }

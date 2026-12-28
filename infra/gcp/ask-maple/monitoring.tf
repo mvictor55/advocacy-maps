@@ -86,7 +86,7 @@ resource "google_monitoring_alert_policy" "cap_reached" {
     mime_type = "text/markdown"
     subject   = "[${var.project_id}] Ask MAPLE reached a monthly token cap"
     content   = <<-EOT
-      `token budget reached: global` means everyone is refused until the 1st; `briefs` means no new research briefs (cached ones still show). To reopen it, raise `token_budgets` in the environment's tfvars and apply: the service picks it up on the new revision. If the new caps would cost more than Google's Vertex AI spend cap, raise that first (console, Budgets & alerts).
+      `token budget reached: global` means everyone is refused until the 1st; `briefs` means no new research briefs (cached ones still show); `feedback` means the feedback chat is off and the plain form still works. To reopen it, raise `token_budgets` in the environment's tfvars and apply: the service picks it up on the new revision. If the new caps would cost more than Google's Vertex AI spend cap, raise that first (console, Budgets & alerts).
 
       ${local.alert_runbook}
     EOT

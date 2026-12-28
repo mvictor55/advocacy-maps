@@ -221,7 +221,7 @@ export async function monthTokens(
 }
 
 /** A cap that refuses everyone until the 1st. infra/gcp/ask-maple/monitoring.tf alerts on this line. */
-export function logCapReached(cap: "global" | "briefs") {
+export function logCapReached(cap: "global" | "briefs" | "feedback") {
   console.warn(`token budget reached: ${cap}`)
 }
 

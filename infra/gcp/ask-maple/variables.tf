@@ -44,11 +44,12 @@ variable "chat_model" {
 
 # The defaults are prod's, for a $50 month (DESIGN.md, Spending).
 variable "token_budgets" {
-  description = "Monthly token caps: per user, all users together (the spend ceiling), and research briefs together (which also count toward the global cap)."
+  description = "Monthly token caps: per user, all users together (the spend ceiling), research briefs together, and feedback chats together (which both also count toward the global cap)."
   type = object({
     per_user = number
     global   = number
     briefs   = number
+    feedback = optional(number, 1000000) # ~150 chats
   })
   default = {
     per_user = 1000000  # ~100 questions

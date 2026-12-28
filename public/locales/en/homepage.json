@@ -45,6 +45,7 @@
     "title": "How"
   },
   "newFeatures": {
+    "subtitle_form": "Help us improve these tools! <phoneBreak/><send>Send feedback</send>",
     "subtitle": "Help us improve these tools! <phoneBreak/>Send feedback to <mail>{{email}}</mail>",
     "conferences": {
       "body": "Committees resolving the House and Senate versions of a bill",

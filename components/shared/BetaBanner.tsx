@@ -1,5 +1,7 @@
 import React from "react"
 import { useTranslation } from "next-i18next"
+import { flags } from "../featureFlags"
+import { FeedbackButton } from "../feedback/FeedbackButton"
 import { BetaTag } from "./CommonComponents"
 import { SlimBanner } from "./StyledSharedComponents"
 import { CopyEmail } from "./CopyEmail"
@@ -74,7 +76,7 @@ export function BetaBanner({
         {t("beta_feature")}
       </BetaTag>
       <span className="words">
-        {children} <CopyEmail />
+        {children} {flags().siteFeedback ? <FeedbackButton /> : <CopyEmail />}
       </span>
     </Note>
   )

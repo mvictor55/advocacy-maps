@@ -29,7 +29,13 @@ export const FeatureFlags = z.object({
   askMaple: z.boolean().default(false),
   /** Research briefs on bills for legislative staff (beta): the brief page, its API route and
    * the link on bill pages. Needs the chat agent deployed */
-  legislatorBrief: z.boolean().default(false)
+  legislatorBrief: z.boolean().default(false),
+  /** The feedback form on every page and at /feedback, which files to the team's private inbox on
+   * GitHub. Needs FEEDBACK_GITHUB_REPO and FEEDBACK_GITHUB_TOKEN */
+  siteFeedback: z.boolean().default(false),
+  /** The chat that asks a question or two about a bug or an idea and writes it up. Needs
+   * siteFeedback, and the chat agent deployed */
+  feedbackChat: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -55,7 +61,9 @@ const defaults: Record<Env, FeatureFlags> = {
     conferences: true,
     closedConferences: true,
     askMaple: true,
-    legislatorBrief: true
+    legislatorBrief: true,
+    siteFeedback: true,
+    feedbackChat: true
   },
   production: {
     testimonyDiffing: false,
@@ -70,7 +78,9 @@ const defaults: Record<Env, FeatureFlags> = {
     conferences: true,
     closedConferences: true,
     askMaple: true,
-    legislatorBrief: false
+    legislatorBrief: false,
+    siteFeedback: false,
+    feedbackChat: false
   },
   test: {
     testimonyDiffing: false,
@@ -85,7 +95,9 @@ const defaults: Record<Env, FeatureFlags> = {
     conferences: true,
     closedConferences: true,
     askMaple: true,
-    legislatorBrief: false
+    legislatorBrief: false,
+    siteFeedback: true,
+    feedbackChat: true
   }
 }
 

@@ -1,6 +1,9 @@
 import React, { FC, useEffect, useState } from "react"
 import { signOutAndRedirectToHome, useAuth } from "./auth"
 import AuthModal from "./auth/AuthModal"
+import { FeedbackLauncher } from "./feedback/FeedbackButton"
+import { FeedbackProvider } from "./feedback/FeedbackContext"
+import { SketchBanner } from "./feedback/SketchBanner"
 import PageFooter from "./Footer/Footer"
 import { MainNavbar } from "./Navbar"
 import { FollowContext, OrgFollowStatus } from "./shared/FollowContext"
@@ -35,23 +38,27 @@ export const Layout: React.FC<React.PropsWithChildren<unknown>> = ({
       {isClient ? (
         <>
           <FollowContext.Provider value={{ followStatus, setFollowStatus }}>
-            <PageContainer>
-              <a href="#main-content" className="skip-link">
-                Skip to main content
-              </a>
-              <MainNavbar />
-              <AuthModal />
-              <main id="main-content" className="col" tabIndex={-1}>
-                {children}
-              </main>
-              <footer>
-                <PageFooter
-                  authenticated={authenticated}
-                  user={user as any}
-                  signOut={signOutAndRedirectToHome}
-                />
-              </footer>
-            </PageContainer>
+            <FeedbackProvider signedIn={authenticated}>
+              <PageContainer>
+                <a href="#main-content" className="skip-link">
+                  Skip to main content
+                </a>
+                <SketchBanner />
+                <MainNavbar />
+                <AuthModal />
+                <main id="main-content" className="col" tabIndex={-1}>
+                  {children}
+                </main>
+                <footer>
+                  <PageFooter
+                    authenticated={authenticated}
+                    user={user as any}
+                    signOut={signOutAndRedirectToHome}
+                  />
+                </footer>
+              </PageContainer>
+              <FeedbackLauncher />
+            </FeedbackProvider>
           </FollowContext.Provider>
         </>
       ) : (

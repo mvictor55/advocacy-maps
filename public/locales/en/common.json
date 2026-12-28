@@ -208,7 +208,85 @@
     "page": "Page {{currentPage}}"
   },
   "termsAndConditions": "Terms and Conditions",
+  "site_feedback": {
+    "open": "Send feedback",
+    "launcher": "Feedback",
+    "title": "Send feedback",
+    "intro": "This goes to the small team that runs MAPLE, not to the Legislature.",
+    "testimony_hint": "Want to weigh in on a bill? <bills>Find it and add your testimony</bills>.",
+    "kind_label": "What kind of feedback is it?",
+    "kind": {
+      "bug": "Something's broken",
+      "idea": "I have an idea",
+      "other": "Something else"
+    },
+    "message_label": {
+      "bug": "What went wrong?",
+      "idea": "What would you like MAPLE to do?",
+      "other": "What would you like to tell us?"
+    },
+    "message_hint": "Leave out anything private.",
+    "email_label": "Your email (optional)",
+    "email_hint": "Only used to reply to you about this.",
+    "email_invalid": "That doesn't look like an email address.",
+    "message_missing": "Tell us a little more first.",
+    "wants_preview": "If the team tries this out, email me a link to see it",
+    "context_summary": "What we'll send with it",
+    "context": {
+      "path": "Page",
+      "browser": "Browser",
+      "window": "Window size",
+      "screen": "Screen size",
+      "signed_in": "Signed in",
+      "unknown": "Not known"
+    },
+    "next": "Next",
+    "next_hint": "An AI asks up to three quick questions, then shows you what it understood.",
+    "send": "Send",
+    "send_as_is": "Send it as is",
+    "sending": "Sending",
+    "back": "Back",
+    "chat": {
+      "label": "Questions about your feedback",
+      "you": "You",
+      "maple": "MAPLE",
+      "thinking": "Reading what you wrote",
+      "answer_label": "Your answer",
+      "reply": "Reply",
+      "not_sure": "I'm not sure",
+      "elsewhere": "This sounds like it's about a bill or for a legislator, and we only run the website. To weigh in, <bills>find the bill and add your testimony</bills>. If it is about the website, send it as is.",
+      "failed": "The questions aren't working right now. You can still send what you wrote.",
+      "limit": "We've run out of AI questions for today. You can still send what you wrote."
+    },
+    "review": {
+      "title": "Here's what we understood. Is it right?",
+      "happened": "What happened",
+      "expected": "What you expected",
+      "steps": "Steps",
+      "proposal": "The idea",
+      "helps": "Who it would help",
+      "why": "Why",
+      "similar": "This may already be on our list. Is it the same thing?",
+      "same": "Yes, same thing",
+      "yes": "Yes, send it",
+      "no": "Not quite",
+      "change_label": "What should change?",
+      "update": "Update it"
+    },
+    "failed": "That didn't go through, and your words are still here. Try again, or <mail>email them to us</mail>.",
+    "limit": "That's the most we can take from one place in a day. You can <mail>email us</mail> instead.",
+    "sent": {
+      "title": "Thank you",
+      "body": "It's in the team's inbox as number {{number}}. MAPLE is run mostly by volunteers, so we can't promise a reply or a date.",
+      "trial": "Nothing was sent, because this is a preview copy of the site. This is the ticket the team would get:",
+      "trial_link": "See the public ticket a teammate could post from it",
+      "another": "Send something else",
+      "close": "Close"
+    },
+    "sketch": "This is a sketch of an idea, not the real MAPLE. It may not work, and it may never be built. Please don't enter anything personal."
+  },
   "titles": {
+    "feedback": "Send Feedback",
     "ai_tools": "AI Research Tools",
     "about_testimony": "How Testimony Works",
     "admin": "Admin",
