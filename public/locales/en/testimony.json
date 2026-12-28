@@ -118,9 +118,9 @@
     "userBelow18YearsOld": "User below 18 years old",
     "other": "Other",
     "cosign": {
-      "title": "Ask to Remove Your Cosign",
-      "wrong": "Cosigned the wrong testimony",
-      "rescind": "You can change the note on your cosign yourself, with Edit note. To have the cosign removed, complete this form and a MAPLE moderator will decide. Since MAPLE is an archive, a cosign will only be removed if you cosigned the wrong testimony, if your note contains sensitive personal information, or if you are below 18 years old."
+      "title": "Ask to Remove Your Co-sign",
+      "wrong": "Co-signed the wrong testimony",
+      "rescind": "You can change the note on your co-sign yourself, with Edit note. To have the co-sign removed, complete this form and a MAPLE moderator will decide. Since MAPLE is an archive, a co-sign will only be removed if you co-signed the wrong testimony, if your note contains sensitive personal information, or if you are below 18 years old."
     }
   },
   "reportToast": {
@@ -193,16 +193,16 @@
     }
   },
   "cosign": {
-    "button": "Cosign",
-    "buttonLabel": "Cosign {{name}}’s testimony",
+    "button": "Co-sign",
+    "buttonLabel": "Co-sign {{name}}’s testimony",
     "yours": "You co-signed this",
     "yoursEdited": "You co-signed this before it was edited",
     "yoursEarlier": "You co-signed an earlier version, before its author changed sides",
     "again": "Co-sign the new version",
     "editNote": "Edit note",
     "askToRemove": "Ask to remove",
-    "tally_one": "Cosigned by {{count}} person",
-    "tally_other": "Cosigned by {{count}} people",
+    "tally_one": "Co-signed by {{count}} person",
+    "tally_other": "Co-signed by {{count}} people",
     "tallySenate_one": "{{count}} Senate district",
     "tallySenate_other": "{{count}} Senate districts",
     "tallyHouse_one": "{{count}} House district",
@@ -225,9 +225,9 @@
       "neutral_one": "{{count}} person co-signed this testimony when it was neutral on this bill.",
       "neutral_other": "{{count}} people co-signed this testimony when it was neutral on this bill."
     },
-    "label": "Cosigned {{name}}’s testimony",
-    "labelUnknown": "Cosigned another person’s testimony",
-    "labelGone": "Cosigned testimony that has since been removed",
+    "label": "Co-signed {{name}}’s testimony",
+    "labelUnknown": "Co-signed another person’s testimony",
+    "labelGone": "Co-signed testimony that has since been removed",
     "edited": {
       "they": "Edited since they co-signed",
       "you": "Edited since you co-signed"
@@ -249,21 +249,21 @@
       },
       "startsAgain": "Your edit changes sides, so those co-signs will not carry over. They stay with the version people signed, and the count for the new version starts at zero. Everyone who co-signed will be told, and can co-sign the new version if they agree with it."
     },
-    "noNote": "Cosigned without adding a note.",
+    "noNote": "Co-signed without adding a note.",
     "modal": {
-      "title": "Cosign Testimony",
-      "editTitle": "Edit Your Cosign Note",
+      "title": "Co-sign Testimony",
+      "editTitle": "Edit Your Co-sign Note",
       "loading": "Checking your testimony on this bill...",
-      "whose": "You are cosigning {{name}}’s testimony on {{bill}}.",
-      "whoseUnknown": "You are cosigning testimony on {{bill}}.",
-      "whoseEdit": "You cosigned {{name}}’s testimony on {{bill}}.",
-      "whoseEditUnknown": "You cosigned testimony on {{bill}}.",
+      "whose": "You are co-signing {{name}}’s testimony on {{bill}}.",
+      "whoseUnknown": "You are co-signing testimony on {{bill}}.",
+      "whoseEdit": "You co-signed {{name}}’s testimony on {{bill}}.",
+      "whoseEditUnknown": "You co-signed testimony on {{bill}}.",
       "position": {
-        "endorse": "It supports this bill, and your cosign is recorded as support too.",
-        "oppose": "It opposes this bill, and your cosign is recorded as opposition too.",
-        "neutral": "It is neutral on this bill, and your cosign is recorded as neutral too."
+        "endorse": "It supports this bill, and your co-sign is recorded as support too.",
+        "oppose": "It opposes this bill, and your co-sign is recorded as opposition too.",
+        "neutral": "It is neutral on this bill, and your co-sign is recorded as neutral too."
       },
-      "rule": "Cosigning counts as your testimony on this bill. Each person can testify on a bill once, so you won’t be able to write your own as well. Your name and your note are public on MAPLE.",
+      "rule": "Co-signing counts as your testimony on this bill. Each person can testify on a bill once, so you won’t be able to write your own as well. Your name and your note are public on MAPLE.",
       "editRule": "You can change your note up to 5 times. MAPLE is an archive, so earlier versions stay public.",
       "again": {
         "title": "Co-sign the New Version",
@@ -272,37 +272,37 @@
         "rule": "Your co-sign of the earlier version stays on the record. Signing again uses one of the 5 changes you can make to a co-sign.",
         "reason": "Co-signed version {{version}}"
       },
-      "replacesDraft": "You have a draft of your own testimony on this bill. Cosigning replaces that draft.",
+      "replacesDraft": "You have a draft of your own testimony on this bill. Co-signing replaces that draft.",
       "noteLabel": "Your note",
       "optional": "(optional)",
       "notePrompt": "Why does this matter to you? One or two sentences in your own words will have more impact with lawmakers.",
       "reasonLabel": "Why are you changing your note?",
-      "submit": "Cosign",
+      "submit": "Co-sign",
       "save": "Save Note",
       "cancel": "Cancel",
       "close": "Close",
       "done": "Done",
       "posting": "Saving...",
-      "posted": "You cosigned {{name}}’s testimony. It can take a minute to show up on this page.",
-      "postedUnknown": "Your cosign is filed. It can take a minute to show up on this page.",
+      "posted": "You co-signed {{name}}’s testimony. It can take a minute to show up on this page.",
+      "postedUnknown": "Your co-sign is filed. It can take a minute to show up on this page.",
       "saved": "Your note is saved. It can take a minute to show up on this page.",
       "errors": {
-        "parentGone": "This testimony has been removed, so it can’t be cosigned.",
+        "parentGone": "This testimony has been removed, so it can’t be co-signed.",
         "parentEdited": "The author edited this testimony while you had it open. Refresh the page and read it again before you co-sign it.",
-        "alreadyTestified": "You have already testified on this bill, so you can’t cosign testimony on it too.",
-        "alreadyCosigned": "You have already cosigned other testimony on this bill. Each person can cosign one.",
-        "unverified": "Please verify your email address before you cosign. Use the link we emailed you when you signed up.",
-        "generic": "Something went wrong and your cosign was not saved. Please try again.",
+        "alreadyTestified": "You have already testified on this bill, so you can’t co-sign testimony on it too.",
+        "alreadyCosigned": "You have already co-signed other testimony on this bill. Each person can co-sign one.",
+        "unverified": "Please verify your email address before you co-sign. Use the link we emailed you when you signed up.",
+        "generic": "Something went wrong and your co-sign was not saved. Please try again.",
         "editLimit": "You have changed this note as many times as MAPLE allows, so it stays as it is."
       }
     },
     "panel": {
-      "title": "Your Cosign",
+      "title": "Your Co-sign",
       "noNote": "You did not add a note."
     },
     "form": {
-      "published": "You cosigned testimony on this bill, and that counts as your testimony. To change your note, go back to the bill and choose Edit note.",
-      "unfinished": "You have a cosign of testimony on this bill that isn’t on the record. You can go back and cosign it, or write your own testimony instead.",
+      "published": "You co-signed testimony on this bill, and that counts as your testimony. To change your note, go back to the bill and choose Edit note.",
+      "unfinished": "You have a co-sign of testimony on this bill that isn’t on the record. You can go back and co-sign it, or write your own testimony instead.",
       "writeOwn": "Write My Own Testimony",
       "back": "Back to the Bill"
     }

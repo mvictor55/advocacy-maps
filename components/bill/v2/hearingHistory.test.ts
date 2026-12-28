@@ -3,7 +3,8 @@ import {
   hearingsFromHistory,
   parseHearingLine
 } from "./hearingHistory"
-import { formatHearingDate, formatHearingTime } from "./dates"
+import { Settings } from "luxon"
+import { formatHearingDate, formatHearingTime, hearingIsoDate } from "./dates"
 
 // Lines copied from the dev database's bill histories.
 describe("parseHearingLine", () => {
@@ -129,5 +130,19 @@ describe("hearing dates in Massachusetts time", () => {
     expect(formatHearingDate("2025-11-04T18:00:00Z")).toBe("Nov 4, 2025")
     expect(formatHearingTime("2025-11-04T05:00:00Z")).toBe("")
     expect(formatHearingDate(null)).toBe("")
+  })
+  it("reads a time written without a zone as Massachusetts's, wherever the reader is", () => {
+    const home = Settings.defaultZone
+    try {
+      for (const zone of ["utc", "Asia/Tokyo", "America/Los_Angeles"]) {
+        Settings.defaultZone = zone
+        const noon = "2025-10-01T12:00:00"
+        expect(formatHearingTime(noon)).toBe("12:00 PM")
+        expect(formatHearingDate(noon)).toBe("Oct 1, 2025")
+        expect(hearingIsoDate(noon)).toBe("2025-10-01")
+      }
+    } finally {
+      Settings.defaultZone = home
+    }
   })
 })

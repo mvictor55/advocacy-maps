@@ -4,6 +4,11 @@ import { DateTime } from "luxon"
  * is always shown in Massachusetts time so a date can't shift by a day. */
 export const LEGISLATURE_ZONE = "America/New_York"
 
+/** A hearing document's date-time. One written without a time zone,
+ * "2025-10-01T12:00:00", is on the Legislature's clock, not the reader's. */
+export const hearingTime = (iso: string) =>
+  DateTime.fromISO(iso, { zone: LEGISLATURE_ZONE })
+
 /** "2025-09-16" for today in Massachusetts, for comparing history dates. */
 export function todayInMassachusetts(now = new Date()): string {
   return now.toLocaleDateString("en-CA", { timeZone: LEGISLATURE_ZONE })
@@ -28,7 +33,7 @@ export function formatHistoryDate(iso: string | null | undefined): string {
 /** "Oct 17, 2023" for a hearing document's date-time, in Massachusetts. */
 export function formatHearingDate(iso: string | null | undefined): string {
   if (!iso) return ""
-  const dt = DateTime.fromISO(iso, { setZone: true }).setZone(LEGISLATURE_ZONE)
+  const dt = hearingTime(iso)
   return dt.isValid ? dt.setLocale("en-US").toFormat("LLL d, yyyy") : iso
 }
 
@@ -36,7 +41,7 @@ export function formatHearingDate(iso: string | null | undefined): string {
  * the time is midnight (a date without a time). */
 export function formatHearingTime(iso: string | null | undefined): string {
   if (!iso) return ""
-  const dt = DateTime.fromISO(iso, { setZone: true }).setZone(LEGISLATURE_ZONE)
+  const dt = hearingTime(iso)
   if (!dt.isValid || (dt.hour === 0 && dt.minute === 0)) return ""
   return dt.setLocale("en-US").toFormat("h:mm a")
 }
@@ -46,6 +51,6 @@ export function hearingIsoDate(
   iso: string | null | undefined
 ): string | undefined {
   if (!iso) return undefined
-  const dt = DateTime.fromISO(iso, { setZone: true }).setZone(LEGISLATURE_ZONE)
+  const dt = hearingTime(iso)
   return dt.isValid ? dt.toISODate() ?? undefined : undefined
 }

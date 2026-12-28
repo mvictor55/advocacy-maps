@@ -350,7 +350,7 @@ const TestimonyQuote = ({
     )
   return (
     <div className={className}>
-      <Cosigned>{t("newsfeed.cosigned")}</Cosigned>
+      <Cosigned>{t("newsfeed.billCosigned")}</Cosigned>
       {text && (
         <strong className={`d-block mt-2`}>{`"${truncateText(
           text,

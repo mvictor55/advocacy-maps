@@ -3,11 +3,10 @@ import styled from "styled-components"
 import {
   formatHearingDate,
   formatHearingTime,
-  LEGISLATURE_ZONE
+  hearingTime
 } from "components/bill/v2/dates"
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
-import { DateTime } from "luxon"
 import { CommitteeName } from "components/LegislatorProfile/CommitteeName"
 import {
   HearingSummary,
@@ -66,7 +65,7 @@ const HearingItem = styled.li`
 `
 
 export function HearingDate({ iso }: { iso: string }) {
-  const dt = DateTime.fromISO(iso, { setZone: true }).setZone(LEGISLATURE_ZONE)
+  const dt = hearingTime(iso)
   return (
     <DateBox aria-hidden="true">
       <div className="mon">{dt.isValid ? dt.toFormat("LLL") : ""}</div>

@@ -535,7 +535,7 @@ describe("NewsfeedCard", () => {
 
       expect(screen.getByText("newsfeed.billCosign")).toBeInTheDocument()
       expect(screen.queryByText("newsfeed.endorsed")).toBeNull()
-      expect(screen.getByText("newsfeed.cosigned")).toBeInTheDocument()
+      expect(screen.getByText("newsfeed.billCosigned")).toBeInTheDocument()
       const note = screen.getByText('"I agree with every word."')
       const credit = screen.getByText("newsfeed.cosignedTestimony")
       expect(
@@ -560,7 +560,7 @@ describe("NewsfeedCard", () => {
         />
       )
 
-      expect(screen.getByText("newsfeed.cosigned")).toBeInTheDocument()
+      expect(screen.getByText("newsfeed.billCosigned")).toBeInTheDocument()
       expect(screen.queryByText('""')).toBeNull()
       expect(document.querySelector("blockquote")).toHaveTextContent(
         cosignOf.content
