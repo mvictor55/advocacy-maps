@@ -6,7 +6,7 @@ Rounds 1 to 3 are in `docs/maple-3-morning-report.md`, `docs/maple-3-round-2-rep
 
 _All four parts are built and on the branch. The other 28 issues have not been sorted._
 
-**Two follow-ups came after the first report,** also on December 28. [Part 1](#follow-up-part-1-sorted-by-subject-not-committee) sorts bills by subject, whichever committee heard them. Sections 1 to 4 describe the round before that, so their counts of Housing are the old ones. Section 5 is redone.
+**Two follow-ups came after the first report,** also on December 28. [Part 1](#follow-up-part-1-sorted-by-subject-not-committee) sorts bills by subject, whichever committee heard them. [Part 2](#follow-up-part-2-tested-while-signed-in) tests what needs a person signed in. Sections 1 to 4 describe the round before that, so their counts of Housing are the old ones. Section 5 is redone.
 
 ## Follow-up, part 1: sorted by subject, not committee
 
@@ -58,6 +58,51 @@ They are listed at the end of `docs/housing-bills.md`. Until they are read, some
 - On a legislator's page, "1 bills" now reads "1 bill".
 
 **How it was checked:** on my own copy of the site with the development data, since the preview turns my browser away. I looked at the Housing page, the Zoning and Rent parts, the Taxes hearing, a moved proposal, a comparison of two texts, a bill's page, a legislator and the tour, at desktop and phone widths, and clicked between them. I tried 148 old and new addresses, and all of them led somewhere sensible.
+
+## Follow-up, part 2: tested while signed in
+
+**It works, and everything on your list was tested.** Following, testifying, co-signing, editing, "Ask to remove", the notices and the search filter all do what they should. I found five faults on the way, none of them in the notices or the filter, and fixed all five.
+
+**How it was run:** MAPLE's own test setup, inside my session, signed in as its made-up test people. It was sealed off from the internet, so it couldn't reach the development or live database. I loaded 861 real bills and 359 real hearings of this session into it, so the Housing pages were the real ones.
+
+| What was tested                            | Result                                                                                                                                                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Follow and unfollow a part, proposal, bill | Works, and shows on the Following tab. Unfollowing a part keeps a bill you also follow through its proposal.                                                                                                                |
+| Publish with the follow box ticked         | Works. The author then follows the bill and its proposal.                                                                                                                                                                   |
+| Co-sign                                    | Works, with or without a note. Someone whose email isn't verified is told so and stopped.                                                                                                                                   |
+| Edit the note                              | Works. It asks why you are changing the note, and earlier versions stay public.                                                                                                                                             |
+| "Ask to remove"                            | Works from the bill, the co-sign's page and the profile. The moderator sees the request. When they approve it, the co-sign goes, the counts drop, and the person can co-sign again.                                         |
+| Author edits, same side                    | The author is warned first. Co-signs still count and are marked as edited since.                                                                                                                                            |
+| Author changes sides                       | The author is warned first. The count starts again at zero, and the earlier co-signs stay with the version people signed. They can sign the new one.                                                                        |
+| The search filter                          | Works by topic, issue and part, on desktop and phone, and holds after a reload or the back button. Rent found its 64 bills, plus the made-up redraft. It is still switched off everywhere until the job that fills it runs. |
+
+**Who was told what.** Each person got one notice for each event, and nobody was told of their own action. Running the daily job twice sent nothing twice.
+
+| When this happened                   | These people were told                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Testimony or a co-sign was published | Followers of the bill, its proposal or its part                                                        |
+| The author edited, same side         | People whose co-signs still count                                                                      |
+| The author changed sides             | Everyone who had co-signed                                                                             |
+| A committee acted on a bill          | Followers of the bill, its proposal or its part, in plain words with the Legislature's line under them |
+| A bill moved to a new number         | The same people. Those following the proposal or part now follow the new number too, and were told so. |
+
+**One gap to know about:** an author hears that someone co-signed only if they follow the bill. The follow box is ticked for them when they publish, so most will. Someone who unticks it won't hear. I left this as it is.
+
+The newsfeed cards and the daily email said the same things. I made up the committee action and the new number to test this.
+
+### Found and fixed
+
+1. **"Co-sign" was offered to people who had already co-signed.** This was on the testimony's own page; the bill page was right. It now says "You co-signed this", or offers the new version if the author has edited it. People who wrote their own testimony on the bill are no longer offered it either.
+2. **The menu beside testimony led co-signers to a dead end.** It said "Add Testimony" or "Edit Testimony", and both opened a page saying they couldn't. It now says "Your co-sign on S.1447" and opens that.
+3. **Published testimony was listed twice on your profile,** the second time under "Draft Testimonies". Only real drafts are there now, including published testimony with changes you haven't published. This fault is older than this branch.
+4. **The testimony form didn't fit a phone.** The page slid sideways, and the names of the three steps ran into each other. Also older.
+5. **Two sentences ran together** where a co-sign says its author changed sides.
+
+### Not tested
+
+- **Real email.** The emails were written and read, but not sent.
+- **The preview with a real account.** The check in section 4 covers that if you want it. It is no longer needed to know that following works.
+- **Conference pages.** They weren't on the list, and nothing on them changed.
 
 ## 1. What changed
 
@@ -160,7 +205,7 @@ The preview's bot check turns my browser away. I looked at everything on my own 
 
 **Covered by tests only**, because the development server updates when code reaches the team's main branch: emails, newsfeed notices, the two daily jobs and the search filter. The list script ran on a local copy of the database, not on MAPLE's.
 
-**Could not be tested:** anything that needs a person signed in.
+**Could not be tested then:** anything that needs a person signed in. That has since been done on a test copy: see [Follow-up, part 2](#follow-up-part-2-tested-while-signed-in).
 
 ### Signed-in check
 
