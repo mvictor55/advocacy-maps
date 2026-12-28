@@ -56,6 +56,10 @@ export const FeatureFlags = z.object({
    * Functions allow both only where `BILL_COSIGNS` is "on"
    * (functions/src/environment.ts). */
   billCosigns: z.boolean().default(false),
+  /** A letter several people sent word for word is listed once, with how many
+   * sent it and who, on the redesigned bill page and the issue pages
+   * (components/testimony/formLetters.ts) */
+  formLetterGroups: z.boolean().default(false),
   /** Signing in from a Follow, Cosign or Write testimony button: the log-in
    * page says what it is for, offers a new account and a forgotten
    * password, and the reader is taken back with what they asked for done
@@ -96,6 +100,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: true,
     districtProfile: true,
     billCosigns: true,
+    formLetterGroups: true,
     signInResume: true
   },
   production: {
@@ -121,6 +126,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: false,
     districtProfile: false,
     billCosigns: false,
+    formLetterGroups: false,
     signInResume: false
   },
   test: {
@@ -146,6 +152,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: false,
     districtProfile: false,
     billCosigns: false,
+    formLetterGroups: false,
     signInResume: false
   }
 }

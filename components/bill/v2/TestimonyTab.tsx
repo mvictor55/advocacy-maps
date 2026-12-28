@@ -1,6 +1,12 @@
 import { useAuth } from "components/auth"
 import { Button, Form, Image } from "components/bootstrap"
 import { Bill, Position } from "components/db"
+import { useFlags } from "components/featureFlags"
+import {
+  countSenders,
+  groupFormLetters
+} from "components/testimony/formLetters"
+import { LetterSummary } from "components/testimony/SentBy"
 import { isCurrentCourt } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -97,7 +103,8 @@ const positionCount = (bill: Bill, p: Position) =>
 /**
  * Every testimony on the bill, filtered by position and author, sorted, with
  * the reader's own first. Filters live in the URL so a filtered link opens
- * this tab showing the same list.
+ * this tab showing the same list. With `formLetterGroups` on, a letter several
+ * people sent is one card that says how many; the counts are of people still.
  */
 export function TestimonyTab({
   bill,
@@ -124,6 +131,25 @@ export function TestimonyTab({
     [testimony, filters, user?.uid]
   )
   const filtered = isFiltered(filters)
+  // A letter's copies are folded after filtering, so its card counts the
+  // people the filters keep. What the line above the list says is of them all.
+  const { formLetterGroups } = useFlags()
+  const letters = useMemo(
+    () =>
+      formLetterGroups
+        ? groupFormLetters(list)
+        : list.map(t => ({ representative: t, members: [t] })),
+    [formLetterGroups, list]
+  )
+  const shared = useMemo(
+    () =>
+      groupFormLetters((formLetterGroups && testimony) || []).filter(
+        g => g.members.length > 1
+      ),
+    [formLetterGroups, testimony]
+  )
+  // Past the most the page loads, a letter may have been sent by more.
+  const capped = total > MAX_TESTIMONY
 
   // A filtered link lands on the list itself.
   useEffect(() => {
@@ -147,7 +173,7 @@ export function TestimonyTab({
     filters.role !== "all" && roleLabel(filters.role)
   ].filter(Boolean) as string[]
 
-  const visible = list.slice(0, shown)
+  const visible = letters.slice(0, shown)
 
   return (
     <PanelSection title={t("billPage:testimony.title")} id="testimony">
@@ -165,7 +191,14 @@ export function TestimonyTab({
         )
       ) : (
         <>
-          <Muted>{t("billPage:testimony.intro", { count: total })}</Muted>
+          <Muted>
+            {t("billPage:testimony.intro", { count: total })}{" "}
+            <LetterSummary
+              letters={shared.length}
+              sentBy={countSenders(shared.flatMap(g => g.members))}
+              atLeast={capped}
+            />
+          </Muted>
           <Controls>
             <PositionToggles
               role="group"
@@ -250,7 +283,7 @@ export function TestimonyTab({
               </Button>
             </Banner>
           )}
-          {total > MAX_TESTIMONY && (
+          {capped && (
             <Muted className="small mb-2">
               {t("billPage:testimony.cap", { max: MAX_TESTIMONY, total })}
             </Muted>
@@ -264,26 +297,31 @@ export function TestimonyTab({
               <Muted>{t("billPage:testimony.noMatch")}</Muted>
             )}
             <List>
-              {visible.map(item => (
+              {visible.map(({ representative: item, members }) => (
                 <BillTestimonyCard
                   key={item.id}
                   testimony={item}
                   isOwn={item.authorUid === user?.uid}
+                  letter={
+                    members.length > 1
+                      ? { senders: members, atLeast: capped }
+                      : undefined
+                  }
                 />
               ))}
             </List>
-            {list.length > shown && (
+            {letters.length > shown && (
               <Button
                 variant="outline-secondary"
                 className="w-100 mt-3"
                 onClick={() => setShown(n => n + MORE)}
               >
                 {t("billPage:testimony.showMore", {
-                  count: Math.min(MORE, list.length - shown)
+                  count: Math.min(MORE, letters.length - shown)
                 })}{" "}
                 <span className="text-muted fw-normal">
                   {t("billPage:testimony.remaining", {
-                    count: list.length - shown
+                    count: letters.length - shown
                   })}
                 </span>
               </Button>

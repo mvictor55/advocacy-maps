@@ -1,7 +1,9 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
+import { useFlags } from "../featureFlags"
 import { formatBillId } from "../formatting"
+import { useSendersPhrase } from "../testimony/SentBy"
 import type { IssueVoices as Voices } from "./catalog"
 import { proposalHref } from "./catalog"
 import { foldMark } from "./foldMark"
@@ -49,7 +51,13 @@ export function IssueVoices({
   voices: Voices
 }) {
   const { t } = useTranslation("issues")
-  const shown = voices.latest.slice(0, SHOWN)
+  const { formLetterGroups } = useFlags()
+  const phrase = useSendersPhrase()
+  const letters = formLetterGroups ? voices.letters : null
+  const shown = voices.latest.slice(0, SHOWN).map(voice => {
+    const sent = formLetterGroups ? voice.sent : null
+    return { ...voice, sent, more: voice.count - (sent?.entries.length ?? 1) }
+  })
   const rest = voices.latest.slice(SHOWN)
   return (
     <Section
@@ -64,8 +72,16 @@ export function IssueVoices({
         {t("voices.count", { count: voices.count })}{" "}
         {t("voices.across", { count: voices.latest.length })}
       </Line>
+      {letters && (
+        <Line>
+          {t("voices.letters", {
+            count: letters.count,
+            who: phrase(letters.sentBy, letters.atLeast)
+          })}
+        </Line>
+      )}
       <Groups>
-        {shown.map(({ proposal, count, entry }) => (
+        {shown.map(({ proposal, entry, sent, more }) => (
           <Group key={proposal.billId}>
             <GroupTitle>
               <DottedInternal href={proposalHref(court, issueKey, proposal)}>
@@ -75,11 +91,9 @@ export function IssueVoices({
               </DottedInternal>
             </GroupTitle>
             <Filed>
-              <Entry entry={entry} />
+              <Entry entry={entry} sent={sent} />
             </Filed>
-            {count > 1 && (
-              <Line>{t("voices.more_here", { count: count - 1 })}</Line>
-            )}
+            {more > 0 && <Line>{t("voices.more_here", { count: more })}</Line>}
           </Group>
         ))}
       </Groups>

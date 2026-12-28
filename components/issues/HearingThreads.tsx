@@ -10,9 +10,11 @@ import {
 } from "../conference/styles"
 import { usesSubIssues } from "../../functions/src/shared"
 import { timeZone } from "../db/events"
+import { useFlags } from "../featureFlags"
 import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { Internal, maple } from "../links"
+import { SentBy } from "../testimony/SentBy"
 import { threadHref } from "./catalog"
 import { FollowHearing } from "./FollowHearing"
 import { splitTerms } from "./glossary"
@@ -36,7 +38,7 @@ import { SessionNote } from "./SessionNote"
 import { sessionOver } from "./session"
 import { goesOnAs, subIssueHref } from "./subIssues"
 import { shortTitle } from "./shortTitle"
-import type { TestimonyView } from "./testimony"
+import { foldLetters, LetterSent, TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
 import { Trail } from "./Trail"
 import type { IssueBill } from "./types"
@@ -173,32 +175,84 @@ export function LinkLine({ link }: { link: ThreadLink }) {
   )
 }
 
-export function Entry({ entry }: { entry: TestimonyView }) {
+/** What an entry says of a filing: the bills it was on and when. */
+function useFiledOn() {
   const { t, i18n } = useTranslation("issues")
-  const date = formatDate(
-    DateTime.fromMillis(entry.publishedAt, { zone: timeZone }),
-    i18n.language,
-    DateTime.DATE_MED
-  )
+  return ({
+    bills,
+    publishedAt
+  }: Pick<TestimonyView, "bills" | "publishedAt">) =>
+    [
+      t("hearing.testimony.filed_on", {
+        bills: bills.map(formatBillId).join(", ")
+      }),
+      formatDate(
+        DateTime.fromMillis(publishedAt, { zone: timeZone }),
+        i18n.language,
+        DateTime.DATE_MED
+      )
+    ].filter(Boolean)
+}
+
+export function Entry({
+  entry,
+  sent
+}: {
+  entry: TestimonyView
+  /** Who sent it, where it is a form letter and shown once. */
+  sent?: LetterSent | null
+}) {
+  const { t } = useTranslation("issues")
+  const filedOn = useFiledOn()
   return (
     <li>
       <strong>{entry.author}</strong>
       <Facts>
         {[
           t(`hearing.testimony.position.${entry.position}`),
-          t("hearing.testimony.filed_on", {
-            bills: entry.bills.map(formatBillId).join(", ")
-          }),
-          date
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+          ...filedOn(entry)
+        ].join(" · ")}
       </Facts>
+      {sent && (
+        <SentBy
+          senders={sent.entries}
+          sentBy={sent.sentBy}
+          atLeast={sent.atLeast}
+        >
+          {sender => (
+            <>
+              <strong>{sender.author}</strong>
+              <Facts>{filedOn(sender).join(" · ")}</Facts>
+              <DottedInternal
+                href={maple.testimony({ publishedId: sender.id })}
+              >
+                {t("hearing.testimony.read")}
+              </DottedInternal>
+            </>
+          )}
+        </SentBy>
+      )}
       <p>{entry.excerpt}</p>
       <DottedInternal href={maple.testimony({ publishedId: entry.id })}>
         {t("hearing.testimony.read")}
       </DottedInternal>
     </li>
+  )
+}
+
+/** A list of testimony. With `formLetterGroups` on, a letter several people
+ * sent is in it once, and says how many sent it. */
+export function Entries({ entries }: { entries: TestimonyView[] }) {
+  const { formLetterGroups } = useFlags()
+  return (
+    <Filed>
+      {(formLetterGroups
+        ? foldLetters(entries)
+        : entries.map(entry => ({ entry, sent: null }))
+      ).map(({ entry, sent }) => (
+        <Entry key={entry.id} entry={entry} sent={sent} />
+      ))}
+    </Filed>
   )
 }
 
@@ -235,11 +289,7 @@ function Testimony({
                   {title ? shortTitle(title) : formatBillId(id)}
                 </DottedInternal>
               </GroupTitle>
-              <Filed>
-                {testimony.map(entry => (
-                  <Entry key={entry.id} entry={entry} />
-                ))}
-              </Filed>
+              <Entries entries={testimony} />
             </Group>
           ))}
         </Groups>

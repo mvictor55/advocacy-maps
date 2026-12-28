@@ -12,6 +12,7 @@ import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { External, maple } from "../links"
+import { LetterSummary } from "../testimony/SentBy"
 import { compareHref, hearingHref, threadHref } from "./catalog"
 import { useFlags } from "../featureFlags"
 import { foldMark } from "./foldMark"
@@ -21,8 +22,7 @@ import { HearingSearch } from "./HearingSearch"
 import { Beside, useHearingName } from "./HearingMenu"
 import {
   BillList,
-  Entry,
-  Filed,
+  Entries,
   LinkLine,
   nameOf,
   Part,
@@ -50,6 +50,7 @@ import { StandingTrack } from "./StandingMark"
 import { Term } from "./Term"
 import { ThreadLobbying } from "./ThreadLobbying"
 import { ThreadSynthesis } from "./ThreadSynthesis"
+import { foldLetters, sendersOf } from "./testimony"
 import { Trail } from "./Trail"
 import type { ThreadVote } from "./votes"
 
@@ -555,7 +556,8 @@ export function ThreadPage({
   threadCount
 }: ThreadPageProps) {
   const { t, i18n } = useTranslation("issues")
-  const { lobbyingTable } = useFlags()
+  const { lobbyingTable, formLetterGroups } = useFlags()
+  const letters = formLetterGroups ? sendersOf(thread.testimony) : null
   const titleOf = useHearingName()
   const [worded, setWorded] = useState(false)
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
@@ -763,11 +765,18 @@ export function ThreadPage({
               <Line>{t("thread.testimony.none")}</Line>
             ) : (
               <>
-                <Filed>
-                  {thread.testimony.map(entry => (
-                    <Entry key={entry.id} entry={entry} />
-                  ))}
-                </Filed>
+                {letters && (
+                  <Line>
+                    <LetterSummary
+                      letters={
+                        foldLetters(thread.testimony).filter(e => e.sent).length
+                      }
+                      sentBy={letters.sentBy}
+                      atLeast={letters.atLeast}
+                    />
+                  </Line>
+                )}
+                <Entries entries={thread.testimony} />
                 <Method>{t("hearing.testimony.lead")}</Method>
               </>
             )}

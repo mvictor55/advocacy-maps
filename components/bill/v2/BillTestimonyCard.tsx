@@ -1,21 +1,16 @@
-import { useReportTestimony } from "components/api/report"
 import { Button, Image } from "components/bootstrap"
-import { ToastContainer } from "react-bootstrap"
 import { Testimony } from "components/db"
-import { Internal, maple, siteUrl } from "components/links"
+import { Internal, maple } from "components/links"
 import { formUrl } from "components/publish/hooks"
-import {
-  ReportModal,
-  RequestDeleteOwnTestimonyModal
-} from "components/TestimonyCard/ReportModal"
-import ReportToast from "components/TestimonyCard/ReportToast"
 import { UserInfoHeader } from "components/TestimonyCard/UserInfoHeader"
 import { TestimonyContent } from "components/testimony/TestimonyContent"
-import { CosignActions } from "components/testimony/cosign/CosignActions"
-import { ViewAttachment } from "components/ViewAttachment"
+import { countSenders } from "components/testimony/formLetters"
+import { SentBy } from "components/testimony/SentBy"
 import { useTranslation } from "next-i18next"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import styled from "styled-components"
+import { LetterSender } from "./LetterSender"
+import { TestimonyActions } from "./TestimonyActions"
 
 /** Letters longer than this are clamped until "Read more". */
 export const CLAMP_CHARS = 600
@@ -80,65 +75,30 @@ const Shared = styled.p`
   margin: 0 0 var(--maple-space-xs);
 `
 
-/** Copies the testimony's own page to the clipboard. */
-export function CopyLinkButton({
-  testimony,
-  name
-}: {
-  testimony: Testimony
-  name: string
-}) {
-  const { t } = useTranslation("billPage")
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(timer)
-  }, [copied])
-  const url = siteUrl(maple.testimony({ publishedId: testimony.id }))
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-    } catch {
-      window.prompt(t("card.linkTo", { name }), url)
-    }
-  }
-  return (
-    <Button
-      variant="link"
-      className="text-secondary"
-      onClick={copy}
-      aria-label={t("card.linkTo", { name })}
-      aria-live="polite"
-    >
-      {t(copied ? "card.copied" : "card.copyLink")}
-    </Button>
-  )
-}
-
 /**
  * One testimony on the bill page: author and position (the existing
  * header), the letter clamped until "Read more", and links to its own page,
- * the attachment, reporting and, for the reader's own, editing.
+ * the attachment, reporting and, for the reader's own, editing. A form letter
+ * also says how many people sent it, and lists them.
  */
 export function BillTestimonyCard({
   testimony,
   isOwn,
   shared = 1,
+  letter,
   highlight = false
 }: {
   testimony: Testimony
   isOwn: boolean
   /** How many testimonies share this text, this one included. */
   shared?: number
+  /** Everyone who sent this text, this testimony's author included, where it
+   * is a form letter (testimony/formLetters.ts). */
+  letter?: { senders: Testimony[]; atLeast: boolean }
   highlight?: boolean
 }) {
   const { t } = useTranslation(["billPage", "testimony"])
   const [open, setOpen] = useState(false)
-  const [isReporting, setIsReporting] = useState(false)
-  const reportMutation = useReportTestimony()
-  const didReport = reportMutation.isError || reportMutation.isSuccess
 
   const name = testimony.fullName || testimony.authorDisplayName
   const content = testimony.content || t("billPage:card.emptyDraft")
@@ -162,6 +122,20 @@ export function BillTestimonyCard({
       {shared > 1 && (
         <Shared>{t("billPage:card.shared", { count: shared })}</Shared>
       )}
+      {letter && (
+        <SentBy
+          senders={letter.senders}
+          sentBy={countSenders(letter.senders)}
+          atLeast={letter.atLeast}
+        >
+          {sender => (
+            <LetterSender
+              testimony={sender}
+              isOwn={isOwn && sender.id === testimony.id}
+            />
+          )}
+        </SentBy>
+      )}
       <Body $clamped={clamped}>
         <TestimonyContent testimony={content} />
       </Body>
@@ -182,19 +156,7 @@ export function BillTestimonyCard({
             {t(open ? "billPage:card.showLess" : "billPage:card.readMore")}
           </Button>
         )}
-        <Internal href={maple.testimony({ publishedId: testimony.id })}>
-          {t("billPage:card.moreDetails")}
-        </Internal>
-        <CopyLinkButton testimony={testimony} name={name} />
-        {testimony.attachmentId && <ViewAttachment testimony={testimony} />}
-        <Button
-          variant="link"
-          className="text-secondary"
-          onClick={() => setIsReporting(true)}
-        >
-          {t("billPage:card.report")}
-        </Button>
-        <CosignActions testimony={testimony} isOwn={isOwn} />
+        <TestimonyActions testimony={testimony} isOwn={isOwn} />
         {isOwn && !testimony.cosignOfId && (
           <Internal
             className="text-secondary d-inline-flex align-items-center"
@@ -212,37 +174,6 @@ export function BillTestimonyCard({
           </Internal>
         )}
       </Footer>
-
-      {isReporting &&
-        (isOwn ? (
-          <RequestDeleteOwnTestimonyModal
-            onClose={() => setIsReporting(false)}
-            onReport={report => reportMutation.mutate({ report, testimony })}
-            isLoading={reportMutation.isLoading}
-          />
-        ) : (
-          <ReportModal
-            onClose={() => setIsReporting(false)}
-            onReport={report => reportMutation.mutate({ report, testimony })}
-            isLoading={reportMutation.isLoading}
-            additionalInformationLabel="Additional information:"
-            reasons={[
-              t("testimony:reportModal.personalInformation"),
-              t("testimony:reportModal.offensive"),
-              t("testimony:reportModal.violent"),
-              t("testimony:reportModal.spam"),
-              t("testimony:reportModal.phishing")
-            ]}
-          />
-        ))}
-      {didReport && (
-        <ToastContainer
-          position="top-center"
-          style={{ position: "fixed", top: 20, zIndex: 1 }}
-        >
-          <ReportToast isSuccessful={reportMutation.isSuccess} />
-        </ToastContainer>
-      )}
     </Card>
   )
 }

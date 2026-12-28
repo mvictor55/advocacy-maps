@@ -35,7 +35,8 @@ const baseFlags = {
   issuePages: false,
   legislatorBrief: false,
   billPageJumpLinks: false,
-  legislators: false
+  legislators: false,
+  formLetterGroups: false
 }
 // Tests that turn a flag on set it here; it is put back after each test.
 const mockFlags: Record<string, boolean> = { ...baseFlags }
@@ -110,14 +111,17 @@ jest.mock("./useAllBillTestimony", () => ({
 jest.mock("./BillTestimonyCard", () => ({
   BillTestimonyCard: ({
     testimony,
-    shared
+    shared,
+    letter
   }: {
     testimony: Testimony
     shared?: number
+    letter?: { senders: Testimony[]; atLeast: boolean }
   }) => (
     <article data-testid="card">
       {testimony.fullName}
       {shared && shared > 1 ? ` shared:${shared}` : ""}
+      {letter ? ` sent by:${letter.senders.map(s => s.fullName)}` : ""}
     </article>
   )
 }))
@@ -506,6 +510,30 @@ describe("BillPageV2", () => {
       "Drew"
     ])
     expect(screen.getAllByText("billPage:overview.seeAll:4")).toHaveLength(1)
+  })
+
+  it("lists a form letter once with who sent it, and still counts everyone", () => {
+    mockFlags.formLetterGroups = true
+    mockTestimony.splice(
+      0,
+      mockTestimony.length,
+      letter("a", "Alex", "endorse", form, 5000),
+      letter("b", "Blake", "endorse", form.toUpperCase(), 4000),
+      letter("c", "Casey", "oppose", form, 3000),
+      letter("d", "Drew", "endorse", `${form} I mean it.`, 2000),
+      letter("e", "Ellis", "endorse", form, 1000)
+    )
+    const cards = () =>
+      screen.getAllByTestId("card").map(card => card.textContent)
+    const { unmount } = renderPage(heard)
+    // The preview still folds the near-identical, but counts only the same.
+    expect(cards()).toEqual(["Alex sent by:Alex,Blake,Ellis"])
+    unmount()
+
+    renderPage(heard, "testimony")
+    // The same words sent against the bill are not the same letter.
+    expect(cards()).toEqual(["Alex sent by:Alex,Blake,Ellis", "Casey", "Drew"])
+    expect(screen.getByText(/formLetter\.summary:1/)).toBeInTheDocument()
   })
 
   it("lists the roll calls the history cites and opens the one in the URL", () => {
