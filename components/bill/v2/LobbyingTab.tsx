@@ -5,6 +5,7 @@ import { ActivityTable } from "components/lobbying/ActivityTable"
 import { LobbyingAttribution } from "components/lobbying/LobbyingAttribution"
 import { PositionBar } from "components/lobbying/PositionBar"
 import { courtOrdinal } from "components/lobbying/sessions"
+import { BetaTag } from "components/shared/CommonComponents"
 import { isCurrentCourt } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import { useBillLobbying } from "./billLobbying"
@@ -16,7 +17,7 @@ import { Muted, PanelSection } from "./SourceNote"
  * ones reported in each disclosure.
  */
 export function LobbyingTab({ bill }: { bill: Bill }) {
-  const { t } = useTranslation(["billPage", "lobbying"])
+  const { t } = useTranslation(["billPage", "lobbying", "common"])
   const lobbying = useBillLobbying()
   const explorerHref = `/lobbying/bills/${bill.court}/${bill.id}`
 
@@ -76,7 +77,17 @@ export function LobbyingTab({ bill }: { bill: Bill }) {
   }
 
   return (
-    <PanelSection title={t("billPage:lobbying.title")} id="lobbying">
+    <PanelSection
+      title={
+        <>
+          {t("billPage:lobbying.title")}
+          {/* Lobbying data is in beta, as the card on the page this one
+              replaces says. */}
+          <BetaTag>{t("common:beta_feature")}</BetaTag>
+        </>
+      }
+      id="lobbying"
+    >
       {body}
       <p className="mt-3 mb-0 small">
         <External href={explorerHref}>

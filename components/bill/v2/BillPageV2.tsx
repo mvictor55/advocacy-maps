@@ -1,10 +1,12 @@
 import BillTrackerConnectedView from "components/bill/BillTracker"
 import { useAuth } from "components/auth"
 import { Container } from "components/bootstrap"
+import { BriefLink } from "components/brief/BriefLink"
 import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
+import { PartOfThread } from "components/issues/PartOfThread"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { TestimonyFormPanel } from "components/publish"
 import { PageBanner } from "components/shared/PageBanner"
@@ -14,7 +16,7 @@ import {
 } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import Head from "next/head"
-import { useMemo } from "react"
+import { ReactNode, useEffect, useMemo } from "react"
 import styled from "styled-components"
 import { BillHeader } from "./BillHeader"
 import { BillLobbyingProvider, useBillLobbying } from "./billLobbying"
@@ -30,7 +32,16 @@ import { voteRollCalls } from "components/bill/rollCalls"
 import { StatTiles } from "./StatTiles"
 import { TestimonyTab } from "./TestimonyTab"
 import { TextTab } from "./TextTab"
-import { TabKey, useBillUrlState } from "./useBillUrlState"
+import { isFiltered } from "./testimonyFilters"
+import {
+  BillLayout,
+  BillLayoutContext,
+  sectionId,
+  tabForHash,
+  TabKey,
+  useBillUrlState
+} from "./useBillUrlState"
+import { usePhoneWidth } from "./usePhoneWidth"
 import { useStandsSummary } from "./WhereItStands"
 import { formatBillId } from "components/formatting"
 import { courtOrdinal } from "components/lobbying/sessions"
@@ -42,14 +53,14 @@ const Page = styled(Container)`
 
 /**
  * On phones the testimony panel comes right after the stat tiles, then the
- * tabs, then the tracker. On wider screens the panel and the tracker form
- * the sidebar beside the tabs.
+ * tabs, then the research brief and the tracker. On wider screens the panel,
+ * the brief and the tracker form the sidebar beside the tabs.
  */
 const Layout = styled.div`
   display: grid;
   gap: 0 var(--maple-space-xl);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "form" "main" "tracker";
+  grid-template-areas: "form" "main" "brief" "tracker";
   margin-top: var(--maple-space-sm);
 
   > * {
@@ -58,9 +69,22 @@ const Layout = styled.div`
 
   @media (min-width: 768px) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "main form" "main tracker";
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "main form" "main brief" "main tracker";
     align-items: start;
+  }
+`
+
+/**
+ * One section of the long page. A jump link lands it just under the strip of
+ * jump links, which stays at the top of the window.
+ */
+const Section = styled.div`
+  scroll-margin-top: 3.5rem;
+
+  /* Room under the testimony panel, which the tab strip gives the tabs. */
+  &:first-child {
+    margin-top: var(--maple-space-lg);
   }
 `
 
@@ -75,6 +99,12 @@ function truncate(text: string, max: number): string {
 /**
  * The bill detail page behind the `billPageV2` flag: header, stat tiles,
  * tabs with the section in the URL, and the testimony panel beside the bill.
+ *
+ * On a phone, behind the `billPageJumpLinks` flag, the sections are not
+ * tabs: they run down one long page, and the strip's links jump to each.
+ * A link with a tab in it (`?tab=history`) lands on that section there, and
+ * a link to a section (`#section-history`) opens that tab on a wider screen,
+ * so one address works on both.
  */
 export function BillPageV2({
   bill,
@@ -147,9 +177,14 @@ function BillPageBody({
       ? undefined
       : 0
 
-  const { tab: requested } = useBillUrlState()
+  const { tab: requested, filters, rollCallId, setTab } = useBillUrlState()
   const tab: TabKey =
     requested === "lobbying" && !flags.lobbyingTable ? "overview" : requested
+
+  const phone = usePhoneWidth()
+  const layout: BillLayout =
+    flags.billPageJumpLinks && phone ? "sections" : "tabs"
+  const long = layout === "sections"
 
   const tabs: TabSpec[] = [
     { key: "overview" },
@@ -159,11 +194,56 @@ function BillPageBody({
     ...(flags.lobbyingTable
       ? [{ key: "lobbying" as const, count: organizations ?? 0 }]
       : []),
-    { key: "text" }
+    // On the long page the summary leads the Overview, so this is the text.
+    long ? { key: "text", labelKey: "tabs.billText" } : { key: "text" }
   ]
 
+  const sections: Record<TabKey, ReactNode> = {
+    overview: <OverviewTab bill={bill} draft={draft} hearings={hearings} />,
+    testimony: <TestimonyTab bill={bill} draft={draft} />,
+    hearing: (
+      <HearingTab
+        bill={bill}
+        draft={draft}
+        hearings={hearings}
+        loading={hearingsLoading}
+      />
+    ),
+    history: <HistoryTab bill={bill} />,
+    lobbying: <LobbyingTab bill={bill} />,
+    text: <TextTab bill={bill} summary={!long} />
+  }
+
+  // The long page: land on the section the address names, by its fragment
+  // or its tab. A roll call or a testimony filter in the address scrolls to
+  // itself (RollCallList, TestimonyTab).
+  const filtered = isFiltered(filters)
+  useEffect(() => {
+    if (!long) return
+    const target =
+      tabForHash(window.location.hash) ??
+      (tab !== "overview" && !rollCallId && !filtered ? tab : undefined)
+    // At once, not in a glide: sections above are still loading, and the
+    // browser holds a section it has reached in place as they grow.
+    if (target)
+      document
+        .getElementById(sectionId(target))
+        ?.scrollIntoView?.({ behavior: "instant" })
+    // Only on arriving at the long page or at another tab's address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [long, tab])
+
+  // The tabs: a link to a section of the long page opens that section's tab.
+  useEffect(() => {
+    if (phone !== false) return
+    const named = tabForHash(window.location.hash)
+    if (named && tabs.some(({ key }) => key === named)) setTab(named)
+    // Only once the window is known not to be a phone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone])
+
   return (
-    <>
+    <BillLayoutContext.Provider value={layout}>
       <Head>
         <title>{pageTitle}</title>
         <meta name="description" content={description} />
@@ -186,6 +266,9 @@ function BillPageBody({
           draft={draft}
           hearings={hearings}
         />
+        {/* The way back up to the bill's issue and the proposal it is one
+            number of, as on the page this one replaces. */}
+        {flags.issuePages && <PartOfThread bill={bill} />}
         <StatTiles
           testimony={{
             total: bill.testimonyCount ?? 0,
@@ -197,35 +280,39 @@ function BillPageBody({
           rollCalls={rollCalls}
           organizations={organizations}
         />
+        {/* The jump links come before the testimony panel, and stay at the
+            top of the window from there down. */}
+        {long && <BillTabs tabs={tabs} />}
         <Layout>
           <div style={{ gridArea: "form" }}>
             <TestimonyFormPanel bill={bill} />
           </div>
           <div style={{ gridArea: "main" }}>
-            <BillTabs tabs={tabs} />
-            {tab === "overview" && (
-              <OverviewTab bill={bill} draft={draft} hearings={hearings} />
+            {long ? (
+              tabs.map(({ key }) => (
+                <Section key={key} id={sectionId(key)}>
+                  {sections[key]}
+                </Section>
+              ))
+            ) : (
+              <>
+                <BillTabs tabs={tabs} />
+                {sections[tab]}
+              </>
             )}
-            {tab === "testimony" && <TestimonyTab bill={bill} draft={draft} />}
-            {tab === "hearing" && (
-              <HearingTab
-                bill={bill}
-                draft={draft}
-                hearings={hearings}
-                loading={hearingsLoading}
-              />
-            )}
-            {tab === "history" && <HistoryTab bill={bill} />}
-            {tab === "lobbying" && <LobbyingTab bill={bill} />}
-            {tab === "text" && <TextTab bill={bill} />}
           </div>
+          {flags.legislatorBrief && (
+            <div style={{ gridArea: "brief" }}>
+              <BriefLink court={bill.court} billId={bill.id} className="mt-4" />
+            </div>
+          )}
           {flags.billTracker && (
             <div style={{ gridArea: "tracker" }}>
-              <BillTrackerConnectedView bill={bill} />
+              <BillTrackerConnectedView bill={bill} className="mt-4" />
             </div>
           )}
         </Layout>
       </Page>
-    </>
+    </BillLayoutContext.Provider>
   )
 }

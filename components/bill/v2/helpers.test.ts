@@ -4,7 +4,14 @@ import { formatHistoryDate } from "./dates"
 import { documentKind, isChamberCommittee } from "./documentKind"
 import { lobbyingCoverage } from "./lobbyingCoverage"
 import { draftOrigin } from "./newDraft"
-import { hrefFor, parseTab, queryForTab, routeParams } from "./useBillUrlState"
+import {
+  hrefFor,
+  parseTab,
+  queryForTab,
+  routeParams,
+  sectionId,
+  tabForHash
+} from "./useBillUrlState"
 
 // History strings below are copied from the dev database.
 const h = (Action: string, Branch = "House", Date: string | null = null) => ({
@@ -222,6 +229,20 @@ describe("tab URL state", () => {
     }
     expect(queryForTab(query, "history")).toEqual({ ...query, tab: "history" })
     expect(queryForTab({ ...query, tab: "history" }, "overview")).toEqual(query)
+  })
+})
+
+describe("section links on the long page", () => {
+  it("names a section in the fragment and reads it back", () => {
+    expect(sectionId("history")).toBe("section-history")
+    expect(tabForHash("#section-history")).toBe("history")
+    expect(tabForHash("section-text")).toBe("text")
+  })
+
+  it("ignores a fragment that names no section", () => {
+    expect(tabForHash("")).toBeUndefined()
+    expect(tabForHash("#rc-house-270")).toBeUndefined()
+    expect(tabForHash("#section-nonsense")).toBeUndefined()
   })
 })
 

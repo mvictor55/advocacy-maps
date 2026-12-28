@@ -2,12 +2,15 @@ import Link from "next/link"
 import { useTranslation } from "next-i18next"
 import { useEffect, useRef } from "react"
 import styled from "styled-components"
-import { TabKey, useBillUrlState } from "./useBillUrlState"
+import { sectionId, TabKey, useBillUrlState } from "./useBillUrlState"
 
 export type TabSpec = {
   key: TabKey
   /** Shown after the label; omitted when undefined. */
   count?: number
+  /** The label's key in the billPage translations, where it isn't the
+   * tab's own (`tabs.<key>`). */
+  labelKey?: string
 }
 
 const Nav = styled.nav`
@@ -32,6 +35,15 @@ const Nav = styled.nav`
     white-space: nowrap;
     margin-bottom: -1px;
     text-decoration: none;
+  }
+
+  /* Closer together where the tabs sit beside the sidebar, so all six fit
+     the column from 1200px up without scrolling the strip sideways. */
+  @media (min-width: 768px) and (max-width: 1399.98px) {
+    a {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
   }
 
   a:hover {
@@ -64,6 +76,21 @@ const Nav = styled.nav`
   }
 `
 
+/**
+ * The strip on the long page: links that jump down to each section. It stays
+ * at the top of the window as the page scrolls, edge to edge, so the other
+ * sections are always one tap away.
+ */
+const JumpNav = styled(Nav)`
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--maple-surface-page);
+  margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
+  margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
+  padding: 0 calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+`
+
 /** Keeps the active tab in view when the strip scrolls sideways. */
 function scrollIntoStrip(strip: HTMLElement, tab: HTMLElement) {
   const left = tab.offsetLeft - strip.offsetLeft
@@ -76,11 +103,12 @@ function scrollIntoStrip(strip: HTMLElement, tab: HTMLElement) {
 /**
  * The section strip. Each tab is a link, so a tab can be opened in a new
  * window and Back and Forward move between sections. The open tab carries
- * `aria-current="page"`.
+ * `aria-current="page"`. On the long page every section is open, so the
+ * strip is plain links that jump to each one.
  */
 export function BillTabs({ tabs }: { tabs: TabSpec[] }) {
   const { t } = useTranslation("billPage")
-  const { tab: active, hrefForTab } = useBillUrlState()
+  const { tab: active, hrefForTab, layout } = useBillUrlState()
   const stripRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -89,9 +117,21 @@ export function BillTabs({ tabs }: { tabs: TabSpec[] }) {
     if (strip && current) scrollIntoStrip(strip, current)
   }, [active])
 
+  if (layout === "sections")
+    return (
+      <JumpNav aria-label={t("tabs.jumpAriaLabel")}>
+        {tabs.map(({ key, count, labelKey }) => (
+          <a key={key} href={`#${sectionId(key)}`}>
+            {t(labelKey ?? `tabs.${key}`)}
+            {count !== undefined && <span className="count">{count}</span>}
+          </a>
+        ))}
+      </JumpNav>
+    )
+
   return (
     <Nav ref={stripRef} aria-label={t("tabs.ariaLabel")}>
-      {tabs.map(({ key, count }) => (
+      {tabs.map(({ key, count, labelKey }) => (
         <Link
           key={key}
           href={hrefForTab(key)}
@@ -99,7 +139,7 @@ export function BillTabs({ tabs }: { tabs: TabSpec[] }) {
           scroll={false}
           aria-current={key === active ? "page" : undefined}
         >
-          {t(`tabs.${key}`)}
+          {t(labelKey ?? `tabs.${key}`)}
           {count !== undefined && <span className="count">{count}</span>}
         </Link>
       ))}

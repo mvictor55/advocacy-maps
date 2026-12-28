@@ -1,13 +1,9 @@
 import { SmartDisclaimer } from "components/bill/SmartDisclaimer"
-import { SmartIcon } from "components/bill/SmartIcon"
+import { SoftSmartTag } from "components/bill/Summary"
 import { Button, Modal } from "components/bootstrap"
 import { Bill } from "components/db"
 import * as links from "components/links"
-import { BillTopic } from "functions/src/bills/types"
-import {
-  currentBallotInitiativeCommittee,
-  currentGeneralCourt
-} from "functions/src/shared"
+import { currentBallotInitiativeCommittee } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import { useState } from "react"
 import styled from "styled-components"
@@ -37,104 +33,106 @@ const Clamped = styled(Prose)<{ $open: boolean }>`
     }`}
 `
 
+/* The topic tags bring their own spacing (SoftSmartTag); the row pulls
+   back by it so the first tag lines up with the text above. */
 const Topics = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: var(--maple-space-sm);
-`
-
-const TopicChip = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border-radius: var(--maple-radius-pill);
-  background: var(--bs-secondary);
-  color: var(--maple-text-inverse);
-  font-size: 12px;
-  padding: 0.25rem 0.6rem;
+  margin: 0 -0.25rem;
 `
 
 const BALLOT_SUMMARY_CHAR_LIMIT = 1000
 
-function Topic({ topic }: { topic: BillTopic }) {
-  return (
-    <links.Internal
-      href={links.billSearchByTopicLink(currentGeneralCourt, topic)}
-      className="text-decoration-none"
-    >
-      <TopicChip>
-        <SmartIcon icon={topic.category} />
-        {topic.topic}
-      </TopicChip>
-    </links.Internal>
-  )
-}
-
 /**
- * The AI summary and topics, then the bill text as filed. The text MAPLE
- * holds can predate amendments, so it is labeled as filed and the current
- * text is linked on malegislature.gov.
+ * The AI summary and the topics. Also the first thing on the Overview, as on
+ * the page this one replaces, which opens with the summary.
  */
-export function TextTab({ bill }: { bill: Bill }) {
+export function SummaryPanel({ bill }: { bill: Bill }) {
   const { t } = useTranslation("billPage")
-  const [showFullText, setShowFullText] = useState(false)
   const [showFullSummary, setShowFullSummary] = useState(false)
   const isBallotMeasure =
     bill.currentCommittee?.id === currentBallotInitiativeCommittee
   const summary = bill.summary
+
+  return (
+    <PanelSection title={t("text.summaryTitle")} id="summary">
+      {summary ? (
+        <>
+          {!isBallotMeasure && <SmartDisclaimer />}
+          {isBallotMeasure && summary.length > BALLOT_SUMMARY_CHAR_LIMIT ? (
+            <Prose>
+              {summary.slice(0, BALLOT_SUMMARY_CHAR_LIMIT)}…{" "}
+              <Button
+                variant="link"
+                className="p-0 align-baseline"
+                onClick={() => setShowFullSummary(true)}
+              >
+                {t("text.viewFullSummary")}
+              </Button>
+              <Modal
+                show={showFullSummary}
+                onHide={() => setShowFullSummary(false)}
+                size="lg"
+              >
+                <Modal.Header closeButton>
+                  <Modal.Title>{bill.id}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body className="bg-white">
+                  <Prose>{summary}</Prose>
+                </Modal.Body>
+              </Modal>
+            </Prose>
+          ) : (
+            <Prose>{summary}</Prose>
+          )}
+        </>
+      ) : (
+        <Muted>{t("text.noSummary")}</Muted>
+      )}
+      {bill.topics && bill.topics.length > 0 && (
+        <div className="mt-3">
+          <div className="fw-semibold small mb-1">{t("text.topics")}</div>
+          <Topics>
+            {bill.topics.map(topic => (
+              // The site's topic tag, as on the page this one replaces: it
+              // opens the bills on that topic in a new tab.
+              <SoftSmartTag key={topic.topic} topic={topic} />
+            ))}
+          </Topics>
+        </div>
+      )}
+      {(summary || bill.topics?.length) && (
+        <SourceNote>{t("source.ai")}</SourceNote>
+      )}
+    </PanelSection>
+  )
+}
+
+/** Whether the bill has an AI summary or topics to show. */
+export const hasSummary = (bill: Bill) =>
+  Boolean(bill.summary || bill.topics?.length)
+
+/**
+ * The AI summary and topics, then the bill text as filed. The text MAPLE
+ * holds can predate amendments, so it is labeled as filed and the current
+ * text is linked on malegislature.gov. On the long page the summary is with
+ * the Overview at the top, so `summary` leaves it out here.
+ */
+export function TextTab({
+  bill,
+  summary = true
+}: {
+  bill: Bill
+  summary?: boolean
+}) {
+  const { t } = useTranslation("billPage")
+  const [showFullText, setShowFullText] = useState(false)
   const text = bill.content?.DocumentText
   const legislatureUrl = `https://malegislature.gov/Bills/${bill.court}/${bill.id}`
 
   return (
     <>
-      <PanelSection title={t("text.summaryTitle")} id="summary">
-        {summary ? (
-          <>
-            {!isBallotMeasure && <SmartDisclaimer />}
-            {isBallotMeasure && summary.length > BALLOT_SUMMARY_CHAR_LIMIT ? (
-              <Prose>
-                {summary.slice(0, BALLOT_SUMMARY_CHAR_LIMIT)}…{" "}
-                <Button
-                  variant="link"
-                  className="p-0 align-baseline"
-                  onClick={() => setShowFullSummary(true)}
-                >
-                  {t("text.viewFullSummary")}
-                </Button>
-                <Modal
-                  show={showFullSummary}
-                  onHide={() => setShowFullSummary(false)}
-                  size="lg"
-                >
-                  <Modal.Header closeButton>
-                    <Modal.Title>{bill.id}</Modal.Title>
-                  </Modal.Header>
-                  <Modal.Body className="bg-white">
-                    <Prose>{summary}</Prose>
-                  </Modal.Body>
-                </Modal>
-              </Prose>
-            ) : (
-              <Prose>{summary}</Prose>
-            )}
-          </>
-        ) : (
-          <Muted>{t("text.noSummary")}</Muted>
-        )}
-        {bill.topics && bill.topics.length > 0 && (
-          <div className="mt-3">
-            <div className="fw-semibold small mb-1">{t("text.topics")}</div>
-            <Topics>
-              {bill.topics.map(topic => (
-                <Topic key={topic.topic} topic={topic} />
-              ))}
-            </Topics>
-          </div>
-        )}
-        {(summary || bill.topics?.length) && (
-          <SourceNote>{t("source.ai")}</SourceNote>
-        )}
-      </PanelSection>
+      {summary && <SummaryPanel bill={bill} />}
 
       <PanelSection title={t("text.textTitle")} id="text">
         <Muted className="small mb-2">{t("text.textNote")}</Muted>

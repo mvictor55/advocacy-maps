@@ -1,4 +1,3 @@
-import Link from "next/link"
 import { Bill } from "components/db"
 import { dateInFuture } from "components/db/events"
 import { fromUnixTime } from "date-fns"
@@ -9,6 +8,7 @@ import { useMemo } from "react"
 import { BillTestimonyCard } from "./BillTestimonyCard"
 import { DraftNote } from "./DraftNote"
 import { DraftOrigin } from "./newDraft"
+import { SectionLink } from "./SectionLink"
 import { Muted, PanelSection, SourceNote } from "./SourceNote"
 import { StanceBar } from "./StanceBar"
 import { applyTestimonyFilters, groupLetters } from "./testimonyFilters"
@@ -16,6 +16,7 @@ import { useAllBillTestimony } from "./useAllBillTestimony"
 import { useBillUrlState } from "./useBillUrlState"
 import { formatHearingDate, formatHistoryDate, hearingIsoDate } from "./dates"
 import { BillHearing, heardWith } from "./useBillHearings"
+import { hasSummary, SummaryPanel } from "./TextTab"
 import { WhereItStandsPanel } from "./WhereItStands"
 import { hearingDatesFromHistory } from "./hearingHistory"
 
@@ -26,6 +27,12 @@ const OVERVIEW_LETTERS_PHONE = 2
 /** The Overview reads one page of the newest testimony, not the whole set. */
 const OVERVIEW_PAGE = 100
 
+/**
+ * The page's first section: the summary, as the page this one replaces
+ * opens with it, then the testimony at a glance, where the bill stands, a
+ * few letters and the hearing. On the long page (phones) the Testimony and
+ * Hearing sections follow it directly, so their previews are left out.
+ */
 export function OverviewTab({
   bill,
   draft,
@@ -37,7 +44,7 @@ export function OverviewTab({
   hearings?: BillHearing[]
 }) {
   const { t } = useTranslation(["billPage", "common"])
-  const { hrefForTab } = useBillUrlState()
+  const long = useBillUrlState().layout === "sections"
   const total = bill.testimonyCount ?? 0
   const hearingSoon =
     bill.nextHearingAt && dateInFuture(bill.nextHearingAt)
@@ -51,7 +58,7 @@ export function OverviewTab({
   const { testimony } = useAllBillTestimony(
     bill.court,
     bill.id,
-    total > 0,
+    total > 0 && !long,
     OVERVIEW_PAGE
   )
   // The reader's own first, then the newest; one per author; a form letter
@@ -78,6 +85,8 @@ export function OverviewTab({
 
   return (
     <>
+      {hasSummary(bill) && <SummaryPanel bill={bill} />}
+
       <PanelSection title={t("billPage:stance.title")}>
         {total > 0 ? (
           <>
@@ -91,11 +100,11 @@ export function OverviewTab({
                 oppose: bill.opposeCount ?? 0
               }}
             />
-            {letters.length === 0 && (
+            {letters.length === 0 && !long && (
               <p className="mt-3 mb-0">
-                <Link href={hrefForTab("testimony")} shallow scroll={false}>
+                <SectionLink tab="testimony">
                   {t("billPage:overview.seeAll", { count: total })}
-                </Link>
+                </SectionLink>
               </p>
             )}
           </>
@@ -140,9 +149,9 @@ export function OverviewTab({
             </div>
           ))}
           <p className="mt-3 mb-0">
-            <Link href={hrefForTab("testimony")} shallow scroll={false}>
+            <SectionLink tab="testimony">
               {t("billPage:overview.seeAll", { count: total })}
-            </Link>
+            </SectionLink>
           </p>
           <SourceNote>
             {t("billPage:overview.lettersNote")}{" "}
@@ -151,7 +160,7 @@ export function OverviewTab({
         </PanelSection>
       )}
 
-      {(hearingSoon || hasHearings || draft) && (
+      {!long && (hearingSoon || hasHearings || draft) && (
         <PanelSection title={t("billPage:overview.hearingTitle")}>
           {hearingSoon && (
             <Muted>
@@ -189,9 +198,9 @@ export function OverviewTab({
             ))}
           {hasHearings && (
             <p className="mb-0 mt-1">
-              <Link href={hrefForTab("hearing")} shallow scroll={false}>
+              <SectionLink tab="hearing">
                 {t("billPage:overview.hearingSee")}
-              </Link>
+              </SectionLink>
             </p>
           )}
           <SourceNote>{t("billPage:source.legislature")}</SourceNote>

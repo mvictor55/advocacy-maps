@@ -1,5 +1,5 @@
 import { useRouter } from "next/router"
-import { useCallback, useMemo } from "react"
+import { createContext, useCallback, useContext, useMemo } from "react"
 import { parseTestimonyFilters, TestimonyFilters } from "./testimonyFilters"
 
 export const TAB_KEYS = [
@@ -11,6 +11,25 @@ export const TAB_KEYS = [
   "text"
 ] as const
 export type TabKey = (typeof TAB_KEYS)[number]
+
+/**
+ * How the page lays out its sections: one at a time behind the tabs, or all
+ * of them down one long page with links that jump to each. The long page is
+ * for phones, behind the `billPageJumpLinks` flag (BillPageV2).
+ */
+export type BillLayout = "tabs" | "sections"
+export const BillLayoutContext = createContext<BillLayout>("tabs")
+
+/** A section's id on the long page, which a jump link names: "#section-history". */
+export const sectionId = (tab: TabKey) => `section-${tab}`
+
+/** The section a fragment names ("#section-history"), if it names one. */
+export function tabForHash(hash: string): TabKey | undefined {
+  const name = /^#?section-(\w+)$/.exec(hash)?.[1]
+  return (TAB_KEYS as readonly string[]).includes(name ?? "")
+    ? (name as TabKey)
+    : undefined
+}
 
 /** Query parameters that only mean something on the Testimony tab. A link
  * carrying one of them without `tab` opens that tab. */
@@ -96,6 +115,7 @@ export function hrefFor(
  */
 export function useBillUrlState() {
   const router = useRouter()
+  const layout = useContext(BillLayoutContext)
   const tab = tabForQuery(router.query)
   const filters: TestimonyFilters = useMemo(
     () => parseTestimonyFilters(router.query),
@@ -139,7 +159,15 @@ export function useBillUrlState() {
   )
 
   return useMemo(
-    () => ({ tab, filters, rollCallId, hrefForTab, setTab, setParams }),
-    [tab, filters, rollCallId, hrefForTab, setTab, setParams]
+    () => ({
+      tab,
+      filters,
+      rollCallId,
+      layout,
+      hrefForTab,
+      setTab,
+      setParams
+    }),
+    [tab, filters, rollCallId, layout, hrefForTab, setTab, setParams]
   )
 }

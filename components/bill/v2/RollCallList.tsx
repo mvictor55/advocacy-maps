@@ -145,7 +145,8 @@ export function RollCallList({
   const { t } = useTranslation("billPage")
   const openRef = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
-    openRef.current?.scrollIntoView?.({ block: "center" })
+    // At once, so the roll call stays put while the page above it loads.
+    openRef.current?.scrollIntoView?.({ block: "center", behavior: "instant" })
   }, [openId])
   // Which roll calls the reader has opened: their extra content (the
   // members' votes) is read only then.

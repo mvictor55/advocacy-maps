@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { Bill, Testimony } from "components/db"
 import { Timestamp } from "firebase/firestore"
 import { Provider } from "react-redux"
@@ -18,15 +18,33 @@ jest.mock("next/router", () => ({
   useRouter: () => routerState
 }))
 
+const baseFlags = {
+  notifications: true,
+  billTracker: false,
+  lobbyingTable: false,
+  hearingsAndTranscriptions: true,
+  billPageV2: true,
+  billVotes: false,
+  issuePages: false,
+  legislatorBrief: false,
+  billPageJumpLinks: false
+}
+// Tests that turn a flag on set it here; it is put back after each test.
+const mockFlags: Record<string, boolean> = { ...baseFlags }
 jest.mock("components/featureFlags", () => ({
-  useFlags: () => ({
-    notifications: true,
-    billTracker: false,
-    lobbyingTable: false,
-    hearingsAndTranscriptions: true,
-    billPageV2: true,
-    billVotes: false
-  })
+  useFlags: () => mockFlags
+}))
+
+// The AI disclaimer's text is markup in the translation file.
+jest.mock("components/bill/SmartDisclaimer", () => ({
+  SmartDisclaimer: () => null
+}))
+
+// The trail reads the bill's thread from the database in the browser.
+jest.mock("components/issues/PartOfThread", () => ({
+  PartOfThread: ({ bill }: { bill: { id: string } }) => (
+    <p data-testid="part-of-thread">{bill.id}</p>
+  )
 }))
 
 // Committee names come from the committee documents; none in tests.
@@ -101,10 +119,12 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// A phone-width window, for the tests that set it.
+let mockPhone = false
 Object.defineProperty(window, "matchMedia", {
   writable: true,
-  value: jest.fn().mockImplementation(query => ({
-    matches: false,
+  value: jest.fn().mockImplementation((query: string) => ({
+    matches: mockPhone && query === "(max-width: 767.98px)",
     media: query,
     onchange: null,
     addListener: jest.fn(),
@@ -225,6 +245,12 @@ function renderPage(bill: Bill, tab?: string) {
 }
 
 describe("BillPageV2", () => {
+  afterEach(() => {
+    Object.assign(mockFlags, baseFlags)
+    mockPhone = false
+    window.location.hash = ""
+  })
+
   it("shows the header, tiles and tabs for a heard bill", () => {
     renderPage(heard)
     expect(
@@ -233,6 +259,15 @@ describe("BillPageV2", () => {
     expect(screen.getByRole("link", { name: "H.78" })).toHaveAttribute(
       "href",
       "https://malegislature.gov/Bills/194/H78"
+    )
+    // The site's breadcrumb, with the way back to the list of bills.
+    const crumbs = screen.getByRole("navigation", { name: "breadcrumbLabel" })
+    expect(
+      within(crumbs).getByRole("link", { name: "billPage:breadcrumb.bills" })
+    ).toHaveAttribute("href", "/bills")
+    expect(within(crumbs).getByText("H.78")).toHaveAttribute(
+      "aria-current",
+      "page"
     )
     expect(screen.getByText("Tricia Farley-Bouvier")).toBeInTheDocument()
     expect(
@@ -584,6 +619,184 @@ describe("BillPageV2", () => {
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
       "billPage:head.description"
+    )
+  })
+
+  it("shows the trail to the bill's issue and proposal where issue pages are on", () => {
+    renderPage(heard)
+    expect(screen.queryByTestId("part-of-thread")).not.toBeInTheDocument()
+
+    mockFlags.issuePages = true
+    renderPage(heard)
+    expect(screen.getByTestId("part-of-thread")).toHaveTextContent("H78")
+  })
+
+  it("links to the research brief where the brief is on", () => {
+    renderPage(heard)
+    expect(
+      screen.queryByRole("link", { name: "bill.brief_link" })
+    ).not.toBeInTheDocument()
+
+    mockFlags.legislatorBrief = true
+    renderPage(heard)
+    expect(
+      screen.getByRole("link", { name: "bill.brief_link" })
+    ).toHaveAttribute("href", "/brief/194/H78")
+  })
+
+  describe("on a phone, where jump links are on", () => {
+    beforeEach(() => {
+      mockFlags.billPageJumpLinks = true
+      mockPhone = true
+    })
+
+    it("lays every section down one page, with links that jump to each", () => {
+      const { container } = renderPage(heard)
+      const nav = screen.getByRole("navigation", { name: "tabs.jumpAriaLabel" })
+      const links = within(nav).getAllByRole("link")
+      expect(links.map(a => a.getAttribute("href"))).toEqual([
+        "#section-overview",
+        "#section-testimony",
+        "#section-hearing",
+        "#section-history",
+        "#section-text"
+      ])
+      // Every section is open, so none is marked as the current one, and
+      // the last is the bill text alone: the summary leads the Overview.
+      for (const a of links) expect(a).not.toHaveAttribute("aria-current")
+      expect(links[4]).toHaveTextContent("tabs.billText")
+      expect(
+        screen.queryByRole("navigation", { name: "tabs.ariaLabel" })
+      ).not.toBeInTheDocument()
+
+      expect(
+        [...container.querySelectorAll('[id^="section-"]')].map(s => s.id)
+      ).toEqual([
+        "section-overview",
+        "section-testimony",
+        "section-hearing",
+        "section-history",
+        "section-text"
+      ])
+      // One of each section's own content, all at once.
+      expect(screen.getByText("stands.title")).toBeInTheDocument()
+      expect(screen.getByText("billPage:testimony.title")).toBeInTheDocument()
+      expect(screen.getByText("billPage:hearing.title")).toBeInTheDocument()
+      expect(screen.getByText("votes.rollCallsTitle")).toBeInTheDocument()
+      expect(screen.getByText(heard.content.DocumentText!)).toBeInTheDocument()
+      // The Overview's previews of the sections right below it are left out.
+      expect(
+        screen.queryByText("billPage:overview.hearingTitle")
+      ).not.toBeInTheDocument()
+      // The tiles jump down the page too.
+      expect(
+        screen.getByText("tiles.testimony:4").closest("a")
+      ).toHaveAttribute("href", "#section-testimony")
+    })
+
+    it("leads with the summary, once", () => {
+      renderPage({ ...heard, summary: "What the bill would do." })
+      expect(screen.getAllByText("What the bill would do.")).toHaveLength(1)
+      expect(screen.getAllByText("text.summaryTitle")).toHaveLength(1)
+      // The last section is then the bill text alone.
+      expect(screen.queryByText("text.noSummary")).not.toBeInTheDocument()
+    })
+
+    it("opens a long history at its latest actions, with the rest one tap away", () => {
+      const history = Array.from({ length: 12 }, (_, i) => ({
+        Date: `2025-03-${String(i + 1).padStart(2, "0")}T00:00:00`,
+        Branch: "House",
+        Action: `Action number ${i + 1}`
+      }))
+      renderPage({ ...heard, history })
+      expect(screen.queryByText("Action number 2")).not.toBeInTheDocument()
+      expect(screen.getByText("Action number 3")).toBeInTheDocument()
+      expect(screen.getByText("Action number 12")).toBeInTheDocument()
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "history.showAll:12" })
+      )
+      expect(screen.getByText("Action number 1")).toBeInTheDocument()
+      expect(
+        screen.getByRole("button", { name: "history.showLatest:12" })
+      ).toHaveAttribute("aria-expanded", "true")
+    })
+
+    it("lands on the section a tab link names", () => {
+      const scrolled: string[] = []
+      const scrollIntoView = Element.prototype.scrollIntoView
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this.id)
+      }
+      try {
+        renderPage(heard, "history")
+      } finally {
+        Element.prototype.scrollIntoView = scrollIntoView
+      }
+      expect(scrolled).toContain("section-history")
+    })
+  })
+
+  it("keeps the tabs on a phone where jump links are off, and on wider screens where they are on", () => {
+    mockPhone = true
+    const phone = renderPage(heard)
+    expect(
+      screen.getByRole("navigation", { name: "tabs.ariaLabel" })
+    ).toBeInTheDocument()
+    phone.unmount()
+
+    mockPhone = false
+    mockFlags.billPageJumpLinks = true
+    renderPage(heard)
+    expect(
+      screen.getByRole("navigation", { name: "tabs.ariaLabel" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("navigation", { name: "tabs.jumpAriaLabel" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("links a committee that sponsors a bill to the committee's page, with no photo", () => {
+    const { container } = renderPage(newDraft)
+    const sponsor = screen.getAllByRole("link", {
+      name: /Joint Committee on Advanced/
+    })
+    sponsor.forEach(a =>
+      expect(a).toHaveAttribute(
+        "href",
+        "https://malegislature.gov/Committees/Detail/J33"
+      )
+    )
+    expect(container.querySelector(".sponsor-photo")).toBeNull()
+  })
+
+  it("opens the Overview with the summary, where the bill has one", () => {
+    const first = renderPage(heard)
+    expect(screen.queryByText("text.summaryTitle")).not.toBeInTheDocument()
+    first.unmount()
+
+    renderPage({
+      ...heard,
+      summary: "What the bill would do.",
+      topics: [{ category: "Commerce", topic: "Consumer protection" }]
+    })
+    const panels = screen.getAllByRole("heading", { level: 2 })
+    expect(panels[0]).toHaveTextContent("text.summaryTitle")
+    expect(screen.getByText("What the bill would do.")).toBeInTheDocument()
+    // The topic is the site's tag: the bills on it, in a new tab.
+    const topic = screen.getByRole("link", { name: /Consumer protection/ })
+    expect(topic).toHaveAttribute("target", "_blank")
+    expect(topic.getAttribute("href")).toContain("/bills?")
+  })
+
+  it("opens the tab a link to a section of the long page names", () => {
+    window.location.hash = "#section-history"
+    routerState.push.mockClear()
+    renderPage(heard)
+    expect(routerState.push).toHaveBeenCalledWith(
+      "/bills/194/H78?tab=history",
+      undefined,
+      { shallow: true, scroll: false }
     )
   })
 

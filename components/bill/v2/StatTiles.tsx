@@ -1,9 +1,9 @@
-import Link from "next/link"
 import { useTranslation } from "next-i18next"
 import { ReactNode } from "react"
 import styled from "styled-components"
+import { SectionLink } from "./SectionLink"
 import { StanceBar, StanceCounts } from "./StanceBar"
-import { TabKey, useBillUrlState } from "./useBillUrlState"
+import { TabKey } from "./useBillUrlState"
 
 const Tiles = styled.div`
   display: grid;
@@ -16,7 +16,7 @@ const Tiles = styled.div`
   }
 `
 
-const Tile = styled.a`
+const Tile = styled(SectionLink)`
   display: block;
   background: var(--maple-surface-base);
   border: 1px solid var(--maple-surface-border);
@@ -58,15 +58,12 @@ export type StatTileSpec = {
 }
 
 function StatTile({ tab, value, label, extra }: StatTileSpec) {
-  const { hrefForTab } = useBillUrlState()
   return (
-    <Link href={hrefForTab(tab)} shallow scroll={false} passHref legacyBehavior>
-      <Tile>
-        <div className="n">{value}</div>
-        {extra}
-        <div className="l">{label}</div>
-      </Tile>
-    </Link>
+    <Tile tab={tab}>
+      <div className="n">{value}</div>
+      {extra}
+      <div className="l">{label}</div>
+    </Tile>
   )
 }
 

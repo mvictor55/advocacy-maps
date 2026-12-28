@@ -6,6 +6,8 @@ import { BetaTag } from "components/shared/CommonComponents"
 const Card = styled.div`
   border: 1px solid var(--maple-surface-border, #dee2e6);
   border-radius: var(--maple-radius-lg, 12px);
+  /* A white card on the page's grey ground, as the cards around it are. */
+  background: var(--maple-surface-base, #fff);
   padding: 1rem;
 
   h2 {
