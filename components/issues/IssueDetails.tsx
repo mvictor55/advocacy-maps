@@ -19,7 +19,7 @@ import { splitTerms, TextPart } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import { Outcome, OUTCOMES, progressRank } from "./outcome"
 import { SessionNote } from "./SessionNote"
-import { sessionOver } from "./session"
+import { catalogHref, sessionOver } from "./session"
 import { Term } from "./Term"
 import type {
   BillGroup,
@@ -536,7 +536,11 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
         <Eyebrow>{t("eyebrow", { court: issue.court })}</Eyebrow>
         <Title>{issue.name}</Title>
         <Lead>{issue.description}</Lead>
-        <SessionNote court={issue.court} />
+        <SessionNote
+          court={issue.court}
+          hrefOf={other => catalogHref(other)}
+          follow="follow_all"
+        />
         {bills.length > 0 && (
           <Glance aria-label={t("glance.label")}>
             <li>{t("bill_count", { count: bills.length })}</li>

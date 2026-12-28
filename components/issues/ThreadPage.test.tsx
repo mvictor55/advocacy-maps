@@ -23,9 +23,16 @@ jest.mock("next-i18next", () => ({
 jest.mock("next/router", () => ({ useRouter: () => ({ query: {} }) }))
 // The follow button has its own tests; here it is a mark that it is there.
 jest.mock("./FollowThread", () => ({
-  FollowThread: ({ thread }: { thread: { billIds: string[] } }) => (
-    <button type="button">{`follow ${thread.billIds.join(" ")}`}</button>
-  )
+  FollowThread: ({
+    thread,
+    ended
+  }: {
+    thread: { billIds: string[] }
+    ended?: boolean
+  }) =>
+    ended ? null : (
+      <button type="button">{`follow ${thread.billIds.join(" ")}`}</button>
+    )
 }))
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../db/lobbying", () => ({
@@ -238,8 +245,39 @@ describe("ThreadPage", () => {
       screen.queryByRole("link", { name: /hearing\.write/ })
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByRole("button", { name: /thread\.follow/ })
+      screen.queryByRole("button", { name: /^follow/ })
     ).not.toBeInTheDocument()
+  })
+
+  it("changes as January 6, 2027 begins in Boston, and not a minute before", () => {
+    clock.mockReturnValue(Date.parse("2027-01-05T23:59:59-05:00"))
+    const { unmount } = render(<ThreadPage {...page()} />)
+    expect(
+      screen.getByRole("link", { name: /hearing\.write/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^follow/ })).toBeInTheDocument()
+    expect(screen.queryByText(/thread\.your_over/)).not.toBeInTheDocument()
+    unmount()
+    clock.mockReturnValue(Date.parse("2027-01-06T00:00:00-05:00"))
+    render(<ThreadPage {...page()} />)
+    expect(
+      screen.getByText(
+        /thread\.your_over.*"session":"2025–2026".*"ended":"January 5, 2027"/
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("link", { name: /hearing\.write/ })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /^follow/ })
+    ).not.toBeInTheDocument()
+  })
+
+  it("keeps the follow button on what became law, session over or not", () => {
+    clock.mockReturnValue(after)
+    const law = { ...page().thread, stage: "law" as const }
+    render(<ThreadPage {...page({ thread: law })} />)
+    expect(screen.getByRole("button", { name: /^follow/ })).toBeInTheDocument()
   })
 
   it("sends testimony to the bill that carries the thread now", () => {

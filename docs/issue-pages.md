@@ -161,12 +161,49 @@ over, the bars of what did not become law turn gray, "No decision yet" becomes
 follows a proposal keeps the button, to unfollow.
 
 When the next court is added to `generalCourts`
-(`functions/src/shared/constants.ts`), `/issues` opens on it, and a switch
-between sessions appears on `/issues` and on each issue. An earlier session is
-at `/issues?session=194` and `/issues/194/housing`. The issues keep their
-addresses from one session to the next. Before that, read the list in
-`components/getStarted/issues.ts` again: its `also` hearings are the 194th's,
+(`functions/src/shared/constants.ts`), a switch between sessions appears on
+`/issues` and on each issue, and every link names its session:
+`/issues?session=195`, `/issues?session=194`, `/issues/194/housing`. The issues
+keep their addresses from one session to the next. Before that, read the list
+in `components/getStarted/issues.ts` again: its `also` hearings are the 194th's,
 and a committee can be renamed or given a new code.
+
+#### Which session `/issues` opens on
+
+A new session begins with no bills: they are filed through January and sent to
+committees over the weeks after. Its pages would list nothing, so `/issues`
+with no session named opens on the session before until the new one **has
+bills** (`components/issues/opening.ts`):
+
+- A session has bills once 1,000 of its bills are with a committee
+  (`NEW_SESSION_BILLS`). That is what an issue's page lists. A session has
+  several thousand, and committees are sent most of theirs within a few weeks,
+  so the number moves the day by little.
+- Nobody switches it over. The count is read from Firestore when the page is
+  asked for (one count, which stops at 1,000). An answer that falls short
+  stands for ten minutes, and one that does not stands for good. If the count
+  cannot be read, the earlier session is shown and it is counted again on the
+  next visit.
+- To open on the newest session whatever it has, set `NEW_SESSION_BILLS` to 0.
+  To wait for more bills, raise it.
+
+Until then the pages say which session a reader is looking at
+(`SessionNote.tsx`; the words are under `session` in `issues.json`):
+
+- `/issues`, on last session: that this is last session and not the current
+  one, that the new session's bills are not on MAPLE yet, and a link to the new
+  session's list, where sub-issues can already be followed. If the next
+  session is added before the old one's last day, it says when the old one ends
+  and when the new one begins instead.
+- An issue's page, a hearing's and a written issue's, on last session: that
+  this is last session and not the current one, with a link to the same issue
+  (or to what the hearing goes on as) in the new session. They say this for as
+  long as there is a newer session, whether or not it has bills yet.
+- `/issues?session=195`, the new session's own list: that its bills are not on
+  MAPLE yet and are listed as committees get them, with a link back.
+
+The tests add the next session themselves (`sessions.fixture.ts`), so they
+read the same before and after it is added to `generalCourts`.
 
 ### The menu of hearings
 

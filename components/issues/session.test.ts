@@ -30,11 +30,12 @@ describe("sessions", () => {
     expect(issueSessions).not.toContain(193)
   })
 
-  it("names the session in the address only where it is not the newest", () => {
-    expect(catalogHref(issueSessions[0])).toBe("/issues")
+  // Whether the newest session is named depends on how many there are:
+  // opening.test.ts has both cases, with the sessions set for each.
+  it("names a session in the address, with what was searched for", () => {
     expect(catalogHref(193, { q: "rent" })).toBe("/issues?session=193&q=rent")
-    expect(catalogHref(issueSessions[0], { hash: "topic-work" })).toBe(
-      "/issues#topic-work"
+    expect(catalogHref(193, { hash: "topic-work" })).toBe(
+      "/issues?session=193#topic-work"
     )
   })
 })
