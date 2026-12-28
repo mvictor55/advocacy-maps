@@ -2,9 +2,9 @@
 
 **Preview:** https://maple-challenge-git-maple-3-mvictor55s-projects.vercel.app
 
-**Where things stand:** Parts 1 to 4 are done and pushed, and so is Part 5 except co-signing on bill testimony, which is still being built. This report is updated as each piece lands, so anything not listed under "What works" is not built yet.
+**Where things stand:** Parts 1 to 5 are done and pushed. Every piece is behind a switch that is off on the live site. What I could not test, and what still needs a person, is listed in sections 3 and 6.
 
-_Last updated: after Part 4 (the email switch and the new-session opening) and the homepage topics._
+_Last updated: after co-signing on bill testimony, the last piece of Part 5._
 
 ## How to read the preview
 
@@ -12,33 +12,35 @@ The preview uses MAPLE's development settings, so everything unreleased is switc
 
 Good places to start:
 
-| Page                                              | Address on the preview        |
-| ------------------------------------------------- | ----------------------------- |
-| Homepage (its six topics now open the issues)     | `/`                           |
-| Issues (first in the menu)                        | `/issues`                     |
-| An issue                                          | `/issues/194/housing`         |
-| A bill (new bill page; open it on your phone too) | `/bills/194/H4746`            |
-| A legislator                                      | `/legislators/194/ACM1`       |
-| The same legislator's bills, by issue             | `/legislators/194/ACM1#bills` |
-| The guided sign-up, issue first                   | `/get-started`                |
-| Legislator sign-up (Legislator card)              | the Sign Up button, top right |
+| Page                                               | Address on the preview           |
+| -------------------------------------------------- | -------------------------------- |
+| Homepage (its six topics now open the issues)      | `/`                              |
+| Issues (first in the menu)                         | `/issues`                        |
+| An issue                                           | `/issues/194/housing`            |
+| A bill (new bill page; open it on your phone too)  | `/bills/194/H4746`               |
+| A legislator                                       | `/legislators/194/ACM1`          |
+| The same legislator's bills, by issue              | `/legislators/194/ACM1#bills`    |
+| Co-signing: the "Cosign" link under each testimony | `/bills/194/H4746?tab=testimony` |
+| The guided sign-up, issue first                    | `/get-started`                   |
+| Legislator sign-up (Legislator card)               | the Sign Up button, top right    |
 
 ### The switches on this branch
 
 Every piece is behind a switch that is **off on the live site**. To drop a piece, turn its switch off in `components/featureFlags.ts` (one word per environment). The ones marked "new" were added on this branch.
 
-| Switch                          | What it turns on                                                      | Development and preview | Live site |
-| ------------------------------- | --------------------------------------------------------------------- | ----------------------- | --------- |
-| `issuePages`                    | Issue pages and following                                             | on                      | off       |
-| `issuesEverywhere` (new)        | Homepage topics open issues; legislator priorities and bills by issue | on                      | off       |
-| `billPageV2`                    | The new bill page                                                     | on                      | off       |
-| `billPageJumpLinks` (new)       | On phones, the new bill page as one long page with jump links         | on                      | off       |
-| `billVotes`                     | How each legislator voted, on the bill page                           | on (was off)            | off       |
-| `legislators`                   | Legislator pages                                                      | on                      | off       |
-| `districtProfile` (new)         | "About This District" on a legislator's District tab                  | on                      | off       |
-| `guidedSignUp` (new)            | The guided sign-up at `/get-started`                                  | on                      | off       |
-| `legislatorAddressLookup` (new) | Find your legislators by typing your address                          | on                      | off       |
-| `legislatorBrief`               | Research brief                                                        | on                      | off       |
+| Switch                          | What it turns on                                                                            | Development and preview | Live site |
+| ------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- | --------- |
+| `issuePages`                    | Issue pages and following                                                                   | on                      | off       |
+| `issuesEverywhere` (new)        | Homepage topics open issues; legislator priorities and bills by issue                       | on                      | off       |
+| `billPageV2`                    | The new bill page                                                                           | on                      | off       |
+| `billPageJumpLinks` (new)       | On phones, the new bill page as one long page with jump links                               | on                      | off       |
+| `billVotes`                     | How each legislator voted, on the bill page                                                 | on (was off)            | off       |
+| `legislators`                   | Legislator pages                                                                            | on                      | off       |
+| `districtProfile` (new)         | "About This District" on a legislator's District tab                                        | on                      | off       |
+| `billCosigns` (new)             | Co-signing someone's testimony on a bill. The server has its own switch too, `BILL_COSIGNS` | on                      | off       |
+| `guidedSignUp` (new)            | The guided sign-up at `/get-started`                                                        | on                      | off       |
+| `legislatorAddressLookup` (new) | Find your legislators by typing your address                                                | on                      | off       |
+| `legislatorBrief`               | Research brief                                                                              | on                      | off       |
 
 ## 1. Questions I would have asked you
 
@@ -49,6 +51,10 @@ Most important first. Each row is something I decided without you. The last colu
 | The new email switch: on or off on MAPLE's development server?                                                                                                              | On there, off for the live site.                                                                                                                                             | So the team can try the emails and the daily job before launch. **Once this merges to main, development accounts that follow things start getting bill-movement emails** (marked "DEV:" in the subject). | One line: `ISSUE_UPDATES` in `functions/.env.digital-testimony-dev`.                                       |
 | When has the new session "got bills", so `/issues` switches over to it?                                                                                                     | When 1,000 of its bills are with a committee. The site checks by itself.                                                                                                     | An issue's page lists bills by the committee hearing them, so it is empty until bills reach committees. A full session has about 7,000.                                                                  | One number: `NEW_SESSION_BILLS` in `components/issues/opening.ts`. Zero switches over straight away.       |
 | The homepage hasn't shown its six topics since the redesign. Bring them back so they can open the issues?                                                                   | Yes, in the panel at the top, above "Latest Features", behind `issuesEverywhere`.                                                                                            | You asked for the homepage's topics to open issue pages, and the redesign's code says the topics were to come back in that panel. On a desktop the panel now covers the top of the statehouse drawing.   | Switch `issuesEverywhere`, or revert "the six topics back on the homepage".                                |
+| Should a co-sign with no note show in a bill's list of testimony?                                                                                                           | No. It counts in "Cosigned by N" on the testimony it supports, and shows on the co-signer's own profile. One with a note is listed.                                          | Same as conference pages today. Otherwise a popular testimony would bury the list under one-line entries.                                                                                                | `listedOnBill` in `components/testimony/cosign/helpers.ts`.                                                |
+| Do co-signs count in a bill's testimony totals?                                                                                                                             | Yes: each counts as one testimony for its position.                                                                                                                          | That is how the server already counts every testimony; changing it means changing the counting job. Decision 6 (what testimony attaches to) is still open, so I left the counting alone.                 | Would need a change in `functions/src/testimony/updateTestimonyCounts.ts`.                                 |
+| Should Browse Testimony list co-signs?                                                                                                                                      | No, where the switch is on.                                                                                                                                                  | Its search index can't say whose testimony was co-signed, so a co-sign would show with no context. **Turning `BILL_COSIGNS` on for the live site rebuilds the testimony search index once.**             | The filter in `functions/src/testimony/search.ts`.                                                         |
+| Co-signing when you have an unfinished draft of your own testimony on that bill?                                                                                            | The co-sign replaces the draft. The form warns first.                                                                                                                        | The server keeps one testimony per person per bill.                                                                                                                                                      | Wording: `cosign` in `public/locales/en/testimony.json`.                                                   |
 | Should the Priorities form refuse to save fewer than three priorities?                                                                                                      | No. It asks for three to five and saves what it is given.                                                                                                                    | An office can publish its first priority and add the rest later. Refusing felt heavy-handed for a brand-new page.                                                                                        | One word: `ENFORCE_MIN_PRIORITIES` in `components/LegislatorProfile/priorities.ts`.                        |
 | What should a visitor see first on a page nobody has claimed? Nearly every page will be unclaimed at launch.                                                                | The Priorities tab stays first, as the team built it. It says the page isn't claimed, then shows "Recent activity" from the public record underneath.                        | Keeps the team's tab order, and the page still opens on real content.                                                                                                                                    | To drop Recent activity: one line in `LegislatorTabs.tsx`.                                                 |
 | The Votes tab has a short "How to read Massachusetts votes" box from the rebuild. Does that count as editorializing?                                                        | Kept it.                                                                                                                                                                     | It describes the process (few bills get a roll call; many roll calls are lopsided), not any legislator.                                                                                                  | Delete the `<HowToRead />` line in `TabComponents/VotesTab.tsx`.                                           |
@@ -114,6 +120,8 @@ Built by a second session working alongside me, in six commits, then merged. On 
 - On phones, one long page with jump links (decision 5), behind `billPageJumpLinks`.
 - How each legislator voted is on in development.
 
+- Legislators' names (the sponsor, the cosponsor list, each name on a roll call or a committee vote) open MAPLE's own legislator page where those pages are on. A name MAPLE has no page for keeps its link to the Legislature's site. I added this after Part 3 was merged, so a bill leads to its legislators and back.
+
 **Nothing the current bill page offers was dropped.** The full list, with where each thing is on the old page and on the new one:
 
 | What the current page gives                                                  | On the new page                                                                  |
@@ -137,6 +145,8 @@ Built by a second session working alongside me, in six commits, then merged. On 
 | Add-testimony panel, research brief link, bill tracker                       | Sidebar; on a phone, the add-testimony panel comes before the sections           |
 
 **Tested:** the five checks on the merged code (1,213 website tests and 347 Cloud Functions tests, all passing). Twelve new tests: the trail and brief behind their switches, the long phone page (sections, jump links, folded history, landing on a section), tabs kept where the switch is off or the screen is wide, the breadcrumb, topic tags. In a browser against development data, at desktop and phone widths: H.5000, H.868, H.4000, H.4746, S.3 and an older-session bill. I looked at H.4746 again at both widths after merging.
+
+For the legislator links: four more tests, and in a browser on the budget bill (H.4000) I opened every roll call and committee vote. 1,771 names led to MAPLE's pages and the three members MAPLE doesn't have (codes AMF1, RME1, V_H1) kept the Legislature's link. I opened three of the MAPLE pages; each loaded the right legislator.
 
 **Left as it is, and worth knowing:**
 
@@ -187,6 +197,19 @@ Merged `guided-signup-everyday` (23 commits): the tour at `/get-started` behind 
 
 **Tested:** the five checks (1,182 website tests at that point, all passing, including the branch's own 1,800-line tour test). Seven new tests for the sub-issue offer. In a browser at desktop and phone widths against development data: the welcome, the topic step and the issue step. The follow step needs a signed-in account, so I saw only its "create an account" message.
 
+### Part 5, piece 3: co-signing bill testimony
+
+Built by a second session working alongside me, in three commits (server, website, integration tests). Until now a person could co-sign only on conference pages. Behind the new switch `billCosigns`:
+
+- Each testimony on a bill has a **Cosign** link, on the new bill page and the current one. Signed out, it opens the sign-in box.
+- The form takes an optional short note. A testimony shows "Cosigned by N".
+- You cannot co-sign your own testimony, co-sign twice, or co-sign a co-sign. The server enforces this; the page explains a refusal in plain words.
+- The server has its own switch, `BILL_COSIGNS`, off for the live site, so nobody can file a bill co-sign there even by going around the website.
+
+**Tested:** the five checks on the merged code: 1,297 website tests and 370 Cloud Functions tests, all passing. About 50 new tests: the rule with the server switch on and off, the search filter, the button shown or hidden by rule and by switch, the form's states, the tally, the labels, and the testimony form never saving over a co-sign. In a browser, signed out, on H.4746 at desktop and phone widths: Cosign shows under both testimonies and opens the sign-in box; with the switch off no button shows. I looked again at phone width after merging.
+
+**Not tested:** filing a co-sign for real (it needs a signed-in account), and the integration tests, which only GitHub can run (result below).
+
 ### Part 5, piece 4: "About This District"
 
 Merged `district-data-panel`: Census figures for a legislator's district beside the statewide ones, its cities and towns, and how the figures are made. Behind the new switch `districtProfile`. **It shows nothing yet**, because the district figures haven't been built for the development or live data; building them is a script for a person to run (section 6).
@@ -201,7 +224,14 @@ Merged as they were, each its own merge: `fix-testimony-links-overflow`, `fix-lo
 
 ### Part 5, piece 6: the layout audit script
 
-Merged `qa-layout-audit`. I added a list of the 3.0 pages (`scripts/qa/routes-maple-3.json`) and an option to name the browser to use. _(Its findings on the preview go here once the run finishes.)_
+Merged `qa-layout-audit`. I added a list of the 3.0 pages (`scripts/qa/routes-maple-3.json`), an option to name the browser to use, and one fix to the script itself: it was counting text inside closed fold-out sections as "covered", which gave about 900 false alarms on the Issues page.
+
+I ran it twice at phone and desktop widths over 18 pages (the homepage, Issues, an issue, a hearing, the budget page, the bill list, two bills, a legislator and each of its tabs, both guided sign-up steps, hearings, testimony, conferences): once on the preview and once on my local copy with the latest code. **31 of 36 page loads came back clean.** What it flagged:
+
+- **The homepage is 4 pixels too wide on a phone**, so it can be nudged sideways. Real, but it is already on main: a hidden "Copy" tooltip beside the feedback email address, from the redesign. I left a suggested task for fixing it on main.
+- The budget page and the conference page: text "covered" by a link. I looked at both; these are rows where the whole row is the link, which is on purpose.
+
+It found nothing wrong on the pages this branch adds or rebuilds.
 
 ### GitHub's checks on later pushes
 
@@ -213,6 +243,7 @@ Every push after the first two has passed all of GitHub's checks that have finis
 - Following while signed in. I have no MAPLE account to sign in with.
 - **A claimed legislator page with real data.** No legislator account exists on MAPLE's development server, so I could not see a real claimed page. The claimed states (the Claimed marker, the legislator's statement and priorities, the unlocked Testimony tab, the edit form saving, the tools panel) are covered by automated tests, and I looked at the Priorities and tools pieces with invented data.
 - **Floor roll calls on the legislator's Votes tab.** The development data does have roll calls (the bill page shows them). The legislator page reads them a different way, across every roll call at once, and that needs a database index that is defined in the code but not yet set up on the development server. Until it is, the tab says "Roll call records for this legislator aren't available yet". The index is set up automatically when this code merges to main. I changed the page's request so it matches that index exactly (it asked in a slightly different order, which would have needed a second index). The list and tallies are covered by tests only.
+- **Co-signing, signed in.** Filing a co-sign, the count appearing, and editing a note are covered by tests only. There is also no way to withdraw a co-sign from the page except the existing "Report" request, the same as bill testimony today.
 - **The email switch and the daily job, for real.** Nothing was deployed and no email was sent. That the server picks up the settings file when it is released is how the project's other settings already work; it was not exercised.
 - **The switch-over to the new session with real bills.** There are no 2027-2028 bills anywhere yet.
 - **The tour's follow step, signed in.** Offering sub-issues to follow is covered by tests; I could not press Follow.
@@ -287,16 +318,17 @@ Ticket #2127 is still his. What I'd ask him to look at first: `TabComponents/Pri
 
 ## 5. Conflicts where I chose between two versions
 
-| File                                                     | The two versions                                                                                                                    | What I kept                                                                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `components/featureFlags.ts` (twice)                     | Each branch added its own flags. The November branch also had conference pages switched off on the live site, which is out of date. | Every flag from every branch. For flags that already exist on main, main's settings, so conference pages stay on. |
-| `firestore.indexes.json`                                 | Main and the November branch each added database indexes in the same spot.                                                          | All of them from both sides (70 in total; none dropped).                                                          |
-| `public/locales/en/legislators.json`                     | Main and the November branch each added wording.                                                                                    | Both sides' wording.                                                                                              |
-| `components/bill/rollCalls.test.ts`                      | The same test file on two branches, one example surname apart.                                                                      | The invented surname (see section 1).                                                                             |
-| `components/featureFlags.ts` (three more times)          | The guided sign-up, the district panel and the bill page work each added switches.                                                  | Every switch from every side.                                                                                     |
-| `components/getStarted/issues.ts`                        | The list of 29 issues exists on both `maple-3` and the guided sign-up branch.                                                       | `maple-3`'s, which is the later version of the same file (it shares its committee list with the server).          |
-| `components/shared/FollowingQueries.tsx`                 | The follow code, changed slightly on the guided sign-up branch and much more on `maple-3`.                                          | `maple-3`'s, which already includes the branch's change.                                                          |
-| `components/LegislatorProfile/LegislatorProfilePage.tsx` | The district panel branch edited the old version of the page.                                                                       | `maple-3`'s page, plus the branch's three added lines.                                                            |
+| File                                                                              | The two versions                                                                                                                    | What I kept                                                                                                       |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `components/featureFlags.ts` (twice)                                              | Each branch added its own flags. The November branch also had conference pages switched off on the live site, which is out of date. | Every flag from every branch. For flags that already exist on main, main's settings, so conference pages stay on. |
+| `firestore.indexes.json`                                                          | Main and the November branch each added database indexes in the same spot.                                                          | All of them from both sides (70 in total; none dropped).                                                          |
+| `public/locales/en/legislators.json`                                              | Main and the November branch each added wording.                                                                                    | Both sides' wording.                                                                                              |
+| `components/bill/rollCalls.test.ts`                                               | The same test file on two branches, one example surname apart.                                                                      | The invented surname (see section 1).                                                                             |
+| `components/featureFlags.ts` (four more times)                                    | The guided sign-up, the district panel, the bill page work and co-signing each added switches.                                      | Every switch from every side.                                                                                     |
+| The server settings files (`functions/.env.*`) and `functions/src/environment.ts` | Part 4 added the email switch and co-signing added its own, in the same spot.                                                       | Both switches.                                                                                                    |
+| `components/getStarted/issues.ts`                                                 | The list of 29 issues exists on both `maple-3` and the guided sign-up branch.                                                       | `maple-3`'s, which is the later version of the same file (it shares its committee list with the server).          |
+| `components/shared/FollowingQueries.tsx`                                          | The follow code, changed slightly on the guided sign-up branch and much more on `maple-3`.                                          | `maple-3`'s, which already includes the branch's change.                                                          |
+| `components/LegislatorProfile/LegislatorProfilePage.tsx`                          | The district panel branch edited the old version of the page.                                                                       | `maple-3`'s page, plus the branch's three added lines.                                                            |
 
 ## 6. Waiting on you, and what still needs a person
 
@@ -330,7 +362,7 @@ Still needs a person:
   | 6        | Opening on last session      | Part 4's second commit. Needs 4. Worth merging before ticket #2363 adds the session.                                                                                                                      | Mephistic (owns #2363)                  |
   | 7        | Issues everywhere            | Homepage topics, priorities and bills by issue. Needs 3 and 4.                                                                                                                                            | Merritt and Leni (their tabs)           |
   | 8        | Guided sign-up               | Ticket #2411's draft, plus the sub-issue offer. Needs 4.                                                                                                                                                  | Whoever reviews #2411                   |
-  | 9        | Co-signing bill testimony    | When it lands (see section 2).                                                                                                                                                                            | Front-end and back-end                  |
+  | 9        | Co-signing bill testimony    | Its three commits: server (with the `BILL_COSIGNS` switch), website, integration tests. The server commit can go first by itself.                                                                         | Front-end and back-end                  |
 
   Pull requests 4 and 5 come out of the same branch today, so splitting them means sorting that branch's files into "website" and "server". The server files are all under `functions/`, which makes that a clean cut.
 
