@@ -18,6 +18,15 @@ export const isProduction = () =>
 export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
 
 /**
+ * Whether the daily job works out each bill's issues and parts of them and
+ * stores them on the bill, for the bill search's issue filter
+ * (billIssues/updateBillIssues.ts). The website's feature flags do not reach
+ * Cloud Functions, so this is set per project in `functions/.env.<project>`
+ * as `BILL_ISSUES`. Anything but "on" and the job reads and writes nothing.
+ */
+export const billIssuesEnabled = () => process.env.BILL_ISSUES === "on"
+
+/**
  * Whether a person may cosign testimony on a bill, as they already can on a
  * committee of conference, and withdraw that cosign. The website's feature
  * flags do not reach Cloud Functions, so this is set per project in

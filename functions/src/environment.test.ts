@@ -2,6 +2,7 @@ import * as fs from "fs"
 import * as path from "path"
 import {
   billChangeAlertsEnabled,
+  billIssuesEnabled,
   issueUpdatesEnabled,
   transcriptSegmentsEnabled
 } from "./environment"
@@ -95,5 +96,30 @@ describe("transcriptSegmentsEnabled", () => {
     const name = "TRANSCRIPT_SEGMENTS"
     expect(deployedWith("digital-testimony-prod", name)).toBe("off")
     expect(deployedWith("digital-testimony-dev", name)).toBe("on")
+  })
+})
+
+describe("billIssuesEnabled", () => {
+  const original = process.env.BILL_ISSUES
+  afterEach(() => {
+    if (original === undefined) delete process.env.BILL_ISSUES
+    else process.env.BILL_ISSUES = original
+  })
+
+  it("is off unless the project says on", () => {
+    delete process.env.BILL_ISSUES
+    expect(billIssuesEnabled()).toBe(false)
+    for (const value of ["", "off", "true", "ON"]) {
+      process.env.BILL_ISSUES = value
+      expect(billIssuesEnabled()).toBe(false)
+    }
+    process.env.BILL_ISSUES = "on"
+    expect(billIssuesEnabled()).toBe(true)
+  })
+
+  it("is off for production, and on for development and the emulators", () => {
+    expect(deployedWith("digital-testimony-prod", "BILL_ISSUES")).toBe("off")
+    expect(deployedWith("digital-testimony-dev", "BILL_ISSUES")).toBe("on")
+    expect(deployedWith("demo-dtp", "BILL_ISSUES")).toBe("on")
   })
 })
