@@ -16,7 +16,7 @@ _All four parts are built and on the branch._
 | A2   | Fixed, with the new bill page       | Every count on a bill's page comes from the testimony the page lists. H.5000 says 3 and lists 3. If there is more than the page loads, it says so.                                                                                                                                                                                                                                                                        |
 | A3   | Fixed, with the new bill page       | A bill whose proposal moved on says both things. H.4746: "This bill, H.4746: Advanced by a committee" and "The proposal, now S.2619: Went to a conference committee". The testimony button writes on S.2619.                                                                                                                                                                                                              |
 | A4   | Fixed, with the new bill page       | The four tiles are gone; the tabs carry the counts. "History & votes" counts committee votes too, and a tab with nothing to count shows no number. The tabs stay in view on wide screens. "Reserved their rights" is said once. On a phone it says "tap a step".                                                                                                                                                          |
-| A5   | Fixed, no switch, in its own commit | The newsfeed says endorsed, opposed or testified on, to match the position, and "Testimony posted". Profile and email versions were checked. It has its own branch, ready to go to the team first (section 5).                                                                                                                                                                                                            |
+| A5   | Fixed, no switch, in its own commit | The newsfeed says endorsed, opposed or testified on, to match the position, and "Testimony posted". Profile and email versions were checked. It is with the team as its own pull request, [codeforboston/maple#2440](https://github.com/codeforboston/maple/pull/2440).                                                                                                                                                   |
 | A6   | Fixed, no switch                    | Following tab: empty sections are left out, a followed proposal shows the number it has now, and someone who follows nothing is told how to start. Edit Profile no longer runs off the side at tablet widths. The tour's last screen leads with the issue the person picked.                                                                                                                                              |
 
 ### Part B: what you decided
@@ -55,7 +55,7 @@ A follower also used to hear only the last line when several were added on one d
 ### Also fixed along the way
 
 - Hearing times on the new bill page and legislator pages were wrong for anyone whose device is not set to Massachusetts time. A noon hearing could show as 7 AM.
-- The word was "cosign" in some places and "co-sign" in others. On bills it is now "co-sign" everywhere. Conference pages still say "cosign" (section 3).
+- The word was "cosign" in some places and "co-sign" in others. On bills it is now "co-sign" everywhere. Conference pages still say "cosign", as you decided (section 3).
 
 ### New switches
 
@@ -95,20 +95,20 @@ Before each push I ran all five checks. The last run had 600 server tests and 1,
 1. **An author who changes sides.** Allowed, but the co-signs stay with the version people signed and the new version starts at zero. Co-signers are told and can sign again. An edit that keeps the same side keeps its co-signs, marked "Edited since they co-signed".
 2. **Earlier sessions in the issue filter.** This session for now, with nothing in the code that assumes 2025 is the start. What the two earlier sessions would take is below.
 3. **Sorting by testimony.** Adds testimony and co-signs, called "Most testimony and co-signs". The two numbers always show apart.
-4. **The newsfeed fix.** Yes to a pull request holding only that. I could not open it myself (section 5).
+4. **The newsfeed fix.** Yes to a pull request holding only that. You opened it on December 28.
+5. **"Cosign" on conference pages.** Leave them as they are. Bills say "co-sign" and conference pages say "cosign".
 
 ### Choices I made that you may want a say in
 
-1. **"Cosign" or "co-sign" on conference pages.** I left k-g-k's pages as they are, so the site now has two spellings. My pick is to change them to match.
-2. **The menu gets tighter.** On a screen about 1440 pixels wide, adding Committees to Browse More moves Conference Committees, Lobbying and Legislators in there too. They used to fit on the bar.
-3. **Who sees the follow box.** Someone who follows only one bill number, not the proposal, still sees it. Nobody sees it once the proposal is law or the session is over.
-4. **What each committee does** is AI-drafted, for all 38. The pages say it has not been fully reviewed.
-5. **The House Committee on Rules page says it takes testimony only from House members**, and links House Rule 7B. Someone should confirm that reading.
-6. **Signing a changed version uses one of a co-signer's 5 edits.** An author who changes sides and then changes back does not get the earlier co-signs back.
-7. **Petitions without a result get their own group on issue pages**, "Petition, result not known", so they count neither as law nor as set aside. "Write testimony" is gone from a proposal's page once voters have decided.
-8. **Issue filter.** A bill heard under two issues is found under both, so the numbers add up to more than the total. A new bill has no issue until the next morning.
-9. **The budget hearings** the two Ways and Means committees hold together are listed on both of their pages.
-10. **The Ways and Means testimony address** is not printed on MAPLE. The page links to the official one, which gives it.
+1. **The menu gets tighter.** On a screen about 1440 pixels wide, adding Committees to Browse More moves Conference Committees, Lobbying and Legislators in there too. They used to fit on the bar.
+2. **Who sees the follow box.** Someone who follows only one bill number, not the proposal, still sees it. Nobody sees it once the proposal is law or the session is over.
+3. **What each committee does** is AI-drafted, for all 38. The pages say it has not been fully reviewed.
+4. **The House Committee on Rules page says it takes testimony only from House members**, and links House Rule 7B. Someone should confirm that reading.
+5. **Signing a changed version uses one of a co-signer's 5 edits.** An author who changes sides and then changes back does not get the earlier co-signs back.
+6. **Petitions without a result get their own group on issue pages**, "Petition, result not known", so they count neither as law nor as set aside. "Write testimony" is gone from a proposal's page once voters have decided.
+7. **Issue filter.** A bill heard under two issues is found under both, so the numbers add up to more than the total. A new bill has no issue until the next morning.
+8. **The budget hearings** the two Ways and Means committees hold together are listed on both of their pages.
+9. **The Ways and Means testimony address** is not printed on MAPLE. The page links to the official one, which gives it.
 
 ### What the two earlier sessions would take in the issue filter
 
@@ -139,7 +139,7 @@ Counted in the development database on December 28.
 
 **Matt**
 
-- Open the newsfeed pull request. The branch `fix-newsfeed-testimony-position` is on your fork, on the team's current code, with every check passing. GitHub does not let me open one on the team's repository.
+- The newsfeed pull request is open on the team's repository: [codeforboston/maple#2440](https://github.com/codeforboston/maple/pull/2440). It needs a teammate's review.
 - The signed-in checks sent in the chat.
 
 **Someone with access to MAPLE's data**
