@@ -15,7 +15,8 @@ import { checkAuth, checkRequest, DocUpdate, fail, Id } from "../common"
 import { db, FieldValue, Timestamp } from "../firebase"
 import { supportedGeneralCourts, takesTestimony } from "../shared"
 import { Attachments, PublishedAttachmentState } from "./attachments"
-import { cosignRefusal } from "./cosign"
+import { billCosignsEnabled } from "../environment"
+import { cosignRefusal, cosignScopeRefusal, targetNoun } from "./cosign"
 import { cosignTallyFields } from "./cosignTally"
 import { targetCountsUpdate, targetOf, TestimonyTarget } from "./target"
 import { DraftTestimony, RefusalDetails, Testimony } from "./types"
@@ -266,20 +267,20 @@ class PublishTestimonyTransaction {
     const { cosignOfId } = this.draft
     const parent = cosignOfId ? await this.resolveParent() : undefined
     const current = this.currentPublication
-
     if (current && (current.cosignOfId ?? null) !== (cosignOfId ?? null)) {
+      const noun = targetNoun(this.target.kind)
       const had = current.cosignOfId
-        ? `You already cosigned ${current.cosignOfId} on this conference (${current.id})`
-        : `You already gave your own testimony on this conference (${current.id})`
+        ? `You already cosigned ${current.cosignOfId} on this ${noun} (${current.id})`
+        : `You already gave your own testimony on this ${noun} (${current.id})`
       const tried = cosignOfId
         ? `cannot also cosign ${cosignOfId}`
         : "cannot replace it with your own testimony"
       throw fail(
         "failed-precondition",
-        `${had}, so you ${tried}. Each person has one input per conference.`
+        `${had}, so you ${tried}. Each person has one input per ${noun}.`,
+        { refusal: "oneInputPerTarget" } satisfies RefusalDetails
       )
     }
-
     this.position = parent
       ? current?.position ?? parent.position
       : this.draft.position
@@ -287,14 +288,11 @@ class PublishTestimonyTransaction {
 
   private async resolveParent() {
     const { cosignOfId, cosignOfAuthorUid } = this.draft
-
-    if (!this.conferenceId) {
-      throw fail(
-        "failed-precondition",
-        "Only conference testimony can be cosigned"
-      )
-    }
-
+    const outOfScope = cosignScopeRefusal(
+      this.target.kind,
+      billCosignsEnabled()
+    )
+    if (outOfScope) throw fail("failed-precondition", outOfScope)
     const parentSnap = await this.t.get(
       db.doc(`/users/${cosignOfAuthorUid}/publishedTestimony/${cosignOfId}`)
     )
@@ -306,13 +304,16 @@ class PublishTestimonyTransaction {
       )
     }
     const parent = Testimony.checkWithDefaults(parentSnap.data())
-
     const refusal = cosignRefusal(this.uid, parent)
     if (refusal) throw fail("failed-precondition", refusal)
     if (targetOf(parent).ref.path !== this.target.ref.path) {
+      const on =
+        this.target.kind === "conference"
+          ? `conference ${this.conferenceId}`
+          : `bill ${this.draft.billId}`
       throw fail(
         "failed-precondition",
-        `Cosigned testimony ${cosignOfId} is not on conference ${this.conferenceId}`
+        `Cosigned testimony ${cosignOfId} is not on ${on}`
       )
     }
     return parent
