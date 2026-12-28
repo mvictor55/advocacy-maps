@@ -4,6 +4,8 @@ import { fromUnixTime } from "date-fns"
 import { useTranslation } from "next-i18next"
 import { isCurrentCourt } from "functions/src/shared"
 import { useAuth } from "components/auth"
+import { useFlags } from "components/featureFlags"
+import { groupFormLetters } from "components/testimony/formLetters"
 import { useMemo } from "react"
 import { BillTestimonyCard } from "./BillTestimonyCard"
 import { DraftNote } from "./DraftNote"
@@ -61,21 +63,28 @@ export function OverviewTab({
     total > 0 && !long,
     OVERVIEW_PAGE
   )
+  const { formLetterGroups } = useFlags()
   // The reader's own first, then the newest; one per author; a form letter
   // sent by many people shown once.
-  const letters = useMemo(
-    () =>
-      testimony
-        ? groupLetters(
-            applyTestimonyFilters(
-              testimony,
-              { role: "all", sort: "newest" },
-              user?.uid
-            )
-          ).slice(0, OVERVIEW_LETTERS)
-        : [],
-    [testimony, user?.uid]
-  )
+  const letters = useMemo(() => {
+    const list = applyTestimonyFilters(
+      testimony ?? [],
+      { role: "all", sort: "newest" },
+      user?.uid
+    )
+    // Who sent a letter is told as on the Testimony tab, of the same words
+    // alone; `groupLetters` also folds the near-identical, to vary the preview.
+    const sent = (formLetterGroups ? groupFormLetters(list) : []).filter(
+      g => g.members.length > 1
+    )
+    return groupLetters(list)
+      .slice(0, OVERVIEW_LETTERS)
+      .map(group => ({
+        ...group,
+        senders: sent.find(g => g.members.includes(group.representative))
+          ?.members
+      }))
+  }, [testimony, user?.uid, formLetterGroups])
 
   return (
     <>
@@ -136,7 +145,13 @@ export function OverviewTab({
               <BillTestimonyCard
                 testimony={group.representative}
                 isOwn={group.representative.authorUid === user?.uid}
-                shared={group.members.length}
+                shared={group.senders ? undefined : group.members.length}
+                letter={
+                  group.senders && {
+                    senders: group.senders,
+                    atLeast: total > OVERVIEW_PAGE
+                  }
+                }
               />
             </div>
           ))}

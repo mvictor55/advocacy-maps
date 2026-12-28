@@ -1,6 +1,10 @@
 import { useRouter } from "next/compat/router"
 import { flags } from "components/featureFlags"
 
+/** The look of a cosign's link buttons, among a card's other links. */
+export const linkStyle =
+  "p-0 border-0 align-baseline text-decoration-none fw-semibold"
+
 /** The fields that make testimony a cosign, and its note. */
 type MaybeCosign = { cosignOfId?: string | null; content?: string | null }
 

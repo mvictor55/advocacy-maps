@@ -17,7 +17,14 @@ import {
   SubIssueMenuRead,
   subIssuesUnder
 } from "./subIssues"
-import { listTestimony, rollUp, TestimonyView } from "./testimony"
+import {
+  foldLetters,
+  LetterSent,
+  listTestimony,
+  rollUp,
+  sendersOf,
+  TestimonyView
+} from "./testimony"
 import { laterNumbers, lineageRefs, ThreadBill } from "./threads"
 
 /**
@@ -274,7 +281,15 @@ export type IssueVoices = {
    * bills it was filed on. */
   count: number
   /** The proposals with any, the most lately testified on first. */
-  latest: { proposal: Proposal; count: number; entry: TestimonyView }[]
+  latest: {
+    proposal: Proposal
+    count: number
+    entry: TestimonyView
+    /** Who sent the entry's text, where it is a form letter. */
+    sent: LetterSent | null
+  }[]
+  /** The form letters among it all; null where there is none. */
+  letters: (Omit<LetterSent, "entries"> & { count: number }) | null
 }
 
 /** An issue of the catalog as its own page shows it. */
@@ -306,12 +321,22 @@ export async function readVoices(
         filed.filter(t => proposal.numbers.includes(t.billId))
       )
       return entries.length > 0
-        ? [{ proposal, count: entries.length, entry: entries[0] }]
+        ? [{ proposal, count: entries.length, ...foldLetters(entries)[0] }]
         : []
     })
     .sort((a, b) => b.entry.publishedAt - a.entry.publishedAt)
   if (latest.length === 0) return null
-  return { count: latest.reduce((n, v) => n + v.count, 0), latest }
+  const all = rollUp(filed)
+  const sent = sendersOf(all)
+  return {
+    count: latest.reduce((n, v) => n + v.count, 0),
+    latest,
+    letters: sent && {
+      count: new Set(all.flatMap(e => (e.letter ? [e.letter.id] : []))).size,
+      sentBy: sent.sentBy,
+      atLeast: sent.atLeast
+    }
+  }
 }
 
 /** An issue with its proposals: those its hearings heard, and those its

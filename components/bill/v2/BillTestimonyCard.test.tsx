@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { Testimony } from "components/db"
 import { Timestamp } from "firebase/firestore"
 import { QueryClient, QueryClientProvider } from "react-query"
@@ -16,6 +16,10 @@ jest.mock("components/TestimonyCard/UserInfoHeader", () => ({
   UserInfoHeader: ({ testimony }: { testimony: Testimony }) => (
     <div>{testimony.fullName}</div>
   )
+}))
+
+jest.mock("components/TestimonyCard/Author", () => ({
+  Author: ({ name }: { name: string }) => <h6>{name}</h6>
 }))
 
 jest.mock("components/testimony/TestimonyContent", () => ({
@@ -77,6 +81,23 @@ describe("BillTestimonyCard", () => {
       expect.stringMatching(/\/testimony\/pub1$/)
     )
     expect(await screen.findByText("card.copied")).toBeInTheDocument()
+  })
+
+  it("lists who sent a form letter, each with their own testimony's links", () => {
+    const other = { ...testimony, id: "pub2", authorUid: "u2", fullName: "Sam" }
+    renderCard({ letter: { senders: [testimony, other], atLeast: false } })
+    expect(
+      screen.getByText(/formLetter\.sentBy .*formLetter\.people.*2/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Sam")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "formLetter.seeWho" }))
+    const sam = within(screen.getByText("Sam").closest("li")!)
+    expect(
+      sam.getByRole("link", { name: "billPage:card.moreDetails" })
+    ).toHaveAttribute("href", "/testimony/pub2")
+    expect(
+      sam.getByRole("button", { name: "billPage:card.report" })
+    ).toBeInTheDocument()
   })
 
   it("shows how many testimonies share the text, and an edit link for the reader's own", () => {

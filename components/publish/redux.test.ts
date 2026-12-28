@@ -5,6 +5,7 @@ import {
   nextStep,
   previousStep,
   reducer as publish,
+  restoreFromDraft,
   setContent,
   setStep
 } from "./redux"
@@ -143,5 +144,33 @@ describe("validateStep", () => {
         })
       )
     ).toBe("publish")
+  })
+})
+
+describe("the form and the reader's draft", () => {
+  const draft = {
+    billId: "H1234",
+    court: 194,
+    position: "endorse" as const,
+    content: "I agree."
+  }
+
+  it("takes up a draft of the reader's own testimony", () => {
+    const state = publish(makePublishState(), restoreFromDraft(draft))
+    expect(state).toMatchObject({ position: "endorse", content: "I agree." })
+  })
+
+  it("is left empty by a cosign's draft, so nothing outlives the cosign", () => {
+    const state = publish(
+      makePublishState({ position: "oppose", content: "An earlier draft." }),
+      restoreFromDraft({
+        ...draft,
+        cosignOfId: "t-rosa",
+        cosignOfAuthorUid: "rosa"
+      })
+    )
+    expect(state.position).toBeUndefined()
+    expect(state.content).toBeUndefined()
+    expect(state.draft?.cosignOfId).toBe("t-rosa")
   })
 })

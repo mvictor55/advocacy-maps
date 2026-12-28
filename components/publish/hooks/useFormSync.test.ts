@@ -1,10 +1,11 @@
 import { renderHook } from "@testing-library/react"
-import type { Service } from "../redux"
+import { Service, setSyncState } from "../redux"
 import { hasMeaningfulDraftContent, useFormSync } from "./useFormSync"
 
+const mockDispatch = jest.fn()
 jest.mock("../../hooks", () => ({
   ...jest.requireActual("../../hooks"),
-  useAppDispatch: () => jest.fn()
+  useAppDispatch: () => mockDispatch
 }))
 
 // What the testimony form holds: the reader's own unfinished testimony.
@@ -85,5 +86,7 @@ describe("useFormSync and a draft changed outside the form", () => {
     }
     rerender({ edit: service(cosign, execute) })
     expect(execute).not.toHaveBeenCalled()
+    // The form has nothing to save, so the bill page's panel can show.
+    expect(mockDispatch).toHaveBeenCalledWith(setSyncState("synced"))
   })
 })

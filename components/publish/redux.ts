@@ -231,11 +231,15 @@ export const {
       state.bill = info.bill
     },
     restoreFromDraft(state, { payload }: PayloadAction<WorkingDraft>) {
-      state.attachmentId = payload.attachmentId ?? undefined
-      state.content = payload.content
-      state.position = payload.position
-      state.recipientMemberCodes = payload.recipientMemberCodes ?? undefined
-      state.editReason = payload.editReason ?? undefined
+      // A cosign's draft is not the form's to edit, so it leaves the form
+      // empty. Held there, its position and note would be saved as testimony
+      // of the reader's own once the cosign is withdrawn or set aside.
+      const own: Partial<WorkingDraft> = payload.cosignOfId ? {} : payload
+      state.attachmentId = own.attachmentId ?? undefined
+      state.content = own.content
+      state.position = own.position
+      state.recipientMemberCodes = own.recipientMemberCodes ?? undefined
+      state.editReason = own.editReason ?? undefined
       state.draft = payload
       validateForm(state)
     },

@@ -1,4 +1,9 @@
 import { query } from "../getStarted/hearings"
+import {
+  countSenders,
+  groupFormLetters,
+  SenderCount
+} from "../testimony/formLetters"
 
 /**
  * Testimony gathered across the bill numbers of a thread. Testimony is filed
@@ -20,6 +25,9 @@ export type TestimonyRecord = {
   authorRole?: string
   /** In milliseconds. */
   publishedAt: number
+  /** Its search found more than it could give, so there is more testimony than
+   * was read. */
+  short?: boolean
 }
 
 /** Testimony as a thread lists it. */
@@ -35,6 +43,27 @@ export type TestimonyView = {
   /** When it was first filed, in milliseconds. */
   publishedAt: number
   excerpt: string
+  /** Set where others sent the same letter (testimony/formLetters.ts). */
+  letter?: LetterMark
+}
+
+/** Marks an entry as one sending of a form letter. */
+export type LetterMark = {
+  /** The same on all the letter's entries in a list. */
+  id: number
+  /** The author, numbered within the list: one author has two entries where
+   * they filed the letter on two bills with other punctuation, say. */
+  sender: number
+  organization: boolean
+  /** More may have sent it than were read. */
+  atLeast: boolean
+}
+
+/** Everyone who sent a form letter. */
+export type LetterSent = {
+  entries: Omit<TestimonyView, "excerpt" | "letter">[]
+  sentBy: SenderCount
+  atLeast: boolean
 }
 
 const FIELDS =
@@ -63,10 +92,15 @@ export const excerptOf = (content: string) => {
 /**
  * Testimony as a thread lists it: one entry for each text an author filed,
  * naming every bill it was filed on, the most recently filed first. A filing
- * with a different position is a different entry, even with the same text.
+ * with a different position is a different entry, even with the same text. The
+ * entries that are one letter several authors sent are marked so, for
+ * `foldLetters`.
  */
 export function rollUp(records: TestimonyRecord[]): TestimonyView[] {
-  const entries = new Map<string, TestimonyView>()
+  const entries = new Map<
+    string,
+    { view: TestimonyView; record: TestimonyRecord }
+  >()
   const oldestFirst = [...records].sort(
     (a, b) => a.publishedAt - b.publishedAt || a.id.localeCompare(b.id)
   )
@@ -76,21 +110,79 @@ export function rollUp(records: TestimonyRecord[]): TestimonyView[] {
       record.position,
       plain(record.content).toLowerCase()
     ].join("\n")
-    const entry = entries.get(key)
-    if (entry) {
-      if (!entry.bills.includes(record.billId)) entry.bills.push(record.billId)
+    const bills = entries.get(key)?.view.bills
+    if (bills) {
+      if (!bills.includes(record.billId)) bills.push(record.billId)
     } else {
       entries.set(key, {
-        id: record.id,
-        author: record.authorDisplayName,
-        position: record.position,
-        bills: [record.billId],
-        publishedAt: record.publishedAt,
-        excerpt: excerptOf(record.content)
+        record,
+        view: {
+          id: record.id,
+          author: record.authorDisplayName,
+          position: record.position,
+          bills: [record.billId],
+          publishedAt: record.publishedAt,
+          excerpt: excerptOf(record.content)
+        }
       })
     }
   }
-  return [...entries.values()].sort((a, b) => b.publishedAt - a.publishedAt)
+
+  const authors = [...new Set(records.map(r => r.authorUid))]
+  const atLeast = records.some(r => r.short)
+  groupFormLetters(
+    [...entries.values()].map(({ view, record }) => ({
+      view,
+      ...record,
+      fullName: record.authorDisplayName
+    }))
+  )
+    .filter(letter => letter.members.length > 1)
+    .forEach(({ members }, id) => {
+      for (const { view, authorUid, authorRole } of members)
+        view.letter = {
+          id,
+          sender: authors.indexOf(authorUid),
+          organization: authorRole === "organization",
+          atLeast
+        }
+    })
+  return [...entries.values()]
+    .map(({ view }) => view)
+    .sort((a, b) => b.publishedAt - a.publishedAt)
+}
+
+/** Everyone who sent the letters these entries are of; null where none is. */
+export function sendersOf(entries: TestimonyView[]): LetterSent | null {
+  const sent = entries.filter(e => e.letter)
+  return sent.length === 0
+    ? null
+    : {
+        entries: sent.map(({ excerpt, letter, ...entry }) => entry),
+        sentBy: countSenders(
+          sent.map(({ letter }) => ({
+            authorUid: String(letter!.sender),
+            authorRole: letter!.organization ? "organization" : undefined
+          }))
+        ),
+        atLeast: sent.some(e => e.letter!.atLeast)
+      }
+}
+
+/** Entries with each form letter once, where its latest sending was, and
+ * everyone who sent it. */
+export function foldLetters(
+  entries: TestimonyView[]
+): { entry: TestimonyView; sent: LetterSent | null }[] {
+  const seen = new Set<number>()
+  return entries.flatMap(entry => {
+    if (!entry.letter) return [{ entry, sent: null }]
+    const { id } = entry.letter
+    if (seen.has(id)) return []
+    seen.add(id)
+    const sent = sendersOf(entries.filter(e => e.letter?.id === id))
+    return [{ entry, sent }]
+  })
 }
 
 /** The published testimony on any of a session's bills named, from the
@@ -114,5 +206,9 @@ export async function listTestimony(
     })
   }
   const results = await query<TestimonyRecord>(searches)
-  return results.flatMap(result => (result.hits ?? []).map(h => h.document))
+  return results.flatMap(({ found, hits = [] }) =>
+    hits.map(({ document }) =>
+      found > hits.length ? { ...document, short: true } : document
+    )
+  )
 }

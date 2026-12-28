@@ -57,9 +57,14 @@ export const FeatureFlags = z.object({
    * for the district, shown once the district's profile has been built
    * (docs/district-profiles.md) */
   districtProfile: z.boolean().default(false),
-  /** Cosign someone's testimony on a bill. Cloud Functions accept one only
-   * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
+  /** Cosign someone's testimony on a bill, and withdraw that cosign. Cloud
+   * Functions allow both only where `BILL_COSIGNS` is "on"
+   * (functions/src/environment.ts). */
   billCosigns: z.boolean().default(false),
+  /** A letter several people sent word for word is listed once, with how many
+   * sent it and who, on the redesigned bill page and the issue pages
+   * (components/testimony/formLetters.ts) */
+  formLetterGroups: z.boolean().default(false),
   /** Signing in from a Follow, Cosign or Write testimony button: the log-in
    * page says what it is for, offers a new account and a forgotten
    * password, and the reader is taken back with what they asked for done
@@ -117,7 +122,8 @@ const defaults: Record<Env, FeatureFlags> = {
     signInResume: true,
     plainHearingMenuLabel: true,
     issueNeeds: true,
-    livePagePolish: true
+    livePagePolish: true,
+    formLetterGroups: true
   },
   production: {
     testimonyDiffing: false,
@@ -146,7 +152,8 @@ const defaults: Record<Env, FeatureFlags> = {
     signInResume: false,
     plainHearingMenuLabel: false,
     issueNeeds: false,
-    livePagePolish: false
+    livePagePolish: false,
+    formLetterGroups: false
   },
   test: {
     testimonyDiffing: false,
@@ -175,7 +182,8 @@ const defaults: Record<Env, FeatureFlags> = {
     signInResume: false,
     plainHearingMenuLabel: false,
     issueNeeds: false,
-    livePagePolish: false
+    livePagePolish: false,
+    formLetterGroups: false
   }
 }
 

@@ -142,4 +142,8 @@ describe("groupLetters", () => {
     )
     expect(isNearIdentical(FORM, FORM.slice(0, FORM.length / 2))).toBe(false)
   })
+
+  it("leaves alone testimony with no text, only an attachment", () => {
+    expect(isNearIdentical("", "")).toBe(false)
+  })
 })

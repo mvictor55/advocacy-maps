@@ -111,7 +111,8 @@ export function isNearIdentical(a: string, b: string): boolean {
   const wb = normalizeLetter(b)
   const ja = wa.join(" ")
   const jb = wb.join(" ")
-  if (ja === jb) return true
+  // Testimony that is only an attachment has no text to be the same.
+  if (ja === jb) return ja !== ""
   if (
     wa.length < NEAR_IDENTICAL_MIN_WORDS ||
     wb.length < NEAR_IDENTICAL_MIN_WORDS

@@ -57,6 +57,26 @@ export const cosignScopeRefusal = (
     : "Only conference testimony can be cosigned"
 }
 
+/** Why its author cannot withdraw a publication, if they cannot: only a cosign
+ * of testimony on a bill can be, and only where bill cosigns are switched on.
+ * Anything else, a conference cosign included, is deleted on request. The
+ * server refuses with it; the website then offers no way to withdraw. */
+export const withdrawalRefusal = (
+  publication: {
+    cosignOfId?: string | null
+    ballotQuestionId?: string | null
+    conferenceId?: string | null
+  },
+  billCosigns: boolean
+) =>
+  !billCosigns
+    ? "Cosigns cannot be withdrawn here"
+    : !publication.cosignOfId
+    ? "Only a cosign can be withdrawn"
+    : publication.conferenceId || publication.ballotQuestionId
+    ? "Only a cosign of testimony on a bill can be withdrawn"
+    : undefined
+
 /** What a kind of target is called in a refusal. */
 export const targetNoun = (kind: TestimonyTarget["kind"]) =>
   kind === "ballotQuestion" ? "ballot question" : kind

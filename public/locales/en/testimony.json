@@ -197,7 +197,7 @@
         "oppose": "It opposes this bill, and your cosign is recorded as opposition too.",
         "neutral": "It is neutral on this bill, and your cosign is recorded as neutral too."
       },
-      "rule": "Cosigning counts as your testimony on this bill. Each person can testify on a bill once, so you won’t be able to write your own as well. Your name and your note are public on MAPLE.",
+      "rule": "Cosigning counts as your testimony on this bill. Each person can testify on a bill once, so you won’t be able to write your own as well unless you withdraw your cosign first. Your name and your note are public on MAPLE.",
       "replacesDraft": "You have a draft of your own testimony on this bill. Cosigning replaces that draft.",
       "noteLabel": "Your note",
       "optional": "(optional)",
@@ -215,17 +215,32 @@
       "errors": {
         "parentGone": "This testimony has been removed, so it can’t be cosigned.",
         "alreadyTestified": "You have already testified on this bill, so you can’t cosign testimony on it too.",
-        "alreadyCosigned": "You have already cosigned other testimony on this bill. Each person can cosign one.",
+        "alreadyCosigned": "You have already cosigned other testimony on this bill. Each person can cosign one. To cosign this one instead, withdraw your cosign of the other first.",
         "unverified": "Please verify your email address before you cosign. Use the link we emailed you when you signed up.",
         "generic": "Something went wrong and your cosign was not saved. Please try again."
       }
+    },
+    "withdraw": {
+      "button": "Withdraw cosign",
+      "title": "Withdraw your cosign?",
+      "what": "This takes your name, and any note you added, off {{name}}’s testimony on {{bill}}.",
+      "whatUnknown": "This takes your name, and any note you added, off the testimony you cosigned on {{bill}}.",
+      "after": "Your cosign will stop counting on that testimony and in the bill’s totals. You can cosign again later, or write your own testimony on this bill instead.",
+      "kept": "MAPLE keeps a record of what you filed in its public archive, and can’t take back emails and updates it has already sent.",
+      "keep": "Keep My Cosign",
+      "confirm": "Withdraw Cosign",
+      "busy": "Withdrawing...",
+      "doneTitle": "Cosign Withdrawn",
+      "done": "You withdrew your cosign. To see the new counts, reload this page in a minute.",
+      "failed": "Something went wrong and your cosign was not withdrawn. Please try again.",
+      "yoursWas": "You withdrew this cosign."
     },
     "panel": {
       "title": "Your Cosign",
       "noNote": "You did not add a note."
     },
     "form": {
-      "published": "You cosigned testimony on this bill, and that counts as your testimony. To change your note, go back to the bill and choose Edit note.",
+      "published": "You cosigned testimony on this bill, and that counts as your testimony. To change your note or withdraw your cosign, go back to the bill.",
       "unfinished": "You started to cosign testimony on this bill and did not finish. You can go back and cosign it, or write your own testimony instead.",
       "writeOwn": "Write My Own Testimony",
       "back": "Back to the Bill"

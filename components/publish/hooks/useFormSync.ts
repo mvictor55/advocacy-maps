@@ -34,31 +34,31 @@ export function useFormSync(edit: Service) {
     [saveDraft.execute]
   )
 
+  // A cosign's draft is written where the cosign is filed, never from this
+  // form, which would save it without the testimony it cosigns. The form has
+  // nothing of its own to save while there is one.
+  const cosign = Boolean(draft?.cosignOfId)
+
   const empty = !hasMeaningfulDraftContent(form),
     loading = docsLoading || saveDraft?.loading,
     exists = persisted !== undefined,
-    saved = isEqual(form, persisted) || (empty && !exists)
+    saved = cosign || isEqual(form, persisted) || (empty && !exists)
 
   // TOOD: add error state.
   // - Should not continue re-attempting if error
   // - Should re-attempt when new changes are made to the form
-  // A cosign's draft is written where the cosign is filed, never from this
-  // form, which would save it without the testimony it cosigns.
-  const cosign = Boolean(draft?.cosignOfId)
-
   useEffect(() => {
     if (
       !saved &&
       !loading &&
       !empty &&
       !hasError &&
-      !cosign &&
       !isEqual(form, lastSubmittedForm.current)
     ) {
       lastSubmittedForm.current = form
       saveDraftDebounced(form)
     }
-  }, [cosign, empty, form, hasError, loading, saveDraftDebounced, saved])
+  }, [empty, form, hasError, loading, saveDraftDebounced, saved])
 
   let state: SyncState
   if (hasError) {

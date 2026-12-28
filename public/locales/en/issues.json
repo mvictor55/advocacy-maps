@@ -620,6 +620,8 @@
   "voices": {
     "count_one": "{{count}} piece of testimony",
     "count_other": "{{count}} pieces of testimony",
+    "letters_one": "One letter was sent by {{who}}.",
+    "letters_other": "{{count}} letters were each sent by more than one person, {{who}} in all.",
     "across_one": "on {{count}} of these proposals. The latest:",
     "across_other": "across {{count}} of these proposals. The latest on each:",
     "more_here_one": "And {{count}} more on this proposal.",

@@ -23,6 +23,7 @@ What triggers the feature?
 | TR-1 | Pressing the "cosign" button | User on Web UI  | FR-1, FR-5       |
 | TR-2 | Pressing the edit button     | User on Web UI  | FR-3             |
 | TR-3 | Deleting parent testimony    | Admin on Web UI | FR-4             |
+| TR-4 | Pressing "Withdraw cosign"   | User on Web UI  | FR-9             |
 
 ## 3. Functional Requirements
 
@@ -36,6 +37,7 @@ What triggers the feature?
 | FR-6 | Cosigned testimony copies the parent's position, and the position is not editable          | FR-1    | Editing a parent's position does not edit the cosign's, and the tally reflects this                                                                                                                                              | Must     |
 | FR-7 | Cosigning a cosign or your own testimony is an error                                       | FR-1    | There is no cosign button on co-signatures, or on the logged in user's testimony, and calling the server-side to do an invalid cosign fails                                                                                      | Must     |
 | FR-8 | The conference shows a bar with its position totals, cosigns included                      | FR-1    | On submitting a cosign, the conference's position tallies change                                                                                                                                                                 | Must     |
+| FR-9 | A user can withdraw their own cosign of testimony on a bill                                | TR-4    | After confirming, the cosign is deleted (its archived versions stay), the counts go down, and they can cosign again. Refused for others' cosigns, plain testimony, conference cosigns, and where `BILL_COSIGNS` is off           | Should   |
 
 ## 4. Platform Constraints
 
@@ -79,3 +81,4 @@ What triggers the feature?
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0.1     | 2026-10-22 | Initial draft                                                                                                                                                                                                                                             |
 | 0.2     | 2026-12-28 | OOS-1 lifted behind a switch for MAPLE 3.0: testimony on a bill can be cosigned where `BILL_COSIGNS` is "on" for Cloud Functions and the website's `billCosigns` flag is on. Both are off in production. Ballot question testimony still takes no cosign. |
+| 0.3     | 2026-12-28 | FR-9: a cosign of testimony on a bill can be withdrawn by the person who filed it, behind the same two switches as 0.2. Conference cosigns are unchanged: an admin deletes one on request.                                                                |
