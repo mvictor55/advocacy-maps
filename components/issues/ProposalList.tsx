@@ -457,6 +457,9 @@ export function ProposalList({
         : `list.${kind}.${standing}`
     )
   const tools = proposals.length >= TOOLS_FROM
+  // Early in a session nothing has moved, and a row of zeros says little.
+  const spread =
+    at !== null || new Set(proposals.map(standingOfProposal)).size > 1
 
   return (
     <div>
@@ -491,30 +494,32 @@ export function ProposalList({
               </Scope>
             )}
           </Tools>
-          <Standings role="group" aria-label={t("list.standing_label")}>
-            <Choice
-              type="button"
-              aria-pressed={at === null}
-              onClick={() => choose({ at: null })}
-            >
-              <strong>{placed.length}</strong>
-              <span>{t("list.standing.all")}</span>
-            </Choice>
-            {STANDINGS.map(standing => (
+          {spread && (
+            <Standings role="group" aria-label={t("list.standing_label")}>
               <Choice
-                key={standing}
                 type="button"
-                aria-pressed={at === standing}
-                disabled={counts[standing] === 0 && at !== standing}
-                onClick={() =>
-                  choose({ at: at === standing ? null : standing })
-                }
+                aria-pressed={at === null}
+                onClick={() => choose({ at: null })}
               >
-                <strong>{counts[standing]}</strong>
-                <span>{wordsFor("standing", standing)}</span>
+                <strong>{placed.length}</strong>
+                <span>{t("list.standing.all")}</span>
               </Choice>
-            ))}
-          </Standings>
+              {STANDINGS.map(standing => (
+                <Choice
+                  key={standing}
+                  type="button"
+                  aria-pressed={at === standing}
+                  disabled={counts[standing] === 0 && at !== standing}
+                  onClick={() =>
+                    choose({ at: at === standing ? null : standing })
+                  }
+                >
+                  <strong>{counts[standing]}</strong>
+                  <span>{wordsFor("standing", standing)}</span>
+                </Choice>
+              ))}
+            </Standings>
+          )}
           {(at || find) && (
             <Showing role="status">
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}

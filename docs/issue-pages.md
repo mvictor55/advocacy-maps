@@ -84,15 +84,17 @@ bills that move together.
 
 - **`/issues`** is the way in (`IssueCatalog.tsx`): a search across every
   issue, then the issues under their topics, each with a line on what its
-  hearings covered (`catalog.hints` in `issues.json`, written by MAPLE from the
-  names of those hearings). On a phone the topics are folded. Under those are
+  hearings covered (`catalog.hints` in `issues.json`, drafted with AI from the
+  names of those hearings and not yet reviewed; the page says so). On a phone the topics are folded. Under those are
   how far the session's bills got, the budget page, and every hearing by its
   issue, folded. The issues and which committee each one is come from the
   guided sign-up's list (`components/getStarted/issues.ts`, copied here from
   that branch unchanged, with `hearings.ts`). The hearings, their names and
   their bills are read from the hearings search index.
-- **`/issues/[court]/[id]`** is an issue: everything its hearings heard, as one
-  list to search and filter, with the hearings in a menu beside it. An issue
+- **`/issues/[court]/[id]`** is an issue: everything its hearings heard and
+  what its committees have still to hear, as one list to search and filter,
+  with the hearings in a menu beside it and the testimony on MAPLE across all
+  of it below (`IssueVoices.tsx`). An issue
   written by hand in `issues.ts` keeps its fuller page.
 - **`/issues/[court]/[id]/[hearing]`** is the same page narrowed to one hearing
   (`loadHearing.ts`, `HearingThreads.tsx`). `[hearing]` is the Legislature's
@@ -108,7 +110,7 @@ before they helped anyone. The code, the addresses and this document keep
 thread, bill.
 
 Each page gives its facts first. Where they come from and how to read them is
-folded under them (`Method` in `parts.tsx`, `HowMade` in `IssueCatalog.tsx`).
+folded under them (`Method` in `parts.tsx`, `HowMade.tsx`).
 
 ### The list of proposals
 
@@ -134,6 +136,38 @@ An issue's page and a hearing's page show the same list with the same tools
 One proposal heard at two of an issue's hearings, or drawn from bills at
 several, is listed once, under the earliest.
 
+### Bills no committee has heard
+
+A hearing can come a year after a bill is filed, so in a new session the
+hearings would leave every issue empty for weeks. An issue's list therefore
+also holds the bills its committees have before them now (`currentCommittee`
+on the bill, read by `readInCommittee` in `histories.ts`) that no hearing has
+heard. House and Senate companions are joined by title, as threads are. Such a
+proposal has no thread page yet, so its row opens the bill's page; once a
+committee hears it, it becomes a proposal like the rest.
+
+A bill that another committee heard first and sent on, or a redraft of one, is
+left to the issue it was heard under. The search and the link on a bill's page
+place an unheard bill the same way.
+
+### When a session ends
+
+Bills do not carry over, so a page that asks for testimony on last session's
+bills asks for nothing. `session.ts` works out a session's last day (the day
+before the first Wednesday of January, so January 5, 2027 for the 194th), and
+from the next day its pages change by themselves: a note says the session is
+over, the bars of what did not become law turn gray, "No decision yet" becomes
+"Never decided", and the testimony and follow buttons go. Someone who already
+follows a proposal keeps the button, to unfollow.
+
+When the next court is added to `generalCourts`
+(`functions/src/shared/constants.ts`), `/issues` opens on it, and a switch
+between sessions appears on `/issues` and on each issue. An earlier session is
+at `/issues?session=194` and `/issues/194/housing`. The issues keep their
+addresses from one session to the next. Before that, read the list in
+`components/getStarted/issues.ts` again: its `also` hearings are the 194th's,
+and a committee can be renamed or given a new code.
+
 ### The menu of hearings
 
 `HearingMenu.tsx` lists an issue's hearings beside the list. The names are the
@@ -149,9 +183,8 @@ number and title, then in MAPLE's summaries, and follows each bill found to its
 thread, its hearing and its issue. The summaries are written by AI and mention
 much that a bill is not about, so what only a summary matches is folded under
 what the titles match. At most eighty bills are followed by title and forty by
-summary. A matching
-bill that had no hearing is part of no proposal, so it is listed apart, and the
-results link to the same search on the bills page.
+summary. A matching bill under no issue is listed apart, and the results link
+to the same search on the bills page.
 
 ### Threads
 
@@ -341,6 +374,11 @@ as two texts.
   a bond bill under another title is found only if it took in ten bills.
 
 ### Known gaps
+
+- Nothing follows a whole issue yet. Following a proposal follows each of its
+  bills, which the site's notifications already cover. Following an issue needs
+  a job that matches each update to its bill's issue, and should wait for the
+  decision on what people can follow.
 
 - A database can lack hearings the hourly scraper missed. The development
   database's were filled on December 27, 2026; production's have not been. The

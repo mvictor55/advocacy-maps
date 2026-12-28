@@ -80,8 +80,16 @@ describe("ProposalList", () => {
     expect(rows()).toHaveLength(13)
   })
 
+  it("has no counts where every proposal is at the same step", () => {
+    show(many(12, { stage: "filed" }))
+    expect(screen.getByRole("searchbox")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("group", { name: "list.standing_label" })
+    ).not.toBeInTheDocument()
+  })
+
   it("offers no standing that nothing is at", () => {
-    show(many(12))
+    show([...many(12), proposal(50, { stage: "reported" })])
     expect(screen.getByRole("button", { name: /standing\.law/ })).toBeDisabled()
   })
 

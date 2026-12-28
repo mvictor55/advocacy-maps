@@ -717,6 +717,25 @@ export function IssueOutline({
   voices: Voices | null
 }) {
   const { t } = useTranslation("issues")
+  const body = (
+    <div>
+      {proposals === null ? (
+        <Line>{t("list.unread")}</Line>
+      ) : proposals.length === 0 ? (
+        <Line>{t("catalog.no_proposals")}</Line>
+      ) : (
+        <ProposalList
+          court={court}
+          issueKey={issue.key}
+          proposals={proposals}
+        />
+      )}
+      {voices && (
+        <IssueVoices court={court} issueKey={issue.key} voices={voices} />
+      )}
+      <HowMade />
+    </div>
+  )
   return (
     <PageColumn>
       <Trail court={court} topic={issue.topic} />
@@ -740,30 +759,19 @@ export function IssueOutline({
           hrefOf={other => issueHref(other, issue.key)}
         />
       </Head>
-      <Beside>
-        <HearingMenu
-          court={court}
-          issueKey={issue.key}
-          hearings={issue.hearings}
-        />
-        <div>
-          {proposals === null ? (
-            <Line>{t("list.unread")}</Line>
-          ) : proposals.length === 0 ? (
-            <Line>{t("catalog.no_proposals")}</Line>
-          ) : (
-            <ProposalList
-              court={court}
-              issueKey={issue.key}
-              proposals={proposals}
-            />
-          )}
-          {voices && (
-            <IssueVoices court={court} issueKey={issue.key} voices={voices} />
-          )}
-          <HowMade />
-        </div>
-      </Beside>
+      {issue.hearings.length > 0 ? (
+        <Beside>
+          <HearingMenu
+            court={court}
+            issueKey={issue.key}
+            hearings={issue.hearings}
+          />
+          {body}
+        </Beside>
+      ) : (
+        // Early in a session no hearing has been held to narrow the list by.
+        body
+      )}
     </PageColumn>
   )
 }

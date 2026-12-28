@@ -5,6 +5,7 @@ import { lineageChartOf } from "./lineageChart"
 import type { ThreadView } from "./loadHearing"
 import type { ThreadPageProps } from "./loadThread"
 import { PRIMARY_CARE } from "./primaryCare.fixture"
+import { catalogHref } from "./session"
 import { synthesisFor } from "./synthesis"
 import { ThreadPage, threadTitle } from "./ThreadPage"
 import type { IssueBill } from "./types"
@@ -198,8 +199,8 @@ describe("ThreadPage", () => {
     expect(
       trail.getAllByRole("link").map(link => link.getAttribute("href"))
     ).toEqual([
-      "/issues",
-      "/issues#topic-health",
+      catalogHref(194),
+      catalogHref(194, { hash: "topic-health" }),
       "/issues/194/health-costs",
       "/issues/194/health-costs/5162"
     ])

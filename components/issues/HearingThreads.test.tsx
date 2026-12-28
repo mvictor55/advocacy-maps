@@ -4,6 +4,7 @@ import { HearingThreads } from "./HearingThreads"
 import type { HearingPageProps } from "./loadHearing"
 import type { Proposal } from "./proposals"
 import { shortTitle } from "./shortTitle"
+import { catalogHref } from "./session"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -96,7 +97,11 @@ describe("HearingThreads", () => {
     )
     expect(
       trail.getAllByRole("link").map(link => link.getAttribute("href"))
-    ).toEqual(["/issues", "/issues#topic-climate", "/issues/194/environment"])
+    ).toEqual([
+      catalogHref(194),
+      catalogHref(194, { hash: "topic-climate" }),
+      "/issues/194/environment"
+    ])
   })
 
   it("says when its session is over, and asks for no testimony then", () => {
