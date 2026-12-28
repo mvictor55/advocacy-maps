@@ -87,6 +87,17 @@ describe("what a shared link to an issue page shows", () => {
   })
 })
 
+describe("a sub-issue with its issue's own name", () => {
+  it("is not said to be part of itself", () => {
+    expect(
+      subIssueHead({ court: 194, name: "Housing", issue: "housing " }, t)
+        .description
+    ).toBe(
+      "Housing, 2025–2026 session. See the proposals under it and where each stands."
+    )
+  })
+})
+
 describe("what a shared link to a proposal shows", () => {
   const issue = { id: "housing", court: 194, name: null }
 
