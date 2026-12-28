@@ -24,7 +24,7 @@ import {
   Source,
   Toggle,
   Tone
-} from "./ui"
+} from "../ProfileUi"
 
 type Position = "endorse" | "oppose" | "neutral"
 

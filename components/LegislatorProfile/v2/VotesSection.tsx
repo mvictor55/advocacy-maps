@@ -7,17 +7,17 @@ import { formatHistoryDate } from "components/bill/v2/dates"
 import { Bill, MemberContent } from "components/db"
 import { formatBillId } from "components/formatting"
 import { External, Internal, maple } from "components/links"
-import { MemberCommittee } from "./committees"
-import { loadBills } from "./loadBills"
-import { memberCommitteeVotes } from "./memberCommitteeVotes"
+import { MemberCommittee } from "../data/committees"
+import { loadBills } from "../data/loadBills"
+import { memberCommitteeVotes } from "../data/memberCommitteeVotes"
 import {
   loadRollCallDetails,
   MemberVote,
   rollCallInHistory,
   tallyVotes,
   voteKind
-} from "./memberVotes"
-import { Async } from "./useProfileData"
+} from "../data/memberVotes"
+import { Async } from "../data/useProfileData"
 import {
   Card,
   Chip,
@@ -34,7 +34,7 @@ import {
   TallyBar,
   Toggle,
   Tone
-} from "./ui"
+} from "../ProfileUi"
 
 const PAGE = 10
 

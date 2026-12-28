@@ -6,9 +6,9 @@ import { MemberContent } from "components/db"
 import { courtOrdinal } from "components/lobbying/sessions"
 import { External, Internal } from "components/links"
 import { FollowUserButton } from "components/shared/FollowButton"
-import { MemberCommittee } from "./committees"
-import { Claim } from "./useProfileData"
-import { Chip } from "./ui"
+import { MemberCommittee } from "../data/committees"
+import { Claim } from "../data/useProfileData"
+import { Chip } from "../ProfileUi"
 
 const CLAIM_ADDRESS = "info@mapletestimony.org"
 

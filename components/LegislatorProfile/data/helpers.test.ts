@@ -1,10 +1,10 @@
 import { billStage } from "./billStage"
 import { committeeRole, summarizeHearing } from "./committees"
-import { bars, financePeriods } from "./financeFigures"
+import { bars, financePeriods } from "../v2/financeFigures"
 import { byNumberDesc } from "./loadBills"
 import { memberCommitteeVotes } from "./memberCommitteeVotes"
 import { tallyVotes, voteKind } from "./memberVotes"
-import { queryForSection, sectionForQuery } from "./useProfileSection"
+import { queryForSection, sectionForQuery } from "../v2/useProfileSection"
 
 const line = (Date: string, Branch: string, Action: string) => ({
   Date,

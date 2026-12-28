@@ -15,7 +15,7 @@ import {
   SectionTitle,
   Source,
   Toggle
-} from "./ui"
+} from "../ProfileUi"
 
 const Two = styled.div`
   display: grid;

@@ -19,7 +19,7 @@ import {
   useCommitteeHearings,
   useCommittees,
   useMemberVotes
-} from "./useProfileData"
+} from "../data/useProfileData"
 import { useProfileSection } from "./useProfileSection"
 import { VotesSection } from "./VotesSection"
 

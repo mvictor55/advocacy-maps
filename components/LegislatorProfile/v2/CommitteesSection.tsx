@@ -8,8 +8,8 @@ import {
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { DateTime } from "luxon"
-import { HearingSummary, MemberCommittee } from "./committees"
-import { Async } from "./useProfileData"
+import { HearingSummary, MemberCommittee } from "../data/committees"
+import { Async } from "../data/useProfileData"
 import {
   Card,
   CardTitle,
@@ -19,7 +19,7 @@ import {
   Rows,
   SectionTitle,
   Source
-} from "./ui"
+} from "../ProfileUi"
 
 const Grid = styled.div`
   display: grid;

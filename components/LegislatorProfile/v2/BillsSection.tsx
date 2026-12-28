@@ -7,8 +7,8 @@ import { formatBillId } from "components/formatting"
 import { courtOrdinal } from "components/lobbying/sessions"
 import { Internal, maple } from "components/links"
 import { billsDefaultIndex } from "components/search/bills/useBillSort"
-import { billStage, BillStage, STEPS } from "./billStage"
-import { MemberBillSummary, useBillsPage } from "./useProfileData"
+import { billStage, BillStage, STEPS } from "../data/billStage"
+import { MemberBillSummary, useBillsPage } from "../data/useProfileData"
 import {
   Bar,
   Card,
@@ -22,7 +22,7 @@ import {
   SectionTitle,
   Source,
   Toggle
-} from "./ui"
+} from "../ProfileUi"
 
 const PAGE = 10
 
