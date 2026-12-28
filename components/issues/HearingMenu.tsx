@@ -19,6 +19,9 @@ export const MENU_BESIDE = "(min-width: 62rem)"
  * on the other. */
 export const Beside = styled.div`
   display: grid;
+  /* One column no wider than the page, whatever is in it: without this a
+     wide chart or table widens the column past the cards above. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 
   @media ${MENU_BESIDE} {
