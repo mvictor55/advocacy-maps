@@ -21,13 +21,19 @@ import {
 } from "components/bill/whereItStands"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
 import { Bill } from "components/db"
+import { useBillTracker } from "components/db/useBillStatus"
+import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import Link from "next/link"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useMemo, useState } from "react"
 import styled from "styled-components"
-import { BILL_PAGE_STATES, BILL_PAGE_STEPS } from "functions/src/shared"
+import {
+  BILL_PAGE_STATES,
+  BILL_PAGE_STEPS,
+  BILL_TRACKER_STAGES
+} from "functions/src/shared"
 import {
   formatHistoryDate,
   hearingIsoDate,
@@ -459,6 +465,7 @@ export function WhereItStandsPanel({
           )}
         </StatusLine>
       )}
+      <CheckedByPerson bill={bill} />
       <SourceNote>
         {t("stands.source")}{" "}
         <Internal href="/learn/legislative-process">
@@ -466,6 +473,33 @@ export function WhereItStandsPanel({
         </Internal>
       </SourceNote>
     </PanelSection>
+  )
+}
+
+/**
+ * The stage a person checked by hand, where the bill's tracker record has
+ * one. The Bill Tracker shows that stage in place of its own reading; where
+ * "Where it stands" is the one tracker on the page (the `oneBillTracker`
+ * flag), it is said here, so it is not lost.
+ */
+function CheckedByPerson({ bill }: { bill: Bill }) {
+  const flags = useFlags()
+  // Only where the Bill Tracker would have shown it, and is not shown.
+  if (!flags.oneBillTracker || !flags.billTracker) return null
+  return <CheckedStage bill={bill} />
+}
+
+function CheckedStage({ bill }: { bill: Bill }) {
+  const { t } = useTranslation("billPage")
+  const { result } = useBillTracker(bill.id, bill.court)
+  const stage = result?.label?.status
+  if (!stage) return null
+  return (
+    <SourceNote>
+      {t("stands.checkedByPerson", {
+        stage: t(stageWords(BILL_TRACKER_STAGES[stage]))
+      })}
+    </SourceNote>
   )
 }
 
@@ -499,6 +533,7 @@ function OrderPanel({ bill }: { bill: Bill }) {
           )}
         </li>
       </Steps>
+      <CheckedByPerson bill={bill} />
       <SourceNote>{t("stands.orderSource")}</SourceNote>
     </PanelSection>
   )

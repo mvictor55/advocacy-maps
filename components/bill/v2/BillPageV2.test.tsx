@@ -31,6 +31,7 @@ const baseFlags = {
   lobbyingTable: false,
   hearingsAndTranscriptions: true,
   billPageV2: true,
+  oneBillTracker: false,
   billVotes: false,
   issuePages: false,
   legislatorBrief: false,
@@ -340,6 +341,103 @@ describe("BillPageV2", () => {
       screen.getAllByText("billStatus:stage.advanced").length
     ).toBeGreaterThanOrEqual(3)
     expect(screen.queryByText("First Chamber")).not.toBeInTheDocument()
+    // With the one-tracker proposal off, both are on the page, as before.
+    expect(screen.getAllByText("stands.title")).toHaveLength(1)
+  })
+
+  describe("one tracker (the oneBillTracker proposal)", () => {
+    const tracked = (status: string, label?: string) => {
+      mockFlags.billTracker = true
+      mockDocs["/billTracker/194-H4746"] = {
+        id: "H4746",
+        court: 194,
+        prediction: { status },
+        ...(label ? { label: { status: label, attribution: "a person" } } : {})
+      }
+    }
+    const trackerShown = () => screen.findByText("bill.bill_tracker")
+    const trackerGone = async () => {
+      // Give the tracker's record time to load, had it been asked for.
+      await act(async () => {})
+      expect(screen.queryByText("bill.bill_tracker")).not.toBeInTheDocument()
+    }
+
+    it("shows Where it stands alone on the Overview", async () => {
+      tracked("First Chamber")
+      mockFlags.oneBillTracker = true
+      renderPage(newDraft)
+      expect(screen.getAllByText("stands.title")).toHaveLength(1)
+      await trackerGone()
+    })
+
+    it("puts Where it stands beside the other tabs, where the Bill Tracker was", async () => {
+      tracked("First Chamber")
+      mockFlags.oneBillTracker = true
+      renderPage(newDraft, "history")
+      expect(screen.getAllByText("stands.title")).toHaveLength(1)
+      // What the Bill Tracker called "Second Committee" is told here too.
+      expect(
+        screen.getByText("billStatus:named.secondCommittee")
+      ).toBeInTheDocument()
+      await trackerGone()
+    })
+
+    it("leaves the other tabs as they were where the proposal is off", async () => {
+      tracked("First Chamber")
+      renderPage(newDraft, "history")
+      expect(screen.queryByText("stands.title")).not.toBeInTheDocument()
+      expect(await trackerShown()).toBeInTheDocument()
+    })
+
+    it("keeps the Bill Tracker for a document Where it stands has no steps for", async () => {
+      tracked("Bill Introduced")
+      mockFlags.oneBillTracker = true
+      renderPage({
+        ...newDraft,
+        content: { ...newDraft.content, LegislationTypeName: "Amendment" }
+      })
+      expect(screen.queryByText("stands.title")).not.toBeInTheDocument()
+      expect(await trackerShown()).toBeInTheDocument()
+    })
+
+    it("says what a person checked by hand, which the Bill Tracker showed", async () => {
+      tracked("First Chamber", "Second Chamber")
+      mockFlags.oneBillTracker = true
+      renderPage(newDraft)
+      expect(
+        await screen.findByText("stands.checkedByPerson")
+      ).toBeInTheDocument()
+      await trackerGone()
+    })
+
+    it("says nothing of a hand check where there is none, or the proposal is off", async () => {
+      tracked("First Chamber")
+      mockFlags.oneBillTracker = true
+      const first = renderPage(newDraft)
+      await trackerGone()
+      expect(
+        screen.queryByText("stands.checkedByPerson")
+      ).not.toBeInTheDocument()
+      first.unmount()
+
+      tracked("First Chamber", "Second Chamber")
+      mockFlags.oneBillTracker = false
+      renderPage(newDraft)
+      expect(await trackerShown()).toBeInTheDocument()
+      expect(
+        screen.queryByText("stands.checkedByPerson")
+      ).not.toBeInTheDocument()
+    })
+
+    it("shows it once on the long phone page, with no tracker at the foot", async () => {
+      tracked("First Chamber")
+      mockFlags.oneBillTracker = true
+      mockFlags.billPageJumpLinks = true
+      mockPhone = true
+      renderPage(newDraft)
+      expect(screen.getAllByText("stands.title")).toHaveLength(1)
+      await trackerGone()
+    })
   })
 
   it("lists the hearing with its date, committee and the bills heard with it", () => {

@@ -191,6 +191,7 @@
     "title": "Where it stands",
     "source": "Read from the Legislature's record of actions on this bill; hover a step for the Legislature's own wording.",
     "recordedAs": "Recorded as:",
+    "checkedByPerson": "Checked by a person: {{stage}}",
     "notes": {
       "hearing": "Hearing {{date}}",
       "noHearingYet": "No hearing scheduled yet.",
