@@ -96,6 +96,8 @@
   "privacyText": {
     "organization": "Your profile is set to public. Others can view your profile page. Organization accounts cannot set their profile to private.",
     "pendingUpgrade": "Your profile is private until your request to be an Organization account is approved.",
+    "legislator": "Your profile is set to public. Others can view your profile page. Legislator accounts cannot set their profile to private.",
+    "pendingLegislator": "Your profile is private until your request to manage a legislator's page is approved.",
     "publicUser": "Your profile is currently public. Others can view your profile page.",
     "privateUser": "Your profile is currently private. Your name is still associated with published testimonies but your profile page is hidden.",
     "admin": "Your profile is currently public. Others can view your profile page. Admin accounts cannot set their profile to private.",

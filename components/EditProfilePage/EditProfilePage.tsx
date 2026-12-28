@@ -24,6 +24,7 @@ import { TestimoniesTab } from "./TestimoniesTab"
 import { useFlags } from "components/featureFlags"
 import LoginPage from "components/Login/Login"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
+import { LegislatorClaimBanner } from "components/legislatorClaim"
 import { FollowersTab } from "./FollowersTab"
 import { TabsRow } from "components/OurTeam/OurTeam"
 
@@ -182,6 +183,7 @@ export function EditProfileForm({
   return (
     <>
       {isPendingUpgrade && <PendingUpgradeBanner />}
+      <LegislatorClaimBanner />
 
       <Container>
         {/* Verify Account first, above the heading, as on the profile page. */}

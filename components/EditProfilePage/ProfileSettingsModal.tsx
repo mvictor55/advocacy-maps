@@ -29,6 +29,10 @@ function RenderPrivacyText(role: Role, isPublic: boolean) {
       return t("privacyText.organization")
     case "pendingUpgrade":
       return t("privacyText.pendingUpgrade")
+    case "legislator":
+      return t("privacyText.legislator")
+    case "pendingLegislator":
+      return t("privacyText.pendingLegislator")
     case "user":
       if (isPublic) {
         return t("privacyText.publicUser")

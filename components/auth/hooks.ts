@@ -9,6 +9,7 @@ import {
   User,
   UserCredential
 } from "firebase/auth"
+import { useCallback } from "react"
 import { useAsyncCallback } from "react-async-hook"
 import { setProfile } from "../db"
 import { auth } from "../firebase"
@@ -77,6 +78,11 @@ export type CreateUserWithEmailAndPasswordData = {
   orgCategory?: OrgCategory
 }
 
+export type CreateLegislatorWithEmailAndPasswordData =
+  CreateUserWithEmailAndPasswordData & {
+    memberId: string
+  }
+
 export function useCreateUserWithEmailAndPassword(isOrg: boolean) {
   return useFirebaseFunction(
     async ({
@@ -114,6 +120,52 @@ export function useCreateUserWithEmailAndPassword(isOrg: boolean) {
   )
 }
 
+const legislatorSignupErrors: Record<string, string> = {
+  "functions/permission-denied":
+    "Legislators and staff must sign up with a State House email address.",
+  "functions/invalid-argument": "Please select a legislator from the list."
+}
+
+/** Signs up a legislator or their staff. The account has no say over the
+ * legislator's page until its claim goes through (components/legislatorClaim). */
+export function useCreateLegislatorWithEmailAndPassword() {
+  return useFirebaseFunction(
+    async ({
+      email,
+      fullName,
+      password,
+      memberId
+    }: CreateLegislatorWithEmailAndPasswordData) => {
+      const credentials = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      )
+      try {
+        await finishSignup({
+          requestedRole: "pendingLegislator",
+          fullName,
+          memberId,
+          notificationFrequency: "Weekly",
+          email: credentials.user.email
+        })
+      } catch (err) {
+        // Turned down: don't leave a half-made account holding the address.
+        const code = (err as { code?: string })?.code ?? ""
+        if (code in legislatorSignupErrors) await credentials.user.delete()
+        throw err
+      }
+      // Back to the page that carries the claim on once the email is verified.
+      await sendVerification(
+        credentials.user,
+        `${location.origin}/edit-profile`
+      )
+      return credentials
+    },
+    legislatorSignupErrors
+  )
+}
+
 export type SignInWithEmailAndPasswordData = { email: string; password: string }
 
 export function useSignInWithEmailAndPassword() {
@@ -127,9 +179,9 @@ export function useSignInWithEmailAndPassword() {
  * asked for it, so what they were doing when they signed up picks up there.
  * Firebase takes a continue address only on an authorized domain, which a
  * preview deploy's is not; there the email goes without one. */
-async function sendVerification(user: User) {
+async function sendVerification(user: User, url = location.href) {
   try {
-    await sendEmailVerification(user, { url: location.href })
+    await sendEmailVerification(user, { url })
   } catch (err) {
     if ((err as { code?: string })?.code !== "auth/unauthorized-continue-uri")
       throw err
@@ -162,6 +214,17 @@ export function useRecheckEmailVerified() {
     dispatch(authChanged({ user, claims }))
     return true
   })
+}
+
+/** Reads the signed-in reader's role again, after the server changed it. */
+export function useRefreshClaims() {
+  const dispatch = useAppDispatch()
+  return useCallback(async () => {
+    const user = auth.currentUser
+    if (!user) return
+    const claims = claimsOf(await user.getIdTokenResult(true))
+    dispatch(authChanged({ user, claims }))
+  }, [dispatch])
 }
 
 /** Call after the user has linked a phone number via linkWithPhoneNumber + confirm. */

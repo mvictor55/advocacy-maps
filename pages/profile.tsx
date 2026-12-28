@@ -65,6 +65,7 @@ export const getStaticProps = createGetStaticTranslationProps([
   "auth",
   "common",
   "footer",
+  "legislatorClaim",
   "profile",
   "editProfile",
   "testimony"

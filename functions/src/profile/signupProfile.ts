@@ -15,12 +15,15 @@ export function signupProfile(
     orgCategories,
     notificationFrequency,
     email,
+    memberId,
     public: isPublic
   } = (data ?? {}) as Partial<Profile>
 
   const fields: Partial<Profile> =
     requestedRole === "organization"
       ? { fullName, email, orgCategories }
+      : requestedRole === "pendingLegislator"
+      ? { fullName, notificationFrequency, email, memberId }
       : { fullName, notificationFrequency, email, public: isPublic }
 
   return omitBy(fields, isUndefined)

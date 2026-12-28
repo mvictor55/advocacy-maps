@@ -34,7 +34,9 @@ export const Profile = Record({
   billsFollowing: Optional(Array(String)),
   contactInfo: Optional(Dictionary(String)),
   location: Optional(String),
-  phoneVerified: Optional(Boolean)
+  phoneVerified: Optional(Boolean),
+  /** For a legislator account, whose page it is: the member code. */
+  memberId: Optional(String.Or(Null))
 })
 
 export type Profile = Static<typeof Profile>

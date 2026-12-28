@@ -38,6 +38,11 @@ service cloud.firestore {
         // Only the completePhoneVerification cloud function (Admin SDK) sets phoneVerified
         return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['phoneVerified'])
       }
+      function doesNotChangeMemberId() {
+        // Whose page a legislator account speaks for. Only the sign-up and
+        // claim cloud functions and admins (Admin SDK) set it.
+        return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberId'])
+      }
       // either the change doesn't include the public field, 
       // or the user is a base user (i.e. not an org)
       function validPublicChange() {
@@ -48,7 +53,7 @@ service cloud.firestore {
       // Always visible to the user and public if `public` is true.
       allow read: if resource.data.public || request.auth.uid == uid
       // Only normal "user" roles & admins can toggle visibility.
-      allow create: if validUser() && request.resource.data.role == 'user' && request.resource.data.public == false
+      allow create: if validUser() && request.resource.data.role == 'user' && request.resource.data.public == false && !('memberId' in request.resource.data)
       
 
       // Always readable and writable to admins
@@ -56,7 +61,7 @@ service cloud.firestore {
 
       // Allow users to make updates except to delete their profile or set the role field.
       // Only admins can delete a user profile or set the user role field. 
-      allow update: if validUser() && doesNotChangeRole() && validPublicChange() && doesNotChangeNextDigestAt() && doesNotChangePhoneVerified()
+      allow update: if validUser() && doesNotChangeRole() && doesNotChangeMemberId() && validPublicChange() && doesNotChangeNextDigestAt() && doesNotChangePhoneVerified()
     }
     // Allow querying publications individually or with a collection group.
     match /{path=**}/publishedTestimony/{id} {

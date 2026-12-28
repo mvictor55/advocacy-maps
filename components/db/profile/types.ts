@@ -44,7 +44,8 @@ export type Profile = {
   location?: string
   orgCategories?: OrgCategory[] | ""
   phoneVerified?: boolean
-  memberId?: string
+  /** For a legislator account, whose page it is: the member code. */
+  memberId?: string | null
   website?: string
   inTheirOwnWords?: string
 }

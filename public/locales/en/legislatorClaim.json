@@ -1,0 +1,37 @@
+{
+  "banner": {
+    "heading": "Your request to manage {{legislator}}’s page.",
+    "verifyEmail": "First verify your email: click the link we sent to {{email}}.",
+    "verified": "I’ve verified my email",
+    "notYet": "It isn’t verified yet. Click the link in the email, then try again.",
+    "checking": "Checking where it stands…",
+    "linkSent": "We emailed a link to the legislator’s official State House address. Whoever answers there can approve you, and we’ll email you when they do.",
+    "sendAgain": "Send the link again",
+    "sentAgain": "We sent the link again.",
+    "tooSoon": "The link went out a few minutes ago. You can send it again after 10 minutes.",
+    "taken": "Another account already manages this page. If that’s a mistake, write to <help>info@mapletestimony.org</help>.",
+    "needsAdmin": "MAPLE will review it by hand. If you don’t hear from us, write to <help>info@mapletestimony.org</help>.",
+    "error": "Something went wrong while checking it.",
+    "tryAgain": "Try again",
+    "claimedHeading": "You now manage {{legislator}}’s page.",
+    "seePage": "See the page",
+    "thisLegislator": "this legislator"
+  },
+  "page": {
+    "title": "Request to manage a legislator’s page",
+    "question": "Should {{name}} manage {{legislator}}’s page on MAPLE?",
+    "who": "{{name}} signed up with {{email}} and asked to manage this page.",
+    "means": "If you say yes, this person can add to the page and post testimony in {{legislator}}’s name.",
+    "seePage": "See the page",
+    "yes": "Yes, approve",
+    "no": "No, turn it down",
+    "approved": "Approved. {{name}} now manages {{legislator}}’s page.",
+    "declined": "Turned down. {{name}} can’t manage {{legislator}}’s page.",
+    "taken": "Another account already manages {{legislator}}’s page, so nothing changed. To switch accounts, write to <help>info@mapletestimony.org</help>.",
+    "expired": "This link has expired, and nothing changed. {{name}} can ask for a new one.",
+    "invalid": "This link doesn’t work. It may be incomplete, or a newer one may have replaced it. Open the link in the latest email from MAPLE.",
+    "error": "Something went wrong. Please try again.",
+    "tryAgain": "Try again",
+    "help": "Questions? Write to <help>info@mapletestimony.org</help>."
+  }
+}

@@ -120,6 +120,18 @@ describe("profile", () => {
     await expectPermissionDenied(deleteDoc(profileRef))
   })
 
+  it("Does not allow setting whose legislator page the account manages", async () => {
+    const newUser = fakeUser()
+    const profileRef = doc(firestore, `profiles/${newUser.uid}`)
+    await expectProfile(newUser)
+
+    await signInUser(newUser.email)
+    await expectPermissionDenied(updateDoc(profileRef, { memberId: "E_X1" }))
+    await expectPermissionDenied(
+      setDoc(profileRef, { memberId: "E_X1" }, { merge: true })
+    )
+  })
+
   async function setPublic(doc: any, isPublic: boolean) {
     await setDoc(doc, { public: isPublic }, { merge: true })
   }
