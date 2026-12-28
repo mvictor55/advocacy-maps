@@ -1,15 +1,20 @@
 import { absenceSentences } from "components/bill/absence"
 import {
   adoptedWords,
+  approvedOn,
   atCommittee,
   conferenceSince,
   continuesAs,
   inPartWords,
+  lawByVotersWords,
   passedBy,
+  petitionUnknownWords,
+  questionWords,
   recordedAs,
   secondCommittee,
   sentBackAmended,
-  stageWords
+  stageWords,
+  voteWords
 } from "components/bill/statusWords"
 import {
   floorBranch,
@@ -24,7 +29,7 @@ import { Bill } from "components/db"
 import { useBillTracker } from "components/db/useBillStatus"
 import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
-import { Internal, maple } from "components/links"
+import { External, Internal, maple } from "components/links"
 import Link from "next/link"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useMemo, useState } from "react"
@@ -40,6 +45,7 @@ import {
   todayInMassachusetts
 } from "./dates"
 import { documentKind } from "./documentKind"
+import { useBallotRecord } from "./ballotRecord"
 import { hearingDatesFromHistory } from "./hearingHistory"
 import { PanelSection, SourceNote } from "./SourceNote"
 import { Term, TermKey } from "./Term"
@@ -250,7 +256,7 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
       return (
         <RawLine action={recorded}>
           {words}
-          {status.chapter && `, ${status.chapter}`}
+          {status.chapter && !status.byVoters && `, ${status.chapter}`}
           {status.inPart && ` (${t(inPartWords)})`}
         </RawLine>
       )
@@ -326,7 +332,9 @@ const DEAD: ReadonlySet<Status["key"]> = new Set([
   "deadAtDissolution",
   "sentToStudy",
   "placedOnFile",
-  "adverseReport"
+  "adverseReport",
+  "rejectedByVoters",
+  "notOnBallot"
 ])
 
 function stepTerm(m: Milestone): TermKey | undefined {
@@ -369,10 +377,15 @@ export function WhereItStandsPanel({
   const { hrefForTab } = useBillUrlState()
   const [showFolded, setShowFolded] = useState(false)
   const today = todayInMassachusetts(now)
+  const ballot = useBallotRecord()
   const stands: Stands = useMemo(
     () =>
-      whereItStands(bill.history, bill.id, { today, hearingDate: hearingIso }),
-    [bill.history, bill.id, today, hearingIso]
+      whereItStands(bill.history, bill.id, {
+        today,
+        hearingDate: hearingIso,
+        ballot
+      }),
+    [bill.history, bill.id, today, hearingIso, ballot]
   )
   const kind = documentKind(bill)
   if (kind === "other") return null
@@ -393,6 +406,8 @@ export function WhereItStandsPanel({
   const stepName = (m: Milestone) =>
     m.key === "passedFirst" || m.key === "passedSecond"
       ? passedBy(t, floorBranch(m.key, stands.origin))
+      : m.key === "voted"
+      ? t(voteWords(stands.petition!))
       : t(stageWords(BILL_PAGE_STEPS[m.key]))
 
   // The second committee is told under the step the bill had reached when
@@ -409,6 +424,14 @@ export function WhereItStandsPanel({
       // A hearing still to come, or none on record.
       if (hearingDate) return t("stands.notes.hearing", { date: hearingDate })
       if (absence.hearing) return t(`stands.notes.${absence.hearing}`)
+    }
+    // A petition's: the special committee that hears it, the question it
+    // became, and what MAPLE can't say of it.
+    if (m.key === "heard" && stands.petition && m.committee) return m.committee
+    if (m.key === "toVoters" && stands.petition) {
+      if (stands.status?.key === "noResult")
+        return t("stands.notes.ballotUnknown")
+      return m.reached ? questionWords(t, stands.petition) : null
     }
     if (m.key === "reportedOut" && !m.reached && absence.committee)
       return t(`stands.notes.${absence.committee}`)
@@ -479,7 +502,11 @@ export function WhereItStandsPanel({
     (last, m, i) => (m.reached ? i : last),
     0
   )
-  const foldFrom = Math.min(lastReached + 2, stands.milestones.length)
+  // A petition's path is short, and its last steps may be unknown rather than
+  // still to come, so it never folds behind "Not yet".
+  const foldFrom = stands.petition
+    ? stands.milestones.length
+    : Math.min(lastReached + 2, stands.milestones.length)
   const shown = stands.milestones.slice(0, foldFrom)
   const folded = stands.milestones.slice(foldFrom)
 
@@ -506,8 +533,12 @@ export function WhereItStandsPanel({
       {stands.status && (
         <StatusLine>
           <StatusLabel status={stands.status} court={bill.court} />
-          {stands.status.date && (
-            <small>{formatHistoryDate(stands.status.date)}</small>
+          {stands.petition ? (
+            <PetitionDetail stands={stands} />
+          ) : (
+            stands.status.date && (
+              <small>{formatHistoryDate(stands.status.date)}</small>
+            )
           )}
         </StatusLine>
       )}
@@ -519,6 +550,65 @@ export function WhereItStandsPanel({
         </Internal>
       </SourceNote>
     </PanelSection>
+  )
+}
+
+/** Where the Secretary of the Commonwealth publishes how the questions of a
+ * state election came out. */
+const ballotResultsUrl = (year: number) =>
+  `https://electionstats.state.ma.us/ballot_questions/search/year_from:${year}/year_to:${year}`
+
+/** Where the official results are worth a look: a vote that was held, or that
+ * may have been. */
+const VOTED: ReadonlySet<Status["key"]> = new Set([
+  "law",
+  "rejectedByVoters",
+  "noResult"
+])
+
+/**
+ * Under an initiative petition's status: how the vote came out, as far as the
+ * records say. Where they don't, the way to the official results.
+ */
+function PetitionDetail({
+  stands: { petition, status }
+}: {
+  stands: Pick<Stands, "petition" | "status">
+}) {
+  const { t } = useTranslation("billPage")
+  const { ballotQuestions } = useFlags()
+  const ballot = useBallotRecord()
+  if (!petition || !status) return null
+  const day = formatHistoryDate(status.date)
+  const facts = [
+    status.byVoters && approvedOn(t, day),
+    // The day says which election it was; the number adds which question.
+    (!day || petition.question !== null) && questionWords(t, petition),
+    status.chapter
+  ].filter(Boolean)
+  return (
+    <>
+      {facts.length > 0 && <small>{facts.join(" · ")}</small>}
+      {status.key === "noResult" && <small>{t(petitionUnknownWords)}</small>}
+      {/* What the Legislature's own line does not say. */}
+      {ballot && !status.action && status.key !== "noResult" && (
+        <small>{t("stands.petition.fromRecord")}</small>
+      )}
+      {ballot && !status.action && VOTED.has(status.key) && (
+        <small>
+          <External href={ballotResultsUrl(ballot.electionYear)}>
+            {t("stands.petition.official", { year: ballot.electionYear })}
+          </External>
+        </small>
+      )}
+      {ballotQuestions && ballot && (
+        <small>
+          <Internal href={maple.ballotQuestion({ id: ballot.id })}>
+            {t("stands.petition.question")}
+          </Internal>
+        </small>
+      )}
+    </>
   )
 }
 
@@ -596,9 +686,14 @@ export function useStandsSummary(
   action?: string
 } {
   const { t } = useTranslation("billPage")
+  const ballot = useBallotRecord()
   const stands = useMemo(
-    () => whereItStands(bill.history, bill.id, { hearingDate: hearingIso }),
-    [bill.history, bill.id, hearingIso]
+    () =>
+      whereItStands(bill.history, bill.id, {
+        hearingDate: hearingIso,
+        ballot
+      }),
+    [bill.history, bill.id, hearingIso, ballot]
   )
   const kind = documentKind(bill)
   if (kind === "order") {
@@ -615,23 +710,28 @@ export function useStandsSummary(
   if (stands.status) {
     const s = stands.status
     const words = t(stageWords(BILL_PAGE_STATES[s.key]))
-    const text =
-      s.key === "law"
-        ? [words, s.chapter].filter(Boolean).join(", ")
-        : s.key === "supersededBy" && s.billId
-        ? continuesAs(t, formatBillId(s.billId))
-        : s.key === "inConference"
-        ? conferenceSince(t, formatHistoryDate(s.date))
-        : s.key === "returnedWithAmendment"
-        ? t(sentBackAmended)
-        : words
+    const text = s.byVoters
+      ? t(lawByVotersWords)
+      : s.key === "law"
+      ? [words, s.chapter].filter(Boolean).join(", ")
+      : s.key === "supersededBy" && s.billId
+      ? continuesAs(t, formatBillId(s.billId))
+      : s.key === "inConference"
+      ? conferenceSince(t, formatHistoryDate(s.date))
+      : s.key === "returnedWithAmendment"
+      ? t(sentBackAmended)
+      : words
     return { text, action: s.action }
   }
   const furthest = stands.milestones.find(m => m.key === stands.furthest)
-  const committee = stands.milestones.find(
-    m => m.key === "inCommittee"
-  )?.committee
-  const step = BILL_PAGE_STEPS[stands.furthest]
+  const committee = stands.milestones.find(m => m.committee)?.committee
+  const step =
+    stands.furthest === "voted"
+      ? "toVoters"
+      : // A petition has no step for reaching its committee.
+      stands.petition && stands.furthest === "filed"
+      ? "inCommittee"
+      : BILL_PAGE_STEPS[stands.furthest]
   // One chamber's vote is named by the chamber; the second's means both
   // have passed it.
   const text =

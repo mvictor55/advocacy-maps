@@ -78,6 +78,9 @@ export interface BillHistoryUpdateNotificationFields {
     court: string
     billId: string
     subheader: string
+    /** Whether the bill is an initiative petition, whose record reads
+     * differently (shared/initiativePetition.ts). */
+    isPetition?: boolean
     timestamp: FirebaseFirestore.Timestamp
     type: string
     isBillMatch: boolean

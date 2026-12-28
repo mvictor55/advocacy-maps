@@ -28,6 +28,17 @@ describe("kindOf", () => {
     ).toBe("law")
   })
 
+  it("reads the voters' approval, and what ends only the Legislature's part", () => {
+    expect(
+      kindOf(
+        "Approved by people at state election, Chapter 282 of the Acts of 2026",
+        "Joint"
+      )
+    ).toBe("law")
+    expect(kindOf("Placed on file", "House")).toBe("onFile")
+    expect(kindOf("Placed on file", "House", true)).toBe("notEnacted")
+  })
+
   it("reads a vote before a move, and a move before a report", () => {
     expect(
       kindOf(

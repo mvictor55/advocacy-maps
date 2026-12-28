@@ -1,5 +1,6 @@
 import { chunk } from "lodash"
 import { app } from "../firebase"
+import { addBallotRecords } from "./petition"
 import { ThreadBill, unknownRefs } from "./threads"
 
 /**
@@ -123,6 +124,7 @@ export async function readHistories(
       bills.set(bill.id, bill)
     }
   }
+  await addBallotRecords(court, bills.values())
   return bills
 }
 

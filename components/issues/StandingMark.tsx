@@ -1,19 +1,26 @@
-import { ISSUE_STAGES } from "functions/src/shared"
+import type { BillStatusKey, PetitionStanding } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { stageWords } from "../bill/statusWords"
 import type { Stage } from "./stage"
-import { End, standingOf, statusWords } from "./standing"
+import { End, isPetition, standingOf, statusWords } from "./standing"
 
 /**
- * How far a proposal got, drawn as five steps and said in words. The lists
+ * How far a proposal got, drawn as steps and said in words: five for a bill,
+ * three for an initiative petition. The lists
  * show it small, beside each proposal; a proposal's own page shows it large,
  * with each step named.
  *
  * A conference committee is not a step of its own: few bills need one, and
  * both chambers have passed a bill that goes to one.
  */
-const TRACK = ["hearing", "reported", "passedOne", "passedBoth", "law"] as const
+const TRACK: BillStatusKey[] = [
+  "heard",
+  "advanced",
+  "passedOne",
+  "passedBoth",
+  "law"
+]
 
 const REACHED: Record<Stage, number> = {
   filed: 0,
@@ -25,11 +32,34 @@ const REACHED: Record<Stage, number> = {
   law: 5
 }
 
+/** An initiative petition's own steps. No committee sends it on, and neither
+ * chamber passes it. */
+const PETITION_TRACK: BillStatusKey[] = ["heard", "toVoters", "law"]
+
+const PETITION_REACHED: Record<PetitionStanding, number> = {
+  before: 1,
+  noResult: 1,
+  notOnBallot: 1,
+  toVoters: 2,
+  rejected: 2,
+  approved: 3
+}
+
+/** The steps to draw and how many are taken. */
+const trackOf = ({ stage, end }: Standing) =>
+  // One a chamber did pass takes the steps of any bill.
+  isPetition(end) && !["passedOne", "passedBoth", "conference"].includes(stage)
+    ? {
+        track: PETITION_TRACK,
+        reached: stage === "filed" ? 0 : PETITION_REACHED[end]
+      }
+    : { track: TRACK, reached: REACHED[stage] }
+
 /** The steps, each a bar. A proposal set aside, or left when its session
  * ended, keeps the steps it took, in gray: it is not on its way any more. */
-const Bars = styled.span`
+const Bars = styled.span<{ $steps: number }>`
   display: grid;
-  grid-template-columns: repeat(${TRACK.length}, minmax(0, 1fr));
+  grid-template-columns: repeat(${p => p.$steps}, minmax(0, 1fr));
   gap: 3px;
 
   i {
@@ -69,6 +99,9 @@ type Standing = {
 
 const hasEnded = ({ stage, end, over }: Standing) => {
   const standing = standingOf(stage, end)
+  // A petition does not end with the session, and the record may not say
+  // that it has ended at all.
+  if (standing === "petition") return false
   return standing === "aside" || (Boolean(over) && standing !== "law")
 }
 
@@ -77,11 +110,12 @@ const hasEnded = ({ stage, end, over }: Standing) => {
 export function StandingMark({ stage, end, over = false }: Standing) {
   const { t } = useTranslation("issues")
   const ended = hasEnded({ stage, end, over })
+  const { track, reached } = trackOf({ stage, end })
   return (
     <span>
-      <Bars aria-hidden="true" data-ended={ended}>
-        {TRACK.map((step, i) => (
-          <i key={step} data-on={i < REACHED[stage]} />
+      <Bars aria-hidden="true" data-ended={ended} $steps={track.length}>
+        {track.map((step, i) => (
+          <i key={step} data-on={i < reached} />
         ))}
       </Bars>
       <Words data-ended={ended}>{t(statusWords(stage, end, over))}</Words>
@@ -122,14 +156,15 @@ const Large = styled(Bars)`
 export function StandingTrack({ stage, end, over = false }: Standing) {
   const { t } = useTranslation("issues")
   const ended = hasEnded({ stage, end, over })
+  const { track, reached } = trackOf({ stage, end })
   return (
-    <Large aria-hidden="true" data-ended={ended}>
-      {TRACK.map((step, i) => {
-        const on = i < REACHED[stage]
+    <Large aria-hidden="true" data-ended={ended} $steps={track.length}>
+      {track.map((step, i) => {
+        const on = i < reached
         return (
           <span key={step} data-on={on}>
             <i data-on={on} />
-            {t(stageWords(ISSUE_STAGES[step]))}
+            {t(stageWords(step))}
           </span>
         )
       })}

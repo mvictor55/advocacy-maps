@@ -31,6 +31,41 @@ const bills = new Map(
     bill("H50", [
       ["House", "Accompanied by H4"],
       ["House", "Passed to be engrossed"]
+    ]),
+    // Initiative petitions: one with the voters' approval on its own record,
+    // one with it on its ballot question's alone, and one with neither.
+    bill("H5", [
+      [
+        "House",
+        "Referred to the Special Joint Committee on Initiative Petitions"
+      ],
+      ["House", "Placed on file"],
+      [
+        "Joint",
+        "Approved by people at state election, Chapter 282 of the Acts of 2026"
+      ]
+    ]),
+    {
+      ...bill("H6", [
+        [
+          "House",
+          "Referred to the Special Joint Committee on Initiative Petitions"
+        ],
+        ["House", "Placed on file"]
+      ]),
+      ballot: {
+        id: "23-00",
+        electionYear: 2024,
+        ballotStatus: "accepted" as const,
+        ballotQuestionNumber: 3
+      }
+    },
+    bill("H7", [
+      [
+        "House",
+        "Referred to the Special Joint Committee on Initiative Petitions"
+      ],
+      ["House", "Placed on file"]
     ])
   ].map(b => [b.id, b])
 )
@@ -61,6 +96,17 @@ describe("progressReader", () => {
       passedBoth: 0,
       law: 0,
       study: 1
+    })
+  })
+
+  it("counts a petition the voters approved as law, and as no step it never took", () => {
+    expect(progress(["H5", "H6", "H7"])).toEqual({
+      heard: 3,
+      reported: 0,
+      passedOne: 0,
+      passedBoth: 0,
+      law: 2,
+      study: 0
     })
   })
 

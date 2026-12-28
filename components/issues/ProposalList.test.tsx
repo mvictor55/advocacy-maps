@@ -98,6 +98,21 @@ describe("ProposalList", () => {
     ).toBeDisabled()
   })
 
+  it("names the petitions with no known result only where there are some", () => {
+    const { unmount } = show([...many(12), proposal(50, { stage: "law" })])
+    expect(
+      screen.queryByRole("button", { name: /billStatus:group\.petition/ })
+    ).not.toBeInTheDocument()
+    unmount()
+    show([...many(12), proposal(50, { end: "noResult" })])
+    fireEvent.click(
+      screen.getByRole("button", { name: /billStatus:group\.petition/ })
+    )
+    expect(rows().map(a => a.textContent)).toEqual(["Pond 50"])
+    expect(screen.getByText(/list\.means\.petition/)).toBeInTheDocument()
+    expect(screen.getByText("billStatus:stage.noResult")).toBeInTheDocument()
+  })
+
   it("opens on statewide proposals, and keeps the local ones a tap away", () => {
     show([...many(10), proposal(50, { local: true })])
     expect(rows()).toHaveLength(10)

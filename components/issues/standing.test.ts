@@ -1,4 +1,11 @@
-import { endIn, endOf, standingOf, statusKey, statusWords } from "./standing"
+import {
+  asPetition,
+  endIn,
+  endOf,
+  standingOf,
+  statusKey,
+  statusWords
+} from "./standing"
 
 describe("standingOf", () => {
   it("groups the steps a proposal can reach", () => {
@@ -43,6 +50,65 @@ describe("endIn", () => {
     expect(endIn("Report placed on file")).toBeNull()
     // A vote counts for more: what a chamber passed is not set aside.
     expect(standingOf("passedOne", "onFile")).toBe("passed")
+  })
+})
+
+describe("an initiative petition's standing", () => {
+  const petition = (standing: "approved" | "rejected" | "before") => ({
+    standing,
+    question: null,
+    year: null
+  })
+
+  it("is law once the voters approved it, though its bill was placed on file", () => {
+    expect(asPetition(petition("approved"), "hearing", "onFile")).toEqual({
+      stage: "law",
+      end: "approved"
+    })
+    expect(standingOf("law", "approved")).toBe("law")
+    expect(statusWords("law", "approved", true)).toBe("billStatus:stage.law")
+  })
+
+  it("is with those set aside if they rejected it or never had it", () => {
+    for (const end of ["rejected", "notOnBallot"] as const) {
+      expect(standingOf("hearing", end)).toBe("aside")
+      expect(statusWords("hearing", end, true)).toBe(`billStatus:stage.${end}`)
+    }
+    // Their vote is the last word, whatever a chamber did.
+    expect(standingOf("passedOne", "rejected")).toBe("aside")
+  })
+
+  it("is in a group of its own until there is a result", () => {
+    for (const end of ["toVoters", "noResult"] as const) {
+      expect(standingOf("hearing", end)).toBe("petition")
+      expect(statusWords("hearing", end, false)).toBe(`billStatus:stage.${end}`)
+    }
+  })
+
+  it("is told like any bill while the Legislature has it", () => {
+    expect(standingOf("hearing", "before")).toBe("waiting")
+    expect(statusWords("hearing", "before", false)).toBe(
+      "billStatus:waiting.heard"
+    )
+  })
+
+  it("leaves every other bill as it was", () => {
+    expect(asPetition(null, "hearing", "onFile")).toEqual({
+      stage: "hearing",
+      end: "onFile"
+    })
+    expect(standingOf("hearing", "onFile")).toBe("aside")
+  })
+
+  it("is the thread's end, before its bill's last line", () => {
+    const onFile = { outcome: null, latestAction: { action: "Placed on file" } }
+    expect(
+      endOf({
+        carriedBy: onFile,
+        heard: [onFile],
+        petition: petition("rejected")
+      })
+    ).toBe("rejected")
   })
 })
 

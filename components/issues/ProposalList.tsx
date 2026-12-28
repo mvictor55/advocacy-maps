@@ -103,13 +103,13 @@ const Over = styled.div`
 
 /** Where the proposals stand, as a row of counts that are also the filter:
  * the same five in the same order on every page. */
-const Standings = styled.div`
+const Standings = styled.div<{ $groups: number }>`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
 
   @media (min-width: 48rem) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(${p => p.$groups + 1}, minmax(0, 1fr));
   }
 `
 
@@ -478,6 +478,13 @@ export function ProposalList({
   // Early in a session nothing has moved, and a row of zeros says little.
   const spread =
     at !== null || new Set(proposals.map(standingOfProposal)).size > 1
+  // Few lists have an initiative petition, so only those name the group.
+  const groups = STANDINGS.filter(
+    s =>
+      s !== "petition" ||
+      at === s ||
+      proposals.some(p => standingOfProposal(p) === s)
+  )
 
   return (
     <div>
@@ -513,7 +520,11 @@ export function ProposalList({
             )}
           </Tools>
           {spread && (
-            <Standings role="group" aria-label={t("list.standing_label")}>
+            <Standings
+              role="group"
+              aria-label={t("list.standing_label")}
+              $groups={groups.length}
+            >
               <Choice
                 type="button"
                 aria-pressed={at === null}
@@ -522,7 +533,7 @@ export function ProposalList({
                 <strong>{placed.length}</strong>
                 <span>{t("list.standing.all")}</span>
               </Choice>
-              {STANDINGS.map(standing => (
+              {groups.map(standing => (
                 <Choice
                   key={standing}
                   type="button"

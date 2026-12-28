@@ -13,6 +13,7 @@ import {
   STATUS_WORDS,
   WAITING_STEPS
 } from "functions/src/shared/billStatus"
+import type { PetitionStanding } from "functions/src/shared/initiativePetition"
 import i18next from "i18next"
 import { Stage as TrackerStage } from "../db/useBillStatus"
 import { JOURNEY_KINDS } from "../issues/journey"
@@ -22,17 +23,22 @@ import { statusWords } from "../issues/standing"
 import { STEPS } from "../LegislatorProfile/data/billStage"
 import {
   adoptedWords,
+  approvedOn,
   atCommittee,
   conferenceSince,
   continuesAs,
   groupWords,
   inPartWords,
+  lawByVotersWords,
   passedBy,
+  petitionUnknownWords,
+  questionWords,
   recordedAs,
   secondCommittee,
   sentBackAmended,
   stageWords,
   STATUS_NAMESPACE,
+  voteWords,
   waitingWords,
   wentToConferenceWords
 } from "./statusWords"
@@ -85,6 +91,32 @@ describe("the one set of words for where a bill stands", () => {
       wentToConferenceWords
     ])
       said(key)
+  })
+
+  it("tells how a vote on an initiative petition came out", () => {
+    const petition = (standing: PetitionStanding, question: number | null) => ({
+      standing,
+      question,
+      year: 2026
+    })
+    expect(t(voteWords(petition("approved", 4)))).toBe("Approved by voters")
+    expect(t(voteWords(petition("rejected", 7)))).toBe("Rejected by voters")
+    expect(t(voteWords(petition("toVoters", 7)))).toBe(
+      "Approved or rejected by voters"
+    )
+    expect(t(lawByVotersWords)).toBe("Became law, approved by voters")
+    expect(approvedOn(t, "Nov 3, 2026")).toBe(
+      "Approved by voters on Nov 3, 2026"
+    )
+    expect(approvedOn(t, "")).toBe("Approved by voters")
+    expect(questionWords(t, petition("approved", 4))).toBe(
+      "Question 4, November 2026"
+    )
+    expect(questionWords(t, petition("toVoters", null))).toBe(
+      "On the November 2026 ballot"
+    )
+    expect(questionWords(t, { question: null, year: null })).toBeNull()
+    said(petitionUnknownWords)
   })
 
   it("fills in the chamber, committee, bill and date", () => {
@@ -147,7 +179,12 @@ describe("each page's own states, in the one set of words", () => {
       adverseReport: "A committee recommended against it", // Reported "ought not to pass"
       vetoed: "Vetoed by the Governor",
       returnedWithAmendment: "Sent back by the Governor", // Returned by the Governor with an amendment
-      inConference: "In a conference committee" // In conference committee since ...
+      inConference: "In a conference committee", // In conference committee since ...
+      // An initiative petition's own.
+      sentToVoters: "Sent to the voters",
+      rejectedByVoters: "Rejected by voters",
+      notOnBallot: "Did not go on the ballot",
+      noResult: "Initiative petition: MAPLE doesn't have the result"
     }
     for (const [state, words] of Object.entries(now))
       expect(t(stageWords(BILL_PAGE_STATES[state as StatusKey]))).toBe(words)
@@ -213,6 +250,7 @@ describe("each page's own states, in the one set of words", () => {
       "Passed a chamber",
       "Advanced by a committee", // Advanced by committee
       "No decision yet",
+      "Petition, result not known",
       "Set aside"
     ])
     expect(t(groupWords("waiting", true))).toBe("Never decided")
@@ -262,7 +300,13 @@ describe("each page's own states, in the one set of words", () => {
     })
     // The rest are events on the way, which keep the page's own words.
     const own = JOURNEY_KINDS.filter(kind => !(kind in JOURNEY_STEPS))
-    expect(own).toEqual(["moved", "enacted", "conference", "conferenceReport"])
+    expect(own).toEqual([
+      "moved",
+      "enacted",
+      "conference",
+      "conferenceReport",
+      "notEnacted"
+    ])
     for (const kind of own)
       expect(t(`issues:thread.kind.${kind}_plain`)).not.toContain("thread.kind")
   })

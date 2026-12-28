@@ -1,4 +1,11 @@
 import { BillHistory } from "components/db"
+import {
+  approvedByVoters,
+  BallotRecord,
+  Petition,
+  petitionCommitteeIn,
+  readPetition
+} from "functions/src/shared"
 import { isRollCall, parseRollCallLine, RollCall } from "./rollCalls"
 import { oneLineActionText } from "./v2/actionText"
 import { todayInMassachusetts } from "./v2/dates"
@@ -28,7 +35,24 @@ export const MILESTONES = [
   "toGovernor",
   "law"
 ] as const
-export type MilestoneKey = (typeof MILESTONES)[number]
+
+/**
+ * An initiative petition's own path. It is filed, a special committee hears
+ * it, and it goes to the voters: it takes no step in either chamber or with
+ * the Governor. One a chamber did vote on has that vote as well.
+ */
+export const PETITION_MILESTONES = [
+  "filed",
+  "heard",
+  "passedFirst",
+  "passedSecond",
+  "toVoters",
+  "voted"
+] as const
+
+export type MilestoneKey =
+  | (typeof MILESTONES)[number]
+  | (typeof PETITION_MILESTONES)[number]
 
 export type Milestone = {
   key: MilestoneKey
@@ -38,7 +62,8 @@ export type Milestone = {
   /** The line the milestone was read from, as recorded. */
   action?: string
   branch?: string
-  /** For `inCommittee`: the committee's name. */
+  /** For `inCommittee`: the committee's name. For a petition's `heard`: the
+   * special committee's, in full. */
   committee?: string
   /** For the two floor milestones: which branch. */
   passedBranch?: Branch
@@ -58,11 +83,17 @@ export type StatusKey =
   | "vetoed"
   | "returnedWithAmendment"
   | "inConference"
+  // An initiative petition's own.
+  | "sentToVoters"
+  | "rejectedByVoters"
+  | "notOnBallot"
+  | "noResult"
 
 export type Status = {
   key: StatusKey
-  /** The line the status was read from, as recorded. */
-  action: string
+  /** The line the status was read from, as recorded. None for what the
+   * record of a petition's ballot question says, or for what neither does. */
+  action?: string
   date?: string | null
   /** `supersededBy`: the number the text continues under; `sentToStudy`:
    * the study order's number. */
@@ -71,6 +102,8 @@ export type Status = {
   chapter?: string
   /** `law`: signed in part (budget item vetoes). */
   inPart?: boolean
+  /** `law`: approved by the voters, not signed by the Governor. */
+  byVoters?: boolean
 }
 
 export type WhereItStands = {
@@ -80,6 +113,8 @@ export type WhereItStands = {
   /** The furthest milestone reached. */
   furthest: MilestoneKey
   status?: Status
+  /** For an initiative petition: where it stands with the voters. */
+  petition?: Petition
   /** The committee of one branch (House Ways and Means, say) the bill was
    * first sent to after a joint committee had it: its second committee. */
   secondCommittee?: {
@@ -98,6 +133,8 @@ export type ReadAt = {
    * "YYYY-MM-DD", where the page has one. The history's notices are read
    * as well. */
   hearingDate?: string
+  /** For an initiative petition: the record of its ballot question. */
+  ballot?: BallotRecord | null
 }
 
 const ADOPTED = /^adopted|read and adopted|order adopted|^report accepted/i
@@ -147,7 +184,7 @@ const RETURN_RESOLVED =
 export function whereItStands(
   history: BillHistory,
   billId: string,
-  { today = todayInMassachusetts(), hearingDate }: ReadAt = {}
+  { today = todayInMassachusetts(), hearingDate, ballot }: ReadAt = {}
 ): WhereItStands {
   const lines = history.map((h, i) => ({
     text: clean(h.Action),
@@ -252,16 +289,11 @@ export function whereItStands(
     if (LAID_BEFORE.test(t) || enactedBy.size === 2) set("toGovernor", l)
     if (SIGNED.test(t)) {
       set("law", l)
-      const chapter = CHAPTER.exec(t)
       setStatus({
         key: "law",
         action: t,
         date: l.date,
-        chapter: chapter
-          ? `Chapter ${chapter[1]} of the ${
-              chapter[2][0].toUpperCase() + chapter[2].slice(1).toLowerCase()
-            } of ${chapter[3]}`
-          : undefined,
+        chapter: chapterIn(t),
         inPart: /\(in part\)/i.test(t)
       })
     }
@@ -320,12 +352,94 @@ export function whereItStands(
   if (!status && returned) status = returned
   if (!status && conference) status = conference
 
+  const petition = readPetition(
+    lines.map(l => l.text),
+    ballot,
+    today
+  )
+  if (petition) return whereAPetitionStands(petition, lines, reached, origin)
+
   const milestones: Milestone[] = MILESTONES.map(
     key => reached.get(key) ?? { key, reached: false }
   )
   const furthest =
     [...MILESTONES].reverse().find(k => reached.has(k)) ?? "filed"
   return { origin, milestones, furthest, status, secondCommittee }
+}
+
+/** "Chapter 20 of the Acts of 2026", as a line of the record has it. */
+function chapterIn(text: string): string | undefined {
+  const chapter = CHAPTER.exec(text)
+  return chapter
+    ? `Chapter ${chapter[1]} of the ${
+        chapter[2][0].toUpperCase() + chapter[2].slice(1).toLowerCase()
+      } of ${chapter[3]}`
+    : undefined
+}
+
+const PETITION_STATUS: Record<
+  Exclude<Petition["standing"], "before">,
+  StatusKey
+> = {
+  toVoters: "sentToVoters",
+  approved: "law",
+  rejected: "rejectedByVoters",
+  notOnBallot: "notOnBallot",
+  noResult: "noResult"
+}
+
+/**
+ * An initiative petition, on its own path. "Placed on file" and the special
+ * committee's report end the Legislature's part, not the petition, so neither
+ * is where it stands.
+ */
+function whereAPetitionStands(
+  petition: Petition,
+  lines: { text: string; date: string | null }[],
+  reached: Map<MilestoneKey, Milestone>,
+  origin: Branch
+): WhereItStands {
+  const { standing } = petition
+  const approval = lines.find(l => approvedByVoters(l.text))
+  const committee = lines
+    .map(l => petitionCommitteeIn(l.text))
+    .find((name): name is string => !!name)
+  const voted = standing === "approved" || standing === "rejected"
+  const milestones = PETITION_MILESTONES.flatMap((key): Milestone[] => {
+    const known = reached.get(key)
+    if (key === "heard")
+      return [{ ...(known ?? { key, reached: false }), committee }]
+    if (key === "toVoters" || key === "voted") {
+      // One that did not go on the ballot has neither step to take.
+      if (standing === "notOnBallot") return []
+      return [
+        key === "toVoters"
+          ? { key, reached: voted || standing === "toVoters" }
+          : voted
+          ? { key, reached: true, date: approval?.date, action: approval?.text }
+          : { key, reached: false }
+      ]
+    }
+    return known ? [known] : []
+  })
+  return {
+    origin,
+    milestones,
+    furthest: milestones.filter(m => m.reached).pop()?.key ?? "filed",
+    petition,
+    status:
+      standing === "before"
+        ? undefined
+        : {
+            key: PETITION_STATUS[standing],
+            ...(standing === "approved" && {
+              byVoters: true,
+              action: approval?.text,
+              date: approval?.date,
+              chapter: approval && chapterIn(approval.text)
+            })
+          }
+  }
 }
 
 /** Which branch each floor milestone names, given the origin. */

@@ -56,7 +56,9 @@ const inOrder = (a: BillMove, b: BillMove) =>
 function stepsOf(moves: BillMove[]): MovedStep[] {
   const steps = new Map<string, BillMove[]>()
   for (const move of moves) {
-    const step = `${move.subheader}\n${move.bodyText.trim()}`
+    const step = `${move.subheader}\n${move.bodyText.trim()}\n${
+      move.isPetition ?? false
+    }`
     steps.set(step, [...(steps.get(step) ?? []), move])
   }
   return [...steps.values()]
@@ -67,7 +69,11 @@ function stepsOf(moves: BillMove[]): MovedStep[] {
     )
     .map(same => {
       const sorted = [...same].sort(inOrder)
-      const read = readStep(same[0].bodyText, same[0].subheader)
+      const read = readStep(
+        same[0].bodyText,
+        same[0].subheader,
+        same[0].isPetition
+      )
       return {
         branch: same[0].subheader,
         action: same[0].bodyText.trim(),

@@ -5,8 +5,8 @@ title: "To election day registration"
 court: 194
 electionYear: 2026
 type: initiative_statute
-ballotStatus: expectedOnBallot
-ballotQuestionNumber: null
+ballotStatus: accepted
+ballotQuestionNumber: 4
 relatedBillIds: []
 description: null
 alertFlag: null
