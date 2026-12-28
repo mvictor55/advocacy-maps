@@ -2,7 +2,7 @@ import "@testing-library/jest-dom"
 import { act, render, screen } from "@testing-library/react"
 import { Bill } from "../db/bills"
 import { ISSUES } from "../getStarted/issues"
-import { PartOfThread } from "./PartOfThread"
+import { PartOfThread, useThreadRead } from "./PartOfThread"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key })
@@ -80,6 +80,37 @@ describe("PartOfThread", () => {
       "href",
       `/issues/194/${issue.key}/5114/H78`
     )
+  })
+
+  it("tells a page when the reading is over, with a thread or without", async () => {
+    const seen: string[] = []
+    const Probe = ({ of, enabled }: { of: Bill; enabled: boolean }) => {
+      const { thread, read } = useThreadRead(of, enabled)
+      seen.push(`${read ? "read" : "reading"}:${thread?.heard ?? "none"}`)
+      return null
+    }
+    mockDocs["events/hearing-5114"] = hearing(194)
+    const heardBill = bill("H78", { hearingIds: ["hearing-5114"] })
+    const first = render(<Probe of={heardBill} enabled />)
+    expect(seen).toEqual(["reading:none"])
+    await act(async () => {})
+    expect(seen[seen.length - 1]).toBe("read:H78")
+    first.unmount()
+
+    // A bill with no thread: read, and none.
+    seen.length = 0
+    const second = render(<Probe of={bill("H1")} enabled />)
+    await act(async () => {})
+    expect(seen[seen.length - 1]).toBe("read:none")
+    second.unmount()
+
+    // Switched off, nothing is read.
+    seen.length = 0
+    mockGetDoc.mockClear()
+    render(<Probe of={heardBill} enabled={false} />)
+    await act(async () => {})
+    expect(seen[seen.length - 1]).toBe("reading:none")
+    expect(mockGetDoc).not.toHaveBeenCalled()
   })
 
   it("shows the thread the page has already read, and reads nothing", async () => {

@@ -6,7 +6,8 @@ import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
-import { PartOfThread, useThreadOfBill } from "components/issues/PartOfThread"
+import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
+import { keepsTopicTags } from "components/issues/threadOfBill"
 import { stageWords } from "components/bill/statusWords"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { TestimonyFormPanel } from "components/publish"
@@ -184,8 +185,10 @@ function BillPageBody({
     return hearings.length || noticed
   }, [bill.hearingIds, bill.history, hearings])
   // The bill's issue and the proposal it is one number of, read once for
-  // the trail under the header and the hearings tile.
-  const thread = useThreadOfBill(bill, flags.issuePages)
+  // the trail under the header, the hearings tile, and the summary, which
+  // leaves out the topic tags where the bill's issue stands in for them.
+  const { thread, read } = useThreadRead(bill, flags.issuePages)
+  const topics = keepsTopicTags(flags, bill, thread, read)
   const heardAs =
     thread && thread.heard !== bill.id
       ? { billId: thread.heard, href: thread.href }
@@ -222,7 +225,14 @@ function BillPageBody({
   ]
 
   const sections: Record<TabKey, ReactNode> = {
-    overview: <OverviewTab bill={bill} draft={draft} hearings={hearings} />,
+    overview: (
+      <OverviewTab
+        bill={bill}
+        draft={draft}
+        hearings={hearings}
+        topics={topics}
+      />
+    ),
     testimony: <TestimonyTab bill={bill} draft={draft} />,
     hearing: (
       <HearingTab
@@ -234,7 +244,7 @@ function BillPageBody({
     ),
     history: <HistoryTab bill={bill} />,
     lobbying: <LobbyingTab bill={bill} />,
-    text: <TextTab bill={bill} summary={!long} />
+    text: <TextTab bill={bill} summary={!long} topics={topics} />
   }
 
   // The long page: land on the section the address names, by its fragment

@@ -56,7 +56,8 @@
   "source": {
     "legislature": "Source: the Legislature's record on malegislature.gov.",
     "testimony": "Source: testimony submitted by MAPLE users.",
-    "ai": "Source: summary and topics written by AI."
+    "ai": "Source: summary and topics written by AI.",
+    "aiSummary": "Source: summary written by AI."
   },
   "overview": {
     "seeAll_one": "See the testimony",

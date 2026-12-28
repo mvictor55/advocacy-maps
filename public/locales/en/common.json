@@ -70,6 +70,7 @@
     "smart_disclaimer3": "<0>How MAPLE uses AI</0>",
     "seeCosponsors": "See {{count}} Cosponsors",
     "smart_summary": "Smart Summary & Tags",
+    "smart_summary_alone": "Smart Summary",
     "smart_tag": "AI Smart Tag",
     "status_and_history": "Status & History",
     "status_history": "Status History",

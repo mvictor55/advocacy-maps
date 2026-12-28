@@ -20,7 +20,7 @@ import { SearchContainer } from "../SearchContainer"
 import { CollapsibleRefinements } from "../CollapsibleRefinements"
 import { SearchErrorBoundary } from "../SearchErrorBoundary"
 import { BillHit } from "./BillHit"
-import { useBillRefinements } from "./useBillRefinements"
+import { TopicsFromAddress, useBillRefinements } from "./useBillRefinements"
 import { SortBy, SortByWithConfigurationItem } from "../SortBy"
 import { getServerConfig, VirtualFilters } from "../common"
 import { billsDefaultSort, billsSearchParams } from "../searchParams"
@@ -95,6 +95,7 @@ export const BillSearch = () => {
         future={{ preserveSharedStateOnUnmount: true }}
       >
         <VirtualFilters type="bill" />
+        <TopicsFromAddress />
         <Layout items={items} />
       </InstantSearch>
     </SearchErrorBoundary>
