@@ -22,6 +22,8 @@ describe("the words for a session", () => {
       billPage.header.session,
       billPage.stands.status.deadAtDissolution,
       billPage.head.description,
+      billPage.lobbying.notCovered,
+      billPage.lobbying.partial,
       common.bill.old_session_years,
       issues.eyebrow,
       issues.money.eyebrow

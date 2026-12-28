@@ -1,10 +1,10 @@
 import { Bill } from "components/db"
+import { sessionYears } from "components/issues/session"
 import { External } from "components/links"
 import { orgPositionBreakdown } from "components/lobbying/activity"
 import { ActivityTable } from "components/lobbying/ActivityTable"
 import { LobbyingAttribution } from "components/lobbying/LobbyingAttribution"
 import { PositionBar } from "components/lobbying/PositionBar"
-import { courtOrdinal } from "components/lobbying/sessions"
 import { BetaTag } from "components/shared/CommonComponents"
 import { isCurrentCourt } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
@@ -34,13 +34,13 @@ export function LobbyingTab({ bill }: { bill: Bill }) {
     case "ready": {
       const { activity, organizations, coverage } = lobbying
       if (organizations === 0) {
-        const ordinal = { courtOrdinal: courtOrdinal(bill.court) }
+        const session = { session: sessionYears(bill.court) }
         body = (
           <Muted>
             {coverage.status === "none"
-              ? t("billPage:lobbying.notCovered", ordinal)
+              ? t("billPage:lobbying.notCovered", session)
               : coverage.status === "partial"
-              ? t("billPage:lobbying.partial", ordinal)
+              ? t("billPage:lobbying.partial", session)
               : isCurrentCourt(bill.court) && coverage.latestYear
               ? t("billPage:lobbying.noneThrough", {
                   year: coverage.latestYear
