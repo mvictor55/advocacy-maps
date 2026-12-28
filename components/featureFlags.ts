@@ -36,7 +36,11 @@ export const FeatureFlags = z.object({
    * collection. Off everywhere until the votes backend is deployed. */
   billVotes: z.boolean().default(false),
   /** Issue pages, which group bills by the hearing they were heard at */
-  issuePages: z.boolean().default(false)
+  issuePages: z.boolean().default(false),
+  /** The 29 issues in place of the older topic tags: the homepage's topics
+   * open the issues page, and a legislator's page lists priorities and bills
+   * by issue. Needs issuePages. The topic tags stay stored either way. */
+  issuesEverywhere: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -65,7 +69,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: true,
     billPageV2: true,
     billVotes: false,
-    issuePages: true
+    issuePages: true,
+    issuesEverywhere: true
   },
   production: {
     testimonyDiffing: false,
@@ -83,7 +88,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billVotes: false,
-    issuePages: false
+    issuePages: false,
+    issuesEverywhere: false
   },
   test: {
     testimonyDiffing: false,
@@ -101,7 +107,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billVotes: false,
-    issuePages: true
+    issuePages: true,
+    issuesEverywhere: false
   }
 }
 

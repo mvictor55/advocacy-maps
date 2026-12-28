@@ -122,7 +122,7 @@ export function LegislatorProfilePage({
   const { finance } = useMembersFinance(court, memberCode)
   const { t } = useTranslation("legislators")
   const { t: tCommon } = useTranslation("common")
-  const { askMaple, legislatorBrief } = useFlags()
+  const { askMaple, legislatorBrief, issuePages, issuesEverywhere } = useFlags()
 
   // The account that manages this page, if the legislator's office has
   // claimed it (./claim.ts). The tabs and sidebar take it in the shape the
@@ -416,6 +416,7 @@ export function LegislatorProfilePage({
         <Row className={`mt-4`}>
           <Col md="9">
             <LegislatorTabs
+              byIssue={issuePages && issuesEverywhere}
               claimed={claim === undefined ? undefined : !!claim}
               court={court}
               district={district}

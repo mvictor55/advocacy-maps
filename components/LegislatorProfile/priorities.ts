@@ -2,8 +2,11 @@
  * A legislator's priorities, as stored on their profile.
  *
  * Each priority is kept in its own fields on `/profiles/{uid}`:
- * `priorityOneIcon`, `priorityOneName`, `priorityOneText`, and the same for
- * Two to Five. This file reads those fields into a list and writes a list
+ * `priorityOneIcon`, `priorityOneIssue`, `priorityOneName`,
+ * `priorityOneText`, and the same for Two to Five. The icon is one of the
+ * older topic tags; the issue is one of MAPLE's issues
+ * (components/getStarted/issues.ts). A priority may have either, both or
+ * neither, and choosing an issue leaves a stored topic tag as it was. This file reads those fields into a list and writes a list
  * back to them, so the page and the form can work with "the priorities"
  * without naming each field.
  */
@@ -29,6 +32,9 @@ export const MAX_PRIORITY_TEXT = 250
 export type Priority = {
   /** The key of a topic icon, or "" for the generic one. */
   icon: string
+  /** The key of one of MAPLE's issues, or "" for none. Shown in place of
+   * the topic icon where it is set. */
+  issue?: string
   /** The name the legislator gave it; "" means show the topic's name. */
   name: string
   text: string
@@ -63,7 +69,13 @@ export function readPriorities(
     const name = clean(profile[`priority${slot}Name`])
     const text = clean(profile[`priority${slot}Text`])
     if (!name && !text) continue
-    priorities.push({ icon: clean(profile[`priority${slot}Icon`]), name, text })
+    const issue = clean(profile[`priority${slot}Issue`])
+    priorities.push({
+      icon: clean(profile[`priority${slot}Icon`]),
+      ...(issue ? { issue } : {}),
+      name,
+      text
+    })
   }
   return priorities
 }
@@ -90,6 +102,7 @@ export function priorityFields<T>(
   PRIORITY_SLOTS.forEach((slot, i) => {
     const p = filled[i]
     fields[`priority${slot}Icon`] = p?.icon?.trim() || cleared
+    fields[`priority${slot}Issue`] = p?.issue?.trim() || cleared
     fields[`priority${slot}Name`] = p?.name?.trim() || cleared
     fields[`priority${slot}Text`] = p?.text?.trim() || cleared
   })

@@ -17,7 +17,14 @@ const emptySummary: MemberBillSummary = {
   recentSponsoredBills: []
 }
 
-export const BillsTab = ({ member }: { member: MemberContent }) => {
+export const BillsTab = ({
+  member,
+  byIssue
+}: {
+  member: MemberContent
+  /** Whether bills are grouped by MAPLE's issues, not the topic tags. */
+  byIssue?: boolean
+}) => {
   const [billSummary, setBillSummary] =
     useState<MemberBillSummary>(emptySummary)
   const [loading, setIsLoading] = useState<boolean>(false)
@@ -120,6 +127,7 @@ export const BillsTab = ({ member }: { member: MemberContent }) => {
       member={member}
       summary={billSummary}
       court={member?.GeneralCourtNumber}
+      byIssue={byIssue}
     />
   )
 }

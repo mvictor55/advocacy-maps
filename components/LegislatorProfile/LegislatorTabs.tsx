@@ -113,6 +113,7 @@ const TabNavItem = ({
 }
 
 export function LegislatorTabs({
+  byIssue,
   claimed,
   court,
   district,
@@ -124,6 +125,9 @@ export function LegislatorTabs({
   finance,
   memberCode
 }: {
+  /** Whether priorities and bills are filed under MAPLE's issues in place of
+   * the older topic tags (the issuesEverywhere flag). */
+  byIssue?: boolean
   /** Whether the legislator's office has claimed the page; `undefined` while
    * that is being read. The Testimony tab opens only on a claimed page. */
   claimed?: boolean
@@ -181,6 +185,7 @@ export function LegislatorTabs({
             legislatorData={legislatorData}
             legislatorId={legislatorId}
             title={shortTitle({ Branch: member.Branch, Name: name })}
+            issuesCourt={byIssue ? court : undefined}
           />
           <RecentActivity court={court} member={member} />
         </>
@@ -189,7 +194,7 @@ export function LegislatorTabs({
     {
       title: t("tabs.bills"),
       eventKey: tabCategories.bills,
-      content: <BillsTab member={member} />
+      content: <BillsTab member={member} byIssue={byIssue} />
     },
     {
       title: t("tabs.elections"),

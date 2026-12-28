@@ -52,18 +52,23 @@ export type Profile = {
    * (components/LegislatorProfile/priorities.ts). */
   inTheirOwnWords?: string
   priorityOneIcon?: string
+  priorityOneIssue?: string
   priorityOneName?: string
   priorityOneText?: string
   priorityTwoIcon?: string
+  priorityTwoIssue?: string
   priorityTwoName?: string
   priorityTwoText?: string
   priorityThreeIcon?: string
+  priorityThreeIssue?: string
   priorityThreeName?: string
   priorityThreeText?: string
   priorityFourIcon?: string
+  priorityFourIssue?: string
   priorityFourName?: string
   priorityFourText?: string
   priorityFiveIcon?: string
+  priorityFiveIssue?: string
   priorityFiveName?: string
   priorityFiveText?: string
 }

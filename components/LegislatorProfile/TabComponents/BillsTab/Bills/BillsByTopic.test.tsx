@@ -5,8 +5,19 @@ import { MemberBillSummary } from "functions/src/members/memberBillSummary"
 import { BillsByTopic } from "./BillsByTopic"
 
 jest.mock("next-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key })
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) =>
+      options?.count === undefined ? key : `${key} ${options.count}`
+  })
 }))
+
+// The hearings and their agendas come from the search index.
+jest.mock("../../../data/loadHearingsHeard", () => ({
+  loadHearingsHeard: jest.fn()
+}))
+const { loadHearingsHeard } = jest.requireMock(
+  "../../../data/loadHearingsHeard"
+)
 
 describe("BillsByTopic", () => {
   const member = { Name: "Test Member" } as unknown as MemberContent
@@ -85,5 +96,77 @@ describe("BillsByTopic", () => {
     ).toBeTruthy()
     expect(screen.getByText("Sponsored topic")).toBeTruthy()
     expect(screen.queryByText("Cosponsored topic")).toBeNull()
+  })
+
+  describe("by issue", () => {
+    // J28 is the Housing committee, J14 Education.
+    const hearing = (
+      id: number,
+      committeeCode: string,
+      label: string,
+      billIds: string[]
+    ) => ({ id, committee: "Joint Committee", committeeCode, label, billIds })
+    const filer = {
+      Name: "Test Member",
+      SponsoredBills: ["H1", "H2"],
+      CoSponsoredBills: ["H2", "H5", "H9"]
+    } as unknown as MemberContent
+
+    beforeEach(() => {
+      loadHearingsHeard.mockResolvedValue([
+        hearing(11, "J28", "Rent and evictions", ["H1", "H2"]),
+        hearing(12, "J14", "School funding", ["H5"])
+      ])
+    })
+
+    it("lists the issues whose hearings heard the bills, each linked to its page", async () => {
+      render(
+        <BillsByTopic summary={summary} court={194} member={filer} byIssue />
+      )
+
+      const housing = await screen.findByRole("link", {
+        name: "catalog.issues.housing"
+      })
+      expect(housing.getAttribute("href")).toBe("/issues/194/housing")
+      expect(
+        screen
+          .getByRole("link", { name: "catalog.issues.schools" })
+          .getAttribute("href")
+      ).toBe("/issues/194/schools")
+      // The hearing that heard them is a way in to its own page.
+      expect(
+        screen
+          .getByRole("link", { name: "Rent and evictions" })
+          .getAttribute("href")
+      ).toBe("/issues/194/housing/11")
+      // H9 has had no hearing under an issue.
+      expect(screen.getByText(/profiles\.byIssue\.unplaced 1/)).toBeTruthy()
+      expect(screen.getByText("profiles.byIssue.title")).toBeTruthy()
+      expect(screen.queryByText("profiles.billsByTopic")).toBeNull()
+    })
+
+    it("follows the sponsored and cosponsored buttons", async () => {
+      render(
+        <BillsByTopic summary={summary} court={194} member={filer} byIssue />
+      )
+      await screen.findByRole("link", { name: "catalog.issues.schools" })
+
+      fireEvent.click(screen.getByRole("button", { name: /billsSponsored/ }))
+
+      expect(
+        screen.getByRole("link", { name: "catalog.issues.housing" })
+      ).toBeTruthy()
+      expect(
+        screen.queryByRole("link", { name: "catalog.issues.schools" })
+      ).toBeNull()
+    })
+
+    it("says so when the hearings can't be read", async () => {
+      loadHearingsHeard.mockRejectedValue(new Error("offline"))
+      render(
+        <BillsByTopic summary={summary} court={194} member={filer} byIssue />
+      )
+      expect(await screen.findByText("profiles.byIssue.failed")).toBeTruthy()
+    })
   })
 })

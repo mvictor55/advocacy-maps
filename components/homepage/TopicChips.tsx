@@ -9,6 +9,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useTranslation } from "next-i18next"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
+import { FeatureFlags, flags } from "components/featureFlags"
 import { Internal } from "components/links"
 import { currentGeneralCourt } from "functions/src/shared"
 import styles from "./Homepage.module.css"
@@ -38,9 +39,24 @@ export const topics = [
 
 export type TopicKey = (typeof topics)[number]["key"]
 
+/** Where a topic's chip leads: its issues on the issues page where the
+ * issues stand in for the topic tags (issuesEverywhere), and otherwise the
+ * bills page with the topic's subtopics selected. */
+export const topicHref = (
+  key: TopicKey,
+  {
+    issuePages,
+    issuesEverywhere
+  }: Pick<FeatureFlags, "issuePages" | "issuesEverywhere"> = flags()
+) =>
+  issuePages && issuesEverywhere
+    ? `/issues#topic-${key}`
+    : topicBillsHref(key, currentGeneralCourt)
+
 /**
  * The topics in the hero's panel. Each is a link, the whole chip and not only
- * its name, to the bills page with the topic's subtopics selected.
+ * its name, to the topic's issues or to the bills page with the topic's
+ * subtopics selected (topicHref).
  *
  * - "list", the default: a tinted disc with its icon, and the topic's name
  *   beside it.
@@ -67,7 +83,7 @@ export default function TopicChips({
           <Internal
             className={styles.topicChip}
             key={key}
-            href={topicBillsHref(key, currentGeneralCourt)}
+            href={topicHref(key)}
           >
             <span
               className={styles.topicChipDisc}

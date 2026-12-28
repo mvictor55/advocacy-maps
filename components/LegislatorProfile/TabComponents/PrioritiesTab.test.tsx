@@ -202,4 +202,87 @@ describe("PrioritiesForm", () => {
       await screen.findByText("priorities.form.failed")
     ).toBeInTheDocument()
   })
+
+  it("files a priority under one of MAPLE's issues where issues are in use", async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined)
+    render(
+      <PrioritiesForm
+        words=""
+        priorities={[]}
+        onSave={onSave}
+        onCancel={jest.fn()}
+        byIssue
+      />
+    )
+    // The 29 issues, under the six homepage topics, in place of the topic tags.
+    const pickers = screen.getAllByLabelText("priorities.form.issue")
+    expect(pickers).toHaveLength(3)
+    expect(screen.queryByLabelText("priorities.form.topic")).toBeNull()
+    expect(pickers[0].querySelectorAll("optgroup").length).toBe(6)
+    expect(pickers[0].querySelectorAll("optgroup option").length).toBe(29)
+
+    await userEvent.selectOptions(pickers[0], "housing")
+    await userEvent.type(
+      screen.getAllByLabelText(/priorities\.form\.text/)[0],
+      "Build homes near transit."
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "priorities.form.save" })
+    )
+
+    // An issue stands in for a name, as a topic tag does.
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+    expect(onSave.mock.calls[0][1][0]).toMatchObject({
+      issue: "housing",
+      name: "",
+      text: "Build homes near transit."
+    })
+  })
+})
+
+describe("a priority filed under an issue", () => {
+  const filed = [
+    { icon: "", issue: "housing", name: "", text: "Build homes." },
+    {
+      icon: "education",
+      issue: "schools",
+      name: "Our schools",
+      text: "Fund them."
+    },
+    { icon: "energy", name: "", text: "Cut heating costs." }
+  ]
+
+  it("is named for the issue and links to the issue's page", () => {
+    render(
+      <PrioritiesView
+        words=""
+        priorities={filed}
+        viewer="visitor"
+        title="Rep. Rowe"
+        issuesCourt={194}
+      />
+    )
+    expect(screen.getByText("catalog.issues.housing")).toBeInTheDocument()
+    expect(screen.getByText("Our schools")).toBeInTheDocument()
+    const links = screen.getAllByRole("link")
+    expect(links.map(a => a.getAttribute("href"))).toEqual([
+      "/issues/194/housing",
+      "/issues/194/schools"
+    ])
+    // A priority still on a topic tag keeps the tag's name and has no link.
+    expect(screen.getByText("bill.icon.energy")).toBeInTheDocument()
+  })
+
+  it("is named but not linked where issues are not in use", () => {
+    render(
+      <PrioritiesView
+        words=""
+        priorities={filed}
+        viewer="visitor"
+        title="Rep. Rowe"
+      />
+    )
+    expect(screen.getByText("catalog.issues.housing")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+  })
 })

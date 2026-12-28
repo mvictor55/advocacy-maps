@@ -87,6 +87,16 @@
     "loadingMsgs": {
       "loading": "Loading bills...",
       "errorLoading": "Error loading bills."
+    },
+    "byIssue": {
+      "title": "Bills by Issue",
+      "failed": "The hearings these bills were heard at couldn't be read. Try again in a moment.",
+      "none": "None of these bills has been heard under one of MAPLE's issues yet.",
+      "how": "A bill is listed under an issue once one of that issue's committee hearings has heard it.",
+      "unplaced_one": "{{count}} of these bills has not been heard under an issue.",
+      "unplaced_other": "{{count}} of these bills have not been heard under an issue.",
+      "moreHearings_one": "and {{count}} more hearing",
+      "moreHearings_other": "and {{count}} more hearings"
     }
   },
   "stateRepresentative": "State Representative",
@@ -155,8 +165,11 @@
       "save": "Save",
       "saving": "Saving…",
       "cancel": "Cancel",
-      "failed": "Your priorities could not be saved. Try again."
-    }
+      "failed": "Your priorities could not be saved. Try again.",
+      "issue": "Issue",
+      "noIssue": "No issue"
+    },
+    "issueLink": "Bills on {{issue}}"
   },
   "record": {
     "common": {

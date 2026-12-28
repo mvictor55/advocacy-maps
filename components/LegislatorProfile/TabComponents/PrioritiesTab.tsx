@@ -1,3 +1,4 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useTranslation } from "next-i18next"
 import { useState } from "react"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
@@ -20,6 +21,9 @@ import {
 } from "../priorities"
 
 import { useAuth } from "components/auth"
+import { isIssue, issueOf, issuesOn } from "components/getStarted/issues"
+import { topics } from "components/homepage/TopicChips"
+import { Internal } from "components/links"
 
 import CommerceIcon from "public/SmartTagIcons/blue-variants/Commerce"
 import CrimeAndLawEnforcementIcon from "public/SmartTagIcons/blue-variants/Crime-and-Law-Enforcement"
@@ -119,9 +123,27 @@ function GenericIcon() {
   )
 }
 
-function PriorityIcon({ icon }: { icon: string }) {
+/** An issue is drawn with the icon of the homepage topic it is under. */
+function IssueIcon({ issue }: { issue: string }) {
+  const topic = isIssue(issue)
+    ? topics.find(t => t.key === issueOf(issue).topic)
+    : undefined
+  return topic ? (
+    <FontAwesomeIcon icon={topic.icon} color="#1a3185" fixedWidth />
+  ) : (
+    <GenericIcon />
+  )
+}
+
+/** A priority's issue where it has one, and otherwise its topic tag. */
+function PriorityIcon({ icon, issue }: { icon: string; issue?: string }) {
+  if (issue && isIssue(issue)) return <IssueIcon issue={issue} />
   return isIcon(icon) ? SVG_MAP[icon] : <GenericIcon />
 }
+
+/** Where an issue's page is, for a session. */
+const issuePageHref = (court: number, issue: string) =>
+  `/issues/${court}/${issue}`
 
 const IconBlock = styled.div`
   width: 34px;
@@ -200,6 +222,12 @@ const PriorityWords = styled.div`
   overflow-wrap: anywhere;
 `
 
+const PriorityIssueLink = styled(Internal)`
+  display: inline-block;
+  font-size: 12px;
+  margin-top: 8px;
+`
+
 const PriorityNote = styled.p`
   font-size: 12px;
   color: #6c757d;
@@ -256,7 +284,8 @@ export function PrioritiesView({
   priorities,
   viewer,
   title,
-  onEdit
+  onEdit,
+  issuesCourt
 }: {
   words: string
   priorities: Priority[]
@@ -264,10 +293,22 @@ export function PrioritiesView({
   /** "Rep. Lastname", for the empty states. */
   title: string
   onEdit?: () => void
+  /** The session whose issue pages a priority's issue links to; without it
+   * an issue is named but not linked. */
+  issuesCourt?: number
 }) {
   const { t } = useTranslation("legislators")
   const { t: tCommon } = useTranslation("common")
+  const { t: tIssues } = useTranslation("issues")
   const empty = !words && priorities.length === 0
+  /** The name the legislator gave, or else the issue's or the topic's. */
+  const nameOf = (p: Priority) =>
+    p.name ||
+    (p.issue && isIssue(p.issue)
+      ? tIssues(`catalog.issues.${p.issue}`)
+      : isIcon(p.icon)
+      ? tCommon(ICON_LABELS[p.icon])
+      : "")
 
   if (viewer === "loading") {
     return (
@@ -335,13 +376,19 @@ export function PrioritiesView({
               <Col as="li" md="4" sm="6" key={i}>
                 <PriorityBlockAlt>
                   <IconBlock>
-                    <PriorityIcon icon={p.icon} />
+                    <PriorityIcon icon={p.icon} issue={p.issue} />
                   </IconBlock>
-                  <PriorityTitleAlt2>
-                    {p.name ||
-                      (isIcon(p.icon) ? tCommon(ICON_LABELS[p.icon]) : "")}
-                  </PriorityTitleAlt2>
+                  <PriorityTitleAlt2>{nameOf(p)}</PriorityTitleAlt2>
                   <PriorityDesc>{p.text}</PriorityDesc>
+                  {issuesCourt !== undefined && p.issue && isIssue(p.issue) && (
+                    <PriorityIssueLink
+                      href={issuePageHref(issuesCourt, p.issue)}
+                    >
+                      {t("priorities.issueLink", {
+                        issue: tIssues(`catalog.issues.${p.issue}`)
+                      })}
+                    </PriorityIssueLink>
+                  )}
                 </PriorityBlockAlt>
               </Col>
             ))}
@@ -366,15 +413,21 @@ export function PrioritiesForm({
   words,
   priorities,
   onSave,
-  onCancel
+  onCancel,
+  byIssue = false
 }: {
   words: string
   priorities: Priority[]
   onSave: (inTheirOwnWords: string, priorities: Priority[]) => Promise<void>
   onCancel: () => void
+  /** Whether a priority is filed under one of MAPLE's issues, in place of
+   * one of the older topic tags. */
+  byIssue?: boolean
 }) {
   const { t } = useTranslation("legislators")
   const { t: tCommon } = useTranslation("common")
+  const { t: tIssues } = useTranslation("issues")
+  const { t: tHome } = useTranslation("homepage")
   const [failed, setFailed] = useState(false)
   const [tooFew, setTooFew] = useState(false)
 
@@ -408,7 +461,10 @@ export function PrioritiesForm({
     let valid = true
     values.priorities.forEach((p, i) => {
       if (!isFilled(p)) return
-      if (!p.name.trim() && !isIcon(p.icon)) {
+      const named = byIssue
+        ? Boolean(p.issue && isIssue(p.issue)) || isIcon(p.icon)
+        : isIcon(p.icon)
+      if (!p.name.trim() && !named) {
         setError(`priorities.${i}.name`, {
           message: t("priorities.form.nameRequired")
         })
@@ -484,24 +540,55 @@ export function PrioritiesForm({
 
             <Row className="g-2">
               <Col md="5">
-                <Form.Group controlId={`priority-${i}-icon`}>
-                  <Form.Label className="small mb-1">
-                    {t("priorities.form.topic")}
-                  </Form.Label>
-                  <div className="d-flex align-items-center gap-2">
-                    <IconBlock className="mb-0">
-                      <PriorityIcon icon={current?.[i]?.icon ?? ""} />
-                    </IconBlock>
-                    <Form.Select {...register(`priorities.${i}.icon`)}>
-                      <option value="">{t("priorities.form.noTopic")}</option>
-                      {Object.entries(ICON_LABELS).map(([key, label]) => (
-                        <option key={key} value={key}>
-                          {tCommon(label)}
-                        </option>
-                      ))}
-                    </Form.Select>
-                  </div>
-                </Form.Group>
+                {byIssue ? (
+                  <Form.Group controlId={`priority-${i}-issue`}>
+                    <Form.Label className="small mb-1">
+                      {t("priorities.form.issue")}
+                    </Form.Label>
+                    <div className="d-flex align-items-center gap-2">
+                      <IconBlock className="mb-0">
+                        <PriorityIcon
+                          icon={current?.[i]?.icon ?? ""}
+                          issue={current?.[i]?.issue}
+                        />
+                      </IconBlock>
+                      <Form.Select {...register(`priorities.${i}.issue`)}>
+                        <option value="">{t("priorities.form.noIssue")}</option>
+                        {topics.map(topic => (
+                          <optgroup
+                            key={topic.key}
+                            label={tHome(`topics.${topic.key}`)}
+                          >
+                            {issuesOn(topic.key).map(issue => (
+                              <option key={issue.key} value={issue.key}>
+                                {tIssues(`catalog.issues.${issue.key}`)}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </Form.Select>
+                    </div>
+                  </Form.Group>
+                ) : (
+                  <Form.Group controlId={`priority-${i}-icon`}>
+                    <Form.Label className="small mb-1">
+                      {t("priorities.form.topic")}
+                    </Form.Label>
+                    <div className="d-flex align-items-center gap-2">
+                      <IconBlock className="mb-0">
+                        <PriorityIcon icon={current?.[i]?.icon ?? ""} />
+                      </IconBlock>
+                      <Form.Select {...register(`priorities.${i}.icon`)}>
+                        <option value="">{t("priorities.form.noTopic")}</option>
+                        {Object.entries(ICON_LABELS).map(([key, label]) => (
+                          <option key={key} value={key}>
+                            {tCommon(label)}
+                          </option>
+                        ))}
+                      </Form.Select>
+                    </div>
+                  </Form.Group>
+                )}
               </Col>
               <Col md="7">
                 <Form.Group controlId={`priority-${i}-name`}>
@@ -585,7 +672,8 @@ export function PrioritiesTab({
   claimed,
   legislatorData,
   legislatorId,
-  title
+  title,
+  issuesCourt
 }: {
   /** Whether the page is claimed; `undefined` while that is being read. */
   claimed?: boolean
@@ -593,6 +681,9 @@ export function PrioritiesTab({
   legislatorId: string
   /** "Rep. Lastname", for the empty states. */
   title: string
+  /** Set where priorities are filed under MAPLE's issues: the session whose
+   * issue pages they link to. */
+  issuesCourt?: number
 }) {
   const { user } = useAuth()
   const userResult = useProfile()
@@ -616,6 +707,7 @@ export function PrioritiesTab({
           setEditing(false)
         }}
         onCancel={() => setEditing(false)}
+        byIssue={issuesCourt !== undefined}
       />
     )
   }
@@ -635,6 +727,7 @@ export function PrioritiesTab({
       }
       title={title}
       onEdit={() => setEditing(true)}
+      issuesCourt={issuesCourt}
     />
   )
 }

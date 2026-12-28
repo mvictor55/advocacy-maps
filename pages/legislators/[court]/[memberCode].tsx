@@ -43,6 +43,9 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
         "auth",
         "common",
         "footer",
+        // The names of the issues and of the topics they are under.
+        "homepage",
+        "issues",
         "learn",
         "legislators",
         "profile",

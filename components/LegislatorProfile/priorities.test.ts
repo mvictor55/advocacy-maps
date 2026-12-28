@@ -108,6 +108,20 @@ describe("priorityFields", () => {
     expect(Object.values(fields)).not.toContain("Name 6")
   })
 
+  it("stores an issue beside the topic tag and reads it back", () => {
+    const priorities = [
+      { icon: "housing", issue: "housing", name: "", text: "Build homes." },
+      { icon: "", issue: "schools", name: "Our schools", text: "Fund them." },
+      { icon: "energy", name: "", text: "Cut heating costs." }
+    ]
+    const fields = priorityFields("", priorities, undefined)
+    expect(fields.priorityOneIcon).toBe("housing")
+    expect(fields.priorityOneIssue).toBe("housing")
+    expect(fields.priorityTwoIssue).toBe("schools")
+    expect(fields.priorityThreeIssue).toBeUndefined()
+    expect(readPriorities(fields)).toEqual(priorities)
+  })
+
   it("round-trips through readPriorities", () => {
     const priorities = [
       { icon: "housing", name: "Lower rents", text: "Build homes." },

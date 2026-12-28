@@ -15,11 +15,14 @@ import { MemberBillSummary } from "functions/src/members/memberBillSummary"
 export function BillsTabContainer({
   member,
   summary,
-  court
+  court,
+  byIssue
 }: {
   member: MemberContent
   summary: MemberBillSummary
   court: number
+  /** Whether bills are grouped by MAPLE's issues, not the topic tags. */
+  byIssue?: boolean
 }) {
   const { t } = useTranslation("legislators")
 
@@ -29,6 +32,7 @@ export function BillsTabContainer({
         summary={summary}
         court={member?.GeneralCourtNumber}
         member={member}
+        byIssue={byIssue}
       />
       <RecentBills
         bills={summary.recentSponsoredBills}

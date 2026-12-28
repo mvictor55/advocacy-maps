@@ -91,6 +91,11 @@ export const StyledSubtopicContainer = styled.div`
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.75rem;
+
+  /* A long name wraps inside its pill, where it used to be cut off. */
+  > a {
+    max-width: 100%;
+  }
 `
 export const StyledSubtopicTag = styled.div`
   display: inline-block;
@@ -99,8 +104,9 @@ export const StyledSubtopicTag = styled.div`
   font-size: 0.8125rem;
   font-weight: 500;
   padding: 0.3rem 0.8rem;
-  border-radius: 9999px;
+  border-radius: 1rem;
   text-decoration: none;
+  overflow-wrap: anywhere;
   &:hover {
     background-color: #152c97;
   }
