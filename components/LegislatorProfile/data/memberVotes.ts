@@ -39,17 +39,51 @@ export type RollCallDetail = MemberVote & {
   pdfUrl: string | null
 }
 
-export type VoteKind = "amendment" | "veto" | "enactment" | "passage" | "other"
+/** What a roll call decided, in the order the wording is tested. */
+export const VOTE_KINDS = [
+  "quorum",
+  "ruling",
+  "veto",
+  "rules",
+  "reconsider",
+  "conference",
+  "emergency",
+  "amendment",
+  "enactment",
+  "passage",
+  "thirdReading",
+  "concurrence",
+  "report",
+  "adoption",
+  "other"
+] as const
+export type VoteKind = (typeof VOTE_KINDS)[number]
 
-/** A label for the motion, read from its wording only. */
+/** The Clerk's wording of each kind of question: "On Enactment", "Passed to
+ * be engrossed", "Question on adoption of the amendment 14", "Shall item
+ * 7004-0109 (...) stand", "QUORUM". The first that fits is the kind. */
+const WORDING: [Exclude<VoteKind, "other">, RegExp][] = [
+  ["quorum", /quorum/i],
+  ["ruling", /(decis\s*ion|ruling) of the chair/i],
+  ["veto", /veto|objections? of|^"?shall item/i],
+  ["rules", /suspen\w* (of )?(the )?rules?/i],
+  ["reconsider", /reconsider/i],
+  ["conference", /conference/i],
+  ["emergency", /emergency preamble/i],
+  ["amendment", /amendment/i],
+  ["enactment", /enact/i],
+  ["passage", /engross|passage|pass(ed|ing)? the bill/i],
+  ["thirdReading", /third reading|read a third/i],
+  ["concurrence", /concurrence/i],
+  ["report", /report/i],
+  ["adoption", /adopt/i]
+]
+
+/** A label for the motion, read from its wording only. The page gives the
+ * kind a plain name ("Final passage") and keeps the wording beside it. */
 export function voteKind(motion: string | null | undefined): VoteKind {
   const m = motion ?? ""
-  if (/amendment/i.test(m)) return "amendment"
-  if (/veto/i.test(m)) return "veto"
-  if (/enact/i.test(m)) return "enactment"
-  if (/engross|passage|pass(ed|ing)? the bill|to be read a third/i.test(m))
-    return "passage"
-  return "other"
+  return WORDING.find(([, wording]) => wording.test(m))?.[0] ?? "other"
 }
 
 export function tallyVotes(votes: Pick<MemberVote, "response">[]) {

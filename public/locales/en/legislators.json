@@ -274,7 +274,7 @@
         "billAction": "Their bill",
         "hearing": "Hearing"
       },
-      "voted": "Voted {{response}}: {{motion}} {{bill}}",
+      "voted": "Voted {{response}}: {{question}}",
       "billLink": "Bill page",
       "hearing_one": "{{committee}} held a hearing on {{count}} bill.",
       "hearing_other": "{{committee}} held a hearing on {{count}} bills."
@@ -338,13 +338,24 @@
       "herBill": "Their bill",
       "rollCall": "Roll call #{{number}}",
       "kind": {
-        "amendment": "Amendment",
-        "veto": "Veto override",
-        "enactment": "Enactment",
-        "passage": "Passage",
-        "other": "Other motion"
+        "quorum": "Attendance check",
+        "ruling": "Upholding a ruling by the chair",
+        "veto": "Overriding the Governor’s veto",
+        "rules": "Setting a rule aside",
+        "reconsider": "Voting again on an earlier decision",
+        "conference": "Accepting the version the House and Senate agreed on",
+        "emergency": "Making the law take effect right away",
+        "amendment": "A change to the bill (an amendment)",
+        "enactment": "Final passage",
+        "passage": "Passing the bill",
+        "thirdReading": "Moving the bill to its next step",
+        "concurrence": "Agreeing to the other chamber’s changes",
+        "report": "Accepting a committee’s report",
+        "adoption": "Adopting an order or resolution",
+        "other": "Other question"
       },
       "motionUnknown": "Motion not recorded",
+      "recorded": "In the record: “{{motion}}”",
       "response": {
         "Yea": "Yea",
         "Nay": "Nay",

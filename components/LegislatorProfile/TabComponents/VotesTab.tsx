@@ -52,9 +52,14 @@ const Vote = styled.li`
     color: var(--maple-text-muted);
   }
 
-  .meta {
+  .meta,
+  .recorded {
     font-size: 0.875rem;
     color: var(--maple-text-muted);
+  }
+
+  .recorded {
+    margin-top: 2px;
   }
 
   h3 {
@@ -246,6 +251,9 @@ function FloorVotes({
                 v.rollCallNumber
               )
               const motion = v.motion ?? cited?.question ?? null
+              // What was decided, in plain words; the Clerk's wording goes
+              // underneath. A question of no known kind keeps its wording.
+              const kind = voteKind(motion)
               const pdf =
                 v.pdfUrl ?? (cited ? rollCallPdfUrl(court, cited) : null)
               const date = v.date
@@ -265,21 +273,29 @@ function FloorVotes({
                         date,
                         t("record.votes.rollCall", {
                           number: v.rollCallNumber
-                        }),
-                        motion
-                          ? t(`record.votes.kind.${voteKind(motion)}`)
-                          : null
+                        })
                       ]
                         .filter(Boolean)
                         .join(" · ")}
                     </div>
-                    <h3>{motion ?? t("record.votes.motionUnknown")}</h3>
+                    <h3>
+                      {!motion
+                        ? t("record.votes.motionUnknown")
+                        : kind === "other"
+                        ? motion
+                        : t(`record.votes.kind.${kind}`)}
+                    </h3>
                     {v.billId && (
                       <div>
                         <Internal href={maple.bill({ court, id: v.billId })}>
                           {formatBillId(v.billId)}
                         </Internal>
                         {v.bill && <> · {v.bill.content.Title}</>}
+                      </div>
+                    )}
+                    {motion && kind !== "other" && (
+                      <div className="recorded">
+                        {t("record.votes.recorded", { motion })}
                       </div>
                     )}
                     {v.billId && leadSet.has(v.billId) && (

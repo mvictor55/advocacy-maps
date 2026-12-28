@@ -2,7 +2,7 @@ import { billStage } from "./billStage"
 import { committeeRole, summarizeHearing } from "./committees"
 import { byNumberDesc } from "./loadBills"
 import { memberCommitteeVotes } from "./memberCommitteeVotes"
-import { tallyVotes, voteKind } from "./memberVotes"
+import { tallyVotes, VOTE_KINDS, voteKind } from "./memberVotes"
 
 const line = (Date: string, Branch: string, Action: string) => ({
   Date,
@@ -95,6 +95,45 @@ describe("votes", () => {
     expect(voteKind("On passing the bill to be engrossed")).toBe("passage")
     expect(voteKind("On the motion to lay on the table")).toBe("other")
     expect(voteKind(null)).toBe("other")
+  })
+
+  it("reads the Clerk's own wordings", () => {
+    const kinds: [string, string][] = [
+      ["Passed to be engrossed", "passage"],
+      ["as amended On passing to be engrossed", "passage"],
+      ["On Engrossment", "passage"],
+      ["Enacted", "enactment"],
+      ["On Enactment Land Taking", "enactment"],
+      ["On passing to be enacted", "enactment"],
+      ["Re-enacted", "enactment"],
+      ["Question on adoption of the amendment 14", "amendment"],
+      ["On adoption of Consolidated Amendment A", "amendment"],
+      ["Amendment #18 (Lastname) rejected", "amendment"],
+      ["On acceptance of conference committee report", "conference"],
+      ["Committee of conference report accepted, in concurrence", "conference"],
+      ["On concurrence", "concurrence"],
+      ["Report accepted, as amended", "report"],
+      ["On adoption of the order", "adoption"],
+      ["On adoption of the resolutions", "adoption"],
+      ["On Ordering to a third reading", "thirdReading"],
+      ["QUORUM", "quorum"],
+      ["\"Shall the decis ion of the Chair stand?'", "ruling"],
+      ["Shall item 7004-0109 (Shelter Workforce Assis", "veto"],
+      [
+        "Question on passing Item 4000-0051, notwithstanding the objections of the Governor",
+        "veto"
+      ],
+      ["Motion (Lastname) to suspend the rules does not prevail", "rules"],
+      ["On reconsideration", "reconsider"],
+      ["On adoption of the emergency preamble", "emergency"]
+    ]
+    for (const [wording, kind] of kinds) expect(voteKind(wording)).toBe(kind)
+  })
+
+  it("has a plain name for every kind of question", () => {
+    const names = require("../../../public/locales/en/legislators.json").record
+      .votes.kind
+    expect(Object.keys(names).sort()).toEqual([...VOTE_KINDS].sort())
   })
 
   it("counts responses", () => {

@@ -10,7 +10,7 @@ import { billStage, latestActionDate } from "../data/billStage"
 import { HearingSummary } from "../data/committees"
 import { byNumberDesc, loadBills } from "../data/loadBills"
 import { memberBillIds } from "../data/memberBills"
-import { loadRollCallDetails, MemberVote } from "../data/memberVotes"
+import { loadRollCallDetails, MemberVote, voteKind } from "../data/memberVotes"
 import { useProfileRecord } from "../data/ProfileRecord"
 import { TabBlock } from "../LegislatorComponents"
 import { Chip, Empty } from "../ProfileUi"
@@ -43,7 +43,8 @@ const Activity = styled.ol`
     padding-top: 0;
   }
 
-  .date {
+  .date,
+  .detail {
     font-size: 13px;
     color: #6c757d;
   }
@@ -68,6 +69,8 @@ type ActivityItem = {
   text: string
   href?: string
   linkText?: string
+  /** A vote's question as the Clerk recorded it, under its plain name. */
+  detail?: string
 }
 
 /**
@@ -85,10 +88,19 @@ function useActivity(
   const { t } = useTranslation("legislators")
   const top = (votes ?? []).slice(0, 3)
   const voteKey = top.map(v => v.id).join(",")
-  const voteDetails = useAsync(
-    () => loadRollCallDetails(top).catch(() => []),
-    [voteKey]
-  )
+  // Each vote with the title of the bill it was on.
+  const voteDetails = useAsync(async () => {
+    const details = await loadRollCallDetails(top).catch(() => [])
+    const ids = [...new Set(details.map(d => d.billId))].filter(
+      (id): id is string => !!id
+    )
+    const voted = ids.length ? await loadBills(court, ids).catch(() => []) : []
+    const titles = new Map(voted.map(b => [b.id, b.content.Title]))
+    return details.map(d => ({
+      ...d,
+      billTitle: d.billId ? titles.get(d.billId) : undefined
+    }))
+  }, [voteKey])
   const leadKey = leadIds.join(",")
   const bills = useAsync(
     (c: number, k: string) =>
@@ -101,19 +113,29 @@ function useActivity(
     const items: ActivityItem[] = []
     for (const v of voteDetails.result ?? []) {
       if (!v.date) continue
+      // The question in plain words, with the Clerk's wording under it; one
+      // of no known kind keeps its wording.
+      const kind = voteKind(v.motion)
       items.push({
         key: v.id,
         iso: v.date.slice(0, 10),
         kind: "floorVote",
         text: t("record.activity.voted", {
           response: t(`record.votes.response.${v.response}`),
-          motion:
-            v.motion ??
-            t("record.votes.rollCall", { number: v.rollCallNumber }),
-          bill: v.billId ? formatBillId(v.billId) : ""
+          question: !v.motion
+            ? t("record.votes.rollCall", { number: v.rollCallNumber })
+            : kind === "other"
+            ? v.motion
+            : t(`record.votes.kind.${kind}`)
         }),
         href: v.billId ? maple.bill({ court, id: v.billId }) : undefined,
-        linkText: v.billId ? formatBillId(v.billId) : undefined
+        linkText: v.billId
+          ? [formatBillId(v.billId), v.billTitle].filter(Boolean).join(" · ")
+          : undefined,
+        detail:
+          v.motion && kind !== "other"
+            ? t("record.votes.recorded", { motion: v.motion })
+            : undefined
       })
     }
     const recent = [...(bills.result ?? [])]
@@ -221,6 +243,7 @@ export function RecentActivity({
                   {a.href && a.linkText && (
                     <Internal href={a.href}>{a.linkText}</Internal>
                   )}
+                  {a.detail && <div className="detail">{a.detail}</div>}
                 </div>
               </li>
             ))}
