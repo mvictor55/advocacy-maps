@@ -1,1 +1,0 @@
-export { scrapeElections } from "./ElectionScraper"

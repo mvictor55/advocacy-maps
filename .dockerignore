@@ -1,7 +1,0 @@
-**/node_modules
-.firebase
-.next
-out
-storybook-static
-.gitsecret
-.git

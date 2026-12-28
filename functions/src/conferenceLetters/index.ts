@@ -1,1 +1,0 @@
-export { mailConferenceLetters } from "./sendLetters"
