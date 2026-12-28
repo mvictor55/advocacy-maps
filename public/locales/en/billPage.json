@@ -3,7 +3,7 @@
     "bills": "Bills"
   },
   "header": {
-    "court": "{{courtOrdinal}} General Court",
+    "session": "{{session}} session",
     "latestAction": "Latest action",
     "latestActionTooltip": "As recorded by the Legislature on {{date}}",
     "noHistory": "The Legislature has recorded no actions on this bill yet.",
@@ -116,10 +116,10 @@
     "none": "No lobbying disclosure in MAPLE's data names this bill.",
     "explorer": "Open in the Lobbying Explorer",
     "loading": "Loading lobbying disclosures…",
-    "notCovered": "MAPLE's lobbying data doesn't cover the {{courtOrdinal}} General Court.",
+    "notCovered": "MAPLE's lobbying data doesn't cover the {{session}} session.",
     "loadError": "The lobbying disclosures couldn't be loaded. Try again later, or open the Lobbying Explorer.",
     "noneThrough": "No lobbying disclosure in MAPLE's data names this bill (data through {{year}}).",
-    "partial": "MAPLE's lobbying data for the {{courtOrdinal}} General Court is incomplete, and no disclosure in it names this bill.",
+    "partial": "MAPLE's lobbying data for the {{session}} session is incomplete, and no disclosure in it names this bill.",
     "showAll": "Show all {{count}} organizations",
     "showFirst": "Show only the first {{shown}}"
   },
@@ -334,6 +334,6 @@
   },
   "head": {
     "title": "{{bill}}: {{title}} | {{maple}}",
-    "description": "{{bill}}, {{court}} General Court: {{status}}. {{title}}"
+    "description": "{{bill}}, {{session}} session: {{status}}. {{title}}"
   }
 }

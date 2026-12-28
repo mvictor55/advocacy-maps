@@ -12,6 +12,7 @@ import { maple } from "../links"
 import { shortTitle } from "./shortTitle"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import { MoneyBill, MoneyGroup, MoneyPageProps, OMNIBUS } from "./moneyBills"
+import { sessionYears } from "./session"
 import { statusWords } from "./standing"
 import { Trail } from "./Trail"
 
@@ -130,7 +131,9 @@ export function MoneyBills({
     <PageColumn>
       <Trail court={court} topic={null} />
       <Card as="header">
-        <Eyebrow>{t("money.eyebrow", { court })}</Eyebrow>
+        <Eyebrow>
+          {t("money.eyebrow", { session: sessionYears(court) })}
+        </Eyebrow>
         <Title>{t("money.title")}</Title>
         <Line>{t("money.lead")}</Line>
       </Card>

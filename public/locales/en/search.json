@@ -62,5 +62,22 @@
   "more_bills": "and {{count}} others",
   "remove_tag": "Remove {{label}}",
   "show_fewer_tags": "Show less",
-  "show_more_tags": "+ {{count}} more"
+  "show_more_tags": "+ {{count}} more",
+  "tag_labels": {
+    "court": "Session",
+    "currentCommittee": "Committee",
+    "committeeName": "Committee",
+    "legislationType": "Document type",
+    "city": "City",
+    "primarySponsor": "Primary sponsor",
+    "cosponsors": "Cosponsor",
+    "authorDisplayName": "Author",
+    "position": "Position",
+    "billId": "Bill",
+    "month": "Month",
+    "year": "Year",
+    "chairNames": "Chair",
+    "hasVideo_yes": "Has video",
+    "hasVideo_no": "No video"
+  }
 }

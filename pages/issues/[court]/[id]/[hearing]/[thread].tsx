@@ -3,6 +3,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
 import { threadHref } from "components/issues/catalog"
+import { threadHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { loadThreadPage, ThreadPageProps } from "components/issues/loadThread"
 import { ThreadPage, threadTitle } from "components/issues/ThreadPage"
@@ -18,7 +19,7 @@ const Query = z.object({
 
 export default createPage<ThreadPageProps>({
   titleI18nKey: "titles.issue",
-  head: props => ({ title: threadTitle(props) }),
+  head: (props, t) => threadHead(threadTitle(props), props, t),
   Page: props => (
     <>
       <IssueBetaBanner />

@@ -3,6 +3,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
 import { IssueOutlineRead, loadIssueOutline } from "components/issues/catalog"
+import { catalogIssueHead, writtenIssueHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { IssueOutline } from "components/issues/IssueCatalog"
 import { IssueDetails } from "components/issues/IssueDetails"
@@ -25,11 +26,11 @@ type Props =
 
 export default createPage<Props>({
   titleI18nKey: "titles.issue",
-  head: props =>
+  head: (props, t) =>
     props.view === "written"
-      ? { title: props.issue.name, description: props.issue.description }
+      ? writtenIssueHead(props.issue, t)
       : props.title
-      ? { title: props.title }
+      ? catalogIssueHead({ court: props.court, issueKey: props.issue.key }, t)
       : {},
   Page: props => (
     <>
@@ -80,8 +81,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
 
   const outline = await loadIssueOutline(court, id)
   if (!outline) return { notFound: true }
-  // A catalog issue's name is a translation, which the page's head cannot
-  // read, so it is passed along.
+  // A catalog issue's name is a translation. It is passed along so that the
+  // page's head says nothing of its own for an issue that has no name.
   const names =
     translations._nextI18Next?.initialI18nStore?.[locale]?.issues?.catalog
       ?.issues ?? {}

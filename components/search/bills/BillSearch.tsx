@@ -31,6 +31,7 @@ import {
 } from "./useBillSort"
 import { FC, useState } from "react"
 import { pathToSearchState, searchStateToUrl } from "../routingHelpers"
+import { useTagLabels } from "../tagLabels"
 
 const searchClient = new TypesenseInstantSearchAdapter({
   server: getServerConfig(),
@@ -180,6 +181,7 @@ const Layout: FC<
 > = ({ items }) => {
   const refinements = useBillRefinements()
   const status = useSearchStatus()
+  const tagLabels = useTagLabels(extractLastSegmentOfRefinements)
 
   const { t } = useTranslation("search")
 
@@ -199,7 +201,7 @@ const Layout: FC<
         </RefinementRow>
         <CollapsibleRefinements
           excludedAttributes={["nextHearingAt"]}
-          transformItems={extractLastSegmentOfRefinements}
+          transformItems={tagLabels}
         />
       </ControlsBar>
       <Row>

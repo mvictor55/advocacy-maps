@@ -10,7 +10,7 @@ import {
   LegislatorLink,
   maple
 } from "components/links"
-import { courtOrdinal } from "components/lobbying/sessions"
+import { sessionYears } from "components/issues/session"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { fromUnixTime } from "date-fns"
 import { last } from "lodash"
@@ -241,8 +241,8 @@ export function BillHeader({
               {formatBillId(bill.id)}
             </External>
             {" · "}
-            {t("billPage:header.court", {
-              courtOrdinal: courtOrdinal(bill.court)
+            {t("billPage:header.session", {
+              session: sessionYears(bill.court)
             })}
           </NumberLine>
           <Title>{bill.content.Title}</Title>

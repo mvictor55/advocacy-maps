@@ -21,11 +21,16 @@ export type ShareMeta = {
 }
 
 /**
- * A title and description worked out from a page's props, for pages such as
- * a bill's whose title depends on what they show. Either one, when given,
- * replaces the one from `titleI18nKey`, `share` or the site's default.
+ * A title, description and picture worked out from a page's props, for pages
+ * such as a bill's whose title depends on what they show. A title or
+ * description, when given, replaces the one from `titleI18nKey`, `share` or
+ * the site's default.
+ *
+ * `image` is the picture a link preview shows beside the title: a path in
+ * `public/` or a full address. It is shown small, so it need not be the size
+ * a `share` picture is; a page with `share` keeps that picture.
  */
-export type HeadMeta = { title?: string; description?: string }
+export type HeadMeta = { title?: string; description?: string; image?: string }
 
 export type HeadFromProps<P> = (props: P, t: TFunction) => HeadMeta
 
@@ -65,6 +70,7 @@ export const PageHead = <P,>({
   // list point search engines at the list itself.
   const path = share?.path ?? asPath.split(/[?#]/)[0]
   const url = `${SITE_URL}${path}`
+  const picture = share?.image ?? meta?.image
 
   return (
     <Head>
@@ -78,8 +84,11 @@ export const PageHead = <P,>({
       {/* A fallback page's path is still its route pattern, not a URL. */}
       {!isFallback && <meta property="og:url" content={url} />}
       {!isFallback && <link rel="canonical" href={url} />}
-      {share && (
-        <meta property="og:image" content={`${SITE_URL}${share.image}`} />
+      {picture && (
+        <meta
+          property="og:image"
+          content={picture.startsWith("/") ? `${SITE_URL}${picture}` : picture}
+        />
       )}
       {share && <meta property="og:image:width" content="1200" />}
       {share && <meta property="og:image:height" content="627" />}

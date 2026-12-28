@@ -17,6 +17,7 @@ import { Col, Form, Row } from "../../bootstrap"
 import { NoResults } from "../NoResults"
 import { ResultCount } from "../ResultCount"
 import { SearchContainer } from "../SearchContainer"
+import { CollapsibleRefinements } from "../CollapsibleRefinements"
 import { SearchErrorBoundary } from "../SearchErrorBoundary"
 import { SortBy } from "../SortBy"
 import { getServerConfig, VirtualFilters } from "../common"
@@ -30,6 +31,8 @@ import { useTestimonyRefinements } from "./useTestimonyRefinements"
 import { FilterLabel, FilterSection } from "../useRefinements"
 import { FollowContext, OrgFollowStatus } from "components/shared/FollowContext"
 import { pathToSearchState, searchStateToUrl } from "../routingHelpers"
+import { useTagLabels } from "../tagLabels"
+import { useFlags } from "components/featureFlags"
 import { useTranslation } from "next-i18next"
 
 /** The InstantSearch index name of the default (Newest) sort: the bare
@@ -208,6 +211,8 @@ const Layout = () => {
     </AuthorTypeFilterSection>
   )
   const refinements = useTestimonyRefinements(authorTypeFilter)
+  const { livePagePolish } = useFlags()
+  const tagLabels = useTagLabels()
 
   const [followStatus, setFollowStatus] = useState<OrgFollowStatus>({})
 
@@ -226,7 +231,16 @@ const Layout = () => {
               />
               {refinements.show}
             </RefinementRow>
-            <CurrentRefinements excludedAttributes={["authorRole"]} />
+            {/* The filters in plain words, drawn as Browse Bills draws
+                its own; InstantSearch's own tags where that is off. */}
+            {livePagePolish ? (
+              <CollapsibleRefinements
+                excludedAttributes={["authorRole"]}
+                transformItems={tagLabels}
+              />
+            ) : (
+              <CurrentRefinements excludedAttributes={["authorRole"]} />
+            )}
           </ControlsBar>
           <Row>
             <Col xs={0} lg={3} className="search-filter-column">

@@ -1,6 +1,9 @@
 /** The public production site, for links and share tags that must be absolute.
  * The bare domain redirects here, so canonical URLs must use this host. */
 export const SITE_URL = "https://www.mapletestimony.org"
+/** MAPLE's logo, a file in `public/`: the picture a link preview shows for a
+ * page that has no picture of its own. */
+export const SITE_PICTURE = "/maple-logo.png"
 /** The SendGrid-hosted signup form. Share /newsletter rather than this URL. */
 export const NEWSLETTER_SIGNUP_URL =
   "https://cdn.forms-content.sg-form.com/66e4c174-72e5-11f0-847b-fe4d8dd139cf"

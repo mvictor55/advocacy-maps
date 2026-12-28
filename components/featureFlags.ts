@@ -72,7 +72,12 @@ export const FeatureFlags = z.object({
   /** The Community Health page opens with what communities say they need,
    * counted from published assessments, and its hearings move to a page of
    * their own, Access to Care (docs/issue-pages.md). Needs issuePages. */
-  issueNeeds: z.boolean().default(false)
+  issueNeeds: z.boolean().default(false),
+  /** Small fixes to pages the live site shows today: plain words on the
+   * search pages' filter tags, the BETA tag's colours and the grey of muted
+   * text, the hearing page's title and bill numbers, and a page-not-found
+   * page with ways on. Off there until they are released. */
+  livePagePolish: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -111,7 +116,8 @@ const defaults: Record<Env, FeatureFlags> = {
     billCosigns: true,
     signInResume: true,
     plainHearingMenuLabel: true,
-    issueNeeds: true
+    issueNeeds: true,
+    livePagePolish: true
   },
   production: {
     testimonyDiffing: false,
@@ -139,7 +145,8 @@ const defaults: Record<Env, FeatureFlags> = {
     billCosigns: false,
     signInResume: false,
     plainHearingMenuLabel: false,
-    issueNeeds: false
+    issueNeeds: false,
+    livePagePolish: false
   },
   test: {
     testimonyDiffing: false,
@@ -167,7 +174,8 @@ const defaults: Record<Env, FeatureFlags> = {
     billCosigns: false,
     signInResume: false,
     plainHearingMenuLabel: false,
-    issueNeeds: false
+    issueNeeds: false,
+    livePagePolish: false
   }
 }
 

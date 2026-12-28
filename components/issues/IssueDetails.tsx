@@ -21,7 +21,7 @@ import { needOf, placesNaming } from "./needs"
 import { Needs } from "./Needs"
 import { Outcome, OUTCOMES, outcomeWords, progressRank } from "./outcome"
 import { SessionNote } from "./SessionNote"
-import { catalogHref, sessionOver } from "./session"
+import { catalogHref, sessionOver, sessionYears } from "./session"
 import { Term } from "./Term"
 import type {
   BillGroup,
@@ -587,7 +587,9 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
             </DottedInternal>
           </Back>
         )}
-        <Eyebrow>{t("eyebrow", { court: issue.court })}</Eyebrow>
+        <Eyebrow>
+          {t("eyebrow", { session: sessionYears(issue.court) })}
+        </Eyebrow>
         <Title>{issue.name}</Title>
         <Lead>{issue.description}</Lead>
         <SessionNote

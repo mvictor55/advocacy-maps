@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Issue · {{court}}th General Court",
+  "eyebrow": "Issue · {{session}} session",
   "part_of": "Part of {{name}}",
   "beta_feedback": "Issue pages are a pilot. Send feedback to",
   "contents": "On this page",
@@ -434,7 +434,7 @@
     "your_law": "This is now law. You can follow it for anything the Legislature records next."
   },
   "money": {
-    "eyebrow": "{{court}}th General Court",
+    "eyebrow": "{{session}} session",
     "title": "Budget, bond and omnibus bills",
     "lead": "The bills that fund the government, and the bills that took in proposals heard separately. A proposal often ends up in one of these. They are found by the rules below, each from the Legislature's record, so a bill the rules miss is not here.",
     "none": "None found.",

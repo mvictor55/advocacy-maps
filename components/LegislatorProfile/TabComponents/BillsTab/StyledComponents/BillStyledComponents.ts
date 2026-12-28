@@ -11,7 +11,8 @@ export const StyledSubSectionHeaders = styled.div`
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #64748b;
+  /* 5.1 to 1 on the page's grey, where #64748b is 4.4. */
+  color: #5b6b82;
   margin: 1.5rem 0 0.75rem 0;
 `
 

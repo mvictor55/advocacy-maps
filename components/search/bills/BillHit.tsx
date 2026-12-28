@@ -14,6 +14,8 @@ import { Card, Col } from "../../bootstrap"
 import { formatBillId } from "../../formatting"
 import { Timestamp } from "firebase/firestore"
 import { dateInFuture } from "components/db/events"
+import { useFlags } from "components/featureFlags"
+import { sessionYears } from "components/issues/session"
 import { useTranslation } from "next-i18next"
 
 type BillRecord = {
@@ -166,6 +168,7 @@ export const BillHit = ({ hit }: { hit: Hit<BillRecord> }) => {
   const hearingDate = hit.nextHearingAt && hit.nextHearingAt / 1000 // convert to seconds
   const snippet = snippetAttribute(hit)
   const { t } = useTranslation("common")
+  const { livePagePolish } = useFlags()
 
   return (
     <Link href={url} legacyBehavior>
@@ -177,7 +180,11 @@ export const BillHit = ({ hit }: { hit: Hit<BillRecord> }) => {
                 <div className="d-flex justify-content-between">
                   {hit.court && (
                     <span className="blurb me-2">
-                      {t("bill.court", { court: hit.court })}
+                      {/* The bill's session by its years; the word "Court"
+                          alone where that is off. */}
+                      {livePagePolish
+                        ? t("bill.session", { years: sessionYears(hit.court) })
+                        : t("bill.court", { court: hit.court })}
                     </span>
                   )}
                   <span className="blurb">{hit.city}</span>

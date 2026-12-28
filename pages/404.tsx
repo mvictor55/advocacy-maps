@@ -1,9 +1,7 @@
-import ErrorPage from "next/error"
+import { NotFound } from "components/notFound/NotFound"
 import { createGetStaticTranslationProps } from "components/translations"
 
-export default function NotFound() {
-  return <ErrorPage statusCode={404} withDarkMode={false} />
-}
+export default NotFound
 
 export const getStaticProps = createGetStaticTranslationProps([
   "auth",

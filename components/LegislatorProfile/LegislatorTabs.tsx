@@ -89,7 +89,8 @@ const TabsRow = styled(TabNavWrapper)`
 const TabNavLink = styled(Nav.Link).attrs(props => ({
   className: `rounded-top m-0 p-0 ${props.className ?? ""}`
 }))`
-  color: #6c757d;
+  /* 5.7 to 1 on the page's grey; Bootstrap's own grey is 4.4. */
+  color: #5c636a;
   /* Tall enough to press with a thumb. */
   display: flex;
   flex-direction: column;
