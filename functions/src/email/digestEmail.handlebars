@@ -9,20 +9,25 @@
 
     {{> billChanges }}
 
+    {{> cosignedEdits }}
+
     {{> moves }}
 
     {{> subIssues }}
 
     {{> newNumbers }}
 
-    {{!-- "No updates" under Bills would be wrong where bills moved, or a
-      committee changed one the reader testified on. --}}
+    {{!-- "No updates" under Bills would be wrong where bills moved, a
+      committee changed one the reader testified on, or testimony they
+      co-signed was edited. --}}
     {{#if numBillsWithNewTestimony}}
       {{> bills }}
     {{else}}
       {{#unless numBillsMoved}}
         {{#unless billChanges}}
-          {{> bills }}
+          {{#unless cosignedEdits}}
+            {{> bills }}
+          {{/unless}}
         {{/unless}}
       {{/unless}}
     {{/if}}

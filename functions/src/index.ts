@@ -61,6 +61,7 @@ export {
   populateTestimonySubmissionNotificationEvents,
   cleanupNotifications,
   deliverNotifications,
+  tellCosignersOfEdits,
   updateUserNotificationFrequency
 } from "./notifications"
 

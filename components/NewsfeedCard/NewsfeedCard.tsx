@@ -7,6 +7,7 @@ import {
   NewsfeedBillCardBody,
   NewsfeedBillChangeCardBody,
   NewsfeedConferenceTestimonyCardBody,
+  NewsfeedCosignedEditCardBody,
   NewsfeedNewNumbersCardBody,
   NewsfeedSubIssueCardBody,
   NewsfeedTestimonyCardBody
@@ -15,6 +16,7 @@ import NewsfeedCardTitle from "./NewsfeedCardTitle"
 import { maple } from "components/links"
 import {
   BillChangeNews,
+  CosignedEditNews,
   CosignOf,
   NewNumbersNews,
   SubIssueNews
@@ -34,6 +36,8 @@ export const NewsfeedCard = (props: {
   bodyText: string
   conferenceId?: string | null
   conferenceName?: string | null
+  /** Set on news of an edit to testimony the reader cosigned. */
+  cosignedEdit?: CosignedEditNews
   cosignOf?: CosignOf | null
   court?: string
   /** The proposal or sub-issue the reader follows the bill through. */
@@ -67,6 +71,7 @@ export const NewsfeedCard = (props: {
       conferenceHref={conferenceHref}
       conferenceName={props.conferenceName}
       cosigned={!!props.cosignOf}
+      cosignedEdit={props.cosignedEdit}
       court={props.court}
       followedThrough={props.followedThrough}
       header={props.header}
@@ -93,7 +98,16 @@ export const NewsfeedCard = (props: {
     />
   )
 
-  if (props.billChange) {
+  if (props.cosignedEdit) {
+    body = (
+      <NewsfeedCosignedEditCardBody
+        billText={props.header}
+        news={props.cosignedEdit}
+        testimonyId={props.testimonyId ?? ""}
+        timestamp={formattedTimestamp}
+      />
+    )
+  } else if (props.billChange) {
     body = (
       <NewsfeedBillChangeCardBody
         billId={props.billId ?? ""}

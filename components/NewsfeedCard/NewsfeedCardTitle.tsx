@@ -8,6 +8,7 @@ import { hearingHref } from "components/issues/catalog"
 import { shortName } from "components/issues/hearingNames"
 import { shortTitle } from "components/issues/shortTitle"
 import type {
+  CosignedEditNews,
   NewNumbersNews,
   SubIssueNews
 } from "../Newsfeed/NotificationProps"
@@ -21,6 +22,8 @@ interface NewsfeedCardTitleProps {
   conferenceName?: string | null
   /** The testimony cosigns another */
   cosigned?: boolean
+  /** Set on news of an edit to testimony the reader cosigned */
+  cosignedEdit?: CosignedEditNews
   court?: string
   /** The proposal or sub-issue the reader follows the bill through */
   followedThrough?: string
@@ -52,6 +55,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
     conferenceHref,
     conferenceName,
     cosigned,
+    cosignedEdit,
     court,
     followedThrough,
     header,
@@ -77,6 +81,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           billId={billId}
           conferenceHref={conferenceHref}
           cosigned={cosigned}
+          cosignedEdit={cosignedEdit}
           court={court}
           header={header}
           newNumbers={newNumbers}
@@ -85,7 +90,11 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           subIssue={subIssue}
           type={type}
         />
-        {isNewsfeed && !subIssue && !newNumbers && type !== "billChange" ? (
+        {isNewsfeed &&
+        !subIssue &&
+        !newNumbers &&
+        !cosignedEdit &&
+        type !== "billChange" ? (
           <CardTitleFollowing
             billId={billId}
             conferenceName={conferenceName}
@@ -116,6 +125,7 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
 
   switch (type) {
     case "testimony":
+    case "cosignedEdit":
       return (
         <div className="justify-content-middle d-flex flex-column align-items-center">
           <img alt="capitol building" src={avatar} width="32" height="32" />
@@ -158,6 +168,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
     billId,
     conferenceHref,
     cosigned,
+    cosignedEdit,
     court,
     header,
     newNumbers,
@@ -171,7 +182,11 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
   // it, as on a bill's testimony; a private author's name is plain.
   const profile = usePublicProfile(authorUid)
   const linkToProfile = !!profile.result
-  const action = !conferenceHref
+  const action = cosignedEdit
+    ? cosignedEdit.carriesOver
+      ? "newsfeed.cosigned_edit.title"
+      : "newsfeed.cosigned_edit.title_sides"
+    : !conferenceHref
     ? cosigned
       ? "newsfeed.billCosign"
       : testimonyAction(position)
@@ -181,6 +196,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
 
   switch (type) {
     case "testimony":
+    case "cosignedEdit":
       return (
         <>
           {header && subheader && (

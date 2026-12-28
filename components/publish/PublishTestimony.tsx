@@ -22,6 +22,7 @@ import { ShareButtons } from "./ShareTestimony"
 import { StepHeader } from "./StepHeader"
 import { YourTestimony } from "./TestimonyPreview"
 import { hasDraftChanged } from "components/db"
+import { CosignEditWarning } from "components/testimony/cosign/CosignEditWarning"
 import { useTranslation, Trans } from "next-i18next"
 
 const INITIAL_VERSION = 1,
@@ -157,6 +158,7 @@ const ChangeNotice = styled(props => {
 export const EditReason = styled(props => {
   const { publishedAndDraftChanged, editReason, setEditReason, errors } =
     usePublishTestimony()
+  const { publication, position } = usePublishState()
   const { t } = useTranslation("testimony")
   if (!publishedAndDraftChanged) return null
 
@@ -172,6 +174,11 @@ export const EditReason = styled(props => {
       >
         <ChangeNotice />
       </TextArea>
+      <CosignEditWarning
+        publication={publication}
+        position={position}
+        className="mt-3"
+      />
     </div>
   )
 })`

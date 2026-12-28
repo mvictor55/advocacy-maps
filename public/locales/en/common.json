@@ -230,6 +230,29 @@
       "more_one": "and {{count}} more",
       "more_other": "and {{count}} more"
     },
+    "cosigned_edit": {
+      "title": " edited testimony you co-signed on ",
+      "title_sides": " changed sides in testimony you co-signed on ",
+      "kept": {
+        "endorse": "It still supports the bill, so your co-sign still counts. MAPLE marks it as edited since you signed.",
+        "oppose": "It still opposes the bill, so your co-sign still counts. MAPLE marks it as edited since you signed.",
+        "neutral": "It is still neutral on the bill, so your co-sign still counts. MAPLE marks it as edited since you signed."
+      },
+      "was": {
+        "endorse": "It supported the bill when you co-signed it.",
+        "oppose": "It opposed the bill when you co-signed it.",
+        "neutral": "It was neutral on the bill when you co-signed it."
+      },
+      "now": {
+        "endorse": "Now it supports the bill.",
+        "oppose": "Now it opposes the bill.",
+        "neutral": "Now it is neutral on the bill."
+      },
+      "returned": "They have since changed back.",
+      "not_carried": "Your co-sign stays with the version you signed and does not count toward the new one. If you agree with the new version, you can co-sign it.",
+      "read_now": "Read it now",
+      "read_signed": "Read the version you co-signed"
+    },
     "bill_change": {
       "new_number": "This bill you testified on was folded into another bill or replaced by a new draft. {{newBill}} carries it forward.",
       "favorable": "A committee reported this bill you testified on favorably, or recommended that it ought to pass, and sent it on.",

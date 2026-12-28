@@ -184,6 +184,36 @@ export interface BillChangeNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
+/** News for a person who cosigned testimony on a bill
+ * (tellCosignersOfEdits.ts): its author has published an edit. */
+export interface CosignedEditNotificationFields {
+  uid: string
+  notification: {
+    type: "cosignedEdit"
+    /** The bill's title. */
+    header: string
+    billId: string
+    court: string
+    /** The author's name. */
+    subheader: string
+    authorUid: string
+    userRole: string
+    testimonyId: string
+    /** The version published, and the position it takes. */
+    version: number
+    position: string
+    /** The version the reader signed, and the position it took. */
+    signedVersion: number | null
+    signedPosition: string
+    /** Whether the reader's cosign counts toward the new version. It does
+     * unless the author has changed sides. */
+    carriesOver: boolean
+    timestamp: FirebaseFirestore.Timestamp
+    delivered: boolean
+  }
+  createdAt: FirebaseFirestore.Timestamp
+}
+
 export interface Profile {
   email?: string
   notificationFrequency?: Frequency

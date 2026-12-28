@@ -5,7 +5,7 @@ import { useTranslation } from "next-i18next"
 import { useEffect, useMemo, useState } from "react"
 import { Frequency, useAuth } from "../auth"
 import { Col, Row, Spinner } from "../bootstrap"
-import { Profile, useProfile, usePublicProfile } from "../db"
+import { Position, Profile, useProfile, usePublicProfile } from "../db"
 import { NotificationProps, Notifications } from "./NotificationProps"
 import notificationQuery from "./notification-query"
 import {
@@ -67,6 +67,24 @@ const billChangeNews = ({
       }
     : undefined
 
+const cosignedEditNews = ({
+  type,
+  position,
+  signedPosition,
+  signedVersion,
+  carriesOver
+}: NotificationProps) =>
+  type === "cosignedEdit" &&
+  Position.guard(position) &&
+  Position.guard(signedPosition)
+    ? {
+        position,
+        signedPosition,
+        signedVersion: signedVersion ?? null,
+        carriesOver: !!carriesOver
+      }
+    : undefined
+
 export default function Newsfeed() {
   const { t } = useTranslation("common")
 
@@ -94,7 +112,8 @@ export default function Newsfeed() {
 
   const filteredResults = useMemo(() => {
     return allResults.filter(result => {
-      if (isShowingOrgs && result.type === "testimony") return true
+      if (isShowingOrgs && ["testimony", "cosignedEdit"].includes(result.type))
+        return true
       if (
         isShowingBills &&
         ["bill", "subIssue", "newNumbers", "billChange"].includes(result.type)
@@ -316,6 +335,7 @@ export default function Newsfeed() {
                             subIssue={subIssueNews(element)}
                             newNumbers={newNumbersNews(element)}
                             billChange={billChangeNews(element)}
+                            cosignedEdit={cosignedEditNews(element)}
                             authorUid={element.authorUid}
                             billId={element.billId}
                             bodyText={element.bodyText}

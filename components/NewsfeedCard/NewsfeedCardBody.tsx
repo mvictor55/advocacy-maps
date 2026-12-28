@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import CardBootstrap from "react-bootstrap/Card"
 import { useMediaQuery } from "usehooks-ts"
 import { Col, Row } from "../bootstrap"
-import { Internal } from "components/links"
+import { Internal, maple } from "components/links"
 import { formatBillId, truncateText } from "components/formatting"
 import { issueHref } from "components/issues/catalog"
 import { shortTitle } from "components/issues/shortTitle"
@@ -11,6 +11,7 @@ import { Cosigned, PositionChip } from "components/conference/input/Entry"
 import { isCurrentCourt } from "functions/src/shared"
 import {
   BillChangeNews,
+  CosignedEditNews,
   CosignOf,
   NewNumbersNews,
   SubIssueNews
@@ -201,6 +202,66 @@ export const NewsfeedBillChangeCardBody = ({
           </Internal>
         </CardBootstrap.Text>
       )}
+      <span className="text-body-secondary small">{timestamp}</span>
+    </CardBootstrap.Body>
+  )
+}
+
+/** News of testimony the reader cosigned: its author has edited it. Says
+ * whether their cosign still counts, and leads to the version they signed and
+ * the one there is now. */
+export const NewsfeedCosignedEditCardBody = ({
+  billText,
+  news,
+  testimonyId,
+  timestamp
+}: {
+  billText: string
+  news: CosignedEditNews
+  testimonyId: string
+  timestamp?: string
+}) => {
+  const { t } = useTranslation("common")
+  const { carriesOver, position, signedPosition, signedVersion } = news
+  const returned = !carriesOver && position === signedPosition
+  return (
+    <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="text-secondary mb-2">
+        <strong>{billText}</strong>
+      </CardBootstrap.Text>
+      {carriesOver ? (
+        <CardBootstrap.Text className="mb-2">
+          {t(`newsfeed.cosigned_edit.kept.${position}`)}
+        </CardBootstrap.Text>
+      ) : (
+        <>
+          <CardBootstrap.Text className="mb-2">
+            {returned
+              ? t("newsfeed.cosigned_edit.returned")
+              : `${t(`newsfeed.cosigned_edit.was.${signedPosition}`)} ${t(
+                  `newsfeed.cosigned_edit.now.${position}`
+                )}`}
+          </CardBootstrap.Text>
+          <CardBootstrap.Text className="mb-2">
+            {t("newsfeed.cosigned_edit.not_carried")}
+          </CardBootstrap.Text>
+        </>
+      )}
+      <div className="d-flex flex-wrap column-gap-3 mb-2">
+        <Internal href={maple.testimony({ publishedId: testimonyId })}>
+          {t("newsfeed.cosigned_edit.read_now")}
+        </Internal>
+        {signedVersion && (
+          <Internal
+            href={maple.testimony({
+              publishedId: testimonyId,
+              version: signedVersion
+            })}
+          >
+            {t("newsfeed.cosigned_edit.read_signed")}
+          </Internal>
+        )}
+      </div>
       <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>
   )

@@ -6,6 +6,7 @@ import bills from "./bills/bills.handlebars"
 import conference from "./conferences/conference.handlebars"
 import conferenceItem from "./users/conferenceItem.handlebars"
 import conferences from "./conferences/conferences.handlebars"
+import cosignedEdits from "./cosigns/cosignedEdits.handlebars"
 import footer from "./footer.handlebars"
 import header from "./header.handlebars"
 import move from "./moves/move.handlebars"
@@ -26,6 +27,7 @@ export const partials = {
   conference,
   conferenceItem,
   conferences,
+  cosignedEdits,
   footer,
   header,
   move,

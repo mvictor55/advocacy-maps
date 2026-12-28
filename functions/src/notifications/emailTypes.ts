@@ -109,6 +109,28 @@ export type BillChangeDigest = {
   /** Whether testimony can still be given in the bill's session. */
   open: boolean
 }
+/** Testimony the reader cosigned whose author has edited it
+ * (cosignedEditDigest.ts). One of kept, changed and returned is set. */
+export type CosignedEditDigest = {
+  testimonyId: string
+  authorName: string
+  billId: string
+  billCourt: string
+  billName: string
+  /** The version the reader signed, where that is known. */
+  signedVersion: number | null
+  /** It takes the same position, so the reader's cosign still counts. */
+  kept: boolean
+  /** Its author changed sides, so the reader's cosign does not count toward
+   * the new version. */
+  changed: boolean
+  /** Its author changed sides and back, which leaves the cosign as above. */
+  returned: boolean
+  /** "supported the bill": what it did when the reader signed it. */
+  was: string
+  /** "opposes the bill": what it does now. */
+  now: string
+}
 export type NotificationEmailDigest = {
   notificationFrequency: Frequency
   startDate: Date
@@ -130,6 +152,9 @@ export type NotificationEmailDigest = {
   billChanges: BillChangeDigest[] // cap of 6
   /** The changes past the cap. */
   numMoreBillChanges: number
+  cosignedEdits: CosignedEditDigest[] // cap of 6
+  /** The testimony past the cap. */
+  numMoreCosignedEdits: number
 }
 
 type ConferenceUpdateRow = {

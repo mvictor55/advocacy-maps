@@ -283,6 +283,7 @@ type SaveDraftRequest = Pick<
   | "editReason"
   | "cosignOfId"
   | "cosignOfAuthorUid"
+  | "cosignOfVersion"
 > & { ballotQuestionId?: string | null }
 type SaveConferenceDraftRequest = Omit<SaveDraftRequest, "position"> & {
   position: ConferencePosition
@@ -311,6 +312,7 @@ function useSaveDraft(
         editReason,
         cosignOfId,
         cosignOfAuthorUid,
+        cosignOfVersion,
         ballotQuestionId: requestBallotQuestionId
       }: SaveDraftRequest) => {
         if (draftLoading) {
@@ -328,7 +330,8 @@ function useSaveDraft(
               requestBallotQuestionId ?? ballotQuestionId ?? null,
             conferenceId: conferenceId ?? null,
             cosignOfId: cosignOfId ?? null,
-            cosignOfAuthorUid: cosignOfAuthorUid ?? null
+            cosignOfAuthorUid: cosignOfAuthorUid ?? null,
+            cosignOfVersion: cosignOfVersion ?? null
           }
           const result = await addDoc(
             collection(firestore, `/users/${uid}/draftTestimony`),
@@ -351,6 +354,7 @@ function useSaveDraft(
               requestBallotQuestionId ?? ballotQuestionId ?? null,
             cosignOfId: cosignOfId ?? null,
             cosignOfAuthorUid: cosignOfAuthorUid ?? null,
+            cosignOfVersion: cosignOfVersion ?? null,
             publishedVersion: hasChanges ? deleteField() : undefined
           })
         }

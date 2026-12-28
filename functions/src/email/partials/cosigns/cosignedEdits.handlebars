@@ -1,0 +1,45 @@
+{{!-- Testimony the reader co-signed whose author has edited it since. Left
+  out where there is none. --}}
+{{#if cosignedEdits}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      Testimony You Co-Signed
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 180px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each cosignedEdits}}
+    <p style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 4px 0">
+      {{#if this.kept}}
+        <strong>{{this.authorName}}</strong> edited the testimony you co-signed on
+      {{else}}
+        <strong>{{this.authorName}}</strong> changed sides in the testimony you co-signed on
+      {{/if}}
+      <a href="https://mapletestimony.org/bills/{{this.billCourt}}/{{this.billId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.billId}}: {{this.billName}}</a>.
+      {{#if this.kept}}
+        It still {{this.now}}, so your co-sign still counts. MAPLE marks it as edited since you signed.
+      {{/if}}
+      {{#if this.changed}}
+        It {{this.was}} when you co-signed it, and now it {{this.now}}.
+      {{/if}}
+      {{#if this.returned}}
+        They have since changed back, and it {{this.now}} again.
+      {{/if}}
+      {{#unless this.kept}}
+        Your co-sign stays with the version you signed and does not count toward the new one. If you agree with the new version, you can co-sign it.
+      {{/unless}}
+    </p>
+    <p style="font-size: 14px; line-height: 150%; color: #000000; margin: 0 0 16px 0">
+      <a href="https://mapletestimony.org/testimony/{{this.testimonyId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">Read it now</a>{{#if this.signedVersion}},
+      or <a href="https://mapletestimony.org/testimony/{{this.testimonyId}}/{{this.signedVersion}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">the version you co-signed</a>{{/if}}
+    </p>
+  {{/each}}
+  {{#if numMoreCosignedEdits}}
+    <p style="font-size: 14px; line-height: 150%; color: #000000; margin: 0 0 16px 0">
+      {{#ifGreaterThan numMoreCosignedEdits 1}}{{numMoreCosignedEdits}} more pieces of testimony you co-signed were edited.{{else}}1 more piece of testimony you co-signed was edited.{{/ifGreaterThan}}
+      <a href="https://mapletestimony.org/newsfeed" target="_blank" rel="noopener noreferrer" style="color: inherit">See them in your newsfeed</a>
+    </p>
+  {{/if}}
+</section>
+{{/if}}

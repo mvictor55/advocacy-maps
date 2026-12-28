@@ -19,12 +19,18 @@ export type CosignTarget = {
   /** Its author's name, when known. */
   name?: string
   position: Position
+  /** The version of it the reader has in front of them, which is the one
+   * they sign. */
+  version: number
   court: number
   billId: string
 }
 
 type Props = {
   target: CosignTarget
+  /** The reader asked to change the note on the cosign they filed. Without
+   * it, someone whose cosign is of an earlier version signs this one. */
+  note?: boolean
   onHide: () => void
   /** The cosign, or the change to its note, is on the record. */
   onPosted?: () => void
@@ -32,7 +38,8 @@ type Props = {
 
 /**
  * Cosigns someone's testimony on a bill, or edits the note on a cosign the
- * reader already filed. Shown only to a signed-in reader. It files through
+ * reader already filed, or signs testimony again that was edited since they
+ * cosigned it. Shown only to a signed-in reader. It files through
  * the same draft and `publishTestimony` call as any testimony.
  */
 export function CosignModal(props: Props) {
@@ -79,13 +86,22 @@ function Unverified({
 
 type Fields = { content: string; reason: string }
 
+/** What the form is for: a first cosign, a change to its note, or signing the
+ * testimony again as it now reads. */
+type Purpose = "new" | "edit" | "again"
+const purposes: readonly string[] = ["new", "edit", "again"]
+const isPurpose = (mode?: Purpose | CosignProblem): mode is Purpose =>
+  !!mode && purposes.includes(mode)
+
 function CosignPanel({
   target,
+  note: noteOnly,
   onHide,
   onPosted,
   uid,
   titleId
 }: Props & { uid: string; titleId: string }) {
+  const { t } = useTranslation("testimony")
   const edit = useEditTestimony(uid, target.court, target.billId)
   const { saveDraft, publishTestimony, discardDraft, draft, publication } = edit
 
@@ -95,7 +111,7 @@ function CosignPanel({
   // Decided once, when the reader's testimony on the bill has loaded: filing
   // a cosign makes it their publication, which must not turn this into an
   // edit halfway through.
-  const [mode, setMode] = useState<"new" | "edit" | CosignProblem>()
+  const [mode, setMode] = useState<Purpose | CosignProblem>()
   const posted = useRef("")
   useEffect(() => {
     if (edit.loading || mode) return
@@ -106,23 +122,35 @@ function CosignPanel({
       )
     posted.current = publication.content ?? ""
     setNote(posted.current)
-    setMode("edit")
-  }, [edit.loading, mode, publication, target.id])
+    const signed = publication.cosignOfVersion ?? target.version
+    setMode(!noteOnly && signed < target.version ? "again" : "edit")
+  }, [edit.loading, mode, noteOnly, publication, target.id, target.version])
 
   const editing = mode === "edit"
-  // An edit keeps the position the cosign was filed with.
+  // A change to the note keeps the position the cosign was filed with, and
+  // the version it signed.
   const position = (editing && publication?.position) || target.position
+  const version = editing
+    ? publication?.cosignOfVersion ?? undefined
+    : target.version
   const content = note.trim() ? note : ""
 
   const { posting, post } = usePost<Fields, WorkingDraft>({
     edit,
-    fields: { content, reason: reason.trim() },
+    fields: {
+      content,
+      reason:
+        mode === "again"
+          ? t("cosign.modal.again.reason", { version: target.version })
+          : reason.trim()
+    },
     matches: (d, f) =>
       d?.cosignOfId === target.id &&
       d?.cosignOfAuthorUid === target.authorUid &&
       (d?.content ?? "") === f.content &&
       (d?.editReason ?? "") === f.reason &&
       d?.position === position &&
+      (d?.cosignOfVersion ?? undefined) === version &&
       !d?.attachmentId,
     write: f =>
       saveDraft.execute({
@@ -130,6 +158,7 @@ function CosignPanel({
         content: f.content,
         cosignOfId: target.id,
         cosignOfAuthorUid: target.authorUid,
+        cosignOfVersion: version,
         editReason: f.reason || undefined
       }),
     onPosted: () => {
@@ -141,12 +170,12 @@ function CosignPanel({
   const busy = posting || saveDraft.loading || publishTestimony.loading
   const failed = edit.error || saveDraft.error || publishTestimony.error
   const problem: CosignProblem | undefined =
-    mode && mode !== "new" && mode !== "edit"
+    mode && !isPurpose(mode)
       ? mode
       : failed
       ? problemOf(publishTestimony.error)
       : undefined
-  const blocked = !!mode && mode !== "new" && mode !== "edit"
+  const blocked = !!mode && !isPurpose(mode)
   const unchanged = editing && content === posted.current
   const ready =
     !!mode && !blocked && !busy && (!editing || (!unchanged && !!reason.trim()))
@@ -187,7 +216,7 @@ type ViewProps = {
   titleId: string
   target: CosignTarget
   /** Unset while the reader's testimony on the bill loads. */
-  mode?: "new" | "edit" | CosignProblem
+  mode?: Purpose | CosignProblem
   position: Position
   note: string
   onNote: (note: string) => void
@@ -229,14 +258,21 @@ export function CosignModalView({
 }: ViewProps) {
   const { t } = useTranslation("testimony")
   const editing = mode === "edit"
-  const blocked = !!mode && mode !== "new" && mode !== "edit"
+  const again = mode === "again"
+  const blocked = !!mode && !isPurpose(mode)
   const submit = (e: FormEvent) => {
     e.preventDefault()
     onSubmit()
   }
   const name = target.name
   const bill = formatBillId(target.billId)
-  const title = t(editing ? "cosign.modal.editTitle" : "cosign.modal.title")
+  const title = t(
+    editing
+      ? "cosign.modal.editTitle"
+      : again
+      ? "cosign.modal.again.title"
+      : "cosign.modal.title"
+  )
 
   if (done)
     return (
@@ -289,22 +325,31 @@ export function CosignModalView({
               <p className="mb-2">
                 {name
                   ? t(
-                      editing ? "cosign.modal.whoseEdit" : "cosign.modal.whose",
-                      {
-                        name,
-                        bill
-                      }
+                      editing
+                        ? "cosign.modal.whoseEdit"
+                        : again
+                        ? "cosign.modal.again.whose"
+                        : "cosign.modal.whose",
+                      { name, bill }
                     )
                   : t(
                       editing
                         ? "cosign.modal.whoseEditUnknown"
+                        : again
+                        ? "cosign.modal.again.whoseUnknown"
                         : "cosign.modal.whoseUnknown",
                       { bill }
                     )}
               </p>
               <p className="mb-2">{t(`cosign.modal.position.${position}`)}</p>
               <p className="mb-3 text-body-secondary">
-                {t(editing ? "cosign.modal.editRule" : "cosign.modal.rule")}
+                {t(
+                  editing
+                    ? "cosign.modal.editRule"
+                    : again
+                    ? "cosign.modal.again.rule"
+                    : "cosign.modal.rule"
+                )}
               </p>
               {replacesDraft && (
                 <Alert variant="warning" className="py-2">

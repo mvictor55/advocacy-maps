@@ -6,6 +6,8 @@ import { useCurrentTestimonyDetails } from "./testimonyDetailSlice"
 import { TestimonyContent } from "../TestimonyContent"
 import { useFlags } from "components/featureFlags"
 import { useTranslation } from "next-i18next"
+import { useAuth } from "components/auth"
+import { CosignActions } from "../cosign/CosignActions"
 import { CosignLabel } from "../cosign/CosignLabel"
 import { isWordlessCosign } from "../cosign/helpers"
 
@@ -108,6 +110,31 @@ const Separator = styled.div`
   height: 1px;
 `
 
+/** The cosigns of testimony on a bill: on its latest version, how many and the
+ * offer to add one; on an earlier version that took the other side, how many
+ * people signed it then. */
+const Cosigns = () => {
+  const { revision, testimony, isCurrentVersion, authorUid } =
+    useCurrentTestimonyDetails()
+  const uid = useAuth().user?.uid
+  const { t } = useTranslation("testimony")
+  if (testimony.ballotQuestionId || testimony.conferenceId) return null
+  if (isCurrentVersion)
+    return (
+      <div className="d-flex flex-wrap column-gap-3 row-gap-1 mt-3">
+        <CosignActions testimony={testimony} isOwn={uid === authorUid} />
+      </div>
+    )
+  const earlier =
+    revision.version < (testimony.cosignsFromVersion ?? 0) &&
+    testimony.earlierCosigns?.find(c => c.position === revision.position)
+  return earlier ? (
+    <p className="mt-3 mb-0 text-body-secondary">
+      {t(`cosign.tallyThen.${earlier.position}`, { count: earlier.count })}
+    </p>
+  ) : null
+}
+
 export const TestimonyDetail: FC<React.PropsWithChildren<unknown>> = () => {
   const { revision } = useCurrentTestimonyDetails()
 
@@ -119,6 +146,7 @@ export const TestimonyDetail: FC<React.PropsWithChildren<unknown>> = () => {
       <div className="mt-2">
         <ViewAttachment testimony={revision} />
       </div>
+      <Cosigns />
     </Container>
   )
 }

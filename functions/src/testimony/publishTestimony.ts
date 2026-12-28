@@ -76,6 +76,8 @@ class PublishTestimonyTransaction {
   private publicationRef!: DocumentReference
   private currentPublication?: Testimony
   private position!: Testimony["position"]
+  /** The version of its parent a cosign on a bill signs. */
+  private cosignOfVersion?: number
   private profile?: any
   private attachments!: PublishedAttachmentState
 
@@ -134,6 +136,12 @@ class PublishTestimonyTransaction {
         this.profile.representative.district
     }
 
+    if (this.cosignOfVersion)
+      newPublication.cosignOfVersion = this.cosignOfVersion
+    const cosignsFromVersion = this.cosignsFrom(newPublication)
+    if (cosignsFromVersion)
+      newPublication.cosignsFromVersion = cosignsFromVersion
+
     this.setPublication(newPublication)
     this.createArchive(newPublication)
     this.updateDraft(newPublication)
@@ -145,12 +153,30 @@ class PublishTestimonyTransaction {
     }
   }
 
+  /** The version of testimony on a bill whose cosigns count toward it. An
+   * author who changes its position starts the tally again: people cosigned
+   * what it said before. */
+  private cosignsFrom({ version, position, cosignOfId }: Testimony) {
+    const current = this.currentPublication
+    const changedSides =
+      !!current &&
+      position !== current.position &&
+      this.target.kind === "bill" &&
+      !cosignOfId &&
+      billCosignsEnabled()
+    return changedSides ? version : current?.cosignsFromVersion
+  }
+
   /** The tally of cosigns belongs to the cosigns' trigger, so a new version
-   * keeps it. The archive records what the author wrote, without it. */
+   * keeps it, unless it starts the tally again. The archive records what the
+   * author wrote, without it. */
   private setPublication(newPublication: Testimony) {
+    const startsAgain =
+      newPublication.cosignsFromVersion !==
+      this.currentPublication?.cosignsFromVersion
     this.t.set(this.publicationRef, {
       ...newPublication,
-      ...pick(this.currentPublication, cosignTallyFields)
+      ...(!startsAgain && pick(this.currentPublication, cosignTallyFields))
     })
   }
 
@@ -260,9 +286,13 @@ class PublishTestimonyTransaction {
     this.bill = Bill.checkWithDefaults(billSnap.data())
   }
 
-  /** A cosign seconds someone else's testimony on the same conference, and
-   * takes its position when first published. It stays a cosign of that
-   * testimony, and plain testimony stays plain. */
+  /** A cosign seconds someone else's testimony on the same bill or
+   * conference, and takes its position when first published. It stays a cosign
+   * of that testimony, and plain testimony stays plain.
+   *
+   * On a bill it also records the version it signs. Its author can sign again
+   * once the testimony has been edited, which takes the position it has then;
+   * a change to the note alone keeps both. */
   private async resolveCosign() {
     const { cosignOfId } = this.draft
     const parent = cosignOfId ? await this.resolveParent() : undefined
@@ -281,9 +311,22 @@ class PublishTestimonyTransaction {
         { refusal: "oneInputPerTarget" } satisfies RefusalDetails
       )
     }
-    this.position = parent
-      ? current?.position ?? parent.position
-      : this.draft.position
+    if (!parent) this.position = this.draft.position
+    else if (this.target.kind === "bill") {
+      const signed = current?.cosignOfVersion ?? undefined
+      // The version the cosigner had read. One edited since is not signed
+      // until they have read that.
+      const asked = this.draft.cosignOfVersion ?? signed ?? parent.version
+      if (asked !== signed && asked !== parent.version)
+        throw fail(
+          "failed-precondition",
+          `Testimony ${cosignOfId} is at version ${parent.version}, not ${asked}`,
+          { refusal: "cosignParentEdited" } satisfies RefusalDetails
+        )
+      this.cosignOfVersion = asked
+      this.position =
+        current && asked === signed ? current.position : parent.position
+    } else this.position = current?.position ?? parent.position
   }
 
   private async resolveParent() {

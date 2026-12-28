@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useRouter } from "next/compat/router"
 import { useEffect, useState } from "react"
 import { Button } from "react-bootstrap"
-import { cosignRefusal } from "functions/src/testimony/cosign"
+import { carriesOver, cosignRefusal } from "functions/src/testimony/cosign"
 import { useAuth } from "components/auth"
 import { authStepChanged } from "components/auth/redux"
 import {
@@ -58,6 +58,11 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
       ? publish.publication
       : undefined
   const signed = cosigned || mine?.cosignOfId === testimony.id
+  // Theirs is of an earlier version, so they can sign it as it now reads.
+  const outdated =
+    !cosigned &&
+    signed &&
+    (mine?.cosignOfVersion ?? testimony.version) < testimony.version
   // One input per person per bill: nothing to offer once they have testified.
   if (mine && !signed && !open) return null
 
@@ -65,7 +70,26 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
   return (
     <>
       {signed ? (
-        <span className="text-body-secondary">{t("cosign.yours")}</span>
+        <>
+          <span className="text-body-secondary">
+            {t(
+              !outdated
+                ? "cosign.yours"
+                : carriesOver(mine!, testimony)
+                ? "cosign.yoursEdited"
+                : "cosign.yoursEarlier"
+            )}
+          </span>
+          {outdated && (
+            <Button
+              variant="link"
+              className={linkStyle}
+              onClick={() => setOpen(true)}
+            >
+              {t("cosign.again")}
+            </Button>
+          )}
+        </>
       ) : (
         <Button
           variant="link"
@@ -96,6 +120,7 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
             authorUid: testimony.authorUid,
             name,
             position: testimony.position,
+            version: testimony.version,
             court: testimony.court,
             billId: testimony.billId
           }}
@@ -110,33 +135,49 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
   )
 }
 
-/** "Edit note" on the reader's own cosign, which changes its note alone. */
+/** "Edit note" on the reader's own cosign, which changes its note alone, and,
+ * once the testimony has been edited since they signed it, a way to cosign it
+ * as it now reads. */
 export function EditCosignButton({ cosign }: { cosign: Testimony }) {
   const { t } = useTranslation("testimony")
   const dispatch = useAppDispatch()
   const { parent } = useCosignParent(cosign)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<"note" | "again">()
   if (!cosign.cosignOfId || !cosign.cosignOfAuthorUid) return null
+  const signed = cosign.cosignOfVersion ?? undefined
+  const edited = !!parent && !!signed && signed < parent.version
   return (
     <>
       <Button
         variant="link"
         className={`${linkStyle} text-secondary`}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen("note")}
       >
         {t("cosign.editNote")}
       </Button>
+      {edited && (
+        <Button
+          variant="link"
+          className={linkStyle}
+          onClick={() => setOpen("again")}
+        >
+          {t("cosign.again")}
+        </Button>
+      )}
       {open && (
         <CosignModal
           target={{
             id: cosign.cosignOfId,
             authorUid: cosign.cosignOfAuthorUid,
             name: parent?.fullName || parent?.authorDisplayName,
-            position: cosign.position,
+            // Signing it again takes the position it has now.
+            position: (open === "again" && parent?.position) || cosign.position,
+            version: parent?.version ?? signed ?? 1,
             court: cosign.court,
             billId: cosign.billId
           }}
-          onHide={() => setOpen(false)}
+          note={open === "note"}
+          onHide={() => setOpen(undefined)}
           onPosted={() => dispatch(testimonyChangedElsewhere())}
         />
       )}

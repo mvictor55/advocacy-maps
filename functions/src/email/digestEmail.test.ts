@@ -3,6 +3,7 @@ import * as handlebars from "handlebars"
 import * as path from "path"
 import {
   BillChangeDigest,
+  CosignedEditDigest,
   NotificationEmailDigest
 } from "../notifications/emailTypes"
 import { registerHelpers, registerPartials } from "./handlebarsHelpers"
@@ -35,7 +36,9 @@ const empty: NotificationEmailDigest = {
   subIssues: [],
   newNumbers: [],
   billChanges: [],
-  numMoreBillChanges: 0
+  numMoreBillChanges: 0,
+  cosignedEdits: [],
+  numMoreCosignedEdits: 0
 }
 
 /** The email as it reads, its layout's spaces taken out. */
@@ -290,6 +293,69 @@ describe("digest email, bills the reader testified on", () => {
     expect(html).not.toContain('id="sectionBills"')
     // With nothing about bills at all, the email still says so.
     expect(render(empty)).toContain('id="sectionBills"')
+  })
+})
+
+describe("digest email, testimony the reader cosigned", () => {
+  const edit: CosignedEditDigest = {
+    testimonyId: "t1",
+    authorName: "Ana Lee",
+    billId: "H1",
+    billCourt: "194",
+    billName: "An Act to insure old roofs",
+    signedVersion: 2,
+    kept: true,
+    changed: false,
+    returned: false,
+    was: "supported the bill",
+    now: "supports the bill"
+  }
+  const read = (...cosignedEdits: CosignedEditDigest[]) =>
+    text(render({ ...empty, cosignedEdits }))
+
+  it("says an edit that keeps its position keeps the cosign", () => {
+    const html = render({ ...empty, cosignedEdits: [edit] })
+    expect(text(html)).toContain(
+      "Ana Lee edited the testimony you co-signed on H1: An Act to insure old roofs. It still supports the bill, so your co-sign still counts."
+    )
+    expect(text(html)).not.toContain("stays with the version you signed")
+    expect(html).toContain('href="https://mapletestimony.org/bills/194/H1"')
+    expect(html).toContain('href="https://mapletestimony.org/testimony/t1"')
+    expect(html).toContain('href="https://mapletestimony.org/testimony/t1/2"')
+    // It is news, so the email does not say there is none about bills.
+    expect(html).not.toContain('id="sectionBills"')
+  })
+
+  it("says what a change of sides does to the cosign", () => {
+    const told = read({
+      ...edit,
+      kept: false,
+      changed: true,
+      now: "opposes the bill"
+    })
+    expect(told).toContain(
+      "Ana Lee changed sides in the testimony you co-signed on H1: An Act to insure old roofs. It supported the bill when you co-signed it, and now it opposes the bill. Your co-sign stays with the version you signed and does not count toward the new one. If you agree with the new version, you can co-sign it."
+    )
+    expect(told).not.toContain("still counts")
+  })
+
+  it("says so when the author changed sides and back", () => {
+    expect(read({ ...edit, kept: false, returned: true })).toContain(
+      "They have since changed back, and it supports the bill again. Your co-sign stays with the version you signed"
+    )
+  })
+
+  it("leaves out the version signed where it is not known", () => {
+    expect(read({ ...edit, signedVersion: null })).not.toContain(
+      "the version you co-signed"
+    )
+  })
+
+  it("counts the testimony it does not show", () => {
+    const more = (numMoreCosignedEdits: number) =>
+      text(render({ ...empty, cosignedEdits: [edit], numMoreCosignedEdits }))
+    expect(more(1)).toContain("1 more piece of testimony you co-signed")
+    expect(more(3)).toContain("3 more pieces of testimony you co-signed")
   })
 })
 

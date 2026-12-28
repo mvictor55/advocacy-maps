@@ -1,6 +1,8 @@
 import { Timestamp } from "firebase/firestore"
+import type { Position } from "components/db"
 import type {
   BillChangeNotificationFields,
+  CosignedEditNotificationFields,
   CosignOf,
   NewNumbersNotificationFields,
   SubIssueNotificationFields
@@ -27,6 +29,13 @@ export type BillChangeNews = Pick<
   BillChangeNotificationFields["notification"],
   "billChange" | "newBillId" | "newBillTitle"
 >
+
+/** What a notice says of testimony the reader cosigned that its author has
+ * edited, beside the author and the bill. */
+export type CosignedEditNews = Pick<
+  CosignedEditNotificationFields["notification"],
+  "signedVersion" | "carriesOver"
+> & { position: Position; signedPosition: Position }
 
 export type NotificationProps = {
   authorUid: string // Testimony author
@@ -58,6 +67,10 @@ export type NotificationProps = {
   cosignOf?: CosignOf | null // set when the testimony cosigns another
 } & Partial<SubIssueNews> & // set on news of a followed sub-issue
   Partial<NewNumbersNews> & // set on news of a followed proposal or hearing
-  Partial<BillChangeNews> // set on news of a bill the reader testified on
+  Partial<BillChangeNews> & // set on news of a bill the reader testified on
+  Partial<Pick<CosignedEditNews, "signedVersion" | "carriesOver">> & {
+    // set on news of testimony the reader cosigned
+    signedPosition?: string
+  }
 
 export type Notifications = NotificationProps[]

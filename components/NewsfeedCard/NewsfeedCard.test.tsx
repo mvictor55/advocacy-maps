@@ -234,6 +234,74 @@ describe("NewsfeedCard", () => {
     )
   })
 
+  describe("testimony the reader cosigned that its author edited", () => {
+    const told = (cosignedEdit: object) =>
+      render(
+        <NewsfeedCard
+          authorUid="ana"
+          billId="H1"
+          bodyText=""
+          cosignedEdit={{
+            position: "endorse",
+            signedPosition: "endorse",
+            signedVersion: 2,
+            carriesOver: true,
+            ...cosignedEdit
+          }}
+          court="194"
+          header="An Act to insure old roofs"
+          subheader="Ana Lee"
+          testimonyId="t1"
+          timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
+          type="cosignedEdit"
+          isNewsfeed="true"
+        />
+      )
+    const link = (name: string) => screen.getByRole("link", { name })
+
+    it("says the cosign still counts, and links both versions", () => {
+      told({})
+      expect(screen.getByText("Ana Lee")).toBeInTheDocument()
+      expect(screen.getByText(/cosigned_edit.title$/)).toBeInTheDocument()
+      expect(link("H.1")).toHaveAttribute("href", "/bills/194/H1")
+      expect(
+        screen.getByText("newsfeed.cosigned_edit.kept.endorse")
+      ).toBeInTheDocument()
+      expect(link("newsfeed.cosigned_edit.read_now")).toHaveAttribute(
+        "href",
+        "/testimony/t1"
+      )
+      expect(link("newsfeed.cosigned_edit.read_signed")).toHaveAttribute(
+        "href",
+        "/testimony/t1/2"
+      )
+      // It is not news of something they follow.
+      expect(screen.queryByText(/newsfeed.follow/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/newsfeed.notFollow/)).not.toBeInTheDocument()
+    })
+
+    it("says what a change of sides does to the cosign", () => {
+      told({ position: "oppose", carriesOver: false })
+      expect(screen.getByText(/cosigned_edit.title_sides/)).toBeInTheDocument()
+      expect(
+        screen.getByText(/cosigned_edit.was.endorse.*cosigned_edit.now.oppose/)
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText("newsfeed.cosigned_edit.not_carried")
+      ).toBeInTheDocument()
+    })
+
+    it("says so where the author changed sides and back", () => {
+      told({ carriesOver: false })
+      expect(
+        screen.getByText("newsfeed.cosigned_edit.returned")
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText("newsfeed.cosigned_edit.not_carried")
+      ).toBeInTheDocument()
+    })
+  })
+
   it("renders ballot-question updates with the follow reason and destination link", () => {
     render(
       <NewsfeedCard

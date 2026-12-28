@@ -1190,6 +1190,37 @@ describe("CONFERENCE_STANCES", () => {
         }
       )
 
+      // And of one whose only news is of testimony they cosigned, under the
+      // switch for cosigns on bills.
+      it.each([
+        [undefined, 0],
+        ["off", 0],
+        ["on", 1]
+      ])(
+        "is told of an edit of testimony they cosigned while BILL_COSIGNS is %s: %d email",
+        async (value, emails) => {
+          const original = process.env.BILL_COSIGNS
+          delete process.env.ISSUE_UPDATES
+          if (value) process.env.BILL_COSIGNS = value
+          else delete process.env.BILL_COSIGNS
+          try {
+            const batch = await deliver({
+              type: "cosignedEdit",
+              testimonyId: "t1",
+              version: 3,
+              position: "oppose",
+              signedVersion: 2,
+              signedPosition: "endorse",
+              carriesOver: false
+            })
+            expect(batch.create).toHaveBeenCalledTimes(emails)
+          } finally {
+            if (original === undefined) delete process.env.BILL_COSIGNS
+            else process.env.BILL_COSIGNS = original
+          }
+        }
+      )
+
       it("gets an email about a bill they testified on once that switch is on", async () => {
         delete process.env.ISSUE_UPDATES
         process.env.BILL_CHANGE_ALERTS = "on"

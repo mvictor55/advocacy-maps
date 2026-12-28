@@ -102,8 +102,14 @@ export const maple = {
       cosign ? `?${new URLSearchParams({ cosign }).toString()}` : ""
     }`,
   hearing: ({ eventId }: { eventId: number }) => `/hearing/${eventId}`,
-  testimony: ({ publishedId }: { publishedId: string }) =>
-    `/testimony/${publishedId}`,
+  testimony: ({
+    publishedId,
+    version
+  }: {
+    publishedId: string
+    /** An earlier version of it. */
+    version?: number | null
+  }) => `/testimony/${publishedId}${version ? `/${version}` : ""}`,
   userTestimony: ({
     authorUid,
     billId,

@@ -180,7 +180,10 @@
   "cosign": {
     "button": "Cosign",
     "buttonLabel": "Cosign {{name}}’s testimony",
-    "yours": "You cosigned this",
+    "yours": "You co-signed this",
+    "yoursEdited": "You co-signed this before it was edited",
+    "yoursEarlier": "You co-signed an earlier version, before its author changed sides",
+    "again": "Co-sign the new version",
     "editNote": "Edit note",
     "askToRemove": "Ask to remove",
     "tally_one": "Cosigned by {{count}} person",
@@ -191,9 +194,46 @@
     "tallyHouse_other": "{{count}} House districts",
     "tallyFrom": ", from {{districts}}",
     "tallyAnd": " and ",
+    "tallyEarlier": {
+      "endorse_one": "{{count}} person co-signed an earlier version that supported this bill",
+      "endorse_other": "{{count}} people co-signed an earlier version that supported this bill",
+      "oppose_one": "{{count}} person co-signed an earlier version that opposed this bill",
+      "oppose_other": "{{count}} people co-signed an earlier version that opposed this bill",
+      "neutral_one": "{{count}} person co-signed an earlier version that was neutral on this bill",
+      "neutral_other": "{{count}} people co-signed an earlier version that was neutral on this bill"
+    },
+    "tallyThen": {
+      "endorse_one": "{{count}} person co-signed this testimony when it supported this bill.",
+      "endorse_other": "{{count}} people co-signed this testimony when it supported this bill.",
+      "oppose_one": "{{count}} person co-signed this testimony when it opposed this bill.",
+      "oppose_other": "{{count}} people co-signed this testimony when it opposed this bill.",
+      "neutral_one": "{{count}} person co-signed this testimony when it was neutral on this bill.",
+      "neutral_other": "{{count}} people co-signed this testimony when it was neutral on this bill."
+    },
     "label": "Cosigned {{name}}’s testimony",
     "labelUnknown": "Cosigned another person’s testimony",
     "labelGone": "Cosigned testimony that has since been removed",
+    "edited": {
+      "they": "Edited since they co-signed",
+      "you": "Edited since you co-signed"
+    },
+    "changedSides": {
+      "they": "The author has changed sides, so this co-sign counts only for the version they signed.",
+      "you": "The author has changed sides, so your co-sign counts only for the version you signed."
+    },
+    "editWarning": {
+      "keeps_one": "{{count}} person has co-signed this testimony. They will be told that you edited it, and their co-sign will be marked “Edited since they co-signed”.",
+      "keeps_other": "{{count}} people have co-signed this testimony. Each will be told that you edited it, and their co-signs will be marked “Edited since they co-signed”.",
+      "changes": {
+        "endorse_one": "{{count}} person has co-signed this testimony, which supports this bill.",
+        "endorse_other": "{{count}} people have co-signed this testimony, which supports this bill.",
+        "oppose_one": "{{count}} person has co-signed this testimony, which opposes this bill.",
+        "oppose_other": "{{count}} people have co-signed this testimony, which opposes this bill.",
+        "neutral_one": "{{count}} person has co-signed this testimony, which is neutral on this bill.",
+        "neutral_other": "{{count}} people have co-signed this testimony, which is neutral on this bill."
+      },
+      "startsAgain": "Your edit changes sides, so those co-signs will not carry over. They stay with the version people signed, and the count for the new version starts at zero. Everyone who co-signed will be told, and can co-sign the new version if they agree with it."
+    },
     "noNote": "Cosigned without adding a note.",
     "modal": {
       "title": "Cosign Testimony",
@@ -210,6 +250,13 @@
       },
       "rule": "Cosigning counts as your testimony on this bill. Each person can testify on a bill once, so you won’t be able to write your own as well. Your name and your note are public on MAPLE.",
       "editRule": "You can change your note up to 5 times. MAPLE is an archive, so earlier versions stay public.",
+      "again": {
+        "title": "Co-sign the New Version",
+        "whose": "{{name}} has edited their testimony on {{bill}} since you co-signed it. You are co-signing it as it reads now.",
+        "whoseUnknown": "This testimony on {{bill}} has been edited since you co-signed it. You are co-signing it as it reads now.",
+        "rule": "Your co-sign of the earlier version stays on the record. Signing again uses one of the 5 changes you can make to a co-sign.",
+        "reason": "Co-signed version {{version}}"
+      },
       "replacesDraft": "You have a draft of your own testimony on this bill. Cosigning replaces that draft.",
       "noteLabel": "Your note",
       "optional": "(optional)",
@@ -226,6 +273,7 @@
       "saved": "Your note is saved. It can take a minute to show up on this page.",
       "errors": {
         "parentGone": "This testimony has been removed, so it can’t be cosigned.",
+        "parentEdited": "The author edited this testimony while you had it open. Refresh the page and read it again before you co-sign it.",
         "alreadyTestified": "You have already testified on this bill, so you can’t cosign testimony on it too.",
         "alreadyCosigned": "You have already cosigned other testimony on this bill. Each person can cosign one.",
         "unverified": "Please verify your email address before you cosign. Use the link we emailed you when you signed up.",

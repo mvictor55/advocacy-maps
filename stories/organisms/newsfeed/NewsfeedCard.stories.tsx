@@ -54,6 +54,34 @@ export const TestimonyNeutral: Story = {
   args: { ...TestimonyUpdate.args, position: "neutral" }
 }
 
+export const CosignedTestimonyEdited: Story = {
+  args: {
+    ...TestimonyUpdate.args,
+    type: "cosignedEdit",
+    bodyText: "",
+    position: "endorse",
+    cosignedEdit: {
+      position: "endorse",
+      signedPosition: "endorse",
+      signedVersion: 1,
+      carriesOver: true
+    }
+  }
+}
+
+export const CosignedTestimonyChangedSides: Story = {
+  args: {
+    ...CosignedTestimonyEdited.args,
+    position: "oppose",
+    cosignedEdit: {
+      position: "oppose",
+      signedPosition: "endorse",
+      signedVersion: 1,
+      carriesOver: false
+    }
+  }
+}
+
 export const BallotQuestionUpdate: Story = {
   args: {
     type: "ballotQuestion",
