@@ -115,10 +115,24 @@ export const NavbarLinkBills: React.FC<
   React.PropsWithChildren<{
     handleClick?: any
     other?: any
+    /** In the Browse More menu (components/Navbar.tsx) rather than on the
+     * bar. */
+    dropdown?: boolean
   }>
-> = ({ handleClick, other }) => {
+> = ({ handleClick, other, dropdown = false }) => {
   const isMobile = useNavbarIsMobile()
   const { t } = useTranslation(["common", "auth"])
+  if (dropdown) {
+    return (
+      <NavbarDropdownLink
+        href="/bills"
+        handleClick={handleClick}
+        other={other}
+      >
+        {t("navigation.bills")}
+      </NavbarDropdownLink>
+    )
+  }
   return (
     <Nav.Item onClick={handleClick}>
       <NavLink

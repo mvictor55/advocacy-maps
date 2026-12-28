@@ -233,7 +233,6 @@ describe("ThreadPage", () => {
   it("asks for no testimony once the session is over, and says why", () => {
     clock.mockReturnValue(after)
     render(<ThreadPage {...page()} />)
-    expect(screen.getByRole("note")).toHaveTextContent("session.ended")
     expect(screen.getByText(/thread\.your_over/)).toBeInTheDocument()
     expect(
       screen.queryByRole("link", { name: /hearing\.write/ })

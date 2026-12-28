@@ -43,8 +43,7 @@ import { LineagePicture } from "./LineagePicture"
 import type { ThreadPageProps } from "./loadThread"
 import { Method, SectionMenu, Why } from "./parts"
 import type { NamedMember, ThreadReport } from "./reports"
-import { SessionNote } from "./SessionNote"
-import { sessionOver, sessionYears } from "./session"
+import { lastDayOf, sessionOver, sessionYears } from "./session"
 import { shortTitle } from "./shortTitle"
 import { endOf, standingOf, statusWords } from "./standing"
 import { StandingTrack } from "./StandingMark"
@@ -644,11 +643,20 @@ export function ThreadPage({
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
           {t(
             dead
-              ? "thread.your_over"
+              ? // The Governor can sign a bill for some days after the end.
+                thread.stage === "passedBoth" || thread.stage === "conference"
+                ? "thread.your_over_passed"
+                : "thread.your_over"
               : standing === "law" || standing === "aside"
               ? `thread.your_${standing}`
               : "thread.your",
-            { bill: now, session: sessionYears(issue.court) }
+            {
+              bill: now,
+              session: sessionYears(issue.court),
+              ended: lastDayOf(issue.court)
+                ?.setLocale(i18n.language)
+                .toLocaleString(DateTime.DATE_FULL)
+            }
           )}
           {standing !== "law" && !dead && (
             <div>
@@ -670,7 +678,6 @@ export function ThreadPage({
           />
         </Testify>
       </Top>
-      <SessionNote court={issue.court} />
       {conference && <ConferenceCallout conference={conference} of="thread" />}
       <Beside className={conference ? "mt-4" : undefined}>
         <SectionMenu parts={parts} />

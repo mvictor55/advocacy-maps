@@ -298,7 +298,8 @@
     "to_be_heard_one": "On the agenda as {{bills}} for {{date}}.",
     "to_be_heard_other": "On the agenda as {{bills}} for {{date}}.",
     "your": "Your testimony goes on {{bill}}, the bill that carries this proposal now.",
-    "your_over": "The {{session}} session is over, so this proposal can no longer move. If the idea is filed again, it will have a new bill number and need new testimony.",
+    "your_over": "The {{session}} session ended {{ended}}, so this proposal can no longer move. If the idea is filed again, it will have a new bill number and need new testimony.",
+    "your_over_passed": "The {{session}} session ended {{ended}}. Unless the Governor signs this proposal, it would have to be filed again, with a new bill number and new testimony.",
     "nav": {
       "summary": "What it would do",
       "path": "How it moved",

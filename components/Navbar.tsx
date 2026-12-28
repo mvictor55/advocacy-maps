@@ -261,7 +261,8 @@ const DesktopNav: React.FC<{
 
   // How much of the bar folds into the Browse More menu, by how much room its
   // links have: 0, none (every link on the bar); 1, Conference Committees and
-  // Lobbying; 2, Hearings and Testimony as well. Bills always stays out. The
+  // Lobbying; 2, Hearings and Testimony as well; 3, Bills too, where Issues
+  // leads the bar (issuePages). The first link always stays out. The
   // bar is measured at each step, before paint and whenever it or its links
   // change size; when its links overflow, the window width they need at that
   // step is kept, and below it the next step is taken. The links do not shrink
@@ -277,7 +278,7 @@ const DesktopNav: React.FC<{
   const [windowWidth, setWindowWidth] = useState(() =>
     typeof window === "undefined" ? 0 : window.innerWidth
   )
-  const LAST_STEP = 2
+  const LAST_STEP = flags().issuePages ? 3 : 2
   let folded = 0
   while (
     folded < LAST_STEP &&
@@ -346,9 +347,11 @@ const DesktopNav: React.FC<{
               <NavbarLinkIssues />
             </div>
           ) : null}
-          <div className={`align-self-center`}>
-            <NavbarLinkBills />
-          </div>
+          {folded < 3 ? (
+            <div className={`align-self-center`}>
+              <NavbarLinkBills />
+            </div>
+          ) : null}
 
           {flags().ballotQuestions ? (
             <div className={`align-self-center`}>
@@ -382,7 +385,7 @@ const DesktopNav: React.FC<{
           ) : null}
 
           {/* Only with something in it. */}
-          {folded === 2 ||
+          {folded >= 2 ||
           (folded === 1 && (flags().conferences || flags().lobbyingTable)) ? (
             <div className={`align-self-center`}>
               <Dropdown>
@@ -393,13 +396,14 @@ const DesktopNav: React.FC<{
                   {t("more")}
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
+                  {folded === 3 ? <NavbarLinkBills dropdown /> : null}
                   {flags().conferences ? (
                     <NavbarLinkConferences dropdown />
                   ) : null}
-                  {folded === 2 && flags().hearingsAndTranscriptions ? (
+                  {folded >= 2 && flags().hearingsAndTranscriptions ? (
                     <NavbarLinkHearings dropdown />
                   ) : null}
-                  {folded === 2 ? <NavbarLinkTestimony dropdown /> : null}
+                  {folded >= 2 ? <NavbarLinkTestimony dropdown /> : null}
                   {flags().lobbyingTable ? (
                     <NavbarLinkLobbying dropdown />
                   ) : null}

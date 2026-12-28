@@ -155,7 +155,7 @@ place an unheard bill the same way.
 Bills do not carry over, so a page that asks for testimony on last session's
 bills asks for nothing. `session.ts` works out a session's last day (the day
 before the first Wednesday of January, so January 5, 2027 for the 194th), and
-from the next day its pages change by themselves: a note says the session is
+from the next day its pages change by themselves: they say the session is
 over, the bars of what did not become law turn gray, "No decision yet" becomes
 "Never decided", and the testimony and follow buttons go. Someone who already
 follows a proposal keeps the button, to unfollow.
