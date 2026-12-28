@@ -5,6 +5,7 @@
     "require": ["tsconfig-paths/register"]
   },
   "compilerOptions": {
-    "baseUrl": "./"
+    "baseUrl": "./",
+    "module": "CommonJS"
   }
 }

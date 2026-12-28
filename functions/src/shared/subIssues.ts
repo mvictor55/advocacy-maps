@@ -429,12 +429,25 @@ export const heardUnder = (
   )
 
 /**
+ * The bills of the session before, each with its part of an issue: those
+ * sorted one by one, where the issue's were, and otherwise those of the
+ * hearings its sub-issues stand for. `heardAt` reads the bills of hearings of
+ * PRIOR_COURT, and is asked only for those.
+ */
+export async function lastSession(
+  court: number,
+  issue: string,
+  heardAt: (hearings: number[]) => Promise<Map<number, Titled[]>>
+): Promise<SortedBill[]> {
+  if (court <= PRIOR_COURT) return []
+  if (isSorted(PRIOR_COURT, issue)) return sortedBills(PRIOR_COURT, issue)
+  const from = subIssuesOf(issue).flatMap(s => s.from)
+  return from.length > 0 ? heardUnder(issue, await heardAt(from)) : []
+}
+
+/**
  * Which part of an issue each of some bills of a session goes under, in an
- * issue that goes by sub-issues there (placeBills).
- *
- * Last session's bills are those sorted one by one, where the issue's were,
- * and otherwise those of the hearings its sub-issues stand for. `heardAt`
- * reads the bills of hearings of PRIOR_COURT, and is asked only for those.
+ * issue that goes by sub-issues there (placeBills, lastSession).
  */
 export async function placeUnder(
   court: number,
@@ -443,15 +456,9 @@ export async function placeUnder(
   heardAt: (hearings: number[]) => Promise<Map<number, Titled[]>>
 ): Promise<Map<string, number>> {
   if (bills.length === 0) return new Map()
-  const last = async () => {
-    if (court <= PRIOR_COURT) return []
-    if (isSorted(PRIOR_COURT, issue)) return sortedBills(PRIOR_COURT, issue)
-    const from = subIssuesOf(issue).flatMap(s => s.from)
-    return from.length > 0 ? heardUnder(issue, await heardAt(from)) : []
-  }
   return placeBills(bills, {
     sorted: await sortedBills(court, issue),
-    last: await last()
+    last: await lastSession(court, issue, heardAt)
   })
 }
 

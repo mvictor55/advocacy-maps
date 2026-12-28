@@ -31,7 +31,7 @@ export const FIRST_PLACED = 194
 
 type StoredBill = SessionBill & { issuePlaces?: IssuePlace[] }
 
-const readBills = async (court: number): Promise<StoredBill[]> => {
+export const readBills = async (court: number): Promise<StoredBill[]> => {
   const found = await db
     .collection(`generalCourts/${court}/bills`)
     .select(
@@ -54,7 +54,7 @@ const readBills = async (court: number): Promise<StoredBill[]> => {
   }))
 }
 
-const readHearings = async (): Promise<SessionHearing[]> => {
+export const readHearings = async (): Promise<SessionHearing[]> => {
   const found = await db
     .collection("events")
     .where("type", "==", "hearing")
