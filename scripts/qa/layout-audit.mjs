@@ -7,6 +7,7 @@
 //
 //   node layout-audit.mjs --base http://localhost:3000 --out ./audit-out \
 //     [--routes routes.json] [--widths 375,768,1280]
+//     [--channel chromium | --executable /path/to/chrome]
 //
 // Exit code 1 when any defect is found. A screenshot of every page at every
 // width is written to --out, with report.json and report.md.
@@ -227,8 +228,12 @@ function findDefects() {
 const slug = route =>
   route.replace(/^\//, "").replace(/[^a-zA-Z0-9]+/g, "-") || "home"
 
+// The installed Chrome, Playwright's own (--channel chromium), or a Chrome
+// at a path (--executable /path/to/chrome) where neither is installed.
 const browser = await chromium.launch({
-  channel: args.channel ?? "chrome",
+  ...(args.executable
+    ? { executablePath: args.executable }
+    : { channel: args.channel ?? "chrome" }),
   args: ["--no-sandbox"]
 })
 const results = []
