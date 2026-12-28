@@ -39,6 +39,11 @@
     "signedOut": {
       "title": "Sign In to Add Testimony"
     },
+    "writesOn": {
+      "title": "This Proposal Is Now {{bill}}",
+      "label": "Write Testimony on {{bill}}",
+      "signIn": "Sign In to Write Testimony on {{bill}}"
+    },
     "unverifiedEmail": {
       "title": "Verify Your Email to Add Testimony",
       "label": "Verify Your Email"

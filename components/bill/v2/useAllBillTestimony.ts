@@ -1,7 +1,6 @@
 import { Testimony } from "components/db"
 import { nullableQuery } from "components/db/common"
 import { firestore } from "components/firebase"
-import { listedOnBill } from "components/testimony/cosign/helpers"
 import {
   collectionGroup,
   getDocs,
@@ -19,8 +18,9 @@ export const MAX_TESTIMONY = 1000
 
 /**
  * The bill's published testimony, newest first, in pages of `PAGE` up to
- * `max`. The query is the one `usePublishedTestimonyListing` runs for a
- * bill (no new index), repeated page by page.
+ * `max`, cosigns included. The query is the one
+ * `usePublishedTestimonyListing` runs for a bill (no new index), repeated
+ * page by page.
  */
 export async function fetchBillTestimony(
   court: number,
@@ -43,39 +43,33 @@ export async function fetchBillTestimony(
       )
     )
     const page = snapshot.docs.map(d => d.data() as Testimony)
-    // Cosigns with no note are counted on the testimony they cosign.
-    all.push(...page.filter(listedOnBill))
+    all.push(...page)
     if (page.length < PAGE) break
     after = page[page.length - 1].publishedAt
   }
   return all
 }
 
+/** The bill's testimony as the page has read it: `testimony` is undefined
+ * until it has loaded, and where it can't be. */
+export type BillTestimony = {
+  testimony: Testimony[] | undefined
+  loading: boolean
+  error: Error | undefined
+}
+
 /**
- * Loads the bill's testimony when `enabled`. Nothing is read until the
- * Testimony tab is open or a filter is in the URL; the Overview and the
- * tiles use the counts on the bill document.
+ * Loads the bill's testimony once for the whole page. Every count the page
+ * shows is of what is loaded here: the counts kept on the bill can hold
+ * testimony the page doesn't list, such as a ballot question's.
  */
 export function useAllBillTestimony(
   court: number,
-  billId: string,
-  enabled: boolean,
-  max = MAX_TESTIMONY
-) {
-  const { result, loading, error } = useAsync(fetchIfEnabled, [
+  billId: string
+): BillTestimony {
+  const { result, loading, error } = useAsync(fetchBillTestimony, [
     court,
-    billId,
-    enabled,
-    max
+    billId
   ])
-  return { testimony: result, loading: enabled && loading, error }
-}
-
-async function fetchIfEnabled(
-  court: number,
-  billId: string,
-  enabled: boolean,
-  max: number
-): Promise<Testimony[] | undefined> {
-  return enabled ? fetchBillTestimony(court, billId, max) : undefined
+  return { testimony: result, loading, error }
 }

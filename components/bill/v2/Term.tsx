@@ -51,9 +51,19 @@ const Word = styled.button`
 
 /**
  * A term with its definition on hover and focus. The definition is the
- * popover's text; a term the Learn page covers also links there.
+ * popover's text; a term the Learn page covers also links there. `recorded`
+ * is the Legislature's own wording, where the term stands in for a line of
+ * its record: one popover holds both, as two would cover each other.
  */
-export function Term({ id, children }: { id: TermKey; children: ReactNode }) {
+export function Term({
+  id,
+  recorded,
+  children
+}: {
+  id: TermKey
+  recorded?: string
+  children: ReactNode
+}) {
   const { t } = useTranslation("billPage")
   const popoverId = useId()
   return (
@@ -72,6 +82,11 @@ export function Term({ id, children }: { id: TermKey; children: ReactNode }) {
                 {" "}
                 <Internal href={LEARN_PROCESS}>{t("terms.learnMore")}</Internal>
               </>
+            )}
+            {recorded && (
+              <p className="mt-2 mb-0">
+                {t("stands.recordedAs")} {recorded}
+              </p>
             )}
           </Popover.Body>
         </Popover>

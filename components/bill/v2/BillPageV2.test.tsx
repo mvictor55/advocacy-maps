@@ -54,7 +54,12 @@ jest.mock("components/bill/SmartDisclaimer", () => ({
 // The trail reads the bill's thread from the database in the browser. A
 // test that needs a thread sets it here, and one that needs the reading
 // still under way says so; both are put back after each test.
-let mockThread: { href: string; heard: string; issueKey?: string } | null = null
+let mockThread: {
+  href: string
+  heard: string
+  issueKey?: string
+  eventId?: number
+} | null = null
 let mockThreadRead = true
 jest.mock("components/issues/PartOfThread", () => ({
   useThreadRead: (_bill: unknown, enabled: boolean) => ({
@@ -121,13 +126,22 @@ jest.mock("./useBillHearings", () => {
     })
   }
 })
+// Set where the testimony has not come back; cleared after each test.
+let mockTestimonyIs: "loaded" | "loading" | "failed" = "loaded"
+const mockMostLoaded = 5
 jest.mock("./useAllBillTestimony", () => ({
-  MAX_TESTIMONY: 1000,
-  useAllBillTestimony: (court: number, billId: string, enabled: boolean) => ({
-    testimony: enabled ? mockTestimony : undefined,
-    loading: false,
-    error: undefined
+  MAX_TESTIMONY: 5,
+  useAllBillTestimony: () => ({
+    testimony: mockTestimonyIs === "loaded" ? [...mockTestimony] : undefined,
+    loading: mockTestimonyIs === "loading",
+    error: mockTestimonyIs === "failed" ? Error("no") : undefined
   })
+}))
+
+// The proposal the bill is a number of, where a test needs one.
+let mockProposal: Record<string, unknown> | null = null
+jest.mock("components/issues/proposalNow", () => ({
+  readProposalNow: async () => mockProposal
 }))
 
 jest.mock("./BillTestimonyCard", () => ({
@@ -262,6 +276,41 @@ const heard: Bill = {
   }
 }
 
+const letter = (
+  id: string,
+  authorUid: string,
+  position: Testimony["position"],
+  content: string,
+  millis: number
+) =>
+  ({
+    id,
+    billId: "H78",
+    court: 194,
+    authorUid,
+    authorDisplayName: authorUid,
+    fullName: authorUid,
+    authorRole: "user",
+    position,
+    content,
+    publishedAt: Timestamp.fromMillis(millis),
+    version: 1
+  } as unknown as Testimony)
+
+const form =
+  "Dear committee, I support this bill because consumer data privacy is overdue and residents deserve to know what is collected, to correct it and to delete it. Please report it favorably so the House can vote this session. Thank you for your service."
+
+/** One testimony on `heard`, by its author's name. */
+const said = (
+  who: string,
+  position: Testimony["position"] = "endorse",
+  over: Partial<Testimony> = {}
+) => ({ ...letter(who, who, position, `${who}'s own words.`, 1000), ...over })
+
+/** What the page finds filed on the bill. */
+const file = (...items: Testimony[]) =>
+  mockTestimony.splice(0, mockTestimony.length, ...items)
+
 const mockStore = configureStore([thunk])
 
 function renderPage(bill: Bill, tab?: string) {
@@ -280,18 +329,26 @@ function renderPage(bill: Bill, tab?: string) {
   )
 }
 
+/** A section's tab. */
+const tabOf = (key: string) =>
+  screen.getByRole("link", { name: new RegExp(`tabs\\.${key}`) })
+
 describe("BillPageV2", () => {
   afterEach(() => {
     Object.assign(mockFlags, baseFlags)
     for (const path of Object.keys(mockDocs)) delete mockDocs[path]
     mockThread = null
     mockThreadRead = true
+    mockProposal = null
+    mockTestimonyIs = "loaded"
+    file()
     mockOtherSessionHearings = false
     mockPhone = false
     window.location.hash = ""
   })
 
-  it("shows the header, tiles and tabs for a heard bill", () => {
+  it("shows the header and tabs for a heard bill", () => {
+    file(said("Alex"), said("Blake"), said("Casey"), said("Drew", "oppose"))
     renderPage(heard)
     expect(
       screen.getByRole("heading", { level: 1, name: heard.content.Title })
@@ -335,14 +392,15 @@ describe("BillPageV2", () => {
       "tabs.overview",
       "tabs.testimony4",
       "tabs.hearing1",
-      "tabs.history0",
+      // Nothing in it to count, so no number.
+      "tabs.history",
       "tabs.text"
     ])
     expect(tabs[0]).toHaveAttribute("aria-current", "page")
 
-    // Overview: the stance bar with the bill document's counts.
-    expect(screen.getAllByRole("img", { name: "stance.label" })).toHaveLength(2)
-    expect(screen.getByText("tiles.testimony:4")).toBeInTheDocument()
+    // Overview: the stance bar, with the counts of the testimony loaded.
+    expect(screen.getAllByRole("img", { name: "stance.label" })).toHaveLength(1)
+    expect(screen.getByText("billPage:stance.count:4")).toBeInTheDocument()
   })
 
   it("names the Bill Tracker's stages in the words of Where it stands", async () => {
@@ -529,7 +587,7 @@ describe("BillPageV2", () => {
     expect(
       screen.queryByRole("link", { name: /videoAndTranscript/ })
     ).toBeNull()
-    expect(screen.getByText("tiles.hearings:1")).toBeInTheDocument()
+    expect(tabOf("hearing")).toHaveTextContent("tabs.hearing1")
   })
 
   it("explains a new draft instead of claiming no hearing", () => {
@@ -576,37 +634,11 @@ describe("BillPageV2", () => {
     renderPage(order, "hearing")
     expect(screen.getByText("hearing.otherType")).toBeInTheDocument()
     expect(screen.queryByText("billPage:hearing.noneRecorded")).toBeNull()
-    expect(screen.getByText("tiles.rollCalls:1")).toBeInTheDocument()
+    expect(tabOf("history")).toHaveTextContent("tabs.history1")
   })
 
-  const letter = (
-    id: string,
-    authorUid: string,
-    position: Testimony["position"],
-    content: string,
-    millis: number
-  ) =>
-    ({
-      id,
-      billId: "H78",
-      court: 194,
-      authorUid,
-      authorDisplayName: authorUid,
-      fullName: authorUid,
-      authorRole: "user",
-      position,
-      content,
-      publishedAt: Timestamp.fromMillis(millis),
-      version: 1
-    } as unknown as Testimony)
-
-  const form =
-    "Dear committee, I support this bill because consumer data privacy is overdue and residents deserve to know what is collected, to correct it and to delete it. Please report it favorably so the House can vote this session. Thank you for your service."
-
   it("filters the Testimony tab from the URL and says what is showing", () => {
-    mockTestimony.splice(
-      0,
-      mockTestimony.length,
+    file(
       letter("a", "Alex", "endorse", form, 3000),
       letter("b", "Blake", "oppose", "No.", 2000),
       letter("c", "Casey", "oppose", "Also no.", 1000)
@@ -628,7 +660,7 @@ describe("BillPageV2", () => {
     ).toHaveAttribute("aria-current", "page")
     const banner = screen.getByRole("status")
     expect(banner).toHaveTextContent("billPage:stance.oppose")
-    expect(banner).toHaveTextContent("billPage:testimony.showingCount:2")
+    expect(banner).toHaveTextContent("billPage:testimony.showingCount")
     expect(screen.getAllByTestId("card").map(c => c.textContent)).toEqual([
       "Blake",
       "Casey"
@@ -636,9 +668,7 @@ describe("BillPageV2", () => {
   })
 
   it("shows a few letters on the Overview, form letters once", () => {
-    mockTestimony.splice(
-      0,
-      mockTestimony.length,
+    file(
       letter("a", "Alex", "endorse", form, 5000),
       letter(
         "b",
@@ -657,14 +687,12 @@ describe("BillPageV2", () => {
       "Casey",
       "Drew"
     ])
-    expect(screen.getAllByText("billPage:overview.seeAll:4")).toHaveLength(1)
+    expect(screen.getAllByText("billPage:overview.seeAll:5")).toHaveLength(1)
   })
 
   it("lists a form letter once with who sent it, and still counts everyone", () => {
     mockFlags.formLetterGroups = true
-    mockTestimony.splice(
-      0,
-      mockTestimony.length,
+    file(
       letter("a", "Alex", "endorse", form, 5000),
       letter("b", "Blake", "endorse", form.toUpperCase(), 4000),
       letter("c", "Casey", "oppose", form, 3000),
@@ -756,8 +784,9 @@ describe("BillPageV2", () => {
       "aria-current",
       "page"
     )
-    // Two votes counted; the quorum call is listed but not counted.
-    expect(screen.getByText("tiles.rollCalls:2")).toBeInTheDocument()
+    // Two floor votes and the committee's are counted; the quorum call is
+    // listed but not counted.
+    expect(tabOf("history")).toHaveTextContent("tabs.history3")
     expect(screen.getByText("votes.quorumCall")).toBeInTheDocument()
     const open = document.querySelector("details[open]")!
     expect(open).toHaveAttribute("id", "rc-senate-75")
@@ -768,6 +797,8 @@ describe("BillPageV2", () => {
       "href",
       "https://malegislature.gov/RollCall/194/SenateRollCall75.pdf"
     )
+    // Reserving a right is said once, as the term it is.
+    expect(screen.getAllByText(/reserved/i)).toHaveLength(1)
     // The committee's report, with members by their vote on the report.
     expect(screen.getByText(/votes.actions.favorable/)).toBeInTheDocument()
     expect(screen.getByText("votes.forReport:1")).toBeInTheDocument()
@@ -854,75 +885,216 @@ describe("BillPageV2", () => {
     expect(screen.getByTestId("part-of-thread")).toHaveTextContent("H78")
   })
 
-  describe("the hearings tile of a bill with no hearing of its own", () => {
+  describe("a bill with no hearing of its own", () => {
     const proposal = "/issues/194/technology/5114/H78"
-    const tile = (label: string) => screen.getByText(label).closest("a")
+    const heardAs = () => screen.queryAllByTestId("heard-as")
 
     it("says the proposal's hearing was under another number, and opens the proposal", () => {
       mockFlags.issuePages = true
       mockThread = { href: proposal, heard: "H78" }
-      renderPage(newDraft)
-      expect(tile("tiles.proposalHearing")).toHaveAttribute("href", proposal)
-      expect(tile("tiles.proposalHearing")).toHaveTextContent(
-        "tiles.proposalHearingAs"
-      )
-      expect(screen.queryByText("tiles.hearings:0")).not.toBeInTheDocument()
+      const overview = renderPage(newDraft)
+      expect(heardAs()).toHaveLength(1)
+      expect(
+        within(heardAs()[0]).getByRole("link", { name: "hearing.heardAsLink" })
+      ).toHaveAttribute("href", proposal)
+      // "0" would read as never heard.
+      expect(tabOf("hearing")).toHaveTextContent(/^tabs\.hearing$/)
       // The trail is given the same thread: it is read once.
       expect(screen.getByTestId("part-of-thread")).toHaveAttribute(
         "data-thread",
         proposal
       )
-      // The other tiles are as they were.
-      expect(tile("tiles.testimony:0")).toHaveAttribute(
-        "href",
-        "/bills/194/H4746?tab=testimony"
-      )
+      overview.unmount()
+
+      renderPage(newDraft, "hearing")
+      expect(heardAs()).toHaveLength(1)
     })
 
-    it("counts no hearings until a proposal is found, and where the bill has none", () => {
+    it("says nothing of another number until a proposal is found, or where issue pages are off", () => {
       mockFlags.issuePages = true
-      renderPage(newDraft)
-      expect(tile("tiles.hearings:0")).toHaveAttribute(
-        "href",
-        "/bills/194/H4746?tab=hearing"
-      )
-      expect(screen.queryByText("tiles.proposalHearing")).toBeNull()
-    })
+      const unread = renderPage(newDraft, "hearing")
+      expect(heardAs()).toHaveLength(0)
+      expect(tabOf("hearing")).toHaveTextContent(/^tabs\.hearing$/)
+      unread.unmount()
 
-    it("stays as it is where issue pages are off", () => {
+      mockFlags.issuePages = false
       mockThread = { href: proposal, heard: "H78" }
-      renderPage(newDraft)
-      expect(tile("tiles.hearings:0")).toHaveAttribute(
-        "href",
-        "/bills/194/H4746?tab=hearing"
-      )
-      expect(screen.queryByText("tiles.proposalHearing")).toBeNull()
+      renderPage(newDraft, "hearing")
+      expect(heardAs()).toHaveLength(0)
     })
 
     it("counts a heard bill's own hearings, whatever proposal it is part of", () => {
       mockFlags.issuePages = true
       mockThread = { href: proposal, heard: "H78" }
-      renderPage(heard)
-      expect(tile("tiles.hearings:1")).toHaveAttribute(
-        "href",
-        "/bills/194/H78?tab=hearing"
+      renderPage(heard, "hearing")
+      expect(tabOf("hearing")).toHaveTextContent("tabs.hearing1")
+      expect(heardAs()).toHaveLength(0)
+    })
+  })
+
+  describe("a bill whose proposal has moved on", () => {
+    const now = {
+      court: 194,
+      hearingId: 5114,
+      id: "H78",
+      billId: "S2619",
+      title: "An Act establishing the Massachusetts data privacy act",
+      numbers: ["H78", "H4746", "S2619"],
+      stage: "conference",
+      end: null,
+      last: "2026-06-17T00:00:00",
+      moved: true
+    }
+    beforeEach(() => {
+      mockFlags.issuePages = true
+      mockThread = {
+        href: "/issues/194/technology/5114/H78",
+        heard: "H78",
+        eventId: 5114
+      }
+      jest.useFakeTimers({
+        now: Date.parse("2026-12-01T12:00:00Z"),
+        doNotFake: ["setTimeout", "setInterval", "queueMicrotask", "nextTick"]
+      })
+    })
+    afterEach(() => jest.useRealTimers())
+
+    it("says where this number sits and where the proposal is now, and links to that number", async () => {
+      mockProposal = now
+      renderPage(newDraft)
+      const lines = await screen.findByTestId("proposal-now")
+      expect(lines).toHaveTextContent("header.thisBill")
+      expect(lines).toHaveTextContent("billStatus:stage.advanced")
+      expect(lines).toHaveTextContent("header.proposalNow")
+      expect(lines).toHaveTextContent("billStatus:named.wentToConference")
+      expect(lines).toHaveTextContent("Jun 17, 2026")
+      expect(
+        within(lines).getByRole("link", { name: "S.2619" })
+      ).toHaveAttribute("href", "/bills/194/S2619")
+      // The testimony panel sends new testimony there too.
+      expect(screen.getByText("panel.writesOn.signIn")).toBeInTheDocument()
+    })
+
+    it("stops pointing at a number that became law", async () => {
+      mockProposal = { ...now, stage: "law" }
+      renderPage(newDraft)
+      expect(await screen.findByTestId("proposal-now")).toHaveTextContent(
+        "billStatus:stage.law"
       )
-      expect(screen.queryByText("tiles.proposalHearing")).toBeNull()
+      expect(screen.getByText("panel.signedOut.title")).toBeInTheDocument()
+    })
+
+    it("shows the bill's own status alone on the number that carries it, or where it can't be read", async () => {
+      for (const proposal of [{ ...now, moved: false }, null]) {
+        mockProposal = proposal
+        const page = renderPage(newDraft)
+        await act(async () => {})
+        expect(screen.queryByTestId("proposal-now")).not.toBeInTheDocument()
+        expect(screen.getByText("panel.signedOut.title")).toBeInTheDocument()
+        page.unmount()
+      }
+    })
+  })
+
+  describe("counts", () => {
+    const cosign = (
+      who: string,
+      position: Testimony["position"],
+      content = ""
+    ) =>
+      said(who, position, {
+        content,
+        cosignOfId: "alex",
+        cosignOfAuthorUid: "Alex"
+      })
+
+    it("are of the testimony the page loaded, whatever the bill's record says", () => {
+      file(said("Alex"), said("Blake"), said("Casey", "oppose"))
+      renderPage({ ...heard, testimonyCount: 10, opposeCount: 1 }, "testimony")
+      expect(tabOf("testimony")).toHaveTextContent("tabs.testimony3")
+      expect(screen.getAllByTestId("card")).toHaveLength(3)
+      expect(screen.queryByText(/10/)).not.toBeInTheDocument()
+    })
+
+    it("tell cosigns apart from testimony", () => {
+      file(
+        said("Alex"),
+        cosign("Blake", "endorse", "Me too, because of my shop."),
+        cosign("Casey", "endorse"),
+        said("Drew", "oppose")
+      )
+      const overview = renderPage(heard)
+      expect(tabOf("testimony")).toHaveTextContent(
+        "tabs.testimony2billPage:stance.cosigns:2"
+      )
+      expect(
+        screen.getByText("billPage:stance.countWithCosigns")
+      ).toBeInTheDocument()
+      // Only the cosigned position's count says so.
+      expect(screen.getAllByText("stance.plusCosigns")).toHaveLength(1)
+      // The Overview's letters are people's own.
+      expect(screen.getAllByTestId("card").map(c => c.textContent)).toEqual([
+        "Alex",
+        "Drew"
+      ])
+      overview.unmount()
+
+      renderPage(heard, "testimony")
+      expect(
+        screen.getByRole("heading", { name: "billPage:testimony.cosignsTitle" })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(/billPage:testimony.cosignsIntro:2/)
+      ).toHaveTextContent("billPage:testimony.cosignsNoted:1")
+      // The note is listed after the testimony; the other cosign has none.
+      expect(screen.getAllByTestId("card").map(c => c.textContent)).toEqual([
+        "Alex",
+        "Drew",
+        "Blake"
+      ])
+    })
+
+    it("say so where there is more testimony than the page loads", () => {
+      file(
+        ...["Alex", "Blake", "Casey", "Drew"].map(who => said(who)),
+        said("Ellis")
+      )
+      const full = renderPage(heard, "testimony")
+      expect(mockTestimony).toHaveLength(mockMostLoaded)
+      expect(screen.getByText("billPage:testimony.cap")).toBeInTheDocument()
+      full.unmount()
+
+      file(said("Alex"))
+      renderPage(heard, "testimony")
+      expect(
+        screen.queryByText("billPage:testimony.cap")
+      ).not.toBeInTheDocument()
+    })
+
+    it("claim nothing while the testimony loads or where it can't be", () => {
+      for (const [is, words] of [
+        ["loading", "billPage:testimony.loading"],
+        ["failed", "billPage:testimony.loadError"]
+      ] as const) {
+        mockTestimonyIs = is
+        const page = renderPage(heard)
+        expect(screen.getByText(words)).toBeInTheDocument()
+        expect(tabOf("testimony")).toHaveTextContent(/^tabs\.testimony$/)
+        expect(
+          screen.queryByText("billPage:stance.noneCurrent")
+        ).not.toBeInTheDocument()
+        page.unmount()
+      }
     })
   })
 
   it("counts the hearing in the bill history where the record names only another session's hearing", () => {
     mockOtherSessionHearings = true
     renderPage(heard, "hearing")
-    // The Hearings section lists the notice from the history; the tile and
-    // the tab count it too.
+    // The Hearings section lists the notice from the history, and the tab
+    // counts it.
     expect(screen.getByText("billPage:hearing.fromHistory")).toBeInTheDocument()
-    expect(screen.getByText("tiles.hearings:1")).toBeInTheDocument()
-    expect(
-      within(
-        screen.getByRole("navigation", { name: "tabs.ariaLabel" })
-      ).getByRole("link", { name: /tabs.hearing/ })
-    ).toHaveTextContent("tabs.hearing1")
+    expect(tabOf("hearing")).toHaveTextContent("tabs.hearing1")
   })
 
   it("links to the research brief where the brief is on", () => {
@@ -982,10 +1154,6 @@ describe("BillPageV2", () => {
       expect(
         screen.queryByText("billPage:overview.hearingTitle")
       ).not.toBeInTheDocument()
-      // The tiles jump down the page too.
-      expect(
-        screen.getByText("tiles.testimony:4").closest("a")
-      ).toHaveAttribute("href", "#section-testimony")
     })
 
     it("leads with the summary, once", () => {

@@ -11,7 +11,8 @@ import {
   PendingLegislator,
   PendingUpgrade,
   SignedOut,
-  UnverifiedEmail
+  UnverifiedEmail,
+  WritesOn
 } from "./ctas"
 import { ThankYouModal } from "./ThankYouModal"
 import { YourTestimony } from "./YourTestimony"
@@ -21,7 +22,8 @@ export const TestimonyFormPanel = ({
   bill,
   ballotQuestionId,
   variant = "default",
-  signedOutAsButton = false
+  signedOutAsButton = false,
+  writesOn
 }: {
   bill: Bill
   ballotQuestionId?: string
@@ -29,6 +31,10 @@ export const TestimonyFormPanel = ({
   /** For a signed-out reader, the sign-in button alone in place of the
    * panel around it. Every other state of the panel is as it is without. */
   signedOutAsButton?: boolean
+  /** The bill new testimony goes on, where it isn't this one: the number that
+   * carries the bill's proposal now. Testimony the reader has already given
+   * or begun on this bill stays where it is. */
+  writesOn?: WritesOn
 }) => {
   const dispatch = useAppDispatch()
   const authorUid = useAuth().user?.uid
@@ -38,17 +44,23 @@ export const TestimonyFormPanel = ({
   return (
     <div className={variant === "ballotQuestion" ? "mt-3" : "mt-4"}>
       <ThankYouModal />
-      <Panel variant={variant} signedOutAsButton={signedOutAsButton} />
+      <Panel
+        variant={variant}
+        signedOutAsButton={signedOutAsButton}
+        writesOn={writesOn}
+      />
     </div>
   )
 }
 
 const Panel = ({
   variant,
-  signedOutAsButton
+  signedOutAsButton,
+  writesOn
 }: {
   variant: PanelCtaVariant
   signedOutAsButton: boolean
+  writesOn?: WritesOn
 }) => {
   const status = usePanelStatus()
 
@@ -56,11 +68,17 @@ const Panel = ({
     case "loading":
       return <LoadingPanel variant={variant} />
     case "signedOut":
-      return <SignedOut variant={variant} asButton={signedOutAsButton} />
+      return (
+        <SignedOut
+          variant={variant}
+          asButton={signedOutAsButton}
+          writesOn={writesOn}
+        />
+      )
     case "unverified":
       return <UnverifiedEmail variant={variant} />
     case "noTestimony":
-      return <CreateTestimony variant={variant} />
+      return <CreateTestimony variant={variant} writesOn={writesOn} />
     case "createInProgress":
       return <CompleteTestimony variant={variant} />
     case "pendingUpgrade":

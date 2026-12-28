@@ -7,6 +7,7 @@ import {
   groupFormLetters
 } from "components/testimony/formLetters"
 import { LetterSummary } from "components/testimony/SentBy"
+import { isCosign, listedOnBill } from "components/testimony/cosign/helpers"
 import { isCurrentCourt } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -16,6 +17,7 @@ import { DraftNote } from "./DraftNote"
 import { DraftOrigin } from "./newDraft"
 import { Muted, PanelSection, SourceNote } from "./SourceNote"
 import { STANCE_ICONS } from "./StanceBar"
+import { BillCounts, tallyWords } from "./testimonyCounts"
 import {
   applyTestimonyFilters,
   isFiltered,
@@ -23,7 +25,7 @@ import {
   RoleFilter,
   SortKey
 } from "./testimonyFilters"
-import { MAX_TESTIMONY, useAllBillTestimony } from "./useAllBillTestimony"
+import { BillTestimony, MAX_TESTIMONY } from "./useAllBillTestimony"
 import { useBillUrlState } from "./useBillUrlState"
 
 const FIRST = 25
@@ -93,43 +95,47 @@ const List = styled.div`
   flex-direction: column;
 `
 
-const positionCount = (bill: Bill, p: Position) =>
-  p === "endorse"
-    ? bill.endorseCount ?? 0
-    : p === "oppose"
-    ? bill.opposeCount ?? 0
-    : bill.neutralCount ?? 0
+const CosignsTitle = styled.h3`
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--maple-text-strong);
+  margin: var(--maple-space-xl) 0 var(--maple-space-xs);
+`
 
 /**
  * Every testimony on the bill, filtered by position and author, sorted, with
  * the reader's own first. Filters live in the URL so a filtered link opens
  * this tab showing the same list. With `formLetterGroups` on, a letter several
  * people sent is one card that says how many; the counts are of people still.
+ * Cosigns are told apart: counted beside the testimony and never in it, and
+ * the notes people added to theirs listed after it.
  */
 export function TestimonyTab({
   bill,
-  draft
+  draft,
+  filed,
+  counts
 }: {
   bill: Bill
   draft?: DraftOrigin
+  /** The bill's testimony as the page has read it, and counted. */
+  filed: BillTestimony
+  counts?: BillCounts
 }) {
   const { t } = useTranslation(["billPage", "common"])
   const { user } = useAuth()
   const { filters, setParams } = useBillUrlState()
-  const total = bill.testimonyCount ?? 0
-  const { testimony, loading, error } = useAllBillTestimony(
-    bill.court,
-    bill.id,
-    total > 0
-  )
+  const { testimony, error } = filed
   const [shown, setShown] = useState(FIRST)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const list = useMemo(
-    () =>
-      testimony ? applyTestimonyFilters(testimony, filters, user?.uid) : [],
-    [testimony, filters, user?.uid]
-  )
+  const [list, cosigns] = useMemo(() => {
+    const kept = testimony
+      ? applyTestimonyFilters(testimony, filters, user?.uid)
+      : []
+    return [kept.filter(t => !isCosign(t)), kept.filter(isCosign)]
+  }, [testimony, filters, user?.uid])
+  const noted = cosigns.filter(listedOnBill)
   const filtered = isFiltered(filters)
   // A letter's copies are folded after filtering, so its card counts the
   // people the filters keep. What the line above the list says is of them all.
@@ -143,13 +149,13 @@ export function TestimonyTab({
   )
   const shared = useMemo(
     () =>
-      groupFormLetters((formLetterGroups && testimony) || []).filter(
-        g => g.members.length > 1
-      ),
+      groupFormLetters(
+        ((formLetterGroups && testimony) || []).filter(t => !isCosign(t))
+      ).filter(g => g.members.length > 1),
     [formLetterGroups, testimony]
   )
   // Past the most the page loads, a letter may have been sent by more.
-  const capped = total > MAX_TESTIMONY
+  const capped = (testimony?.length ?? 0) >= MAX_TESTIMONY
 
   // A filtered link lands on the list itself.
   useEffect(() => {
@@ -174,10 +180,29 @@ export function TestimonyTab({
   ].filter(Boolean) as string[]
 
   const visible = letters.slice(0, shown)
+  // A position's count: "3", or "3, and 7 cosigns" where people cosigned.
+  const countOf = (key: "total" | Position) => {
+    const cosigned = counts?.cosigns[key] ?? 0
+    const own = counts?.testimony[key] ?? 0
+    return cosigned > 0
+      ? t("billPage:testimony.withCosigns", {
+          testimony: own,
+          cosigns: t("billPage:stance.cosigns", { count: cosigned })
+        })
+      : String(own)
+  }
 
   return (
     <PanelSection title={t("billPage:testimony.title")} id="testimony">
-      {total === 0 ? (
+      {!counts ? (
+        <Muted>
+          {t(
+            error
+              ? "billPage:testimony.loadError"
+              : "billPage:testimony.loading"
+          )}
+        </Muted>
+      ) : counts.testimony.total + counts.cosigns.total === 0 ? (
         draft ? (
           <DraftNote bill={bill} draft={draft} about="testimony" />
         ) : (
@@ -192,7 +217,12 @@ export function TestimonyTab({
       ) : (
         <>
           <Muted>
-            {t("billPage:testimony.intro", { count: total })}{" "}
+            {t("billPage:testimony.intro", {
+              counts: tallyWords(t, {
+                testimony: counts.testimony.total,
+                cosigns: counts.cosigns.total
+              })
+            })}{" "}
             <LetterSummary
               letters={shared.length}
               sentBy={countSenders(shared.flatMap(g => g.members))}
@@ -210,7 +240,9 @@ export function TestimonyTab({
                 aria-pressed={!filters.position}
                 onClick={() => setParams({ position: null })}
               >
-                {t("billPage:testimony.allPositions", { count: total })}
+                {t("billPage:testimony.allPositions", {
+                  counts: countOf("total")
+                })}
               </Button>
               {POSITIONS.map(p => (
                 <Button
@@ -227,7 +259,7 @@ export function TestimonyTab({
                   <Image src={STANCE_ICONS[p]} alt="" aria-hidden="true" />
                   {t("billPage:testimony.positionOption", {
                     position: positionLabel(p),
-                    count: positionCount(bill, p)
+                    counts: countOf(p)
                   })}
                 </Button>
               ))}
@@ -274,7 +306,13 @@ export function TestimonyTab({
             <Banner role="status">
               {t("billPage:testimony.showing")}{" "}
               <b>{activeFilters.join(", ")}</b>{" "}
-              {t("billPage:testimony.showingCount", { count: list.length })} ·{" "}
+              {t("billPage:testimony.showingCount", {
+                counts: tallyWords(t, {
+                  testimony: list.length,
+                  cosigns: cosigns.length
+                })
+              })}{" "}
+              ·{" "}
               <Button
                 variant="link"
                 onClick={() => setParams({ position: null, role: null })}
@@ -285,15 +323,13 @@ export function TestimonyTab({
           )}
           {capped && (
             <Muted className="small mb-2">
-              {t("billPage:testimony.cap", { max: MAX_TESTIMONY, total })}
+              {t("billPage:testimony.cap", { max: MAX_TESTIMONY })}
             </Muted>
           )}
 
           {/* Lands clear of the long page's strip of jump links. */}
           <div ref={listRef} style={{ scrollMarginTop: "3.5rem" }}>
-            {loading && <Muted>{t("billPage:testimony.loading")}</Muted>}
-            {error && <Muted>{t("billPage:testimony.loadError")}</Muted>}
-            {testimony && list.length === 0 && (
+            {list.length + cosigns.length === 0 && (
               <Muted>{t("billPage:testimony.noMatch")}</Muted>
             )}
             <List>
@@ -325,6 +361,32 @@ export function TestimonyTab({
                   })}
                 </span>
               </Button>
+            )}
+            {cosigns.length > 0 && (
+              <>
+                <CosignsTitle>
+                  {t("billPage:testimony.cosignsTitle")}
+                </CosignsTitle>
+                <Muted className="small">
+                  {t("billPage:testimony.cosignsIntro", {
+                    count: cosigns.length
+                  })}{" "}
+                  {noted.length > 0
+                    ? t("billPage:testimony.cosignsNoted", {
+                        count: noted.length
+                      })
+                    : t("billPage:testimony.cosignsWordless")}
+                </Muted>
+                <List>
+                  {noted.map(item => (
+                    <BillTestimonyCard
+                      key={item.id}
+                      testimony={item}
+                      isOwn={item.authorUid === user?.uid}
+                    />
+                  ))}
+                </List>
+              </>
             )}
           </div>
         </>
