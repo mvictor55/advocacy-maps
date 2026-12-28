@@ -240,6 +240,37 @@ export const NavbarLinkLegislators: React.FC<
   )
 }
 
+/** In the Browse More menu, and in the phone's menu; never on the bar. */
+export const NavbarLinkCommittees: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+    /** In the Browse More menu (components/Navbar.tsx). */
+    dropdown?: boolean
+  }>
+> = ({ handleClick, other, dropdown = false }) => {
+  const { t } = useTranslation(["common", "auth"])
+  const { pathname } = useRouter()
+  if (dropdown) {
+    return (
+      <NavbarDropdownLink
+        href="/committees"
+        handleClick={handleClick}
+        other={{ active: pathname.startsWith("/committees"), ...other }}
+      >
+        {t("navigation.committees")}
+      </NavbarDropdownLink>
+    )
+  }
+  return (
+    <Nav.Item onClick={handleClick}>
+      <NavLink className="navLink-primary" href="/committees" {...other}>
+        {t("navigation.committees")}
+      </NavLink>
+    </Nav.Item>
+  )
+}
+
 export const NavbarLinkBallotQuestions: React.FC<
   React.PropsWithChildren<{
     handleClick?: any

@@ -17,7 +17,7 @@ jest.mock("./auth", () => ({
 jest.mock("./db", () => ({ useProfile: () => ({ profile: undefined }) }))
 
 // Every flag off, as in production, except where a test turns one on.
-let mockFlags: { legislators?: boolean }
+let mockFlags: { legislators?: boolean; committeePages?: boolean }
 jest.mock("./featureFlags", () => ({ flags: () => mockFlags }))
 
 // A phone (the hamburger menu) or a wider screen (the bar).
@@ -120,5 +120,53 @@ describe("the menu's Legislators entry", () => {
 
     expect(legislators()).toHaveLength(1)
     expect(legislators()[0]).toHaveAttribute("href", "/legislators")
+  })
+})
+
+describe("the menu's Committees entry", () => {
+  const committees = () =>
+    screen.queryAllByRole("link", { name: "navigation.committees" })
+
+  it("is not there while the committee pages are off", async () => {
+    const bar = render(<MainNavbar />)
+    expect(screen.queryByRole("button", { name: "more" })).toBeNull()
+    bar.unmount()
+
+    overflow = 400
+    const folded = render(<MainNavbar />)
+    await openBrowseMore()
+    expect(committees()).toHaveLength(0)
+    folded.unmount()
+
+    mockPhone = true
+    render(<MainNavbar />)
+    expect(committees()).toHaveLength(0)
+  })
+
+  it("is in Browse More, never on the bar", async () => {
+    mockFlags = { committeePages: true, legislators: true }
+    const roomy = render(<MainNavbar />)
+    expect(committees()).toHaveLength(0)
+    await openBrowseMore()
+    expect(committees()).toHaveLength(1)
+    expect(committees()[0]).toHaveAttribute("href", "/committees")
+    // On the bar already, so not in the menu as well.
+    expect(legislators()).toHaveLength(1)
+    roomy.unmount()
+
+    overflow = 400
+    render(<MainNavbar />)
+    expect(committees()).toHaveLength(0)
+    await openBrowseMore()
+    expect(committees()).toHaveLength(1)
+    expect(legislators()).toHaveLength(1)
+  })
+
+  it("is in the phone's menu", () => {
+    mockFlags = { committeePages: true }
+    mockPhone = true
+    render(<MainNavbar />)
+    expect(committees()).toHaveLength(1)
+    expect(committees()[0]).toHaveAttribute("href", "/committees")
   })
 })

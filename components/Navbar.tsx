@@ -11,6 +11,7 @@ import { flags } from "./featureFlags"
 import {
   Avatar,
   NavbarLinkBallotQuestions,
+  NavbarLinkCommittees,
   NavbarLinkConferences,
   DESKTOP_NAV_ITEM_CLASS,
   NavbarLinkPolicies,
@@ -133,6 +134,9 @@ const MobileNav: React.FC<{
         ) : null}
         {flags().legislators ? (
           <NavbarLinkLegislators handleClick={closeNav} />
+        ) : null}
+        {flags().committeePages ? (
+          <NavbarLinkCommittees handleClick={closeNav} />
         ) : null}
         {authenticated ? <NavbarLinkNewsfeed handleClick={closeNav} /> : <></>}
         <NavDropdown className={"navLink-primary"} title={t("learn")}>
@@ -396,8 +400,10 @@ const DesktopNav: React.FC<{
             </div>
           ) : null}
 
-          {/* Only with something in it. */}
+          {/* Only with something in it. Committees is always in it, so where
+              the rest fit on the bar it holds Committees alone. */}
           {folded >= 2 ||
+          flags().committeePages ||
           (folded === 1 &&
             (flags().conferences ||
               flags().lobbyingTable ||
@@ -412,18 +418,21 @@ const DesktopNav: React.FC<{
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
                   {folded === 3 ? <NavbarLinkBills dropdown /> : null}
-                  {flags().conferences ? (
+                  {folded >= 1 && flags().conferences ? (
                     <NavbarLinkConferences dropdown />
                   ) : null}
                   {folded >= 2 && flags().hearingsAndTranscriptions ? (
                     <NavbarLinkHearings dropdown />
                   ) : null}
                   {folded >= 2 ? <NavbarLinkTestimony dropdown /> : null}
-                  {flags().lobbyingTable ? (
+                  {folded >= 1 && flags().lobbyingTable ? (
                     <NavbarLinkLobbying dropdown />
                   ) : null}
-                  {flags().legislators ? (
+                  {folded >= 1 && flags().legislators ? (
                     <NavbarLinkLegislators dropdown />
+                  ) : null}
+                  {flags().committeePages ? (
+                    <NavbarLinkCommittees dropdown />
                   ) : null}
                 </Dropdown.Menu>
               </Dropdown>
