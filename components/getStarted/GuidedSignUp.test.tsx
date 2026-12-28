@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { useRouter } from "next/router"
 import qs from "qs"
 import { useState } from "react"
@@ -160,9 +160,11 @@ jest.mock("next-i18next", () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       if (!opts) return key
       if (!opts.returnObjects) return `${key}(${Object.values(opts).join(",")})`
-      // The lists the view reads: the welcome's seven lines (eight with the
-      // step that asks where a person lives), the process's six stages, and
-      // what a person can do at each stage.
+      // The lists the view reads: the welcome's three short lines and its
+      // seven steps (eight with the step that asks where a person lives),
+      // the process's six stages, and what a person can do at each stage.
+      if (key === "welcome.short")
+        return Array.from({ length: 3 }, (_, i) => `${key}.${i}`)
       if (key === "welcome.items")
         return Array.from({ length: 7 }, (_, i) => `${key}.${i}`)
       if (key === "process.acts")
@@ -174,6 +176,10 @@ jest.mock("next-i18next", () => ({
     }
   })
 }))
+
+/** The fold-out on the welcome that lists every step. */
+const allSteps = () =>
+  screen.getByText(/^welcome\.all/).closest("details") as HTMLDetailsElement
 
 /** What the stand-ins for the bill search, the issues and a hearing's bills
  * are called: a button each. */
@@ -294,9 +300,33 @@ describe("GuidedSignUpView", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     expect(stepHeading("welcome.heading")).toBeInTheDocument()
     expect(screen.getByText("welcome.what")).toBeInTheDocument()
-    expect(screen.getAllByRole("listitem")).toHaveLength(7)
+    expect(within(allSteps()).getAllByRole("listitem")).toHaveLength(7)
     // The welcome is not a numbered step.
     expect(screen.queryByText(/^progress/)).not.toBeInTheDocument()
+  })
+
+  it("opens short: three lines and the start, with every step folded away below", () => {
+    render(view())
+    const steps = allSteps()
+    const lines = screen
+      .getAllByRole("listitem")
+      .filter(line => !steps.contains(line))
+    expect(lines.map(line => line.textContent)).toEqual([
+      "welcome.short.0",
+      "welcome.short.1",
+      "welcome.short.2"
+    ])
+    // The start comes straight after the three lines, ahead of the rest.
+    const start = screen.getByRole("button", { name: "welcome.start" })
+    const after = (earlier: Element, later: Element) =>
+      earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(after(lines[2], start)).toBeTruthy()
+    expect(after(start, screen.getByText("welcome.note(5)"))).toBeTruthy()
+    expect(after(start, steps)).toBeTruthy()
+    // Folded until asked for, and named for how many steps there are.
+    expect(steps).not.toHaveAttribute("open")
+    expect(within(steps).getByText("welcome.all(7)")).toBeInTheDocument()
+    expect(within(steps).getByText("welcome.what")).toBeInTheDocument()
   })
 
   it("says what a link was set to look at, for the person it was sent to", () => {
@@ -355,6 +385,27 @@ describe("GuidedSignUpView", () => {
     click("continue")
     expect(scrollIntoView).toHaveBeenCalledTimes(2)
     expect(stepHeading("bill.heading")).toHaveFocus()
+  })
+
+  it("brings a person to the top of the step when they choose an issue", () => {
+    const scrollIntoView = jest.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    render(view({ step: "topic" }))
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    // The issue's hearings take the place of the list of issues, which on a
+    // phone the person had scrolled well down.
+    click(ISSUE)
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(stepHeading("topic.heading")).toHaveFocus()
+  })
+
+  it("keeps what Continue does with Back and Continue, in one bar", () => {
+    render(view({ step: "topic", issue: "housing" }))
+    const bar = screen.getByRole("button", { name: "continue" }).parentElement
+    expect(bar).toContainElement(screen.getByRole("button", { name: "back" }))
+    expect(bar).toContainElement(
+      screen.getByText("topic.continueIssue(issues.housing)")
+    )
   })
 
   it("lets a person who knows the basics skip to the account", () => {
@@ -910,8 +961,9 @@ describe("GuidedSignUpView", () => {
 
     it("asks where a person lives between the issue and the bills", () => {
       render(view(on))
-      // Eight lines now, and the account at step six.
-      expect(screen.getAllByRole("listitem")).toHaveLength(8)
+      // Eight steps now, and the account at step six.
+      expect(within(allSteps()).getAllByRole("listitem")).toHaveLength(8)
+      expect(screen.getByText("welcome.all(8)")).toBeInTheDocument()
       expect(screen.getByText("welcome.homeItem")).toBeInTheDocument()
       expect(screen.getByText("welcome.note(6)")).toBeInTheDocument()
       click("welcome.start")

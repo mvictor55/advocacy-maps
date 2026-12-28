@@ -22,6 +22,12 @@
       "Let MAPLE keep watch"
     ],
     "homeItem": "Say where you live (optional)",
+    "short": [
+      "Pick an issue you care about",
+      "See its bills and who is speaking up",
+      "Say what you think and sign up"
+    ],
+    "all": "See all {{count}} steps",
     "note": "MAPLE is free and nonpartisan. You won't need an account until step {{step}}.",
     "start": "Get Started",
     "skip": "Skip to creating an account"
