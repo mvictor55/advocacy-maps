@@ -8,7 +8,6 @@ import {
   checkAuth,
   checkRequest,
   DocUpdate,
-  fail,
   Id,
   Maybe,
   checkAdmin
@@ -39,24 +38,14 @@ export const deleteTestimonyV2 = onCall(async (request: CallableRequest) => {
   return performDeleteTestimony(uid, publicationId)
 })
 
-type DeleteOptions = {
-  /** Why the publication must stay, if it must. Asked in the transaction, of
-   * the publication it would delete. */
-  refusal?: (publication: Testimony) => string | undefined
-  /** Delete a cosign's draft with it. Otherwise the draft stays, and reads as
-   * a cosign its author began and never filed. */
-  withCosignDraft?: boolean
-}
-
 export const performDeleteTestimony = async (
   authorUid: string,
-  publicationId: string,
-  options: DeleteOptions = {}
+  publicationId: string
 ) => {
   let output: TransactionOutput
   try {
     output = await db.runTransaction(t =>
-      new DeleteTestimonyTransaction(t, publicationId, authorUid, options).run()
+      new DeleteTestimonyTransaction(t, publicationId, authorUid).run()
     )
   } catch (e) {
     logger.info("Deletion transaction failed.", e)
@@ -95,7 +84,6 @@ class DeleteTestimonyTransaction {
   private t
   private publicationId
   private uid
-  private options
 
   private publicationSnap!: DocumentSnapshot
   private publication!: Testimony
@@ -104,20 +92,16 @@ class DeleteTestimonyTransaction {
   constructor(
     t: FirebaseFirestore.Transaction,
     publicationId: string,
-    uid: string,
-    options: DeleteOptions
+    uid: string
   ) {
     this.t = t
     this.publicationId = publicationId
     this.uid = uid
-    this.options = options
   }
 
   async run(): Promise<TransactionOutput> {
     await this.loadPublication()
     if (!this.publicationSnap.exists) return { deleted: false }
-    const refusal = this.options.refusal?.(this.publication)
-    if (refusal) throw fail("failed-precondition", refusal)
     const target = targetOf(this.publication)
     const [targetSnap, latest] = await Promise.all([
       this.t.get(target.ref),
@@ -142,22 +126,12 @@ class DeleteTestimonyTransaction {
       })
     }
     this.t.delete(this.publicationSnap.ref)
-    if (this.draftSnap) {
-      if (this.options.withCosignDraft && this.isCosignsDraft(this.draftSnap))
-        this.t.delete(this.draftSnap.ref)
-      else this.t.update(this.draftSnap.ref, draftUpdate)
-    }
+    if (this.draftSnap) this.t.update(this.draftSnap.ref, draftUpdate)
 
     return {
       deleted: true,
       attachmentId: this.publication.attachmentId
     }
-  }
-
-  /** Whether a draft is the one the cosign being deleted was filed from. */
-  private isCosignsDraft(draftSnap: DocumentSnapshot) {
-    const { cosignOfId } = this.publication
-    return !!cosignOfId && draftSnap.data()?.cosignOfId === cosignOfId
   }
 
   private async loadPublication() {

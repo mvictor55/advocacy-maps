@@ -395,8 +395,10 @@ class PublishTestimonyTransaction {
         .select()
     )
     if (versions.size > MAX_EDITS)
-      throw new Error(
-        "Cannot update testimony. Max number of edits reached: " + MAX_EDITS
+      throw fail(
+        "failed-precondition",
+        "Cannot update testimony. Max number of edits reached: " + MAX_EDITS,
+        { refusal: "editLimit" } satisfies RefusalDetails
       )
   }
 

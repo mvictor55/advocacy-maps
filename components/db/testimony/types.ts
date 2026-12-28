@@ -139,12 +139,6 @@ export const deleteTestimony = httpsCallable<
   { deleted: boolean }
 >(functions, "deleteTestimonyV2")
 
-/** Takes back the caller's own cosign of testimony on a bill. */
-export const withdrawCosign = httpsCallable<
-  { publicationId: string },
-  { deleted: boolean }
->(functions, "withdrawCosign")
-
 export const publishTestimony = httpsCallable<
   { draftId: string },
   { publicationId: string }

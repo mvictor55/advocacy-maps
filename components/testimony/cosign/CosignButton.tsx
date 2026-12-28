@@ -17,7 +17,6 @@ import { testimonyChangedElsewhere } from "components/publish/redux"
 import { CosignModal } from "./CosignModal"
 import { linkStyle } from "./helpers"
 import { useCosignParent } from "./useCosignParent"
-import { WithdrawCosignButton } from "./WithdrawCosign"
 
 /** Roles that cannot publish testimony yet, so are offered no cosign. */
 const cannotPublish = (role?: string) =>
@@ -26,8 +25,7 @@ const cannotPublish = (role?: string) =>
 /**
  * "Cosign" on someone's testimony on a bill. Shown only where the rules allow
  * a cosign: not on the reader's own testimony, a legislator's or a cosign,
- * and not once the reader has testified on the bill. Where they have cosigned
- * this testimony it says so, and lets them withdraw. A signed-out visitor is
+ * and not once the reader has testified on the bill. A signed-out visitor is
  * taken to sign in first. With `signInResume` on, that is the log-in page,
  * which names the cosign and leads back here with the form open
  * (components/auth/signInResume.ts); the form itself says why where the
@@ -91,10 +89,6 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
           {t("cosign.button")}
         </Button>
       )}
-      <WithdrawCosignButton
-        cosign={mine?.cosignOfId === testimony.id ? mine : undefined}
-        onWithdrawn={() => setCosigned(false)}
-      />
       {open && (
         <CosignModal
           target={{
