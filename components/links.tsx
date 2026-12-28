@@ -3,6 +3,7 @@ import { AnchorHTMLAttributes, forwardRef, PropsWithChildren } from "react"
 import { BillTopic, CurrentCommittee } from "../functions/src/bills/types"
 import { Testimony } from "components/db/testimony"
 import { Bill, MemberContent } from "./db"
+import { useFlags } from "./featureFlags"
 import { formatBillId } from "./formatting"
 import { billsDefaultIndex } from "./search/bills/useBillSort"
 import { TFunction } from "next-i18next"
@@ -159,8 +160,42 @@ export function memberURL(member: MemberContent) {
   return legislatureMemberUrl(member.MemberCode)
 }
 
+/**
+ * A legislator's name as a link: to MAPLE's own page for them where those
+ * pages are on (the `legislators` flag) and MAPLE has the member in that
+ * session's list, and otherwise to their page on the legislature's site.
+ * MAPLE's page answers "not found" for a member it does not have, so pass
+ * `known={false}` for a code that was not found in the session's list.
+ */
+export function LegislatorLink({
+  court,
+  memberCode,
+  known = true,
+  children
+}: PropsWithChildren<{
+  court: number
+  memberCode: string
+  known?: boolean
+}>) {
+  const { legislators } = useFlags()
+  return legislators && known ? (
+    <Internal href={maple.legislator({ court, memberCode })}>
+      {children}
+    </Internal>
+  ) : (
+    <External href={legislatureMemberUrl(memberCode)}>{children}</External>
+  )
+}
+
 export function memberLink(member: MemberContent) {
-  return <External href={memberURL(member)}>{member.Name}</External>
+  return (
+    <LegislatorLink
+      court={member.GeneralCourtNumber}
+      memberCode={member.MemberCode}
+    >
+      {member.Name}
+    </LegislatorLink>
+  )
 }
 
 export const twitterShareLink = (publication: Testimony, t: TFunction) => {

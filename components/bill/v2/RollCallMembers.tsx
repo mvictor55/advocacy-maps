@@ -1,5 +1,5 @@
 import { RollCall } from "components/bill/rollCalls"
-import { External } from "components/links"
+import { LegislatorLink } from "components/links"
 import { useTranslation } from "next-i18next"
 import { Fragment } from "react"
 import styled from "styled-components"
@@ -29,9 +29,11 @@ const Groups = styled.dl`
 
 /** The members' votes, grouped by response, as the record lists them. */
 export function RollCallMembersView({
+  court,
   rollCall,
   votes
 }: {
+  court: number
   rollCall: RollCall
   votes: RollCallVotes
 }) {
@@ -63,11 +65,15 @@ export function RollCallMembersView({
               {votes.byResponse[r].map((m, i) => (
                 <Fragment key={m.memberCode}>
                   {i > 0 && ", "}
-                  <External
-                    href={`https://malegislature.gov/Legislators/Profile/${m.memberCode}`}
+                  {/* A member with no name here is not in the session's
+                      list, so MAPLE has no page for them. */}
+                  <LegislatorLink
+                    court={court}
+                    memberCode={m.memberCode}
+                    known={!!m.name}
                   >
                     {m.name ?? m.memberCode}
-                  </External>
+                  </LegislatorLink>
                   {(m.party || m.district) && (
                     <span className="text-muted">
                       {" "}
@@ -104,5 +110,11 @@ export function RollCallMembers({
   if (state.status === "loading")
     return <Muted className="small w-100">{t("votes.members.loading")}</Muted>
   if (state.status === "unavailable") return null
-  return <RollCallMembersView rollCall={rollCall} votes={state.votes} />
+  return (
+    <RollCallMembersView
+      court={court}
+      rollCall={rollCall}
+      votes={state.votes}
+    />
+  )
 }

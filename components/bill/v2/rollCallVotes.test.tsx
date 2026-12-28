@@ -16,6 +16,15 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// MAPLE's own legislator pages, off unless a test turns them on.
+const mockFlags = { legislators: false }
+jest.mock("components/featureFlags", () => ({
+  useFlags: () => mockFlags
+}))
+afterEach(() => {
+  mockFlags.legislators = false
+})
+
 let mockState: RollCallVotesState = { status: "unavailable" }
 jest.mock("./useRollCallVotes", () => ({
   ...jest.requireActual("./useRollCallVotes"),
@@ -123,10 +132,32 @@ describe("RollCallMembers", () => {
     ).toBeInTheDocument()
   })
 
+  it("links a member to MAPLE's page where those are on, if MAPLE has them", () => {
+    mockFlags.legislators = true
+    mockState = {
+      status: "ready",
+      votes: summarizeVotes(
+        [member("A1", "Yea", "Alex Example"), member("Z9", "Nay")],
+        rollCall
+      )
+    }
+    render(<RollCallMembers court={194} billId="H100" rollCall={rollCall} />)
+    expect(screen.getByRole("link", { name: "Alex Example" })).toHaveAttribute(
+      "href",
+      "/legislators/194/A1"
+    )
+    // Not in the session's list, so MAPLE has no page: the legislature's.
+    expect(screen.getByRole("link", { name: "Z9" })).toHaveAttribute(
+      "href",
+      "https://malegislature.gov/Legislators/Profile/Z9"
+    )
+  })
+
   it("explains Yea on a quorum call", () => {
     const quorum = { ...rollCall, quorum: true, yeas: 1, nays: 0 }
     render(
       <RollCallMembersView
+        court={194}
         rollCall={quorum}
         votes={summarizeVotes([member("A1", "Yea", "Alex Example")], quorum)}
       />

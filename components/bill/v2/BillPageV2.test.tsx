@@ -1,5 +1,12 @@
 import "@testing-library/jest-dom"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from "@testing-library/react"
 import { Bill, Testimony } from "components/db"
 import { Timestamp } from "firebase/firestore"
 import { Provider } from "react-redux"
@@ -27,7 +34,8 @@ const baseFlags = {
   billVotes: false,
   issuePages: false,
   legislatorBrief: false,
-  billPageJumpLinks: false
+  billPageJumpLinks: false,
+  legislators: false
 }
 // Tests that turn a flag on set it here; it is put back after each test.
 const mockFlags: Record<string, boolean> = { ...baseFlags }
@@ -47,10 +55,12 @@ jest.mock("components/issues/PartOfThread", () => ({
   )
 }))
 
-// Committee names come from the committee documents; none in tests.
+// Committee names come from the committee documents; none in tests. A test
+// that needs a document sets it here by its path; cleared after each test.
+const mockDocs: Record<string, unknown> = {}
 jest.mock("components/db/common", () => ({
   ...jest.requireActual("components/db/common"),
-  loadDoc: async () => undefined
+  loadDoc: async (path: string) => mockDocs[path]
 }))
 
 // next/head renders nothing under jsdom; render its children in place.
@@ -247,6 +257,7 @@ function renderPage(bill: Bill, tab?: string) {
 describe("BillPageV2", () => {
   afterEach(() => {
     Object.assign(mockFlags, baseFlags)
+    for (const path of Object.keys(mockDocs)) delete mockDocs[path]
     mockPhone = false
     window.location.hash = ""
   })
@@ -589,6 +600,42 @@ describe("BillPageV2", () => {
     expect(screen.getByRole("link", { name: "AAA1" })).toHaveAttribute(
       "href",
       "https://malegislature.gov/Legislators/Profile/AAA1"
+    )
+  })
+
+  it("sends the sponsor's name to the legislature's site while MAPLE's legislator pages are off", () => {
+    renderPage(heard)
+    expect(
+      screen.getByRole("link", { name: "Tricia Farley-Bouvier" })
+    ).toHaveAttribute(
+      "href",
+      "https://malegislature.gov/Legislators/Profile/TFB1"
+    )
+  })
+
+  it("sends the sponsor's name to MAPLE's page for them where those are on", async () => {
+    mockFlags.legislators = true
+    mockDocs["/generalCourts/194/members/TFB1"] = {
+      content: { MemberCode: "TFB1", Name: "Tricia Farley-Bouvier" }
+    }
+    renderPage(heard)
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: "Tricia Farley-Bouvier" })
+      ).toHaveAttribute("href", "/legislators/194/TFB1")
+    )
+  })
+
+  it("keeps the legislature's site for a sponsor MAPLE has no page for", async () => {
+    mockFlags.legislators = true
+    renderPage(heard)
+    // The lookup comes back empty.
+    await act(async () => {})
+    expect(
+      screen.getByRole("link", { name: "Tricia Farley-Bouvier" })
+    ).toHaveAttribute(
+      "href",
+      "https://malegislature.gov/Legislators/Profile/TFB1"
     )
   })
 

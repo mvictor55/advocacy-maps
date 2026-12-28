@@ -58,15 +58,20 @@ export default meta
 type Story = StoryObj<typeof RollCallMembersView>
 
 export const Complete: Story = {
-  args: { rollCall, votes: summarizeVotes(complete, rollCall) }
+  args: { court: 194, rollCall, votes: summarizeVotes(complete, rollCall) }
 }
 
 export const IncompleteBackfill: Story = {
-  args: { rollCall, votes: summarizeVotes(complete.slice(0, 5), rollCall) }
+  args: {
+    court: 194,
+    rollCall,
+    votes: summarizeVotes(complete.slice(0, 5), rollCall)
+  }
 }
 
 export const QuorumCall: Story = {
   args: {
+    court: 194,
     rollCall: {
       ...rollCall,
       quorum: true,

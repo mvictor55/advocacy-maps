@@ -1,9 +1,15 @@
 import { Cosponsors } from "components/bill/Cosponsors"
-import { Bill } from "components/db"
+import { Bill, useMember } from "components/db"
 import { dateInFuture } from "components/db/events"
 import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
-import { committeeURL, External, Internal, maple } from "components/links"
+import {
+  committeeURL,
+  External,
+  Internal,
+  LegislatorLink,
+  maple
+} from "components/links"
 import { courtOrdinal } from "components/lobbying/sessions"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { fromUnixTime } from "date-fns"
@@ -197,6 +203,16 @@ export function BillHeader({
   const latest = last(bill.history)
   const summary = useStandsSummary(bill)
   const primary = bill.content.PrimarySponsor
+  const sponsorIsMember =
+    !!primary &&
+    primary.Type !== SPONSOR_COMMITTEE &&
+    !SPONSOR_REQUESTS.includes(primary.Type)
+  // Whether MAPLE has the sponsor in this session's list, and so a page for
+  // them; looked up only where MAPLE's legislator pages are on.
+  const { member: sponsorMember } = useMember(
+    bill.court,
+    flags.legislators && sponsorIsMember ? primary.Id : undefined
+  )
   const cosponsors = bill.content.Cosponsors.filter(s => s.Id !== primary?.Id)
   const committee = bill.currentCommittee
   const hearingSoon =
@@ -283,11 +299,13 @@ export function BillHeader({
                   aria-hidden="true"
                 />
                 <b>
-                  <External
-                    href={`https://malegislature.gov/Legislators/Profile/${primary.Id}`}
+                  <LegislatorLink
+                    court={bill.court}
+                    memberCode={primary.Id}
+                    known={!!sponsorMember}
                   >
                     {primary.Name}
-                  </External>
+                  </LegislatorLink>
                 </b>
               </>
             )}

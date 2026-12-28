@@ -10,7 +10,7 @@ import { whereItStands } from "components/bill/whereItStands"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
 import { Bill } from "components/db"
 import { loadDoc } from "components/db/common"
-import { committeeURL, External } from "components/links"
+import { committeeURL, External, LegislatorLink } from "components/links"
 import type { CommitteeRecommendation } from "components/hearing/hearing"
 import { useTranslation } from "next-i18next"
 import { Fragment, useMemo } from "react"
@@ -93,9 +93,11 @@ async function fetchCommittees(
 }
 
 function Members({
+  court,
   codes,
   committee
 }: {
+  court: number
   codes: string[]
   committee: CommitteeDoc | undefined
 }) {
@@ -105,11 +107,15 @@ function Members({
       {codes.map((code, i) => (
         <Fragment key={code}>
           {i > 0 && ", "}
-          <External
-            href={`https://malegislature.gov/Legislators/Profile/${code}`}
+          {/* A code with no name is not in the committee's list of members,
+              so it may not be a member MAPLE has a page for. */}
+          <LegislatorLink
+            court={court}
+            memberCode={code}
+            known={names.has(code)}
           >
             {names.get(code) ?? code}
-          </External>
+          </LegislatorLink>
         </Fragment>
       ))}
     </>
@@ -117,9 +123,11 @@ function Members({
 }
 
 function Vote({
+  court,
   vote,
   committee
 }: {
+  court: number
   vote: CommitteeRollCall
   committee: CommitteeDoc | undefined
 }) {
@@ -154,7 +162,7 @@ function Vote({
                 {term && <> ({term})</>}
               </dt>
               <dd>
-                <Members codes={codes} committee={committee} />
+                <Members court={court} codes={codes} committee={committee} />
               </dd>
             </Fragment>
           ))}
@@ -164,9 +172,11 @@ function Vote({
 }
 
 function ReportRow({
+  court,
   report,
   committee
 }: {
+  court: number
   report: CommitteeReport
   committee: CommitteeDoc | undefined
 }) {
@@ -221,7 +231,7 @@ function ReportRow({
         </OverlayTrigger>
       </div>
       {report.votes.map((v, i) => (
-        <Vote key={i} vote={v} committee={committee} />
+        <Vote key={i} court={court} vote={v} committee={committee} />
       ))}
     </Report>
   )
@@ -298,6 +308,7 @@ export function CommitteeReports({
       {stage.reports.map((r, i) => (
         <ReportRow
           key={i}
+          court={bill.court}
           report={r}
           committee={
             r.committeeCode ? committees.result?.[r.committeeCode] : undefined
