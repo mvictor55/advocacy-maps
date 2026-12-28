@@ -160,8 +160,8 @@ export type AgendaRead = {
 
 /**
  * Reads a hearing under an issue: its event, every bill on its agenda and
- * the bills those lead to. Null where MAPLE has no record of the hearing or
- * the issue doesn't have it.
+ * the bills those lead to. Null where MAPLE has no record of the hearing, it
+ * was another session's or the issue doesn't have it.
  */
 export async function readAgenda(
   court: number,
@@ -171,6 +171,10 @@ export async function readAgenda(
   const hearingId = `hearing-${eventId}`
   const doc = (await loadDoc(`events/${hearingId}`)) as HearingDoc | undefined
   if (!doc) return null
+  // A few hearings have no session on record; any other has its pages under
+  // its own.
+  const session = doc.content?.HearingHost?.GeneralCourtNumber
+  if (session && session !== court) return null
   const issue = issueOfHearing(
     court,
     issueId,

@@ -27,7 +27,10 @@ import type {
 export type HearingDoc = {
   content?: {
     EventId?: number
-    HearingHost?: { CommitteeCode?: string | null } | null
+    HearingHost?: {
+      CommitteeCode?: string | null
+      GeneralCourtNumber?: number | null
+    } | null
     Name?: string | null
     Description?: string | null
     HearingAgendas?: Agenda[] | null
