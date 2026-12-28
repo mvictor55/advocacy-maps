@@ -124,11 +124,7 @@ export const NavbarLinkBills: React.FC<
   const { t } = useTranslation(["common", "auth"])
   if (dropdown) {
     return (
-      <NavbarDropdownLink
-        href="/bills"
-        handleClick={handleClick}
-        other={other}
-      >
+      <NavbarDropdownLink href="/bills" handleClick={handleClick} other={other}>
         {t("navigation.bills")}
       </NavbarDropdownLink>
     )
