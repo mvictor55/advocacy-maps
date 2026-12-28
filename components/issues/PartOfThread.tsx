@@ -5,9 +5,15 @@ import styled from "styled-components"
 import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
+import { query } from "../getStarted/hearings"
 import { isIssue } from "../getStarted/issues"
 import { issueHref, issueOfCommittee } from "./catalog"
-import { ThreadPointer, threadOfBill } from "./threadOfBill"
+import {
+  HeardAt,
+  hostCommittee,
+  ThreadPointer,
+  threadOfBill
+} from "./threadOfBill"
 
 const Card = styled.p`
   margin: 0.75rem 0 0;
@@ -24,13 +30,63 @@ const Card = styled.p`
   }
 `
 
-/** The committee that held a hearing, from the hearing's own record. */
-async function committeeOf(eventId: number) {
+/** The committee that held a hearing, from the hearing's own record; none
+ * for a hearing of another session than the bill's. */
+async function committeeOf(court: number, eventId: number) {
   const snap = await getDoc(doc(firestore, "events", `hearing-${eventId}`))
   if (!snap.exists()) return undefined
-  return (snap.data()?.content?.HearingHost?.CommitteeCode ?? null) as
-    | string
-    | null
+  return hostCommittee(court, snap.data()?.content?.HearingHost)
+}
+
+/** The hearings of a session with a bill on their agenda, as the hearings
+ * search has them, earliest first; none where it can't be asked. */
+async function heardAt(court: number, billId: string): Promise<HeardAt[]> {
+  // A bill's id as MAPLE writes it, as the thread's own address requires.
+  if (!/^[A-Za-z]+\d+$/.test(billId)) return []
+  const [result] = await query<{ eventId: number; committeeCode?: string }>([
+    {
+      collection: "hearings",
+      q: "*",
+      filter_by: `court:=${court} && billNumbers:=${billId}`,
+      sort_by: "startsAt:asc",
+      per_page: 10,
+      include_fields: "eventId,committeeCode"
+    }
+  ]).catch(() => [undefined])
+  return (result?.hits ?? []).map(({ document }) => ({
+    eventId: document.eventId,
+    committeeCode: document.committeeCode ?? null
+  }))
+}
+
+/**
+ * The thread a bill is part of, read in the browser after the page has
+ * loaded, so the bill's page waits on nothing. Null until it is read, and
+ * where the bill has none or it can't be read. Nothing is read while
+ * `enabled` is false.
+ */
+export function useThreadOfBill(
+  bill: Bill,
+  enabled = true
+): ThreadPointer | null {
+  const [thread, setThread] = useState<ThreadPointer | null>(null)
+  useEffect(() => {
+    if (!enabled) return
+    let current = true
+    setThread(null)
+    threadOfBill(bill.court, bill, {
+      bill: id => getBill(bill.court, id),
+      committeeOf: eventId => committeeOf(bill.court, eventId),
+      heardAt: id => heardAt(bill.court, id)
+    })
+      .then(found => current && setThread(found))
+      // A thread that can't be read is a link that isn't shown.
+      .catch(() => undefined)
+    return () => {
+      current = false
+    }
+  }, [bill, enabled])
+  return thread
 }
 
 /**
@@ -40,26 +96,21 @@ async function committeeOf(eventId: number) {
  * committee has heard has no thread yet, and shows the issue of the committee
  * that has it.
  *
- * The thread is read in the browser after the page has loaded, so the bill's
- * page waits on nothing. A bill with neither shows nothing.
+ * A page that shows the thread elsewhere too reads it once
+ * (useThreadOfBill) and passes it in; otherwise it is read here. A bill with
+ * neither an issue nor a thread shows nothing.
  */
-export function PartOfThread({ bill }: { bill: Bill }) {
+export function PartOfThread({
+  bill,
+  thread: given
+}: {
+  bill: Bill
+  /** The bill's thread as the page has read it; null while it has none. */
+  thread?: ThreadPointer | null
+}) {
   const { t } = useTranslation(["common", "issues"])
-  const [thread, setThread] = useState<ThreadPointer | null>(null)
-  useEffect(() => {
-    let current = true
-    setThread(null)
-    threadOfBill(bill.court, bill, {
-      bill: id => getBill(bill.court, id),
-      committeeOf
-    })
-      .then(found => current && setThread(found))
-      // A thread that can't be read is a link that isn't shown.
-      .catch(() => undefined)
-    return () => {
-      current = false
-    }
-  }, [bill])
+  const read = useThreadOfBill(bill, given === undefined)
+  const thread = given === undefined ? read : given
   const issue = thread?.issueKey ?? issueOfCommittee(bill.currentCommittee?.id)
   if (!issue || !isIssue(issue)) return null
   return (

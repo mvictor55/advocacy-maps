@@ -23,6 +23,8 @@
     "testimony_other": "testimonies",
     "hearings_one": "hearing",
     "hearings_other": "hearings",
+    "proposalHearing": "Hearing",
+    "proposalHearingAs": "under the number {{bill}}. See the proposal",
     "rollCalls_one": "roll call in the bill history",
     "rollCalls_other": "roll calls in the bill history",
     "organizations_one": "organization lobbying",
@@ -117,7 +119,9 @@
     "notCovered": "MAPLE's lobbying data doesn't cover the {{courtOrdinal}} General Court.",
     "loadError": "The lobbying disclosures couldn't be loaded. Try again later, or open the Lobbying Explorer.",
     "noneThrough": "No lobbying disclosure in MAPLE's data names this bill (data through {{year}}).",
-    "partial": "MAPLE's lobbying data for the {{courtOrdinal}} General Court is incomplete, and no disclosure in it names this bill."
+    "partial": "MAPLE's lobbying data for the {{courtOrdinal}} General Court is incomplete, and no disclosure in it names this bill.",
+    "showAll": "Show all {{count}} organizations",
+    "showFirst": "Show only the first {{shown}}"
   },
   "text": {
     "summaryTitle": "Summary",

@@ -132,9 +132,13 @@ export const CompleteTestimony = ({
 }
 
 export const SignedOut = ({
-  variant = "default"
+  variant = "default",
+  asButton = false
 }: {
   variant?: PanelCtaVariant
+  /** The panel as its button alone, carrying the panel's title: the new
+   * bill page at phone width, where the full panel fills the screen. */
+  asButton?: boolean
 }) => {
   const { t } = useTranslation("testimony")
   const namespace =
@@ -160,11 +164,13 @@ export const SignedOut = ({
         href={href}
       />
     ) : (
-      <SignInWithButton href={href} />
+      <SignInWithButton href={href} label={asButton ? title : undefined} />
     )
 
   return variant === "ballotQuestion" ? (
     <CompactPanel cta={cta} />
+  ) : asButton ? (
+    cta
   ) : (
     <Cta title={title} cta={cta} />
   )

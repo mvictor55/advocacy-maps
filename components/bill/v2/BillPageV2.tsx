@@ -6,7 +6,7 @@ import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
-import { PartOfThread } from "components/issues/PartOfThread"
+import { PartOfThread, useThreadOfBill } from "components/issues/PartOfThread"
 import { stageWords } from "components/bill/statusWords"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { TestimonyFormPanel } from "components/publish"
@@ -62,7 +62,9 @@ const Page = styled(Container)`
 /**
  * On phones the testimony panel comes right after the stat tiles, then the
  * tabs, then the research brief and the tracker. On wider screens the panel,
- * the brief and the tracker form the sidebar beside the tabs.
+ * the brief and the tracker form the sidebar beside the tabs. A signed-out
+ * reader's panel is its sign-in button alone on a phone, where the panel
+ * and its drawing would fill the screen ahead of the summary.
  */
 const Layout = styled.div`
   display: grid;
@@ -173,12 +175,21 @@ function BillPageBody({
   const lobbying = useBillLobbying()
   // Hearing documents when the bill has them (those from the bill's own
   // session, once loaded); otherwise the dates still standing in the
-  // history's hearing notices (earlier sessions).
+  // history's hearing notices: earlier sessions, and a bill whose record
+  // names only another session's hearing, as the Hearings section lists.
   const hearingCount = useMemo(() => {
-    if (!bill.hearingIds?.length)
-      return hearingDatesFromHistory(bill.history).length
-    return hearings ? hearings.length : bill.hearingIds.length
+    const noticed = hearingDatesFromHistory(bill.history).length
+    if (!bill.hearingIds?.length) return noticed
+    if (!hearings) return bill.hearingIds.length
+    return hearings.length || noticed
   }, [bill.hearingIds, bill.history, hearings])
+  // The bill's issue and the proposal it is one number of, read once for
+  // the trail under the header and the hearings tile.
+  const thread = useThreadOfBill(bill, flags.issuePages)
+  const heardAs =
+    thread && thread.heard !== bill.id
+      ? { billId: thread.heard, href: thread.href }
+      : undefined
   const organizations =
     lobbying.status === "ready"
       ? lobbying.organizations
@@ -280,7 +291,7 @@ function BillPageBody({
         />
         {/* The way back up to the bill's issue and the proposal it is one
             number of, as on the page this one replaces. */}
-        {flags.issuePages && <PartOfThread bill={bill} />}
+        {flags.issuePages && <PartOfThread bill={bill} thread={thread} />}
         <StatTiles
           testimony={{
             total: bill.testimonyCount ?? 0,
@@ -289,6 +300,7 @@ function BillPageBody({
             oppose: bill.opposeCount ?? 0
           }}
           hearings={hearingCount}
+          heardAs={heardAs}
           rollCalls={rollCalls}
           organizations={organizations}
         />
@@ -297,7 +309,10 @@ function BillPageBody({
         {long && <BillTabs tabs={tabs} />}
         <Layout>
           <div style={{ gridArea: "form" }}>
-            <TestimonyFormPanel bill={bill} />
+            <TestimonyFormPanel
+              bill={bill}
+              signedOutAsButton={phone === true}
+            />
           </div>
           <div style={{ gridArea: "main" }}>
             {long ? (

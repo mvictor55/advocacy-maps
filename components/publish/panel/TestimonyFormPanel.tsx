@@ -20,11 +20,15 @@ import { useTranslation } from "next-i18next"
 export const TestimonyFormPanel = ({
   bill,
   ballotQuestionId,
-  variant = "default"
+  variant = "default",
+  signedOutAsButton = false
 }: {
   bill: Bill
   ballotQuestionId?: string
   variant?: PanelCtaVariant
+  /** For a signed-out reader, the sign-in button alone in place of the
+   * panel around it. Every other state of the panel is as it is without. */
+  signedOutAsButton?: boolean
 }) => {
   const dispatch = useAppDispatch()
   const authorUid = useAuth().user?.uid
@@ -34,19 +38,25 @@ export const TestimonyFormPanel = ({
   return (
     <div className={variant === "ballotQuestion" ? "mt-3" : "mt-4"}>
       <ThankYouModal />
-      <Panel variant={variant} />
+      <Panel variant={variant} signedOutAsButton={signedOutAsButton} />
     </div>
   )
 }
 
-const Panel = ({ variant }: { variant: PanelCtaVariant }) => {
+const Panel = ({
+  variant,
+  signedOutAsButton
+}: {
+  variant: PanelCtaVariant
+  signedOutAsButton: boolean
+}) => {
   const status = usePanelStatus()
 
   switch (status) {
     case "loading":
       return <LoadingPanel variant={variant} />
     case "signedOut":
-      return <SignedOut variant={variant} />
+      return <SignedOut variant={variant} asButton={signedOutAsButton} />
     case "unverified":
       return <UnverifiedEmail variant={variant} />
     case "noTestimony":
