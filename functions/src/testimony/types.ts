@@ -155,6 +155,16 @@ export const billCountFields = [
   "opposeCount"
 ] as const
 
+/** A bill's own counts of its cosigns, kept apart from its testimony. A bill
+ * nobody has cosigned testimony on has none of these fields, which reads as
+ * no cosigns. */
+export const cosignCountFields = [
+  "cosignCount",
+  "cosignEndorseCount",
+  "cosignNeutralCount",
+  "cosignOpposeCount"
+] as const
+
 export const TestimonySearchRecord = R({
   id: RtString,
   billId: RtString,

@@ -35,6 +35,7 @@ const proposal = (n: number, over: Partial<Proposal> = {}): Proposal => ({
   local: false,
   last: "",
   testimony: 0,
+  cosigns: 0,
   ...over
 })
 

@@ -232,7 +232,7 @@ function BillPageBody({
       key: "testimony",
       count: counts?.testimony.total,
       also: counts?.cosigns.total
-        ? t("billPage:stance.cosigns", { count: counts.cosigns.total })
+        ? t("common:bill.cosign_count", { count: counts.cosigns.total })
         : undefined
     },
     { key: "hearing", count: hearingCount },

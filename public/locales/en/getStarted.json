@@ -171,6 +171,8 @@
     "missing": "MAPLE could not load {{bill}}. It may not be a bill in this session. Choose another one, or go on without.",
     "optional": "You can go on without a bill and practice on an issue of your own.",
     "choose": "Look at this bill",
+    "cosigned_one": "{{count}} more person co-signed testimony on it.",
+    "cosigned_other": "{{count}} more people co-signed testimony on it.",
     "voicesShort_one": "{{count}} voice on MAPLE:",
     "voicesShort_other": "{{count}} voices on MAPLE:",
     "mentioned_one": "Named once at its hearing.",

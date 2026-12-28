@@ -106,6 +106,8 @@ export type TourBill = {
   /** The next hearing, when it is still to come. */
   hearing?: Date
   testimonyCount?: number
+  /** Co-signs of that testimony. */
+  cosignCount?: number
   /** How many pieces of its testimony take each position. */
   positions?: { endorse: number; oppose: number; neutral: number }
   /** The newest entry in its history, in the Legislature's own words. */
@@ -1120,6 +1122,10 @@ export function GuidedSignUpView({
                                 oppose: bill.positions?.oppose ?? 0,
                                 neutral: bill.positions?.neutral ?? 0
                               })}
+                              {(bill.cosignCount ?? 0) > 0 &&
+                                ` ${t("bill.cosigned", {
+                                  count: bill.cosignCount
+                                })}`}
                             </p>
                             {billVoices}
                           </>
@@ -1664,6 +1670,7 @@ function useTourBill(id: string | null): TourBill | null {
     // A hearing still to come; one already held is the bill's history.
     hearing: hearing && hearing.getTime() >= Date.now() ? hearing : undefined,
     testimonyCount: loaded.bill.testimonyCount,
+    cosignCount: loaded.bill.cosignCount,
     positions: {
       endorse: loaded.bill.endorseCount ?? 0,
       oppose: loaded.bill.opposeCount ?? 0,

@@ -36,6 +36,6 @@ export const tallyWords = (
   cosigns > 0
     ? t("billPage:stance.countWithCosigns", {
         testimony: t("billPage:stance.count", { count: testimony }),
-        cosigns: t("billPage:stance.cosigns", { count: cosigns })
+        cosigns: t("common:bill.cosign_count", { count: cosigns })
       })
     : t("billPage:stance.count", { count: testimony })

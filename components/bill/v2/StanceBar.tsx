@@ -124,7 +124,9 @@ export function StanceBar({
               {!!cosigns?.[k] && (
                 <span>
                   {t("stance.plusCosigns", {
-                    cosigns: t("stance.cosigns", { count: cosigns[k] })
+                    cosigns: t("common:bill.cosign_count", {
+                      count: cosigns[k]
+                    })
                   })}
                 </span>
               )}

@@ -29,7 +29,7 @@ const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
   court: 194,
   title: `An Act about ${id}`,
   sponsor: null,
-  counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
+  counts: { total: 0, cosigns: 0, endorse: 0, neutral: 0, oppose: 0 },
   latestAction: null,
   outcome: null,
   continuedIn: null,
@@ -57,7 +57,7 @@ const subIssue = (over: Partial<SubIssueView> = {}): SubIssueView => ({
     group(
       "An Act about pond safety",
       bill("S20", {
-        counts: { total: 3, endorse: 2, neutral: 0, oppose: 1 },
+        counts: { total: 3, cosigns: 7, endorse: 2, neutral: 0, oppose: 1 },
         latestAction: {
           date: "2025-06-16T00:00:00",
           branch: "Senate",

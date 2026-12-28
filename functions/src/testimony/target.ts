@@ -1,8 +1,12 @@
 import { DocumentData, DocumentReference } from "@google-cloud/firestore"
-import { conferenceCountFields } from "../conferences/types"
 import { db } from "../firebase"
-import { billCountFields, oneTarget, Testimony } from "./types"
-import { updateTestimonyCounts } from "./updateTestimonyCounts"
+import { oneTarget, Testimony } from "./types"
+import {
+  billCounts,
+  conferenceCounts,
+  cosignCounts,
+  updateTestimonyCounts
+} from "./updateTestimonyCounts"
 
 /** What a testimony counts toward: its bill, a ballot question on it, or a
  * committee of conference on it. */
@@ -40,22 +44,36 @@ export function targetOf({
   }
 }
 
-const countFieldsFor = {
-  bill: billCountFields,
-  ballotQuestion: billCountFields,
-  conference: conferenceCountFields
-}
+type Counted = Pick<Testimony, "position" | "cosignOfId">
 
-/** The count fields to write on the target, from its current document. */
+/** The count fields to write on the target, from its current document. A bill
+ * counts cosigns apart from testimony; a conference counts them together. */
 export const targetCountsUpdate = (
   target: TestimonyTarget,
-  data: DocumentData | undefined,
-  currentPublication?: Pick<Testimony, "position">,
-  newPublication?: Pick<Testimony, "position">
-) =>
-  updateTestimonyCounts(
-    countFieldsFor[target.kind],
-    data ?? {},
-    currentPublication,
-    newPublication
-  )
+  data: DocumentData = {},
+  currentPublication?: Counted,
+  newPublication?: Counted
+): Record<string, number> => {
+  if (target.kind === "conference")
+    return updateTestimonyCounts(
+      conferenceCounts,
+      data,
+      currentPublication,
+      newPublication
+    )
+  // A publication stays what it was filed as: a cosign, or one's own words.
+  const cosign = !!(newPublication ?? currentPublication)?.cosignOfId
+  return target.kind === "bill" && cosign
+    ? updateTestimonyCounts(
+        cosignCounts,
+        data,
+        currentPublication,
+        newPublication
+      )
+    : updateTestimonyCounts(
+        billCounts,
+        data,
+        currentPublication,
+        newPublication
+      )
+}

@@ -580,10 +580,15 @@ describe("publishTestimony", () => {
       // The draft said "endorse"; the cosign takes what it cosigns.
       expect(publication.position).toBe("oppose")
 
-      const bill = await getBill(billId)
-      expect(bill.testimonyCount).toBe(2)
-      expect(bill.opposeCount).toBe(2)
-      expect(bill.endorseCount).toBe(0)
+      // The bill counts it apart from the testimony it cosigns.
+      expect(await getBill(billId)).toMatchObject({
+        testimonyCount: 1,
+        opposeCount: 1,
+        endorseCount: 0,
+        cosignCount: 1,
+        cosignOpposeCount: 1,
+        cosignEndorseCount: 0
+      })
     })
 
     it("Keeps the cosigner's note", async () => {

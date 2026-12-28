@@ -1025,7 +1025,7 @@ describe("BillPageV2", () => {
       )
       const overview = renderPage(heard)
       expect(tabOf("testimony")).toHaveTextContent(
-        "tabs.testimony2billPage:stance.cosigns:2"
+        "tabs.testimony2common:bill.cosign_count:2"
       )
       expect(
         screen.getByText("billPage:stance.countWithCosigns")

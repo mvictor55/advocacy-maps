@@ -35,8 +35,6 @@
     "title": "Testimony at a glance",
     "count_one": "{{count}} testimony",
     "count_other": "{{count}} testimonies",
-    "cosigns_one": "{{count}} cosign",
-    "cosigns_other": "{{count}} cosigns",
     "countWithCosigns": "{{testimony}}, {{cosigns}}",
     "plusCosigns": "(and {{cosigns}})",
     "label": "{{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose",

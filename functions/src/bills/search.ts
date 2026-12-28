@@ -52,6 +52,11 @@ export const {
       { name: "endorseCount", type: "int32" },
       { name: "opposeCount", type: "int32" },
       { name: "neutralCount", type: "int32" },
+      /** Cosigns, apart from testimony. See `testimonyCount` in `convert`. */
+      { name: "cosignCount", type: "int32", optional: true },
+      { name: "cosignEndorseCount", type: "int32", optional: true },
+      { name: "cosignOpposeCount", type: "int32", optional: true },
+      { name: "cosignNeutralCount", type: "int32", optional: true },
 
       { name: "topics.lvl0", type: "string[]", facet: true, optional: true },
       { name: "topics.lvl1", type: "string[]", facet: true, optional: true }
@@ -128,7 +133,12 @@ export const {
       body: bill.content.DocumentText,
       city: bill.city,
       currentCommittee: bill.currentCommittee?.name,
-      testimonyCount: bill.testimonyCount,
+      /** Testimony and cosigns together, as the search page's "most testimony
+       * and cosigns" sort adds them. It keeps the name it has had, so that the
+       * page sorts the same way on an index built before cosigns were
+       * counted. What a reader sees takes `cosignCount` off it
+       * (components/search/bills/counts.ts). */
+      testimonyCount: bill.testimonyCount + (bill.cosignCount ?? 0),
       primarySponsor: bill.content.PrimarySponsor?.Name,
       cosponsors: bill.content.Cosponsors.map(m => m.Name).filter(isString),
       cosponsorCount: bill.content.Cosponsors.length,
@@ -137,6 +147,10 @@ export const {
       endorseCount: bill.endorseCount,
       opposeCount: bill.opposeCount,
       neutralCount: bill.neutralCount,
+      cosignCount: bill.cosignCount,
+      cosignEndorseCount: bill.cosignEndorseCount,
+      cosignOpposeCount: bill.cosignOpposeCount,
+      cosignNeutralCount: bill.cosignNeutralCount,
       "topics.lvl0": categories,
       "topics.lvl1": topics
     }

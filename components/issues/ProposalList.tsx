@@ -330,6 +330,9 @@ export function ProposalRow({
               : null,
             proposal.testimony > 0
               ? t("testimony_count", { count: proposal.testimony })
+              : null,
+            proposal.cosigns > 0
+              ? t("common:bill.cosign_count", { count: proposal.cosigns })
               : null
           ]
             .filter(Boolean)

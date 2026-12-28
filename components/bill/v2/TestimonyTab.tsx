@@ -187,7 +187,7 @@ export function TestimonyTab({
     return cosigned > 0
       ? t("billPage:testimony.withCosigns", {
           testimony: own,
-          cosigns: t("billPage:stance.cosigns", { count: cosigned })
+          cosigns: t("common:bill.cosign_count", { count: cosigned })
         })
       : String(own)
   }

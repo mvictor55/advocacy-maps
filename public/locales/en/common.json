@@ -23,6 +23,8 @@
     "committee": "Committee",
     "cosponsor_count_one": "{{count}} Cosponsor",
     "cosponsor_count_other": "{{count}} Cosponsors",
+    "cosign_count_one": "{{count}} co-sign",
+    "cosign_count_other": "{{count}} co-signs",
     "court": "Court",
     "disclosure_date": "Disclosure Date",
     "download_pdf": "Download PDF",
