@@ -260,6 +260,15 @@ describe("BillPageV2", () => {
       "href",
       "https://malegislature.gov/Bills/194/H78"
     )
+    // The site's breadcrumb, with the way back to the list of bills.
+    const crumbs = screen.getByRole("navigation", { name: "breadcrumbLabel" })
+    expect(
+      within(crumbs).getByRole("link", { name: "billPage:breadcrumb.bills" })
+    ).toHaveAttribute("href", "/bills")
+    expect(within(crumbs).getByText("H.78")).toHaveAttribute(
+      "aria-current",
+      "page"
+    )
     expect(screen.getByText("Tricia Farley-Bouvier")).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "billPage:header.cosponsors:2" })
@@ -727,15 +736,37 @@ describe("BillPageV2", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("links a committee that sponsors a bill to the committee's page, with no photo", () => {
+    const { container } = renderPage(newDraft)
+    const sponsor = screen.getAllByRole("link", {
+      name: /Joint Committee on Advanced/
+    })
+    sponsor.forEach(a =>
+      expect(a).toHaveAttribute(
+        "href",
+        "https://malegislature.gov/Committees/Detail/J33"
+      )
+    )
+    expect(container.querySelector(".sponsor-photo")).toBeNull()
+  })
+
   it("opens the Overview with the summary, where the bill has one", () => {
     const first = renderPage(heard)
     expect(screen.queryByText("text.summaryTitle")).not.toBeInTheDocument()
     first.unmount()
 
-    renderPage({ ...heard, summary: "What the bill would do." })
+    renderPage({
+      ...heard,
+      summary: "What the bill would do.",
+      topics: [{ category: "Commerce", topic: "Consumer protection" }]
+    })
     const panels = screen.getAllByRole("heading", { level: 2 })
     expect(panels[0]).toHaveTextContent("text.summaryTitle")
     expect(screen.getByText("What the bill would do.")).toBeInTheDocument()
+    // The topic is the site's tag: the bills on it, in a new tab.
+    const topic = screen.getByRole("link", { name: /Consumer protection/ })
+    expect(topic).toHaveAttribute("target", "_blank")
+    expect(topic.getAttribute("href")).toContain("/bills?")
   })
 
   it("opens the tab a link to a section of the long page names", () => {

@@ -17,18 +17,14 @@ import { oneLineActionText, plainActionText } from "./actionText"
 import { formatHearingDate, formatHistoryDate } from "./dates"
 import { DraftOrigin } from "./newDraft"
 import { BillHearing, heardWith } from "./useBillHearings"
+import LearnBreadcrumb from "components/learn/LearnBreadcrumb"
 import { SectionLink } from "./SectionLink"
 import { useStandsSummary } from "./WhereItStands"
 
-const Crumb = styled.div`
-  font-size: 0.85rem;
-  color: var(--maple-text-body);
-  margin-bottom: var(--maple-space-sm);
-
-  a {
-    color: inherit;
-  }
-`
+/** The Legislature's `Type` for a sponsor that is a committee, and for a
+ * public or special request (MemberReference, components/db/bills.ts). */
+const SPONSOR_COMMITTEE = 2
+const SPONSOR_REQUESTS = [3, 4]
 
 const NumberLine = styled.div`
   font-size: 0.85rem;
@@ -133,6 +129,8 @@ const TopRow = styled.div`
 
   @media (max-width: 767.98px) {
     flex-direction: column;
+    /* The status sits under the title there: room before the next line. */
+    margin-bottom: var(--maple-space-sm);
   }
 `
 
@@ -208,11 +206,13 @@ export function BillHeader({
 
   return (
     <header>
-      <Crumb>
-        <Internal href="/bills">{t("billPage:breadcrumb.bills")}</Internal>
-        {" / "}
-        {formatBillId(bill.id)}
-      </Crumb>
+      {/* The site's breadcrumb, as on a legislator's page; "Bills" is the
+          way back to the list. */}
+      <LearnBreadcrumb
+        eyebrow={t("billPage:breadcrumb.bills")}
+        eyebrowHref="/bills"
+        section={formatBillId(bill.id)}
+      />
       <TopRow>
         <div>
           <NumberLine>
@@ -263,19 +263,34 @@ export function BillHeader({
         {!isBallotMeasure && primary && (
           <span>
             {t("billPage:header.sponsor")}:{" "}
-            <img
-              className="sponsor-photo"
-              src={`https://malegislature.gov/Legislators/Profile/170/${primary.Id}.jpg`}
-              alt=""
-              aria-hidden="true"
-            />
-            <b>
-              <External
-                href={`https://malegislature.gov/Legislators/Profile/${primary.Id}`}
-              >
-                {primary.Name}
-              </External>
-            </b>
+            {/* A committee can be the sponsor (a budget, a committee's own
+                draft): it has a committee page and no photo. A request from
+                outside the Legislature has neither. */}
+            {primary.Type === SPONSOR_COMMITTEE ? (
+              <b>
+                <External href={committeeURL(primary.Id)}>
+                  {primary.Name}
+                </External>
+              </b>
+            ) : SPONSOR_REQUESTS.includes(primary.Type) ? (
+              <b>{primary.Name}</b>
+            ) : (
+              <>
+                <img
+                  className="sponsor-photo"
+                  src={`https://malegislature.gov/Legislators/Profile/170/${primary.Id}.jpg`}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <b>
+                  <External
+                    href={`https://malegislature.gov/Legislators/Profile/${primary.Id}`}
+                  >
+                    {primary.Name}
+                  </External>
+                </b>
+              </>
+            )}
           </span>
         )}
         {committee && (

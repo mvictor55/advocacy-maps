@@ -1,13 +1,9 @@
 import { SmartDisclaimer } from "components/bill/SmartDisclaimer"
-import { SmartIcon } from "components/bill/SmartIcon"
+import { SoftSmartTag } from "components/bill/Summary"
 import { Button, Modal } from "components/bootstrap"
 import { Bill } from "components/db"
 import * as links from "components/links"
-import { BillTopic } from "functions/src/bills/types"
-import {
-  currentBallotInitiativeCommittee,
-  currentGeneralCourt
-} from "functions/src/shared"
+import { currentBallotInitiativeCommittee } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import { useState } from "react"
 import styled from "styled-components"
@@ -37,38 +33,15 @@ const Clamped = styled(Prose)<{ $open: boolean }>`
     }`}
 `
 
+/* The topic tags bring their own spacing (SoftSmartTag); the row pulls
+   back by it so the first tag lines up with the text above. */
 const Topics = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: var(--maple-space-sm);
-`
-
-const TopicChip = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border-radius: var(--maple-radius-pill);
-  background: var(--bs-secondary);
-  color: var(--maple-text-inverse);
-  font-size: 12px;
-  padding: 0.25rem 0.6rem;
+  margin: 0 -0.25rem;
 `
 
 const BALLOT_SUMMARY_CHAR_LIMIT = 1000
-
-function Topic({ topic }: { topic: BillTopic }) {
-  return (
-    <links.Internal
-      href={links.billSearchByTopicLink(currentGeneralCourt, topic)}
-      className="text-decoration-none"
-    >
-      <TopicChip>
-        <SmartIcon icon={topic.category} />
-        {topic.topic}
-      </TopicChip>
-    </links.Internal>
-  )
-}
 
 /**
  * The AI summary and the topics. Also the first thing on the Overview, as on
@@ -121,7 +94,9 @@ export function SummaryPanel({ bill }: { bill: Bill }) {
           <div className="fw-semibold small mb-1">{t("text.topics")}</div>
           <Topics>
             {bill.topics.map(topic => (
-              <Topic key={topic.topic} topic={topic} />
+              // The site's topic tag, as on the page this one replaces: it
+              // opens the bills on that topic in a new tab.
+              <SoftSmartTag key={topic.topic} topic={topic} />
             ))}
           </Topics>
         </div>

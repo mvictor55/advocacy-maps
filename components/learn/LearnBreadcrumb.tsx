@@ -83,11 +83,15 @@ const BreadcrumbNav = styled.nav`
 export const LearnBreadcrumb = ({
   section,
   eyebrow,
+  eyebrowHref,
   parent,
   withoutHome = false
 }: {
   section?: string
   eyebrow?: string
+  /** Links the eyebrow, where its page is one the site surfaces (the bill
+   * list, above a bill). Plain text without it. */
+  eyebrowHref?: string
   /** The middle step; plain text when it has no href. */
   parent?: { label: string; href?: string }
   /** Leave out the Home step. */
@@ -119,7 +123,13 @@ export const LearnBreadcrumb = ({
         {section ? (
           <>
             <li>
-              <span className="disabled">{eyebrow ?? t("hub.eyebrow")}</span>
+              {eyebrowHref ? (
+                <Internal href={eyebrowHref}>
+                  {eyebrow ?? t("hub.eyebrow")}
+                </Internal>
+              ) : (
+                <span className="disabled">{eyebrow ?? t("hub.eyebrow")}</span>
+              )}
             </li>
             <li
               aria-hidden="true"

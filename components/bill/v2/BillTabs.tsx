@@ -37,6 +37,15 @@ const Nav = styled.nav`
     text-decoration: none;
   }
 
+  /* Closer together where the tabs sit beside the sidebar, so all six fit
+     the column from 1200px up without scrolling the strip sideways. */
+  @media (min-width: 768px) and (max-width: 1399.98px) {
+    a {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+  }
+
   a:hover {
     color: var(--maple-text-strong);
     background: var(--maple-surface-base);

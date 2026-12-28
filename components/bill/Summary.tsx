@@ -53,7 +53,7 @@ const SmartTagButton = styled.button`
    rounded. Hover fills it blue. The icon is the topic's icon file used as a
    mask, filled with the text colour so it matches the text and turns white
    with it on hover. */
-const SoftSmartTag = ({ topic }: { topic: BillTopic }) => {
+export const SoftSmartTag = ({ topic }: { topic: BillTopic }) => {
   const iconSrc = smartIconSrc(topic.category)
 
   return (
