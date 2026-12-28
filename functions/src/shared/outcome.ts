@@ -54,6 +54,34 @@ export function readAction(action: string): ActionReading {
   return none
 }
 
+/** The legislature's wording of an action without the markup its hearing
+ * notices carry. */
+export const plainAction = (action: string) =>
+  action
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+
+const isHearingNotice = (action: string) => /^hearing /i.test(action)
+
+/**
+ * The entry of a bill's history to read as its latest action: the last one,
+ * unless that is a hearing notice that follows a committee's decision on the
+ * bill. The legislature sometimes records a change to a hearing's details
+ * months after the hearing, and after the committee reported the bill. Read
+ * as the latest action, the notice would hide the decision, so the decision
+ * is read.
+ */
+export function latestEntry<T extends { Action: string }>(
+  history: T[]
+): T | undefined {
+  const last = history[history.length - 1]
+  if (!last || !isHearingNotice(last.Action)) return last
+  const before = [...history].reverse().find(h => !isHearingNotice(h.Action))
+  const outcome = before ? readAction(before.Action).outcome : null
+  return before && outcome && outcome !== "pending" ? before : last
+}
+
 /** How far along an outcome is, for putting the bills that moved first:
  * moved, then undecided or unread, then set aside. */
 export const progressRank = (outcome: Outcome | null) =>

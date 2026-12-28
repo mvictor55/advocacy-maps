@@ -3,7 +3,13 @@ import { groupWords, stageWords } from "../bill/statusWords"
 
 // The readings are shared with the server, which tells people who testified
 // on a bill what a committee did with it (functions/src/notifications).
-export { OUTCOMES, progressRank, readAction } from "../../functions/src/shared"
+export {
+  latestEntry,
+  OUTCOMES,
+  plainAction,
+  progressRank,
+  readAction
+} from "../../functions/src/shared"
 export type { ActionReading, Outcome } from "../../functions/src/shared"
 
 /** The words for an outcome, from the one set every page uses, as a

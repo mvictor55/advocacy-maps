@@ -1,4 +1,4 @@
-import { progressRank, readAction } from "./outcome"
+import { latestEntry, plainAction, progressRank, readAction } from "./outcome"
 
 describe("readAction", () => {
   it.each([
@@ -53,5 +53,65 @@ describe("progressRank", () => {
     expect(progressRank("pending")).toBe(progressRank(null))
     expect(progressRank(null)).toBeLessThan(progressRank("study"))
     expect(progressRank("study")).toBe(progressRank("adverse"))
+  })
+})
+
+// A hearing notice as the legislature records one, markup included.
+const notice =
+  'Hearing rescheduled to 04/29/2025 from 10:00 AM-01:00 PM in A-2 and Virtual<br> <span style="color: blue; font-style: italic;">Hearing updated to New End Time</span>'
+
+describe("plainAction", () => {
+  it("drops the markup a hearing notice carries", () => {
+    expect(plainAction(notice)).toBe(
+      "Hearing rescheduled to 04/29/2025 from 10:00 AM-01:00 PM in A-2 and Virtual Hearing updated to New End Time"
+    )
+  })
+
+  it("leaves an action with no markup as it is", () => {
+    expect(plainAction("Accompanied a new draft, see H4343")).toBe(
+      "Accompanied a new draft, see H4343"
+    )
+  })
+})
+
+describe("latestEntry", () => {
+  const entries = (...actions: string[]) => actions.map(Action => ({ Action }))
+
+  it("is the last entry of the history", () => {
+    expect(
+      latestEntry(
+        entries(
+          "Referred to the committee on Financial Services",
+          "Senate concurred",
+          "Accompanied a new draft, see H4343"
+        )
+      )?.Action
+    ).toBe("Accompanied a new draft, see H4343")
+    expect(latestEntry([])).toBeUndefined()
+  })
+
+  it("reads the committee's decision when a hearing notice was filed after it", () => {
+    expect(
+      latestEntry(
+        entries(
+          "Referred to the committee on Financial Services",
+          "Accompanied a new draft, see H4343",
+          notice
+        )
+      )?.Action
+    ).toBe("Accompanied a new draft, see H4343")
+  })
+
+  it("keeps a hearing notice that follows no decision", () => {
+    expect(
+      latestEntry(
+        entries(
+          "Referred to the committee on Financial Services",
+          "Senate concurred",
+          notice
+        )
+      )?.Action
+    ).toBe(notice)
+    expect(latestEntry(entries(notice))?.Action).toBe(notice)
   })
 })

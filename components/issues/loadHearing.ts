@@ -125,7 +125,9 @@ export function issueOfHearing(
 ): HearingPageProps["issue"] | null {
   const written = findIssue(court, id)
   if (written)
-    return written.subIssues.some(s => s.hearingId === `hearing-${eventId}`)
+    return written.subIssues.some(
+      s => "hearingId" in s && s.hearingId === `hearing-${eventId}`
+    )
       ? { id, court, name: written.name }
       : null
   return isIssue(id) && issueHolds(issueOf(id), { id: eventId, committeeCode })

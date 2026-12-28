@@ -17,6 +17,8 @@ import { maple } from "../links"
 import { hearingHref } from "./catalog"
 import { splitTerms, TextPart } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
+import { needOf, placesNaming } from "./needs"
+import { Needs } from "./Needs"
 import { Outcome, OUTCOMES, outcomeWords, progressRank } from "./outcome"
 import { SessionNote } from "./SessionNote"
 import { catalogHref, sessionOver } from "./session"
@@ -26,11 +28,18 @@ import type {
   IssueBill,
   IssueConference,
   IssuePageProps,
+  NeedsConfig,
   SubIssueView
 } from "./types"
 
 export const Header = styled.header`
   padding: 2rem 0 1.5rem;
+`
+
+/** The way back to the issue this one is a part of, above the eyebrow. */
+const Back = styled.p`
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
 `
 
 export const Lead = styled.p`
@@ -320,6 +329,9 @@ export function BillLine({
         </>
       )}
       {!counts && <Detail>{t("bill.not_on_maple")}</Detail>}
+      {bill.sponsor && (
+        <Detail>{t("bill.sponsor", { name: bill.sponsor })}</Detail>
+      )}
       {latestAction && (
         <Action>
           {actionDate
@@ -413,6 +425,35 @@ export function ConferenceCallout({
   )
 }
 
+/** A sub-issue's bills in numbers: how many stand where, then how much
+ * testimony MAPLE has on them. */
+function Numbers({ subIssue }: { subIssue: SubIssueView }) {
+  const { t } = useTranslation("issues")
+  const counts = tally(billsOf(subIssue))
+  const standing = [...OUTCOMES, "other" as const].filter(o => counts[o] > 0)
+  return (
+    <>
+      {subIssue.billCount > 0 && (
+        <Line>
+          <strong>
+            {t("bill_count", { count: subIssue.billCount })}
+            {": "}
+          </strong>
+          {standing
+            .map(o => t(`outcome.${o}.count`, { count: counts[o] }))
+            .join(", ")}
+          {"."}
+        </Line>
+      )}
+      <Line>
+        {subIssue.testimonyCount > 0
+          ? t("testimony_count", { count: subIssue.testimonyCount })
+          : t("no_testimony")}
+      </Line>
+    </>
+  )
+}
+
 function SubIssue({
   subIssue,
   issue
@@ -423,6 +464,8 @@ function SubIssue({
   const { t, i18n } = useTranslation("issues")
   const [open, setOpen] = useState(false)
   const { hearing, conferences, groups } = subIssue
+  const { needs } = issue
+  const need = needOf(needs, subIssue.id)
   const titleId = `${subIssue.id}-title`
   const listId = `${subIssue.id}-bills`
   const date = hearing?.startsAt
@@ -434,8 +477,6 @@ function SubIssue({
     : null
   const committee = hearing?.committeeName ?? null
   const name = subIssue.name ?? t("unnamed")
-  const counts = tally(billsOf(subIssue))
-  const standing = [...OUTCOMES, "other" as const].filter(o => counts[o] > 0)
   const lead = leadCount(groups)
   const shown = open ? groups : groups.slice(0, lead)
   const actions = actionParts(shown)
@@ -443,7 +484,23 @@ function SubIssue({
   return (
     <Section id={subIssue.id} aria-labelledby={titleId}>
       <SectionTitle id={titleId}>{name}</SectionTitle>
-      {hearing ? (
+      {needs && need && (
+        <Line>
+          {t("chosen.need", {
+            need: need.name,
+            count: need.namedBy.length,
+            total: needs.assessments.length,
+            places: placesNaming(needs, need).join(", ")
+          })}
+          {need.note && ` ${need.note}`}
+        </Line>
+      )}
+      {subIssue.chosen ? (
+        <>
+          <Line>{t("chosen.line")}</Line>
+          <Numbers subIssue={subIssue} />
+        </>
+      ) : hearing ? (
         <>
           <Line>
             {committee && date
@@ -466,23 +523,7 @@ function SubIssue({
               </DottedInternal>
             </Line>
           )}
-          {subIssue.billCount > 0 && (
-            <Line>
-              <strong>
-                {t("bill_count", { count: subIssue.billCount })}
-                {": "}
-              </strong>
-              {standing
-                .map(o => t(`outcome.${o}.count`, { count: counts[o] }))
-                .join(", ")}
-              {"."}
-            </Line>
-          )}
-          <Line>
-            {subIssue.testimonyCount > 0
-              ? t("testimony_count", { count: subIssue.testimonyCount })
-              : t("no_testimony")}
-          </Line>
+          <Numbers subIssue={subIssue} />
         </>
       ) : (
         <Line>{t("no_hearing")}</Line>
@@ -521,21 +562,31 @@ function SubIssue({
 }
 
 /**
- * An issue's page: its name, description and numbers, then one section per
- * sub-issue. A sub-issue is a committee hearing, named for the hearing's
- * topic, and its bills are the hearing's agenda, so the page says where each
- * group comes from and links to the hearing. Each bill says where it stands
- * in plain words beside the legislature's own wording of its latest action.
+ * An issue's page: its name, description and numbers, then what communities
+ * say they need where the issue has that (Needs), then one section per
+ * sub-issue. Most sub-issues are committee hearings, named for the hearing's
+ * topic, with the hearing's agenda as their bills; the rest are bills chosen
+ * by hand. Either way the section says where its bills come from. Each bill
+ * says where it stands in plain words beside the legislature's own wording
+ * of its latest action.
  */
 export function IssueDetails({ issue, subIssues }: IssuePageProps) {
   const { t } = useTranslation("issues")
   const bills = subIssues.flatMap(billsOf)
   const hearings = subIssues.filter(s => s.hearing).length
+  const chosen = subIssues.some(s => s.chosen)
   const advanced = tally(bills).advanced
   const testimony = subIssues.reduce((n, s) => n + s.testimonyCount, 0)
   return (
     <PageColumn>
       <Header>
+        {issue.partOf && (
+          <Back>
+            <DottedInternal href={`/issues/${issue.court}/${issue.partOf.id}`}>
+              {t("part_of", { name: issue.partOf.name })}
+            </DottedInternal>
+          </Back>
+        )}
         <Eyebrow>{t("eyebrow", { court: issue.court })}</Eyebrow>
         <Title>{issue.name}</Title>
         <Lead>{issue.description}</Lead>
@@ -547,7 +598,9 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
         {bills.length > 0 && (
           <Glance aria-label={t("glance.label")}>
             <li>{t("bill_count", { count: bills.length })}</li>
-            <li>{t("glance.hearings", { count: hearings })}</li>
+            {hearings > 0 && (
+              <li>{t("glance.hearings", { count: hearings })}</li>
+            )}
             {advanced > 0 && (
               <li>{t("outcome.advanced.count", { count: advanced })}</li>
             )}
@@ -558,8 +611,13 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
         )}
         <About>
           <summary>{t("about.summary")}</summary>
-          <p>{t("about.grouped")}</p>
-          <p>{t("about.chosen")}</p>
+          {hearings > 0 && (
+            <>
+              <p>{t("about.grouped")}</p>
+              <p>{t("about.chosen")}</p>
+            </>
+          )}
+          {chosen && <p>{t("about.picked")}</p>}
           <p>{t("about.standing")}</p>
           <dl>
             {OUTCOMES.map(o => (
@@ -576,6 +634,7 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
           </p>
         </About>
       </Header>
+      {issue.needs && <Needs court={issue.court} needs={issue.needs} />}
       {subIssues.length > 1 && (
         <nav aria-label={t("contents")}>
           <Contents>
