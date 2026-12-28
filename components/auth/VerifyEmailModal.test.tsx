@@ -4,6 +4,11 @@ import { useRouter } from "next/router"
 import VerifyEmailModal from "./VerifyEmailModal"
 
 jest.mock("next/router", () => ({ useRouter: jest.fn() }))
+// Where the signInResume flag is read from the address.
+let mockQuery: Record<string, string> = {}
+jest.mock("next/compat/router", () => ({
+  useRouter: () => ({ query: mockQuery })
+}))
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key })
 }))
@@ -24,6 +29,10 @@ const over = (pathname: string, onHide = jest.fn()) => {
 }
 
 describe("VerifyEmailModal", () => {
+  beforeEach(() => {
+    mockQuery = {}
+  })
+
   it("leads on to the profile from the rest of the site", () => {
     over("/bills")
     expect(screen.getByRole("link", { name: "setUpProfile" })).toHaveAttribute(
@@ -37,5 +46,21 @@ describe("VerifyEmailModal", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "continue" }))
     expect(onHide).toHaveBeenCalledTimes(1)
+  })
+
+  it("carries on with the log-in page beneath it when signInResume is on", () => {
+    mockQuery = { signInResume: "enabled" }
+    const onHide = over("/login")
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "continue" }))
+    expect(onHide).toHaveBeenCalledTimes(1)
+  })
+
+  it("leads on to the profile from the log-in page while signInResume is off", () => {
+    over("/login")
+    expect(screen.getByRole("link", { name: "setUpProfile" })).toHaveAttribute(
+      "href",
+      "/edit-profile"
+    )
   })
 })

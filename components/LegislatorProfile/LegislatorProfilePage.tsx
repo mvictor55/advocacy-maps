@@ -1,6 +1,7 @@
 import ErrorPage from "next/error"
 import Head from "next/head"
 import { useTranslation } from "next-i18next"
+import { useRouter } from "next/router"
 import { useMemo } from "react"
 import styled from "styled-components"
 
@@ -28,11 +29,17 @@ import { shortTitle } from "./names"
 import { Chip } from "./ProfileUi"
 
 import { useAuth } from "components/auth"
+import {
+  rememberAsked,
+  signInHref,
+  useSignInResumeFlag
+} from "components/auth/signInResume"
 import { useFlags } from "components/featureFlags"
 import { Col, Container, Row, Spinner } from "components/bootstrap"
 import { useDistrict, useDistrictProfile, useMember } from "components/db"
 import { useMembersFinance } from "components/db/membersFinance"
 import { FollowUserButton } from "components/shared/FollowButton"
+import { profileTopicName } from "components/shared/FollowingQueries"
 import { OutlineButton } from "components/buttons"
 import LearnBreadcrumb from "components/learn/LearnBreadcrumb"
 import { CircleImage } from "components/shared/LabeledIcon"
@@ -140,6 +147,8 @@ export function LegislatorProfilePage({
   // page has always passed down: the profile in a list, and the account's id.
   const claim = useLegislatorClaim(memberCode)
   const legislatorId = claim?.uid ?? ""
+  const { asPath } = useRouter()
+  const signInResume = useSignInResumeFlag()
   const legislatorData = useMemo<any[]>(
     () => (claim ? [claim.profile] : []),
     [claim]
@@ -354,7 +363,21 @@ export function LegislatorProfilePage({
             </div>
           ) : legislatorId ? (
             <div className="mb-2">
-              <links.Internal href="/login">
+              {/* With signInResume on, the log-in page names the follow
+                  and leads back here with it made
+                  (components/auth/signInResume.ts). */}
+              <links.Internal
+                href={signInResume ? signInHref(asPath, "follow") : "/login"}
+                onClick={() =>
+                  signInResume &&
+                  rememberAsked({
+                    action: "follow",
+                    target: profileTopicName(legislatorId),
+                    name: member.Name,
+                    path: asPath
+                  })
+                }
+              >
                 {t("signInToFollow")}
               </links.Internal>
             </div>

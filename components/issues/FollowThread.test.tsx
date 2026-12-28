@@ -2,6 +2,7 @@ import "@testing-library/jest-dom"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
+import { forgetAsked, readAsked } from "../auth/signInResume"
 import { FollowContext } from "../shared/FollowContext"
 import { FollowThread } from "./FollowThread"
 
@@ -14,6 +15,11 @@ jest.mock("next-i18next", () => ({
 const push = jest.fn()
 jest.mock("next/router", () => ({
   useRouter: () => ({ push, asPath: "/issues/194/health-costs/5162/S867" })
+}))
+// Where the signInResume flag is read from the address.
+let mockQuery: Record<string, string> = {}
+jest.mock("next/compat/router", () => ({
+  useRouter: () => ({ query: mockQuery })
 }))
 let uid: string | undefined
 jest.mock("../auth", () => ({
@@ -53,6 +59,8 @@ function Page({ ended }: { ended?: boolean }) {
 
 beforeEach(() => {
   uid = undefined
+  mockQuery = {}
+  forgetAsked()
   push.mockClear()
   Object.values(queries).forEach(q => q.mockClear())
   queries.followsTopic.mockResolvedValue(false)
@@ -69,6 +77,24 @@ describe("FollowThread", () => {
     expect(push).toHaveBeenCalledWith(
       "/login?redirect=%2Fissues%2F194%2Fhealth-costs%2F5162%2FS867"
     )
+  })
+
+  it("with signInResume on, sends them to a log-in page that can name the proposal", async () => {
+    mockQuery = { signInResume: "enabled" }
+    render(<Page />)
+    await userEvent.click(
+      screen.getByRole("button", { name: "thread.follow.follow" })
+    )
+    expect(queries.followThread).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledWith(
+      "/login?redirect=%2Fissues%2F194%2Fhealth-costs%2F5162%2FS867&action=follow"
+    )
+    expect(readAsked()).toEqual({
+      action: "follow",
+      target: "thread-194-5162-S867",
+      name: "Primary care for you",
+      path: "/issues/194/health-costs/5162/S867"
+    })
   })
 
   it("follows the thread with every bill number it has, and says it is followed", async () => {

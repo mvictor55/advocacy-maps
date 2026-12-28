@@ -1,5 +1,10 @@
 import "@testing-library/jest-dom"
 import { act, fireEvent, render, screen } from "@testing-library/react"
+import {
+  forgetAsked,
+  readAsked,
+  rememberAsked
+} from "components/auth/signInResume"
 import type { Testimony } from "components/db"
 import { CosignActions } from "./CosignActions"
 
@@ -11,8 +16,13 @@ jest.mock("next-i18next", () => ({
 }))
 
 let mockQuery: Record<string, string> = {}
+const mockPush = jest.fn()
 jest.mock("next/compat/router", () => ({
-  useRouter: () => ({ query: mockQuery })
+  useRouter: () => ({
+    query: mockQuery,
+    push: mockPush,
+    asPath: "/bills/194/H1234?tab=testimony"
+  })
 }))
 
 let mockAuth: { user?: { uid: string } | null; claims?: { role: string } } = {}
@@ -74,6 +84,8 @@ beforeEach(() => {
   mockAuth = { user: { uid: "reader" } }
   mockPublish = {}
   mockDispatch.mockClear()
+  mockPush.mockClear()
+  forgetAsked()
 })
 
 describe("the Cosign button", () => {
@@ -191,6 +203,69 @@ describe("the Cosign button", () => {
     expect(cosignButton()).toBeNull()
     // The confirmation stays up until the reader closes it.
     expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+})
+
+describe("the Cosign button with signInResume on", () => {
+  const asked = {
+    action: "cosign" as const,
+    target: "t-rosa",
+    name: "Rosa Quill",
+    path: "/bills/194/H1234?tab=testimony"
+  }
+  const both = () =>
+    (mockQuery = { billCosigns: "enabled", signInResume: "enabled" })
+
+  it("sends a signed-out visitor to a log-in page that knows what they pressed", () => {
+    both()
+    mockAuth = { user: null }
+    render(<CosignActions testimony={theirs} isOwn={false} />)
+    fireEvent.click(cosignButton()!)
+    expect(mockPush).toHaveBeenCalledWith(
+      "/login?redirect=%2Fbills%2F194%2FH1234%3Ftab%3Dtestimony&action=cosign"
+    )
+    expect(readAsked()).toEqual(asked)
+    expect(mockDispatch).not.toHaveBeenCalled()
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("opens the cosign form once they are back and signed in, and files nothing", () => {
+    both()
+    rememberAsked(asked)
+    render(<CosignActions testimony={theirs} isOwn={false} />)
+    expect(screen.getByRole("dialog")).toHaveTextContent("modal for t-rosa")
+    // Only their own press on the form files it.
+    expect(mockDispatch).not.toHaveBeenCalled()
+    expect(screen.queryByText("cosign.yours")).toBeNull()
+    // Answered: the form does not open again on a later visit.
+    expect(readAsked()).toBeUndefined()
+  })
+
+  it("opens only the form for the testimony they pressed Cosign on", () => {
+    both()
+    rememberAsked(asked)
+    render(
+      <CosignActions testimony={{ ...theirs, id: "t-other" }} isOwn={false} />
+    )
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(readAsked()).toEqual(asked)
+  })
+
+  it("opens nothing while they are signed out, or the flag is off", () => {
+    both()
+    rememberAsked(asked)
+    mockAuth = { user: null }
+    const { unmount } = render(
+      <CosignActions testimony={theirs} isOwn={false} />
+    )
+    expect(screen.queryByRole("dialog")).toBeNull()
+    unmount()
+
+    on()
+    mockAuth = { user: { uid: "reader" } }
+    render(<CosignActions testimony={theirs} isOwn={false} />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(readAsked()).toEqual(asked)
   })
 })
 

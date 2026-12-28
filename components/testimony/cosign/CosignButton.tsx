@@ -1,9 +1,15 @@
 import { useTranslation } from "next-i18next"
-import { useState } from "react"
+import { useRouter } from "next/compat/router"
+import { useEffect, useState } from "react"
 import { Button } from "react-bootstrap"
 import { cosignRefusal } from "functions/src/testimony/cosign"
 import { useAuth } from "components/auth"
 import { authStepChanged } from "components/auth/redux"
+import {
+  askToSignIn,
+  takeAsked,
+  useSignInResumeFlag
+} from "components/auth/signInResume"
 import type { Testimony } from "components/db"
 import { useAppDispatch } from "components/hooks"
 import { usePublishState } from "components/publish/hooks/usePublishState"
@@ -21,7 +27,10 @@ const cannotPublish = (role?: string) =>
  * "Cosign" on someone's testimony on a bill. Shown only where the rules allow
  * a cosign: not on the reader's own testimony, a legislator's or a cosign,
  * and not once the reader has testified on the bill. A signed-out visitor is
- * taken to sign in first.
+ * taken to sign in first. With `signInResume` on, that is the log-in page,
+ * which names the cosign and leads back here with the form open
+ * (components/auth/signInResume.ts); the form itself says why where the
+ * reader turns out not to be able to cosign.
  */
 export function CosignButton({ testimony }: { testimony: Testimony }) {
   const { t } = useTranslation("testimony")
@@ -30,6 +39,12 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
   const publish = usePublishState()
   const [open, setOpen] = useState(false)
   const [cosigned, setCosigned] = useState(false)
+  const router = useRouter()
+  const resume = useSignInResumeFlag()
+  const uid = user?.uid
+  useEffect(() => {
+    if (resume && uid && takeAsked("cosign", testimony.id)) setOpen(true)
+  }, [resume, uid, testimony.id])
 
   if (testimony.ballotQuestionId || testimony.conferenceId) return null
   if (cosignRefusal(user?.uid, testimony)) return null
@@ -58,7 +73,18 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
           className={linkStyle}
           aria-label={t("cosign.buttonLabel", { name })}
           onClick={() =>
-            user ? setOpen(true) : dispatch(authStepChanged("start"))
+            user
+              ? setOpen(true)
+              : resume && router
+              ? router.push(
+                  askToSignIn({
+                    action: "cosign",
+                    target: testimony.id,
+                    name,
+                    path: router.asPath
+                  })
+                )
+              : dispatch(authStepChanged("start"))
           }
         >
           {t("cosign.button")}

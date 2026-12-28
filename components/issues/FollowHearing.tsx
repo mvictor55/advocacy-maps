@@ -25,6 +25,7 @@ export const FollowHearing = ({
 }) => (
   <FollowGroup
     words="hearing.follow"
+    name={hearing.name}
     topicName={hearingTopicName(hearing)}
     billIds={hearing.billIds}
     count={heardCount}
