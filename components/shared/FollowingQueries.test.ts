@@ -3,6 +3,7 @@ import {
   catchUpSubIssue,
   catchUpThread,
   followHearing,
+  followsThread,
   followSubIssue,
   followThread,
   HearingRef,
@@ -234,5 +235,40 @@ describe("following a sub-issue", () => {
     expect(store).toHaveProperty("bill-195-H1")
     await unfollowSubIssue("u1", roofs)
     expect(store).toEqual({})
+  })
+})
+
+describe("whether someone follows a proposal already", () => {
+  const follows = () => followsThread("u1", thread, "S3116")
+
+  it("does through the proposal, or a hearing that holds its number now", async () => {
+    store = {}
+    expect(await follows()).toBe(false)
+    await followThread("u1", thread)
+    expect(await follows()).toBe(true)
+    store = {
+      "hearing-194-5162": {
+        type: "hearing",
+        hearingLookup: { court: 194 },
+        billIds: ["S867", "S3116"]
+      }
+    }
+    expect(await follows()).toBe(true)
+  })
+
+  it("does not through one of its numbers, or another session's", async () => {
+    store = {
+      "bill-194-S3116": { type: "bill" },
+      "hearing-193-4000": {
+        type: "hearing",
+        hearingLookup: { court: 193 },
+        billIds: ["S3116"]
+      }
+    }
+    expect(await follows()).toBe(false)
+  })
+
+  it("asks nothing for someone signed out", async () => {
+    expect(await followsThread(undefined, thread, "S3116")).toBe(false)
   })
 })

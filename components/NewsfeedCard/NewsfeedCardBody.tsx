@@ -152,35 +152,36 @@ const BILL_CHANGE_SAYS = {
   study: "newsfeed.bill_change.study"
 } as const
 
-/** News of a bill the reader testified on: a committee changed it. Says what
- * happened, quotes the Legislature's line, and says what they can do next.
- * The bill is the card's title. */
+/** News of a bill the reader follows: what a committee did with it, in a
+ * sentence, with the Legislature's own line and the way to the number that
+ * carries it on. */
 export const NewsfeedBillChangeCardBody = ({
   billId,
+  billText,
   court,
   news,
   text,
   timestamp
 }: {
   billId: string
+  billText: string
   court: number
   news: BillChangeNews
   text: string
   timestamp?: string
 }) => {
   const { t } = useTranslation("common")
-  const { billChange, newBillId, newBillTitle } = news
-  const bill = formatBillId(billId)
+  const { kind, newBillId, newBillTitle } = news
   const newBill = newBillId ? formatBillId(newBillId) : ""
   return (
     <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="text-secondary mb-2">
+        <strong>{billText}</strong>
+      </CardBootstrap.Text>
       <CardBootstrap.Text className="mb-2">
-        {t(BILL_CHANGE_SAYS[billChange], { newBill })}
+        {t(BILL_CHANGE_SAYS[kind], { newBill })}
       </CardBootstrap.Text>
-      <CardBootstrap.Text className="mb-2 text-body-secondary">
-        {t("newsfeed.bill_change.record", { action: text })}
-      </CardBootstrap.Text>
-      {billChange === "newNumber" && newBillId ? (
+      {newBillId && (
         <>
           <CardBootstrap.Text className="mb-2">
             <Internal href={`/bills/${court}/${newBillId}`}>{newBill}</Internal>
@@ -189,19 +190,16 @@ export const NewsfeedBillChangeCardBody = ({
           <CardBootstrap.Text className="mb-2">
             {t(
               isCurrentCourt(court)
-                ? "newsfeed.bill_change.next_new_number_open"
-                : "newsfeed.bill_change.next_new_number",
-              { bill, newBill }
+                ? "newsfeed.bill_change.next_open"
+                : "newsfeed.bill_change.next",
+              { bill: formatBillId(billId), newBill }
             )}
           </CardBootstrap.Text>
         </>
-      ) : (
-        <CardBootstrap.Text className="mb-2">
-          <Internal href={`/bills/${court}/${billId}`}>
-            {t("newsfeed.bill_change.next_follow")}
-          </Internal>
-        </CardBootstrap.Text>
       )}
+      <CardBootstrap.Text className="mb-2 text-body-secondary">
+        {t("newsfeed.bill_change.record", { action: text })}
+      </CardBootstrap.Text>
       <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>
   )

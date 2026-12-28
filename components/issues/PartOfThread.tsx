@@ -59,6 +59,14 @@ async function heardAt(court: number, billId: string): Promise<HeardAt[]> {
   }))
 }
 
+/** The thread a bill is part of, or null where it has none. */
+export const readThread = (bill: Bill): Promise<ThreadPointer | null> =>
+  threadOfBill(bill.court, bill, {
+    bill: id => getBill(bill.court, id),
+    committeeOf: eventId => committeeOf(bill.court, eventId),
+    heardAt: id => heardAt(bill.court, id)
+  })
+
 /**
  * The thread a bill is part of, read in the browser after the page has
  * loaded, so the bill's page waits on nothing. The thread is null until it
@@ -78,11 +86,7 @@ export function useThreadRead(
     if (!enabled) return
     let current = true
     setState(was => (was.read ? { thread: null, read: false } : was))
-    threadOfBill(bill.court, bill, {
-      bill: id => getBill(bill.court, id),
-      committeeOf: eventId => committeeOf(bill.court, eventId),
-      heardAt: id => heardAt(bill.court, id)
-    })
+    readThread(bill)
       // A thread that can't be read is a link that isn't shown.
       .catch(() => null)
       .then(thread => current && setState({ thread, read: true }))

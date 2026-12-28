@@ -9,7 +9,6 @@ import {
 } from "./helpers"
 import { startOfDay } from "date-fns"
 import {
-  BillChangeNotificationFields,
   BillHistoryUpdateNotificationFields,
   CosignedEditNotificationFields,
   NewNumbersNotificationFields,
@@ -26,12 +25,7 @@ import {
   Position,
   UserDigest
 } from "./emailTypes"
-import {
-  digestBillChanges,
-  digestMoves,
-  digestNewNumbers,
-  digestSubIssues
-} from "./moves"
+import { digestMoves, digestNewNumbers, digestSubIssues } from "./moves"
 import { digestCosignedEdits } from "./cosignedEditDigest"
 import { prepareHandlebars } from "../email/handlebarsHelpers"
 import { Frequency } from "../auth/types"
@@ -39,7 +33,6 @@ import { ConferencePosition } from "../testimony/types"
 import { GROUP_TYPES, GroupRecord } from "../shared"
 import { CONFERENCE_STANCES } from "../shared/conferences"
 import {
-  billChangeAlertsEnabled,
   billCosignsEnabled,
   isProduction,
   issueUpdatesEnabled
@@ -139,7 +132,6 @@ const deliverEmailNotifications = async () => {
         digestData.numBillsMoved === 0 &&
         digestData.subIssues.length === 0 &&
         digestData.newNumbers.length === 0 &&
-        digestData.billChanges.length === 0 &&
         digestData.cosignedEdits.length === 0
       ) {
         console.log(
@@ -206,16 +198,13 @@ export const buildDigestData = async (
   const startDate = getNotificationStartDate(notificationFrequency, now)
 
   // Bills that moved, and news of sub-issues, proposals and hearings, are
-  // read only where their switch is on (environment.ts), and so is what
-  // committees did with the bills the reader testified on, and edits of the
-  // testimony they cosigned, each under its own. All off, this is the query the digest always made, and the email
-  // reports new testimony alone.
+  // read only where their switch is on (environment.ts), and so are edits of
+  // the testimony the reader cosigned, under its own. Both off, this is the
+  // query the digest always made, and the email reports new testimony alone.
   const withIssueUpdates = issueUpdatesEnabled()
-  const withBillChanges = billChangeAlertsEnabled()
   const withCosignedEdits = billCosignsEnabled()
   const more = [
     ...(withIssueUpdates ? ["bill", "subIssue", "newNumbers"] : []),
-    ...(withBillChanges ? ["billChange"] : []),
     ...(withCosignedEdits ? ["cosignedEdit"] : [])
   ]
   const feed = db.collection(`users/${userId}/userNotificationFeed`)
@@ -239,7 +228,6 @@ export const buildDigestData = async (
         | BillHistoryUpdateNotificationFields["notification"]
         | SubIssueNotificationFields["notification"]
         | NewNumbersNotificationFields["notification"]
-        | BillChangeNotificationFields["notification"]
         | CosignedEditNotificationFields["notification"]
   )
   const moved = notifications.filter(
@@ -253,10 +241,6 @@ export const buildDigestData = async (
   const numbers = notifications.filter(
     (n): n is NewNumbersNotificationFields["notification"] =>
       withIssueUpdates && n.type === "newNumbers"
-  )
-  const changes = notifications.filter(
-    (n): n is BillChangeNotificationFields["notification"] =>
-      withBillChanges && n.type === "billChange"
   )
   const edits = notifications.filter(
     (n): n is CosignedEditNotificationFields["notification"] =>
@@ -436,7 +420,6 @@ export const buildDigestData = async (
     ),
     subIssues: digestSubIssues(news),
     newNumbers: digestNewNumbers(numbers),
-    ...digestBillChanges(changes),
     ...digestCosignedEdits(edits),
     notificationFrequency,
     startDate: startDate.toDate(),

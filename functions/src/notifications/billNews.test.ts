@@ -1,0 +1,260 @@
+import { populateBillHistoryNotificationEvents } from "./populateBillHistoryNotificationEvents"
+import { publishNotifications } from "./publishNotifications"
+
+/** A small stand-in for Firestore: documents by path, and the few ways these
+ * functions read and write them. */
+const mockStore = new Map<string, any>()
+jest.mock("../firebase", () => {
+  const ref = (path: string) => ({
+    path,
+    update: async (data: any) =>
+      mockStore.set(path, { ...mockStore.get(path), ...data })
+  })
+  const snap = (path: string) => ({
+    id: path.split("/").pop(),
+    exists: mockStore.has(path),
+    data: () => mockStore.get(path)
+  })
+  const query = (paths: () => string[]) => {
+    const q: any = {
+      where: (field: string, op: string, value: any) =>
+        query(() =>
+          paths().filter(path => {
+            const held = mockStore.get(path)[field]
+            return op === "in" ? value.includes(held) : held === value
+          })
+        ),
+      get: async () => {
+        const docs = paths().map(snap)
+        return Object.assign(docs, { docs, empty: docs.length === 0 })
+      }
+    }
+    return q
+  }
+  const parentOf = (path: string) => path.split("/").slice(0, -1).join("/")
+  const db = {
+    doc: ref,
+    collection: (name: string) => {
+      const base = name.replace(/^\//, "")
+      const child = (id = `n${mockStore.size}`) => ref(`${base}/${id}`)
+      return {
+        ...query(() => [...mockStore.keys()].filter(k => parentOf(k) === base)),
+        doc: child,
+        add: async (data: any) => mockStore.set(child().path, data)
+      }
+    },
+    collectionGroup: (name: string) =>
+      query(() =>
+        [...mockStore.keys()].filter(k => k.split("/").at(-2) === name)
+      ),
+    // The last argument can be which fields to read.
+    getAll: jest.fn(async (...refs: { path?: string }[]) =>
+      refs.flatMap(r => (r.path ? [snap(r.path)] : []))
+    ),
+    batch: () => ({
+      set: ({ path }: { path: string }, data: any) => mockStore.set(path, data),
+      commit: async () => undefined
+    })
+  }
+  const at = (ms: number) => ({ toMillis: () => ms })
+  return { db, Timestamp: { now: () => at(Date.now()), fromMillis: at } }
+})
+jest.mock("firebase-admin/firestore", () => ({
+  getFirestore: () => jest.requireMock("../firebase").db
+}))
+const { db: mockDb } = jest.requireMock("../firebase")
+
+const line = (Action: string, Date = "2026-03-09T00:00:00") => ({
+  Date,
+  Branch: "House",
+  Action
+})
+type Line = ReturnType<typeof line>
+const referred = line(
+  "Referred to the committee on Financial Services",
+  "2025-02-27T00:00:00"
+)
+const heard = line(
+  "Hearing scheduled for 05/12/2025 from 01:00 PM-05:00 PM in A-1",
+  "2025-05-01T00:00:00"
+)
+const draft = line("Accompanied a new draft, see H40")
+const read = line("Read second and ordered to a third reading")
+
+const bill = (history: Line[]) => ({
+  id: "H1",
+  content: { Title: "An Act to insure old roofs" },
+  history
+})
+
+/** The Legislature's record of H1 changes, MAPLE reads it, and its followers
+ * are told. */
+const scrape = async (after: Line[], before: Line[] | null) => {
+  const doc = (data: object | null | undefined) => ({
+    exists: !!data,
+    data: () => data ?? undefined
+  })
+  await populateBillHistoryNotificationEvents.run({
+    data: { before: doc(before && bill(before)), after: doc(bill(after)) },
+    params: { court: "194", billId: "H1" }
+  } as any)
+  const event = [...mockStore].find(([path]) =>
+    path.startsWith("notificationEvents/")
+  )
+  if (event)
+    await publishNotifications.run({ data: { after: doc(event[1]) } } as any)
+}
+
+/** What Ana, who follows H1, has been told. */
+const told = () =>
+  [...mockStore]
+    .filter(([path]) => path.startsWith("users/ana/userNotificationFeed/"))
+    .map(([, { uid, notification }]) => ({ uid, ...notification }))
+    .sort((a, b) => a.timestamp.toMillis() - b.timestamp.toMillis())
+
+describe("what the followers of a bill are told a committee did", () => {
+  const original = process.env.ISSUE_UPDATES
+  beforeEach(() => {
+    process.env.ISSUE_UPDATES = "on"
+    jest.useFakeTimers({
+      doNotFake: ["nextTick", "setImmediate"],
+      now: new Date("2026-03-10T15:00:00Z")
+    })
+    jest.spyOn(console, "log").mockImplementation(() => undefined)
+    mockStore.clear()
+    mockDb.getAll.mockClear()
+    mockStore.set("generalCourts/194/bills/H40", {
+      content: { Title: "An Act to insure roofs of any age" },
+      history: [line("New draft of H1")]
+    })
+    mockStore.set("users/ana/activeTopicSubscriptions/bill-194-H1", {
+      topicName: "bill-194-H1",
+      uid: "ana",
+      type: "bill"
+    })
+  })
+  afterEach(() => {
+    if (original === undefined) delete process.env.ISSUE_UPDATES
+    else process.env.ISSUE_UPDATES = original
+    jest.restoreAllMocks()
+    jest.useRealTimers()
+  })
+
+  it("names the number that carries the bill on", async () => {
+    await scrape([referred, heard, draft], [referred, heard])
+    expect(told()).toEqual([
+      expect.objectContaining({
+        uid: "ana",
+        type: "bill",
+        billId: "H1",
+        court: "194",
+        header: "An Act to insure old roofs",
+        subheader: "House",
+        bodyText: "Accompanied a new draft, see H40",
+        isBillMatch: true,
+        delivered: false,
+        billChange: {
+          kind: "newNumber",
+          newBillId: "H40",
+          newBillTitle: "An Act to insure roofs of any age"
+        }
+      })
+    ])
+  })
+
+  it("names a number MAPLE has no copy of yet, without a title", async () => {
+    mockStore.delete("generalCourts/194/bills/H40")
+    await scrape([referred, draft], [referred])
+    expect(told()[0].billChange).toEqual({
+      kind: "newNumber",
+      newBillId: "H40",
+      newBillTitle: null
+    })
+  })
+
+  it.each([
+    [
+      "favorable",
+      "Bill reported favorably by committee and referred to the committee on House Ways and Means"
+    ],
+    ["adverse", "Committee recommended ought NOT to pass"],
+    ["study", "Accompanied a study order, see H90"]
+  ])("says it was a %s report", async (kind, action) => {
+    await scrape([referred, line(action)], [referred])
+    expect(told()).toMatchObject([
+      {
+        bodyText: action,
+        billChange: { kind, newBillId: null, newBillTitle: null }
+      }
+    ])
+  })
+
+  it("says study where the number it was sent to is a study order", async () => {
+    mockStore.set("generalCourts/194/bills/H90", {
+      content: { Title: "Study Order" },
+      history: [line("Accompanied by H1")]
+    })
+    await scrape([referred, line("Accompanied H90")], [referred])
+    expect(told()[0].billChange).toMatchObject({ kind: "study" })
+  })
+
+  it("tells it beside a line that came after it the same day", async () => {
+    await scrape([referred, draft, read], [referred])
+    expect(told()).toMatchObject([
+      {
+        bodyText: "Accompanied a new draft, see H40",
+        billChange: { kind: "newNumber", newBillId: "H40" },
+        isBillMatch: true
+      },
+      { bodyText: read.Action, billChange: null, isBillMatch: true }
+    ])
+  })
+
+  it("leaves it out of the news that comes later", async () => {
+    await scrape([referred, draft], [referred])
+    await scrape([referred, draft, read], [referred, draft])
+    expect(told().map(({ billChange }) => billChange?.kind)).toEqual([
+      "newNumber",
+      undefined
+    ])
+  })
+
+  it("gives any other line as it did before", async () => {
+    await scrape([referred, heard, read], [referred, heard])
+    expect(told()).toMatchObject([{ bodyText: read.Action, billChange: null }])
+    expect(mockDb.getAll).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["MAPLE first reads a bill", [referred, draft], null],
+    ["a history comes back after a day unread", [referred, draft], []],
+    [
+      "an old line is added",
+      [referred, line(draft.Action, "2025-11-03T00:00:00")],
+      [referred]
+    ]
+  ])("does not call it news when %s", async (_, after, before) => {
+    await scrape(after as Line[], before as Line[] | null)
+    expect(told()).toMatchObject([{ billChange: null }])
+  })
+
+  it("still gives the line where the change can't be read", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined)
+    mockDb.getAll.mockRejectedValueOnce(new Error("unavailable"))
+    await scrape([referred, draft], [referred])
+    expect(told()).toMatchObject([{ bodyText: draft.Action, billChange: null }])
+  })
+
+  it.each([[undefined], ["off"], ["true"]])(
+    "gives the last line alone while ISSUE_UPDATES is %s",
+    async value => {
+      if (value === undefined) delete process.env.ISSUE_UPDATES
+      else process.env.ISSUE_UPDATES = value
+      await scrape([referred, draft, read], [referred])
+      expect(told()).toMatchObject([
+        { bodyText: read.Action, billChange: null }
+      ])
+      expect(mockDb.getAll).not.toHaveBeenCalled()
+    }
+  )
+})

@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore"
 import {
   billTopicName,
+  courtOfGroup,
   GROUP_TYPES,
   GroupRecord,
   HearingLookup,
@@ -70,6 +71,11 @@ export const unfollowBill = async (
   uid: string | undefined,
   bill: Pick<Bill, "id" | "court">
 ) => await unfollowTopic(uid, billTopicName(bill.court, bill.id))
+
+export const followsBill = (
+  uid: string | undefined,
+  bill: Pick<Bill, "id" | "court">
+) => followsTopic(uid, billTopicName(bill.court, bill.id))
 
 export const followProfile = async (
   uid: string | undefined,
@@ -279,6 +285,25 @@ export const followThread = async (
   thread: ThreadRef
 ) => {
   if (uid) await addToGroup(uid, threadGroup(thread), thread.billIds)
+}
+
+/** Whether someone follows a proposal already: itself, or through a hearing
+ * or a sub-issue that holds `now`, the number that carries it, and gains the
+ * ones it moves to. Following a number of it on its own is not that. */
+export const followsThread = async (
+  uid: string | undefined,
+  thread: ThreadRef,
+  now: string
+) => {
+  if (!uid) return false
+  const mine = await subscriptionsOf(uid)
+  if (mine.has(threadTopicName(thread))) return true
+  return [...mine.values()].some(
+    d =>
+      (GROUP_TYPES as readonly string[]).includes(d.type) &&
+      courtOfGroup(d as GroupRecord) === thread.court &&
+      ((d.billIds ?? []) as string[]).includes(now)
+  )
 }
 
 export const unfollowThread = async (

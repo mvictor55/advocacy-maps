@@ -31,6 +31,24 @@ jest.mock("components/db", () => ({
   useEditTestimony: (...scope: unknown[]) => mockUseEdit(...scope)
 }))
 
+/** The box that follows the proposal has its own tests
+ * (components/publish/FollowOnTestify.test.tsx). */
+const mockFollow = jest.fn(async () => undefined)
+const mockUseFollow = jest.fn()
+let mockShows: string | undefined
+jest.mock("components/publish/useFollowOnTestify", () => ({
+  useFollowOnTestify: (...asked: unknown[]) => {
+    mockUseFollow(...asked)
+    return {
+      shows: mockShows,
+      what: "proposal",
+      checked: true,
+      setChecked: jest.fn(),
+      follow: mockFollow
+    }
+  }
+}))
+
 const target: CosignTarget = {
   id: "t-rosa",
   authorUid: "rosa",
@@ -69,6 +87,9 @@ beforeEach(() => {
   mockUseEdit.mockClear()
   onHide.mockClear()
   onPosted.mockClear()
+  mockFollow.mockClear()
+  mockUseFollow.mockClear()
+  mockShows = undefined
 })
 
 describe("CosignModal", () => {
@@ -139,6 +160,57 @@ describe("CosignModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "cosign.modal.done" }))
     expect(onHide).toHaveBeenCalledTimes(1)
     expect(mockEdit.discardDraft.execute).not.toHaveBeenCalled()
+  })
+
+  it("offers to follow the proposal, and does once the cosign is filed", async () => {
+    mockShows = "box"
+    const { rerender } = render(modal())
+    expect(mockUseFollow).toHaveBeenLastCalledWith(
+      { court: 194, id: "H1234" },
+      { editing: false }
+    )
+    expect(
+      screen.getByRole("checkbox", { name: "followOnTestify.proposal.box" })
+    ).toBeChecked()
+    fireEvent.click(submit())
+    expect(mockFollow).not.toHaveBeenCalled()
+
+    mockEdit = {
+      ...mockEdit,
+      draft: {
+        position: "oppose",
+        content: "",
+        cosignOfId: "t-rosa",
+        cosignOfAuthorUid: "rosa",
+        cosignOfVersion: 3
+      }
+    }
+    await act(async () => rerender(modal()))
+    expect(mockFollow).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("checkbox")).toBeNull()
+
+    mockShows = "followed"
+    rerender(modal())
+    expect(
+      screen.getByText("followOnTestify.proposal.followed")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "followOnTestify.stop" })
+    ).toHaveAttribute("href", "/edit-profile/following")
+  })
+
+  it("asks for no follow where a cosign can't be filed or was filed before", () => {
+    mockEdit = newEdit({ publication: { id: "t-mine", content: "My own" } })
+    render(modal()).unmount()
+    expect(mockUseFollow).toHaveBeenLastCalledWith(undefined, { editing: true })
+    mockEdit = newEdit({
+      publication: { id: "t-mine", content: "", cosignOfId: "t-rosa" }
+    })
+    render(modal(true))
+    expect(mockUseFollow).toHaveBeenLastCalledWith(
+      { court: 194, id: "H1234" },
+      { editing: true }
+    )
   })
 
   it("files a cosign with no note as empty content", () => {

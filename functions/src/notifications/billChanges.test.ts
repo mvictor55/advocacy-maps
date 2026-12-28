@@ -1,7 +1,6 @@
 import { ThreadBill } from "../shared"
 import {
   addedLines,
-  changeKey,
   numbersNamed,
   plainAction,
   readChange
@@ -212,24 +211,6 @@ describe("numbersNamed", () => {
         line("Accompanied a study order, see H4678")
       ])
     ).toEqual(["H4746", "S43"])
-  })
-})
-
-describe("changeKey", () => {
-  const change = {
-    action: "",
-    branch: "House",
-    date: "2026-03-09",
-    newBillId: null
-  }
-  it("tells one change to a bill from another", () => {
-    expect(
-      changeKey({ ...change, kind: "newNumber", newBillId: "H4746" })
-    ).toBe("to-H4746")
-    expect(changeKey({ ...change, kind: "favorable" })).toBe(
-      "favorable-2026-03-09"
-    )
-    expect(changeKey({ ...change, kind: "study" })).toBe("study-2026-03-09")
   })
 })
 

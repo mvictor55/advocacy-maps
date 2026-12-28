@@ -139,8 +139,3 @@ export function readChange(
     return null
   }
 }
-
-/** What tells one change to a bill from another: the number it moved to, or
- * the kind of report and its day. A change told once is not told again. */
-export const changeKey = ({ kind, newBillId, date }: BillChange) =>
-  kind === "newNumber" ? `to-${newBillId}` : `${kind}-${date}`

@@ -15,6 +15,8 @@ import {
   usePublishState,
   useTestimonyEmail
 } from "./hooks"
+import { FollowOnTestify } from "./FollowOnTestify"
+import { useFollowOnTestify } from "./useFollowOnTestify"
 import * as nav from "./NavigationButtons"
 import { setEditReason, setShowThankYou } from "./redux"
 import { SelectRecipients } from "./SelectRecipients"
@@ -30,7 +32,7 @@ const INITIAL_VERSION = 1,
   MAX_VERSION = INITIAL_VERSION + MAX_EDITS
 
 type UsePublishTestimony = ReturnType<typeof usePublishTestimony>
-function usePublishTestimony() {
+function usePublishTestimony(onPublished?: () => Promise<void>) {
   const dispatch = useAppDispatch()
   const { sync, draft, publication, editReason, errors, share } =
     usePublishState()
@@ -38,6 +40,7 @@ function usePublishTestimony() {
     const result = await dispatch(publishTestimonyAndProceed())
     // pass error through to useAsync
     if (isRejected(result)) throw result.error
+    await onPublished?.()
   })
   const publishedAndDraftChanged =
       publication && hasDraftChanged(draft, publication),
@@ -64,7 +67,12 @@ export const PublishTestimony = styled(({ ...rest }) => {
   const { t } = useTranslation("testimony")
   const { copy } = usePublishCopy()
   const isBallotQuestion = usePublishMode() === "ballotQuestion"
-  const publish = usePublishTestimony(),
+  const { bill, publication } = usePublishState()
+  // Testimony on a ballot question follows nothing.
+  const follow = useFollowOnTestify(isBallotQuestion ? undefined : bill, {
+    editing: !!publication
+  })
+  const publish = usePublishTestimony(follow.follow),
     error = publish.publish.error
 
   return (
@@ -79,6 +87,12 @@ export const PublishTestimony = styled(({ ...rest }) => {
       <YourTestimony type="draft" className="mt-4" />
 
       <EditReason className="mt-4" />
+
+      <FollowOnTestify
+        state={follow}
+        disabled={publish.publish.loading}
+        className="mt-4"
+      />
 
       {error && (
         <div className="mt-2 text-danger">

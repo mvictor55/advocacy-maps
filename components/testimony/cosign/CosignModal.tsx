@@ -10,6 +10,11 @@ import {
   WorkingDraft
 } from "components/db"
 import { formatBillId } from "components/formatting"
+import { FollowOnTestify } from "components/publish/FollowOnTestify"
+import {
+  FollowOnTestify as FollowState,
+  useFollowOnTestify
+} from "components/publish/useFollowOnTestify"
 import { CosignProblem, problemOf } from "./helpers"
 
 /** The testimony being cosigned, or already cosigned when editing a note. */
@@ -134,6 +139,12 @@ function CosignPanel({
     ? publication?.cosignOfVersion ?? undefined
     : target.version
   const content = note.trim() ? note : ""
+  // Only a first cosign offers to follow the proposal. Unset until the mode
+  // is known, and where the form can't be used.
+  const follow = useFollowOnTestify(
+    isPurpose(mode) ? { court: target.court, id: target.billId } : undefined,
+    { editing: mode !== "new" }
+  )
 
   const { posting, post } = usePost<Fields, WorkingDraft>({
     edit,
@@ -163,6 +174,7 @@ function CosignPanel({
       }),
     onPosted: () => {
       setDone(true)
+      void follow.follow()
       onPosted?.()
     }
   })
@@ -205,6 +217,7 @@ function CosignPanel({
       done={done}
       problem={problem}
       replacesDraft={replacesDraft}
+      follow={follow}
       onSubmit={() => ready && post()}
       onClose={close}
       onDone={onHide}
@@ -230,6 +243,8 @@ type ViewProps = {
   done: boolean
   problem?: CosignProblem
   replacesDraft: boolean
+  /** The box that follows the proposal, or what is said in its place. */
+  follow?: FollowState
   onSubmit: () => void
   /** Cancel, or close before filing. */
   onClose: () => void
@@ -252,6 +267,7 @@ export function CosignModalView({
   done,
   problem,
   replacesDraft,
+  follow,
   onSubmit,
   onClose,
   onDone
@@ -290,6 +306,10 @@ export function CosignModalView({
               ? t("cosign.modal.posted", { name })
               : t("cosign.modal.postedUnknown")}
           </p>
+          {/* Not the box itself, for the moment before it is followed. */}
+          {follow && follow.shows !== "box" && (
+            <FollowOnTestify state={follow} className="mt-3 mb-0" />
+          )}
         </Modal.Body>
         <Modal.Footer>
           <Button variant="primary" onClick={onDone}>
@@ -389,6 +409,13 @@ export function CosignModalView({
                     onChange={e => onReason(e.target.value)}
                   />
                 </Form.Group>
+              )}
+              {follow && (
+                <FollowOnTestify
+                  state={follow}
+                  disabled={busy}
+                  className="mb-3"
+                />
               )}
             </>
           )}

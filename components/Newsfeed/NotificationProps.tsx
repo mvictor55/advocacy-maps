@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase/firestore"
 import type { Position } from "components/db"
 import type {
-  BillChangeNotificationFields,
+  BillHistoryUpdateNotificationFields,
   CosignedEditNotificationFields,
   CosignOf,
   NewNumbersNotificationFields,
@@ -23,11 +23,10 @@ export type NewNumbersNews = Pick<
   "group" | "path" | "bills" | "billCount"
 >
 
-/** What a notice says of a bill the reader testified on that a committee
- * changed, beside the bill and the Legislature's line. */
-export type BillChangeNews = Pick<
-  BillChangeNotificationFields["notification"],
-  "billChange" | "newBillId" | "newBillTitle"
+/** What a committee did with a bill the reader follows, beside the bill and
+ * the Legislature's line. */
+export type BillChangeNews = NonNullable<
+  BillHistoryUpdateNotificationFields["notification"]["billChange"]
 >
 
 /** What a notice says of testimony the reader cosigned that its author has
@@ -65,9 +64,9 @@ export type NotificationProps = {
   conferenceName?: string | null
   isConferenceMatch?: boolean // is subscribed to the conference
   cosignOf?: CosignOf | null // set when the testimony cosigns another
+  billChange?: BillChangeNews | null // set on news a committee made of a bill
 } & Partial<SubIssueNews> & // set on news of a followed sub-issue
   Partial<NewNumbersNews> & // set on news of a followed proposal or hearing
-  Partial<BillChangeNews> & // set on news of a bill the reader testified on
   Partial<Pick<CosignedEditNews, "signedVersion" | "carriesOver">> & {
     // set on news of testimony the reader cosigned
     signedPosition?: string

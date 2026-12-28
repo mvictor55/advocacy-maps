@@ -49,8 +49,13 @@ describe("mcp mapping", () => {
         "The bill proposes to limit how much landlords can increase rent.",
       committee: "Joint Committee on Housing",
       testimonyCounts: { support: 3, oppose: 1, neutral: 0 },
+      cosignCounts: { support: 0, oppose: 0, neutral: 0 },
       latestAction: null
     })
+    const cosignCounts = { support: 7, oppose: 0, neutral: 1 }
+    expect(mcpBill({ ...BILL, cosignCounts }).cosignCounts).toEqual(
+      cosignCounts
+    )
     expect(mcpBill({ ...BILL, currentCommittee: null }).committee).toBeNull()
     expect(
       mcpBill({

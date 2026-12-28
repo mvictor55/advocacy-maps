@@ -255,14 +255,13 @@
       "read_signed": "Read the version you co-signed"
     },
     "bill_change": {
-      "new_number": "This bill you testified on was folded into another bill or replaced by a new draft. {{newBill}} carries it forward.",
-      "favorable": "A committee reported this bill you testified on favorably, or recommended that it ought to pass, and sent it on.",
-      "adverse": "A committee reported this bill you testified on adversely, or recommended that it ought not to pass. Bills reported this way rarely go further.",
-      "study": "A committee placed this bill you testified on in a study order. Bills sent to study rarely advance in the same session.",
+      "new_number": "This bill was folded into another bill or replaced by a new draft. {{newBill}} carries it forward.",
+      "favorable": "A committee reported this bill favorably, or recommended that it ought to pass, and sent it on.",
+      "adverse": "A committee reported this bill adversely, or recommended that it ought not to pass. Bills reported this way rarely go further.",
+      "study": "A committee placed this bill in a study order. Bills sent to study rarely advance in the same session.",
       "record": "The Legislature's record says: “{{action}}”",
-      "next_new_number_open": "Your testimony stays on {{bill}}. You can read {{newBill}}, and testify on it too.",
-      "next_new_number": "Your testimony stays on {{bill}}. You can read {{newBill}}.",
-      "next_follow": "Open the bill to follow it and hear what happens next"
+      "next_open": "Testimony on {{bill}} stays there. You can read {{newBill}}, and testify on it too.",
+      "next": "Testimony on {{bill}} stays there. You can read {{newBill}}."
     }
   },
   "notFound": {

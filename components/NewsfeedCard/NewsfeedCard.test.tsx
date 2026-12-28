@@ -160,12 +160,12 @@ describe("NewsfeedCard", () => {
     ).not.toBeInTheDocument()
   })
 
-  describe("a bill the reader testified on that a committee changed", () => {
+  describe("a bill the reader follows that a committee changed", () => {
     const told = (billChange: object, court = "194") =>
       render(
         <NewsfeedCard
           billChange={{
-            billChange: "newNumber",
+            kind: "newNumber",
             newBillId: null,
             newBillTitle: null,
             ...billChange
@@ -174,14 +174,15 @@ describe("NewsfeedCard", () => {
           bodyText="Accompanied a new draft, see H40"
           court={court}
           header="An Act to insure old roofs"
+          isBillMatch
           subheader="House"
           timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
-          type="billChange"
+          type="bill"
           isNewsfeed="true"
         />
       )
 
-    it("names the bill and its new number, links both, and says what to do next", () => {
+    it("names the bill and its new number, and links both", () => {
       told({
         newBillId: "H40",
         newBillTitle: "An Act to insure roofs of any age"
@@ -190,7 +191,7 @@ describe("NewsfeedCard", () => {
         "href",
         "/bills/194/H1"
       )
-      expect(screen.getByText("Insure old roofs")).toBeInTheDocument()
+      expect(screen.getByText("An Act to insure old roofs")).toBeInTheDocument()
       expect(screen.getByRole("link", { name: "H.40" })).toHaveAttribute(
         "href",
         "/bills/194/H40"
@@ -203,33 +204,29 @@ describe("NewsfeedCard", () => {
         screen.getByText("newsfeed.bill_change.record")
       ).toBeInTheDocument()
       expect(
-        screen.getByText("newsfeed.bill_change.next_new_number_open")
+        screen.getByText("newsfeed.bill_change.next_open")
       ).toBeInTheDocument()
-      // It is not news of something they follow.
-      expect(screen.queryByText(/newsfeed.follow/)).not.toBeInTheDocument()
-      expect(screen.queryByText(/newsfeed.notFollow/)).not.toBeInTheDocument()
+      expect(screen.getByText(/newsfeed.follow/)).toBeInTheDocument()
     })
 
     it("does not offer testimony on a session that has ended", () => {
       told({ newBillId: "H40" }, "193")
+      expect(screen.getByText("newsfeed.bill_change.next")).toBeInTheDocument()
       expect(
-        screen.getByText("newsfeed.bill_change.next_new_number")
-      ).toBeInTheDocument()
-      expect(
-        screen.queryByText("newsfeed.bill_change.next_new_number_open")
+        screen.queryByText("newsfeed.bill_change.next_open")
       ).not.toBeInTheDocument()
     })
 
     it.each(["favorable", "adverse", "study"])(
-      "says what a %s report is, and points to the bill",
-      billChange => {
-        told({ billChange })
+      "says what a %s report is",
+      kind => {
+        told({ kind })
         expect(
-          screen.getByText(`newsfeed.bill_change.${billChange}`)
+          screen.getByText(`newsfeed.bill_change.${kind}`)
         ).toBeInTheDocument()
         expect(
-          screen.getByRole("link", { name: "newsfeed.bill_change.next_follow" })
-        ).toHaveAttribute("href", "/bills/194/H1")
+          screen.queryByText(/newsfeed.bill_change.next/)
+        ).not.toBeInTheDocument()
       }
     )
   })
