@@ -677,4 +677,30 @@ describe("ThreadPage", () => {
       others.getByRole("link", { name: 'thread.others.all {"count":41}' })
     ).toHaveAttribute("href", "/issues/194/health-costs/5162")
   })
+
+  it("is reached through its part, where the issue goes by subjects", () => {
+    render(
+      <ThreadPage
+        {...page({
+          issue: { id: "housing", court: 194, name: null },
+          part: { id: 5474, name: "Rent, landlords and tenants" }
+        })}
+      />
+    )
+    const trail = within(
+      screen.getByRole("navigation", { name: "trail.label" })
+    )
+    expect(
+      trail.getByRole("link", { name: "Rent, landlords and tenants" })
+    ).toHaveAttribute("href", "/issues/194/housing/5474")
+    const others = within(
+      screen.getByRole("region", { name: /^thread\.others\.in_part/ })
+    )
+    expect(
+      others.getByRole("link", { name: "Hospital pricing" })
+    ).toHaveAttribute("href", "/issues/194/housing/5474/H1370")
+    // The hearing is an event: the page of its record, not a part.
+    for (const link of screen.getAllByRole("link"))
+      expect(link.getAttribute("href")).not.toContain("/housing/5162")
+  })
 })

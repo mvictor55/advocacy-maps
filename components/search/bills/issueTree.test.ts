@@ -1,3 +1,4 @@
+import { OTHER_PART, subIssuesOf } from "functions/src/shared"
 import { Choice, chosenUnder, Found, issueTree, press } from "./issueTree"
 
 const found = (value: string, count: number, isRefined = false): Found => ({
@@ -41,6 +42,24 @@ describe("issueTree", () => {
       "    work/insurance/5187 4"
     ])
     expect(none).toEqual({ count: 12, chosen: false })
+  })
+
+  it("lists the parts of an issue sorted by subject in its own order, Other last", () => {
+    const parts = [
+      ...subIssuesOf("housing").map(s => s.id),
+      OTHER_PART,
+      // A hearing, from a session that went by them.
+      9001
+    ]
+    const { topics } = issueTree([
+      found("housing", 40),
+      found("housing/housing", 40),
+      // The last has the most bills, and so on up.
+      ...parts
+        .map((part, i) => found(`housing/housing/${part}`, i + 1))
+        .reverse()
+    ])
+    expect(topics[0].under[0].under.map(c => c.names.part)).toEqual(parts)
   })
 
   it("lists only what the bills found are under, and what is chosen", () => {

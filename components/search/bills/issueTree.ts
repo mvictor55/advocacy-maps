@@ -29,7 +29,7 @@ export type Choice = {
  * sorted one by one: the bills that fit none last. A hearing of an earlier
  * session comes after those, and the parts of any other issue have no order
  * but by their bills. */
-const listed = (issue: string, part: number) => {
+const placeInList = (issue: string, part: number) => {
   if (!SORTED.some(file => file.issue === issue)) return 0
   const at = subIssuesOf(issue).findIndex(s => s.id === part)
   return at >= 0 ? at : part === OTHER_PART ? 1000 : 1001
@@ -37,9 +37,9 @@ const listed = (issue: string, part: number) => {
 
 /**
  * The topics in the home page's order, each with its issues in theirs, and
- * each issue's parts in the order of its own list, or with the most bills first. Only what the bills found are
- * under is listed, and whatever is chosen. The bills with no issue yet stand
- * apart; null where there are none.
+ * each issue's parts in the order of its own list, or with the most bills
+ * first. Only what the bills found are under is listed, and whatever is
+ * chosen. The bills with no issue yet stand apart; null where there are none.
  */
 export function issueTree(found: Found[]): {
   topics: Choice[]
@@ -76,7 +76,8 @@ export function issueTree(found: Found[]): {
                 .filter(part => part.names.issue === key)
                 .sort(
                   (a, b) =>
-                    listed(key, a.names.part!) - listed(key, b.names.part!) ||
+                    placeInList(key, a.names.part!) -
+                      placeInList(key, b.names.part!) ||
                     b.count - a.count ||
                     a.names.part! - b.names.part!
                 )

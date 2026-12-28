@@ -33,7 +33,9 @@ const Card = styled.p`
  * and the testimony on them. Shown where the issue pages are on
  * (`issuePages`); nothing for a hearing no issue holds. The second link
  * needs bills on the agenda to lead anywhere, and names the hearing's subject
- * where the standing list of sub-issues has a plain name for it.
+ * where the standing list of sub-issues has a plain name for it. Where the
+ * issue goes by sub-issues a hearing is no part of it and has no page there,
+ * so the note names the issue alone.
  */
 export function HearingIssueLink({
   hearing: { billsInAgenda, committeeCode, generalCourtNumber, hearingId }
@@ -57,7 +59,7 @@ export function HearingIssueLink({
 
   return (
     <Card>
-      {t("issue.part_of")}{" "}
+      {t(place.hearingHref ? "issue.part_of" : "issue.issue")}{" "}
       <Internal href={place.issueHref}>
         {t(`catalog.issues.${place.issueKey}`, { ns: "issues" })}
       </Internal>

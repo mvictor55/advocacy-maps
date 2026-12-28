@@ -106,7 +106,12 @@ export function SubIssuePage({
       />
       <Top as="header">
         <div>
-          <Eyebrow>{t("sub_issue.eyebrow", { issue: issueName })}</Eyebrow>
+          {/* Bills nobody has sorted are in no part of the issue. */}
+          <Eyebrow>
+            {part === null
+              ? issueName
+              : t("sub_issue.eyebrow", { issue: issueName })}
+          </Eyebrow>
           <Title>{title}</Title>
           {covers && <Line>{covers}</Line>}
           {!name && (

@@ -147,6 +147,10 @@ describe("SubIssuePage", () => {
       expect(
         screen.queryByRole("button", { name: /follow/ })
       ).not.toBeInTheDocument()
+      // Bills nobody has sorted are in no part of the issue.
+      expect(screen.queryAllByText(/^sub_issue.eyebrow/)).toHaveLength(
+        part === 0 ? 1 : 0
+      )
       // Its proposals can be opened, and followed there, as always.
       expect(
         screen.getByRole("link", { name: /Insuring old roofs/ })

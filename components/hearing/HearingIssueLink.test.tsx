@@ -66,6 +66,8 @@ describe("the hearing page's way to its issue", () => {
     mockFlags.issuePages = true
     render(<HearingIssueLink hearing={{ ...heard, committeeCode: "J28" }} />)
     expect(links()).toEqual([["Housing", "/issues/194/housing"]])
+    // The hearing is an event, not a part of the issue.
+    expect(screen.getByText(/^Issue:/)).toBeInTheDocument()
   })
 
   it("leads to the issue alone for a hearing with no bills", () => {
