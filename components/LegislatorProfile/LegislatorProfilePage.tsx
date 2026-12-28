@@ -1,5 +1,4 @@
 import ErrorPage from "next/error"
-import Head from "next/head"
 import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import { useMemo } from "react"
@@ -173,7 +172,6 @@ export function LegislatorProfilePage({
   )
   const { finance } = useMembersFinance(court, memberCode)
   const { t } = useTranslation("legislators")
-  const { t: tCommon } = useTranslation("common")
   const {
     askMaple,
     legislatorBrief,
@@ -222,11 +220,6 @@ export function LegislatorProfilePage({
 
   return (
     <Container className="my-3 legislator-profile-page">
-      <Head>
-        <title>
-          {t("pageTitle", { name: member.Name, maple: tCommon("maple_abbr") })}
-        </title>
-      </Head>
       {/* The Learn and About pages' breadcrumb (Home > Legislators > name).
           Legislators opens the legislators page, where there is one. */}
       <TapLinks>
