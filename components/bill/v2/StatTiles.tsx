@@ -1,6 +1,8 @@
+import { formatBillId } from "components/formatting"
+import { Internal } from "components/links"
 import { useTranslation } from "next-i18next"
 import { ReactNode } from "react"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 import { SectionLink } from "./SectionLink"
 import { StanceBar, StanceCounts } from "./StanceBar"
 import { TabKey } from "./useBillUrlState"
@@ -16,7 +18,7 @@ const Tiles = styled.div`
   }
 `
 
-const Tile = styled(SectionLink)`
+const tile = css`
   display: block;
   background: var(--maple-surface-base);
   border: 1px solid var(--maple-surface-border);
@@ -50,6 +52,15 @@ const Tile = styled(SectionLink)`
   }
 `
 
+const Tile = styled(SectionLink)`
+  ${tile}
+`
+
+/** A tile that opens another page, not a section of this one. */
+const PageTile = styled(Internal)`
+  ${tile}
+`
+
 export type StatTileSpec = {
   tab: TabKey
   value: number
@@ -67,18 +78,27 @@ function StatTile({ tab, value, label, extra }: StatTileSpec) {
   )
 }
 
+/** The bill a proposal was heard as, and the proposal's page. */
+export type HeardAs = { billId: string; href: string }
+
 /**
  * The counts at the top of the page. Each tile opens its section. The
  * organizations tile is shown only when lobbying data is on.
+ *
+ * A bill with no hearing of its own can be one number of a proposal a
+ * committee heard under another (`heardAs`). Its hearings tile says so and
+ * opens the proposal's page, where "0 hearings" would read as never heard.
  */
 export function StatTiles({
   testimony,
   hearings,
+  heardAs,
   rollCalls,
   organizations
 }: {
   testimony: StanceCounts & { total: number }
   hearings: number
+  heardAs?: HeardAs
   rollCalls: number
   /** `undefined` hides the tile (the lobbying feature is off). */
   organizations?: number
@@ -99,11 +119,22 @@ export function StatTiles({
           />
         }
       />
-      <StatTile
-        tab="hearing"
-        value={hearings}
-        label={t("tiles.hearings", { count: hearings })}
-      />
+      {hearings === 0 && heardAs ? (
+        <PageTile href={heardAs.href}>
+          <div className="n">{t("tiles.proposalHearing")}</div>
+          <div className="l">
+            {t("tiles.proposalHearingAs", {
+              bill: formatBillId(heardAs.billId)
+            })}
+          </div>
+        </PageTile>
+      ) : (
+        <StatTile
+          tab="hearing"
+          value={hearings}
+          label={t("tiles.hearings", { count: hearings })}
+        />
+      )}
       <StatTile
         tab="history"
         value={rollCalls}

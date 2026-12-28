@@ -11,14 +11,15 @@ jest.mock("next-i18next", () => ({
 // The hearings' records and the bills, by path and id; cleared for each test.
 const mockDocs: Record<string, unknown> = {}
 const mockBills: Record<string, unknown> = {}
+const mockGetDoc = jest.fn(async ({ path }: { path: string }) => ({
+  exists: () => path in mockDocs,
+  data: () => mockDocs[path]
+}))
 jest.mock("firebase/firestore", () => ({
   doc: (_db: unknown, collection: string, id: string) => ({
     path: `${collection}/${id}`
   }),
-  getDoc: async ({ path }: { path: string }) => ({
-    exists: () => path in mockDocs,
-    data: () => mockDocs[path]
-  })
+  getDoc: (ref: { path: string }) => mockGetDoc(ref)
 }))
 jest.mock("../firebase", () => ({ firestore: {} }))
 jest.mock("../db/bills", () => ({
@@ -57,6 +58,7 @@ describe("PartOfThread", () => {
   beforeEach(() => {
     for (const key of Object.keys(mockDocs)) delete mockDocs[key]
     for (const key of Object.keys(mockBills)) delete mockBills[key]
+    mockGetDoc.mockClear()
   })
 
   it("links a heard bill to its issue and to the proposal's page", async () => {
@@ -69,6 +71,35 @@ describe("PartOfThread", () => {
       "href",
       `/issues/194/${issue.key}/5114/H78`
     )
+  })
+
+  it("shows the thread the page has already read, and reads nothing", async () => {
+    const href = `/issues/194/${issue.key}/5114/H78`
+    render(
+      <PartOfThread
+        bill={bill("H4746", { hearingIds: ["hearing-9"] })}
+        thread={{ href, issueKey: issue.key, eventId: 5114, heard: "H78" }}
+      />
+    )
+    await act(async () => {})
+    expect(proposalLink()).toHaveAttribute("href", href)
+    expect(mockGetDoc).not.toHaveBeenCalled()
+  })
+
+  it("given that the page has found no thread, shows the issue alone", async () => {
+    mockDocs["events/hearing-5114"] = hearing(194)
+    render(
+      <PartOfThread
+        bill={bill("H78", { hearingIds: ["hearing-5114"] })}
+        thread={null}
+      />
+    )
+    await act(async () => {})
+    expect(
+      screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
+    ).toBeInTheDocument()
+    expect(proposalLink()).not.toBeInTheDocument()
+    expect(mockGetDoc).not.toHaveBeenCalled()
   })
 
   it("does not link to a proposal page under another session's hearing", async () => {

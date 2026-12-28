@@ -48,10 +48,22 @@ jest.mock("components/bill/SmartDisclaimer", () => ({
   SmartDisclaimer: () => null
 }))
 
-// The trail reads the bill's thread from the database in the browser.
+// The trail reads the bill's thread from the database in the browser. A
+// test that needs a thread sets it here; cleared after each test.
+let mockThread: { href: string; heard: string } | null = null
 jest.mock("components/issues/PartOfThread", () => ({
-  PartOfThread: ({ bill }: { bill: { id: string } }) => (
-    <p data-testid="part-of-thread">{bill.id}</p>
+  useThreadOfBill: (_bill: unknown, enabled: boolean) =>
+    enabled ? mockThread : null,
+  PartOfThread: ({
+    bill,
+    thread
+  }: {
+    bill: { id: string }
+    thread?: { href: string } | null
+  }) => (
+    <p data-testid="part-of-thread" data-thread={thread?.href}>
+      {bill.id}
+    </p>
   )
 }))
 
@@ -70,29 +82,33 @@ jest.mock("next/head", () => ({
 }))
 
 const mockTestimony: Testimony[] = []
+// Set where the hearings a bill's record names are another session's: none
+// of them is the bill's own. Cleared after each test.
+let mockOtherSessionHearings = false
 jest.mock("./useBillHearings", () => {
   const actual = jest.requireActual("./useBillHearings")
   return {
     ...actual,
     useBillHearings: (ids: string[] | undefined, _court: number) => ({
-      hearings: ids?.length
-        ? [
-            {
-              eventId: 5452,
-              court: 194,
-              date: "2025-05-21T10:00:00.000-04:00",
-              committeeName:
-                "Joint Committee on Advanced Information Technology, the Internet and Cybersecurity",
-              committeeCode: "J33",
-              agenda: [
-                { BillNumber: "H78", GeneralCourtNumber: 194 },
-                { BillNumber: "H80", GeneralCourtNumber: 194 },
-                { BillNumber: "H86", GeneralCourtNumber: 194 }
-              ],
-              hasVideo: true
-            }
-          ]
-        : [],
+      hearings:
+        ids?.length && !mockOtherSessionHearings
+          ? [
+              {
+                eventId: 5452,
+                court: 194,
+                date: "2025-05-21T10:00:00.000-04:00",
+                committeeName:
+                  "Joint Committee on Advanced Information Technology, the Internet and Cybersecurity",
+                committeeCode: "J33",
+                agenda: [
+                  { BillNumber: "H78", GeneralCourtNumber: 194 },
+                  { BillNumber: "H80", GeneralCourtNumber: 194 },
+                  { BillNumber: "H86", GeneralCourtNumber: 194 }
+                ],
+                hasVideo: true
+              }
+            ]
+          : [],
       loading: false,
       error: undefined
     })
@@ -258,6 +274,8 @@ describe("BillPageV2", () => {
   afterEach(() => {
     Object.assign(mockFlags, baseFlags)
     for (const path of Object.keys(mockDocs)) delete mockDocs[path]
+    mockThread = null
+    mockOtherSessionHearings = false
     mockPhone = false
     window.location.hash = ""
   })
@@ -676,6 +694,77 @@ describe("BillPageV2", () => {
     mockFlags.issuePages = true
     renderPage(heard)
     expect(screen.getByTestId("part-of-thread")).toHaveTextContent("H78")
+  })
+
+  describe("the hearings tile of a bill with no hearing of its own", () => {
+    const proposal = "/issues/194/technology/5114/H78"
+    const tile = (label: string) => screen.getByText(label).closest("a")
+
+    it("says the proposal's hearing was under another number, and opens the proposal", () => {
+      mockFlags.issuePages = true
+      mockThread = { href: proposal, heard: "H78" }
+      renderPage(newDraft)
+      expect(tile("tiles.proposalHearing")).toHaveAttribute("href", proposal)
+      expect(tile("tiles.proposalHearing")).toHaveTextContent(
+        "tiles.proposalHearingAs"
+      )
+      expect(screen.queryByText("tiles.hearings:0")).not.toBeInTheDocument()
+      // The trail is given the same thread: it is read once.
+      expect(screen.getByTestId("part-of-thread")).toHaveAttribute(
+        "data-thread",
+        proposal
+      )
+      // The other tiles are as they were.
+      expect(tile("tiles.testimony:0")).toHaveAttribute(
+        "href",
+        "/bills/194/H4746?tab=testimony"
+      )
+    })
+
+    it("counts no hearings until a proposal is found, and where the bill has none", () => {
+      mockFlags.issuePages = true
+      renderPage(newDraft)
+      expect(tile("tiles.hearings:0")).toHaveAttribute(
+        "href",
+        "/bills/194/H4746?tab=hearing"
+      )
+      expect(screen.queryByText("tiles.proposalHearing")).toBeNull()
+    })
+
+    it("stays as it is where issue pages are off", () => {
+      mockThread = { href: proposal, heard: "H78" }
+      renderPage(newDraft)
+      expect(tile("tiles.hearings:0")).toHaveAttribute(
+        "href",
+        "/bills/194/H4746?tab=hearing"
+      )
+      expect(screen.queryByText("tiles.proposalHearing")).toBeNull()
+    })
+
+    it("counts a heard bill's own hearings, whatever proposal it is part of", () => {
+      mockFlags.issuePages = true
+      mockThread = { href: proposal, heard: "H78" }
+      renderPage(heard)
+      expect(tile("tiles.hearings:1")).toHaveAttribute(
+        "href",
+        "/bills/194/H78?tab=hearing"
+      )
+      expect(screen.queryByText("tiles.proposalHearing")).toBeNull()
+    })
+  })
+
+  it("counts the hearing in the bill history where the record names only another session's hearing", () => {
+    mockOtherSessionHearings = true
+    renderPage(heard, "hearing")
+    // The Hearings section lists the notice from the history; the tile and
+    // the tab count it too.
+    expect(screen.getByText("billPage:hearing.fromHistory")).toBeInTheDocument()
+    expect(screen.getByText("tiles.hearings:1")).toBeInTheDocument()
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "tabs.ariaLabel" })
+      ).getByRole("link", { name: /tabs.hearing/ })
+    ).toHaveTextContent("tabs.hearing1")
   })
 
   it("links to the research brief where the brief is on", () => {

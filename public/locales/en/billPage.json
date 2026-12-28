@@ -23,6 +23,8 @@
     "testimony_other": "testimonies",
     "hearings_one": "hearing",
     "hearings_other": "hearings",
+    "proposalHearing": "Hearing",
+    "proposalHearingAs": "under the number {{bill}}. See the proposal",
     "rollCalls_one": "roll call in the bill history",
     "rollCalls_other": "roll calls in the bill history",
     "organizations_one": "organization lobbying",

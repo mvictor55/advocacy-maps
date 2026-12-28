@@ -33,19 +33,18 @@ async function committeeOf(court: number, eventId: number) {
 }
 
 /**
- * On a bill's page: the way back up to its issue and the thread it is part
- * of. The bill number a reader lands on is often one of several the proposal
- * has had; the thread's page follows it across all of them. A bill no
- * committee has heard has no thread yet, and shows the issue of the committee
- * that has it.
- *
- * The thread is read in the browser after the page has loaded, so the bill's
- * page waits on nothing. A bill with neither shows nothing.
+ * The thread a bill is part of, read in the browser after the page has
+ * loaded, so the bill's page waits on nothing. Null until it is read, and
+ * where the bill has none or it can't be read. Nothing is read while
+ * `enabled` is false.
  */
-export function PartOfThread({ bill }: { bill: Bill }) {
-  const { t } = useTranslation(["common", "issues"])
+export function useThreadOfBill(
+  bill: Bill,
+  enabled = true
+): ThreadPointer | null {
   const [thread, setThread] = useState<ThreadPointer | null>(null)
   useEffect(() => {
+    if (!enabled) return
     let current = true
     setThread(null)
     threadOfBill(bill.court, bill, {
@@ -58,7 +57,32 @@ export function PartOfThread({ bill }: { bill: Bill }) {
     return () => {
       current = false
     }
-  }, [bill])
+  }, [bill, enabled])
+  return thread
+}
+
+/**
+ * On a bill's page: the way back up to its issue and the thread it is part
+ * of. The bill number a reader lands on is often one of several the proposal
+ * has had; the thread's page follows it across all of them. A bill no
+ * committee has heard has no thread yet, and shows the issue of the committee
+ * that has it.
+ *
+ * A page that shows the thread elsewhere too reads it once
+ * (useThreadOfBill) and passes it in; otherwise it is read here. A bill with
+ * neither an issue nor a thread shows nothing.
+ */
+export function PartOfThread({
+  bill,
+  thread: given
+}: {
+  bill: Bill
+  /** The bill's thread as the page has read it; null while it has none. */
+  thread?: ThreadPointer | null
+}) {
+  const { t } = useTranslation(["common", "issues"])
+  const read = useThreadOfBill(bill, given === undefined)
+  const thread = given === undefined ? read : given
   const issue = thread?.issueKey ?? issueOfCommittee(bill.currentCommittee?.id)
   if (!issue || !isIssue(issue)) return null
   return (
