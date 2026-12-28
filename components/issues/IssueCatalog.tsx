@@ -11,11 +11,7 @@ import {
 } from "../conference/styles"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
-import {
-  currentGeneralCourt,
-  SUB_ISSUES,
-  usesSubIssues
-} from "../../functions/src/shared"
+import { SUB_ISSUES, usesSubIssues } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
 import { Internal, maple } from "../links"
@@ -46,7 +42,12 @@ import { ProposalList, ProposalRows } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { ProposalSearch } from "./searchProposals"
 import { SessionNote, SessionSwitch } from "./SessionNote"
-import { catalogHref, sessionOver, sessionYears } from "./session"
+import {
+  catalogHref,
+  namedInAddress,
+  sessionOver,
+  sessionYears
+} from "./session"
 import { shortTitle } from "./shortTitle"
 import { SubIssueMenu } from "./SubIssueMenu"
 import { SubIssueMenuRead, subIssueHref, subIssuesUnder } from "./subIssues"
@@ -592,11 +593,15 @@ function SearchResults({
  */
 export function IssueCatalog({
   catalog,
-  search = null
+  search = null,
+  awaited = null
 }: {
   catalog: Catalog
   /** What was searched for, and found; null where nothing was. */
   search?: ProposalSearch | null
+  /** The newest session, while its bills are awaited and the one before is
+   * shown in its place (opening.ts). */
+  awaited?: number | null
 }) {
   const { t } = useTranslation("issues")
   const { court } = catalog
@@ -614,9 +619,14 @@ export function IssueCatalog({
           {t(sessionOver(court) ? "catalog.lead_over" : "catalog.lead")}
         </Lead>
         <SessionSwitch court={court} hrefOf={other => catalogHref(other)} />
-        <SessionNote court={court} />
+        <SessionNote
+          court={court}
+          hrefOf={other => catalogHref(other)}
+          follow="follow_all"
+          awaited={awaited}
+        />
         <SearchForm action="/issues" method="get" role="search">
-          {court !== currentGeneralCourt && (
+          {namedInAddress(court) && (
             <input type="hidden" name="session" value={court} />
           )}
           <input
@@ -797,6 +807,7 @@ export function IssueOutline({
         <SessionNote
           court={court}
           hrefOf={other => issueHref(other, issue.key)}
+          follow="follow_issue"
         />
       </Head>
       {subIssues ? (

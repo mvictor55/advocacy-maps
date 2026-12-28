@@ -29,7 +29,7 @@ import { Frequency } from "../auth/types"
 import { ConferencePosition } from "../testimony/types"
 import { GROUP_TYPES, GroupRecord } from "../shared"
 import { CONFERENCE_STANCES } from "../shared/conferences"
-import { isProduction } from "../environment"
+import { isProduction, issueUpdatesEnabled } from "../environment"
 
 const PROFILE_BATCH_SIZE = 50
 const NUM_BILLS_TO_DISPLAY = 4
@@ -188,9 +188,15 @@ export const buildDigestData = async (
 ) => {
   const startDate = getNotificationStartDate(notificationFrequency, now)
 
-  const notificationsSnapshot = await db
-    .collection(`users/${userId}/userNotificationFeed`)
-    .where("notification.type", "in", ["testimony", "bill", "subIssue"])
+  // Bills that moved and news of sub-issues are read only where the switch
+  // is on (environment.ts). Off, this is the query the digest always made,
+  // and the email reports new testimony alone.
+  const withIssueUpdates = issueUpdatesEnabled()
+  const feed = db.collection(`users/${userId}/userNotificationFeed`)
+  const notificationsSnapshot = await (withIssueUpdates
+    ? feed.where("notification.type", "in", ["testimony", "bill", "subIssue"])
+    : feed.where("notification.type", "==", "testimony")
+  )
     .where("notification.timestamp", ">=", startDate)
     .where("notification.timestamp", "<", now)
     .get()
@@ -209,11 +215,11 @@ export const buildDigestData = async (
   )
   const moved = notifications.filter(
     (n): n is BillHistoryUpdateNotificationFields["notification"] =>
-      n.type === "bill"
+      withIssueUpdates && n.type === "bill"
   )
   const news = notifications.filter(
     (n): n is SubIssueNotificationFields["notification"] =>
-      n.type === "subIssue"
+      withIssueUpdates && n.type === "subIssue"
   )
   const testimony = notifications.filter(
     (n): n is TestimonySubmissionNotificationFields["notification"] =>

@@ -1,0 +1,133 @@
+import "@testing-library/jest-dom"
+import { render, screen } from "@testing-library/react"
+import { IndexedHearing, placeHearings } from "./catalog"
+import { IssueCatalog, IssueOutline } from "./IssueCatalog"
+import type { Proposal } from "./proposals"
+
+/**
+ * The list of issues and an issue's page as the 2025–2026 session ends, with
+ * no later session known of: how the site stands from January 6, 2027 until
+ * the next session is added. Which sessions there are is set here
+ * (sessions.fixture.ts), so this reads the same after it is.
+ */
+jest.mock("../../functions/src/shared/constants", () =>
+  require("./sessions.fixture").sessions({ next: false })
+)
+jest.mock("next-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: Record<string, unknown>) =>
+      opts ? `${key} ${JSON.stringify(opts)}` : key,
+    i18n: { language: "en" }
+  })
+}))
+jest.mock("next/router", () => ({
+  useRouter: () => ({
+    query: {},
+    isReady: true,
+    pathname: "/issues",
+    replace: jest.fn()
+  })
+}))
+jest.mock("../auth", () => ({
+  useAuth: () => ({ user: undefined, authenticated: false })
+}))
+jest.mock("../firebase", () => ({ firestore: {} }))
+jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
+jest.mock("../hearing/hearing", () => ({
+  fetchHearingData: jest.fn(),
+  fetchTranscriptionData: jest.fn(),
+  formatMilliseconds: () => "00:00",
+  formatTotalSeconds: () => "0"
+}))
+
+// The session's last minute, and the first of the day after, in Boston.
+const lastMinute = Date.parse("2027-01-05T23:59:59-05:00")
+const nextDay = Date.parse("2027-01-06T00:00:00-05:00")
+const clock = jest.spyOn(Date, "now")
+afterAll(() => clock.mockRestore())
+
+const rents: IndexedHearing = {
+  id: 7,
+  // Noon in Boston on May 12, 2025.
+  startsAt: Date.UTC(2025, 4, 12, 16),
+  committee: "Joint Committee on Housing",
+  committeeCode: "J28",
+  label: "Rents",
+  billIds: ["H1"]
+}
+const catalog = placeHearings(194, [rents])
+const housing = catalog.topics
+  .flatMap(topic => topic.issues)
+  .find(issue => issue.key === "housing")!
+const proposal: Proposal = {
+  id: "H1",
+  hearingId: 7,
+  billId: "H1",
+  title: "An Act relative to rents",
+  heardAs: [],
+  numbers: ["H1"],
+  heardCount: 1,
+  hearings: [7],
+  stage: "hearing",
+  end: null,
+  local: false,
+  last: "",
+  testimony: 0
+}
+const outline = (
+  <IssueOutline
+    court={194}
+    issue={housing}
+    proposals={[proposal]}
+    voices={null}
+    subIssues={null}
+  />
+)
+
+const ENDED = 'session.ended {"session":"2025–2026","date":"January 5, 2027"}'
+
+describe("the list of issues as its session ends", () => {
+  it("asks for a say until the session's last minute", () => {
+    clock.mockReturnValue(lastMinute)
+    const { container } = render(<IssueCatalog catalog={catalog} />)
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    expect(screen.getByText("catalog.lead")).toBeInTheDocument()
+    // The only session with issue pages is not named in the address.
+    expect(container.querySelector('input[name="session"]')).toBeNull()
+    expect(
+      screen.queryByRole("navigation", { name: "session.label" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("says the session is over from January 6, 2027", () => {
+    clock.mockReturnValue(nextDay)
+    render(<IssueCatalog catalog={catalog} />)
+    const note = screen.getByRole("note")
+    expect(note).toHaveTextContent(ENDED)
+    expect(note).toHaveTextContent("session.ended_more")
+    expect(screen.getByText("catalog.lead_over")).toBeInTheDocument()
+    expect(screen.queryByText("catalog.lead")).not.toBeInTheDocument()
+  })
+})
+
+describe("an issue's page as its session ends", () => {
+  it("offers its hearings to follow until the session's last minute", () => {
+    clock.mockReturnValue(lastMinute)
+    render(outline)
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    expect(screen.getByText("menu.follow")).toBeInTheDocument()
+    expect(screen.getByText("hearing.status.hearing")).toBeInTheDocument()
+  })
+
+  it("says the session is over from January 6, 2027, and offers nothing to follow", () => {
+    clock.mockReturnValue(nextDay)
+    render(outline)
+    const note = screen.getByRole("note")
+    expect(note).toHaveTextContent(ENDED)
+    expect(note).toHaveTextContent("session.ended_more")
+    expect(screen.queryByText("menu.follow")).not.toBeInTheDocument()
+    // What was still waiting is worded as what it came to.
+    expect(screen.getByText("hearing.status_over.hearing")).toBeInTheDocument()
+    expect(screen.queryByText("hearing.status.hearing")).not.toBeInTheDocument()
+  })
+})

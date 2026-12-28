@@ -134,6 +134,23 @@ describe("HearingThreads", () => {
     expect(screen.queryByRole("button", { name: /^follow/ })).toBeNull()
   })
 
+  it("changes as January 6, 2027 begins in Boston, and not a minute before", () => {
+    clock.mockReturnValue(Date.parse("2027-01-05T23:59:59-05:00"))
+    const { unmount } = render(<HearingThreads {...page()} />)
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    expect(screen.getByText("hearing.your.body")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^follow/ })).toBeInTheDocument()
+    unmount()
+    clock.mockReturnValue(Date.parse("2027-01-06T00:00:00-05:00"))
+    render(<HearingThreads {...page()} />)
+    const note = screen.getByRole("note")
+    expect(note).toHaveTextContent(/"date":"January 5, 2027"/)
+    expect(note).toHaveTextContent("session.ended_more")
+    expect(screen.getByText("hearing.your.over")).toBeInTheDocument()
+    expect(screen.queryByText("hearing.your.body")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^follow/ })).toBeNull()
+  })
+
   it("offers to follow all it heard, under every number that has now", () => {
     render(<HearingThreads {...page()} />)
     expect(

@@ -375,6 +375,26 @@ describe("IssueDetails", () => {
     expect(screen.queryByRole("list", { name: "glance.label" })).toBeNull()
   })
 
+  it("says its session is over from January 6, 2027, and no conference sits then", () => {
+    const sitting = subIssue({
+      conferences: [
+        { court: 194, id: "pond-act", name: "Pond Act", status: "appointed" }
+      ]
+    })
+    clock.mockReturnValue(Date.parse("2027-01-05T23:59:59-05:00"))
+    const { unmount } = render(<IssueDetails {...page([sitting])} />)
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    expect(screen.getByText("conference.sitting")).toBeInTheDocument()
+    unmount()
+    clock.mockReturnValue(Date.parse("2027-01-06T00:00:00-05:00"))
+    render(<IssueDetails {...page([sitting])} />)
+    const note = screen.getByRole("note")
+    expect(note).toHaveTextContent(/"date":"January 5, 2027"/)
+    expect(note).toHaveTextContent("session.ended_more")
+    expect(screen.queryByText("conference.sitting")).not.toBeInTheDocument()
+    expect(screen.getByText("conference.closed")).toBeInTheDocument()
+  })
+
   it("sets a conference apart, worded by whether it is still sitting", () => {
     render(
       <IssueDetails

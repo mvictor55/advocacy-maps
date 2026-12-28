@@ -4,6 +4,7 @@ import { flags } from "components/featureFlags"
 import { Catalog, loadCatalog } from "components/issues/catalog"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { IssueCatalog } from "components/issues/IssueCatalog"
+import { openingSession } from "components/issues/opening"
 import {
   ProposalSearch,
   searchProposals
@@ -15,12 +16,14 @@ export default createPage<{
   catalog: Catalog
   /** What was searched for, and found; null where nothing was. */
   search: ProposalSearch | null
+  /** The newest session, while its bills are awaited (opening.ts). */
+  awaited: number | null
 }>({
   titleI18nKey: "titles.issues",
-  Page: ({ catalog, search }) => (
+  Page: ({ catalog, search, awaited }) => (
     <>
       <IssueBetaBanner />
-      <IssueCatalog catalog={catalog} search={search} />
+      <IssueCatalog catalog={catalog} search={search} awaited={awaited} />
     </>
   )
 })
@@ -37,13 +40,16 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const one = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value
   const q = one(ctx.query.q)?.trim()
-  // The newest session, or an earlier one by name (?session=194).
+  // A session by name (?session=194), or the one the issues open on: the
+  // newest, or the one before it until the newest has bills (opening.ts).
   const session = one(ctx.query.session)
+  const opening = await openingSession()
   const court =
     session === undefined
-      ? issueSessions[0]
+      ? opening.court
       : issueSessions.find(c => String(c) === session)
   if (court === undefined) return { notFound: true }
+  const { awaited } = opening
   const [catalog, search, translations] = await Promise.all([
     // Results come first, so a search does not wait on the session's counts.
     loadCatalog(court, { counts: !q }),
@@ -56,5 +62,5 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "issues"
     ])
   ])
-  return { props: { catalog, search, ...translations } }
+  return { props: { catalog, search, awaited, ...translations } }
 }

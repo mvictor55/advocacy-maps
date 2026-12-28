@@ -638,7 +638,15 @@
     "label": "Session",
     "ended": "The {{session}} session ended {{date}}.",
     "ended_more": "Bills do not carry over. Anything that had not passed by then has to be filed again to be considered.",
-    "see": "See the {{session}} session"
+    "see": "See the {{session}} session",
+    "last": "You are looking at last session, {{session}}, not the current one. It ended {{date}}.",
+    "ending": "The {{session}} session ends {{date}}. The {{next}} session begins the next day.",
+    "awaited": "The {{session}} session's bills are not on MAPLE yet, so this page opens on {{shown}} until they are.",
+    "new": "The {{session}} session's bills are not on MAPLE yet.",
+    "new_more": "They are listed here as committees get them. Open an issue and follow a sub-issue now, and new bills will reach you as committees get them.",
+    "follow": "Follow this in the {{session}} session",
+    "follow_issue": "See this issue in the {{session}} session, and follow its sub-issues",
+    "follow_all": "Go to the {{session}} session, where you can follow what you care about"
   },
   "voices": {
     "count_one": "{{count}} piece of testimony",

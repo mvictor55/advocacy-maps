@@ -456,6 +456,16 @@ describe("buildDigestData — conferences", () => {
 })
 
 describe("buildDigestData — bills that moved", () => {
+  // These are behind the server-side switch (environment.ts).
+  const original = process.env.ISSUE_UPDATES
+  beforeAll(() => {
+    process.env.ISSUE_UPDATES = "on"
+  })
+  afterAll(() => {
+    if (original === undefined) delete process.env.ISSUE_UPDATES
+    else process.env.ISSUE_UPDATES = original
+  })
+
   const at = (iso: string) => {
     const date = new Date(iso)
     return { toDate: () => date, toMillis: () => date.getTime() }
@@ -473,19 +483,25 @@ describe("buildDigestData — bills that moved", () => {
     delivered: false
   })
 
-  /** The feed and what the reader follows, each from its own collection. */
-  const setup = (feed: object[], follows: object[]) =>
-    mockDb.collection.mockImplementation((name: string) => {
-      const docs = name.endsWith("userNotificationFeed")
-        ? feed.map(makeNotificationDoc)
-        : follows.map(record => ({ data: () => record }))
+  /** The feed and what the reader follows, each from its own collection.
+   * Returns the feed's, to see what was asked of it. */
+  const setup = (feed: object[], follows: object[]) => {
+    const collectionOf = (docs: object[]) => {
       const collection = {
         where: jest.fn(),
         get: jest.fn().mockResolvedValue({ docs })
       }
       collection.where.mockReturnValue(collection)
       return collection
-    })
+    }
+    const feedCollection = collectionOf(feed.map(makeNotificationDoc))
+    mockDb.collection.mockImplementation((name: string) =>
+      name.endsWith("userNotificationFeed")
+        ? feedCollection
+        : collectionOf(follows.map(record => ({ data: () => record })))
+    )
+    return feedCollection
+  }
 
   const homeInsurance = {
     type: "hearing",
@@ -569,6 +585,95 @@ describe("buildDigestData — bills that moved", () => {
     await buildDigestData("uid1", now as any, "Weekly")
     expect(mockDb.collection).not.toHaveBeenCalledWith(
       "users/uid1/activeTopicSubscriptions"
+    )
+  })
+
+  it("asks the feed for movement and sub-issue news too", async () => {
+    const feed = setup([], [])
+    await buildDigestData("uid1", now as any, "Weekly")
+    expect(feed.where).toHaveBeenCalledWith("notification.type", "in", [
+      "testimony",
+      "bill",
+      "subIssue"
+    ])
+  })
+
+  describe("with the switch off", () => {
+    const testimony = {
+      type: "testimony",
+      isBillMatch: true,
+      isUserMatch: false,
+      isBallotQuestionMatch: false,
+      billId: "H7",
+      header: "An Act about H7",
+      court: "194",
+      position: "endorse",
+      timestamp: at("2025-02-27"),
+      authorUid: "user1",
+      subheader: "Ada",
+      bodyText: "",
+      delivered: false
+    }
+    const subIssueNews = {
+      type: "subIssue",
+      change: "added",
+      header: "Home insurance",
+      bodyText: "",
+      court: "195",
+      issueId: "insurance",
+      subIssueId: 5372,
+      bills: [],
+      billCount: 2,
+      timestamp: at("2025-02-27"),
+      delivered: false
+    }
+
+    it.each([[undefined], ["off"], ["true"]])(
+      "reports new testimony alone when ISSUE_UPDATES is %s",
+      async value => {
+        if (value === undefined) delete process.env.ISSUE_UPDATES
+        else process.env.ISSUE_UPDATES = value
+        try {
+          // Even if the feed handed back movement, none of it is reported.
+          const feed = setup(
+            [
+              testimony,
+              move("H1", "Passed to be engrossed", "2025-02-27"),
+              subIssueNews
+            ],
+            [homeInsurance]
+          )
+
+          const result = await buildDigestData("uid1", now as any, "Weekly")
+
+          // The query the digest made before movement was added.
+          expect(feed.where).toHaveBeenCalledWith(
+            "notification.type",
+            "==",
+            "testimony"
+          )
+          expect(feed.where).not.toHaveBeenCalledWith(
+            "notification.type",
+            "in",
+            expect.anything()
+          )
+          expect(result.moves).toEqual([])
+          expect(result.numBillsMoved).toBe(0)
+          expect(result.numMoreMoves).toBe(0)
+          expect(result.subIssues).toEqual([])
+          expect(mockDb.collection).not.toHaveBeenCalledWith(
+            "users/uid1/activeTopicSubscriptions"
+          )
+          // Testimony is reported as before.
+          expect(result.numBillsWithNewTestimony).toBe(1)
+          expect(result.bills[0]).toMatchObject({
+            billId: "H7",
+            endorseCount: 1
+          })
+        } finally {
+          process.env.ISSUE_UPDATES = "on"
+        }
+      }
     )
   })
 
@@ -668,5 +773,114 @@ describe("CONFERENCE_STANCES", () => {
         expect(batch.commit).toHaveBeenCalledTimes(1)
       }
     )
+
+    // The server-side switch (environment.ts): a reader whose only news is a
+    // bill that moved gets an email only where it is on.
+    describe("a reader whose followed bill moved, and nothing else", () => {
+      const originalSwitch = process.env.ISSUE_UPDATES
+      afterEach(() => {
+        if (originalSwitch === undefined) delete process.env.ISSUE_UPDATES
+        else process.env.ISSUE_UPDATES = originalSwitch
+      })
+
+      const deliver = async () => {
+        const profile = {
+          id: "user1",
+          ref: {},
+          data: () => ({ notificationFrequency: "Daily" })
+        }
+        const profiles = {
+          where: jest.fn(),
+          limit: jest.fn(),
+          startAfter: jest.fn(),
+          get: jest
+            .fn()
+            .mockResolvedValueOnce({ empty: false, size: 1, docs: [profile] })
+            .mockResolvedValueOnce({ empty: true, size: 0, docs: [] })
+        }
+        profiles.where.mockReturnValue(profiles)
+        profiles.limit.mockReturnValue(profiles)
+        profiles.startAfter.mockReturnValue(profiles)
+
+        const when = new Date("2025-02-27")
+        const moved = makeNotificationDoc({
+          type: "bill",
+          isBillMatch: true,
+          isUserMatch: false,
+          billId: "H1",
+          header: "An Act about H1",
+          court: "194",
+          subheader: "House",
+          bodyText: "Passed to be engrossed",
+          timestamp: { toDate: () => when, toMillis: () => when.getTime() },
+          delivered: false
+        })
+        // Like Firestore, the feed hands back only the kinds asked for.
+        type Feed = {
+          where: (field: string, op: string, value: unknown) => Feed
+          get: () => Promise<{ docs: (typeof moved)[] }>
+        }
+        const feedOf = (docs: (typeof moved)[]): Feed => ({
+          where: (field, op, value) =>
+            field !== "notification.type"
+              ? feedOf(docs)
+              : feedOf(
+                  docs.filter(doc => {
+                    const { type } = doc.data().notification as {
+                      type: string
+                    }
+                    return op === "in"
+                      ? (value as string[]).includes(type)
+                      : type === value
+                  })
+                ),
+          get: async () => ({ docs })
+        })
+        const follows = {
+          where: jest.fn(),
+          get: jest.fn().mockResolvedValue({ docs: [] })
+        }
+        follows.where.mockReturnValue(follows)
+        const batch = {
+          create: jest.fn(),
+          update: jest.fn(),
+          commit: jest.fn().mockResolvedValue(undefined)
+        }
+        require("../firebase").auth.getUser.mockResolvedValue({
+          email: "reader@example.org",
+          emailVerified: true
+        })
+        mockDb.batch.mockReturnValue(batch)
+        mockDb.collection.mockImplementation((name: string) => {
+          if (name === "profiles") return profiles
+          if (name === "users/user1/userNotificationFeed")
+            return feedOf([moved])
+          if (name === "users/user1/activeTopicSubscriptions") return follows
+          if (name === "emails") return { doc: () => ({}) }
+          throw new Error(`Unexpected collection: ${name}`)
+        })
+
+        await deliverNotifications.run({
+          scheduleTime: new Date().toISOString()
+        })
+        return batch
+      }
+
+      it("gets no email while the switch is off, as before", async () => {
+        delete process.env.ISSUE_UPDATES
+        const batch = await deliver()
+        expect(batch.create).not.toHaveBeenCalled()
+        // Their next digest is still scheduled.
+        expect(batch.update).toHaveBeenCalledTimes(1)
+        expect(batch.commit).toHaveBeenCalledTimes(1)
+      })
+
+      it("gets an email once the switch is on", async () => {
+        process.env.ISSUE_UPDATES = "on"
+        const batch = await deliver()
+        expect(batch.create).toHaveBeenCalledTimes(1)
+        expect(batch.commit).toHaveBeenCalledTimes(1)
+      })
+    })
   })
 })

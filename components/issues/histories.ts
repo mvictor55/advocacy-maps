@@ -178,6 +178,47 @@ export async function readInCommittee(
 }
 
 /**
+ * How many of a session's bills a committee has now, counted no further than
+ * `upTo`: enough to tell a session that has barely begun from one under way
+ * (opening.ts), without reading a bill.
+ */
+export async function countInCommittee(
+  court: number,
+  upTo: number
+): Promise<number> {
+  const { url } = database()
+  const res = await fetch(`${url}/generalCourts/${court}:runAggregationQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      structuredAggregationQuery: {
+        structuredQuery: {
+          from: [{ collectionId: "bills" }],
+          // Any committee: a bill no committee has yet has no code here.
+          where: {
+            fieldFilter: {
+              field: { fieldPath: "currentCommittee.id" },
+              op: "GREATER_THAN",
+              value: { stringValue: "" }
+            }
+          }
+        },
+        aggregations: [{ alias: "bills", count: { upTo: String(upTo) } }]
+      }
+    })
+  })
+  if (!res.ok) throw Error(`Counting bills in committee: ${res.status}`)
+  const answers = (await res.json()) as {
+    result?: { aggregateFields?: Fields }
+  }[]
+  const count = answers.find(a => a.result)?.result?.aggregateFields?.bills
+    ?.integerValue
+  // No count is no answer, which is not the same as none.
+  if (count === undefined) throw Error("Counting bills in committee: no count")
+  return Number(count)
+}
+
+/**
  * The heard bills and the bills their lineage leads to, read a step at a
  * time (threads.ts). A bill MAPLE has no copy of is skipped; whatever names
  * it still counts it, by number.

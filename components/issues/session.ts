@@ -1,6 +1,5 @@
 import { DateTime } from "luxon"
 import {
-  currentGeneralCourt,
   generalCourts,
   supportedGeneralCourts
 } from "../../functions/src/shared"
@@ -47,13 +46,22 @@ export const sessionOver = (court: number, now = Date.now()) => {
   return next !== null && now >= next.toMillis()
 }
 
-/** The issues' address for a session: the newest needs no naming. */
+/**
+ * Whether the issues' address has to name a session. The only session with
+ * issue pages needs no naming. Once there are two, /issues alone opens on
+ * whichever has bills to show (opening.ts), so an address that means one of
+ * them says which.
+ */
+export const namedInAddress = (court: number) =>
+  issueSessions.length > 1 || court !== issueSessions[0]
+
+/** The issues' address for a session. */
 export const catalogHref = (
   court: number,
   { q, hash }: { q?: string; hash?: string } = {}
 ) => {
   const query = new URLSearchParams({
-    ...(court === currentGeneralCourt ? {} : { session: String(court) }),
+    ...(namedInAddress(court) ? { session: String(court) } : {}),
     ...(q ? { q } : {})
   }).toString()
   return `/issues${query ? `?${query}` : ""}${hash ? `#${hash}` : ""}`

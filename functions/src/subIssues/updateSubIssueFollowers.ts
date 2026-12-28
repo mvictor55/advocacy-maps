@@ -1,5 +1,6 @@
 import { onSchedule } from "firebase-functions/v2/scheduler"
 import { chunk, groupBy } from "lodash"
+import { issueUpdatesEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import {
   currentGeneralCourt,
@@ -26,6 +27,9 @@ import { PlacedBill, planFollower, recordFor } from "./plan"
  *
  * The site does the second for a follower who opens the page, by the same
  * rule (shared/subIssues.ts).
+ *
+ * It runs only where the server-side switch is on (environment.ts). Off, it
+ * reads and writes nothing.
  */
 
 /** Firestore takes 500 writes to a batch. */
@@ -120,6 +124,10 @@ const readPlaced = async (court: number, issues: IssueName[]) => {
 }
 
 export async function updateFollowers(court = currentGeneralCourt) {
+  if (!issueUpdatesEnabled()) {
+    console.log("ISSUE_UPDATES is not on for this project; nothing to do")
+    return
+  }
   if (!usesSubIssues(court)) {
     console.log(`The ${court}th session goes by hearings; nothing to do`)
     return

@@ -42,11 +42,11 @@ const thread = {
   billIds: ["S867", "S3116", "S3141"]
 }
 
-function Page() {
+function Page({ ended }: { ended?: boolean }) {
   const [followStatus, setFollowStatus] = useState({})
   return (
     <FollowContext.Provider value={{ followStatus, setFollowStatus }}>
-      <FollowThread thread={thread} />
+      <FollowThread thread={thread} ended={ended} />
     </FollowContext.Provider>
   )
 }
@@ -94,6 +94,29 @@ describe("FollowThread", () => {
       )
     ).toHaveAttribute("role", "status")
     expect(queries.catchUpThread).toHaveBeenCalledWith("u1", thread)
+  })
+
+  it("is not offered once the thread has ended with its session", async () => {
+    render(<Page ended />)
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+
+    // Nor to a signed-in reader who was not following it.
+    uid = "u1"
+    render(<Page ended />)
+    await waitFor(() => expect(queries.followsTopic).toHaveBeenCalled())
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("is left for a follower to unfollow by, once the thread has ended", async () => {
+    uid = "u1"
+    queries.followsTopic.mockResolvedValue(true)
+    render(<Page ended />)
+    await userEvent.click(
+      await screen.findByRole("button", { name: "thread.follow.following" })
+    )
+    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", thread)
+    // It no longer says what following brings: there is nothing more to send.
+    expect(screen.queryByText(/thread\.follow\.note/)).not.toBeInTheDocument()
   })
 
   it("unfollows on a second press", async () => {
