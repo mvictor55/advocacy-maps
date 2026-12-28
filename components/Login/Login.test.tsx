@@ -124,6 +124,20 @@ describe("the log-in page with signInResume off", () => {
     await logIn()
     await waitFor(() => expect(replace).toHaveBeenCalledWith(hearingPath))
   })
+
+  it("goes back to the page after Google's window", () => {
+    mockQuery = { redirect: hearingPath }
+    render(<Login />)
+    act(() => mockGoogleDone())
+    expect(replace).toHaveBeenCalledWith(hearingPath)
+  })
+
+  it("goes home after Google's window where the address names another site", () => {
+    mockQuery = { redirect: "https://example.com/login" }
+    render(<Login />)
+    act(() => mockGoogleDone())
+    expect(replace).toHaveBeenCalledWith("/")
+  })
 })
 
 describe("what the log-in page says it is for", () => {

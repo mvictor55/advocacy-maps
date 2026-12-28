@@ -90,9 +90,7 @@ export default function Login() {
 
   const socialSignOn = (
     <SocialSignOnButtons
-      onComplete={
-        resume ? () => setGoogle(false) : () => router.replace(redirect)
-      }
+      onComplete={resume ? () => setGoogle(false) : success}
     />
   )
 
