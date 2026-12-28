@@ -203,7 +203,8 @@ Built by a second session working alongside me, in three commits (server, websit
 
 - Each testimony on a bill has a **Cosign** link, on the new bill page and the current one. Signed out, it opens the sign-in box.
 - The form takes an optional short note. A testimony shows "Cosigned by N".
-- You cannot co-sign your own testimony, co-sign twice, or co-sign a co-sign. The server enforces this; the page explains a refusal in plain words.
+- You cannot co-sign your own testimony, a legislator's testimony, or another co-sign. A person still gets one say per bill: a co-sign counts as your testimony on that bill, so someone who has already testified there cannot also co-sign. The server enforces all of this, and the page explains a refusal in plain words.
+- The count reads "Cosigned by 12 people, from 3 Senate districts and 5 House districts", as on conference pages.
 - The server has its own switch, `BILL_COSIGNS`, off for the live site, so nobody can file a bill co-sign there even by going around the website.
 
 **Tested:** the five checks on the merged code: 1,297 website tests and 370 Cloud Functions tests, all passing. About 50 new tests: the rule with the server switch on and off, the search filter, the button shown or hidden by rule and by switch, the form's states, the tally, the labels, and the testimony form never saving over a co-sign. In a browser, signed out, on H.4746 at desktop and phone widths: Cosign shows under both testimonies and opens the sign-in box; with the switch off no button shows. I looked again at phone width after merging.
