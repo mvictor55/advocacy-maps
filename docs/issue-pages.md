@@ -177,6 +177,8 @@ An issue's page and a hearing's page show the same list with the same tools
   read from the furthest step a thread reached (`stage.ts`) and from the latest
   action on the bill that carries it (`outcome.ts`). A proposal one committee
   reported and another sent to study is set aside; one a chamber passed is not.
+  A sixth count shows only in a list that needs it: an initiative petition the
+  Legislature is done with and whose result is not known (below).
 - **Statewide, or one city or town.** Home rule petitions pass far more often
   than statewide bills, so mixed together they fill the top of the list. A
   bill is local where the Legislature lists it under a city or town (the
@@ -558,6 +560,27 @@ covers and how to turn it on.
 The switch does not change the newsfeed on the site, which already lists the
 bills that moved, or the follow buttons, which are behind the `issuePages`
 flag.
+
+### Initiative petitions
+
+A law proposed by voters is told by its record: the bill was referred to the
+Special Joint Committee on Initiative Petitions, or its record says the voters
+approved it (`functions/src/shared/initiativePetition.ts`). Placing one on file
+ends the Legislature's part and not the petition, so it is not read as the
+petition's end. What became of it is read, in this order, from:
+
+1. the bill's own record, which gains a line when voters approve a petition
+   ("Approved by people at state election, Chapter 282 of the Acts of 2026")
+   and none when they reject it;
+2. MAPLE's record of the ballot question (`ballotQuestions` in the database,
+   loaded by hand from `ballotQuestions/`), by its `ballotStatus`. "Expected on
+   the ballot" is no result once that election is over.
+
+Approved is counted with "Became law"; rejected, and not on the ballot, with
+"Set aside". One with no result on either record is in a group of its own,
+since the record says neither that it became law nor that it ended. The bill
+pages read the same, and a petition has its own steps there and here: heard,
+sent to the voters, decided.
 
 ### Study orders, and the bills the issues don't hold
 

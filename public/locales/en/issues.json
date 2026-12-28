@@ -290,7 +290,7 @@
     "steps_label": "Steps of the process, with the number of bills that reached each",
     "share": "{{share}} of the bills heard",
     "study_label": "Bills set aside",
-    "note": "Sending a bill to study is how a committee sets it aside. The counts are read from the wording of the Legislature's actions on each bill. Only settled wordings are counted, so a bill can be further along than shown."
+    "note": "Sending a bill to study is how a committee sets it aside. The counts are read from the wording of the Legislature's actions on each bill. Only settled wordings are counted, so a bill can be further along than shown. A law proposed by voters and approved by them counts as law, though no chamber passed it."
   },
   "thread": {
     "eyebrow": "Proposal · {{session}} session",
@@ -355,7 +355,8 @@
       "conference": "The {{chamber}} named its members of a conference committee",
       "conference_plain": "Conference committee named",
       "conferenceReport": "The {{chamber}} accepted the conference committee's report",
-      "conferenceReport_plain": "Conference committee's report accepted"
+      "conferenceReport_plain": "Conference committee's report accepted",
+      "notEnacted_plain": "The Legislature did not enact it"
     },
     "votes": {
       "title": "Votes",
@@ -431,7 +432,14 @@
     "renumbered_one": "It has had {{count}} bill number and is now {{bill}}.",
     "renumbered_other": "It has had {{count}} bill numbers and is now {{bill}}.",
     "your_aside": "This was set aside, so it is unlikely to move this session. You can still write testimony on {{bill}}, or follow it in case it comes back.",
-    "your_law": "This is now law. You can follow it for anything the Legislature records next."
+    "your_law": "This is now law. You can follow it for anything the Legislature records next.",
+    "your_petition": {
+      "toVoters": "Voters decide this in November {{year}}. The Legislature is done with it, but you can still write testimony on {{bill}} for others to read.",
+      "approved": "This is now law. You can follow it for anything the Legislature records next.",
+      "rejected": "Voters rejected this, so it did not become law. If the idea is proposed again, it will have a new bill number and need new testimony.",
+      "notOnBallot": "This did not go on the ballot, so voters did not decide it. If the idea is proposed again, it will have a new bill number and need new testimony.",
+      "noResult": "The Legislature is done with this, and MAPLE doesn't have the result. You can follow it for anything the Legislature records next."
+    }
   },
   "money": {
     "eyebrow": "{{session}} session",
@@ -565,18 +573,20 @@
     "showing_one": "{{count}} proposal.",
     "showing_other": "{{count}} proposals.",
     "means": {
-      "law": "The Governor signed it, or it is now a chapter of the Acts.",
+      "law": "The Governor signed it, voters approved it, or it is now a chapter of the Acts.",
       "passed": "The House, the Senate or both voted for it. It is not law yet.",
       "advanced": "A committee sent it on, or put a new draft in its place. It still needs votes in the House and Senate.",
       "waiting": "A committee has it, and no decision is on record. Some have not had a hearing yet.",
-      "aside": "A committee sent it to study or recommended against it, or it was placed on file. Bills set aside rarely come back in the same session."
+      "petition": "A law proposed by voters, not by a legislator. The Legislature is done with it. Either the vote is still to come, or MAPLE doesn't have the result.",
+      "aside": "A committee sent it to study or recommended against it, or it was placed on file. Bills set aside rarely come back in the same session. A law proposed by voters is here if they rejected it or it did not go on the ballot."
     },
     "means_over": {
-      "law": "The Governor signed it, or it is now a chapter of the Acts.",
+      "law": "The Governor signed it, voters approved it, or it is now a chapter of the Acts.",
       "passed": "The House, the Senate or both voted for it, and no signing is on record.",
       "advanced": "A committee sent it on, or put a new draft in its place. It got no further before the session ended.",
       "waiting": "No committee decision was on record when the session ended.",
-      "aside": "A committee sent it to study or recommended against it, or it was placed on file."
+      "petition": "A law proposed by voters, not by a legislator. The Legislature is done with it. Either the vote is still to come, or MAPLE doesn't have the result.",
+      "aside": "A committee sent it to study or recommended against it, or it was placed on file. A law proposed by voters is here if they rejected it or it did not go on the ballot."
     },
     "clear": "Clear",
     "combines_one": "combines {{count}} bill",

@@ -1,8 +1,16 @@
 import type { IndexedHearing } from "./catalog"
 import { sameMeaning, withoutSmallWords } from "./searchWords"
+import { petitionOf } from "./petition"
 import { shortTitle } from "./shortTitle"
 import { Stage, stageOf } from "./stage"
-import { End, endIn, Standing, STANDINGS, standingOf } from "./standing"
+import {
+  asPetition,
+  End,
+  endIn,
+  Standing,
+  STANDINGS,
+  standingOf
+} from "./standing"
 import { deriveThreads, ThreadBill } from "./threads"
 
 /**
@@ -33,7 +41,8 @@ export type Proposal = {
    * still to be heard. */
   hearings: number[]
   stage: Stage
-  /** How it was set aside, where its latest action did that. */
+  /** How it was set aside, where its latest action did that; for an
+   * initiative petition, where it stands with the voters. */
   end: End | null
   /** Whether it is about one city, town or county (isLocal). */
   local: boolean
@@ -140,10 +149,11 @@ export function listProposals(
         numbers,
         heardCount: 0,
         hearings: [hearing.id],
-        stage: stageOf(numbers.map(history), hearing.startsAt < now),
-        end:
-          endOfBill(thread.carriedBy) ??
-          (ends.size === 1 ? [...ends][0] : null),
+        ...asPetition(
+          petitionOf(carrier, now),
+          stageOf(numbers.map(history), hearing.startsAt < now),
+          endOfBill(thread.carriedBy) ?? (ends.size === 1 ? [...ends][0] : null)
+        ),
         local:
           isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
         last: carrier.lastDate ?? "",
@@ -182,11 +192,14 @@ export function listProposals(
       numbers,
       heardCount: 0,
       hearings: [],
-      stage: stageOf(
-        numbers.map(history),
-        thread.heard.some(id => wasHeard(billAt(id).actions, now))
+      ...asPetition(
+        petitionOf(carrier, now),
+        stageOf(
+          numbers.map(history),
+          thread.heard.some(id => wasHeard(billAt(id).actions, now))
+        ),
+        endOfBill(thread.carriedBy)
       ),
-      end: endOfBill(thread.carriedBy),
       local: isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
       last: carrier.lastDate ?? "",
       testimony: 0,
@@ -290,6 +303,7 @@ export function countStandings(
     passed: 0,
     advanced: 0,
     waiting: 0,
+    petition: 0,
     aside: 0
   }
   for (const proposal of proposals) counts[standingOfProposal(proposal)]++

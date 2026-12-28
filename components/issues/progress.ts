@@ -1,3 +1,5 @@
+import { approvedByVoters } from "../../functions/src/shared"
+import { petitionOf } from "./petition"
 import { STAGES, Stage, stageOf } from "./stage"
 import { lineageReach, ThreadBill } from "./threads"
 
@@ -10,6 +12,10 @@ import { lineageReach, ThreadBill } from "./threads"
  * bill folded into a committee's redraft that became law counts as law. The
  * steps are read as stage.ts reads them, from settled wordings only, so a
  * bill can be further along than counted, never less far.
+ *
+ * An initiative petition the voters approved is law without a committee
+ * having advanced it or a chamber having passed it, so it is counted for no
+ * step in between.
  */
 export type Progress = {
   /** The bills heard: every bill here was on a hearing's agenda. */
@@ -41,18 +47,33 @@ export function progressReader(bills: Map<string, ThreadBill>) {
       branch: bill?.branches?.[i] ?? ""
     }))
   }
-  const stages = new Map<string, Stage>()
-  const stageOfBill = (id: string) => {
-    let stage = stages.get(id)
-    if (!stage) {
-      stage = stageOf(reach(id).map(history))
-      stages.set(id, stage)
+  /** How far the Legislature took a bill, and whether the voters made it
+   * law. */
+  type Read = { stage: Stage; byVoters: boolean }
+  const known = new Map<string, Read>()
+  const readBill = (id: string): Read => {
+    const before = known.get(id)
+    if (before) return before
+    const byVoters = petitionOf(bills.get(id))?.standing === "approved"
+    const read = {
+      stage: stageOf(
+        reach(id).map(bill =>
+          history(bill).filter(h => !byVoters || !approvedByVoters(h.action))
+        )
+      ),
+      byVoters
     }
-    return stage
+    known.set(id, read)
+    return read
   }
   return (heard: string[]): Progress => {
     const reached = (step: Stage) =>
-      heard.filter(id => rank(stageOfBill(id)) >= rank(step)).length
+      heard
+        .map(readBill)
+        .filter(
+          ({ stage, byVoters }) =>
+            rank(stage) >= rank(step) || (step === "law" && byVoters)
+        ).length
     return {
       heard: heard.length,
       reported: reached("reported"),

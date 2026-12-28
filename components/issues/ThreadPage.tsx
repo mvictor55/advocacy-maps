@@ -3,7 +3,13 @@ import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { useState } from "react"
 import styled from "styled-components"
-import { passedBy, stageWords } from "../bill/statusWords"
+import {
+  lawByVotersWords,
+  passedBy,
+  petitionUnknownWords,
+  questionWords,
+  stageWords
+} from "../bill/statusWords"
 import {
   DottedInternal,
   Eyebrow,
@@ -588,7 +594,21 @@ export function ThreadPage({
   const standing = standingOf(thread.stage, end)
   // What did not become law ends with its session.
   const over = sessionOver(issue.court)
-  const dead = over && standing !== "law"
+  const petition = thread.petition ?? null
+  const approvalDated = journey.some(step => step.kind === "law")
+  // The voters' decision is a later step than any on the bill's own record,
+  // unless that is where it is.
+  const decidedElsewhere =
+    petition !== null && petition.standing !== "before" && !approvalDated
+  const asked =
+    petition && (petition.question !== null || !approvalDated)
+      ? questionWords(t, petition)
+      : null
+  // One the Legislature is done with, whatever its session.
+  const petitionOver =
+    petition !== null &&
+    ["rejected", "notOnBallot", "noResult"].includes(petition.standing)
+  const dead = over && standing !== "law" && standing !== "petition"
   const lastDay = journey.reduce(
     (last, step) => (step.date && step.date > last ? step.date : last),
     ""
@@ -646,9 +666,19 @@ export function ThreadPage({
           </Line>
           <StandingTrack stage={thread.stage} end={end} over={over} />
           <Standing>
-            <strong>{t(statusWords(thread.stage, end, over))}</strong>
-            {latest && ` · ${t("thread.latest", { date: latest })}`}
+            <strong>
+              {petition?.standing === "approved"
+                ? t(lawByVotersWords)
+                : t(statusWords(thread.stage, end, over))}
+            </strong>
+            {asked && ` · ${asked}`}
+            {latest &&
+              !decidedElsewhere &&
+              ` · ${t("thread.latest", { date: latest })}`}
           </Standing>
+          {petition?.standing === "noResult" && (
+            <Line>{t(petitionUnknownWords)}</Line>
+          )}
           <Line>
             {t(held ? "thread.heard" : "thread.to_be_heard", {
               count: heard.length,
@@ -662,7 +692,9 @@ export function ThreadPage({
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
           {t(
-            dead
+            petition && petition.standing !== "before"
+              ? `thread.your_petition.${petition.standing}`
+              : dead
               ? // The Governor can sign a bill for some days after the end.
                 thread.stage === "passedBoth" || thread.stage === "conference"
                 ? "thread.your_over_passed"
@@ -672,13 +704,14 @@ export function ThreadPage({
               : "thread.your",
             {
               bill: now,
+              year: petition?.year,
               session: sessionYears(issue.court),
               ended: lastDayOf(issue.court)
                 ?.setLocale(i18n.language)
                 .toLocaleString(DateTime.DATE_FULL)
             }
           )}
-          {standing !== "law" && !dead && (
+          {standing !== "law" && !dead && !petitionOver && (
             <div>
               <Primary href={testifyHref(carriedBy)}>
                 {t("hearing.write", { bill: now })}
@@ -686,7 +719,11 @@ export function ThreadPage({
             </div>
           )}
           <FollowThread
-            ended={dead}
+            ended={
+              dead ||
+              petition?.standing === "rejected" ||
+              petition?.standing === "notOnBallot"
+            }
             thread={{
               court: issue.court,
               issueId: issue.id,

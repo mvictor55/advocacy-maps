@@ -1,3 +1,5 @@
+import { approvedByVoters } from "../../functions/src/shared"
+
 /**
  * How far a thread got, read from the wording of the legislature's actions
  * on its bills. A thread is as far along as its furthest bill. Only wordings
@@ -11,7 +13,8 @@
  * - passedOne / passedBoth: the House, the Senate or both passed one to be
  *   engrossed.
  * - conference: a committee of conference was appointed.
- * - law: the Governor signed one, or it became a chapter of the Acts.
+ * - law: the Governor signed one, the voters approved one, or it became a
+ *   chapter of the Acts.
  */
 export const STAGES = [
   "filed",
@@ -31,7 +34,9 @@ export const REPORTED =
   /reported favorably|ought to pass|^reported from the committee|accompanied a new draft|new draft substituted/i
 export const ENGROSSED = /passed to be engrossed/i
 export const CONFERENCE = /committee of conference appointed/i
-export const LAW = /signed by the governor|chapter \d+ of the acts/i
+const LAW = /signed by the governor|chapter \d+ of the acts/i
+export const becameLaw = (action: string) =>
+  LAW.test(action) || approvedByVoters(action)
 
 /**
  * The furthest stage any of a thread's bills reached. `heard` is whether the
@@ -40,7 +45,7 @@ export const LAW = /signed by the governor|chapter \d+ of the acts/i
 export function stageOf(histories: StageAction[][], heard = true): Stage {
   const actions = histories.flat()
   const some = (pattern: RegExp) => actions.some(a => pattern.test(a.action))
-  if (some(LAW)) return "law"
+  if (actions.some(a => becameLaw(a.action))) return "law"
   if (some(CONFERENCE)) return "conference"
   const chambers = new Set(
     actions

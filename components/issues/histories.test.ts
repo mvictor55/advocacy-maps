@@ -1,9 +1,13 @@
+import { getBallotRecords } from "../db/ballotRecords"
 import {
   readHistories,
   readInCommittee,
   readWithLater,
   toThreadBill
 } from "./histories"
+
+jest.mock("../db/ballotRecords", () => ({ getBallotRecords: jest.fn() }))
+const ballotRecords = getBallotRecords as jest.Mock
 
 const text = (stringValue: string) => ({ stringValue })
 
@@ -43,7 +47,13 @@ const store = new Map(
       ["2025-07-01", "New draft substituted, see H5"]
     ]),
     doc("H5", "An Act about ponds", [["2025-07-01", "New draft of H4"]]),
-    doc("H9", "Study Order", [["2025-06-01", "Accompanied by H2"]])
+    doc("H9", "Study Order", [["2025-06-01", "Accompanied by H2"]]),
+    doc("H10", "A Law about lakes", [
+      [
+        "2026-02-05",
+        "Referred to the Special Joint Committee on Initiative Petitions"
+      ]
+    ])
   ].map(d => [d.name.split("/").pop()!, d])
 )
 
@@ -62,6 +72,7 @@ const fetchMock = jest.fn(async (_url: string, init: { body: string }) => {
 
 beforeEach(() => {
   fetchMock.mockClear()
+  ballotRecords.mockReset()
   ;(global as any).fetch = fetchMock
 })
 
@@ -202,5 +213,31 @@ describe("readWithLater", () => {
     await readWithLater(194, ["H6"])
     expect(asked()).toEqual([["H6"], ["H77"]])
     store.delete("H6")
+  })
+})
+
+describe("the ballot question of an initiative petition", () => {
+  const question = {
+    id: "25-00",
+    electionYear: 2026,
+    ballotStatus: "rejected",
+    ballotQuestionNumber: 7
+  }
+
+  it("is read for petitions alone", async () => {
+    ballotRecords.mockResolvedValue(new Map([["H10", question]]))
+    const bills = await readHistories(194, ["H1", "H10"])
+    expect(ballotRecords).toHaveBeenCalledWith(194)
+    expect(bills.get("H10")?.ballot).toEqual(question)
+    expect(bills.get("H1")).not.toHaveProperty("ballot")
+    ballotRecords.mockClear()
+    await readHistories(194, ["H1", "H2"])
+    expect(ballotRecords).not.toHaveBeenCalled()
+  })
+
+  it("is left unknown where it can't be read", async () => {
+    ballotRecords.mockRejectedValue(new Error("offline"))
+    const bills = await readHistories(194, ["H10"])
+    expect(bills.get("H10")?.ballot).toBeNull()
   })
 })

@@ -12,6 +12,7 @@ import {
   testimonyOn,
   ThreadView
 } from "./loadHearing"
+import { petitionOf } from "./petition"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
 import type { Stage } from "./stage"
 import { End, endOf } from "./standing"
@@ -196,6 +197,7 @@ export async function loadThreadPage(
   }))
   const dated = histories.map(bill => ({
     ...bill,
+    petition: petitionOf({ actions: bill.history.map(h => h.Action) }) !== null,
     history: bill.history.map(
       (h): DatedAction => ({
         date: h.Date ?? null,
