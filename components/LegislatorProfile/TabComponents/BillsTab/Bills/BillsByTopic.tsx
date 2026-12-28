@@ -231,7 +231,11 @@ export const BillsByTopic = ({
    * tags (the issuesEverywhere flag). */
   byIssue?: boolean
 }) => {
-  const [selectedFilter, setSelectedFilter] = useState<BillFilter>("all")
+  // Opens on the bills the legislator filed. Most legislators cosponsor
+  // hundreds, which bury their own. One who filed none opens on all.
+  const [selectedFilter, setSelectedFilter] = useState<BillFilter>(
+    summary.sponsored.count > 0 ? "sponsored" : "all"
+  )
   const selectedGroup = summary[selectedFilter]
   const Container = byIssue ? BillsByIssueContainer : BillsByTopicContainer
 

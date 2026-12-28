@@ -68,8 +68,29 @@ describe("BillsByTopic", () => {
       "2cosponsored",
       "All3"
     ])
+    // The tab opens on the bills the legislator filed.
+    expect(buttons[0].getAttribute("aria-pressed")).toBe("true")
+    expect(
+      screen.getByText("2 profiles.bills • profiles.primarySponsor")
+    ).toBeTruthy()
+
+    fireEvent.click(buttons[2])
     expect(buttons[2].getAttribute("aria-pressed")).toBe("true")
     expect(screen.getByText("3 profiles.bills • All")).toBeTruthy()
+  })
+
+  it("opens on all bills for a legislator who filed none", () => {
+    render(
+      <BillsByTopic
+        summary={{ ...summary, sponsored: { count: 0, topics: [] } }}
+        court={194}
+        member={member}
+      />
+    )
+
+    expect(
+      screen.getByRole("button", { name: /All/ }).getAttribute("aria-pressed")
+    ).toBe("true")
   })
 
   it("renders only bills from the selected group and updates active button state", () => {
@@ -123,6 +144,8 @@ describe("BillsByTopic", () => {
       render(
         <BillsByTopic summary={summary} court={194} member={filer} byIssue />
       )
+      // The tab opens on the bills they filed; this looks at all of them.
+      fireEvent.click(screen.getByRole("button", { name: /All/ }))
 
       const housing = await screen.findByRole("link", {
         name: "catalog.issues.housing"
@@ -149,16 +172,19 @@ describe("BillsByTopic", () => {
       render(
         <BillsByTopic summary={summary} court={194} member={filer} byIssue />
       )
-      await screen.findByRole("link", { name: "catalog.issues.schools" })
-
-      fireEvent.click(screen.getByRole("button", { name: /billsSponsored/ }))
-
+      // Opens on the bills they filed: Housing heard them, Schools did not.
       expect(
-        screen.getByRole("link", { name: "catalog.issues.housing" })
+        await screen.findByRole("link", { name: "catalog.issues.housing" })
       ).toBeTruthy()
       expect(
         screen.queryByRole("link", { name: "catalog.issues.schools" })
       ).toBeNull()
+
+      fireEvent.click(screen.getByRole("button", { name: /cosponsored/ }))
+
+      expect(
+        await screen.findByRole("link", { name: "catalog.issues.schools" })
+      ).toBeTruthy()
     })
 
     it("says so when the hearings can't be read", async () => {
