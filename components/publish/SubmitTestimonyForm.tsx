@@ -43,7 +43,7 @@ export const SubmitTestimonyForm = () => {
 
   return form.ready ? (
     <Background className="p-0">
-      <Row className="px-4">
+      <Row className="g-0 px-4">
         <Col xs={12}>
           {isMobile ? (
             <PolicyDetails bill={form.bill} profile={form.profile} />

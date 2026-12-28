@@ -20,7 +20,7 @@ const initialRefinement = (uid: string): Refinement => ({
 
 const useTable = createTableHook<DraftTestimony, Refinement, unknown>({
   getPageKey: i => i.billId,
-  getItems: listTestimony,
+  getItems: listDrafts,
   name: "draft testimony"
 })
 
@@ -36,6 +36,27 @@ export function useDraftTestimonyListing({ uid }: { uid: string }) {
     pagination,
     items,
     refine
+  }
+}
+
+/**
+ * Publishing keeps the draft, for editing it later, and marks it with the
+ * version it became until it is changed again. Until then it is no draft, so
+ * this reads on past those to fill the page.
+ */
+async function listDrafts(
+  refinement: Refinement,
+  limitCount: number,
+  startAfterKey: unknown | null
+): Promise<DraftTestimony[]> {
+  const drafts: DraftTestimony[] = []
+  let after = startAfterKey
+  for (;;) {
+    const read = await listTestimony(refinement, limitCount, after)
+    drafts.push(...read.filter(d => d.publishedVersion === undefined))
+    if (read.length < limitCount || drafts.length >= limitCount)
+      return drafts.slice(0, limitCount)
+    after = read[read.length - 1].billId
   }
 }
 

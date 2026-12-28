@@ -67,6 +67,14 @@ export const ProgressBar = styled<{ currentStep: Step }>(
   *:root & .step-current {
     background-color: var(--maple-brand-primary);
   }
+
+  /* On a phone the labels wrap, so that none runs into the next. */
+  @media (max-width: 36em) {
+    .step {
+      flex: 0 0 30%;
+      text-align: center;
+    }
+  }
 `
 
 const StepBox: React.FC<
@@ -77,7 +85,7 @@ const StepBox: React.FC<
   }>
 > = ({ step, current, complete, children }) => {
   return (
-    <div>
+    <div className="step">
       <StepChip
         className={`m-auto mb-2 ${current && !complete ? "step-current" : ""}`}
         active={current || complete}
