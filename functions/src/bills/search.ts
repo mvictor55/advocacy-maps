@@ -1,6 +1,7 @@
 import { isString } from "lodash"
 import { db } from "../firebase"
 import { createSearchIndexer } from "../search"
+import { issueValues, issueValuesVersion } from "../shared"
 import { billNumberVariants, billNumberVariantsVersion } from "./numberVariants"
 import { Bill, BillTopic } from "./types"
 
@@ -13,7 +14,8 @@ export const {
   documentTrigger: `generalCourts/{court}/bills/{id}`,
   alias: "bills",
   idField: "id",
-  convertVersion: billNumberVariantsVersion,
+  /** Both stand for helpers `convert` calls, whose changes it can't show. */
+  convertVersion: `${billNumberVariantsVersion}/${issueValuesVersion}`,
   /** Below the default: `body` carries the bill's full text, so a batch of
    * this source is the largest the backfill handles anywhere. The per-chunk log
    * line's peak-batch figure is what to read if this needs revisiting. */
@@ -59,7 +61,12 @@ export const {
       { name: "cosignNeutralCount", type: "int32", optional: true },
 
       { name: "topics.lvl0", type: "string[]", facet: true, optional: true },
-      { name: "topics.lvl1", type: "string[]", facet: true, optional: true }
+      { name: "topics.lvl1", type: "string[]", facet: true, optional: true },
+      /** The topics, issues and parts of issues a bill is under, all in the
+       * one field and by key (../shared/issuePlaces.ts), so that several of
+       * any level can be chosen together. None for a session whose bills have
+       * not been placed. */
+      { name: "issues", type: "string[]", facet: true, optional: true }
     ],
     default_sorting_field: "testimonyCount"
   },
@@ -152,7 +159,8 @@ export const {
       cosignOpposeCount: bill.cosignOpposeCount,
       cosignNeutralCount: bill.cosignNeutralCount,
       "topics.lvl0": categories,
-      "topics.lvl1": topics
+      "topics.lvl1": topics,
+      issues: issueValues(bill.issuePlaces)
     }
   }
 })
