@@ -82,7 +82,9 @@ export const FeatureFlags = z.object({
    * search pages' filter tags, the BETA tag's colours and the grey of muted
    * text, the hearing page's title and bill numbers, and a page-not-found
    * page with ways on. Off there until they are released. */
-  livePagePolish: z.boolean().default(false)
+  livePagePolish: z.boolean().default(false),
+  /** Legislature Wrapped: a recap of the laws a session made */
+  legislatureWrapped: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -123,7 +125,8 @@ const defaults: Record<Env, FeatureFlags> = {
     plainHearingMenuLabel: true,
     issueNeeds: true,
     livePagePolish: true,
-    formLetterGroups: true
+    formLetterGroups: true,
+    legislatureWrapped: true
   },
   production: {
     testimonyDiffing: false,
@@ -153,7 +156,8 @@ const defaults: Record<Env, FeatureFlags> = {
     plainHearingMenuLabel: false,
     issueNeeds: false,
     livePagePolish: false,
-    formLetterGroups: false
+    formLetterGroups: false,
+    legislatureWrapped: false
   },
   test: {
     testimonyDiffing: false,
@@ -183,7 +187,8 @@ const defaults: Record<Env, FeatureFlags> = {
     plainHearingMenuLabel: false,
     issueNeeds: false,
     livePagePolish: false,
-    formLetterGroups: false
+    formLetterGroups: false,
+    legislatureWrapped: true
   }
 }
 
