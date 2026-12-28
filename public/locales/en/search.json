@@ -27,6 +27,7 @@
       "month": "Month",
       "year": "Year",
       "chairNames": "Chair",
+    "topic": "Topic",
       "committeeName": "Committee"
     }
   },
@@ -77,6 +78,7 @@
     "month": "Month",
     "year": "Year",
     "chairNames": "Chair",
+    "topic": "Topic",
     "hasVideo_yes": "Has video",
     "hasVideo_no": "No video"
   }

@@ -54,6 +54,9 @@ export const plainTags =
             )
           }))
         }
+      // A bill's topic tag, or the category its tags are in.
+      if (item.attribute.startsWith("topics."))
+        return { ...item, label: t("tag_labels.topic") }
       if (!NAMED.has(item.attribute)) return item
       const label = t(`tag_labels.${item.attribute}`)
       if (item.attribute === "court")

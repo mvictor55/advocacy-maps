@@ -78,7 +78,9 @@ describe("plainTags", () => {
           filter("primarySponsor", "Ada Example"),
           filter("authorDisplayName", "Ben Example"),
           filter("chairNames", "Cy Example"),
-          filter("billId", "H1234")
+          filter("billId", "H1234"),
+          filter("topics.lvl0", "Commerce"),
+          filter("topics.lvl1", "Consumer protection")
         ])
       )
     ).toEqual([
@@ -87,14 +89,16 @@ describe("plainTags", () => {
       "Primary sponsor: Ada Example",
       "Author: Ben Example",
       "Chair: Cy Example",
-      "Bill: H.1234"
+      "Bill: H.1234",
+      "Topic: Commerce",
+      "Topic: Consumer protection"
     ])
   })
 
   it("leaves a filter it has no name for, and what a tag removes", () => {
-    const topics = { ...filter("topics.lvl1", "Housing"), label: "Tags" }
-    const [kept] = plainTags(t)([topics])
-    expect(kept).toBe(topics)
+    const other = filter("somethingNew", "Housing")
+    const [kept] = plainTags(t)([other])
+    expect(kept).toBe(other)
 
     const [session] = plainTags(t)([filter("court", "194")])
     expect(session.refinements[0]).toMatchObject({
@@ -130,13 +134,13 @@ describe("useTagLabels", () => {
     mockFlags.livePagePolish = true
     const own = (given: Items) =>
       given.map(item =>
-        item.attribute === "topics.lvl1" ? { ...item, label: "Tags" } : item
+        item.attribute === "somethingNew" ? { ...item, label: "Tags" } : item
       )
     const { result } = renderHook(() => useTagLabels(own))
     expect(
       read(
         result.current!(
-          [filter("topics.lvl1", "Housing"), filter("court", "194")],
+          [filter("somethingNew", "Housing"), filter("court", "194")],
           metadata
         )
       )
