@@ -132,17 +132,11 @@ function Vote({
   committee: CommitteeDoc | undefined
 }) {
   const { t } = useTranslation("billPage")
-  const groups: [string, string[], React.ReactNode][] = [
-    ["forReport", vote.favorable, null],
-    ["againstReport", vote.adverse, null],
-    [
-      "reserved",
-      vote.reserveRight,
-      <Term key="r" id="reservedRight">
-        {t("terms.reservedRight.term")}
-      </Term>
-    ],
-    ["noVote", vote.noVoteRecorded, null]
+  const groups: [string, string[]][] = [
+    ["forReport", vote.favorable],
+    ["againstReport", vote.adverse],
+    ["reserved", vote.reserveRight],
+    ["noVote", vote.noVoteRecorded]
   ]
   return (
     <>
@@ -155,11 +149,16 @@ function Vote({
       <dl>
         {groups
           .filter(([, codes]) => codes.length > 0)
-          .map(([key, codes, term]) => (
+          .map(([key, codes]) => (
             <Fragment key={key}>
               <dt>
-                {t(`votes.${key}`, { count: codes.length })}
-                {term && <> ({term})</>}
+                {key === "reserved" ? (
+                  <Term id="reservedRight">
+                    {t("votes.reserved", { count: codes.length })}
+                  </Term>
+                ) : (
+                  t(`votes.${key}`, { count: codes.length })
+                )}
               </dt>
               <dd>
                 <Members court={court} codes={codes} committee={committee} />

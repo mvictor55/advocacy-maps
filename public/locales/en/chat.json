@@ -10,7 +10,9 @@
     "support": "{{count}} support",
     "oppose": "{{count}} oppose",
     "neutral": "{{count}} neutral",
-    "none": "No testimony yet"
+    "none": "No testimony yet",
+    "cosigns_one": "and {{count}} co-sign",
+    "cosigns_other": "and {{count}} co-signs"
   },
   "record": {
     "sponsor": "Sponsor: {{name}}",

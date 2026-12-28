@@ -8,6 +8,7 @@ import {
 } from "components/TestimonyCard/ReportModal"
 import ReportToast from "components/TestimonyCard/ReportToast"
 import { CosignActions } from "components/testimony/cosign/CosignActions"
+import { isCosign } from "components/testimony/cosign/helpers"
 import { ViewAttachment } from "components/ViewAttachment"
 import { useTranslation } from "next-i18next"
 import { useEffect, useState } from "react"
@@ -77,6 +78,7 @@ function ReportTestimony({
             onClose={() => setIsReporting(false)}
             onReport={report => reportMutation.mutate({ report, testimony })}
             isLoading={reportMutation.isLoading}
+            cosign={isCosign(testimony)}
           />
         ) : (
           <ReportModal

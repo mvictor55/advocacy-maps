@@ -116,14 +116,18 @@ export function ReportModal({
   )
 }
 
+/** Asks for the reader's own testimony to be deleted, which a moderator
+ * decides. Worded for a cosign where it is one. */
 export function RequestDeleteOwnTestimonyModal({
   onClose,
   onReport,
   isLoading,
+  cosign = false,
   title,
   wrongTarget,
   children
 }: Pick<Props, "onClose" | "onReport" | "isLoading" | "title" | "children"> & {
+  cosign?: boolean
   wrongTarget?: string
 }) {
   const { t } = useTranslation("testimony", {
@@ -134,9 +138,9 @@ export function RequestDeleteOwnTestimonyModal({
       onClose={onClose}
       onReport={onReport}
       isLoading={isLoading}
-      title={title}
+      title={title ?? (cosign ? t("cosign.title") : undefined)}
       reasons={[
-        wrongTarget ?? t("wrongBill"),
+        wrongTarget ?? t(cosign ? "cosign.wrong" : "wrongBill"),
         t("sensitiveInformation"),
         t("userBelow18YearsOld"),
         t("other")
@@ -144,7 +148,7 @@ export function RequestDeleteOwnTestimonyModal({
       additionalInformationLabel={t("reason")}
       requireAdditionalInformation
     >
-      {children ?? t("rescind")}
+      {children ?? t(cosign ? "cosign.rescind" : "rescind")}
     </ReportModal>
   )
 }

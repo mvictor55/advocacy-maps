@@ -130,7 +130,11 @@ export const DraftTestimony = BaseTestimony.extend({
 
 /** The refusals the website words for itself, sent as the error's details. */
 export type RefusalDetails = {
-  refusal: "conferenceClosed" | "cosignParentGone" | "oneInputPerTarget"
+  refusal:
+    | "conferenceClosed"
+    | "cosignParentGone"
+    | "oneInputPerTarget"
+    | "editLimit"
 }
 
 export const countsByPositions = {
@@ -149,6 +153,16 @@ export const billCountFields = [
   "endorseCount",
   "neutralCount",
   "opposeCount"
+] as const
+
+/** A bill's own counts of its cosigns, kept apart from its testimony. A bill
+ * nobody has cosigned testimony on has none of these fields, which reads as
+ * no cosigns. */
+export const cosignCountFields = [
+  "cosignCount",
+  "cosignEndorseCount",
+  "cosignNeutralCount",
+  "cosignOpposeCount"
 ] as const
 
 export const TestimonySearchRecord = R({

@@ -321,6 +321,12 @@ export const Bill = withDefaults(
     endorseCount: Number,
     neutralCount: Number,
     opposeCount: Number,
+    /** The bill's cosigns, apart from its testimony. Missing where nobody has
+     * cosigned any, which reads as none. */
+    cosignCount: Optional(Number),
+    cosignEndorseCount: Optional(Number),
+    cosignNeutralCount: Optional(Number),
+    cosignOpposeCount: Optional(Number),
     nextHearingAt: Optional(InstanceOf(Timestamp)),
     nextHearingId: Optional(Id),
     hearingIds: Optional(Array(String)),

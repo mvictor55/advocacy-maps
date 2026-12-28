@@ -1,12 +1,15 @@
-import { conferenceCountFields } from "../conferences/types"
-import { billCountFields } from "./types"
-import { updateTestimonyCounts } from "./updateTestimonyCounts"
+import {
+  billCounts,
+  conferenceCounts,
+  cosignCounts,
+  updateTestimonyCounts
+} from "./updateTestimonyCounts"
 
 describe("updateTestimonyCounts", () => {
   it("increments counts for a new publication", () => {
     expect(
       updateTestimonyCounts(
-        billCountFields,
+        billCounts,
         {
           testimonyCount: 0,
           endorseCount: 0,
@@ -27,7 +30,7 @@ describe("updateTestimonyCounts", () => {
   it("swaps counts correctly when a testimony changes position", () => {
     expect(
       updateTestimonyCounts(
-        billCountFields,
+        billCounts,
         {
           testimonyCount: 3,
           endorseCount: 1,
@@ -48,7 +51,7 @@ describe("updateTestimonyCounts", () => {
   it("decrements counts for a deletion without going below zero", () => {
     expect(
       updateTestimonyCounts(
-        billCountFields,
+        billCounts,
         {
           testimonyCount: 1,
           endorseCount: 1,
@@ -69,7 +72,7 @@ describe("updateTestimonyCounts", () => {
   it("ignores fields outside the given set", () => {
     expect(
       updateTestimonyCounts(
-        billCountFields,
+        billCounts,
         {
           testimonyCount: 2,
           endorseCount: 2,
@@ -91,7 +94,7 @@ describe("updateTestimonyCounts", () => {
   it("moves conference counts between the four stances", () => {
     expect(
       updateTestimonyCounts(
-        conferenceCountFields,
+        conferenceCounts,
         {
           testimonyCount: 1,
           passNothingCount: 0,
@@ -111,10 +114,21 @@ describe("updateTestimonyCounts", () => {
     })
   })
 
+  it("counts a bill's cosigns under their own names, from none", () => {
+    expect(
+      updateTestimonyCounts(cosignCounts, {}, undefined, { position: "oppose" })
+    ).toEqual({
+      cosignCount: 1,
+      cosignEndorseCount: 0,
+      cosignNeutralCount: 0,
+      cosignOpposeCount: 1
+    })
+  })
+
   it("throws on a position without a field in the set", () => {
     expect(() =>
       updateTestimonyCounts(
-        billCountFields,
+        billCounts,
         { testimonyCount: 0, endorseCount: 0, neutralCount: 0, opposeCount: 0 },
         undefined,
         { position: "passNothing" }
@@ -125,7 +139,7 @@ describe("updateTestimonyCounts", () => {
   it("throws on an unknown position", () => {
     expect(() =>
       updateTestimonyCounts(
-        billCountFields,
+        billCounts,
         { testimonyCount: 1, endorseCount: 0, neutralCount: 0, opposeCount: 0 },
         { position: "bogus" as any },
         undefined

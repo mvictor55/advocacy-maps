@@ -26,13 +26,17 @@ import { BillLobbyingProvider, useBillLobbying } from "./billLobbying"
 import { BillTabs, TabSpec } from "./BillTabs"
 import { hearingDatesFromHistory } from "./hearingHistory"
 import { HearingTab } from "./HearingTab"
+import { useAllBillTestimony } from "./useAllBillTestimony"
 import { useBillHearings } from "./useBillHearings"
 import { HistoryTab } from "./HistoryTab"
 import { LobbyingTab } from "./LobbyingTab"
 import { draftOrigin } from "./newDraft"
 import { OverviewTab } from "./OverviewTab"
+import { committeeReports } from "components/bill/committeeVotes"
 import { voteRollCalls } from "components/bill/rollCalls"
-import { StatTiles } from "./StatTiles"
+import type { CommitteeRecommendation } from "components/hearing/hearing"
+import { useProposalNow, writesOn } from "./ProposalNow"
+import { countTestimony } from "./testimonyCounts"
 import { TestimonyTab } from "./TestimonyTab"
 import { TextTab } from "./TextTab"
 import { isFiltered } from "./testimonyFilters"
@@ -61,8 +65,8 @@ const Page = styled(Container)`
 `
 
 /**
- * On phones the testimony panel comes right after the stat tiles, then the
- * tabs, then the research brief and the tracker. On wider screens the panel,
+ * On phones the testimony panel comes right after the jump links, then the
+ * sections, then the research brief and the tracker. On wider screens the panel,
  * the brief and the tracker form the sidebar beside the tabs. A signed-out
  * reader's panel is its sign-in button alone on a phone, where the panel
  * and its drawing would fill the screen ahead of the summary.
@@ -108,8 +112,8 @@ function truncate(text: string, max: number): string {
 }
 
 /**
- * The bill detail page behind the `billPageV2` flag: header, stat tiles,
- * tabs with the section in the URL, and the testimony panel beside the bill.
+ * The bill detail page behind the `billPageV2` flag: header, tabs with the
+ * section in the URL, and the testimony panel beside the bill.
  *
  * On a phone, behind the `billPageJumpLinks` flag, the sections are not
  * tabs: they run down one long page, and the strip's links jump to each.
@@ -169,9 +173,24 @@ function BillPageBody({
   const isBallotMeasure =
     bill.currentCommittee?.id === currentBallotInitiativeCommittee
   const draft = useMemo(() => draftOrigin(bill.history), [bill.history])
-  const rollCalls = useMemo(
-    () => voteRollCalls(bill.history).length,
-    [bill.history]
+  // Every vote the History & votes tab holds: the committees' and the floor's.
+  const votes = useMemo(
+    () =>
+      voteRollCalls(bill.history).length +
+      committeeReports(
+        (
+          bill.content as {
+            CommitteeRecommendations?: CommitteeRecommendation[]
+          }
+        ).CommitteeRecommendations
+      ).reduce((n, report) => n + report.votes.length, 0),
+    [bill.content, bill.history]
+  )
+  // Read once; every count of testimony on the page is of this.
+  const filed = useAllBillTestimony(bill.court, bill.id)
+  const counts = useMemo(
+    () => filed.testimony && countTestimony(filed.testimony),
+    [filed.testimony]
   )
   const lobbying = useBillLobbying()
   // Hearing documents when the bill has them (those from the bill's own
@@ -185,7 +204,7 @@ function BillPageBody({
     return hearings.length || noticed
   }, [bill.hearingIds, bill.history, hearings])
   // The bill's issue and the proposal it is one number of, read once for
-  // the trail under the header, the hearings tile, and the summary, which
+  // the trail under the header, the Hearing section, and the summary, which
   // leaves out the topic tags where the bill's issue stands in for them.
   const { thread, read } = useThreadRead(bill, flags.issuePages)
   const topics = keepsTopicTags(flags, bill, thread, read)
@@ -193,12 +212,7 @@ function BillPageBody({
     thread && thread.heard !== bill.id
       ? { billId: thread.heard, href: thread.href }
       : undefined
-  const organizations =
-    lobbying.status === "ready"
-      ? lobbying.organizations
-      : lobbying.status === "off"
-      ? undefined
-      : 0
+  const proposal = useProposalNow(bill.court, bill.id, thread)
 
   const { tab: requested, filters, rollCallId, setTab } = useBillUrlState()
   const tab: TabKey =
@@ -214,11 +228,23 @@ function BillPageBody({
 
   const tabs: TabSpec[] = [
     { key: "overview" },
-    { key: "testimony", count: bill.testimonyCount ?? 0 },
+    {
+      key: "testimony",
+      count: counts?.testimony.total,
+      also: counts?.cosigns.total
+        ? t("common:bill.cosign_count", { count: counts.cosigns.total })
+        : undefined
+    },
     { key: "hearing", count: hearingCount },
-    { key: "history", count: rollCalls },
+    { key: "history", count: votes },
     ...(flags.lobbyingTable
-      ? [{ key: "lobbying" as const, count: organizations ?? 0 }]
+      ? [
+          {
+            key: "lobbying" as const,
+            count:
+              lobbying.status === "ready" ? lobbying.organizations : undefined
+          }
+        ]
       : []),
     // On the long page the summary leads the Overview, so this is the text.
     long ? { key: "text", labelKey: "tabs.billText" } : { key: "text" }
@@ -230,15 +256,21 @@ function BillPageBody({
         bill={bill}
         draft={draft}
         hearings={hearings}
+        heardAs={heardAs}
         topics={topics}
+        filed={filed}
+        counts={counts}
       />
     ),
-    testimony: <TestimonyTab bill={bill} draft={draft} />,
+    testimony: (
+      <TestimonyTab bill={bill} draft={draft} filed={filed} counts={counts} />
+    ),
     hearing: (
       <HearingTab
         bill={bill}
         draft={draft}
         hearings={hearings}
+        heardAs={heardAs}
         loading={hearingsLoading}
       />
     ),
@@ -300,22 +332,11 @@ function BillPageBody({
           isBallotMeasure={isBallotMeasure}
           draft={draft}
           hearings={hearings}
+          proposal={proposal}
         />
         {/* The way back up to the bill's issue and the proposal it is one
             number of, as on the page this one replaces. */}
         {flags.issuePages && <PartOfThread bill={bill} thread={thread} />}
-        <StatTiles
-          testimony={{
-            total: bill.testimonyCount ?? 0,
-            endorse: bill.endorseCount ?? 0,
-            neutral: bill.neutralCount ?? 0,
-            oppose: bill.opposeCount ?? 0
-          }}
-          hearings={hearingCount}
-          heardAs={heardAs}
-          rollCalls={rollCalls}
-          organizations={organizations}
-        />
         {/* The jump links come before the testimony panel, and stay at the
             top of the window from there down. */}
         {long && <BillTabs tabs={tabs} />}
@@ -324,6 +345,7 @@ function BillPageBody({
             <TestimonyFormPanel
               bill={bill}
               signedOutAsButton={phone === true}
+              writesOn={writesOn(proposal)}
             />
           </div>
           <div style={{ gridArea: "main" }}>

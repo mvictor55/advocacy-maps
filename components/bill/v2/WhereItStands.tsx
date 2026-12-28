@@ -181,6 +181,34 @@ const StatusLine = styled.p`
   }
 `
 
+const Hint = styled.span`
+  .tap {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .tap {
+      display: inline;
+    }
+
+    .hover {
+      display: none;
+    }
+  }
+`
+
+/** How a step shows the Legislature's own wording: under a pointer, or at a
+ * tap where there is none to hover with. */
+function HowToSeeWording() {
+  const { t } = useTranslation("billPage")
+  return (
+    <Hint>
+      <span className="hover">{t("stands.hoverForWording")}</span>
+      <span className="tap">{t("stands.tapForWording")}</span>
+    </Hint>
+  )
+}
+
 /** Wraps `children` in a tooltip holding the Legislature's own wording. */
 function RawLine({
   action,
@@ -205,7 +233,8 @@ function RawLine({
   )
 }
 
-/** The status label with its term, where it has one. */
+/** The status label with its term, where it has one, and the Legislature's own
+ * wording of it. */
 function StatusLabel({ status, court }: { status: Status; court: number }) {
   const { t } = useTranslation("billPage")
   const words = t(stageWords(BILL_PAGE_STATES[status.key]))
@@ -215,14 +244,15 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
       {number}
     </Internal>
   ) : null
+  const recorded = status.action
   switch (status.key) {
     case "law":
       return (
-        <>
+        <RawLine action={recorded}>
           {words}
           {status.chapter && `, ${status.chapter}`}
           {status.inPart && ` (${t(inPartWords)})`}
-        </>
+        </RawLine>
       )
     case "supersededBy": {
       // "Continues as H.4746", the number a link.
@@ -233,7 +263,11 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
           {bill}
           {after}{" "}
           <small>
-            (<Term id="newDraft">{t("terms.newDraft.term")}</Term>)
+            (
+            <Term id="newDraft" recorded={recorded}>
+              {t("terms.newDraft.term")}
+            </Term>
+            )
           </small>
         </>
       )
@@ -241,22 +275,28 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
     case "sentToStudy":
       return (
         <>
-          <Term id="studyOrder">{words}</Term>
+          <Term id="studyOrder" recorded={recorded}>
+            {words}
+          </Term>
           {bill && <> · {bill}</>}
         </>
       )
     case "placedOnFile":
-      return <Term id="placedOnFile">{words}</Term>
+      return (
+        <Term id="placedOnFile" recorded={recorded}>
+          {words}
+        </Term>
+      )
     case "returnedWithAmendment":
-      return <>{t(sentBackAmended)}</>
+      return <RawLine action={recorded}>{t(sentBackAmended)}</RawLine>
     case "inConference":
       return (
-        <Term id="conferenceCommittee">
+        <Term id="conferenceCommittee" recorded={recorded}>
           {conferenceSince(t, formatHistoryDate(status.date))}
         </Term>
       )
     default:
-      return <>{words}</>
+      return <RawLine action={recorded}>{words}</RawLine>
   }
 }
 
@@ -385,7 +425,20 @@ export function WhereItStandsPanel({
 
   const renderStep = (m: Milestone) => {
     const term = m.reached ? stepTerm(m) : undefined
-    const name = term ? <Term id={term}>{stepName(m)}</Term> : stepName(m)
+    const name = (
+      <>
+        {term ? (
+          <Term id={term} recorded={m.action}>
+            {stepName(m)}
+          </Term>
+        ) : (
+          stepName(m)
+        )}
+        {m.reached && m.date && (
+          <span className="date">{formatHistoryDate(m.date)}</span>
+        )}
+      </>
+    )
     const note = noteFor(m)
     return (
       <li
@@ -398,12 +451,7 @@ export function WhereItStandsPanel({
         aria-current={m.key === stands.furthest ? "step" : undefined}
       >
         <span className="name">
-          <RawLine action={m.action}>
-            {name}
-            {m.reached && m.date && (
-              <span className="date">{formatHistoryDate(m.date)}</span>
-            )}
-          </RawLine>
+          {term ? name : <RawLine action={m.action}>{name}</RawLine>}
           {m.rollCall && (
             <span className="date">
               <Link
@@ -457,9 +505,7 @@ export function WhereItStandsPanel({
       )}
       {stands.status && (
         <StatusLine>
-          <RawLine action={stands.status.action}>
-            <StatusLabel status={stands.status} court={bill.court} />
-          </RawLine>
+          <StatusLabel status={stands.status} court={bill.court} />
           {stands.status.date && (
             <small>{formatHistoryDate(stands.status.date)}</small>
           )}
@@ -467,7 +513,7 @@ export function WhereItStandsPanel({
       )}
       <CheckedByPerson bill={bill} />
       <SourceNote>
-        {t("stands.source")}{" "}
+        {t("stands.source")} <HowToSeeWording />{" "}
         <Internal href="/learn/legislative-process">
           {t("terms.learnMore")}
         </Internal>

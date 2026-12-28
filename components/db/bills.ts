@@ -50,6 +50,11 @@ export type Bill = {
   endorseCount: number
   opposeCount: number
   neutralCount: number
+  /** Co-signs, apart from testimony. Missing where there are none. */
+  cosignCount?: number
+  cosignEndorseCount?: number
+  cosignOpposeCount?: number
+  cosignNeutralCount?: number
   nextHearingAt?: Timestamp
   latestTestimonyAt?: Timestamp
   latestTestimonyId?: string

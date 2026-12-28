@@ -106,7 +106,10 @@ export type IssueBill = {
    * that wrote a new draft. */
   sponsor: string | null
   counts: {
+    /** Testimony, and by position. */
     total: number
+    /** Co-signs of that testimony, counted apart. */
+    cosigns: number
     endorse: number
     neutral: number
     oppose: number

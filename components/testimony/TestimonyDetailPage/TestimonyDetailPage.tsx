@@ -13,6 +13,7 @@ import { RevisionHistory } from "./RevisionHistory"
 import { useCurrentTestimonyDetails } from "./testimonyDetailSlice"
 import { TestimonyDetail } from "./TestimonyDetail"
 import { VersionBanner } from "./TestimonyVersionBanner"
+import { isCosign } from "components/testimony/cosign/helpers"
 import { useAuth } from "components/auth"
 import { useMediaQuery } from "usehooks-ts"
 
@@ -62,6 +63,7 @@ export const TestimonyDetailPage: FC<React.PropsWithChildren<unknown>> = () => {
                   })
                 }}
                 isLoading={reportMutation.isLoading}
+                cosign={isCosign(revision)}
               />
             ) : (
               <ReportModal

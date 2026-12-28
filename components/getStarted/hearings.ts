@@ -35,7 +35,10 @@ export type BillRecord = {
   currentCommittee?: string
   /** In milliseconds. */
   nextHearingAt?: number
+  /** Testimony and co-signs added, as the search counts them
+   * (components/search/bills/counts.ts). */
   testimonyCount: number
+  cosignCount?: number
   /** How many pieces of its testimony take each position. */
   endorseCount?: number
   opposeCount?: number
@@ -63,7 +66,7 @@ type HearingRecord = {
 const HEARING_FIELDS =
   "id,eventId,startsAt,committeeCode,committeeName,description,agendaTopics,billNumbers,court,hasVideo"
 export const BILL_FIELDS =
-  "number,title,summary,currentCommittee,nextHearingAt,testimonyCount,endorseCount,opposeCount,neutralCount,primarySponsor,cosponsorCount"
+  "number,title,summary,currentCommittee,nextHearingAt,testimonyCount,cosignCount,endorseCount,opposeCount,neutralCount,primarySponsor,cosponsorCount"
 
 /** As many results as the search gives at once. */
 export const PAGE = 250

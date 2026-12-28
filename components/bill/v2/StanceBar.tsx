@@ -76,15 +76,19 @@ const Swatch = styled.span<{ $color: string }>`
 
 /**
  * Endorse / neutral / oppose as one bar. The bar is an image with a text
- * label; the legend repeats the counts as text.
+ * label; the legend repeats the counts as text. The bar is of testimony
+ * alone; cosigns, where there are any, are counted beside each position in
+ * the legend, and named.
  */
 export function StanceBar({
   counts,
+  cosigns,
   height = 12,
   legend = true,
   className
 }: {
   counts: StanceCounts
+  cosigns?: StanceCounts
   height?: number
   legend?: boolean
   className?: string
@@ -117,6 +121,15 @@ export function StanceBar({
               <Swatch $color={STANCE_COLORS[k]} />
               <Image src={STANCE_ICONS[k]} alt="" aria-hidden="true" />
               <b>{counts[k]}</b> {t(`stance.${k}`)}
+              {!!cosigns?.[k] && (
+                <span>
+                  {t("stance.plusCosigns", {
+                    cosigns: t("common:bill.cosign_count", {
+                      count: cosigns[k]
+                    })
+                  })}
+                </span>
+              )}
             </li>
           ))}
         </Legend>

@@ -17,6 +17,7 @@ import { dateInFuture } from "components/db/events"
 import { useFlags } from "components/featureFlags"
 import { sessionYears } from "components/issues/session"
 import { useTranslation } from "next-i18next"
+import { countsIn } from "./counts"
 
 type BillRecord = {
   number: string
@@ -29,7 +30,9 @@ type BillRecord = {
   city?: string
   court: number
   currentCommittee?: string
+  /** Testimony and co-signs added: see counts.ts. */
   testimonyCount: number
+  cosignCount?: number
   endorseCount: number
   opposeCount: number
   neutralCount: number
@@ -114,6 +117,8 @@ const StyledCard = styled(Card)`
 `
 
 const TestimonyCount = ({ hit }: { hit: Hit<BillRecord> }) => {
+  const { t } = useTranslation("common")
+  const { cosigns } = countsIn(hit)
   return (
     <div className="testimonyCount">
       <FontAwesomeIcon className="endorse" icon={faCheckCircle} />
@@ -122,6 +127,11 @@ const TestimonyCount = ({ hit }: { hit: Hit<BillRecord> }) => {
       {hit.neutralCount}
       <FontAwesomeIcon className="oppose" icon={faTimesCircle} />
       {hit.opposeCount}
+      {cosigns > 0 && (
+        <span className="ms-2">
+          {t("bill.cosign_count", { count: cosigns })}
+        </span>
+      )}
     </div>
   )
 }

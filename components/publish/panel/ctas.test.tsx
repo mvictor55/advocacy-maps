@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom"
 import { render, screen } from "@testing-library/react"
-import { SignedOut } from "./ctas"
+import { CreateTestimony, SignedOut } from "./ctas"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key })
@@ -93,6 +93,39 @@ describe("the testimony panel for a signed-out reader", () => {
     expect(screen.getByRole("link")).toHaveAttribute(
       "href",
       "/login?redirect=%2Fsubmit-testimony%3FbillId%3DH5004%26court%3D194%26step%3Dposition%26ballotQuestionId%3D25-14"
+    )
+  })
+})
+
+describe("the testimony panel of a bill whose proposal has a new number", () => {
+  const writesOn = { id: "S2619", court: 194 }
+  const form = "/submit-testimony?billId=S2619&court=194&step=position"
+
+  it("sends new testimony to the number that carries the proposal now", () => {
+    render(<CreateTestimony writesOn={writesOn} />)
+    expect(screen.getByText("panel.writesOn.title")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "panel.writesOn.label" })
+    ).toHaveAttribute("href", form)
+  })
+
+  it("sends a signed-out reader there too, once they have signed in", () => {
+    mockQuery = { signInResume: "enabled" }
+    render(<SignedOut writesOn={writesOn} />)
+    expect(screen.getByText("panel.writesOn.signIn")).toBeInTheDocument()
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      `/login?redirect=${encodeURIComponent(form)}`
+    )
+  })
+
+  it("is this bill's own otherwise", () => {
+    render(<CreateTestimony />)
+    expect(
+      screen.getByRole("button", { name: "panel.createTestimony.label" })
+    ).toHaveAttribute(
+      "href",
+      "/submit-testimony?billId=H1234&court=194&step=position"
     )
   })
 })

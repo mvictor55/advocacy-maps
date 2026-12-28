@@ -25,6 +25,8 @@ import { DraftOrigin } from "./newDraft"
 import { BillHearing, heardWith } from "./useBillHearings"
 import LearnBreadcrumb from "components/learn/LearnBreadcrumb"
 import { SectionLink } from "./SectionLink"
+import type { ProposalNow } from "components/issues/proposalNow"
+import { ProposalNowLines } from "./ProposalNow"
 import { hearingOnRecord, useStandsSummary } from "./WhereItStands"
 
 /** The Legislature's `Type` for a sponsor that is a committee, and for a
@@ -182,13 +184,16 @@ export function BillHeader({
   bill,
   isBallotMeasure,
   draft,
-  hearings
+  hearings,
+  proposal
 }: {
   bill: Bill
   isBallotMeasure: boolean
   draft?: DraftOrigin
   /** The bill's hearing documents, once loaded. */
   hearings?: BillHearing[]
+  /** The proposal the bill is one number of, once read. */
+  proposal?: ProposalNow | null
 }) {
   const { t } = useTranslation(["billPage", "common"])
   const flags = useFlags()
@@ -248,7 +253,15 @@ export function BillHeader({
           <Title>{bill.content.Title}</Title>
         </div>
         <FlagColumn>
-          {latest && (
+          {/* The bill's own status alone reads as the end of it where the
+              proposal has gone on under another number. */}
+          {proposal?.moved ? (
+            <ProposalNowLines
+              billId={bill.id}
+              stands={summary.text}
+              proposal={proposal}
+            />
+          ) : latest ? (
             <OverlayTrigger
               placement="bottom"
               overlay={
@@ -263,7 +276,7 @@ export function BillHeader({
             >
               <StatusFlag tabIndex={0}>{summary.text}</StatusFlag>
             </OverlayTrigger>
-          )}
+          ) : null}
           {flags.notifications && user && <FollowBillButton bill={bill} />}
         </FlagColumn>
       </TopRow>

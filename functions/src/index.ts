@@ -51,8 +51,7 @@ export {
   syncTestimonyToSearchIndex,
   upgradeTestimonySearchIndex,
   resolveReportV2 as adminResolveReportV2,
-  syncTestimonyToVectorIndex,
-  withdrawCosign
+  syncTestimonyToVectorIndex
 } from "./testimony"
 export {
   alertTestifiersOfBillChanges,

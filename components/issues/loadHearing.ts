@@ -87,6 +87,7 @@ const threadBill = (id: string, title: string, bill?: Bill): ThreadBill => {
     branches: history.map(h => h.Branch),
     lastDate: history[history.length - 1]?.Date ?? null,
     testimony: bill?.testimonyCount ?? 0,
+    cosigns: bill?.cosignCount ?? 0,
     city: bill?.city ?? null
   }
 }
