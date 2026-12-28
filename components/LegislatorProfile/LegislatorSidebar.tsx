@@ -56,6 +56,12 @@ export const SidebarLink = styled(links.Internal)`
   display: block;
   text-align: center;
   text-decoration: none;
+
+  /* On a phone, tall enough to press with a thumb. */
+  @media (max-width: 767.98px) {
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
 `
 
 export const SidebarTitle = styled.div`

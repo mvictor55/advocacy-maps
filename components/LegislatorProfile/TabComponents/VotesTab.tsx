@@ -33,6 +33,7 @@ import {
   Source,
   TALLY_COLORS,
   TallyBar,
+  tapTarget,
   Toggle,
   Tone
 } from "../ProfileUi"
@@ -72,6 +73,11 @@ const Vote = styled.li`
   .legend {
     font-size: 0.8125rem;
     color: var(--maple-text-body);
+  }
+
+  /* The official roll call, a link on its own line. */
+  .pdf {
+    ${tapTarget}
   }
 
   @media (max-width: 767.98px) {
@@ -326,7 +332,11 @@ function FloorVotes({
                       </>
                     )}
                     {pdf && (
-                      <External href={pdf} style={{ fontSize: "0.875rem" }}>
+                      <External
+                        href={pdf}
+                        className="pdf"
+                        style={{ fontSize: "0.875rem" }}
+                      >
                         {t("record.votes.pdf")}
                       </External>
                     )}

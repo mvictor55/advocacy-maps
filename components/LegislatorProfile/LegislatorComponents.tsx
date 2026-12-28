@@ -12,11 +12,8 @@ export const formatPhoneNumber = (value: string) => {
   if (phoneNumberLength < 7) {
     return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(3)}`
   }
-  return `
-      (${phoneNumber.slice(0, 3)})
-       ${phoneNumber.slice(3, 6)}-
-       ${phoneNumber.slice(6, 10)}
-    `
+  const exchange = phoneNumber.slice(3, 6)
+  return `(${phoneNumber.slice(0, 3)}) ${exchange}-${phoneNumber.slice(6, 10)}`
 }
 
 export const SubmitButton = styled.button`

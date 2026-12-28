@@ -4,6 +4,7 @@ import styled from "styled-components"
 
 import { Col } from "../../bootstrap"
 import { SidebarBlock, SidebarLink, SidebarTitle } from "../LegislatorSidebar"
+import { tapTarget } from "../ProfileUi"
 
 import { useUpcomingEvents } from "components/db/events"
 import { EventData } from "components/HearingsScheduled"
@@ -29,6 +30,7 @@ const EventTitle = styled.div`
 
   a {
     color: inherit;
+    ${tapTarget}
   }
 `
 

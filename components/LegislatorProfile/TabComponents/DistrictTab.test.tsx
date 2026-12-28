@@ -40,7 +40,13 @@ describe("DistrictTab", () => {
       />
     )
 
-    expect(screen.getAllByText("9th Hampden District")).toHaveLength(2)
+    // One heading for the district, under the page's own (the legislator's
+    // name), and no map placeholder.
+    expect(
+      screen.getByRole("heading", { level: 2, name: "9th Hampden District" })
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole("heading")).toHaveLength(1)
+    expect(screen.queryByText(/Coming soon/)).not.toBeInTheDocument()
     expect(
       screen.getByText("West Springfield & Springfield")
     ).toBeInTheDocument()
