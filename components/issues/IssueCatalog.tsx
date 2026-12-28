@@ -100,6 +100,16 @@ const SearchForm = styled.form`
     outline: 2px solid var(--maple-focus-ring);
     outline-offset: 2px;
   }
+  /* On a phone the button goes under the box: beside it, the box is too
+     narrow for its hint ("Subject or bill numb"). */
+  @media (max-width: 29.99rem) {
+    flex-wrap: wrap;
+
+    input,
+    button {
+      flex: 1 1 100%;
+    }
+  }
 `
 
 const Try = styled.p`

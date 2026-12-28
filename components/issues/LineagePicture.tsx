@@ -6,7 +6,13 @@ import { DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
 import { formatDate } from "./IssueDetails"
-import { LineageChart, scaleOf } from "./lineageChart"
+import {
+  DAY_ON_PHONE,
+  daysOnOneLine,
+  LEAST_ACROSS,
+  LineageChart,
+  scaleOf
+} from "./lineageChart"
 import { Why } from "./parts"
 
 /** A row's height in rem: tall enough to tap its bill number. */
@@ -41,13 +47,16 @@ const Slide = styled.div`
   }
 `
 
+/** Where the chart has the room to label every marked day. */
+const ROOMY = "(min-width: 48rem)"
+
 /** The width a marked day is sure of: less on a phone, so that a thread
  * of half a dozen such days still fits one. */
 const Plot = styled.div`
   position: relative;
-  --day: 1.875rem;
+  --day: ${DAY_ON_PHONE / 16}rem;
 
-  @media (min-width: 48rem) {
+  @media ${ROOMY} {
     --day: 2.75rem;
   }
 `
@@ -56,12 +65,16 @@ const Plot = styled.div`
  * don't run into each other. */
 const Days = styled.div`
   position: relative;
+  display: none;
   height: 3.75rem;
   margin: 0 ${PAD} 0 calc(${LABEL} + ${PAD});
   font-size: 0.75rem;
   line-height: 1.25rem;
   color: var(--maple-text-muted);
 
+  @media ${ROOMY} {
+    display: block;
+  }
   span {
     position: absolute;
     top: 0;
@@ -79,6 +92,16 @@ const Days = styled.div`
   }
   span[data-edge="end"] {
     transform: translateX(-100%);
+  }
+`
+
+/** On a phone, the dates there is room for on one line (daysOnOneLine). */
+const FewDays = styled(Days)`
+  display: block;
+  height: 1.75rem;
+
+  @media ${ROOMY} {
+    display: none;
   }
 `
 
@@ -286,7 +309,9 @@ export function LineagePicture({
       >
         <Plot
           style={{
-            minWidth: `calc(${LABEL} + ${PAD} + ${PAD} + ${knots.length} * var(--day))`
+            minWidth: `calc(${LABEL} + ${PAD} + ${PAD} + max(${
+              knots.length
+            } * var(--day), ${LEAST_ACROSS / 16}rem))`
           }}
         >
           <Days aria-hidden="true">
@@ -309,6 +334,24 @@ export function LineagePicture({
               </span>
             ))}
           </Days>
+          <FewDays aria-hidden="true">
+            {daysOnOneLine(knots, hearingDay ? [hearingDay] : []).map(day => (
+              <span
+                key={day.date}
+                style={{
+                  left: pct(day.at),
+                  transform: `translateX(-${pct(day.at)})`
+                }}
+              >
+                {day.year
+                  ? fullDate(day.date)
+                  : formatDate(DateTime.fromISO(day.date), i18n.language, {
+                      month: "short",
+                      day: "numeric"
+                    })}
+              </span>
+            ))}
+          </FewDays>
           <Rows>
             {chart.rows.map(row => {
               const now = row.id === carriedBy
