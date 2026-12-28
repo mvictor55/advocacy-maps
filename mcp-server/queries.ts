@@ -130,6 +130,13 @@ export async function getEmbedding(
   return embedding
 }
 
+/** How many people co-signed testimony on a bill, by position. */
+const cosignCountsOf = (data: any) => ({
+  support: (data.cosignEndorseCount as number) ?? 0,
+  oppose: (data.cosignOpposeCount as number) ?? 0,
+  neutral: (data.cosignNeutralCount as number) ?? 0
+})
+
 /**
  * Shape a raw Firestore bill document into a compact, model-friendly object.
  *
@@ -167,6 +174,8 @@ export function shapeBill(doc: any, includeFullText: boolean): object {
     opposeCount: data.opposeCount ?? 0,
     neutralCount: data.neutralCount ?? 0,
     testimonyCount: data.testimonyCount ?? 0,
+    // People who co-signed someone's testimony, not counted as testimony.
+    cosignCounts: cosignCountsOf(data),
     latestAction: history.length > 0 ? history[history.length - 1] : null,
     similar: data.similar ?? [],
     nextHearingAt: data.nextHearingAt ?? null
@@ -1636,6 +1645,7 @@ export function billStatus(doc: any, court: number) {
       oppose: (data.opposeCount as number) ?? 0,
       neutral: (data.neutralCount as number) ?? 0
     },
+    cosignCounts: cosignCountsOf(data),
     latestAction: lastOf(history),
     recentHistory: history.slice(-6),
     nextHearingAt: iso(data.nextHearingAt),

@@ -3,11 +3,15 @@ import { Button, ButtonProps, Image } from "react-bootstrap"
 import styled from "styled-components"
 import { SignInWithButton, useAuth } from "../../auth"
 import { signInHref, useSignInResumeFlag } from "../../auth/signInResume"
+import { formatBillId } from "../../formatting"
 import { Wrap } from "../../links"
 import { formUrl, usePublishState } from "../hooks"
 import { useTranslation } from "next-i18next"
 
 export type PanelCtaVariant = "default" | "ballotQuestion"
+
+/** The bill new testimony goes on, where it isn't the page's own. */
+export type WritesOn = { id: string; court: number }
 
 const Styled = styled.div`
   display: flex;
@@ -59,11 +63,16 @@ const CompactPanel = ({
   </div>
 )
 
-const OpenForm = ({ label, ...props }: { label: string } & ButtonProps) => {
+const OpenForm = ({
+  label,
+  writesOn,
+  ...props
+}: { label: string; writesOn?: WritesOn } & ButtonProps) => {
   const { bill, ballotQuestionId } = usePublishState()
   if (!bill) return null
+  const on = writesOn ?? bill
   return (
-    <Wrap href={formUrl(bill.id, bill.court, "position", ballotQuestionId)}>
+    <Wrap href={formUrl(on.id, on.court, "position", ballotQuestionId)}>
       <Button variant="primary" {...props}>
         {label}
       </Button>
@@ -72,16 +81,24 @@ const OpenForm = ({ label, ...props }: { label: string } & ButtonProps) => {
 }
 
 export const CreateTestimony = ({
-  variant = "default"
+  variant = "default",
+  writesOn
 }: {
   variant?: PanelCtaVariant
+  writesOn?: WritesOn
 }) => {
   const { t } = useTranslation("testimony")
   const namespace =
     variant === "ballotQuestion" ? "ballotQuestion.panel" : "panel"
+  const names = writesOn && { bill: formatBillId(writesOn.id) }
   const cta = (
     <OpenForm
-      label={t(`${namespace}.createTestimony.label`)}
+      writesOn={writesOn}
+      label={
+        names
+          ? t("panel.writesOn.label", names)
+          : t(`${namespace}.createTestimony.label`)
+      }
       className={
         variant === "ballotQuestion"
           ? "w-100 py-2 small fw-semibold"
@@ -93,7 +110,14 @@ export const CreateTestimony = ({
   return variant === "ballotQuestion" ? (
     <CompactPanel cta={cta} />
   ) : (
-    <Cta title={t(`${namespace}.createTestimony.title`)} cta={cta} />
+    <Cta
+      title={
+        names
+          ? t("panel.writesOn.title", names)
+          : t(`${namespace}.createTestimony.title`)
+      }
+      cta={cta}
+    />
   )
 }
 
@@ -133,12 +157,14 @@ export const CompleteTestimony = ({
 
 export const SignedOut = ({
   variant = "default",
-  asButton = false
+  asButton = false,
+  writesOn
 }: {
   variant?: PanelCtaVariant
   /** The panel as its button alone, carrying the panel's title: the new
    * bill page at phone width, where the full panel fills the screen. */
   asButton?: boolean
+  writesOn?: WritesOn
 }) => {
   const { t } = useTranslation("testimony")
   const namespace =
@@ -146,15 +172,18 @@ export const SignedOut = ({
   const title =
     variant === "ballotQuestion"
       ? t(`${namespace}.createTestimony.title`)
+      : writesOn
+      ? t("panel.writesOn.signIn", { bill: formatBillId(writesOn.id) })
       : t("panel.signedOut.title")
   // With signInResume on, the button leads to the log-in page for this
   // testimony, and from there to the form, in place of the sign-in window
   // that leaves the reader on this page (components/auth/signInResume.ts).
   const { bill, ballotQuestionId } = usePublishState()
   const resume = useSignInResumeFlag()
+  const on = writesOn ?? bill
   const href =
-    resume && bill
-      ? signInHref(formUrl(bill.id, bill.court, "position", ballotQuestionId))
+    resume && on
+      ? signInHref(formUrl(on.id, on.court, "position", ballotQuestionId))
       : undefined
   const cta =
     variant === "ballotQuestion" ? (

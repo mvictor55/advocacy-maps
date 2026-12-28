@@ -43,7 +43,8 @@ const ponds: Proposal = {
   end: null,
   local: false,
   last: "",
-  testimony: 2
+  testimony: 2,
+  cosigns: 0
 }
 
 const menuItem = (id: number, label: string) => ({

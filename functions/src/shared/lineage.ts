@@ -26,6 +26,8 @@ export type ThreadBill = {
   branches?: string[]
   /** How many pieces of testimony on MAPLE the bill has, where read. */
   testimony?: number
+  /** Co-signs of that testimony, counted apart. */
+  cosigns?: number
   /** The city or town the Legislature lists the bill under, for a bill about
    * one place; none for any other bill, or where it was not read. */
   city?: string | null

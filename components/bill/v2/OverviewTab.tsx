@@ -5,6 +5,7 @@ import { useTranslation } from "next-i18next"
 import { isCurrentCourt } from "functions/src/shared"
 import { useAuth } from "components/auth"
 import { useFlags } from "components/featureFlags"
+import { isCosign } from "components/testimony/cosign/helpers"
 import { groupFormLetters } from "components/testimony/formLetters"
 import { useMemo } from "react"
 import { BillTestimonyCard } from "./BillTestimonyCard"
@@ -13,8 +14,10 @@ import { DraftOrigin } from "./newDraft"
 import { SectionLink } from "./SectionLink"
 import { Muted, PanelSection, SourceNote } from "./SourceNote"
 import { StanceBar } from "./StanceBar"
+import { HeardAs, HeardAsNote } from "./HeardAsNote"
+import { BillCounts, tallyWords } from "./testimonyCounts"
 import { applyTestimonyFilters, groupLetters } from "./testimonyFilters"
-import { useAllBillTestimony } from "./useAllBillTestimony"
+import { BillTestimony, MAX_TESTIMONY } from "./useAllBillTestimony"
 import { useBillUrlState } from "./useBillUrlState"
 import { formatHearingDate, formatHistoryDate } from "./dates"
 import { BillHearing, heardWith } from "./useBillHearings"
@@ -25,8 +28,6 @@ import { hearingOnRecord, WhereItStandsPanel } from "./WhereItStands"
 const OVERVIEW_LETTERS = 3
 /** At phone width, so the Overview stays short. */
 const OVERVIEW_LETTERS_PHONE = 2
-/** The Overview reads one page of the newest testimony, not the whole set. */
-const OVERVIEW_PAGE = 100
 
 /**
  * The page's first section: the summary, as the page this one replaces
@@ -38,18 +39,27 @@ export function OverviewTab({
   bill,
   draft,
   hearings,
+  heardAs,
+  filed,
+  counts,
   topics = true
 }: {
   bill: Bill
   draft?: DraftOrigin
   /** The bill's hearing documents, once loaded. */
   hearings?: BillHearing[]
+  /** The number its proposal was heard under, where not its own. */
+  heardAs?: HeardAs
+  /** The bill's testimony as the page has read it, and counted. */
+  filed: BillTestimony
+  counts?: BillCounts
   /** Whether the summary shows the bill's topics (SummaryPanel). */
   topics?: boolean
 }) {
   const { t } = useTranslation(["billPage", "common"])
   const long = useBillUrlState().layout === "sections"
-  const total = bill.testimonyCount ?? 0
+  const total = counts?.testimony.total ?? 0
+  const cosigned = counts?.cosigns.total ?? 0
   const hearingSoon =
     bill.nextHearingAt && dateInFuture(bill.nextHearingAt)
       ? fromUnixTime(bill.nextHearingAt.seconds)
@@ -60,18 +70,14 @@ export function OverviewTab({
     : (bill.hearingIds?.length ?? 0) > 0
   const { hasHearing, hearingIso } = hearingOnRecord(bill, hearings)
   const { user } = useAuth()
-  const { testimony } = useAllBillTestimony(
-    bill.court,
-    bill.id,
-    total > 0 && !long,
-    OVERVIEW_PAGE
-  )
+  const { testimony, error } = filed
   const { formLetterGroups } = useFlags()
   // The reader's own first, then the newest; one per author; a form letter
   // sent by many people shown once.
   const letters = useMemo(() => {
+    if (long) return []
     const list = applyTestimonyFilters(
-      testimony ?? [],
+      (testimony ?? []).filter(t => !isCosign(t)),
       { role: "all", sort: "newest" },
       user?.uid
     )
@@ -87,32 +93,27 @@ export function OverviewTab({
         senders: sent.find(g => g.members.includes(group.representative))
           ?.members
       }))
-  }, [testimony, user?.uid, formLetterGroups])
+  }, [long, testimony, user?.uid, formLetterGroups])
 
   return (
     <>
       {hasSummary(bill, topics) && <SummaryPanel bill={bill} topics={topics} />}
 
       <PanelSection title={t("billPage:stance.title")}>
-        {total > 0 ? (
+        {!counts ? (
+          <Muted>
+            {t(
+              error
+                ? "billPage:testimony.loadError"
+                : "billPage:testimony.loading"
+            )}
+          </Muted>
+        ) : total + cosigned > 0 ? (
           <>
             <Muted className="mb-2">
-              {t("billPage:stance.count", { count: total })}
+              {tallyWords(t, { testimony: total, cosigns: cosigned })}
             </Muted>
-            <StanceBar
-              counts={{
-                endorse: bill.endorseCount ?? 0,
-                neutral: bill.neutralCount ?? 0,
-                oppose: bill.opposeCount ?? 0
-              }}
-            />
-            {letters.length === 0 && !long && (
-              <p className="mt-3 mb-0">
-                <SectionLink tab="testimony">
-                  {t("billPage:overview.seeAll", { count: total })}
-                </SectionLink>
-              </p>
-            )}
+            <StanceBar counts={counts.testimony} cosigns={counts.cosigns} />
           </>
         ) : draft ? (
           <DraftNote bill={bill} draft={draft} about="testimony" />
@@ -152,7 +153,7 @@ export function OverviewTab({
                 letter={
                   group.senders && {
                     senders: group.senders,
-                    atLeast: total > OVERVIEW_PAGE
+                    atLeast: (testimony?.length ?? 0) >= MAX_TESTIMONY
                   }
                 }
               />
@@ -170,15 +171,18 @@ export function OverviewTab({
         </PanelSection>
       )}
 
-      {!long && (hearingSoon || hasHearings || draft) && (
+      {!long && (hearingSoon || hasHearings || draft || heardAs) && (
         <PanelSection title={t("billPage:overview.hearingTitle")}>
           {hearingSoon && (
             <Muted>
               {t("common:bill.hearing_scheduled_for", { date: hearingSoon })}
             </Muted>
           )}
-          {!hearingSoon && !hasHearings && draft && (
-            <DraftNote bill={bill} draft={draft} about="hearing" />
+          {!hearingSoon && !hasHearings && (
+            <>
+              {draft && <DraftNote bill={bill} draft={draft} about="hearing" />}
+              <HeardAsNote heardAs={heardAs} />
+            </>
           )}
           {hasHearings &&
             hearings?.map(h => (

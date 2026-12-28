@@ -194,7 +194,13 @@ describe("loadIssuePage", () => {
     const [s20, h10] = safety.groups[0].bills
 
     expect(safety.testimonyCount).toBe(5)
-    expect(h10.counts).toEqual({ total: 2, endorse: 2, neutral: 0, oppose: 0 })
+    expect(h10.counts).toEqual({
+      total: 2,
+      cosigns: 0,
+      endorse: 2,
+      neutral: 0,
+      oppose: 0
+    })
     expect(s20.latestAction).toEqual({
       date: "2025-06-16T00:00:00",
       branch: "Senate",

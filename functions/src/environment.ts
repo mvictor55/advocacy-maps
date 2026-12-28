@@ -19,10 +19,9 @@ export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
 
 /**
  * Whether a person may cosign testimony on a bill, as they already can on a
- * committee of conference, and withdraw that cosign. The website's feature
- * flags do not reach Cloud Functions, so this is set per project in
- * `functions/.env.<project>` as `BILL_COSIGNS`. Anything but "on" keeps
- * cosigning to conferences only.
+ * committee of conference. The website's feature flags do not reach Cloud
+ * Functions, so this is set per project in `functions/.env.<project>` as
+ * `BILL_COSIGNS`. Anything but "on" keeps cosigning to conferences only.
  */
 export const billCosignsEnabled = () => process.env.BILL_COSIGNS === "on"
 

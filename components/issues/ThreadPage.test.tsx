@@ -65,7 +65,7 @@ const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
   court: 194,
   title: TITLE,
   sponsor: null,
-  counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
+  counts: { total: 0, cosigns: 0, endorse: 0, neutral: 0, oppose: 0 },
   latestAction: null,
   outcome: null,
   continuedIn: null,

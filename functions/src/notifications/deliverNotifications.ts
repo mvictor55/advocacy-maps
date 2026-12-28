@@ -261,7 +261,28 @@ export const buildDigestData = async (
     const stance =
       CONFERENCE_STANCES[notification.position as ConferencePosition]
 
-    if (notification.isBillMatch) {
+    // On a bill a cosign is told apart from testimony; a conference counts
+    // the two together.
+    const cosigned = !!notification.cosignOf && !notification.conferenceId
+
+    if (notification.isBillMatch && cosigned) {
+      const bill = (billsById[notification.billId] ??= {
+        billId: notification.billId,
+        billName: notification.header,
+        billCourt: notification.court,
+        endorseCount: 0,
+        neutralCount: 0,
+        opposeCount: 0
+      })
+      const cosigns = (bill.cosigns ??= {
+        total: 0,
+        endorse: 0,
+        neutral: 0,
+        oppose: 0
+      })
+      cosigns.total++
+      cosigns[notification.position as Position]++
+    } else if (notification.isBillMatch) {
       if (billsById[notification.billId]) {
         const bill = billsById[notification.billId]
 
@@ -302,18 +323,15 @@ export const buildDigestData = async (
             }
           : { position: notification.position as Position })
       }
-      if (usersById[notification.authorUid]) {
-        const user = usersById[notification.authorUid]
-        user.bills.push(billResult)
-        user.newTestimonyCount++
-      } else {
-        usersById[notification.authorUid] = {
-          userId: notification.authorUid,
-          userName: notification.subheader,
-          bills: [billResult],
-          newTestimonyCount: 1
-        }
-      }
+      const user = (usersById[notification.authorUid] ??= {
+        userId: notification.authorUid,
+        userName: notification.subheader,
+        bills: [],
+        newTestimonyCount: 0
+      })
+      user.bills.push(billResult)
+      if (cosigned) user.newCosignCount = (user.newCosignCount ?? 0) + 1
+      else user.newTestimonyCount++
     }
 
     if (notification.isBallotQuestionMatch && notification.ballotQuestionId) {
@@ -365,14 +383,13 @@ export const buildDigestData = async (
     }
   })
 
-  const bills = Object.values(billsById).sort((a, b) => {
-    return (
-      b.endorseCount +
-      b.neutralCount +
-      b.opposeCount -
-      (a.endorseCount + a.neutralCount + a.opposeCount)
-    )
-  })
+  // The most talked about first, testimony and cosigns added.
+  const inputOn = (bill: BillDigest) =>
+    bill.endorseCount +
+    bill.neutralCount +
+    bill.opposeCount +
+    (bill.cosigns?.total ?? 0)
+  const bills = Object.values(billsById).sort((a, b) => inputOn(b) - inputOn(a))
 
   const users = Object.values(usersById)
     .map(userDigest => {
@@ -381,7 +398,12 @@ export const buildDigestData = async (
         bills: userDigest.bills.slice(0, NUM_TESTIMONIES_TO_DISPLAY)
       }
     })
-    .sort((a, b) => b.newTestimonyCount - a.newTestimonyCount)
+    .sort(
+      (a, b) =>
+        b.newTestimonyCount +
+        (b.newCosignCount ?? 0) -
+        (a.newTestimonyCount + (a.newCosignCount ?? 0))
+    )
 
   const ballotQuestions = Object.values(ballotQuestionsById).sort((a, b) => {
     return (

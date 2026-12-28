@@ -26,7 +26,12 @@ const record = (
   id: string,
   title: string,
   lines: [string, string][],
-  over: { lastDate?: string; testimony?: number; city?: string } = {}
+  over: {
+    lastDate?: string
+    testimony?: number
+    cosigns?: number
+    city?: string
+  } = {}
 ) => ({
   id,
   title,
@@ -43,7 +48,7 @@ const bills = new Map(
       "H1",
       "An Act about ponds",
       [["House", "Accompanied a new draft, see H90"]],
-      { testimony: 2 }
+      { testimony: 2, cosigns: 5 }
     ),
     record(
       "H90",
@@ -114,7 +119,8 @@ describe("listProposals", () => {
       end: null,
       local: false,
       last: "2026-03-01T00:00:00",
-      testimony: 3
+      testimony: 3,
+      cosigns: 5
     })
   })
 

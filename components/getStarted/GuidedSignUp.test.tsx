@@ -1147,6 +1147,38 @@ describe("GuidedSignUpView", () => {
     )
   })
 
+  it("leads a person who chose an issue, and no bill, to the issue's page", () => {
+    const issuePage = "/issues/194/housing"
+    const named = { name: "done.toIssue(issues.housing)" }
+    const chose = { step: "done", topic: "housing", issue: "housing" } as const
+    const first = render(view({ ...chose, issuePage, authenticated: true }))
+    expect(
+      screen.getByText("done.findInIssue(issues.housing)")
+    ).toBeInTheDocument()
+    expect(screen.queryByText("done.findBill")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("link", named)).toHaveLength(1)
+    expect(screen.getByRole("link", named)).toHaveClass("btn-primary")
+    expect(screen.getByRole("link", named)).toHaveAttribute("href", issuePage)
+    // The topic's bills are still one press away.
+    expect(
+      screen.getByRole("link", { name: "done.topicBills(topics.housing)" })
+    ).not.toHaveClass("btn-primary")
+    first.unmount()
+
+    // With a bill chosen, or no account yet, the page has another first thing
+    // to do, and the issue is in the list.
+    for (const props of [{ bill: BILL, authenticated: true }, {}]) {
+      const { unmount } = render(view({ ...chose, issuePage, ...props }))
+      expect(screen.getByRole("link", named)).not.toHaveClass("btn-primary")
+      unmount()
+    }
+
+    // Where the issue pages are off there is no page to lead to.
+    render(view({ ...chose, authenticated: true }))
+    expect(screen.queryByRole("link", named)).not.toBeInTheDocument()
+    expect(screen.getByText("done.findBill")).toBeInTheDocument()
+  })
+
   it("links to the hearings only where the hearings page is on", () => {
     const { unmount } = render(view({ step: "done" }))
     expect(

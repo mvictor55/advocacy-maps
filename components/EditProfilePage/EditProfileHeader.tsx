@@ -22,7 +22,9 @@ export const EditProfileHeader = ({
       <Col className={`align-self-end`}>
         <h1 className={`display-3`}>{t("header")}</h1>
       </Col>
-      <Col xs={12} md={2} className={`d-grid gap-2`}>
+      {/* As wide as its longest label, which two of twelve columns are not
+          on a tablet. */}
+      <Col xs={12} md="auto" className={`d-grid gap-2`}>
         <OutlineButton
           className={`py-1`}
           label={t("settings")}

@@ -237,6 +237,7 @@ export const TestimonyItem = ({
             onClose={() => setIsReporting(false)}
             onReport={report => reportMutation.mutate({ report, testimony })}
             isLoading={reportMutation.isLoading}
+            cosign={isCosign}
           />
         ) : (
           <ReportModal

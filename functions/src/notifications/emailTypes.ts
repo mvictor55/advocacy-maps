@@ -1,12 +1,22 @@
 import { Frequency } from "../auth/types"
 
+/** New cosigns of testimony on a bill, told apart from new testimony. */
+export type CosignsDigest = {
+  total: number
+  endorse: number
+  neutral: number
+  oppose: number
+}
 export type BillDigest = {
   billId: string
   billName: string
   billCourt: string
+  /** New testimony, by position. */
   endorseCount: number
   neutralCount: number
   opposeCount: number
+  /** Set only where someone cosigned. */
+  cosigns?: CosignsDigest
 }
 export type Position = "endorse" | "neutral" | "oppose"
 export type BillResult = {
@@ -23,6 +33,9 @@ export type UserDigest = {
   userName: string
   bills: BillResult[]
   newTestimonyCount: number // displayed bills are capped at 6
+  /** Testimony by others on bills that they cosigned, which the bills above
+   * include. Set only where they did. */
+  newCosignCount?: number
 }
 export type BallotQuestionDigest = {
   ballotQuestionId: string

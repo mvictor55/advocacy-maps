@@ -25,6 +25,8 @@ export type BillHit = {
   summary: string | null
   committee: string | null
   testimonyCounts: { support: number; oppose: number; neutral: number }
+  /** People who co-signed someone else's testimony, not counted as testimony. */
+  cosignCounts: { support: number; oppose: number; neutral: number }
   /** The last entry in the bill's history. A bill folded into a new draft says so here ("Accompanied a new draft, see S2549"); get_bill follows it. */
   latestAction: { date: string | null; action: string } | null
 }
@@ -102,6 +104,7 @@ export function mcpBill(b: any): BillHit {
       oppose: b.opposeCount ?? 0,
       neutral: b.neutralCount ?? 0
     },
+    cosignCounts: b.cosignCounts ?? { support: 0, oppose: 0, neutral: 0 },
     latestAction: b.latestAction
       ? {
           date: b.latestAction.Date ?? null,

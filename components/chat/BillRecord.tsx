@@ -13,6 +13,8 @@ export type ChatBill = {
   primarySponsor: string | null
   committee: string | null
   testimonyCounts: TestimonyCounts
+  /** People who co-signed someone's testimony, apart from testimony. */
+  cosignCounts?: TestimonyCounts
   /** The last entry in the bill's history, as the Legislature worded it. */
   latestAction?: { date: string | null; action: string } | null
 }
@@ -132,7 +134,10 @@ export function BillRecord({ bill }: { bill: ChatBill }) {
           )}
         </Meta>
       )}
-      <TestimonySplit counts={bill.testimonyCounts} />
+      <TestimonySplit
+        counts={bill.testimonyCounts}
+        cosigns={bill.cosignCounts}
+      />
       <Open>
         {t("record.open", { bill: number })}
         <ChevronIcon />
