@@ -14,6 +14,7 @@ import {
 } from "./loadHearing"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
 import type { Stage } from "./stage"
+import { End, endOf } from "./standing"
 import { SynthesisRecord, synthesisFor } from "./synthesis"
 import { compareTexts, TextComparison } from "./textChanges"
 import type { IssueConference, IssueHearing } from "./types"
@@ -36,6 +37,8 @@ export type ThreadNeighbor = {
   title: string
   billId: string
   stage: Stage
+  /** How it was set aside, where it was (standing.ts). */
+  end: End | null
 }
 
 export type ThreadPageProps = {
@@ -241,7 +244,8 @@ export async function loadThreadPage(
         id: t.id,
         title: t.carriedBy.title,
         billId: t.carriedBy.id,
-        stage: t.stage
+        stage: t.stage,
+        end: endOf(t)
       })
     )
 

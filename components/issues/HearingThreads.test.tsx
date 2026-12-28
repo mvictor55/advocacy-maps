@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
-import { HearingThreads, shortTitle } from "./HearingThreads"
-import type { HearingPageProps, ThreadView } from "./loadHearing"
-import type { IssueBill } from "./types"
+import { HearingThreads } from "./HearingThreads"
+import type { HearingPageProps } from "./loadHearing"
+import type { Proposal } from "./proposals"
+import { shortTitle } from "./shortTitle"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -12,6 +13,14 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+jest.mock("next/router", () => ({
+  useRouter: () => ({
+    query: {},
+    isReady: true,
+    pathname: "/issues",
+    replace: jest.fn()
+  })
+}))
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../hearing/hearing", () => ({
   fetchHearingData: jest.fn(),
@@ -20,56 +29,30 @@ jest.mock("../hearing/hearing", () => ({
   formatTotalSeconds: () => "0"
 }))
 
-const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
-  id,
-  court: 194,
-  title: `An Act about ${id}`,
-  counts: { total: 0, endorse: 0, neutral: 0, oppose: 0 },
-  latestAction: null,
-  outcome: null,
-  continuedIn: null,
-  ...over
-})
-
-const ponds: ThreadView = {
+const ponds: Proposal = {
   id: "H10",
-  carriedBy: bill("S77", { title: "An Act about pond safety" }),
-  heard: [bill("H10"), bill("S20")],
-  later: [bill("S77", { title: "An Act about pond safety" })],
-  links: [
-    {
-      kind: "lineage",
-      from: "H10",
-      to: "S77",
-      action: "Accompanied a new draft, see S77"
-    },
-    { kind: "title", from: "S20", to: "H10" }
-  ],
+  hearingId: 1,
+  billId: "S77",
+  title: "An Act relative to pond safety",
+  heardAs: [],
+  numbers: ["H10", "S20", "S77"],
+  heardCount: 2,
+  hearings: [1],
   stage: "reported",
-  testimony: [
-    {
-      id: "t1",
-      author: "River Stone",
-      position: "endorse",
-      bills: ["H10", "S20"],
-      // Noon in Boston on June 2, 2025.
-      publishedAt: Date.UTC(2025, 5, 2, 16),
-      excerpt: "Ponds need lifeguards."
-    }
-  ],
-  testimonyCount: 2
+  end: null,
+  local: false,
+  last: "",
+  testimony: 2
 }
 
-const docks: ThreadView = {
-  id: "H30",
-  carriedBy: bill("H30", { title: "An Act about docks" }),
-  heard: [bill("H30", { title: "An Act about docks" })],
-  later: [],
-  links: [],
-  stage: "hearing",
-  testimony: [],
-  testimonyCount: 0
-}
+const menuItem = (id: number, label: string) => ({
+  id,
+  startsAt: Date.UTC(2025, 4, id, 16),
+  committee: "Joint Committee on Ponds",
+  committeeCode: "J21",
+  label,
+  billCount: 3
+})
 
 const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
   issue: { id: "environment", court: 194, name: null },
@@ -82,9 +65,14 @@ const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
     transcripts: []
   },
   name: "Ponds and docks",
-  threads: [ponds, docks],
+  menu: [
+    menuItem(1, "Ponds and docks"),
+    menuItem(2, "Rivers"),
+    menuItem(3, "Late Files")
+  ],
+  proposals: [ponds],
+  voices: [],
   billCount: 3,
-  testimonyCount: 2,
   held: true,
   testimonyListed: true,
   ...over
@@ -107,183 +95,103 @@ describe("HearingThreads", () => {
   it("uses a written issue's name as written", () => {
     render(
       <HearingThreads
-        {...page({ issue: { id: "ponds", court: 194, name: "Pond Health" } })}
+        {...page({
+          issue: { id: "ponds", court: 194, name: "Pond Health" },
+          menu: []
+        })}
       />
     )
     expect(
       screen.getByRole("link", { name: /Pond Health/ })
     ).toBeInTheDocument()
-  })
-
-  it("shows a thread under the title of the bill that carries it", () => {
-    render(<HearingThreads {...page()} />)
-    const threads = screen.getByRole("list", { name: "hearing.joined_title" })
     expect(
-      within(threads).getByRole("heading", { name: "An Act about pond safety" })
-    ).toBeInTheDocument()
-    expect(
-      within(threads).getByRole("link", { name: /hearing\.carried_by.*S\.77/ })
-    ).toHaveAttribute("href", "/bills/194/S77")
-    expect(within(threads).getByText("hearing.heard_here")).toBeInTheDocument()
-    expect(
-      within(threads).getByText("hearing.later_numbers")
-    ).toBeInTheDocument()
-  })
-
-  it("opens the testimony form for the bill that carries a thread", () => {
-    render(<HearingThreads {...page()} />)
-    const threads = screen.getByRole("list", { name: "hearing.joined_title" })
-    expect(
-      within(threads).getByRole("link", { name: /hearing\.write.*S\.77/ })
-    ).toHaveAttribute("href", "/submit-testimony?billId=S77&court=194")
-  })
-
-  it("gives the reason for each link in a thread", () => {
-    render(<HearingThreads {...page()} />)
-    expect(
-      screen.getByText(/hearing\.why_lineage.*Accompanied a new draft/)
-    ).toBeInTheDocument()
-    expect(screen.getByText(/hearing\.why_title/)).toBeInTheDocument()
-  })
-
-  it("lists a bill nothing joins on its own", () => {
-    render(<HearingThreads {...page()} />)
-    const alone = screen.getByRole("list", { name: "hearing.alone_title" })
-    expect(
-      within(alone).getByRole("heading", { name: "An Act about docks" })
-    ).toBeInTheDocument()
-    expect(within(alone).queryByText("hearing.why")).not.toBeInTheDocument()
-  })
-
-  it("leaves out the threads where a hearing has none", () => {
-    render(<HearingThreads {...page({ threads: [docks], billCount: 1 })} />)
-    expect(
-      screen.queryByRole("list", { name: "hearing.joined_title" })
+      screen.queryByRole("navigation", { name: "menu.label" })
     ).not.toBeInTheDocument()
   })
 
-  it("says how far each thread got, in words", () => {
+  it("lists its proposals, each opening its page, with where it stands", () => {
     render(<HearingThreads {...page()} />)
-    const overview = screen.getByRole("list", {
-      name: "hearing.overview.title"
-    })
-    expect(within(overview).getAllByRole("listitem")).toHaveLength(1)
-    expect(
-      within(overview).getByRole("link", { name: "About pond safety" })
-    ).toHaveAttribute("href", "/issues/194/environment/1/H10")
-    expect(
-      within(overview).getByText("hearing.status.reported")
-    ).toBeInTheDocument()
-    // The bill heard on its own has no report, so it is counted, not listed.
-    expect(
-      screen.getByText('hearing.overview.rest {"count":1}')
-    ).toBeInTheDocument()
+    const list = within(screen.getByRole("list", { name: "list.label" }))
+    expect(list.getByRole("link", { name: "Pond safety" })).toHaveAttribute(
+      "href",
+      "/issues/194/environment/1/H10"
+    )
+    expect(list.getByText("hearing.status.reported")).toBeInTheDocument()
+    expect(list.getByText(/list\.combines \{"count":2\}/)).toBeInTheDocument()
   })
 
-  it("says a thread was sent to study where every bill heard was", () => {
-    const studied = {
-      ...docks,
-      heard: [bill("H30", { title: "An Act about docks", outcome: "study" })],
-      later: [bill("H99")]
-    }
-    render(<HearingThreads {...page({ threads: [studied] })} />)
-    expect(screen.getByText("hearing.status.study")).toBeInTheDocument()
+  it("marks its place among the issue's hearings, those with a subject first", () => {
+    render(<HearingThreads {...page()} />)
+    const menu = within(screen.getByRole("navigation", { name: "menu.label" }))
+    const links = menu.getAllByRole("link")
+    expect(links.map(link => link.getAttribute("href"))).toEqual([
+      "/issues/194/environment",
+      "/issues/194/environment/1",
+      "/issues/194/environment/2",
+      "/issues/194/environment/3"
+    ])
+    expect(
+      links.filter(link => link.getAttribute("aria-current") === "page")
+    ).toEqual([links[1]])
+    expect(menu.getByText(/menu\.rest \{"count":1\}/)).toBeInTheDocument()
   })
 
-  it("lists a thread's testimony once, with every bill it was filed on", () => {
-    render(<HearingThreads {...page()} />)
-    const testimony = screen.getByRole("region", {
-      name: "hearing.testimony.title"
-    })
-    expect(within(testimony).getByText("River Stone")).toBeInTheDocument()
+  it("lists the testimony on MAPLE, and has no section where there is none", () => {
+    const { unmount } = render(<HearingThreads {...page()} />)
     expect(
-      within(testimony).getByText(/hearing\.testimony\.filed_on.*H\.10, S\.20/)
+      screen.queryByRole("region", { name: "hearing.testimony.title" })
+    ).not.toBeInTheDocument()
+    unmount()
+    render(
+      <HearingThreads
+        {...page({
+          voices: [
+            {
+              id: "H10",
+              title: "An Act relative to pond safety",
+              testimony: [
+                {
+                  id: "t1",
+                  author: "River Stone",
+                  position: "endorse",
+                  bills: ["H10", "S20"],
+                  publishedAt: Date.UTC(2025, 5, 2, 16),
+                  excerpt: "Ponds need lifeguards."
+                }
+              ]
+            }
+          ]
+        })}
+      />
+    )
+    const testimony = within(
+      screen.getByRole("region", { name: "hearing.testimony.title" })
+    )
+    expect(testimony.getByText("River Stone")).toBeInTheDocument()
+    expect(
+      testimony.getByText(/hearing\.testimony\.filed_on.*H\.10, S\.20/)
     ).toBeInTheDocument()
     expect(
-      within(testimony).getByRole("link", { name: "hearing.testimony.read" })
+      testimony.getByRole("link", { name: "hearing.testimony.read" })
     ).toHaveAttribute("href", "/testimony/t1")
   })
 
-  it("says so where there is no testimony, or none could be read", () => {
-    const quiet = { ...ponds, testimony: [] }
-    const { unmount } = render(
-      <HearingThreads {...page({ threads: [quiet] })} />
-    )
-    expect(screen.getByText("hearing.testimony.none")).toBeInTheDocument()
-    unmount()
-    render(
-      <HearingThreads {...page({ threads: [quiet], testimonyListed: false })} />
-    )
+  it("says so where the testimony could not be read", () => {
+    render(<HearingThreads {...page({ testimonyListed: false })} />)
     expect(screen.getByText("hearing.testimony.unread")).toBeInTheDocument()
   })
 
-  it("opens a thread's own page from its title, and a lone bill's from its line", () => {
-    render(<HearingThreads {...page()} />)
-    const threads = screen.getByRole("list", { name: "hearing.joined_title" })
-    expect(
-      within(threads).getByRole("link", { name: "An Act about pond safety" })
-    ).toHaveAttribute("href", "/issues/194/environment/1/H10")
-    expect(
-      within(threads).getByRole("link", { name: "hearing.open_thread" })
-    ).toHaveAttribute("href", "/issues/194/environment/1/H10")
-    const alone = screen.getByRole("list", { name: "hearing.alone_title" })
-    expect(
-      within(alone).getByRole("link", { name: "hearing.open_bill_path" })
-    ).toHaveAttribute("href", "/issues/194/environment/1/H30")
-  })
-
-  it("names five threads at its head, the furthest along first, and counts the rest", () => {
-    const stages = [
-      "hearing",
-      "law",
-      "reported",
-      "hearing",
-      "passedOne",
-      "hearing",
-      "hearing"
-    ] as const
-    const threads = stages.map(
-      (stage, i): ThreadView => ({
-        ...ponds,
-        id: `H${i}`,
-        carriedBy: bill(`S${i}`, { title: `An Act relative to pond ${i}` }),
-        stage
-      })
-    )
-    render(<HearingThreads {...page({ threads })} />)
-    const chips = within(screen.getByRole("list", { name: "hearing.chips" }))
-    expect(chips.getAllByRole("link").map(link => link.textContent)).toEqual([
-      "Pond 1",
-      "Pond 4",
-      "Pond 2",
-      "Pond 0",
-      "Pond 3",
-      'hearing.all_threads {"count":7}'
-    ])
-    expect(chips.getByRole("link", { name: "Pond 1" })).toHaveAttribute(
-      "href",
-      "/issues/194/environment/1/H1"
-    )
-    expect(
-      chips.getByRole("link", { name: /hearing\.all_threads/ })
-    ).toHaveAttribute("href", "#overview")
-    // The overview has them all, in the same order.
-    const overview = screen.getByRole("list", {
-      name: "hearing.overview.title"
-    })
-    expect(
-      within(overview)
-        .getAllByRole("link")
-        .map(link => link.textContent)
-        .slice(0, 3)
-    ).toEqual(["Pond 1", "Pond 4", "Pond 2"])
-  })
-
-  it("says so where the committee gave the hearing no title", () => {
-    render(<HearingThreads {...page({ name: null })} />)
-    expect(
-      screen.getByRole("heading", { level: 1, name: "catalog.unnamed" })
-    ).toBeInTheDocument()
+  it("goes by its date where the committee gave the hearing no title", () => {
+    for (const name of [null, "Bill No"]) {
+      const { unmount } = render(<HearingThreads {...page({ name })} />)
+      expect(
+        screen.getByRole("heading", {
+          level: 1,
+          name: 'hearing.untitled {"date":"May 12, 2025"}'
+        })
+      ).toBeInTheDocument()
+      unmount()
+    }
   })
 })
 
@@ -296,7 +204,7 @@ describe("shortTitle", () => {
     expect(shortTitle("An Act related to the safety of ponds")).toBe(
       "The safety of ponds"
     )
-    expect(shortTitle("An Act to protect ponds")).toBe("To protect ponds")
+    expect(shortTitle("An Act to protect ponds")).toBe("Protect ponds")
     expect(shortTitle("Resolve providing for a study of ponds")).toBe(
       "Resolve providing for a study of ponds"
     )

@@ -75,7 +75,9 @@ describe("toThreadBill", () => {
         "Accompanied a new draft, see H4"
       ],
       lastDate: "2025-06-01",
-      branches: ["House", "House"]
+      branches: ["House", "House"],
+      testimony: 0,
+      city: null
     })
   })
 
@@ -85,13 +87,27 @@ describe("toThreadBill", () => {
       title: "",
       actions: [],
       lastDate: null,
-      branches: []
+      branches: [],
+      testimony: 0,
+      city: null
     })
+  })
+
+  it("reads how much testimony a bill has, and the town it is listed under", () => {
+    expect(
+      toThreadBill({
+        name: "a/b/H8",
+        fields: {
+          testimonyCount: { integerValue: "3" },
+          city: { stringValue: "Millbrook" }
+        }
+      })
+    ).toMatchObject({ testimony: 3, city: "Millbrook" })
   })
 })
 
 describe("readHistories", () => {
-  it("asks for each bill once, for its title and history only", async () => {
+  it("asks for each bill once, and for no bill's text", async () => {
     const bills = await readHistories(194, ["H1", "H2", "H1", "H3"])
     expect([...bills.keys()]).toEqual(["H1", "H2"])
     expect(asked()).toEqual([["H1", "H2", "H3"]])
@@ -101,7 +117,9 @@ describe("readHistories", () => {
       documents: expect.arrayContaining([
         expect.stringMatching(/\/generalCourts\/194\/bills\/H1$/)
       ]),
-      mask: { fieldPaths: ["id", "content.Title", "history"] }
+      mask: {
+        fieldPaths: ["id", "content.Title", "history", "testimonyCount", "city"]
+      }
     })
   })
 

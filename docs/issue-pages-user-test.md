@@ -28,7 +28,7 @@ Start each person at the bill page for S.3141, as if they had searched for
 "primary care".
 
 1. "What is this bill, and is it the same bill people testified on last
-   year?" Watch for: do they find "See the whole thread", and do they take it?
+   year?" Watch for: do they find "See the whole proposal", and do they take it?
 2. On the thread page, before they scroll: "Where does this proposal stand
    right now?" Watch for: do they read the status line, the dots, or neither?
 3. "Find the picture under 'How it moved'. Tell me the story it shows."
@@ -48,7 +48,7 @@ Start each person at the bill page for S.3141, as if they had searched for
 ## What to write down
 
 For each task: done without help, done with a nudge, or not done; the words
-they used for "thread", "sub-issue" and the picture; anything they read
+they used for "proposal", "hearing" and the picture; anything they read
 wrongly with confidence, which matters more than anything they could not
 find.
 
@@ -62,4 +62,4 @@ After the tasks, ask: "What would you call this page?" and "What is missing?"
 - Two of five do not take the link from the bill page: the link moves up.
 - Anyone reads the synthesis as a count of public opinion: the label is not
   doing its work.
-- Nobody uses the word "thread": find the word they do use.
+- Nobody uses the word "proposal": find the word they do use.

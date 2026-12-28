@@ -27,7 +27,7 @@ import { topicBillsHref } from "./topicSubtopics"
  * The mapping is therefore editorial and maintained by hand, in
  * ./topicSubtopics.ts; it cannot be derived from the taxonomy.
  */
-const topics = [
+export const topics = [
   { key: "education", icon: faGraduationCap, tint: "blue" },
   { key: "health", icon: faHeartPulse, tint: "red" },
   { key: "climate", icon: faLeaf, tint: "green" },

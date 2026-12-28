@@ -1,5 +1,7 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
+import { useEffect, useState } from "react"
 import styled from "styled-components"
 import {
   DottedInternal,
@@ -9,6 +11,8 @@ import {
 } from "../conference/styles"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
+import type { IssueKey } from "../getStarted/issues"
+import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
 import { Internal, maple } from "../links"
 import {
   Catalog,
@@ -16,541 +20,710 @@ import {
   CatalogIssue,
   hearingHref,
   issueHref,
-  MovedThread,
-  StudyOrder,
   threadHref
 } from "./catalog"
-import { shortTitle } from "./HearingThreads"
+import { foldMark } from "./foldMark"
+import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
 import { HowFar } from "./HowFar"
 import {
   About,
   formatDate,
-  Glance,
   Header,
   Lead,
   Line,
   Section,
   SectionTitle
 } from "./IssueDetails"
-import type { Progress } from "./progress"
+import { ProposalList, ProposalRows } from "./ProposalList"
+import type { Proposal } from "./proposals"
+import type { ProposalSearch } from "./searchProposals"
+import { sessionYears } from "./session"
+import { shortTitle } from "./shortTitle"
 import { Trail } from "./Trail"
 
-const Hearings = styled.ul`
-  list-style: none;
+const SearchForm = styled.form`
+  display: flex;
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin: 1.5rem 0 0;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    font-size: 1.125rem;
+    color: var(--maple-text-strong);
+    background: var(--maple-surface-base);
+    border: 2px solid var(--maple-brand-primary);
+    border-radius: var(--maple-radius-md);
+  }
+  input::placeholder {
+    color: var(--maple-text-muted);
+  }
+  button {
+    flex: none;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    font-weight: 700;
+    color: var(--maple-text-inverse);
+    background: var(--maple-brand-primary);
+    border: 0;
+    border-radius: var(--maple-radius-md);
+  }
+  button:hover {
+    background: var(--maple-brand-primary-strong);
+  }
+  input:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const Try = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
   margin: 0.5rem 0 0;
-  padding: 0;
   font-size: 0.9375rem;
-  line-height: 1.5;
-
-  li {
-    position: relative;
-    padding: 0.5rem 0;
-    border-top: 1px solid var(--maple-surface-border);
-  }
-  /* The whole row opens its page, so there is a target of a size to tap. */
-  li > a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-`
-
-/** A hearing's date, committee and number of bills, under its name. */
-const Meta = styled.span`
-  display: block;
-  font-size: 0.875rem;
   color: var(--maple-text-muted);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
 `
 
-/** An issue in the catalog: its name and numbers, opening its sub-issues. */
-const IssueFold = styled.details`
+const Heading = styled.h2`
+  margin: 0;
+  font-family: var(--maple-font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--maple-text-strong);
+`
+
+/** Below this, a topic's issues are folded under its name: twenty-nine
+ * issues in one column are a long way to scroll for the sixth topic. */
+const UNFOLDED = "(min-width: 40rem)"
+
+const Topics = styled.div`
+  display: grid;
+  gap: 0.625rem;
+  margin: 1.25rem 0 2.5rem;
+
+  @media ${UNFOLDED} {
+    gap: 2rem;
+  }
+`
+
+const TopicName = styled.h3`
+  margin: 0;
+  font-family: var(--maple-font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--maple-text-strong);
+  /* Clear of a pinned navbar when reached from a page's trail. */
+  scroll-margin-top: 5rem;
+
+  > span,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  > span {
+    margin-bottom: 0.75rem;
+  }
+  button {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 1rem 0.5rem 0.75rem;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: var(--maple-surface-base);
+    border: 1px solid var(--maple-surface-border);
+    border-radius: var(--maple-radius-lg);
+  }
+  button::after {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 0.125rem 0.25rem auto;
+    border: solid var(--maple-brand-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  button[aria-expanded="true"]::after {
+    margin-bottom: -0.25rem;
+    transform: rotate(-135deg);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+  @media ${UNFOLDED} {
+    button {
+      display: none;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    > span {
+      display: none;
+    }
+  }
+`
+
+const Disc = styled.span`
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1rem;
+  border-radius: 50%;
+`
+
+const Cards = styled.ul`
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+
+  @media ${UNFOLDED} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 62rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 39.99rem) {
+    margin: 0.625rem 0 0.625rem;
+
+    &[data-open="false"] {
+      display: none;
+    }
+  }
+`
+
+/** An issue to open: its name, and in a line what its hearings covered. */
+const Card = styled(Internal)`
+  display: block;
+  height: 100%;
+  padding: 0.875rem 1.125rem;
+  color: var(--maple-text-body);
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-lg);
+  text-decoration: none;
+
+  strong {
+    display: block;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    color: var(--maple-brand-primary);
+  }
+  span {
+    display: block;
+    margin-top: 0.1875rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  &:hover {
+    color: var(--maple-text-body);
+    border-color: var(--maple-brand-primary);
+    background: var(--maple-color-blue-subtle-bg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const Results = styled.section`
+  margin: 0 0 2.5rem;
+`
+
+const Chips = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    background: var(--maple-surface-base);
+    border: 1px solid var(--maple-brand-primary);
+    border-radius: var(--maple-radius-pill);
+    text-decoration: none;
+  }
+`
+
+const Unheard = styled.ul`
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+`
+
+/** A fold the size of a row, for the parts most readers do not need. */
+const Fold = styled.details`
   border-top: 1px solid var(--maple-surface-border);
 
+  &:first-of-type {
+    margin-top: 0.75rem;
+  }
   summary {
+    ${foldMark}
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
-    padding: 0.75rem 0;
-    min-height: 44px;
+    align-items: center;
+    gap: 0 0.75rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 0;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
     cursor: pointer;
+  }
+  summary span {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--maple-text-muted);
   }
   &[open] {
     padding-bottom: 0.75rem;
   }
 `
 
-/** The second way in: every issue again, each opening onto its hearings.
- * Folded, so the page lists the issues once until a reader asks for all
- * the sub-issues. */
-const AllFold = styled.details`
-  margin-top: 0.75rem;
-
-  > summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 700;
-    color: var(--maple-brand-primary);
-    cursor: pointer;
-  }
-`
-
-/** How many threads that moved an issue's page lists before saying how many
- * more there are. */
-const MOVED_SHOWN = 12
-
-/** The topics, each a label over its issues, as the guided sign-up lays
- * them out. */
-const Topics = styled.div`
-  display: grid;
-  row-gap: 1.25rem;
-  margin-top: 1rem;
-`
-
-const TopicLabel = styled.h3`
-  margin: 0 0 0.5rem;
-  font-family: var(--maple-font-body);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--maple-text-muted);
-  /* Clear of a pinned navbar when reached from a page's trail. */
-  scroll-margin-top: 5rem;
-
-  span {
-    margin-left: 0.5rem;
-    font-weight: 400;
-  }
-`
-
-const IssueGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 0.5rem;
-
-  @media (min-width: 48rem) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-`
-
-/** An issue to open: its name and its numbers. */
-const IssueLink = styled(Internal)`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 4rem;
-  padding: 0.5rem 0.625rem;
-  border: 2px solid var(--maple-brand-primary);
-  border-radius: var(--maple-radius-lg);
-  background: var(--maple-surface-base);
-  color: var(--maple-brand-primary);
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-  text-decoration: none;
-
-  > span {
-    margin-top: 0.125rem;
-  }
-  @media (hover: hover) {
-    &:hover {
-      color: var(--maple-brand-primary);
-      background: var(--maple-color-blue-subtle-bg);
-    }
-  }
-  &:focus-visible {
-    outline: 2px solid var(--maple-brand-primary);
-    outline-offset: 2px;
-  }
-`
-
-/** How many bills an issue's hearings heard, as a bar beside the busiest
- * issue's: the issues differ in size by far more than their buttons show. */
-const Meter = styled.span<{ $share: number }>`
-  align-self: stretch;
-  height: 4px;
-  margin-top: 0.5rem;
-  border-radius: var(--maple-radius-pill);
-  background: var(--maple-color-blue-subtle-border);
-
-  &::before {
-    content: "";
-    display: block;
-    width: ${p => p.$share * 100}%;
-    min-width: 4px;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--maple-brand-primary);
-  }
-`
-
-const IssueName = styled.h4`
-  display: inline;
+const Hearings = styled.ul`
+  list-style: none;
   margin: 0;
-  font-family: var(--maple-font-body);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--maple-text-strong);
+  padding: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  li {
+    padding: 0.375rem 0;
+  }
+  span {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--maple-text-muted);
+  }
 `
 
-const Numbers = styled.span`
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--maple-text-muted);
-`
+/** A topic's icon in its tint, as the homepage shows it. */
+function TopicDisc({ topic }: { topic: TopicKey }) {
+  const found = TOPICS.find(({ key }) => key === topic)
+  if (!found) return null
+  return (
+    <Disc
+      aria-hidden="true"
+      style={{
+        background: `var(--maple-color-${found.tint}-subtle-bg)`,
+        color: `var(--maple-color-${found.tint}-subtle-text)`
+      }}
+    >
+      <FontAwesomeIcon icon={found.icon} />
+    </Disc>
+  )
+}
 
 function HearingList({
   court,
   issueKey,
-  hearings,
-  byHearing = {}
+  hearings
 }: {
   court: number
   /** The issue the hearings' pages sit under; without one a hearing links
    * to its own page on MAPLE. */
   issueKey?: string
   hearings: CatalogHearing[]
-  /** How far each hearing's bills got, where the page has read it. */
-  byHearing?: Record<number, Progress>
 }) {
   const { t, i18n } = useTranslation("issues")
+  const nameOf = useHearingName()
   return (
     <Hearings>
-      {hearings.map(hearing => {
-        const date = formatDate(
-          DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
-          i18n.language,
-          DateTime.DATE_MED
-        )
-        return (
-          <li key={hearing.id}>
-            <DottedInternal
-              href={
-                issueKey
-                  ? hearingHref(court, issueKey, hearing.id)
-                  : `/hearing/${hearing.id}`
-              }
-            >
-              {hearing.label || t("catalog.unnamed")}
-            </DottedInternal>
-            <Meta>
-              {[
-                date,
-                hearing.committee,
-                t("bill_count", { count: hearing.billCount }),
-                byHearing[hearing.id]?.passedOne
-                  ? t("catalog.moved.passed", {
-                      count: byHearing[hearing.id].passedOne
-                    })
-                  : null,
-                byHearing[hearing.id]?.law
-                  ? t("catalog.moved.law", { count: byHearing[hearing.id].law })
-                  : null
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Meta>
-          </li>
-        )
-      })}
+      {hearings.map(hearing => (
+        <li key={hearing.id}>
+          <DottedInternal
+            href={
+              issueKey
+                ? hearingHref(court, issueKey, hearing.id)
+                : maple.hearing({ eventId: hearing.id })
+            }
+          >
+            {nameOf(hearing.label, hearing.startsAt)}
+          </DottedInternal>
+          <span>
+            {[
+              formatDate(
+                DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
+                i18n.language,
+                DateTime.DATE_MED
+              ),
+              hearing.committee,
+              t("bill_count", { count: hearing.billCount })
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </li>
+      ))}
     </Hearings>
   )
 }
 
-function IssueNumbers({
-  issue,
-  later = false
+/** A topic and its issues. On a phone the topic is a button that opens
+ * them, open already where the address names it (Trail.tsx). */
+function TopicIssues({
+  court,
+  topic
 }: {
-  issue: CatalogIssue
-  /** Whether to count the later bill numbers too, where there is room. */
-  later?: boolean
+  court: number
+  topic: Catalog["topics"][number]
 }) {
   const { t } = useTranslation("issues")
+  const { t: tHome } = useTranslation("homepage")
+  const [open, setOpen] = useState(false)
+  const id = `topic-${topic.key}`
+  useEffect(() => {
+    if (window.location.hash === `#${id}`) setOpen(true)
+  }, [id])
+  const name = (
+    <>
+      <TopicDisc topic={topic.key} />
+      {tHome(`topics.${topic.key}`)}
+    </>
+  )
   return (
-    <Numbers>
-      {t("catalog.sub_issues", { count: issue.hearings.length })}
-      {" · "}
-      {t("bill_count", { count: issue.billCount })}
-      {later &&
-        !!issue.laterCount &&
-        ` · ${t("catalog.later", { count: issue.laterCount })}`}
-    </Numbers>
+    <div>
+      <TopicName id={id}>
+        <span>{name}</span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-issues`}
+          onClick={() => setOpen(!open)}
+        >
+          {name}
+        </button>
+      </TopicName>
+      <Cards id={`${id}-issues`} data-open={open}>
+        {topic.issues.map(issue => (
+          <li key={issue.key}>
+            <Card href={issueHref(court, issue.key)}>
+              <strong>{t(`catalog.issues.${issue.key}`)}</strong>
+              <span>{t(`catalog.hints.${issue.key}`)}</span>
+            </Card>
+          </li>
+        ))}
+      </Cards>
+    </div>
+  )
+}
+
+/** Searches that find something, for a reader who does not know what to
+ * type. Keys under "catalog.try" in issues.json. */
+const EXAMPLES = ["rent", "privacy", "special_education", "pfas"] as const
+
+function SearchResults({
+  court,
+  search,
+  issues
+}: {
+  court: number
+  search: ProposalSearch
+  issues: CatalogIssue[]
+}) {
+  const { t } = useTranslation("issues")
+  const { q, hits, bills, more, failed } = search
+  const words = q.toLowerCase().split(/\W+/).filter(Boolean)
+  // An issue whose name or line has the words is an answer in itself.
+  const named = issues.filter(({ key }) => {
+    const text = `${t(`catalog.issues.${key}`)} ${t(
+      `catalog.hints.${key}`
+    )}`.toLowerCase()
+    return words.length > 0 && words.every(word => text.includes(word))
+  })
+  const issueOf = new Map(
+    hits.map(hit => [hit.proposal, hit.issueKey] as const)
+  )
+  // The bills page keeps its search in its address in these names.
+  const billsHref = `/bills?${new URLSearchParams({
+    "bills[query]": q,
+    "bills[refinementList][court][]": String(court)
+  }).toString()}`
+  return (
+    <Results aria-labelledby="results-title" id="results">
+      <Heading id="results-title">
+        {failed
+          ? t("search.failed")
+          : t("search.found", { count: hits.length, q })}
+      </Heading>
+      {named.length > 0 && (
+        <Chips>
+          {t("search.issues")}
+          {named.map(issue => (
+            <Internal key={issue.key} href={issueHref(court, issue.key)}>
+              {t(`catalog.issues.${issue.key}`)}
+            </Internal>
+          ))}
+        </Chips>
+      )}
+      {hits.length > 0 && (
+        <ProposalRows
+          proposals={hits.map(hit => hit.proposal)}
+          hrefOf={(proposal: Proposal) =>
+            threadHref(
+              court,
+              issueOf.get(proposal) as IssueKey,
+              proposal.hearingId,
+              proposal.id
+            )
+          }
+          found={q}
+          label={t("list.label")}
+        />
+      )}
+      {bills.length > 0 && (
+        <>
+          <Line className="mt-3">{t("search.unheard")}</Line>
+          <Unheard>
+            {bills.map(bill => (
+              <li key={bill.id}>
+                <DottedInternal href={maple.bill({ court, id: bill.id })}>
+                  {shortTitle(bill.title) || formatBillId(bill.id)}
+                </DottedInternal>{" "}
+                {formatBillId(bill.id)}
+              </li>
+            ))}
+          </Unheard>
+        </>
+      )}
+      <Line className="mt-3">
+        {more && `${t("search.more")} `}
+        <DottedInternal href={billsHref}>
+          {t("search.all_bills", { q })}
+        </DottedInternal>
+      </Line>
+    </Results>
   )
 }
 
 /**
- * The catalog's page: the session's hearings as a hierarchy. Topics, each
- * with its issues, each issue opening onto its sub-issues, which are the
- * hearings its committee held under the committee's own name for each.
+ * The way in to the issues: a search, then the issues under their topics.
+ * What most readers do not come for is under those: how far the session's
+ * bills got, the bills no one issue holds, and every hearing by its issue.
  */
-export function IssueCatalog({ catalog }: { catalog: Catalog }) {
+export function IssueCatalog({
+  catalog,
+  search = null
+}: {
+  catalog: Catalog
+  /** What was searched for, and found; null where nothing was. */
+  search?: ProposalSearch | null
+}) {
   const { t } = useTranslation("issues")
-  const { t: tHome } = useTranslation("homepage")
+  const { court } = catalog
   const issues = catalog.topics.flatMap(topic => topic.issues)
-  const most = Math.max(1, ...issues.map(issue => issue.billCount))
   return (
     <PageColumn>
       <Header>
-        <Eyebrow>{t("catalog.eyebrow", { court: catalog.court })}</Eyebrow>
+        <Eyebrow>
+          {t("catalog.eyebrow", { session: sessionYears(court) })}
+        </Eyebrow>
         <Title>{t("catalog.title")}</Title>
         <Lead>{t("catalog.lead")}</Lead>
-        <Glance aria-label={t("catalog.glance")}>
-          <li>{t("catalog.topics", { count: catalog.topics.length })}</li>
-          <li>{t("catalog.issue_count", { count: issues.length })}</li>
-          <li>{t("catalog.sub_issues", { count: catalog.subIssueCount })}</li>
-          <li>{t("bill_count", { count: catalog.billCount })}</li>
-          {catalog.laterCount !== null && (
-            <li>{t("catalog.later", { count: catalog.laterCount })}</li>
-          )}
-        </Glance>
-        <About>
-          <summary>{t("catalog.about.summary")}</summary>
-          <p>{t("catalog.about.issues")}</p>
-          <p>{t("catalog.about.sub_issues")}</p>
-          <p>{t("catalog.about.later")}</p>
-          <p>{t("catalog.about.limits")}</p>
-        </About>
+        <SearchForm action="/issues" method="get" role="search">
+          <input
+            type="search"
+            name="q"
+            required
+            defaultValue={search?.q ?? ""}
+            key={search?.q ?? ""}
+            placeholder={t("search.placeholder")}
+            aria-label={t("search.label")}
+          />
+          <button type="submit">{t("search.button")}</button>
+        </SearchForm>
+        <Try>
+          {t("search.try")}
+          {EXAMPLES.map(example => (
+            <DottedInternal
+              key={example}
+              href={`/issues?q=${encodeURIComponent(
+                t(`search.examples.${example}`)
+              )}`}
+            >
+              {t(`search.examples.${example}`)}
+            </DottedInternal>
+          ))}
+        </Try>
       </Header>
-      <Section aria-labelledby="pick-title">
-        <SectionTitle id="pick-title">{t("catalog.pick_title")}</SectionTitle>
-        <Line>{t("catalog.pick_lead")}</Line>
+      {search && (
+        <SearchResults court={court} search={search} issues={issues} />
+      )}
+      <section aria-labelledby="pick-title">
+        <Heading id="pick-title">{t("catalog.pick_title")}</Heading>
         <Topics>
           {catalog.topics.map(topic => (
-            <div key={topic.key}>
-              <TopicLabel id={`topic-${topic.key}`}>
-                {tHome(`topics.${topic.key}`)}
-                <span>{t("bill_count", { count: topic.billCount })}</span>
-              </TopicLabel>
-              <IssueGrid>
-                {topic.issues.map(issue => (
-                  <IssueLink
-                    key={issue.key}
-                    href={issueHref(catalog.court, issue.key)}
-                  >
-                    {t(`catalog.issues.${issue.key}`)}
-                    <IssueNumbers issue={issue} />
-                    <Meter $share={issue.billCount / most} aria-hidden />
-                  </IssueLink>
-                ))}
-              </IssueGrid>
-            </div>
+            <TopicIssues key={topic.key} court={court} topic={topic} />
           ))}
         </Topics>
-      </Section>
+      </section>
       {catalog.progress && (
         <HowFar progress={catalog.progress} scope="session" />
       )}
-      <Section aria-labelledby="all-title">
-        <SectionTitle id="all-title">{t("catalog.all_title")}</SectionTitle>
-        <Line>{t("catalog.all_lead")}</Line>
-        <AllFold>
+      <Section aria-labelledby="other-title">
+        <SectionTitle id="other-title">{t("catalog.other_title")}</SectionTitle>
+        <Line>
+          <DottedInternal href={`/issues/${court}/budget-and-bonds`}>
+            {t("money.title")}
+          </DottedInternal>
+          {". "}
+          {t("catalog.money_lead")}
+        </Line>
+        <Fold>
           <summary>
             {t("catalog.all_show", { count: catalog.subIssueCount })}
           </summary>
-          <Topics>
-            {catalog.topics.map(topic => (
-              <div key={topic.key}>
-                <TopicLabel>{tHome(`topics.${topic.key}`)}</TopicLabel>
-                {topic.issues.map(issue => (
-                  <IssueFold key={issue.key}>
-                    <summary>
-                      <IssueName>{t(`catalog.issues.${issue.key}`)}</IssueName>
-                      <IssueNumbers issue={issue} later />
-                    </summary>
-                    <DottedInternal href={issueHref(catalog.court, issue.key)}>
-                      {t("catalog.open_issue")}
-                    </DottedInternal>
-                    <HearingList
-                      court={catalog.court}
-                      issueKey={issue.key}
-                      hearings={issue.hearings}
-                    />
-                  </IssueFold>
-                ))}
-              </div>
-            ))}
-          </Topics>
-        </AllFold>
+          {issues.map(issue => (
+            <Fold key={issue.key}>
+              <summary>
+                {t(`catalog.issues.${issue.key}`)}
+                <span>
+                  {t("catalog.hearings", { count: issue.hearings.length })}
+                </span>
+              </summary>
+              <HearingList
+                court={court}
+                issueKey={issue.key}
+                hearings={issue.hearings}
+              />
+            </Fold>
+          ))}
+        </Fold>
+        {catalog.unplaced.length > 0 && (
+          <Fold>
+            <summary>
+              {t("catalog.unplaced_title", {
+                count: catalog.unplaced.length
+              })}
+            </summary>
+            <Line>{t("catalog.unplaced_lead")}</Line>
+            <HearingList court={court} hearings={catalog.unplaced} />
+          </Fold>
+        )}
+        <About>
+          <summary>{t("catalog.about.summary")}</summary>
+          <p>{t("catalog.about.issues")}</p>
+          <p>{t("catalog.about.hearings")}</p>
+          <p>{t("catalog.about.proposals")}</p>
+          <p>{t("catalog.about.limits")}</p>
+        </About>
       </Section>
-      <Section aria-labelledby="money-title">
-        <SectionTitle id="money-title">{t("money.title")}</SectionTitle>
-        <Line>
-          {t("catalog.money_lead")}{" "}
-          <DottedInternal href={`/issues/${catalog.court}/budget-and-bonds`}>
-            {t("catalog.money_link")}
-          </DottedInternal>
-        </Line>
-      </Section>
-      {catalog.unplaced.length > 0 && (
-        <Section aria-labelledby="unplaced-title">
-          <SectionTitle id="unplaced-title">
-            {t("catalog.unplaced_title")}
-          </SectionTitle>
-          <Line>{t("catalog.unplaced_lead")}</Line>
-          <HearingList court={catalog.court} hearings={catalog.unplaced} />
-        </Section>
-      )}
     </PageColumn>
   )
 }
 
-/** A catalog issue's page: its name and its sub-issues, each a hearing that
- * opens onto its bills and threads. */
+const Head = styled(Header)`
+  padding: 0.75rem 0 1.5rem;
+`
+
+const Named = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  > span {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.25rem;
+  }
+`
+
+/** The method, at the foot of the page, for a reader who wants it. */
+export function HowMade() {
+  const { t } = useTranslation("issues")
+  return (
+    <About className="mt-4">
+      <summary>{t("made.summary")}</summary>
+      <p>{t("made.proposal")}</p>
+      <p>{t("made.standing")}</p>
+      <p>{t("made.local")}</p>
+      <p>{t("made.hearings")}</p>
+      <p>{t("made.limits")}</p>
+    </About>
+  )
+}
+
+/**
+ * An issue's page: everything proposed under it this session, as one list to
+ * search and filter, with its hearings beside it to narrow the list by. A
+ * hearing's own page (HearingThreads.tsx) is the same page, narrowed.
+ */
 export function IssueOutline({
   court,
   issue,
-  moved = null,
-  byHearing = {},
-  study = []
+  proposals
 }: {
   court: number
   issue: CatalogIssue
-  /** The study orders that took the issue's bills. */
-  study?: StudyOrder[]
-  /** The issue's threads that passed a chamber; null where they could not
-   * be read. */
-  moved?: MovedThread[] | null
-  byHearing?: Record<number, Progress>
+  /** Null where the bills' histories could not be read. */
+  proposals: Proposal[] | null
 }) {
   const { t } = useTranslation("issues")
-  const { t: tHome } = useTranslation("homepage")
   return (
     <PageColumn>
       <Trail court={court} topic={issue.topic} />
-      <Header>
-        <Eyebrow>
-          {t("catalog.issue_eyebrow", {
-            topic: tHome(`topics.${issue.topic}`),
-            court
+      <Head>
+        <Named>
+          <TopicDisc topic={issue.topic} />
+          <Title>{t(`catalog.issues.${issue.key}`)}</Title>
+        </Named>
+        <Lead>
+          {t("catalog.issue_lead", {
+            hint: t(`catalog.hints.${issue.key}`),
+            session: sessionYears(court)
           })}
-        </Eyebrow>
-        <Title>{t(`catalog.issues.${issue.key}`)}</Title>
-        <Lead>{t("catalog.issue_lead")}</Lead>
-        <Glance aria-label={t("glance.label")}>
-          <li>{t("catalog.sub_issues", { count: issue.hearings.length })}</li>
-          <li>{t("bill_count", { count: issue.billCount })}</li>
-          {issue.laterCount !== null && (
-            <li>{t("catalog.later", { count: issue.laterCount })}</li>
-          )}
-        </Glance>
-      </Header>
-      {issue.progress && <HowFar progress={issue.progress} scope="issue" />}
-      {moved && (
-        <Section aria-labelledby="moved-title">
-          <SectionTitle id="moved-title">
-            {t("catalog.moved.title")}
-          </SectionTitle>
-          {moved.length === 0 ? (
-            <Line>{t("catalog.moved.none")}</Line>
+        </Lead>
+      </Head>
+      <Beside>
+        <HearingMenu
+          court={court}
+          issueKey={issue.key}
+          hearings={issue.hearings}
+        />
+        <div>
+          {proposals === null ? (
+            <Line>{t("list.unread")}</Line>
+          ) : proposals.length === 0 ? (
+            <Line>{t("catalog.no_hearings")}</Line>
           ) : (
-            <>
-              <Line>{t("catalog.moved.lead")}</Line>
-              <Hearings>
-                {moved.slice(0, MOVED_SHOWN).map(thread => (
-                  <li key={thread.billId}>
-                    <DottedInternal
-                      href={threadHref(
-                        court,
-                        issue.key,
-                        thread.hearingId,
-                        thread.id
-                      )}
-                    >
-                      {thread.title
-                        ? shortTitle(thread.title)
-                        : formatBillId(thread.billId)}
-                    </DottedInternal>
-                    <Meta>
-                      {[
-                        t(`hearing.status.${thread.stage}`),
-                        formatBillId(thread.billId),
-                        thread.hearings > 1
-                          ? t("catalog.moved.hearings", {
-                              count: thread.hearings
-                            })
-                          : null
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Meta>
-                  </li>
-                ))}
-              </Hearings>
-              {moved.length > MOVED_SHOWN && (
-                <Line>
-                  {t("catalog.moved.more", {
-                    count: moved.length - MOVED_SHOWN
-                  })}
-                </Line>
-              )}
-            </>
+            <ProposalList
+              court={court}
+              issueKey={issue.key}
+              proposals={proposals}
+            />
           )}
-        </Section>
-      )}
-      <Section aria-labelledby="sub-issues-title">
-        <SectionTitle id="sub-issues-title">
-          {t("catalog.sub_issues_title")}
-        </SectionTitle>
-        {issue.hearings.length > 0 ? (
-          <HearingList
-            court={court}
-            issueKey={issue.key}
-            hearings={issue.hearings}
-            byHearing={byHearing}
-          />
-        ) : (
-          <Line>{t("catalog.no_hearings")}</Line>
-        )}
-      </Section>
-      {study.length > 0 && (
-        <Section id="study" aria-labelledby="study-title">
-          <SectionTitle id="study-title">
-            {t("catalog.study.title")}
-          </SectionTitle>
-          <Line>
-            {t("catalog.study.lead", {
-              count: study.reduce((n, order) => n + order.bills.length, 0)
-            })}
-          </Line>
-          {study.map(order => (
-            <IssueFold key={order.id}>
-              <summary>
-                <IssueName>
-                  {t("catalog.study.order", { bill: formatBillId(order.id) })}
-                </IssueName>
-                <span>{t("bill_count", { count: order.bills.length })}</span>
-              </summary>
-              <Line>
-                {order.title && `${order.title} `}
-                <DottedInternal href={maple.bill({ court, id: order.id })}>
-                  {t("catalog.study.record", { bill: formatBillId(order.id) })}
-                </DottedInternal>
-              </Line>
-              <Hearings>
-                {order.bills.map(bill => (
-                  <li key={bill.id}>
-                    <DottedInternal
-                      href={threadHref(
-                        court,
-                        issue.key,
-                        bill.hearingId,
-                        bill.id
-                      )}
-                    >
-                      {bill.title
-                        ? shortTitle(bill.title)
-                        : formatBillId(bill.id)}
-                    </DottedInternal>
-                    <Meta>{formatBillId(bill.id)}</Meta>
-                  </li>
-                ))}
-              </Hearings>
-            </IssueFold>
-          ))}
-        </Section>
-      )}
+          <HowMade />
+        </div>
+      </Beside>
     </PageColumn>
   )
 }

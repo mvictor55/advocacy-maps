@@ -9,7 +9,7 @@ import {
 } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
-import { shortTitle } from "./HearingThreads"
+import { shortTitle } from "./shortTitle"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import { MoneyBill, MoneyGroup, MoneyPageProps, OMNIBUS } from "./moneyBills"
 import { Trail } from "./Trail"

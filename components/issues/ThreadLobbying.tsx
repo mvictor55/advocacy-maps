@@ -6,6 +6,7 @@ import { fetchFilingsForBill } from "../db/lobbying"
 import { formatBillId } from "../formatting"
 import { normalizePosition } from "../lobbying/activity"
 import { Line, Section, SectionTitle } from "./IssueDetails"
+import { Method } from "./parts"
 
 /** What the filings on one bill number add up to. */
 export type LobbyingTally = {
@@ -85,7 +86,6 @@ export function ThreadLobbying({
         <Line>{t("thread.lobbying.none")}</Line>
       ) : (
         <>
-          <Line>{t("thread.lobbying.lead")}</Line>
           <ul className="list-unstyled mt-3 mb-0">
             {named.map(tally => (
               <li key={tally.bill} className="mb-3">
@@ -114,6 +114,7 @@ export function ThreadLobbying({
               </li>
             ))}
           </ul>
+          <Method>{t("thread.lobbying.lead")}</Method>
         </>
       )}
     </Section>

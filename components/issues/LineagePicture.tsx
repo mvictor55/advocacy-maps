@@ -7,6 +7,7 @@ import { formatBillId } from "../formatting"
 import { maple } from "../links"
 import { formatDate } from "./IssueDetails"
 import { LineageChart, scaleOf } from "./lineageChart"
+import { Why } from "./parts"
 
 /** A row's height in rem: tall enough to tap its bill number. */
 const ROW = 2.75
@@ -372,10 +373,15 @@ export function LineagePicture({
         </Plot>
       </Slide>
       <figcaption>
-        {t("thread.picture.caption")}
-        {hearingDay && ` ${t("thread.picture.caption_hearing")}`}{" "}
-        {t("thread.picture.caption_scale")}
-        {slides && ` ${t("thread.picture.caption_slide")}`}
+        <Why>
+          <summary>{t("thread.picture.how")}</summary>
+          <p>
+            {t("thread.picture.caption")}
+            {hearingDay && ` ${t("thread.picture.caption_hearing")}`}{" "}
+            {t("thread.picture.caption_scale")}
+            {slides && ` ${t("thread.picture.caption_slide")}`}
+          </p>
+        </Why>
       </figcaption>
     </Figure>
   )

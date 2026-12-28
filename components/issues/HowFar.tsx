@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { Line, Section, SectionTitle } from "./IssueDetails"
+import { Section, SectionTitle } from "./IssueDetails"
+import { Method } from "./parts"
 import type { Progress } from "./progress"
 
 /** The steps, in the order a bill takes them. */
@@ -65,13 +66,6 @@ const Aside = styled(Rows)`
   border-top: 1px solid var(--maple-surface-border);
 `
 
-const Note = styled(Line)`
-  max-width: 46rem;
-  margin-top: 0.75rem;
-  font-size: 0.875rem;
-  color: var(--maple-text-muted);
-`
-
 /**
  * How far the bills heard got, as a bar a step: of the session's bills, or
  * one issue's, how many reached at least each step of the process, and how
@@ -111,14 +105,15 @@ export function HowFar({
       <SectionTitle id="progress-title">
         {t(`progress.title.${scope}`)}
       </SectionTitle>
-      <Line>{t("progress.lead")}</Line>
       <Rows aria-label={t("progress.steps_label")}>
         {STEPS.map(step => row(step))}
       </Rows>
       <Aside as="ul" aria-label={t("progress.study_label")}>
         {row("study", true)}
       </Aside>
-      <Note>{t("progress.note")}</Note>
+      <Method>
+        {t("progress.lead")} {t("progress.note")}
+      </Method>
     </Section>
   )
 }

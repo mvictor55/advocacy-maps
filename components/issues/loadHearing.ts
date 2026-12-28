@@ -2,9 +2,10 @@ import { Bill, getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
 import { hearingLabel } from "../getStarted/hearings"
 import { isIssue, issueOf } from "../getStarted/issues"
-import { issueHolds } from "./catalog"
+import { CatalogHearing, issueHolds, listIssueMenu } from "./catalog"
 import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
+import { listProposals, Proposal } from "./proposals"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { Stage, StageAction, stageOf } from "./stage"
 import {
@@ -55,13 +56,18 @@ export type HearingPageProps = {
   /** The committee's name for what the hearing covered, tidied as the
    * catalog lists it; null where it gave none. */
   name: string | null
-  threads: ThreadView[]
+  /** The issue's hearings, for the menu beside the list; empty for an issue
+   * written by hand, or where they could not be read. */
+  menu: CatalogHearing[]
+  /** What the hearing heard, as an issue's page lists it (proposals.ts). */
+  proposals: Proposal[]
+  /** The proposals with testimony on MAPLE, and that testimony. */
+  voices: { id: string; title: string; testimony: TestimonyView[] }[]
   billCount: number
-  testimonyCount: number
   /** Whether the hearing has been held. */
   held: boolean
-  /** False where the testimony search could not be reached, so the threads
-   * list none though their bills may have some. */
+  /** False where the testimony search could not be reached, so none is
+   * listed though the bills may have some. */
   testimonyListed: boolean
 }
 
@@ -78,7 +84,10 @@ const threadBill = (id: string, title: string, bill?: Bill): ThreadBill => {
     id,
     title,
     actions: history.map(h => h.Action),
-    lastDate: history[history.length - 1]?.Date ?? null
+    branches: history.map(h => h.Branch),
+    lastDate: history[history.length - 1]?.Date ?? null,
+    testimony: bill?.testimonyCount ?? 0,
+    city: bill?.city ?? null
   }
 }
 
@@ -138,6 +147,8 @@ export type AgendaRead = {
   /** Published testimony on MAPLE across the agenda's bills. */
   testimonyCount: number
   threads: Thread[]
+  /** The threads as an issue's page lists them. */
+  proposals: Proposal[]
   /** A bill of the agenda or of a thread, as the pages show it. */
   view: (id: string) => IssueBill
   /** MAPLE's copy of such a bill; undefined where it has none. */
@@ -192,12 +203,10 @@ export async function readAgenda(
     return at >= 0 ? docs[at] : later.get(id)
   }
 
-  const threads = deriveThreads(
-    heard,
-    [...later].map(([id, bill]) =>
-      threadBill(id, bill.content?.Title?.trim() ?? "", bill)
-    )
+  const followed = [...later].map(([id, bill]) =>
+    threadBill(id, bill.content?.Title?.trim() ?? "", bill)
   )
+  const threads = deriveThreads(heard, followed)
 
   const historyOf = (id: string): StageAction[] =>
     (billOf(id)?.history ?? []).map(h => ({
@@ -245,6 +254,19 @@ export async function readAgenda(
       0
     ),
     threads,
+    proposals: listProposals(
+      [
+        {
+          id: eventId,
+          startsAt,
+          committee: doc.content?.Name ?? null,
+          committeeCode: doc.content?.HearingHost?.CommitteeCode ?? null,
+          label: "",
+          billIds: entries.map(e => e.id)
+        }
+      ],
+      new Map([...heard, ...followed].map(b => [b.id, b]))
+    ),
     view,
     billOf,
     threadView
@@ -276,17 +298,29 @@ export async function loadHearingPage(
   issueId: string,
   eventId: number
 ): Promise<HearingPageProps | null> {
-  const read = await readAgenda(court, issueId, eventId)
+  const [read, menu] = await Promise.all([
+    readAgenda(court, issueId, eventId),
+    findIssue(court, issueId) ? [] : listIssueMenu(court, issueId)
+  ])
   if (!read) return null
   // Testimony is read only for the bills that have some.
   const filed = await testimonyOn(court, read, read.threads)
+  const voices = read.threads
+    .map(thread => read.threadView(thread, filed ?? []))
+    .filter(thread => thread.testimony.length > 0)
+    .map(({ id, carriedBy, testimony }) => ({
+      id,
+      title: carriedBy.title,
+      testimony
+    }))
   return {
     issue: read.issue,
     hearing: read.hearing,
     name: read.name,
-    threads: read.threads.map(thread => read.threadView(thread, filed ?? [])),
+    menu,
+    proposals: read.proposals,
+    voices,
     billCount: read.billCount,
-    testimonyCount: read.testimonyCount,
     held: read.held,
     testimonyListed: filed !== null
   }

@@ -12,7 +12,7 @@ import { ThreadBill, unknownRefs } from "./threads"
  * SDK, it answers without a sign-in wherever the bills are public.
  */
 
-const FIELDS = ["id", "content.Title", "history"]
+const FIELDS = ["id", "content.Title", "history", "testimonyCount", "city"]
 
 /** Bills to a request, and requests in flight at once. */
 const BATCH = 200
@@ -26,6 +26,8 @@ const MAX_STEPS = 5
 /** A field as the REST API writes it; only the kinds read here. */
 type Value = {
   stringValue?: string
+  /** A whole number, which the API writes as a string. */
+  integerValue?: string
   mapValue?: { fields?: Fields }
   arrayValue?: { values?: Value[] }
 }
@@ -66,7 +68,9 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     title: (field(doc.fields?.content, "Title") ?? "").trim(),
     actions: history.map(entry => field(entry, "Action") ?? ""),
     lastDate: field(history[history.length - 1], "Date") ?? null,
-    branches: history.map(entry => field(entry, "Branch") ?? "")
+    branches: history.map(entry => field(entry, "Branch") ?? ""),
+    testimony: Number(doc.fields?.testimonyCount?.integerValue ?? 0),
+    city: doc.fields?.city?.stringValue ?? null
   }
 }
 

@@ -31,6 +31,11 @@ export type ThreadBill = {
    * the reader has them: what tells one chamber's vote from the other's
    * (stage.ts). */
   branches?: string[]
+  /** How many pieces of testimony on MAPLE the bill has, where read. */
+  testimony?: number
+  /** The city or town the Legislature lists the bill under, for a bill about
+   * one place; none for any other bill, or where it was not read. */
+  city?: string | null
 }
 
 /** Why two bills are in one thread. A lineage link quotes the action that

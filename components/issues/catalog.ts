@@ -1,15 +1,10 @@
 import type { TopicKey } from "components/homepage/TopicChips"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
-import { readHistories, readWithLater } from "./histories"
+import { readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
-import { Stage, STAGES, stageOf } from "./stage"
-import {
-  deriveThreads,
-  laterNumbers,
-  studyOrderRefs,
-  ThreadBill
-} from "./threads"
+import { listProposals, Proposal } from "./proposals"
+import { laterNumbers, ThreadBill } from "./threads"
 
 /**
  * The catalog: every committee hearing of a session that had bills on its
@@ -85,7 +80,8 @@ export type IndexedHearing = Omit<CatalogHearing, "billCount"> & {
   billIds: string[]
 }
 
-type HearingRecord = {
+/** A hearing as the hearings search index stores it. */
+export type HearingRecord = {
   eventId: number
   startsAt: number
   committeeCode?: string
@@ -101,7 +97,7 @@ const FIELDS =
 /** More pages than a session has hearings for; a guard, not a limit. */
 const MAX_PAGES = 20
 
-const toIndexed = (record: HearingRecord): IndexedHearing => ({
+export const toIndexed = (record: HearingRecord): IndexedHearing => ({
   id: record.eventId,
   startsAt: record.startsAt,
   committee: record.committeeName?.trim() || null,
@@ -217,9 +213,18 @@ export async function listCourtHearings(
 export const historiesFor = (court: number, hearings: IndexedHearing[]) =>
   readWithLater(court, heardAt(hearings)).catch(() => undefined)
 
-export async function loadCatalog(court: number): Promise<Catalog> {
+/** The catalog. Counting how far the bills got takes every heard bill's
+ * history; a page that shows no counts can leave that out. */
+export async function loadCatalog(
+  court: number,
+  { counts = true }: { counts?: boolean } = {}
+): Promise<Catalog> {
   const hearings = await listCourtHearings(court)
-  return placeHearings(court, hearings, await historiesFor(court, hearings))
+  return placeHearings(
+    court,
+    hearings,
+    counts ? await historiesFor(court, hearings) : undefined
+  )
 }
 
 /** One issue of the catalog; null where the key is no issue's. Only its own
@@ -240,178 +245,44 @@ export async function loadCatalogIssue(
   )
 }
 
-/** A thread that passed at least one chamber, as an issue's page lists
- * it. */
-export type MovedThread = {
-  /** The hearing it is from and its first bill heard there: its page's
-   * address. */
-  hearingId: number
-  id: string
-  /** The bill that carries it now, and that bill's title. */
-  billId: string
-  title: string
-  stage: Stage
-  /** How many of the issue's hearings heard a bill this one now carries:
-   * an omnibus draws bills from several. */
-  hearings: number
-}
-
-const rank = (stage: Stage) => STAGES.indexOf(stage)
-
-/**
- * The threads of some hearings that passed a chamber or went further, the
- * furthest along first and, among those level, the one acted on most
- * recently. A thread belongs to one hearing (threads.ts), so a bill that
- * drew on bills from several hearings would be listed once for each; it is
- * listed once, under the earliest.
- */
-export function movedThreads(
-  hearings: IndexedHearing[],
-  bills: Map<string, ThreadBill>
-): MovedThread[] {
-  const history = (id: string) => {
-    const bill = bills.get(id)
-    return (bill?.actions ?? []).map((action, i) => ({
-      action,
-      branch: bill?.branches?.[i] ?? ""
-    }))
-  }
-  const byCarrier = new Map<string, MovedThread & { last: string }>()
-  for (const hearing of [...hearings].sort(
-    (a, b) => a.startsAt - b.startsAt || a.id - b.id
-  )) {
-    const heard = hearing.billIds.flatMap(id => bills.get(id) ?? [])
-    const later = laterNumbers(hearing.billIds, bills).flatMap(
-      id => bills.get(id) ?? []
-    )
-    for (const thread of deriveThreads(heard, later)) {
-      const stage = stageOf([...thread.heard, ...thread.later].map(history))
-      if (rank(stage) < rank("passedOne")) continue
-      const listed = byCarrier.get(thread.carriedBy)
-      if (listed) listed.hearings += 1
-      else {
-        const carrier = bills.get(thread.carriedBy)
-        byCarrier.set(thread.carriedBy, {
-          hearingId: hearing.id,
-          id: thread.heard[0],
-          billId: thread.carriedBy,
-          title: carrier?.title ?? "",
-          stage,
-          hearings: 1,
-          last: carrier?.lastDate ?? ""
-        })
-      }
-    }
-  }
-  return [...byCarrier.values()]
-    .sort(
-      (a, b) => rank(b.stage) - rank(a.stage) || b.last.localeCompare(a.last)
-    )
-    .map(({ last: _, ...thread }) => thread)
-}
-
-/** A study order, with the bills heard under an issue that were sent to
- * it. A study order ends a bill for the session unless the committee takes
- * it up again; it is a bill number of its own, with a record of its own. */
-export type StudyOrder = {
-  id: string
-  /** Its title as recorded; "" where MAPLE has no record of the order. */
-  title: string
-  /** Each bill with the hearing whose page has its thread. */
-  bills: { id: string; title: string; hearingId: number }[]
-}
-
-/**
- * The bills of some hearings that a study order took, by the order. A
- * bill's record names its order ("Accompanied a study order, see H4714");
- * one sent to study twice is listed under the later order. A bill heard at
- * two of the hearings is listed once, under the earlier.
- */
-export function sentToStudy(
-  hearings: IndexedHearing[],
-  bills: Map<string, ThreadBill>
-): Map<string, StudyOrder["bills"]> {
-  const byOrder = new Map<string, StudyOrder["bills"]>()
-  const seen = new Set<string>()
-  for (const hearing of [...hearings].sort(
-    (a, b) => a.startsAt - b.startsAt || a.id - b.id
-  )) {
-    for (const id of hearing.billIds) {
-      const bill = bills.get(id)
-      if (!bill || seen.has(id)) continue
-      seen.add(id)
-      const orders = bill.actions
-        .flatMap(studyOrderRefs)
-        .filter(order => order !== id)
-      const order = orders[orders.length - 1]
-      if (!order) continue
-      byOrder.set(order, [
-        ...(byOrder.get(order) ?? []),
-        { id, title: bill.title, hearingId: hearing.id }
-      ])
-    }
-  }
-  return byOrder
-}
-
 /** An issue of the catalog as its own page shows it. */
 export type IssueOutlineRead = {
   issue: CatalogIssue
-  /** Its threads that passed a chamber (movedThreads); null where the
-   * bills' histories could not be read. */
-  moved: MovedThread[] | null
-  /** How far each hearing's bills got, by the hearing's number; empty where
-   * the histories could not be read. */
-  byHearing: Record<number, Progress>
-  /** The study orders that took the issue's bills, the largest first. */
-  study: StudyOrder[]
+  /** The proposals its hearings heard (proposals.ts); null where the bills'
+   * histories could not be read. */
+  proposals: Proposal[] | null
 }
 
-/** One issue of the catalog with what its page adds: the threads that
- * moved, and each hearing's progress. Null where the key is no issue's. */
+/** One issue of the catalog with the proposals its hearings heard. Null where
+ * the key is no issue's. */
 export async function loadIssueOutline(
   court: number,
   key: string
 ): Promise<IssueOutlineRead | null> {
   if (!isIssue(key)) return null
-  const issue = issueOf(key)
   const held = (await listCourtHearings(court)).filter(
-    h => h.billIds.length > 0 && issueHolds(issue, h)
+    h => h.billIds.length > 0 && issueHolds(issueOf(key), h)
   )
   const bills = await historiesFor(court, held)
-  const placed = placeHearings(court, held, bills)
+  const issue = placeHearings(court, held, bills)
     .topics.flatMap(t => t.issues)
     .find(i => i.key === key)
-  if (!placed) return null
-  const progress = bills ? progressReader(bills) : null
-  const sent = bills
-    ? sentToStudy(held, bills)
-    : new Map<string, StudyOrder["bills"]>()
-  // The orders' own records, for their titles. Without them an order is
-  // listed by its number alone.
-  const orders =
-    sent.size > 0
-      ? await readHistories(court, [...sent.keys()]).catch(
-          () => new Map<string, ThreadBill>()
-        )
-      : new Map<string, ThreadBill>()
-  const study = [...sent]
-    .map(
-      ([id, list]): StudyOrder => ({
-        id,
-        title: orders.get(id)?.title ?? "",
-        bills: list
-      })
-    )
-    .sort((a, b) => b.bills.length - a.bills.length || a.id.localeCompare(b.id))
-  return {
-    issue: placed,
-    study,
-    moved: bills ? movedThreads(held, bills) : null,
-    byHearing: progress
-      ? Object.fromEntries(held.map(h => [h.id, progress(h.billIds)]))
-      : {}
-  }
+  if (!issue) return null
+  return { issue, proposals: bills ? listProposals(held, bills) : null }
+}
+
+/** The hearings with bills under an issue, for the menu beside its pages;
+ * none where they could not be read, so a page is shown without its menu. */
+export async function listIssueMenu(
+  court: number,
+  key: string
+): Promise<CatalogHearing[]> {
+  if (!isIssue(key)) return []
+  const hearings = await listCourtHearings(court).catch(() => [])
+  return hearings
+    .filter(h => h.billIds.length > 0 && issueHolds(issueOf(key), h))
+    .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
+    .map(listed)
 }
 
 export const issueHref = (court: number, key: string) =>

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { journeyOf } from "./journey"
 import { lineageChartOf } from "./lineageChart"
 import type { ThreadView } from "./loadHearing"
@@ -158,7 +158,8 @@ const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
       id: "H1370",
       title: "An Act relative to hospital pricing",
       billId: "H4999",
-      stage: "passedOne"
+      stage: "passedOne",
+      end: null
     }
   ],
   threadCount: 41,
@@ -169,11 +170,15 @@ describe("ThreadPage", () => {
   it("is named for the bill that carries it, and says how far it got", () => {
     render(<ThreadPage {...page()} />)
     expect(
-      screen.getByRole("heading", { level: 1, name: TITLE })
+      screen.getByRole("heading", { level: 1, name: "Primary care for you" })
     ).toBeInTheDocument()
+    // Its title in full is under its name.
+    expect(screen.getByText(new RegExp(TITLE))).toBeInTheDocument()
     expect(screen.getByText("hearing.status.conference")).toBeInTheDocument()
     expect(
-      screen.getByText(/thread\.heard \{"count":1,"date":"May 12, 2025"\}/)
+      screen.getByText(
+        /thread\.heard \{"count":1,"bills":"S\.867","date":"May 12, 2025"\}/
+      )
     ).toBeInTheDocument()
     expect(threadTitle(page())).toBe("Primary care for you")
   })
@@ -196,6 +201,25 @@ describe("ThreadPage", () => {
         name: "Primary care and the health care workforce"
       })
     ).toBeInTheDocument()
+  })
+
+  it("asks for no testimony on what is law, and says so of what was set aside", () => {
+    const law = { ...page().thread, stage: "law" as const }
+    const { unmount } = render(<ThreadPage {...page({ thread: law })} />)
+    expect(
+      screen.queryByRole("link", { name: /hearing\.write/ })
+    ).not.toBeInTheDocument()
+    expect(screen.getByText(/thread\.your_law/)).toBeInTheDocument()
+    unmount()
+    const { thread } = page()
+    const aside = {
+      ...thread,
+      stage: "reported" as const,
+      carriedBy: { ...thread.carriedBy, outcome: "study" as const }
+    }
+    render(<ThreadPage {...page({ thread: aside })} />)
+    expect(screen.getByText("hearing.status.study")).toBeInTheDocument()
+    expect(screen.getByText(/thread\.your_aside/)).toBeInTheDocument()
   })
 
   it("sends testimony to the bill that carries the thread now", () => {
@@ -266,10 +290,16 @@ describe("ThreadPage", () => {
     expect(picture.getAllByText(/thread\.picture\.row_now/)).toHaveLength(1)
   })
 
-  it("tells the record in date order, each step in the record's words", () => {
+  it("tells the main steps in date order, and every step in the record's words when asked", () => {
     render(<ThreadPage {...page()} />)
     const steps = within(
       screen.getByRole("list", { name: "thread.path.steps" })
+    )
+    // The picture shows the moves between numbers, so the steps leave them out.
+    expect(steps.getAllByRole("listitem")).toHaveLength(7)
+    expect(steps.queryByText(/Reprinted, as amended/)).not.toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "thread.path.wording" })
     )
     expect(steps.getAllByRole("listitem")).toHaveLength(12)
     expect(steps.getByText("thread.kind.hearing_plain")).toBeInTheDocument()

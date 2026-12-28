@@ -40,9 +40,7 @@ export default createPage<Props>({
         <IssueOutline
           court={props.court}
           issue={props.issue}
-          moved={props.moved}
-          byHearing={props.byHearing}
-          study={props.study}
+          proposals={props.proposals}
         />
       )}
     </>
