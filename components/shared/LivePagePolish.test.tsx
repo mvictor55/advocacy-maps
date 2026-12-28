@@ -106,3 +106,18 @@ describe("muted text", () => {
       )
   })
 })
+
+describe("white words on green tags", () => {
+  it("can be read where livePagePolish is on, as they cannot on the site's green", () => {
+    mockFlags.livePagePolish = true
+    render(<LivePagePolish />)
+    expect(contrast("#ffffff", themeColour("green"))).toBeLessThan(4.5)
+    const green = /--maple-tag-green:(#[0-9a-f]{6});/.exec(styles())?.[1]
+    expect(contrast("#ffffff", green as string)).toBeGreaterThanOrEqual(4.5)
+    // "Video available" is Bootstrap's badge, which takes its green as numbers.
+    const [r, g, b] = [1, 3, 5].map(i =>
+      parseInt((green as string).slice(i, i + 2), 16)
+    )
+    expect(styles()).toContain(`--bs-success-rgb:${r},${g},${b};`)
+  })
+})

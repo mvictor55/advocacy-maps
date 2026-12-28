@@ -42,7 +42,7 @@ export const SearchContainer = styled.div`
      InstantSearch's margin. */
   .ais-CurrentRefinements-category {
     align-items: center;
-    background-color: var(--bs-green);
+    background-color: var(--maple-tag-green, var(--bs-green));
     color: var(--maple-text-inverse);
     border-radius: 0.75rem;
     padding: 0.05rem 0.5rem;
