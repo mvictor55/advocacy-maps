@@ -64,6 +64,9 @@ function findDefects() {
     })
   }
   const visible = el => {
+    // Not drawn at all: inside a closed <details>, say, whose contents still
+    // report a size.
+    if (el.checkVisibility && !el.checkVisibility()) return false
     const s = getComputedStyle(el)
     if (s.display === "none" || s.visibility === "hidden") return false
     if (Number(s.opacity) === 0) return false
