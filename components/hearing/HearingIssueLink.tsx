@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { useFlags } from "../featureFlags"
+import { plainName } from "../issues/hearingNames"
 import { placeOfHearing } from "../issues/hearingPlace"
 import { Internal } from "../links"
 import type { HearingData } from "./hearing"
@@ -31,7 +32,8 @@ const Card = styled.p`
  * page there, which lists the bills it heard as proposals, where each stands
  * and the testimony on them. Shown where the issue pages are on
  * (`issuePages`); nothing for a hearing no issue holds. The second link
- * needs bills on the agenda to lead anywhere.
+ * needs bills on the agenda to lead anywhere, and names the hearing's subject
+ * where the standing list of sub-issues has a plain name for it.
  */
 export function HearingIssueLink({
   hearing: { billsInAgenda, committeeCode, generalCourtNumber, hearingId }
@@ -51,6 +53,7 @@ export function HearingIssueLink({
     committeeCode
   })
   if (!place) return null
+  const subject = plainName(Number(hearingId))
 
   return (
     <Card>
@@ -60,7 +63,11 @@ export function HearingIssueLink({
       </Internal>
       {billsInAgenda && billsInAgenda.length > 0 && (
         <span>
-          <Internal href={place.hearingHref}>{t("issue.bills_link")}</Internal>
+          <Internal href={place.hearingHref}>
+            {subject
+              ? t("issue.bills_link_named", { subject })
+              : t("issue.bills_link")}
+          </Internal>
         </span>
       )}
     </Card>

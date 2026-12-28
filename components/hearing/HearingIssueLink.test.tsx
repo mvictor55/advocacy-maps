@@ -11,13 +11,15 @@ jest.mock("../featureFlags", () => ({ useFlags: () => mockFlags }))
 // The page's real wording: hearing.json, or issues.json where asked for.
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, opts?: { ns?: string }) =>
-      key
-        .split(".")
-        .reduce(
-          (o: any, part) => o?.[part],
-          opts?.ns === "issues" ? issues : hearing
-        ) ?? key
+    t: (key: string, opts?: { ns?: string; subject?: string }) =>
+      (
+        key
+          .split(".")
+          .reduce(
+            (o: any, part) => o?.[part],
+            opts?.ns === "issues" ? issues : hearing
+          ) ?? key
+      ).replace("{{subject}}", opts?.subject)
   })
 }))
 
@@ -27,7 +29,7 @@ const heard = {
   billsInAgenda: [{ BillNumber: "S980" }],
   committeeCode: housing.committees[0],
   generalCourtNumber: "194",
-  hearingId: "5197"
+  hearingId: "1"
 }
 
 const links = () =>
@@ -44,8 +46,17 @@ describe("the hearing page's way to its issue", () => {
       ["Housing", "/issues/194/housing"],
       [
         "See this hearing's bills, where they stand and what people said",
-        "/issues/194/housing/5197"
+        "/issues/194/housing/1"
       ]
+    ])
+  })
+
+  it("names the hearing's subject where it has a plain name", () => {
+    mockFlags.issuePages = true
+    render(<HearingIssueLink hearing={{ ...heard, hearingId: "5419" }} />)
+    expect(links()[1]).toEqual([
+      "Emergency shelter and seasonal communities: see the bills heard, where they stand and what people said",
+      "/issues/194/housing/5419"
     ])
   })
 
