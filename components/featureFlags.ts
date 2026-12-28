@@ -51,7 +51,10 @@ export const FeatureFlags = z.object({
   /** "About This District" on a legislator's District tab: Census figures
    * for the district, shown once the district's profile has been built
    * (docs/district-profiles.md) */
-  districtProfile: z.boolean().default(false)
+  districtProfile: z.boolean().default(false),
+  /** Cosign someone's testimony on a bill. Cloud Functions accept one only
+   * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
+  billCosigns: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -85,7 +88,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issuesEverywhere: true,
     guidedSignUp: true,
     legislatorAddressLookup: true,
-    districtProfile: true
+    districtProfile: true,
+    billCosigns: true
   },
   production: {
     testimonyDiffing: false,
@@ -108,7 +112,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issuesEverywhere: false,
     guidedSignUp: false,
     legislatorAddressLookup: false,
-    districtProfile: false
+    districtProfile: false,
+    billCosigns: false
   },
   test: {
     testimonyDiffing: false,
@@ -131,7 +136,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issuesEverywhere: false,
     guidedSignUp: false,
     legislatorAddressLookup: false,
-    districtProfile: false
+    districtProfile: false,
+    billCosigns: false
   }
 }
 

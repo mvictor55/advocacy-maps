@@ -130,7 +130,7 @@ export const DraftTestimony = BaseTestimony.extend({
 
 /** The refusals the website words for itself, sent as the error's details. */
 export type RefusalDetails = {
-  refusal: "conferenceClosed" | "cosignParentGone"
+  refusal: "conferenceClosed" | "cosignParentGone" | "oneInputPerTarget"
 }
 
 export const countsByPositions = {

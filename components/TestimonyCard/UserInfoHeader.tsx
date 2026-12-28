@@ -4,6 +4,7 @@ import { Author } from "./Author"
 import { Testimony } from "components/db"
 import { ProfilePositionLabel } from "./ProfilePositionBug"
 import { useTranslation } from "next-i18next"
+import { CosignLabel } from "components/testimony/cosign/CosignLabel"
 
 export const UserInfoHeader = ({
   testimony,
@@ -48,6 +49,7 @@ export const UserInfoHeader = ({
           </Col>
         </Row>
         <hr className={`m-0 border-bottom border-2`}></hr>
+        <CosignLabel testimony={testimony} className="mt-2 mb-0" />
       </Col>
     </Stack>
   )

@@ -110,6 +110,10 @@ export type State = {
 
   /** State of cloud syncing */
   sync: SyncState
+
+  /** Counts the times the user's testimony on the bill changed outside the
+   * form, as by cosigning. The publish service loads it again each time. */
+  reloads: number
 }
 
 export type ShareState = {
@@ -132,7 +136,8 @@ const initialShareState: ShareState = {
     showThankYou: false,
     share: initialShareState,
     sync: "loading",
-    step: "position"
+    step: "position",
+    reloads: 0
   }
 
 export const {
@@ -157,7 +162,8 @@ export const {
     setSyncState,
     bindService,
     setBill,
-    setBallotQuestionId
+    setBallotQuestionId,
+    testimonyChangedElsewhere
   }
 } = createSlice({
   name: "publish",
@@ -184,6 +190,9 @@ export const {
     */
     bindService(state, action: PayloadAction<Service | undefined>) {
       state.service = action.payload
+    },
+    testimonyChangedElsewhere(state) {
+      state.reloads += 1
     },
     setStep(state, action: PayloadAction<Step>) {
       state.step = action.payload

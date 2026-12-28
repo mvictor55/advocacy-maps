@@ -16,3 +16,11 @@ export const isProduction = () =>
  * testimony alone, as they did before, and the job does nothing.
  */
 export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
+
+/**
+ * Whether a person may cosign testimony on a bill, as they already can on a
+ * committee of conference. The website's feature flags do not reach Cloud
+ * Functions, so this is set per project in `functions/.env.<project>` as
+ * `BILL_COSIGNS`. Anything but "on" keeps cosigning to conferences only.
+ */
+export const billCosignsEnabled = () => process.env.BILL_COSIGNS === "on"

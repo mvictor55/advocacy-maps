@@ -99,6 +99,8 @@ export const NewsfeedSubIssueCardBody = ({
 
 interface NewsfeedCardBodyProps {
   billText?: string
+  /** Set on a cosign of bill testimony: whose testimony, and its words. */
+  cosignOf?: CosignOf | null
   position?: string
   text?: string
   timestamp?: string
@@ -159,8 +161,46 @@ export const NewsfeedBillCardBody = (props: NewsfeedCardBodyProps) => {
   )
 }
 
+/**
+ * The words on a bill testimony card. A cosign is tagged, with the cosigner's
+ * note first when they wrote one and the testimony they cosigned quoted under
+ * it, so a cosign with no note never shows as an empty quote.
+ */
+const TestimonyQuote = ({
+  text,
+  cosignOf,
+  className
+}: {
+  text?: string
+  cosignOf?: CosignOf | null
+  className: string
+}) => {
+  const { t } = useTranslation("common")
+  if (!cosignOf)
+    return (
+      <strong className={className}>{`"${truncateText(text, 600)}"`}</strong>
+    )
+  return (
+    <div className={className}>
+      <Cosigned>{t("newsfeed.cosigned")}</Cosigned>
+      {text && (
+        <strong className={`d-block mt-2`}>{`"${truncateText(
+          text,
+          600
+        )}"`}</strong>
+      )}
+      <div className={`mt-2`}>
+        {t("newsfeed.cosignedTestimony", { name: cosignOf.authorName })}
+      </div>
+      <blockquote className={`border-start border-3 ps-3 mt-1 mb-0`}>
+        {cosignOf.content}
+      </blockquote>
+    </div>
+  )
+}
+
 export const NewsfeedTestimonyCardBody = (props: NewsfeedCardBodyProps) => {
-  const { billText, position, text, testimonyId, timestamp } = props
+  const { billText, cosignOf, position, text, testimonyId, timestamp } = props
   const isMobile = useMediaQuery("(max-width: 576px)")
 
   function capitalizeFirstLetter(x: String | undefined) {
@@ -205,10 +245,11 @@ export const NewsfeedTestimonyCardBody = (props: NewsfeedCardBodyProps) => {
                   </>
                 )}
               </div>
-              <strong className={`mb-4`}>{`"${truncateText(
-                text,
-                600
-              )}"`}</strong>
+              <TestimonyQuote
+                text={text}
+                cosignOf={cosignOf}
+                className={`mb-4`}
+              />
             </Col>
           ) : (
             <>
@@ -234,10 +275,11 @@ export const NewsfeedTestimonyCardBody = (props: NewsfeedCardBodyProps) => {
               <Col
                 className={`d-flex align-self-center justify-content-center`}
               >
-                <strong className={`m-4`}>{`"${truncateText(
-                  text,
-                  600
-                )}"`}</strong>
+                <TestimonyQuote
+                  text={text}
+                  cosignOf={cosignOf}
+                  className={`m-4`}
+                />
               </Col>
             </>
           )}

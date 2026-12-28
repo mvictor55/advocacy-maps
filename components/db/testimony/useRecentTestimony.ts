@@ -3,5 +3,9 @@ import { usePublishedTestimonyListing } from "./usePublishedTestimonyListing"
 export function useRecentTestimony(limit?: number) {
   const { items } = usePublishedTestimonyListing({})
 
-  return items.status === "success" ? items.result?.slice(0, limit) : []
+  // Cosigns are left out: the home page quotes testimony in its author's own
+  // words, and a cosign has a short note at most.
+  return items.status === "success"
+    ? items.result?.filter(t => !t.cosignOfId).slice(0, limit)
+    : []
 }

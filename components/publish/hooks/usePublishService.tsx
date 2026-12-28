@@ -19,7 +19,9 @@ function Provider() {
     court = state.bill?.court,
     uid = state.authorUid,
     ballotQuestionId = state.ballotQuestionId,
-    key = `${billId}-${uid}-${ballotQuestionId}`
+    // `reloads` remounts the binder, so it reads testimony changed outside
+    // the form (a cosign filed from the list) afresh.
+    key = `${billId}-${uid}-${ballotQuestionId}-${state.reloads}`
 
   return billId && uid && court ? (
     <Binder

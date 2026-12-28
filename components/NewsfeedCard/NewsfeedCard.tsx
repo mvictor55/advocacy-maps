@@ -103,6 +103,7 @@ export const NewsfeedCard = (props: {
     body = (
       <NewsfeedTestimonyCardBody
         billText={props.header}
+        cosignOf={props.cosignOf}
         position={props.position}
         text={props.bodyText}
         testimonyId={props.testimonyId}

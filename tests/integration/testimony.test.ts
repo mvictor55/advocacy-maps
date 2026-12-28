@@ -549,6 +549,139 @@ describe("publishTestimony", () => {
     })
   })
 
+  // Bill cosigns are switched on for the emulators: BILL_COSIGNS in
+  // functions/.env.demo-dtp.
+  describe("cosign of bill testimony", () => {
+    let parentId: string, uid2: string
+
+    // User 1 testifies against the bill, then user 2 signs in.
+    beforeEach(async () => {
+      await updateDoc(refs.draftTestimony(uid, draftId), { position: "oppose" })
+      parentId = (await publishTestimony({ draftId })).data.publicationId
+      uid2 = (await signInUser2()).uid
+    })
+
+    const cosignOf = () => ({ cosignOfId: parentId, cosignOfAuthorUid: uid })
+
+    it("Files a cosign with no note, at its parent's position", async () => {
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid2,
+        billId,
+        cosignOf()
+      )
+      const res = await publishTestimony({ draftId: cosignDraftId })
+
+      const publication = await getPublication(uid2, res.data.publicationId)
+      expect(publication.cosignOfId).toBe(parentId)
+      expect(publication.cosignOfAuthorUid).toBe(uid)
+      expect(publication.content).toBe("")
+      expect(publication.billId).toBe(billId)
+      expect(publication.conferenceId ?? null).toBeNull()
+      // The draft said "endorse"; the cosign takes what it cosigns.
+      expect(publication.position).toBe("oppose")
+
+      const bill = await getBill(billId)
+      expect(bill.testimonyCount).toBe(2)
+      expect(bill.opposeCount).toBe(2)
+      expect(bill.endorseCount).toBe(0)
+    })
+
+    it("Keeps the cosigner's note", async () => {
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid2,
+        billId,
+        cosignOf(),
+        "I agree with every word."
+      )
+      const res = await publishTestimony({ draftId: cosignDraftId })
+
+      const publication = await getPublication(uid2, res.data.publicationId)
+      expect(publication.content).toBe("I agree with every word.")
+      expect(publication.cosignOfId).toBe(parentId)
+      expect(publication.position).toBe("oppose")
+    })
+
+    it("Tallies the cosign on its parent", async () => {
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid2,
+        billId,
+        cosignOf()
+      )
+      await publishTestimony({ draftId: cosignDraftId })
+
+      // A trigger keeps the tally, and the emulator runs triggers one at a
+      // time, so this can sit behind every earlier test's events.
+      await waitFor(
+        async () =>
+          expect(await getPublication(uid, parentId)).toMatchObject({
+            cosignCount: 1
+          }),
+        { interval: 100, timeout: 30_000 }
+      )
+    }, 60_000)
+
+    it("Refuses a cosign of your own testimony", async () => {
+      await signInUser1()
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid,
+        billId,
+        cosignOf()
+      )
+      await expect(
+        publishTestimony({ draftId: cosignDraftId })
+      ).rejects.toThrow("cannot cosign your own testimony")
+    })
+
+    it("Refuses a cosign of a cosign", async () => {
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid2,
+        billId,
+        cosignOf()
+      )
+      const cosignId = (await publishTestimony({ draftId: cosignDraftId })).data
+        .publicationId
+
+      const uid3 = (await signInUser3()).uid
+      const { draftId: secondDraftId } = await createBillCosignDraft(
+        uid3,
+        billId,
+        { cosignOfId: cosignId, cosignOfAuthorUid: uid2 }
+      )
+      await expect(
+        publishTestimony({ draftId: secondDraftId })
+      ).rejects.toThrow("A cosign cannot be cosigned")
+    })
+
+    it("Refuses a cosign of testimony on a different bill", async () => {
+      const otherBillId = await createFakeBill()
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid2,
+        otherBillId,
+        cosignOf()
+      )
+      await expect(
+        publishTestimony({ draftId: cosignDraftId })
+      ).rejects.toThrow(`is not on bill ${otherBillId}`)
+    })
+
+    it("Refuses a cosign from someone who already testified on the bill", async () => {
+      const { draftId: ownDraftId } = await createDraft(uid2, billId)
+      await publishTestimony({ draftId: ownDraftId })
+
+      const { draftId: cosignDraftId } = await createBillCosignDraft(
+        uid2,
+        billId,
+        cosignOf()
+      )
+      await expect(
+        publishTestimony({ draftId: cosignDraftId })
+      ).rejects.toMatchObject({
+        message: expect.stringContaining("one input per bill"),
+        details: { refusal: "oneInputPerTarget" }
+      })
+    })
+  })
+
   describe("conferenceId", () => {
     let conferenceId: string
     beforeEach(async () => {
@@ -979,11 +1112,14 @@ describe("publishTestimony", () => {
         )
       })
 
-      it("Refuses a cosign of bill testimony", async () => {
-        const { draftId } = await createDraft(uid2, billId)
-        await updateDoc(refs.draftTestimony(uid2, draftId), cosignOf())
+      it("Refuses a cosign on the bill of testimony on its conference", async () => {
+        const { draftId } = await createBillCosignDraft(
+          uid2,
+          billId,
+          cosignOf()
+        )
         await expect(publishTestimony({ draftId })).rejects.toThrow(
-          "Only conference testimony can be cosigned"
+          `is not on bill ${billId}`
         )
       })
 
@@ -1889,6 +2025,19 @@ async function createCosignDraft(
     content: "",
     ...cosignOf
   })
+  return { draftId }
+}
+
+/** A cosign draft on a bill, with no note unless one is given. Its position
+ * is the client's guess; the server copies the parent's. */
+async function createBillCosignDraft(
+  uid: string,
+  billId: string,
+  cosignOf: { cosignOfId: string; cosignOfAuthorUid: string },
+  content = ""
+) {
+  const { draftId } = await createDraft(uid, billId)
+  await updateDoc(refs.draftTestimony(uid, draftId), { content, ...cosignOf })
   return { draftId }
 }
 

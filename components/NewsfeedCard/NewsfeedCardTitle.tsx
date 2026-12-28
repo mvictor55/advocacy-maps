@@ -142,7 +142,9 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
   const profile = usePublicProfile(authorUid)
   const linkToProfile = !!profile.result
   const action = !conferenceHref
-    ? "newsfeed.endorsed"
+    ? cosigned
+      ? "newsfeed.billCosign"
+      : "newsfeed.endorsed"
     : cosigned
     ? "newsfeed.conferenceCosign"
     : "newsfeed.conferenceInput"

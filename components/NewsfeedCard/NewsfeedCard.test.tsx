@@ -302,6 +302,57 @@ describe("NewsfeedCard", () => {
     ).not.toBeNull()
   })
 
+  describe("a cosign of bill testimony", () => {
+    const cosignOf = {
+      authorName: "Grace",
+      content: "This bill would help families like mine."
+    }
+
+    it("says it is a cosign, with the note first and the testimony under it", () => {
+      render(
+        <NewsfeedCard
+          {...testimony}
+          bodyText="I agree with every word."
+          cosignOf={cosignOf}
+          position="endorse"
+        />
+      )
+
+      expect(screen.getByText("newsfeed.billCosign")).toBeInTheDocument()
+      expect(screen.queryByText("newsfeed.endorsed")).toBeNull()
+      expect(screen.getByText("newsfeed.cosigned")).toBeInTheDocument()
+      const note = screen.getByText('"I agree with every word."')
+      const credit = screen.getByText("newsfeed.cosignedTestimony")
+      expect(
+        note.compareDocumentPosition(credit) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(document.querySelector("blockquote")).toHaveTextContent(
+        cosignOf.content
+      )
+      expect(screen.getByRole("link", { name: "S.2581" })).toHaveAttribute(
+        "href",
+        "/bills/194/S2581"
+      )
+    })
+
+    it("shows no empty quote when the cosign has no note", () => {
+      render(
+        <NewsfeedCard
+          {...testimony}
+          bodyText=""
+          cosignOf={cosignOf}
+          position="endorse"
+        />
+      )
+
+      expect(screen.getByText("newsfeed.cosigned")).toBeInTheDocument()
+      expect(screen.queryByText('""')).toBeNull()
+      expect(document.querySelector("blockquote")).toHaveTextContent(
+        cosignOf.content
+      )
+    })
+  })
+
   describe("the author's name", () => {
     afterEach(() => mockVisible.clear())
 

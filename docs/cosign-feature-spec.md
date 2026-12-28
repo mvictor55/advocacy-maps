@@ -68,13 +68,14 @@ What triggers the feature?
 
 | ID    | Category       | Anti-Requirement                                                      | Target |
 | ----- | -------------- | --------------------------------------------------------------------- | ------ |
-| OOS-1 | Functional     | No cosigns in non-conference bills                                    | N/A    |
+| OOS-1 | Functional     | No cosigns in non-conference bills (lifted behind a switch, see 0.2)  | N/A    |
 | OOS-2 | Functional     | No sending cosigns as a digest to the org whose testimony is cosigned | N/A    |
 | OOS-3 | Functional     | No private notes for orgs                                             | N/A    |
 | OOS-4 | Infrastructure | No ATProto scope whatsoever                                           | N/A    |
 
 ## Change Log
 
-| Version | Date       | Change        |
-| ------- | ---------- | ------------- |
-| 0.1     | 2026-10-22 | Initial draft |
+| Version | Date       | Change                                                                                                                                                                                                                                                    |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1     | 2026-10-22 | Initial draft                                                                                                                                                                                                                                             |
+| 0.2     | 2026-12-28 | OOS-1 lifted behind a switch for MAPLE 3.0: testimony on a bill can be cosigned where `BILL_COSIGNS` is "on" for Cloud Functions and the website's `billCosigns` flag is on. Both are off in production. Ballot question testimony still takes no cosign. |

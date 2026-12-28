@@ -42,18 +42,23 @@ export function useFormSync(edit: Service) {
   // TOOD: add error state.
   // - Should not continue re-attempting if error
   // - Should re-attempt when new changes are made to the form
+  // A cosign's draft is written where the cosign is filed, never from this
+  // form, which would save it without the testimony it cosigns.
+  const cosign = Boolean(draft?.cosignOfId)
+
   useEffect(() => {
     if (
       !saved &&
       !loading &&
       !empty &&
       !hasError &&
+      !cosign &&
       !isEqual(form, lastSubmittedForm.current)
     ) {
       lastSubmittedForm.current = form
       saveDraftDebounced(form)
     }
-  }, [empty, form, hasError, loading, saveDraftDebounced, saved])
+  }, [cosign, empty, form, hasError, loading, saveDraftDebounced, saved])
 
   let state: SyncState
   if (hasError) {

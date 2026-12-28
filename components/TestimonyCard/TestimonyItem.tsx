@@ -8,6 +8,8 @@ import { useMediaQuery } from "usehooks-ts"
 import { useReportTestimony } from "components/api/report"
 import { formUrl } from "components/publish/hooks"
 import { TestimonyContent } from "components/testimony/TestimonyContent"
+import { CosignActions } from "components/testimony/cosign/CosignActions"
+import { isWordlessCosign } from "components/testimony/cosign/helpers"
 import { trimContent } from "components/TestimonyCallout/TestimonyCallout"
 import { ViewAttachment } from "components/ViewAttachment"
 import { Button, Col, Row, Stack } from "../bootstrap"
@@ -73,11 +75,15 @@ export const TestimonyItem = ({
   const editLabel = isBallotQuestion
     ? t("ballotQuestion.testimonyItem.edit")
     : t("testimonyItem.edit")
-  const testimonyContent =
-    testimony.content ??
-    (isBallotQuestion
-      ? t("ballotQuestion.testimonyItem.emptyDraft")
-      : t("testimonyItem.emptyDraft"))
+  // A cosign's note is edited where it was filed, not in the testimony form.
+  const isCosign = !!testimony.cosignOfId
+  const canEdit = isUser && allowEdit
+  const testimonyContent = isWordlessCosign(testimony)
+    ? t("cosign.noNote")
+    : testimony.content ??
+      (isBallotQuestion
+        ? t("ballotQuestion.testimonyItem.emptyDraft")
+        : t("testimonyItem.emptyDraft"))
 
   const snippetChars = 500
   const [showAllTestimony, setShowAllTestimony] = useState(false)
@@ -108,7 +114,7 @@ export const TestimonyItem = ({
       }`}
     >
       <div className={`border-0 h5 d-flex`}>
-        {isMobile && isUser && allowEdit && (
+        {isMobile && canEdit && !isCosign && (
           <>
             <Internal
               className={`text-decoration-none`}
@@ -193,7 +199,12 @@ export const TestimonyItem = ({
               <IconSpacer />
             </FooterButton>
           </Col>
-          {isUser && allowEdit && !isMobile && (
+          {!isBallotQuestion && (
+            <Col xs="auto" className="d-flex flex-wrap gap-3">
+              <CosignActions testimony={testimony} isOwn={canEdit} />
+            </Col>
+          )}
+          {canEdit && !isCosign && !isMobile && (
             <Col>
               <FooterButton variant="text">
                 <Internal

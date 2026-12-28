@@ -4,6 +4,8 @@ import {
   billNumberVariantsVersion
 } from "../bills/numberVariants"
 import { createSearchIndexer } from "../search"
+import { billCosignsEnabled } from "../environment"
+import { inTestimonySearch } from "./cosign"
 import { Testimony, TestimonySearchRecord } from "./types"
 
 export const {
@@ -42,7 +44,13 @@ export const {
     ],
     default_sorting_field: "publishedAt"
   },
-  filter: data => !data.ballotQuestionId && !data.conferenceId,
+  // Cosigns stay out of the index wherever bill cosigns are switched on.
+  // While they are off the filter is the one the live index was built with,
+  // character for character: the collection is named after a hash of this
+  // function's text, so any edit to it rebuilds the whole index on deploy.
+  filter: billCosignsEnabled()
+    ? inTestimonySearch
+    : data => !data.ballotQuestionId && !data.conferenceId,
   convert: data => {
     const validation = Testimony.validateWithDefaults(data)
     if (!validation.success) {
