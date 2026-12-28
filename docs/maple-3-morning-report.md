@@ -268,9 +268,9 @@ Everything above was looked at on my own copy of the site, which reads the same 
 **Pages nobody looked at in a browser, by me or the helper sessions:**
 
 - Anything behind a sign-in: the profile and its Following tab, the newsfeed, the testimony form, a legislator's own claimed page, the admin pages.
-- The legislator sign-up form past its first screen.
+- The legislator sign-up after pressing Continue. I opened the form from "Claim this page" on a phone-width screen (it fits, and the legislator is already chosen) but did not submit it, since that would create an account.
 - Ask MAPLE and the research brief.
-- The hearings list and Browse Testimony were loaded and measured by the audit script at both widths, with nothing flagged, but I did not look at them myself. They are unchanged from main except for the small fixes.
+- The hearings list and Browse Testimony at desktop width. I looked at both at phone width, and the audit script measured both widths with nothing flagged. They are unchanged from main except for the small fixes.
 - Real phones and Safari. Phone widths were checked in Chrome only.
 
 ## 4. Legislator page: what I kept, improved and replaced
