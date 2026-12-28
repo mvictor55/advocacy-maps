@@ -17,6 +17,7 @@ import { threadHref } from "./catalog"
 import { FollowHearing } from "./FollowHearing"
 import { splitTerms } from "./glossary"
 import { Beside, HearingMenu, MENU_BESIDE, useHearingName } from "./HearingMenu"
+import { namesOfHearing } from "./hearingNames"
 import { HearingSearch } from "./HearingSearch"
 import { HowMade } from "./HowMade"
 import {
@@ -267,6 +268,8 @@ export function HearingThreads({
 }: HearingPageProps) {
   const { t, i18n } = useTranslation("issues")
   const titleOf = useHearingName()
+  // Named as the menu beside the list names it.
+  const named = namesOfHearing({ id: hearing.eventId, label: name })
   const over = sessionOver(issue.court)
   // Where the hearing's subject goes on, once sub-issues are a standing list.
   const next = goesOnAs(issue.court + 1, hearing.eventId)
@@ -311,9 +314,10 @@ export function HearingThreads({
       <Top as="header">
         <div>
           <Eyebrow>{t("hearing.eyebrow", { issue: issueName })}</Eyebrow>
-          <Title>{titleOf(name, hearing.startsAt)}</Title>
+          <Title>{named.name ?? titleOf(name, hearing.startsAt)}</Title>
           <Line>
             {[
+              named.title,
               hearing.committeeName,
               date,
               t("bill_count", { count: billCount })

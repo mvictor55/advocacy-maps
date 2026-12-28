@@ -64,7 +64,11 @@ export const FeatureFlags = z.object({
    * page says what it is for, offers a new account and a forgotten
    * password, and the reader is taken back with what they asked for done
    * (components/auth/signInResume.ts). Off, the log-in page is as before. */
-  signInResume: z.boolean().default(false)
+  signInResume: z.boolean().default(false),
+  /** A proposed plainer label for the button that opens an issue's menu of
+   * hearings on a phone: "Parts of this issue" for "Narrow by hearing".
+   * Needs issuePages. */
+  plainHearingMenuLabel: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -101,7 +105,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: true,
     districtProfile: true,
     billCosigns: true,
-    signInResume: true
+    signInResume: true,
+    plainHearingMenuLabel: true
   },
   production: {
     testimonyDiffing: false,
@@ -127,7 +132,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: false,
     districtProfile: false,
     billCosigns: false,
-    signInResume: false
+    signInResume: false,
+    plainHearingMenuLabel: false
   },
   test: {
     testimonyDiffing: false,
@@ -153,7 +159,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: false,
     districtProfile: false,
     billCosigns: false,
-    signInResume: false
+    signInResume: false,
+    plainHearingMenuLabel: false
   }
 }
 

@@ -251,6 +251,11 @@ const Meta = styled.p`
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--maple-text-muted);
+
+  strong {
+    font-weight: 600;
+    color: var(--maple-text-body);
+  }
 `
 
 const More = styled.button`
@@ -287,7 +292,8 @@ export function ProposalRow({
   proposal,
   href,
   over = false,
-  found = ""
+  found = "",
+  issue
 }: {
   proposal: Proposal
   href: string
@@ -295,6 +301,8 @@ export function ProposalRow({
   over?: boolean
   /** The words searched for, to say why a proposal is among the results. */
   found?: string
+  /** The name of its issue, in a list that is not all one issue's. */
+  issue?: string
 }) {
   const { t } = useTranslation("issues")
   const as = matchedAs(proposal, found)
@@ -309,6 +317,12 @@ export function ProposalRow({
           </Internal>
         </Name>
         <Meta>
+          {issue && (
+            <>
+              <strong>{issue}</strong>
+              {" · "}
+            </>
+          )}
           {[
             formatBillId(proposal.billId),
             proposal.heardCount > 1
@@ -339,12 +353,15 @@ export function ProposalRows({
   court,
   proposals,
   hrefOf,
+  issueOf,
   found,
   label
 }: {
   court: number
   proposals: Proposal[]
   hrefOf: (proposal: Proposal) => string
+  /** The name of each proposal's issue, where the list crosses issues. */
+  issueOf?: (proposal: Proposal) => string
   found?: string
   label: string
 }) {
@@ -358,6 +375,7 @@ export function ProposalRows({
           over={over}
           href={hrefOf(proposal)}
           found={found}
+          issue={issueOf?.(proposal)}
         />
       ))}
     </Rows>

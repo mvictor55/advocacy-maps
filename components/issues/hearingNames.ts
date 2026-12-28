@@ -1,12 +1,17 @@
+import { subIssueOf } from "../../functions/src/shared"
+
 /**
- * Which of the committees' names for their hearings say what the hearing was
- * about.
+ * How a hearing is named for a reader, and which of the committees' names
+ * for their hearings say what the hearing was about.
  *
- * A hearing's name is the committee's own (getStarted/hearings.ts), and many
+ * A hearing's title is the committee's own (getStarted/hearings.ts), and many
  * name no subject: "Late Files", "Miscellaneous", "Hearing 4", "Bills", or
  * the committee's name over again. Those are kept as the committee wrote
  * them, but the menu of an issue's hearings puts them after the hearings a
- * reader can choose by subject.
+ * reader can choose by subject. Others name a subject in the committee's
+ * shorthand ("EOHLC, Misc"). Where the standing list of sub-issues was drawn
+ * from a hearing (functions/src/shared/subIssues.ts), its plain name for it
+ * comes first, and the committee's title second.
  */
 
 /** Words that say when or how a bill was filed or grouped, not what it is
@@ -58,3 +63,56 @@ export const shortName = (label: string) => {
  * hearing's date instead. */
 export const isBlank = (label: string) =>
   /^(bill no\.?|bills?|hearing|public hearing)?$/i.test(label.trim())
+
+/** The plain name the standing list of sub-issues has for a hearing: that of
+ * the sub-issue drawn from it. Null for a hearing the list was not drawn
+ * from. */
+export const plainName = (hearingId: number) =>
+  subIssueOf(hearingId)?.name ?? null
+
+/** As much of a hearing's title as the Legislature's record keeps. A longer
+ * one is cut there, wherever that falls: "... Health Equity, and Childre". */
+const TITLE_LENGTH = 100
+
+/** A title the record cut short, back to its last whole word, and without
+ * an "and" left hanging at its end. */
+export const wholeWords = (label: string) =>
+  label.length < TITLE_LENGTH
+    ? label
+    : `${label
+        .replace(/[\s,;:/&-]*\S*$/, "")
+        .replace(/[\s,;:/&-]+(and|or)$/i, "")}…`
+
+const sameWords = (a: string, b: string) => {
+  const key = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "")
+  return key(a) === key(b)
+}
+
+/**
+ * A hearing's names wherever hearings are listed, so that every list gives
+ * the same one: `name` to show first, and `title` to show second, with the
+ * hearing's date.
+ *
+ * The name is the plain name where the list of sub-issues has one, and the
+ * title is then the committee's own, as written; it is null where the
+ * committee gave none or it says the same as the name. Where the list has no
+ * plain name the committee's title is the name, in its short form, and null
+ * where the committee gave none: each page has its own words for that.
+ */
+export function namesOfHearing(hearing: {
+  id: number
+  label?: string | null
+}): { name: string | null; title: string | null } {
+  const label = (hearing.label ?? "").trim()
+  const own = isBlank(label) ? null : wholeWords(label)
+  const plain = plainName(hearing.id)
+  if (!plain) return { name: own && shortName(own), title: null }
+  return {
+    name: plain,
+    title: own && !sameWords(shortName(label), plain) ? own : null
+  }
+}

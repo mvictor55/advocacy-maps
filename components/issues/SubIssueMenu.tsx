@@ -1,8 +1,15 @@
 import { useTranslation } from "next-i18next"
-import { useState } from "react"
 import { Internal } from "../links"
 import { issueHref } from "./catalog"
-import { Hint, Items, Label, Nav, Toggle } from "./HearingMenu"
+import {
+  Hint,
+  Items,
+  Label,
+  MenuOpen,
+  Nav,
+  Toggle,
+  useMenuOpen
+} from "./HearingMenu"
 import { sessionOver } from "./session"
 import { SubIssueMenuRead, subIssueHref } from "./subIssues"
 
@@ -15,21 +22,26 @@ export function SubIssueMenu({
   court,
   issueKey,
   menu,
-  current
+  current,
+  opened
 }: {
   court: number
   issueKey: string
   menu: SubIssueMenuRead
   /** The sub-issue whose page this is; none on the issue's own page. */
   current?: number
+  /** Given where the page opens the menu from outside it too. */
+  opened?: MenuOpen
 }) {
   const { t } = useTranslation("issues")
-  const [open, setOpen] = useState(false)
+  const own = useMenuOpen()
+  const { open, setOpen, toggle } = opened ?? own
   const { entries, related, unsorted } = menu
   if (entries.length === 0 && related.length === 0) return null
   return (
     <Nav aria-label={t("sub_issue.menu.label")}>
       <Toggle
+        ref={toggle}
         type="button"
         aria-expanded={open}
         aria-controls="sub-issue-menu"

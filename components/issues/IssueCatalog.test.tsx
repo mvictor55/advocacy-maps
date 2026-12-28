@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { IndexedHearing, placeHearings } from "./catalog"
 import { IssueCatalog, IssueOutline } from "./IssueCatalog"
 import type { Proposal } from "./proposals"
+import type { ProposalHit } from "./searchProposals"
 
 /**
  * The list of issues and an issue's page as the 2025–2026 session ends, with
@@ -126,10 +127,133 @@ describe("an issue's page as its session ends", () => {
     expect(note).toHaveTextContent(ENDED)
     expect(note).toHaveTextContent("session.ended_more")
     expect(screen.queryByText("menu.follow")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "menu.follow_part" })
+    ).not.toBeInTheDocument()
     // What was still waiting is worded as what it came to.
     expect(screen.getByText("billStatus:over.heard")).toBeInTheDocument()
     expect(
       screen.queryByText("billStatus:waiting.heard")
     ).not.toBeInTheDocument()
+  })
+})
+
+describe("an issue's page on a phone, where its menu starts shut", () => {
+  const toggle = () =>
+    screen.getByRole("button", { name: 'menu.toggle {"count":1}' })
+
+  it("says under the description that a part can be followed, and opens the menu", () => {
+    clock.mockReturnValue(lastMinute)
+    render(outline)
+    expect(toggle()).toHaveAttribute("aria-expanded", "false")
+    fireEvent.click(screen.getByRole("button", { name: "menu.follow_part" }))
+    expect(toggle()).toHaveAttribute("aria-expanded", "true")
+    expect(toggle()).toHaveFocus()
+    // The menu's own button still shuts it.
+    fireEvent.click(toggle())
+    expect(toggle()).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("says nothing of following where no hearing names a subject", () => {
+    clock.mockReturnValue(lastMinute)
+    const late = placeHearings(194, [{ ...rents, label: "Late Files" }])
+    const issue = late.topics
+      .flatMap(topic => topic.issues)
+      .find(issue => issue.key === "housing")!
+    render(
+      <IssueOutline
+        court={194}
+        issue={issue}
+        proposals={[proposal]}
+        voices={null}
+        subIssues={null}
+      />
+    )
+    expect(screen.queryByText("menu.follow")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "menu.follow_part" })
+    ).not.toBeInTheDocument()
+  })
+})
+
+describe("a search across the issues", () => {
+  beforeEach(() => clock.mockReturnValue(lastMinute))
+
+  const hit = (
+    id: string,
+    issueKey: ProposalHit["issueKey"],
+    named: boolean
+  ): ProposalHit => ({
+    proposal: { ...proposal, id, billId: id, numbers: [id] },
+    issueKey,
+    named
+  })
+  const search = (q: string, hits: ProposalHit[]) =>
+    render(
+      <IssueCatalog
+        catalog={catalog}
+        search={{ q, hits, bills: [], more: false, failed: false }}
+      />
+    )
+  const heading = () =>
+    within(screen.getByRole("region", { name: /^search\./ })).getByRole(
+      "heading",
+      { level: 2 }
+    )
+  const rows = (label: string) =>
+    within(screen.getByRole("list", { name: label }))
+      .getAllByRole("listitem")
+      .map(row => row.textContent)
+
+  it("names the issue of each result", () => {
+    search("rents", [
+      hit("H1", "housing", true),
+      hit("H2", "taxes", true),
+      hit("H3", "courts", false)
+    ])
+    expect(rows("list.label")).toEqual([
+      expect.stringContaining("catalog.issues.housing · H.1"),
+      expect.stringContaining("catalog.issues.taxes · H.2")
+    ])
+    expect(rows("search.mentions_label")).toEqual([
+      expect.stringContaining("catalog.issues.courts · H.3")
+    ])
+  })
+
+  it("counts the titles that match, with what only summaries match folded under them", () => {
+    search("rents", [hit("H1", "housing", true), hit("H3", "courts", false)])
+    expect(heading()).toHaveTextContent('search.found {"count":1,"q":"rents"}')
+    expect(screen.getByText('search.mentions {"count":1}').tagName).toBe(
+      "SUMMARY"
+    )
+  })
+
+  it("does not say nothing was found where only summaries match", () => {
+    search("daycare", [hit("H1", "housing", false), hit("H3", "courts", false)])
+    expect(heading()).toHaveTextContent(
+      'search.mentioned {"count":2,"q":"daycare"}'
+    )
+    expect(screen.queryByText(/search\.found/)).not.toBeInTheDocument()
+    expect(screen.getByText("search.mentioned_note")).toBeInTheDocument()
+    // The list is the answer, so it is not folded away.
+    expect(screen.queryByText(/search\.mentions /)).not.toBeInTheDocument()
+    expect(rows("search.mentions_label")).toHaveLength(2)
+  })
+
+  it("says so where nothing was found at all", () => {
+    search("zzz", [])
+    expect(heading()).toHaveTextContent('search.found {"count":0,"q":"zzz"}')
+  })
+
+  it("names an issue the words, or words that mean the same, are in", () => {
+    // Here an issue's name reads "catalog.issues.cannabis".
+    const { unmount } = search("weed", [])
+    expect(
+      screen.getByRole("link", { name: "catalog.issues.cannabis" })
+    ).toHaveAttribute("href", "/issues/194/cannabis")
+    unmount()
+    // A word inside an issue's name is not the issue's name.
+    search("abis", [])
+    expect(screen.queryByText("search.issues")).not.toBeInTheDocument()
   })
 })

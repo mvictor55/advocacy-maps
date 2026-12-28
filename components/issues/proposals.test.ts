@@ -236,4 +236,27 @@ describe("matches", () => {
     expect(matchedAs(ponds(), "safety")).toBeNull()
     expect(matchedAs(ponds(), "")).toBeNull()
   })
+
+  it("finds a proposal by a word that means the same", () => {
+    const tenants = {
+      ...ponds(),
+      title: "An Act to protect tenants",
+      heardAs: [{ id: "H5", title: "An Act about firearms in ponds" }]
+    }
+    expect(matches(tenants, "renters")).toBe(true)
+    expect(matches(tenants, "protect renters")).toBe(true)
+    expect(matches(tenants, "landlords")).toBe(false)
+    expect(matches(tenants, "guns")).toBe(true)
+    expect(matchedAs(tenants, "guns")).toEqual(tenants.heardAs[0])
+    expect(matchedAs(tenants, "renters")).toBeNull()
+  })
+
+  it("passes over small words, unless nothing else is typed yet", () => {
+    expect(matches(ponds(), "the pond")).toBe(true)
+    expect(matches(ponds(), "safety of a pond")).toBe(true)
+    // On the way to "theft": nothing here starts with "the".
+    expect(matches(ponds(), "the")).toBe(false)
+    expect(matches(ponds(), "a")).toBe(true)
+    expect(matchedAs(ponds(), "the")).toBeNull()
+  })
 })

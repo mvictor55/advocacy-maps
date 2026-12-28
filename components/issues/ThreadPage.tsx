@@ -21,6 +21,7 @@ import { FollowThread } from "./FollowThread"
 import { splitTerms } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import { Beside, useHearingName } from "./HearingMenu"
+import { namesOfHearing } from "./hearingNames"
 import {
   BillList,
   Entry,
@@ -601,7 +602,10 @@ export function ThreadPage({
     worded || !drawn ? journey : journey.filter(step => step.kind !== "moved")
   const hearingLink = maple.hearing(hearing)
   const subIssue = hearingHref(issue.court, issue.id, hearing.eventId)
-  const name = titleOf(hearingName, hearing.startsAt)
+  // The sub-issue above the page, named as its own page names it.
+  const name =
+    namesOfHearing({ id: hearing.eventId, label: hearingName }).name ??
+    titleOf(hearingName, hearing.startsAt)
   // Each term is explained once on the page.
   const seen = new Set<string>()
   const billsSeen = new Set<string>()
