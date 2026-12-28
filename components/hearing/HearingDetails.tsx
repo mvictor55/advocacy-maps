@@ -7,6 +7,7 @@ import { Col, Container, Image, Row, Button } from "../bootstrap"
 import * as links from "../links"
 import { committeeURL, External } from "../links"
 import { Back } from "../shared/CommonComponents"
+import { HearingIssueLink } from "./HearingIssueLink"
 import { HearingSidebar } from "./HearingSidebar"
 import {
   HearingData,
@@ -283,6 +284,14 @@ export const HearingDetails = ({
         )}
       </TopicHeader>
 
+      <HearingIssueLink
+        hearing={{
+          billsInAgenda,
+          committeeCode,
+          generalCourtNumber,
+          hearingId
+        }}
+      />
       <HearingConferenceLink conference={conference} />
 
       <Row>

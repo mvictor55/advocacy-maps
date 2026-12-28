@@ -7,6 +7,10 @@
   "download_transcript_x": "Download transcript for {{title}}",
   "hearing_details": "Hearing details",
   "house_chair": "House Chair",
+  "issue": {
+    "part_of": "Part of the issue:",
+    "bills_link": "See this hearing's bills, where they stand and what people said"
+  },
   "member": "Member",
   "members": "Members",
   "no": "No",
