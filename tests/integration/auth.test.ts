@@ -44,7 +44,7 @@ describe("setRole", () => {
     const user = await createUser()
     const role = "user"
     await setRole({ ...extract(user), ...ctx, role })
-    expectUser(user, role, false)
+    await expectUser(user, role, false)
   })
 
   it.each<[string, (u: any) => any]>([
@@ -54,19 +54,20 @@ describe("setRole", () => {
     const user = await createUser()
     const role = "organization"
     await setRole({ ...extract(user), ...ctx, role })
-    expectUser(user, role, true)
+    await expectUser(user, role, true)
   })
 
   it.each<[Role, boolean]>([
     ["user", false],
     ["admin", false],
-    ["legislator", false],
+    ["legislator", true],
+    ["pendingLegislator", false],
     ["organization", true],
     ["pendingUpgrade", false]
   ])("sets claims for %s", async (role, expectedPublic) => {
     const user = await createUser()
     await setRole({ uid: user.uid, ...ctx, role })
-    expectUser(user, role, expectedPublic)
+    await expectUser(user, role, expectedPublic)
   })
 
   it("rejects bad input", async () => {
