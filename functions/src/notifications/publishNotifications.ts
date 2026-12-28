@@ -16,6 +16,7 @@ import {
   TestimonySubmissionNotificationFields
 } from "./types"
 import { cloneDeep } from "lodash"
+import { isInitiativePetition } from "../shared"
 
 // Get a reference to the Firestore database
 const db = getFirestore()
@@ -45,6 +46,9 @@ const createNotificationFields = (
           billId: entity.billId,
           bodyText: `${lastHistoryAction.Action}`,
           subheader: `${lastHistoryAction.Branch}`,
+          isPetition: isInitiativePetition(
+            entity.billHistory.map(h => h.Action)
+          ),
           timestamp: entity.updateTime,
           type: "bill",
           isBillMatch: false,

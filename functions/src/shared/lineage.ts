@@ -1,3 +1,5 @@
+import type { BallotRecord } from "./initiativePetition"
+
 /**
  * Lineage: how the legislature's own record passes one proposal from a bill
  * number to another. An action in a bill's history names another bill as its
@@ -30,6 +32,9 @@ export type ThreadBill = {
   /** The code of the committee that has the bill now, where read and where
    * one does. */
   committee?: string | null
+  /** For an initiative petition, the record of its ballot question, where
+   * read and where MAPLE has one. */
+  ballot?: BallotRecord | null
 }
 
 /** Why two bills are in one thread. A lineage link quotes the action that
