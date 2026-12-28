@@ -1584,7 +1584,8 @@ const sameSeats = (a: Seats | null, b: Seats | null) =>
 export function GuidedSignUp() {
   const dispatch = useAppDispatch()
   const { authenticated, user } = useAuth()
-  const { hearingsAndTranscriptions, legislatorAddressLookup } = useFlags()
+  const { hearingsAndTranscriptions, legislatorAddressLookup, issuePages } =
+    useFlags()
   const router = useRouter()
   const {
     step: stepNamed,
@@ -1836,6 +1837,15 @@ export function GuidedSignUp() {
                 : null
             }
             suggested={suggested}
+            subIssues={
+              issuePages && issue
+                ? {
+                    issue,
+                    court: currentGeneralCourt,
+                    chosen: typeof hearing === "number" ? hearing : null
+                  }
+                : undefined
+            }
           />
         ) : null
       }

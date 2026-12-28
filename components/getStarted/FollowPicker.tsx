@@ -7,6 +7,8 @@ import { getProfile } from "components/db/profile"
 import { usePublishedTestimonyListing } from "components/db/testimony/usePublishedTestimonyListing"
 import { formatBillId } from "components/formatting"
 import { Internal } from "components/links"
+import FollowSubIssues from "./FollowSubIssues"
+import type { IssueKey } from "./issues"
 import {
   BaseFollowButton,
   FollowUserButton
@@ -230,16 +232,22 @@ function BillOrganizations({
 
 /**
  * What the tour offers to follow once a person has an account: the chosen
- * bill, the people or organizations a facilitator's link suggests, and the
- * organizations that testified on the bill. Following is the site's own,
+ * bill, the parts of the chosen issue (where issue pages are on), the people
+ * or organizations a facilitator's link suggests, and the organizations that
+ * testified on the bill. Following is the site's own,
  * through the same buttons as a bill's page and a profile.
  */
 export default function FollowPicker({
   bill,
-  suggested
+  suggested,
+  subIssues
 }: {
   bill: FollowBill | null
   suggested: string[]
+  /** The issue chosen in the tour, whose parts are offered to follow, and
+   * the hearing picked under it, if one was. Left out where issue pages
+   * are off or no issue was chosen. */
+  subIssues?: { issue: IssueKey; court: number; chosen: number | null }
 }) {
   const { t } = useTranslation("getStarted")
   const suggestedChoices = useSuggested(suggested)
@@ -251,6 +259,7 @@ export default function FollowPicker({
           <BillRow bill={bill} />
         </Section>
       )}
+      {subIssues && <FollowSubIssues {...subIssues} />}
       {suggested.length > 0 && (
         <Section>
           <h3 className="subheading">{t("follow.suggested")}</h3>
