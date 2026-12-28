@@ -1,6 +1,7 @@
 import { Testimony } from "components/db"
 import { nullableQuery } from "components/db/common"
 import { firestore } from "components/firebase"
+import { listedOnBill } from "components/testimony/cosign/helpers"
 import {
   collectionGroup,
   getDocs,
@@ -42,7 +43,8 @@ export async function fetchBillTestimony(
       )
     )
     const page = snapshot.docs.map(d => d.data() as Testimony)
-    all.push(...page)
+    // Cosigns with no note are counted on the testimony they cosign.
+    all.push(...page.filter(listedOnBill))
     if (page.length < PAGE) break
     after = page[page.length - 1].publishedAt
   }

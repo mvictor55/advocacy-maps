@@ -6,6 +6,8 @@ import { useCurrentTestimonyDetails } from "./testimonyDetailSlice"
 import { TestimonyContent } from "../TestimonyContent"
 import { useFlags } from "components/featureFlags"
 import { useTranslation } from "next-i18next"
+import { CosignLabel } from "../cosign/CosignLabel"
+import { isWordlessCosign } from "../cosign/helpers"
 
 const Container = styled.div`
   background-color: white;
@@ -26,7 +28,12 @@ const Testimony = styled(props => {
       <div className="fs-4">
         {t("testimonyDetail.what")} {authorTitle} {t("testimonyDetail.says")}
       </div>
-      <TestimonyContent testimony={revision.content} previous={previous} />
+      <CosignLabel testimony={revision} className="mt-2 mb-2" />
+      {isWordlessCosign(revision) ? (
+        <p className="mb-0">{t("cosign.noNote")}</p>
+      ) : (
+        <TestimonyContent testimony={revision.content} previous={previous} />
+      )}
     </div>
   )
 })``

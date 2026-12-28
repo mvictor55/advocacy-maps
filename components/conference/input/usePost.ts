@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react"
-import {
-  ConferenceWorkingDraft,
-  UseEditConferenceTestimony
-} from "components/db"
+import { ConferenceWorkingDraft } from "components/db"
+
+/** What a post needs of an edit hook, for a conference or for a bill. */
+type Edit<D> = {
+  draft?: D
+  draftLoading: boolean
+  saveDraft: { loading: boolean }
+  publishTestimony: { execute: () => Promise<void> }
+}
 
 /**
  * Posts what is on screen. Nothing is kept before then: publishing reads a
@@ -13,18 +18,18 @@ import {
  * edit hook waiting on one, so only a differing draft is written; and the edit
  * hook drops a save made while it loads the draft, so the write waits for it.
  */
-export function usePost<F>({
+export function usePost<F, D = ConferenceWorkingDraft>({
   edit,
   fields,
   matches,
   write,
   onPosted
 }: {
-  edit: UseEditConferenceTestimony
+  edit: Edit<D>
   /** What is on screen. */
   fields: F
   /** Whether the draft already holds `fields`. */
-  matches: (draft: ConferenceWorkingDraft | undefined, fields: F) => boolean
+  matches: (draft: D | undefined, fields: F) => boolean
   write: (fields: F) => Promise<void>
   /** The words are on the record. */
   onPosted: () => void

@@ -167,6 +167,70 @@
       }
     }
   },
+  "cosign": {
+    "button": "Cosign",
+    "buttonLabel": "Cosign {{name}}’s testimony",
+    "yours": "You cosigned this",
+    "editNote": "Edit note",
+    "tally_one": "Cosigned by {{count}} person",
+    "tally_other": "Cosigned by {{count}} people",
+    "tallySenate_one": "{{count}} Senate district",
+    "tallySenate_other": "{{count}} Senate districts",
+    "tallyHouse_one": "{{count}} House district",
+    "tallyHouse_other": "{{count}} House districts",
+    "tallyFrom": ", from {{districts}}",
+    "tallyAnd": " and ",
+    "label": "Cosigned {{name}}’s testimony",
+    "labelUnknown": "Cosigned another person’s testimony",
+    "labelGone": "Cosigned testimony that has since been removed",
+    "noNote": "Cosigned without adding a note.",
+    "modal": {
+      "title": "Cosign Testimony",
+      "editTitle": "Edit Your Cosign Note",
+      "loading": "Checking your testimony on this bill...",
+      "whose": "You are cosigning {{name}}’s testimony on {{bill}}.",
+      "whoseUnknown": "You are cosigning testimony on {{bill}}.",
+      "whoseEdit": "You cosigned {{name}}’s testimony on {{bill}}.",
+      "whoseEditUnknown": "You cosigned testimony on {{bill}}.",
+      "position": {
+        "endorse": "It supports this bill, and your cosign is recorded as support too.",
+        "oppose": "It opposes this bill, and your cosign is recorded as opposition too.",
+        "neutral": "It is neutral on this bill, and your cosign is recorded as neutral too."
+      },
+      "rule": "Cosigning counts as your testimony on this bill. Each person can testify on a bill once, so you won’t be able to write your own as well. Your name and your note are public on MAPLE.",
+      "replacesDraft": "You have a draft of your own testimony on this bill. Cosigning replaces that draft.",
+      "noteLabel": "Your note",
+      "optional": "(optional)",
+      "notePrompt": "Why does this matter to you? One or two sentences in your own words will have more impact with lawmakers.",
+      "reasonLabel": "Why are you changing your note?",
+      "submit": "Cosign",
+      "save": "Save Note",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Done",
+      "posting": "Saving...",
+      "posted": "You cosigned {{name}}’s testimony. It can take a minute to show up on this page.",
+      "postedUnknown": "Your cosign is filed. It can take a minute to show up on this page.",
+      "saved": "Your note is saved. It can take a minute to show up on this page.",
+      "errors": {
+        "parentGone": "This testimony has been removed, so it can’t be cosigned.",
+        "alreadyTestified": "You have already testified on this bill, so you can’t cosign testimony on it too.",
+        "alreadyCosigned": "You have already cosigned other testimony on this bill. Each person can cosign one.",
+        "unverified": "Please verify your email address before you cosign. Use the link we emailed you when you signed up.",
+        "generic": "Something went wrong and your cosign was not saved. Please try again."
+      }
+    },
+    "panel": {
+      "title": "Your Cosign",
+      "noNote": "You did not add a note."
+    },
+    "form": {
+      "published": "You cosigned testimony on this bill, and that counts as your testimony. To change your note, go back to the bill and choose Edit note.",
+      "unfinished": "You started to cosign testimony on this bill and did not finish. You can go back and cosign it, or write your own testimony instead.",
+      "writeOwn": "Write My Own Testimony",
+      "back": "Back to the Bill"
+    }
+  },
   "thankYouModal": "Thank You For Submitting Testimony!",
   "userFilterDropdown": {
     "publishedTestimonies": "All Published Testimonies",

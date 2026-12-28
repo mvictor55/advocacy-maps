@@ -4,6 +4,7 @@ import { Testimony } from "components/db"
 import { useBill } from "components/db/bills"
 import { formatBillId } from "components/formatting"
 import { PositionLabel } from "./PositionBug"
+import { CosignLabel } from "components/testimony/cosign/CosignLabel"
 
 function formatBallotQuestionLabel(ballotQuestionId: string) {
   return `Ballot Question ${ballotQuestionId}`
@@ -69,6 +70,7 @@ export const BillInfoHeader = ({
           <p className={`mb-0`}>{publishedDate}</p>
         </Col>
       </Row>
+      <CosignLabel testimony={testimony} />
     </>
   )
 }

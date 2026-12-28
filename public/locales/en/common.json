@@ -179,6 +179,8 @@
     "conferenceInputPost": "Input Posted ",
     "cosigned": "Cosigned",
     "cosignedInput": "Cosigned {{name}}’s input:",
+    "cosignedTestimony": "Cosigned {{name}}’s testimony:",
+    "billCosign": " cosigned testimony on ",
     "endorsed": " endorsed ",
     "endorsementPost": "Endorsement Posted ",
     "follow": "You follow ",

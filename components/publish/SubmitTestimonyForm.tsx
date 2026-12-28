@@ -19,6 +19,7 @@ import { WriteTestimony } from "./WriteTestimony"
 import { Trans, useTranslation } from "next-i18next"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCaretDown, faCaretUp } from "@fortawesome/free-solid-svg-icons"
+import { CosignFormNotice } from "components/testimony/cosign/CosignFormNotice"
 
 const Background = styled.div`
   background: var(--bs-white);
@@ -37,6 +38,8 @@ const Background = styled.div`
 export const SubmitTestimonyForm = () => {
   const form = useFormInfo()
   const isMobile = useMediaQuery("(max-width: 768px)")
+  // A cosign is not written here: its note is edited where it was filed.
+  const cosign = Boolean(usePublishState().draft?.cosignOfId)
 
   return form.ready ? (
     <Background className="p-0">
@@ -49,7 +52,11 @@ export const SubmitTestimonyForm = () => {
       </Row>
       <Row className="g-0 h-100">
         <Col md={9} xs={12} className="px-4">
-          <Form step={form.step} bill={form.bill} synced={form.synced} />
+          {cosign ? (
+            <CosignFormNotice />
+          ) : (
+            <Form step={form.step} bill={form.bill} synced={form.synced} />
+          )}
         </Col>
         <Col md={3} xs={12}>
           {isMobile ? null : form.step == "position" ? (

@@ -10,6 +10,7 @@ import { Testimony, UsePublishedTestimonyListing } from "../db"
 import { SortTestimonyDropDown } from "./SortTestimonyDropDown"
 import { Tab, Tabs } from "./Tabs"
 import { TestimonyItem } from "./TestimonyItem"
+import { listedOnBill } from "components/testimony/cosign/helpers"
 
 const Head = styled(BootstrapCard.Header)`
   background-color: var(--bs-blue);
@@ -43,7 +44,11 @@ const ViewTestimony = (
   const { user } = useAuth()
   const { t } = useTranslation("testimony")
   const isBallotQuestion = variant === "ballotQuestion"
-  const testimony = items.result ?? []
+  // A bill's list leaves out cosigns with no note, which are counted on the
+  // testimony they cosign. A profile shows all of its owner's testimony.
+  const testimony = (items.result ?? []).filter(
+    t => onProfilePage || listedOnBill(t)
+  )
   const [orderBy, setOrderBy] = useState<string>()
   const [activeTab, setActiveTab] = useState(1)
 

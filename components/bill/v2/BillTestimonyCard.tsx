@@ -11,6 +11,7 @@ import {
 import ReportToast from "components/TestimonyCard/ReportToast"
 import { UserInfoHeader } from "components/TestimonyCard/UserInfoHeader"
 import { TestimonyContent } from "components/testimony/TestimonyContent"
+import { CosignActions } from "components/testimony/cosign/CosignActions"
 import { ViewAttachment } from "components/ViewAttachment"
 import { useTranslation } from "next-i18next"
 import { useEffect, useState } from "react"
@@ -193,7 +194,8 @@ export function BillTestimonyCard({
         >
           {t("billPage:card.report")}
         </Button>
-        {isOwn && (
+        <CosignActions testimony={testimony} isOwn={isOwn} />
+        {isOwn && !testimony.cosignOfId && (
           <Internal
             className="text-secondary d-inline-flex align-items-center"
             href={formUrl(testimony.billId, testimony.court, "position")}

@@ -9,18 +9,21 @@ import { EditTestimonyButton } from "./EditTestimonyButton"
 import { ArchiveTestimonyButton } from "./ArchiveTestimonyButton"
 import { ArchiveTestimonyConfirmation } from "./ArchiveTestimonyConfirmation"
 import { useTranslation } from "next-i18next"
+import { EditCosignButton } from "components/testimony/cosign/CosignButton"
+import { CosignLabel } from "components/testimony/cosign/CosignLabel"
 
 export const YourTestimony = ({
   variant = "default"
 }: {
   variant?: "default" | "ballotQuestion"
 }) => {
-  const { ballotQuestionId, sync } = usePublishState()
+  const { ballotQuestionId, sync, publication } = usePublishState()
   const synced = sync === "synced"
   return synced ? (
     <Stack gap={4}>
       <MainPanel variant={variant} />
-      {!ballotQuestionId && (
+      {/* A cosign is someone else's words: not the reader's to post or email. */}
+      {!ballotQuestionId && !publication?.cosignOfId && (
         <>
           <TwitterButton className="mx-2" />
           <EmailButton className="mx-2" />
@@ -45,6 +48,23 @@ const MainPanel = styled(
     const { bill, ballotQuestionId } = usePublishState()
     const showHeader = variant !== "ballotQuestion"
     if (!bill) return null
+    if (publication?.cosignOfId)
+      return (
+        <div {...rest}>
+          <div className="d-flex align-items-center">
+            <span className="title">{t("cosign.panel.title")}</span>
+            <EditCosignButton cosign={publication} />
+          </div>
+          <div className="divider mt-3 mb-3" />
+          <CosignLabel testimony={publication} />
+          <TestimonyPreview type="published" className="mb-2" />
+          {!publication.content && (
+            <p className="mb-0 text-body-secondary">
+              {t("cosign.panel.noNote")}
+            </p>
+          )}
+        </div>
+      )
 
     return (
       <div {...rest}>
