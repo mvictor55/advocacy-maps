@@ -4,7 +4,60 @@
 
 Rounds 1 to 3 are in `docs/maple-3-morning-report.md`, `docs/maple-3-round-2-report.md` and `docs/maple-3-round-3-report.md`. This one covers round 4, done on December 28, 2026.
 
-_All four parts are built and on the branch. The other 28 issues have not been touched._
+_All four parts are built and on the branch. The other 28 issues have not been sorted._
+
+**Two follow-ups came after the first report,** also on December 28. [Part 1](#follow-up-part-1-sorted-by-subject-not-committee) sorts bills by subject, whichever committee heard them. Sections 1 to 4 describe the round before that, so their counts of Housing are the old ones. Section 5 is redone.
+
+## Follow-up, part 1: sorted by subject, not committee
+
+**Moved into Housing: 80 proposals. Moved out: 2.** Housing went from 190 proposals to 268, under 361 bill numbers.
+
+- **Into Housing.** Of the 156 marked as sorted under another issue, 79 are mainly about homes and moved in. One more came with them: S.1930, the Senate twin of H.3166.
+- **Off the Housing page.** The other 77 are mainly about something else, and stay under the issue they had.
+- **Out of Housing.** Assisted living (S.2701) is now under Older adults. Rural business growth (S.1009, S.2763) is now under Economy and business. The Housing page still lists both, marked with where they went.
+- **One home each.** The Taxes page still lists the 37 its committee heard, marked "Sorted under Housing".
+
+| Part of Housing                               | Before  | Now     | Bill numbers now |
+| --------------------------------------------- | ------- | ------- | ---------------- |
+| Rent, landlords and tenants                   | 30      | 37      | 64               |
+| Rental assistance and preventing homelessness | 22      | 29      | 42               |
+| Emergency shelter                             | 21      | 21      | 23               |
+| Public housing                                | 20      | 20      | 22               |
+| Condos and manufactured homes                 | 13      | 15      | 20               |
+| Zoning and building more homes                | 38      | 70      | 86               |
+| Affordable housing and homeownership          | 43      | 75      | 103              |
+| Other housing bills                           | 3       | 1       | 1                |
+| **All**                                       | **190** | **268** | **361**          |
+
+**The second sort:** 49 of 50 matched. As before, a separate AI helper sorted a random 50 without seeing the first answers. The one that differed was a form that lists what is wrong with a property (H.1283). It is for any property, so it stays under Insurance, and there is now a rule for it.
+
+**Two parts have grown too large.** Together they hold more than half of Housing. Nothing is split; these are suggestions:
+
+1. **Zoning (70): make the MBTA Communities law its own part.** That would be 27 proposals, leaving 43. This law is what most of the new ones are about, and people follow it by name. I would do this one now.
+2. **Affordable housing (75): make "Buying and owning a home" its own part.** That would be 21 proposals, on first-time buyers, mortgages and repairs, leaving 54 mostly about paying for affordable homes. I would wait on this one until the bills below are read, since about ten are on foreclosures and would join it.
+
+### About 98 more housing proposals have not been read
+
+Your 156 came from five hearings that shared a page with Housing. Checking the titles of every other bill that has been heard turned up about 98 more proposals (117 bills) that sound like housing. They are under other issues today and are in none of the counts above.
+
+| Where they are now    | Proposals | About                                                             |
+| --------------------- | --------- | ----------------------------------------------------------------- |
+| Courts                | 32        | Evictions, foreclosures, the housing court, tenants' rights       |
+| Taxes                 | 18        | Fees on property sales, mostly to pay for affordable homes        |
+| Insurance and banking | 7         | Mortgages and foreclosures                                        |
+| Thirteen other issues | 41        | Homelessness, starter homes, lead paint, window guards and others |
+
+They are listed at the end of `docs/housing-bills.md`. Until they are read, someone who follows "Rent, landlords and tenants" won't hear about a bill on evictions that the courts committee heard. The Housing page says that some may still be under another issue.
+
+### Also changed
+
+- `docs/housing-sub-issues.md` now says AI proposed the seven subjects and one person at MAPLE approved them. Its part on other committees' bills is rewritten.
+- `docs/housing-bills.md` has all 268, says which committee heard each, and lists what belongs to another issue and why.
+- Your answer on the ten bills is recorded: all ten stay as they were.
+- The Taxes list no longer has a part called "Housing taxes and credits", since those bills are in Housing now.
+- On a legislator's page, "1 bills" now reads "1 bill".
+
+**How it was checked:** on my own copy of the site with the development data, since the preview turns my browser away. I looked at the Housing page, the Zoning and Rent parts, the Taxes hearing, a moved proposal, a comparison of two texts, a bill's page, a legislator and the tour, at desktop and phone widths, and clicked between them. I tried 148 old and new addresses, and all of them led somewhere sensible.
 
 ## 1. What changed
 
@@ -64,9 +117,7 @@ Also done:
 
 ## 3. What you answered, and what you may want to change
 
-You have not answered a question in this round yet. Each of these is built the way I'd pick, and each is quick to change.
-
-**Three questions from the check-in, covering ten bills:**
+**Three questions from the check-in, covering ten bills.** You answered: keep all ten as built.
 
 1. **Homes sold at a reduced price under Chapter 40B** (H.1537, H.1563, S.1024). These are about resale prices and how long a home stays affordable. They are under Affordable housing. The alternative is Zoning, with the other 40B bills.
 2. **Help for homeowners and people who are homeless** (H.1571 home repairs; H.1495 and S.1014 utility bills; H.1498 fines for sleeping outside). Repairs are under Affordable housing, the rest under Rental assistance. Your descriptions named neither repairs nor utility bills, so I added a few words to both. The alternative is "Other".
@@ -121,12 +172,25 @@ The preview's bot check turns my browser away. I looked at everything on my own 
 
 ## 5. What moving the other 28 issues would take
 
-- **How many:** 5,610 proposals (7,110 bills, heard at 333 hearings). That is about 30 times Housing. Of those bills, 632 were heard at hearings whose titles name no subject.
-- **How long:** reading and sorting Housing, with the second sort, took me about 7 minutes. At that pace the rest is about three and a half hours of my time, before the checks. Building what lets an issue move over is done.
-- **What people would do:** agree on about 180 names and descriptions, and settle the doubtful bills. Housing had about one in five, which would be about 1,000 more. Asking about ten for each issue, as here, would cover the ones that matter most.
-- **Joining and renaming alone would not get any issue right.** Housing's hearings had tidy titles too, and 37% of their bills were on a subject other than the hearing's main one. I drew 30 bills at random from each of six issues and compared titles with the hearing each is under now. About 3 or 4 in 30 were clearly out of place in Schools and Insurance, 5 or 6 in Taxes, Energy and Consumer protection, and 8 in Transportation.
+_Redone for the new rule._
 
-I sorted the 28 into groups from that sample, the names of their hearings, and how many bills were heard at hearings with no subject. Only the six were sampled, so treat the rest as a first guess.
+**My advice: sort every bill in one pass, then show the issues one at a time as you approve their names.**
+
+- **How many are left:** about 5,530 proposals.
+- **How many would change issue:** about 600, or one in nine. I drew 150 bills at random from the 28 issues and read their titles, and 17 looked like they belong somewhere else. Six of the 17 were housing. The Courts bills moved most: five of its 16.
+- **How long:** about three and a half hours of my time, the same as before, plus the second sorts and the checks. Both rounds of Housing went at about that pace (190 proposals in 7 minutes, then 157 in 6).
+
+**Why one pass is better:**
+
+- **A bill is read once.** Going issue by issue, each issue has to look through all the others for its bills. Those get read twice, or missed if the title doesn't give them away.
+- **The parts are sized right the first time.** Housing's part on zoning nearly doubled after you had approved it. That would happen again with most issues.
+- **Nothing is left between two issues.** Every bill gets an issue and a part at the same time, so the 98 above would be settled too.
+
+**What it costs:** the names and descriptions of about 180 parts have to exist, at least as drafts, before the sorting starts. If you later change what a part covers, only that part's bills need sorting again.
+
+**What people would do** is the same either way: agree on the names and descriptions, and settle the doubtful bills. About one Housing proposal in six was doubtful, which would be about 900 more. Asking you about ten for each issue would cover the ones that matter most.
+
+**An order for showing them,** from how mixed each issue's hearings are now. Only six issues were sampled closely, so treat the rest as a first guess.
 
 | Group                                                                                                                                   | Issues (proposals)                                                                                                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -135,13 +199,11 @@ I sorted the 28 into groups from that sample, the names of their hearings, and h
 | **Mix subjects worst.** New names as well as sorting.                                                                                   | Public health (325), Transportation (310), Public safety (267), Consumer protection (262)                                                                                                  |
 | **Need a different decision first.**                                                                                                    | Public employees (513), Cities and towns (353)                                                                                                                                             |
 
-The last two have large groups that are not subjects. Public employees has 206 bills mostly about one named person or one town's police or fire department, such as a disability pension. Cities and towns has 179 that mostly change how one town is run, such as its charter. They could stay as groups of their own, or be sorted by subject as Housing's local bills were.
-
-**What I'd do next, if you like Housing:** the ten closest issues in one round. That is about 1,030 proposals, five times Housing. Then Transportation and Consumer protection, where readers would notice the most.
+Public employees and Cities and towns each have a large group that is not a subject: 206 bills mostly about one named person or one town's police or fire department, and 179 that mostly change how one town is run. They could stay as groups of their own, or be sorted by subject as Housing's local bills were. That needs your answer before the pass, not after.
 
 ## 6. Waiting on a person
 
-- **You:** look at Housing on the preview and say whether to go on; the three questions in section 3; the signed-in check in section 4.
+- **You:** look at Housing on the preview; say whether to split Zoning, whether to read the 98, and whether to sort the other issues in one pass.
 - **An outside partner:** review `docs/housing-sub-issues.md`. It is written to be sent as it is.
 - **The team, once this merges:** nothing new to switch on. Emails, notices and the search filter use the new parts once the code reaches the server, under the switches they already have.
 - **Whoever sorts next session's bills:** `docs/issue-pages.md` says how, and gives the command for the list of unsorted ones.

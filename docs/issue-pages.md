@@ -492,13 +492,39 @@ where it is needed.
   draft needs no line. One whose proposal is not there either is not sorted.
 - **`sorted.test.ts` fails** if a bill is in two places, is missing, is in a
   sub-issue that does not exist, or if a proposal is split. What it checks
-  against is `194/housing.proposals.ts`, the committee's bills as they were on
-  December 28, 2026.
+  against is `194/housing.proposals.ts`, the bills as they were on December 28, 2026.
 - **Numbers.** A sub-issue keeps its number for good: it is in its address and in
   its followers' records. Most have the number of a hearing they were first
   drawn from. One that has none starts at 1,000,001 (`OWN_NUMBERS`). The
   Legislature counts its hearings upward and is at about 5,800, so it can't
   reach that.
+
+#### A bill belongs to its subject, not its committee
+
+Housing's file has 80 proposals other committees heard, such as the tax credit
+for renters. Each proposal still has one home (`homeOf` in `subIssues.ts`), and
+its page and what followers of an issue's part are told go by that. The search
+filter finds it under each issue that lists it.
+
+- **A bill in an issue's file** is that issue's, whichever committee heard it.
+- **A bill that leaves for an issue with no file** goes in
+  `sortedBills/194/elsewhere.ts`, with that issue's key: S2701, on assisted
+  living, is under Older adults.
+- **A bill in no file** is its committee's issue's, as before.
+- **The committee's issue still lists it**, marked "Sorted under Housing", with a
+  link to its one page. It counts toward Housing's parts only. Its hearing's own
+  page marks it too.
+- **`also` and `seeAlso`** (`issues.ts`). `also` is the hearings an issue lists
+  beyond its committees': for Housing, the two on ballot questions. `seeAlso` is
+  hearings it only links to: general zoning, home insurance and real estate
+  agents. An issue with sorted bills needs no `also` for another committee's
+  hearing, since its own bills there are in its file.
+- **In a later session** a bill goes by last session's bill of the same title,
+  its issue as well as its sub-issue.
+
+About 98 more proposals that look like housing are under other issues, because
+nobody has read them for this. They are at the end of
+[housing-bills.md](housing-bills.md).
 
 #### Other, and not sorted yet
 
@@ -512,9 +538,7 @@ where it is needed.
 - **"Not sorted yet"** is for bills nobody has looked at
   (`/issues/194/housing/unsorted`). The issue's page lists them and says how
   many. They are in its full list too.
-- **Another committee's bills.** Housing's list has bills other committees heard,
-  on zoning, housing taxes and home insurance. Each says which issue it is
-  sorted under and is never counted as not sorted. "See also" links to them.
+- **A bill sorted under another issue** is never counted as not sorted.
 
 #### Addresses
 
@@ -528,6 +552,7 @@ tenants". Every older address still leads somewhere (`partMoved` in
 | Any other hearing of the housing committee | MAPLE's page of the hearing, `/hearing/5131` |
 | A hearing another issue owns               | That issue's page for it                     |
 | A proposal under any hearing or sub-issue  | Its one page, under the sub-issue it is in   |
+| A proposal that has left the issue         | Its one page, under the issue it is in now   |
 
 What a hearing's page under an issue offered is in these places for an issue
 that goes by sub-issues:
@@ -572,10 +597,13 @@ that goes by sub-issues:
 
 1. Agree on its sub-issues and what each covers, and put them in
    `subIssues.ts` as Housing's are.
-2. Read its committee's bills and sort them in `sortedBills/194/<issue>.ts`,
-   with the proposals to test against in `<issue>.proposals.ts`.
+2. Read its committee's bills, and any other committee's that may be about it,
+   and sort them in `sortedBills/194/<issue>.ts`, with the proposals to test
+   against in `<issue>.proposals.ts`. Move its lines there from `elsewhere.ts`,
+   and add to `elsewhere.ts` the bills that turn out to be about something else.
 3. Add the file to `FILES` in `sortedBills/index.ts`. That is what moves the
    issue, on every page and in the daily jobs.
+4. Take other committees' hearings out of its `also`, or move them to `seeAlso`.
 
 To start a file for the 195th, do the third step with `195`: it needs only the
 bills no title placed.
@@ -704,8 +732,8 @@ of the older Topics filter.
   is a hearing, or a sub-issue where the issue goes by those: Housing in the
   194th session, and every issue from the 195th on. "Other housing bills" can be
   chosen too. A bill with an issue and no hearing yet is under the issue
-  alone. A bill whose hearing two issues list, or that two hearings heard, is
-  under each, as those pages list it.
+  alone. A bill whose hearing two issues list, that two hearings heard, or that
+  was sorted under another issue is under each, as those pages list it.
 - **It is stored on the bill** as `issuePlaces`, by a daily job
   (`functions/src/billIssues`) at 6:43 AM. An empty list is a bill that was
   looked at and is under no issue; no field at all is a bill not looked at.
@@ -859,6 +887,8 @@ the development database on December 28, 2026:
   each other.
 - A thread's page reads its hearing's whole agenda to find its thread, as the
   hearing's page does. Stored threads would make that one read.
+- Housing's file does not have every housing bill: about 98 proposals at other
+  committees' hearings are not read yet ("A bill belongs to its subject", above).
 - The picture's direction for a tie two records make between them is a rule
   of thumb (the later bill), not something the record says.
 
