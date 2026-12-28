@@ -1,7 +1,10 @@
+import { logger } from "firebase-functions"
 import { onRequest as onRequestV2 } from "firebase-functions/v2/https"
+import { transcriptSegmentsEnabled } from "../environment"
 import { assemblyAI } from "../events/AssemblyAIHandler"
 import { db, Timestamp } from "../firebase"
 import { sha256 } from "js-sha256"
+import { writeTranscriptSegments } from "../hearings/transcriptSegments"
 
 export const transcriptionV2 = onRequestV2(
   { secrets: ["ASSEMBLY_API_KEY"] },
@@ -118,6 +121,18 @@ export const transcriptionV2 = onRequestV2(
                   }
 
                   await writer.close()
+
+                  // For search by meaning; the vector-index trigger embeds
+                  // them. A failure here must not skip the token cleanup
+                  // below: the segment backfill can write them later. Only
+                  // where the project has the switch on (environment.ts).
+                  if (transcriptSegmentsEnabled())
+                    await writeTranscriptSegments(db, transcript.id).catch(e =>
+                      logger.error(
+                        `Transcript segments for ${transcript.id} failed`,
+                        e
+                      )
+                    )
                 }
 
                 // Delete the hashed webhook auth token from our db now that

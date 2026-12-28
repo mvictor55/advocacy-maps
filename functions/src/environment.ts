@@ -24,3 +24,14 @@ export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
  * `BILL_COSIGNS`. Anything but "on" keeps cosigning to conferences only.
  */
 export const billCosignsEnabled = () => process.env.BILL_COSIGNS === "on"
+
+/**
+ * Whether a finished hearing transcript is also split into segments for
+ * search by meaning (hearings/transcriptSegments.ts), which the vector-index
+ * trigger then embeds. Set per project in `functions/.env.<project>` as
+ * `TRANSCRIPT_SEGMENTS`. Anything but "on" leaves transcripts as they were:
+ * Ask MAPLE's transcript search then matches words, as it does for any
+ * hearing without segments.
+ */
+export const transcriptSegmentsEnabled = () =>
+  process.env.TRANSCRIPT_SEGMENTS === "on"
