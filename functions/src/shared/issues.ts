@@ -29,8 +29,14 @@ export type Issue = {
    * Legislature writes them. */
   committees: readonly string[]
   /** Hearings other committees held on the issue, by the Legislature's
-   * number for each. */
+   * number for each. An issue whose bills are sorted one by one has
+   * whatever bills are sorted there, whichever committee heard them (homeOf in
+   * subIssues.ts), and lists only a hearing wholly on it that no issue's
+   * committee held, so that the hearing's own page names the issue. */
   also?: readonly number[]
+  /** Hearings on a neighboring subject, which its page links to and does not
+   * list. */
+  seeAlso?: readonly number[]
 }
 
 /**
@@ -39,8 +45,8 @@ export type Issue = {
  * Which committee is which issue is a matter of reading the committee's name,
  * and the names of the issues are plain words for those. The hearings under
  * "also" are an editorial pick: hearings another committee held whose own
- * title names the issue (the Revenue committee's hearing titled "Housing",
- * the hearing on the initiative petition to limit rent increases). They were
+ * title names the issue (the Judiciary committee's hearing on emerging
+ * technology, or the hearing on ballot questions about taxes). They were
  * read from the hearings of the 2025-2026 session and need reading again for
  * each new one, as do the committees' codes if the Legislature renames a
  * committee (as it did Elder Affairs, now Aging and Independence).
@@ -51,7 +57,10 @@ export const ISSUES = [
     key: "housing",
     topic: "housing",
     committees: ISSUE_COMMITTEES.housing,
-    also: [5366, 5291, 5297, 5282, 5372, 5598, 5597]
+    // The two on ballot questions about housing.
+    also: [5598, 5597],
+    // Zoning for every kind of land, home insurance, and real estate agents.
+    seeAlso: [5291, 5372, 5282]
   },
   {
     key: "transportation",

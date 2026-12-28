@@ -1,5 +1,5 @@
 import { HOUSING_SUB_ISSUES } from "./housingSubIssues"
-import { isSorted, SortedBill, sortedBills } from "./sortedBills"
+import { homedBills, isSorted, SortedBill, sortedBills } from "./sortedBills"
 
 /**
  * The sub-issues people follow from one session to the next. A sub-issue is a
@@ -299,7 +299,6 @@ export const SUB_ISSUES: readonly SubIssue[] = [
     ["Income and estate taxes", 5479],
     ["Sales and excise taxes", 5393],
     ["Corporate taxes", 5389],
-    ["Housing taxes and credits", 5366],
     ["Real estate transfer fees and higher education", 5351],
     ["Tax credits for families and health", 5369],
     ["Taxes for seniors and people with disabilities", 5234],
@@ -389,6 +388,64 @@ export const titleKey = (title: string) => {
 
 type Titled = { id: string; title: string }
 
+/** Bills by number, and by title, with the issue each belongs to. */
+type Homes = { byId: Map<string, IssueName>; byTitle: Map<string, IssueName> }
+
+const homes = new Map<number, Promise<Homes>>()
+
+const readHomes = async (court: number): Promise<Homes> => {
+  const read: Homes = { byId: new Map(), byTitle: new Map() }
+  for (const bill of await homedBills(court)) {
+    const { id, title } = bill
+    // Every key in the files is an issue's (sortedBills/sorted.test.ts).
+    const issue = bill.issue as IssueName
+    read.byId.set(id, issue)
+    const key = titleKey(title)
+    if (key && !read.byTitle.has(key)) read.byTitle.set(key, issue)
+  }
+  return read
+}
+
+/** The bills sorted in a session, read once. */
+const homesIn = (court: number) => {
+  let read = homes.get(court)
+  if (!read) {
+    read = readHomes(court)
+    homes.set(court, read)
+    // Files that could not be fetched are asked for again next time.
+    read.catch(() => homes.delete(court))
+  }
+  return read
+}
+
+/**
+ * The issue a bill belongs to by its subject, whichever committee has it:
+ * where someone sorted it or, in a new session, where last session's bill of
+ * the same title was sorted. Null for a bill nobody has sorted: it belongs to
+ * its committee's issue.
+ */
+export async function homeOf(
+  court: number,
+  { id, title }: Titled
+): Promise<IssueName | null> {
+  const sorted = (await homesIn(court)).byId.get(id)
+  if (sorted || court <= PRIOR_COURT) return sorted ?? null
+  return (await homesIn(PRIOR_COURT)).byTitle.get(titleKey(title)) ?? null
+}
+
+/** The issue a proposal belongs to, by the first of its bills that was
+ * sorted. */
+export async function homeOfAny(
+  court: number,
+  bills: Titled[]
+): Promise<IssueName | null> {
+  for (const bill of bills) {
+    const home = await homeOf(court, bill)
+    if (home) return home
+  }
+  return null
+}
+
 /**
  * Which part of an issue each of some bills goes under. A bill is under one
  * at most: where someone sorted it, or else where last session's bill of the
@@ -447,7 +504,8 @@ export async function lastSession(
 
 /**
  * Which part of an issue each of some bills of a session goes under, in an
- * issue that goes by sub-issues there (placeBills, lastSession).
+ * issue that goes by sub-issues there (placeBills, lastSession). A bill that
+ * belongs to another issue is under none of this one's.
  */
 export async function placeUnder(
   court: number,
@@ -455,8 +513,11 @@ export async function placeUnder(
   bills: Titled[],
   heardAt: (hearings: number[]) => Promise<Map<number, Titled[]>>
 ): Promise<Map<string, number>> {
-  if (bills.length === 0) return new Map()
-  return placeBills(bills, {
+  const own: Titled[] = []
+  for (const bill of bills)
+    if (((await homeOf(court, bill)) ?? issue) === issue) own.push(bill)
+  if (own.length === 0) return new Map()
+  return placeBills(own, {
     sorted: await sortedBills(court, issue),
     last: await lastSession(court, issue, heardAt)
   })

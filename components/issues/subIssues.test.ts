@@ -111,12 +111,14 @@ describe("the sub-issues of a new session", () => {
 
 describe("Housing beside an issue that goes by its hearings", () => {
   // Hearings of the 194th: two of Housing's own, the petitions', whose
-  // committee no issue has, and the revenue committee's on housing taxes.
+  // committee no issue has, and the revenue committee's on housing taxes,
+  // where H8 is about housing and H4 is not. Housing's own heard S2701, which
+  // is about older adults.
   const held = [
     { eventId: 5131, committeeCode: "J28", billNumbers: ["H1", "S1", "H2"] },
-    { eventId: 5474, committeeCode: "J28", billNumbers: ["H3", "H7"] },
+    { eventId: 5474, committeeCode: "J28", billNumbers: ["H3", "H7", "S2701"] },
     { eventId: 5598, committeeCode: "J52", billNumbers: ["H5000"] },
-    { eventId: 5366, committeeCode: "J26", billNumbers: ["H4"] }
+    { eventId: 5366, committeeCode: "J26", billNumbers: ["H4", "H8"] }
   ]
   let part: Map<string, string[]>
   beforeAll(async () => {
@@ -125,6 +127,7 @@ describe("Housing beside an issue that goes by its hearings", () => {
       part.set(String(at), [...(part.get(String(at)) ?? []), id])
   })
   const [rent, vouchers] = subIssuesOf("housing")
+  const affordable = subIssuesOf("housing").find(s => s.id === 5240)!
 
   beforeEach(() => {
     // Real numbers of the sorted file stand in for the tests' own.
@@ -132,7 +135,8 @@ describe("Housing beside an issue that goes by its hearings", () => {
       H1: part.get(String(rent.id))![0],
       H2: part.get(String(vouchers.id))![0],
       H3: part.get(String(OTHER_PART))![0],
-      H5000: "H5000"
+      H5000: "H5000",
+      H8: "H3166"
     }
     const name = (id: string) => real[id] ?? id
     ;(query as jest.Mock).mockResolvedValue([
@@ -157,6 +161,8 @@ describe("Housing beside an issue that goes by its hearings", () => {
           H3: "An Act inspecting vacation cottages",
           H4: "An Act taxing empty storefronts",
           H5000: "An Initiative Petition for small lots",
+          H8: "An Act taxing empty homes",
+          S2701: "An Act on billing at assisted living",
           H7: "Resolve studying old bridges"
         }).map(([id, title]) => bill(name(id), title))
       )
@@ -173,18 +179,35 @@ describe("Housing beside an issue that goes by its hearings", () => {
     expect(entries.find(e => e.id === rent.id)?.count).toBe(1)
     expect(entries.find(e => e.id === vouchers.id)?.count).toBe(1)
     expect(other).toBe(1)
-    // S1 and H7 are in no file. The revenue committee's is not Housing's to
-    // sort, and stays in the full list, marked with where it is.
+    // S1 and H7 are in no file.
     expect(unsorted).toBe(2)
-    expect(page.proposals!.find(p => p.id === "H4")!.under).toEqual({
-      issue: "taxes",
-      part: 5366
-    })
-    expect(page.proposals).toHaveLength(7)
+    expect(page.proposals!.map(p => p.id)).not.toContain("H4")
   })
 
-  it("leaves the other issue's parts its hearings", async () => {
-    expect((await loadIssueOutline(194, "taxes"))!.subIssues).toBeNull()
+  it("has what another committee heard on it, and marks what is another's", async () => {
+    const page = (await loadIssueOutline(194, "housing"))!
+    const underOf = (id: string) =>
+      page.proposals!.find(p => p.id === id)?.under
+    expect(underOf("H3166")).toEqual({ issue: "housing", part: affordable.id })
+    // Heard here, and sorted under an issue that goes by its hearings.
+    expect(underOf("S2701")).toEqual({ issue: "older-adults", part: 5474 })
+    expect(page.proposals).toHaveLength(8)
+  })
+
+  it("leaves the other issue's parts its hearings, and marks what is Housing's", async () => {
+    const page = (await loadIssueOutline(194, "taxes"))!
+    expect(page.subIssues).toBeNull()
+    expect(page.issue.hearings.map(h => h.id)).toEqual([5366])
+    expect(page.proposals!.map(p => [p.id, p.under])).toEqual(
+      expect.arrayContaining([
+        ["H4", undefined],
+        ["H3166", { issue: "housing", part: affordable.id }]
+      ])
+    )
+    // A bill sorted here that Housing's committee heard, under no part.
+    const older = (await loadIssueOutline(194, "older-adults"))!
+    expect(older.proposals!.map(p => p.id)).toEqual(["S2701"])
+    expect(older.issue.hearings).toEqual([])
   })
 
   it("has a page for the bills that fit none, and no hearings but theirs", async () => {
@@ -209,10 +232,23 @@ describe("Housing beside an issue that goes by its hearings", () => {
     expect(await loadThreadAt(194, "housing", "5131", "H7")).toEqual({
       moved: "/issues/194/housing/unsorted/H7"
     })
-    // One the revenue committee heard has its page under taxes.
+    // Another committee's, sorted here, and one of Housing's sorted elsewhere.
+    expect(await loadThreadAt(194, "housing", "5366", "H3166")).toEqual({
+      moved: `/issues/194/housing/${affordable.id}/H3166`
+    })
+    expect(await loadThreadAt(194, "housing", "other", "S2701")).toEqual({
+      moved: "/issues/194/older-adults/5474/S2701"
+    })
+    // One Housing no longer lists is still where its hearing is.
+    ;(getHearing as jest.Mock).mockResolvedValue({
+      id: 5366,
+      court: 194,
+      committeeCode: "J26"
+    })
     expect(await loadThreadAt(194, "housing", "5366", "H4")).toEqual({
       moved: "/issues/194/taxes/5366/H4"
     })
+    ;(getHearing as jest.Mock).mockResolvedValue(null)
     expect(await loadThreadAt(194, "housing", "5131", "H99999")).toBeNull()
     expect(await loadThreadAt(194, "housing", "nowhere", first)).toBeNull()
   })
@@ -235,6 +271,8 @@ describe("one page for each part", () => {
     expect(await partMoved(194, "housing", 5131)).toBe("/hearing/5131")
     // Another committee's is under that committee's issue.
     expect(await partMoved(194, "housing", 5366)).toBe("/issues/194/taxes/5366")
+    // So is a hearing asked for under an issue that never held it.
+    expect(await partMoved(194, "older-adults", 5131)).toBe("/hearing/5131")
   })
 
   it("leads one there is not to its issue, and no other session anywhere", async () => {

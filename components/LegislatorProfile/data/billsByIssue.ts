@@ -2,6 +2,7 @@ import { ISSUES, IssueKey } from "components/getStarted/issues"
 import { OTHER_PART, subIssuesOf } from "functions/src/shared"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { issueHolds } from "components/issues/catalog"
+import type { Homes } from "components/issues/sortedInto"
 import {
   namesOfHearing,
   namesSubject,
@@ -10,9 +11,11 @@ import {
 
 /**
  * A legislator's bills under MAPLE's issues, the way the issue pages place
- * bills: a bill is under an issue when one of the issue's hearings heard it
- * (components/issues/catalog.ts). A bill no such hearing has heard is under
- * none, and a bill heard under two issues is counted in both.
+ * bills: a bill someone sorted is under the issue it was sorted into, and any
+ * other is under an issue when one of the issue's hearings heard it
+ * (components/issues/catalog.ts). A bill no hearing has heard is under none,
+ * and one nobody sorted that was heard under two issues is counted in
+ * both.
  *
  * An issue that goes by sub-issues in the session names those its bills were
  * sorted into, and any other the hearings that heard them.
@@ -30,7 +33,7 @@ export type HeardAt = {
 export type IssueBills = {
   key: IssueKey
   topic: TopicKey
-  /** How many of the legislator's bills the issue's hearings heard. */
+  /** How many of the legislator's bills are under it. */
   count: number
   /** The parts of the issue they are under.
    *
@@ -64,7 +67,9 @@ export function groupBillsByIssue(
   hearings: HeardAt[],
   /** Which part each bill is under, for the issues that go by sub-issues in
    * the session (loadHearingsHeard.ts). */
-  sorted: Sorted = new Map()
+  sorted: Sorted = new Map(),
+  /** The issue of each bill someone sorted. */
+  homes: Homes = new Map()
 ): BillsByIssue {
   const theirs = new Set(billIds)
   const placed = new Set<string>()
@@ -75,10 +80,18 @@ export function groupBillsByIssue(
       { id: number; most: number; bills: Set<string> }
     >()
     for (const hearing of hearings) {
-      if (!issueHolds(issue, hearing)) continue
-      const here = new Set(hearing.billIds.filter(id => theirs.has(id)))
+      const holds = issueHolds(issue, hearing)
+      const here = new Set(
+        hearing.billIds.filter(
+          id =>
+            theirs.has(id) &&
+            (homes.has(id) ? homes.get(id) === issue.key : holds)
+        )
+      )
       if (here.size === 0) continue
       here.forEach(id => heard.add(id))
+      // Another committee's hearing is no part of the issue.
+      if (!holds) continue
       const { name } = namesOfHearing(hearing)
       if (
         !name ||

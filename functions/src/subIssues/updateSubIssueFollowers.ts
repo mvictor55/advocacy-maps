@@ -7,13 +7,13 @@ import {
   currentGeneralCourt,
   goesBySubIssues,
   GroupRecord,
+  homeOf,
   ISSUE_COMMITTEES,
   IssueName,
   ISSUES,
   lineageReach,
   onwardLinks,
   placeUnder,
-  sortedBills,
   subIssueFrom,
   subIssueOf,
   subIssueTopicName
@@ -84,22 +84,25 @@ const readHeard = async (hearings: number[]) => {
 }
 
 /**
- * The bills under each sub-issue of some issues: those someone sorted and
- * those the issues' committees have now, and then the numbers the record
- * sends them on to. A number is under one sub-issue at most: its own, or
+ * The bills under each sub-issue of some issues: those that belong to the
+ * issue by their subject, whichever committee has them (homeOf), and the rest
+ * of what its own committees have now, and then the numbers the record sends
+ * them on to. A number is under one sub-issue at most: its own, or
  * that of the first bill sent on to it.
  */
 const readPlaced = async (court: number, issues: IssueName[]) => {
   const placed = new Map<number, PlacedBill[]>()
   if (issues.length === 0) return placed
   const bills = await readSessionBills(court)
+  const homes = new Map<string, string | null>()
+  for (const bill of bills) homes.set(bill.id, await homeOf(court, bill))
   for (const issue of issues) {
     const committees: readonly string[] = ISSUE_COMMITTEES[issue]
-    const sorted = new Set((await sortedBills(court, issue)).map(b => b.id))
     const own = bills.filter(
-      b =>
-        sorted.has(b.id) ||
-        (b.committee !== null && committees.includes(b.committee))
+      ({ id, committee }) =>
+        (homes.get(id) ??
+          (committee !== null && committees.includes(committee) && issue)) ===
+        issue
     )
     const where = await placeUnder(court, issue, own, readHeard)
     const later = await readWithLater(court, [...where.keys()])

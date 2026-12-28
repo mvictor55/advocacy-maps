@@ -71,12 +71,12 @@ describe("BillsByTopic", () => {
     // The tab opens on the bills the legislator filed.
     expect(buttons[0].getAttribute("aria-pressed")).toBe("true")
     expect(
-      screen.getByText("2 profiles.bills • profiles.primarySponsor")
+      screen.getByText("profiles.billCount 2 • profiles.primarySponsor")
     ).toBeTruthy()
 
     fireEvent.click(buttons[2])
     expect(buttons[2].getAttribute("aria-pressed")).toBe("true")
-    expect(screen.getByText("3 profiles.bills • All")).toBeTruthy()
+    expect(screen.getByText("profiles.billCount 3 • All")).toBeTruthy()
   })
 
   it("opens on all bills for a legislator who filed none", () => {
@@ -107,13 +107,13 @@ describe("BillsByTopic", () => {
     expect(screen.getByText("Shared topic")).toBeTruthy()
     expect(screen.queryByText("Sponsored topic")).toBeNull()
     expect(
-      screen.getByText("2 profiles.bills • profiles.coSponsor")
+      screen.getByText("profiles.billCount 2 • profiles.coSponsor")
     ).toBeTruthy()
 
     fireEvent.click(screen.getByRole("button", { name: /billsSponsored/ }))
 
     expect(
-      screen.getByText("2 profiles.bills • profiles.primarySponsor")
+      screen.getByText("profiles.billCount 2 • profiles.primarySponsor")
     ).toBeTruthy()
     expect(screen.getByText("Sponsored topic")).toBeTruthy()
     expect(screen.queryByText("Cosponsored topic")).toBeNull()

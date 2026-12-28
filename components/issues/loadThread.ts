@@ -1,12 +1,18 @@
 import {
   conferenceName,
   goesBySubIssues,
+  homeOf,
+  homeOfAny,
+  issueOfCommittee,
+  PRIOR_COURT,
   subIssueOf
 } from "../../functions/src/shared"
 import { isShown } from "../conference/types"
 import { listConferences } from "../db/conferences"
+import { getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
 import { flags } from "../featureFlags"
+import { getHearing } from "../getStarted/hearings"
 import { isIssue, IssueKey } from "../getStarted/issues"
 import type { CommitteeRecommendation } from "../hearing/hearing"
 import { PartId, proposalHref, readPart, threadHref } from "./address"
@@ -59,6 +65,9 @@ export type ThreadPageProps = {
    * no name for the bills that fit none and those not sorted yet, which go
    * by the site's words. Null where its part is the hearing. */
   part: { id: PartId; name: string | null } | null
+  /** Whether another committee heard it and it was sorted under the issue, so
+   * that the hearing is no part of the issue. */
+  outside: boolean
   /** Whether the hearing has been held. */
   held: boolean
   thread: ThreadView
@@ -170,6 +179,9 @@ async function namesFor(
  * the page it has, and the part it is under with the other proposals there. */
 type Placed = {
   href: string
+  /** Where its page is, for one that belongs to another issue: that issue,
+   * and the hearing and the bill the page is made from. */
+  home?: { issue: IssueKey; eventId: number; billId: string }
   /** Null for one that has no page here: another issue's, or one no
    * committee has heard. */
   page: {
@@ -178,6 +190,22 @@ type Placed = {
     part: PartId
     siblings: Proposal[]
   } | null
+}
+
+/** Whether a bill was sorted under an issue (homeOf). */
+export async function sortedUnder(
+  court: number,
+  key: string,
+  billId: string
+): Promise<boolean> {
+  const title = async () =>
+    (await getBill(court, billId))?.content?.Title?.trim() ?? ""
+  return (
+    (await homeOf(court, { id: billId, title: "" })) === key ||
+    // A new session's bill is told by its title.
+    (court > PRIOR_COURT &&
+      (await homeOf(court, { id: billId, title: await title() })) === key)
+  )
 }
 
 /**
@@ -190,13 +218,28 @@ export async function findProposal(
   key: IssueKey,
   billId: string
 ): Promise<Placed | null> {
-  const { proposals } = await readIssue(court, key)
-  const found = proposals?.find(p => p.numbers.includes(billId))
+  const find = async (sorted?: string) => {
+    const { proposals } = await readIssue(court, key, sorted)
+    return {
+      proposals,
+      found: proposals?.find(p => p.numbers.includes(billId))
+    }
+  }
+  let { proposals, found } = await find()
+  // One that another committee has is found by a search, which can fail. The
+  // bill's own page knows its issue all the same, and links here.
+  if (!found && (await sortedUnder(court, key, billId)))
+    ({ proposals, found } = await find(billId))
   if (!found) return null
   const { under, hearingId } = found
   const href = proposalHref(court, key, found)
-  if (hearingId === null || (under && under.issue !== key))
-    return { href, page: null }
+  if (hearingId === null) return { href, page: null }
+  if (under && under.issue !== key)
+    return {
+      href,
+      home: { issue: under.issue, eventId: hearingId, billId: found.id },
+      page: null
+    }
   const part = under?.part ?? null
   return {
     // Where the bills could not be sorted, the page is with those that are
@@ -211,6 +254,25 @@ export async function findProposal(
       )
     }
   }
+}
+
+/** Where a proposal's page is that an address names by a hearing under an
+ * issue without it, or without it any more: under the issue of the committee
+ * that held the hearing. Null where that is no other issue. */
+async function underItsHearing(
+  court: number,
+  issueId: string,
+  eventId: PartId,
+  billId: string
+): Promise<{ moved: string } | null> {
+  const hearing = eventId ? await getHearing(eventId).catch(() => null) : null
+  const owner =
+    hearing?.court === court ? issueOfCommittee(hearing.committeeCode) : null
+  if (!hearing || !owner || owner === issueId) return null
+  if (!goesBySubIssues(court, owner))
+    return { moved: threadHref(court, owner, hearing.id, billId) }
+  const there = await findProposal(court, owner, billId)
+  return there && { moved: there.href }
 }
 
 /**
@@ -229,20 +291,29 @@ export async function loadThreadAt(
   if (asked === undefined) return null
   if (!isIssue(issueId) || !goesBySubIssues(court, issueId)) {
     if (!asked) return null
-    const page = await loadThreadPage(court, issueId, asked, billId)
-    return page && "moved" in page
-      ? { moved: threadHref(court, issueId, asked, page.moved) }
-      : page
+    const page = await loadThreadPage(court, issueId, asked, billId, {
+      sorted: await sortedUnder(court, issueId, billId)
+    })
+    if (!page) return underItsHearing(court, issueId, asked, billId)
+    if (!("moved" in page)) return page
+    const { moved, home } = page
+    if (!home || !goesBySubIssues(court, home))
+      return { moved: threadHref(court, home ?? issueId, asked, moved) }
+    const there = await findProposal(court, home, moved)
+    return there && { moved: there.href }
   }
   const found = await findProposal(court, issueId, billId)
-  if (!found) return null
+  if (!found) return underItsHearing(court, issueId, asked, billId)
   const { href, page: at } = found
   if (!at || threadHref(court, issueId, asked, billId) !== href)
     return { moved: href }
-  const page = await loadThreadPage(court, issueId, at.eventId, at.billId)
+  const page = await loadThreadPage(court, issueId, at.eventId, at.billId, {
+    sorted: true
+  })
   if (!page || "moved" in page) return null
   return {
     ...page,
+    outside: false,
     part: {
       id: at.part,
       name: (at.part && subIssueOf(at.part)?.name) || null
@@ -268,24 +339,33 @@ export async function loadThreadAt(
  * Everything a thread's page renders, by its hearing. `billId` is any bill of
  * the thread. The page's address names the thread by its first bill heard, so
  * a thread asked for by another of its bills comes back as `{ moved }`, the
- * id to send the reader to. Null where the hearing isn't the issue's, or no
- * thread of it has the bill.
+ * id to send the reader to; so does one that belongs to another issue, with
+ * that issue (`home`). Null where the hearing isn't the issue's, unless the
+ * bill was `sorted` under it, or no thread of the hearing has the bill.
  */
 export async function loadThreadPage(
   court: number,
   issueId: string,
   eventId: number,
-  billId: string
-): Promise<ThreadPageProps | { moved: string } | null> {
-  const read = await readAgenda(court, issueId, eventId)
+  billId: string,
+  { sorted = false }: { sorted?: boolean } = {}
+): Promise<ThreadPageProps | { moved: string; home?: IssueKey } | null> {
+  const read = await readAgenda(court, issueId, eventId, sorted)
   if (!read) return null
   const thread = read.threads.find(
     t => t.heard.includes(billId) || t.later.includes(billId)
   )
   if (!thread) return null
+  const ids = [...thread.heard, ...thread.later]
+  const home = isIssue(issueId)
+    ? await homeOfAny(
+        court,
+        ids.map(id => ({ id, title: read.view(id).title }))
+      ).catch(() => null)
+    : null
+  if (home && home !== issueId) return { moved: thread.heard[0], home }
   if (thread.heard[0] !== billId) return { moved: thread.heard[0] }
 
-  const ids = [...thread.heard, ...thread.later]
   const recommended = ids.map(id => ({
     id,
     recommendations: (
@@ -366,6 +446,7 @@ export async function loadThreadPage(
     hearing: read.hearing,
     hearingName: read.name,
     part: null,
+    outside: read.outside,
     held: read.held,
     thread: view,
     summary:

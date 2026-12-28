@@ -6,7 +6,7 @@ import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
 import { query } from "../getStarted/hearings"
-import { partOf, subIssueOf } from "../../functions/src/shared"
+import { homeOfBill, partOf, subIssueOf } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { issueHref, PartId, partHref, threadHref } from "./address"
 import {
@@ -100,6 +100,22 @@ export function useThreadRead(
   return state
 }
 
+/** The issue a bill with no thread was sorted into, as a new session's can be
+ * before its hearing; undefined until it is known. */
+function useHome(bill: Bill, enabled: boolean) {
+  const [home, setHome] = useState<IssueKey | null>()
+  useEffect(() => {
+    if (!enabled) return
+    let current = true
+    setHome(undefined)
+    homeOfBill(bill.court, bill).then(found => current && setHome(found))
+    return () => {
+      current = false
+    }
+  }, [bill, enabled])
+  return home
+}
+
 /** The part of its issue a bill is sorted into, in an issue whose bills are
  * sorted one by one; undefined until it is known, and in any other issue. */
 function usePart(
@@ -134,8 +150,8 @@ function usePart(
  * On a bill's page: the way back up to its issue and the thread it is part
  * of. The bill number a reader lands on is often one of several the proposal
  * has had; the thread's page follows it across all of them. A bill no
- * committee has heard has no thread yet, and shows the issue of the committee
- * that has it. Where the issue's bills are sorted one by one, the part of it
+ * committee has heard has no thread yet, and shows the issue it was sorted
+ * into, or that of the committee that has it. Where the issue's bills are sorted one by one, the part of it
  * the bill is in is named too.
  *
  * A page that shows the thread elsewhere too reads it once
@@ -153,7 +169,11 @@ export function PartOfThread({
   const { t } = useTranslation(["common", "issues"])
   const own = useThreadRead(bill, given === undefined)
   const thread = given === undefined ? own.thread : given
-  const issue = issueOfBill(bill, thread)
+  const home = useHome(bill, !thread)
+  const issue =
+    thread || home !== undefined
+      ? issueOfBill(bill, thread, home ?? null)
+      : null
   const part = usePart(bill, issue, thread?.heard)
   const partName = usePartName()
   if (!issue) return null

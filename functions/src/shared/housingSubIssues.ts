@@ -23,13 +23,13 @@ export const HOUSING_SUB_ISSUES: readonly {
     id: 5474,
     name: "Rent, landlords and tenants",
     covers:
-      "The rules between a landlord and a tenant: rent limits, fees, evictions, the right to a lawyer, a tenant's right to buy, conditions such as heat and window guards, and pets in rentals."
+      "The rules between a landlord and a tenant: rent limits, fees, evictions, the right to a lawyer, a tenant's right to buy, conditions such as heat and window guards, pets in rentals, and broker fees."
   },
   {
     id: 5304,
     name: "Rental assistance and preventing homelessness",
     covers:
-      "Money and services that keep people housed: rental vouchers, emergency rent help (RAFT), help leaving or avoiding shelter (HomeBASE), supportive housing, and help with utility bills."
+      "Money and services that keep people housed: rental vouchers, emergency rent help (RAFT), help leaving or avoiding shelter (HomeBASE), supportive housing, help with utility bills, and tax breaks for renters."
   },
   {
     id: 5419,
@@ -48,7 +48,7 @@ export const HOUSING_SUB_ISSUES: readonly {
     id: 5197,
     name: "Condos and manufactured homes",
     covers:
-      "The rights of condo owners and of residents of mobile home parks, their associations and elections, and who runs them."
+      "The rights of condo owners and of residents of mobile home parks, their associations and elections, who runs them, and how they are taxed."
   },
   {
     id: 5367,
@@ -60,6 +60,6 @@ export const HOUSING_SUB_ISSUES: readonly {
     id: 5240,
     name: "Affordable housing and homeownership",
     covers:
-      "Creating and keeping homes people can afford: housing trusts, first-time buyers, help with home repairs, fair housing, co-ops, homesharing, homes for people with disabilities, and seasonal communities."
+      "Creating and keeping homes people can afford: housing trusts and the fees and taxes that pay for them, first-time buyers, help with home repairs, fair housing, co-ops, homesharing, homes for people with disabilities, and seasonal communities."
   }
 ]

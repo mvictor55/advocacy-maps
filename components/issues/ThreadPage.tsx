@@ -564,6 +564,7 @@ export function ThreadPage({
   hearing,
   hearingName,
   part,
+  outside,
   held,
   thread,
   summary,
@@ -626,7 +627,8 @@ export function ThreadPage({
   const steps =
     worded || !drawn ? journey : journey.filter(step => step.kind !== "moved")
   const hearingLink = maple.hearing(hearing)
-  // The part above the page, named as its own page names it.
+  // The part above the page, named as its own page names it. A proposal
+  // another committee heard has none where its issue goes by hearings.
   const above = part
     ? { id: part.id, name: partName(issue.id, part.id, part.name) }
     : {
@@ -659,7 +661,7 @@ export function ThreadPage({
         court={issue.court}
         topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
         issue={{ id: issue.id, name: issueName }}
-        part={above}
+        part={outside ? undefined : above}
       />
       <Top as="header">
         <div>
@@ -944,41 +946,47 @@ export function ThreadPage({
               <Line>{t("thread.bills.alone")}</Line>
             )}
           </Section>
-          <Section aria-labelledby="others-title">
-            <SectionTitle id="others-title">
-              {part
-                ? t("thread.others.in_part", { part: above.name })
-                : t("thread.others.title")}
-            </SectionTitle>
-            {neighbors.length > 0 && (
-              <Others>
-                {neighbors.map(other => (
-                  <li key={other.id}>
-                    <DottedInternal
-                      href={threadHref(
-                        issue.court,
-                        issue.id,
-                        above.id,
-                        other.id
-                      )}
-                    >
-                      {other.title
-                        ? shortTitle(other.title)
-                        : formatBillId(other.billId)}
-                    </DottedInternal>
-                    <span>{t(statusWords(other.stage, other.end, over))}</span>
-                  </li>
-                ))}
-              </Others>
-            )}
-            <Line>
-              <DottedInternal href={partHref(issue.court, issue.id, above.id)}>
-                {t(part ? "thread.others.all_in_part" : "thread.others.all", {
-                  count: threadCount
-                })}
-              </DottedInternal>
-            </Line>
-          </Section>
+          {!outside && (
+            <Section aria-labelledby="others-title">
+              <SectionTitle id="others-title">
+                {part
+                  ? t("thread.others.in_part", { part: above.name })
+                  : t("thread.others.title")}
+              </SectionTitle>
+              {neighbors.length > 0 && (
+                <Others>
+                  {neighbors.map(other => (
+                    <li key={other.id}>
+                      <DottedInternal
+                        href={threadHref(
+                          issue.court,
+                          issue.id,
+                          above.id,
+                          other.id
+                        )}
+                      >
+                        {other.title
+                          ? shortTitle(other.title)
+                          : formatBillId(other.billId)}
+                      </DottedInternal>
+                      <span>
+                        {t(statusWords(other.stage, other.end, over))}
+                      </span>
+                    </li>
+                  ))}
+                </Others>
+              )}
+              <Line>
+                <DottedInternal
+                  href={partHref(issue.court, issue.id, above.id)}
+                >
+                  {t(part ? "thread.others.all_in_part" : "thread.others.all", {
+                    count: threadCount
+                  })}
+                </DottedInternal>
+              </Line>
+            </Section>
+          )}
         </div>
       </Beside>
     </PageColumn>

@@ -6,6 +6,7 @@ import { CatalogHearing, issueHolds, listIssueMenu } from "./catalog"
 import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
 import { listProposals, Proposal } from "./proposals"
+import { markHomes } from "./subIssues"
 import type { Petition } from "../../functions/src/shared"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { addBallotRecords, petitionOf } from "./petition"
@@ -147,6 +148,9 @@ export function issueOfHearing(
  * numbers it moved to. */
 export type AgendaRead = {
   issue: HearingPageProps["issue"]
+  /** Whether the issue has only some of the bills heard, sorted under it, and
+   * not the hearing. */
+  outside: boolean
   hearing: IssueHearing
   /** The committee's name for what the hearing covered; null where it gave
    * none. */
@@ -170,12 +174,15 @@ export type AgendaRead = {
 /**
  * Reads a hearing under an issue: its event, every bill on its agenda and
  * the bills those lead to. Null where MAPLE has no record of the hearing, it
- * was another session's or the issue doesn't have it.
+ * was another session's or the issue doesn't have it. `sorted` asks for it as
+ * the hearing of a bill sorted under the issue, which any committee can have
+ * held.
  */
 export async function readAgenda(
   court: number,
   issueId: string,
-  eventId: number
+  eventId: number,
+  sorted = false
 ): Promise<AgendaRead | null> {
   const hearingId = `hearing-${eventId}`
   const doc = (await loadDoc(`events/${hearingId}`)) as HearingDoc | undefined
@@ -184,12 +191,13 @@ export async function readAgenda(
   // its own.
   const session = doc.content?.HearingHost?.GeneralCourtNumber
   if (session && session !== court) return null
-  const issue = issueOfHearing(
+  const listed = issueOfHearing(
     court,
     issueId,
     eventId,
     doc.content?.HearingHost?.CommitteeCode ?? null
   )
+  const issue = listed ?? (sorted ? { id: issueId, court, name: null } : null)
   if (!issue) return null
 
   const entries = agendaBills(doc.content?.HearingAgendas)
@@ -253,6 +261,7 @@ export async function readAgenda(
 
   return {
     issue,
+    outside: !listed,
     hearing: {
       id: hearingId,
       eventId,
@@ -336,7 +345,15 @@ export async function loadHearingPage(
     hearing: read.hearing,
     name: read.name,
     menu,
-    proposals: read.proposals,
+    // Those that belong to another issue say so, and open there.
+    proposals: isIssue(issueId)
+      ? await markHomes(
+          court,
+          issueId,
+          read.proposals,
+          id => read.view(id).title
+        ).catch(() => read.proposals)
+      : read.proposals,
     voices,
     billCount: read.billCount,
     held: read.held,

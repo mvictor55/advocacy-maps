@@ -64,7 +64,7 @@ describe("groupBillsByIssue", () => {
   })
 
   it("lists two hearings of one name once, opening the one that heard the most", () => {
-    // Both are "Land use, zoning and permitting", which Housing lists too.
+    // Both are "Land use, zoning and permitting".
     const { issues } = groupBillsByIssue(
       ["H1", "H2", "H3"],
       [
@@ -76,10 +76,32 @@ describe("groupBillsByIssue", () => {
         ])
       ]
     )
-    const housing = issues.find(issue => issue.key === "housing")!
-    expect(housing.parts).toEqual([
+    const towns = issues.find(issue => issue.key === "local-government")!
+    expect(towns.parts).toEqual([
       { id: 5297, name: "Land use, zoning and permitting", count: 3 }
     ])
+  })
+
+  it("counts a bill someone sorted under its own issue alone", () => {
+    const { issues, unplaced } = groupBillsByIssue(
+      ["H1", "H2", "S3"],
+      [
+        hearing(5366, "J26", "Housing", ["H1", "H2"]),
+        hearing(9, "J28", "Late Files", ["S3"])
+      ],
+      new Map([["housing", new Map([["H1", 5240]])]]),
+      new Map([
+        ["H1", "housing"],
+        ["S3", "older-adults"]
+      ])
+    )
+    const countOf = (key: string) => issues.find(i => i.key === key)?.count
+    expect(countOf("housing")).toBe(1)
+    expect(countOf("taxes")).toBe(1)
+    expect(countOf("older-adults")).toBe(1)
+    // The hearing of another committee is no part of older adults.
+    expect(issues.find(i => i.key === "older-adults")!.parts).toEqual([])
+    expect(unplaced).toBe(0)
   })
 
   it("does not cut a long title off mid-word", () => {

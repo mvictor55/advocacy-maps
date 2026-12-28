@@ -8,9 +8,9 @@ import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import { namesOfHearing } from "components/issues/hearingNames"
 import { currentGeneralCourt, goesBySubIssues } from "functions/src/shared"
 import { Choice, ChoiceList } from "./BillChoice"
-import { billIdsOf, bySize, listIssueHearings, TourHearing } from "./hearings"
+import { bySize, listIssueHearings, TourHearing } from "./hearings"
 import { IssueKey, issueOf, issuesOn } from "./issues"
-import { loadParts, TourPart } from "./parts"
+import { listIssueBills, loadParts, TourPart } from "./parts"
 import StepLoading from "./StepLoading"
 
 /** How many of a committee's hearings to list at first: its main ones. The
@@ -186,13 +186,14 @@ export default function IssuePicker({
   const [everyHearing, setEveryHearing] = useState(false)
   const hearings = useAsync(async () => {
     if (!issue) return null
-    const [held, parts] = await Promise.all([
-      listIssueHearings(issueOf(issue), currentGeneralCourt),
+    const held = await listIssueHearings(issueOf(issue), currentGeneralCourt)
+    const [all, parts] = await Promise.all([
+      listIssueBills(issue, currentGeneralCourt, held),
       goesBySubIssues(currentGeneralCourt, issue)
         ? loadParts(issue, currentGeneralCourt)
         : null
     ])
-    return { ...held, parts }
+    return { ...held, all, parts }
   }, [issue])
 
   if (!issue) {
@@ -235,6 +236,8 @@ export default function IssuePicker({
   const name = t(`issues.${issue}`)
   const own = bySize(hearings.result?.own ?? [])
   const also = bySize(hearings.result?.also ?? [])
+  // Every bill of the issue's, whichever committee's hearing took it up.
+  const all = hearings.result?.all ?? { billIds: [], hearings: [] }
   // The committees as the hearings name them, so a renamed one reads as it
   // does on its hearings.
   const committees = Array.from(
@@ -275,12 +278,12 @@ export default function IssuePicker({
                   </span>
                   <span className="facts">
                     {t("issue.allFacts", {
-                      count: billIdsOf(own).length,
-                      hearings: own.length
+                      count: all.billIds.length,
+                      hearings: all.hearings.length
                     })}
                   </span>
                   <span className="choose">
-                    {t("issue.choose", { count: billIdsOf(own).length })}
+                    {t("issue.choose", { count: all.billIds.length })}
                   </span>
                 </Choice>
               </li>

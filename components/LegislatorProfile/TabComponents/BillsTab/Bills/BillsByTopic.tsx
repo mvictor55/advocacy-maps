@@ -62,7 +62,7 @@ const BillsByTopicContainer = ({
           {t("profiles.billsByTopic")}
         </StyledBillsByTopicHeaderTitle>
         <StyledBillsByTopicHeaderSubtitle>
-          {billGroup.count} {t("profiles.bills")} • {filterLabel}
+          {t("profiles.billCount", { count: billGroup.count })} • {filterLabel}
         </StyledBillsByTopicHeaderSubtitle>
       </StyledBillsByTopicHeader>
       <div>
@@ -73,7 +73,7 @@ const BillsByTopicContainer = ({
                 <StyledTopicName>{group.topic}</StyledTopicName>
               </StyledTopicNameBox>
               <StyledCountLabel>
-                {group.count} {t("profiles.bills")}
+                {t("profiles.billCount", { count: group.count })}
               </StyledCountLabel>
             </StyledTopicMeta>
             <StyledSubtopicContainer>
@@ -89,7 +89,9 @@ const BillsByTopicContainer = ({
                     member,
                     sponsorType
                   )}
-                  aria-label={`${topic} (${count} bills)`}
+                  aria-label={`${topic} (${t("profiles.billCount", {
+                    count
+                  })})`}
                 >
                   <StyledSubtopicTag>{topic}</StyledSubtopicTag>
                 </StyledTopicLink>
@@ -142,7 +144,12 @@ const BillsByIssueContainer = ({
         : selectedFilter === "cosponsored"
         ? cosponsored
         : [...lead, ...cosponsored]
-    return groupBillsByIssue(ids, heard.result.hearings, heard.result.sorted)
+    return groupBillsByIssue(
+      ids,
+      heard.result.hearings,
+      heard.result.sorted,
+      heard.result.homes
+    )
   }, [heard.result, member, selectedFilter])
   const shownOf = ({ parts, bySubIssues }: IssueBills) =>
     bySubIssues ? parts : parts.slice(0, HEARINGS_SHOWN)
@@ -154,7 +161,7 @@ const BillsByIssueContainer = ({
           {t("profiles.byIssue.title")}
         </StyledBillsByTopicHeaderTitle>
         <StyledBillsByTopicHeaderSubtitle>
-          {billGroup.count} {t("profiles.bills")} • {filterLabel}
+          {t("profiles.billCount", { count: billGroup.count })} • {filterLabel}
         </StyledBillsByTopicHeaderSubtitle>
       </StyledBillsByTopicHeader>
       <div>
@@ -176,7 +183,7 @@ const BillsByIssueContainer = ({
                 </StyledTopicName>
               </StyledTopicNameBox>
               <StyledCountLabel>
-                {issue.count} {t("profiles.bills")}
+                {t("profiles.billCount", { count: issue.count })}
               </StyledCountLabel>
             </StyledTopicMeta>
             {issue.parts.length > 0 && (

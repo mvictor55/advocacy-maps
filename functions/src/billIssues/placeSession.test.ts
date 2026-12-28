@@ -159,18 +159,38 @@ describe("placeSession, for an issue whose bills are sorted one by one", () => {
     })
   })
 
-  it("leaves another issue's bill in that issue's own part", async () => {
-    // The revenue committee's hearing on housing taxes, which housing lists.
+  it("puts a bill another committee heard where it was sorted, first", async () => {
+    // The revenue committee's hearing on housing taxes. H3166 is under
+    // affordable housing, and H9003 is in no file.
     expect(
       await place(
-        [bill("H9003", { hearings: [5366] })],
-        [hearing(5366, "J26", ["H9003"])]
+        [
+          bill("H3166", { hearings: [5366] }),
+          bill("H9003", { hearings: [5366] })
+        ],
+        [hearing(5366, "J26", ["H3166", "H9003"])]
       )
     ).toEqual({
-      H9003: expect.arrayContaining([
-        { issue: "housing", part: null },
+      H3166: [
+        { issue: "housing", part: 5240 },
         { issue: "taxes", part: 5366 }
-      ])
+      ],
+      H9003: [{ issue: "taxes", part: 5366 }]
+    })
+  })
+
+  it("gives a bill sorted under an issue that goes by its hearings no part there", async () => {
+    // S2701 is under older adults, in sortedBills/194/elsewhere.ts.
+    expect(
+      await place(
+        [bill("S2701", { hearings: [9001] })],
+        [hearing(9001, "J28", ["S2701"])]
+      )
+    ).toEqual({
+      S2701: [
+        { issue: "older-adults", part: null },
+        { issue: "housing", part: null }
+      ]
     })
   })
 

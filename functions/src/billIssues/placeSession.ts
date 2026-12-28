@@ -5,6 +5,7 @@ import {
   goesBySubIssues,
   HeardAt,
   HearingHost,
+  homeOfBill,
   hostCommittee,
   IssueKey,
   issueOfBill,
@@ -20,9 +21,10 @@ import {
  * (shared/issuePlaces.ts), worked out from the session's bills and MAPLE's
  * hearings, with no database in it (updateBillIssues.ts reads and writes).
  *
- * The rules are those of a bill's own page: the issue of a hearing that heard
- * the bill, or that heard the bill its record leads back to, and otherwise of
- * the committee that has it (shared/threadOfBill.ts). A part of an issue is
+ * The rules are those of a bill's own page: the issue it was sorted into, or
+ * that of a hearing that heard the bill, or that heard the bill its record
+ * leads back to, and otherwise of the committee that has it
+ * (shared/threadOfBill.ts). A part of an issue is
  * such a hearing or, where the issue goes by sub-issues in the session, one
  * of those, by the rule its followers' bills are placed by
  * (shared/subIssues.ts).
@@ -94,11 +96,16 @@ export async function placeSession(
   const places = new Map<string, IssuePlace[]>()
   for (const bill of bills) {
     const threads = await threadsOfBill(court, bill, readers)
-    const own = threads.map(({ issueKey, eventId }) => ({
+    const own = threads.map(({ issueKey, eventId, sorted }) => ({
       issue: issueKey,
-      part: eventId
+      // The hearing is no part of an issue that only has the bill.
+      part: sorted ? null : eventId
     }))
-    const issue = issueOfBill(bill, threads[0] ?? null)
+    const issue = issueOfBill(
+      bill,
+      threads[0] ?? null,
+      await homeOfBill(court, bill)
+    )
     places.set(
       bill.id,
       own.length > 0 || !issue ? own : [{ issue, part: null }]

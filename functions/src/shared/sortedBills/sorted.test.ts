@@ -1,14 +1,23 @@
 import { existsSync, readdirSync } from "fs"
 import { join } from "path"
 import {
+  homedBills,
   isSorted,
   OTHER_PART,
+  readElsewhere,
   readSorted,
   SORTED,
   SortedBill,
   sortedBills
 } from "."
-import { OWN_NUMBERS, SUB_ISSUES, subIssuesOf, titleKey } from "../subIssues"
+import {
+  homeOf,
+  ISSUE_COMMITTEES,
+  OWN_NUMBERS,
+  SUB_ISSUES,
+  subIssuesOf,
+  titleKey
+} from "../subIssues"
 
 /** Every proposal MAPLE had for each file when its bills were sorted, by its
  * numbers: what must be in the file, and must not be split. */
@@ -58,7 +67,7 @@ describe("reading a file of sorted bills", () => {
       .filter(name => /^\d+$/.test(name))
       .flatMap(court =>
         readdirSync(join(__dirname, court))
-          .filter(name => !name.includes(".proposals."))
+          .filter(name => !/\.proposals\.|^elsewhere\./.test(name))
           .map(name => `${court}/${name.replace(/\.ts$/, "")}`)
       )
     expect(files.sort()).toEqual(
@@ -120,6 +129,57 @@ describe.each(SORTED.map(s => [`${s.court}/${s.issue}`, s] as const))(
     })
   }
 )
+
+describe("the issue a bill belongs to", () => {
+  it("reads a bill to a line, with its issue", () => {
+    expect(readElsewhere("S2701 older-adults An Act to protect")).toEqual([
+      { id: "S2701", issue: "older-adults", title: "An Act to protect" }
+    ])
+    expect(() => readElsewhere("S2701 5367 An Act")).toThrow("S2701 5367")
+  })
+
+  it("is one issue, by one line in the session's files", async () => {
+    for (const court of new Set(SORTED.map(s => s.court))) {
+      const bills = await homedBills(court)
+      const ids = bills.map(b => b.id)
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+      expect(bills.filter(b => !(b.issue in ISSUE_COMMITTEES))).toEqual([])
+      // One title is one issue's, as a later session's bills are told by it.
+      const byTitle = new Map<string, Set<string>>()
+      for (const { title, issue } of bills) {
+        const key = titleKey(title)
+        byTitle.set(key, (byTitle.get(key) ?? new Set()).add(issue))
+      }
+      expect([...byTitle].filter(([, issues]) => issues.size > 1)).toEqual([])
+    }
+  })
+
+  it("is a file's own where the issue has one", async () => {
+    // elsewhere.ts is for the issues with none.
+    const sorted = new Set<string>()
+    for (const { court, issue } of SORTED)
+      for (const { id } of await sortedBills(court, issue))
+        sorted.add(`${court} ${issue} ${id}`)
+    for (const court of new Set(SORTED.map(s => s.court)))
+      for (const { id, issue } of await homedBills(court))
+        expect(isSorted(court, issue)).toBe(
+          sorted.has(`${court} ${issue} ${id}`)
+        )
+  })
+
+  it("is found by number, and by last session's title in the next", async () => {
+    // A bill the revenue committee heard, and one the housing committee did.
+    expect(await homeOf(194, { id: "H3166", title: "" })).toBe("housing")
+    expect(await homeOf(194, { id: "S2701", title: "" })).toBe("older-adults")
+    expect(await homeOf(194, { id: "H99999", title: "An Act" })).toBeNull()
+    const [{ title }] = (await sortedBills(194, "housing")).filter(
+      b => b.id === "H3166"
+    )
+    expect(await homeOf(195, { id: "H1", title })).toBe("housing")
+    // Numbers begin again each session.
+    expect(await homeOf(195, { id: "H3166", title: "Another" })).toBeNull()
+  })
+})
 
 describe("a sub-issue's own number", () => {
   // The hearings Housing's first list kept the numbers of.

@@ -10,6 +10,7 @@ import { OTHER_PART, sortedBills } from "functions/src/shared"
 // as it is.
 jest.mock("./hearings", () => ({
   ...jest.requireActual("./hearings"),
+  listHearingsWith: jest.fn(async () => []),
   listIssueHearings: jest.fn()
 }))
 jest.mock("components/hearing/hearing", () => ({}))

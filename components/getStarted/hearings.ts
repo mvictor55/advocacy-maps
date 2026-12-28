@@ -196,6 +196,24 @@ export async function listIssueHearings(issue: Issue, court: number) {
   }
 }
 
+/** The hearings of a session that had any of some bills on their agendas. */
+export async function listHearingsWith(
+  court: number,
+  billIds: string[]
+): Promise<TourHearing[]> {
+  const [result] = await query<HearingRecord>([
+    {
+      collection: "hearings",
+      q: "*",
+      filter_by: `court:=${court} && billNumbers:=[${billIds.join(",")}]`,
+      sort_by: "startsAt:asc",
+      per_page: PAGE,
+      include_fields: HEARING_FIELDS
+    }
+  ])
+  return (result.hits ?? []).map(hit => toHearing(hit.document))
+}
+
 /** One hearing, by the Legislature's number for it. */
 export async function getHearing(id: number): Promise<TourHearing | null> {
   const [result] = await query<HearingRecord>([

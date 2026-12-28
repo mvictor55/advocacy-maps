@@ -14,12 +14,11 @@ import {
   getHearing,
   hearingHref,
   listBills,
-  listIssueHearings,
   loadTranscripts,
   TourHearing
 } from "./hearings"
-import { IssueKey, issueOf } from "./issues"
-import { isPart, loadParts } from "./parts"
+import type { IssueKey } from "./issues"
+import { isPart, listIssueBills, loadParts } from "./parts"
 import StepLoading from "./StepLoading"
 
 /** How many bills to show at first, and to add at a time. */
@@ -86,14 +85,16 @@ export default function HearingBills({
       const { bills } = await listBills(currentGeneralCourt, part.billIds)
       return { part, hearings: [], bills, about: [] }
     }
+    if (hearing === "all") {
+      const all = issue
+        ? await listIssueBills(issue, currentGeneralCourt)
+        : { billIds: [], hearings: [] }
+      const { bills, about } = await listBills(currentGeneralCourt, all.billIds)
+      return { part: null, hearings: all.hearings, bills, about }
+    }
+    const found = await getHearing(hearing)
     const hearings: TourHearing[] =
-      hearing === "all"
-        ? issue
-          ? (await listIssueHearings(issueOf(issue), currentGeneralCourt)).own
-          : []
-        : [await getHearing(hearing)].flatMap(found =>
-            found && found.court === currentGeneralCourt ? [found] : []
-          )
+      found?.court === currentGeneralCourt ? [found] : []
     const { bills, about } = await listBills(
       currentGeneralCourt,
       billIdsOf(hearings)

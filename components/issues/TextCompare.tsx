@@ -128,6 +128,7 @@ function SectionPart({
 export function TextCompare({
   issue,
   part,
+  outside,
   thread,
   from,
   to,
@@ -148,12 +149,16 @@ export function TextCompare({
         court={issue.court}
         topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
         issue={{ id: issue.id, name: issueName }}
-        part={{
-          id: part.id,
-          name: part.isHearing
-            ? part.name ?? t("catalog.unnamed")
-            : partName(issue.id, part.id, part.name)
-        }}
+        part={
+          outside
+            ? undefined
+            : {
+                id: part.id,
+                name: part.isHearing
+                  ? part.name ?? t("catalog.unnamed")
+                  : partName(issue.id, part.id, part.name)
+              }
+        }
       />
       <Card as="header">
         <Eyebrow>{t("compare.eyebrow")}</Eyebrow>

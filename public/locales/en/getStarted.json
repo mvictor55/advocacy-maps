@@ -110,8 +110,8 @@
     "search": "Search every bill instead",
     "choose_one": "See this bill",
     "choose_other": "See these bills",
-    "leadParts_one": "Bills on this go to the {{committees}}. MAPLE has sorted them by subject. Pick a subject to see its bills.",
-    "leadParts_other": "Bills on this go to the {{committees}}. MAPLE has sorted them by subject. Pick a subject to see its bills.",
+    "leadParts_one": "Most bills on this go to the {{committees}}. MAPLE has sorted them by subject, with some that other committees heard. Pick a subject to see its bills.",
+    "leadParts_other": "Most bills on this go to the {{committees}}. MAPLE has sorted them by subject, with some that other committees heard. Pick a subject to see its bills.",
     "chooseCount_one": "See this bill",
     "chooseCount_other": "See these {{count}} bills"
   },

@@ -4,8 +4,11 @@
  * sorting are in docs/housing-sub-issues.md, and a few words on why each
  * proposal is where it is in docs/housing-bills.md.
  *
- * The bills are those the Joint Committee on Housing heard, the numbers they
- * moved to, and the two ballot petitions on housing (H5000 and H5008).
+ * The bills are those the Joint Committee on Housing heard, the two ballot
+ * petitions on housing (H5000 and H5008), and the housing bills found so far
+ * among other committees' (most on taxes and local zoning), all with the
+ * numbers they moved to. Other committees' have not all been read: which are
+ * left is at the end of docs/housing-bills.md.
  *
  * The numbers of one proposal are next to each other and go together.
  */
@@ -32,6 +35,7 @@ H5027 5474 An Act relative to Cimex Lectularius
 S997 5474 An Act creating an office of tenant protections
 H1557 5474 An Act creating an office of tenant protections
 H2328 5474 An Act enabling cities and towns to stabilize rents and protect tenants
+S1447 5474 An Act enabling cities and towns to stabilize rents and protect tenants
 H1477 5474 An Act enabling local options for tenant protections
 H1532 5474 An Act establishing a commission to study the impact of shifting residential broker fees from tenants to landlords
 H1526 5474 An Act establishing a rent stabilization commission
@@ -74,6 +78,14 @@ S995 5474 An Act relative to the use of credit reporting for rent-subsidized ten
 H1483 5474 An Act relative to the use of credit reporting for rent-subsidized tenants
 S2982 5474 An Act relative to the use of credit reporting for rent-subsidized tenants
 S1012 5474 An Act relative to window guards in residential rental properties
+H336 5474 An Act relative to consumer rights of renters
+H5095 5474 An Act relative to consumer rights of renters
+H4081 5474 An Act relative to problem properties, enhancing fire safety and addressing resident displacement
+H467 5474 An Act regularizing water rates for tenants
+H335 5474 An Act to promote equity among lessors
+H374 5474 An Act providing for tenant agents
+H449 5474 An Act eliminating forced broker's fees
+S224 5474 An Act eliminating forced broker's fees
 H1547 5304 An Act codifying the Massachusetts Rental Voucher Program
 S1004 5304 An Act to create affordable homes for persons with disabilities
 H1481 5304 An Act to create affordable homes for persons with disabilities
@@ -109,6 +121,13 @@ S2826 5304 An Act relative to the Massachusetts rental voucher program
 S988 5304 An Act to transform the Commonwealth’s emergency response system and create housing strategies to end the homelessness of unaccompanied adults
 H1515 5304 An Act to transform the Commonwealth’s emergency response system and create housing strategies to end the homelessness of unaccompanied adults
 S2646 5304 An Act to transform the Commonwealth’s emergency response system and create housing strategies to end the homelessness of unaccompanied adults
+S1970 5304 An Act providing renter relief tax credit
+H3063 5304 An Act updating and expanding the renter's income tax deduction
+H3260 5304 An Act allowing for a tax credit for rent paid on the personal residence of the taxpayer
+H3127 5304 An Act providing tax relief for rent-burdened individuals and families
+H3029 5304 An Act relative to rental credits
+H3060 5304 An Act facilitating housing for all
+H2261 5304 An Act ending the criminalization of homelessness
 H1545 5419 An Act relative to childless individuals with chronic disabilities experiencing homelessness
 S1026 5419 An Act creating a shelter provider rate study
 S1006 5419 An Act creating the Home Works Program
@@ -172,6 +191,8 @@ H5314 5197 An Act providing for condominium conversion of co-owned two-unit buil
 H4228 5197 An Act providing for rent regulation and control of evictions in manufactured housing parks in the town of Athol
 S980 5197 An Act relative to the condominium owners’ rights
 H1555 5197 An Act relative to the display of the flag of the United States by condominium unit owners
+H3201 5197 An Act relative to tax credits for residents in manufactured housing communities
+H3191 5197 An Act relative to condominiums
 S993 5367 An Act accelerating housing production
 S2835 5367 An Act accelerating housing production
 H1484 5367 An Act relative to accessory dwelling units
@@ -206,6 +227,8 @@ H4694 5367 An Act relative to increasing affordable and public housing options
 H1504 5367 An Act relative to mobile homes as affordable housing
 H1485 5367 An Act to promote affordable housing
 H2347 5367 An Act to promote Yes in God's Back Yard
+S1430 5367 An Act to promote Yes in God's Back Yard
+S3161 5367 An Act to promote Yes in God's Back Yard
 S962 5367 An Act to promote Yes in My Back Yard
 H1572 5367 An Act to promote Yes in My Back Yard
 S2836 5367 An Act to promote yes in my back yard
@@ -222,6 +245,40 @@ S1023 5367 An Act relative to the creation of a chapter 40B commission
 H1548 5367 An Act relative to the state’s requirements for calculating the municipal land area for subsidized housing inventory (SHI)
 S1021 5367 An Act relative to updating and modernizing Chapter 40R
 S2827 5367 An Act relative to updating and modernizing Chapter 40R
+S1433 5367 An Act relative to zoning for housing production
+S3157 5367 An Act relative to zoning for housing production
+S1441 5367 An Act simplifying inclusionary zoning
+H2356 5367 An Act incentivizing inclusionary zoning
+H2348 5367 An Act relative to exclusionary zoning
+S1467 5367 An Act allowing MBTA Communities to seek relief
+S1466 5367 An Act restoring local zoning control
+S1465 5367 An Act relative to community exemptions from MBTA community designations
+S1440 5367 An Act ensuring municipal access to state funding
+S1439 5367 An Act exempting certain adjacent communities from MBTA zoning requirements
+S1438 5367 An Act granting a compliance extension for certain adjacent communities
+S1437 5367 An Act providing exemptions under the MBTA communities law
+H2266 5367 An Act repealing section 3A relative to MBTA communities
+H2340 5367 An Act repealing section 3A relative to MBTA communities
+H2267 5367 An Act relative to exemptions from MBTA community designations
+H2338 5367 An Act relative to exemptions from MBTA community designations
+H2288 5367 An Act relative to MBTA communities
+H2289 5367 An Act to preserve public safety grant funding for cities and towns
+H2290 5367 An Act providing for municipal flexibility in state housing mandates
+H2291 5367 An Act allowing municipalities to appeal zoning provisions under the MBTA Communities Act
+H2292 5367 An Act relative to extending the requirements of the MBTA Communities Act to all cities and towns
+H2295 5367 An Act providing for retroactive housing compliance under the MBTA Communities Act
+H2296 5367 An Act amending the MBTA communities act to provide recategorization and alternative compliance
+H2305 5367 An Act reforming the MBTA Communities Act
+H2308 5367 An Act relative to multi-family zoning in MBTA communities
+H2327 5367 An Act mitigating MBTA Communities funding impact for First Responders and Education
+H2339 5367 An Act relative to guidelines for MBTA communities
+H2343 5367 An Act repealing the MBTA communities act
+H2344 5367 An Act requiring Safe Harbor exceptions to the MBTA Communities Act
+H2345 5367 An Act relative to the MBTA Communities Act
+H4020 5367 An Act relative to owner occupancy requirement for accessory dwelling units
+H4021 5367 An Act relative to municipal housing requirements
+H4074 5367 An Act relative to the development of single family and multi-family housing for veterans
+H1535 5367 An Act requiring triennial reports on the impacts of multi-family zoning in MBTA communities
 S956 5240 An Act to address affordable housing
 H1500 5240 An Act addressing affordable housing
 H1478 5240 An Act advancing the Massachusetts social housing program
@@ -282,8 +339,48 @@ H1575 5240 An Act relative to reducing damage caused by the current foreclosure 
 S971 5240 An Act reforming the housing development incentive program
 H4288 5240 An Act relative to the inclusion of commercial fishermen as a designated vocation for affordable and attainable housing preference in the town of Chatham under Section 32, Seasonal Communities, Subsection (d), of the Affordable Homes Act
 H1537 5240 An Act relative to the sale of chapter 40B properties purchased prior to the year 2010
-S2701 other An Act to protect assisted living residents from unfair and deceptive billing practices
+H431 5240 An Act to end housing discrimination in the Commonwealth
+S245 5240 An Act to end housing discrimination in the Commonwealth
+H4457 5240 An Act to end housing discrimination in the Commonwealth
+S2671 5240 An Act to end housing discrimination in the Commonwealth
+S2947 5240 An Act regarding fair housing practices in the Commonwealth
+S2959 5240 An Act regarding fair housing practices in the Commonwealth
+S2077 5240 An Act relative to tax credits for affordable housing
+H3041 5240 An Act encouraging home ownership by establishing a first time home buyers savings account
+H3192 5240 An Act encouraging home ownership by establishing a first time home buyers savings account
+S2002 5240 An Act encouraging home ownership by establishing a first time home buyers savings account
+S2001 5240 An Act establishing the Massachusetts downsizing tax credit
+H3165 5240 An Act protecting the interests of housing cooperative shareholders
+H3040 5240 An Act relating to improvements to residential properties
+S1969 5240 An Act relating to improvements to residential properties
+H3092 5240 An Act reducing CPA recording fees for affordable housing
+S1434 5240 An Act relative to funding affordable housing and incentivizing zoning reform
+H2284 5240 An Act encouraging public-private partnerships to create affordable housing at public sites
+H3039 5240 An Act relative to the housing development incentive program
+S1946 5240 An Act relative to the housing development incentive program
+S1959 5240 An Act promoting mortgage debt relief
+S2039 5240 An Act relative to the relief of mortgage debt
+H3278 5240 An Act creating a graduated deed excise tax for affordable housing
+S1971 5240 An Act creating a graduated deed excise tax for affordable housing
+S2089 5240 An Act relative to first-time home buyers savings accounts
+H3103 5240 An Act to further lead remediation in rental housing by increasing the deleading credit
+H3180 5240 An Act relative to a first-time homebuyer tax credit
+H3181 5240 An Act relative to a first-time homebuyer tax deduction
+H3182 5240 An Act relative to a capital gains tax credit for first time homebuyers
+H3216 5240 An Act supporting home sales to first-time home buyers
+H3247 5240 An Act to promote the development of abandoned buildings
+H3094 5240 An Act relative to incentivizing multi-family housing through redevelopment
+H3042 5240 An Act establishing a building permit fee surcharge for affordable housing in the town of Concord
+H3058 5240 An Act enabling a local option empty homes tax on vacant units in residential buildings
+H3061 5240 An Act addressing international real estate speculation
+H3121 5240 An Act ending large investor control of homes in Massachusetts
+S1999 5240 An Act ending large investor control of homes in Massachusetts
+H3128 5240 An Act relative to improving the efficiency of the state low income housing tax credit
+H3149 5240 An Act establishing a commission to study reforms to the low-income housing tax credit program
+H3164 5240 An Act to ensure fair taxation of affordable housing
+H3166 5240 An Act authorizing a local affordable housing surcharge
+S1930 5240 An Act authorizing a local affordable housing surcharge
+H3183 5240 An Act allow all towns and cities to use Tax Increment Financing (TIF) as an incentive for housing (residential rehab or commercial conversion)
+H2294 5240 An Act relative to voluntary municipal right of first refusal
 H1573 other An Act relative to short term rental inspections
-S1009 other An Act relative to transformative development initiatives in rural communities
-S2763 other An Act relative to transformative development initiatives in rural communities
 `

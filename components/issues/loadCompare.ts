@@ -1,8 +1,9 @@
-import { goesBySubIssues, subIssueOf } from "../../functions/src/shared"
+import { goesBySubIssues, homeOf, subIssueOf } from "../../functions/src/shared"
 import { getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
 import { hearingLabel } from "../getStarted/hearings"
 import { isIssue } from "../getStarted/issues"
+import { partSegment } from "./address"
 import { PartId, readPart } from "./address"
 import { agendaBills } from "./grouping"
 import type { HearingDoc } from "./load"
@@ -37,6 +38,9 @@ export type ComparePageProps = {
    * the committee gave none, the bills that fit no sub-issue and those not
    * sorted yet. */
   part: { id: PartId; name: string | null; isHearing: boolean }
+  /** Whether the part is a hearing the issue doesn't have: another committee
+   * heard the proposal, and it was sorted under the issue. */
+  outside: boolean
   /** The thread the comparison was opened from, by its first bill heard. */
   thread: string
   from: { id: string; title: string }
@@ -66,11 +70,32 @@ export async function loadCompareAt(
 ): Promise<ComparePageProps | null> {
   const asked = readPart(segment)
   if (asked === undefined) return null
-  if (!isIssue(issueId) || !goesBySubIssues(court, issueId))
-    return asked
-      ? loadComparePage(court, issueId, asked, thread, fromId, toId)
+  if (!isIssue(issueId) || !goesBySubIssues(court, issueId)) {
+    // One sorted under another issue since has its page there.
+    const home = isIssue(issueId)
+      ? await homeOf(court, { id: thread, title: "" }).catch(() => null)
       : null
-  const at = (await findProposal(court, issueId, thread))?.page
+    if (home && home !== issueId)
+      return loadCompareAt(court, home, segment, thread, fromId, toId)
+    return asked
+      ? loadComparePage(court, issueId, asked, thread, fromId, toId, {
+          sorted: home === issueId
+        })
+      : null
+  }
+  const found = await findProposal(court, issueId, thread)
+  if (found?.home) {
+    const { issue, eventId, billId } = found.home
+    return loadCompareAt(
+      court,
+      issue,
+      partSegment(eventId),
+      billId,
+      fromId,
+      toId
+    )
+  }
+  const at = found?.page
   if (!at) return null
   const page = await loadComparePage(
     court,
@@ -78,11 +103,13 @@ export async function loadCompareAt(
     at.eventId,
     at.billId,
     fromId,
-    toId
+    toId,
+    { sorted: true }
   )
   return (
     page && {
       ...page,
+      outside: false,
       part: {
         id: at.part,
         name: (at.part && subIssueOf(at.part)?.name) || null,
@@ -94,8 +121,8 @@ export async function loadCompareAt(
 
 /**
  * The comparison of two bills' texts, opened from a thread's page. Null
- * where the hearing isn't the issue's, the thread's bill wasn't heard
- * there, MAPLE lacks either text, or the record doesn't tie the two bills:
+ * where the hearing isn't the issue's, unless the thread was `sorted` under
+ * the issue, the thread's bill wasn't heard there, MAPLE lacks either text, or the record doesn't tie the two bills:
  * the page compares what a thread ties, not any two bills.
  */
 export async function loadComparePage(
@@ -104,18 +131,20 @@ export async function loadComparePage(
   eventId: number,
   thread: string,
   fromId: string,
-  toId: string
+  toId: string,
+  { sorted = false }: { sorted?: boolean } = {}
 ): Promise<ComparePageProps | null> {
   const doc = (await loadDoc(`events/hearing-${eventId}`)) as
     | HearingDoc
     | undefined
   if (!doc) return null
-  const issue = issueOfHearing(
+  const listed = issueOfHearing(
     court,
     issueId,
     eventId,
     doc.content?.HearingHost?.CommitteeCode ?? null
   )
+  const issue = listed ?? (sorted ? { id: issueId, court, name: null } : null)
   if (!issue) return null
   if (!agendaBills(doc.content?.HearingAgendas).some(b => b.id === thread))
     return null
@@ -160,6 +189,7 @@ export async function loadComparePage(
 
   return {
     issue,
+    outside: !listed,
     part: {
       id: eventId,
       isHearing: true,

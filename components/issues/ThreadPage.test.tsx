@@ -111,6 +111,7 @@ const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
   },
   hearingName: "Primary care and the health care workforce",
   part: null,
+  outside: false,
   held: true,
   thread,
   summary: { billId: "S3141", text: "It would raise primary care spending." },

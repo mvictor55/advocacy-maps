@@ -44,7 +44,7 @@ describe("issueHolds", () => {
   })
 
   it("holds the hearings it lists from other committees", () => {
-    expect(issueHolds(housing, { id: 5366, committeeCode: "J26" })).toBe(true)
+    expect(issueHolds(housing, { id: 5598, committeeCode: null })).toBe(true)
   })
 })
 
@@ -53,15 +53,15 @@ describe("placeHearings", () => {
     hearing(30, "J28", ["H3", "H4"]),
     hearing(10, "J28", ["H1", "H2", "H3"]),
     hearing(20, "J28", []),
-    // The Revenue committee's hearing that the housing issue lists.
-    hearing(5366, "J26", ["H9"]),
+    // The Judiciary committee's hearing that the technology issue lists.
+    hearing(5281, "J19", ["H9"]),
     hearing(40, "J99", ["H7"]),
     hearing(50, null, ["H8"])
   ])
 
   it("lists an issue's hearings with bills, the earliest first", () => {
     const housing = issueIn(catalog, "housing")
-    expect(housing.hearings.map(h => h.id)).toEqual([10, 30, 5366])
+    expect(housing.hearings.map(h => h.id)).toEqual([10, 30])
     expect(housing.hearings[0]).toEqual({
       id: 10,
       startsAt: 10000,
@@ -74,16 +74,17 @@ describe("placeHearings", () => {
   })
 
   it("counts a bill heard twice once", () => {
-    expect(issueIn(catalog, "housing").billCount).toBe(5)
+    expect(issueIn(catalog, "housing").billCount).toBe(4)
     expect(catalog.billCount).toBe(7)
   })
 
   it("puts a hearing an issue lists under its own committee's issue too", () => {
-    expect(issueIn(catalog, "taxes").hearings.map(h => h.id)).toEqual([5366])
+    for (const key of ["courts", "technology"])
+      expect(issueIn(catalog, key).hearings.map(h => h.id)).toEqual([5281])
   })
 
   it("counts a topic's bills once, whichever of its issues heard them", () => {
-    expect(catalog.topics.map(t => t.billCount)).toEqual([0, 0, 0, 0, 5, 1])
+    expect(catalog.topics.map(t => t.billCount)).toEqual([0, 0, 0, 1, 4, 1])
   })
 
   it("sets apart the hearings no issue holds", () => {
@@ -92,8 +93,8 @@ describe("placeHearings", () => {
   })
 
   it("counts the parts of each issue: its sub-issues, or its hearings", () => {
-    // Housing goes by its sub-issues, however many hearings it lists. The
-    // hearing on housing taxes is a part of taxes, which goes by its own.
+    // Housing goes by its sub-issues, however many hearings it lists. The one
+    // the Judiciary committee held is counted once, though two issues have it.
     expect(catalog.partCount).toBe(subIssuesOf("housing").length + 1)
   })
 
@@ -108,6 +109,50 @@ describe("placeHearings", () => {
     ])
     expect(catalog.topics.flatMap(t => t.issues)).toHaveLength(29)
     expect(issueIn(catalog, "schools").hearings).toEqual([])
+  })
+})
+
+describe("placeHearings with bills sorted by subject", () => {
+  // The Revenue committee heard H9 and H10, and H9 is about housing. The
+  // Housing committee heard S5, which is about older adults.
+  const hearings = [
+    hearing(10, "J28", ["H1", "S5"]),
+    hearing(5366, "J26", ["H9", "H10"]),
+    hearing(40, "J99", ["H7"]),
+    hearing(41, "J99", ["H7", "H8"])
+  ]
+  const catalog = placeHearings(
+    194,
+    hearings,
+    undefined,
+    new Map([
+      ["H1", "housing"],
+      ["H9", "housing"],
+      ["S5", "older-adults"],
+      ["H7", "housing"]
+    ])
+  )
+
+  it("gives an issue the bills sorted there, whichever committee heard them", () => {
+    const housing = issueIn(catalog, "housing")
+    expect(housing.hearings.map(h => [h.id, h.billCount])).toEqual([
+      [10, 2],
+      [40, 1],
+      [41, 1],
+      [5366, 1]
+    ])
+    expect(housing.billCount).toBe(4)
+    expect(issueIn(catalog, "older-adults").billCount).toBe(1)
+  })
+
+  it("leaves a hearing with its own committee's issue, all it heard included", () => {
+    expect(issueIn(catalog, "taxes").billCount).toBe(2)
+    // An issue that goes by its hearings has no part for another's.
+    expect(issueIn(catalog, "older-adults").hearings).toEqual([])
+  })
+
+  it("sets apart only a hearing that heard something no issue has", () => {
+    expect(catalog.unplaced.map(h => h.id)).toEqual([41])
   })
 })
 

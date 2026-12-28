@@ -31,9 +31,11 @@ jest.mock("components/shared/FollowingQueries", () => ({
     `hearing-${h.court}-${h.hearingId}`
 }))
 const listIssueHearings = jest.fn()
+const listHearingsWith = jest.fn(async (): Promise<TourHearing[]> => [])
 jest.mock("./hearings", () => ({
   ...jest.requireActual("./hearings"),
-  listIssueHearings: (...args: unknown[]) => listIssueHearings(...args)
+  listIssueHearings: (...args: unknown[]) => listIssueHearings(...args),
+  listHearingsWith: () => listHearingsWith()
 }))
 
 const hearing = (

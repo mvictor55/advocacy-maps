@@ -17,8 +17,9 @@ export type IssuePlace = {
   issue: IssueKey
   /** Its part of the issue, by number: a hearing's or, where the issue goes by
    * sub-issues in the bill's session, a sub-issue's (subIssues.ts) or
-   * OTHER_PART. Null for a bill not sorted yet, and for one the issue only
-   * lists, whose part is under another. */
+   * OTHER_PART. Null for a bill not sorted yet, for one the issue only lists,
+   * whose part is under another, and for one another committee heard that was
+   * sorted into an issue still going by its own hearings. */
   part: number | null
 }
 

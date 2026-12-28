@@ -18,6 +18,7 @@ jest.mock("./hearings", () => ({
   ...jest.requireActual("./hearings"),
   getHearing: jest.fn(),
   listBills: jest.fn(),
+  listHearingsWith: jest.fn(async () => []),
   listIssueHearings: jest.fn(),
   loadTranscripts: jest.fn()
 }))

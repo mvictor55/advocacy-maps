@@ -11,12 +11,18 @@ import {
 } from "../../functions/src/shared"
 import { maple } from "../links"
 import { getHearing, hearingLabel, PAGE, query } from "../getStarted/hearings"
-import { isIssue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
+import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { hearingHref, issueHref, PartId, partHref } from "./address"
 import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
-import { sortProposals, subIssueMenu, SubIssueMenuRead } from "./subIssues"
+import { Homes, readHomes } from "./sortedInto"
+import {
+  markHomes,
+  sortProposals,
+  subIssueMenu,
+  SubIssueMenuRead
+} from "./subIssues"
 import {
   foldLetters,
   LetterSent,
@@ -51,6 +57,10 @@ export {
  * which hearings exist, what they are called and what they heard is read from
  * the hearings search index.
  *
+ * A bill someone sorted belongs to the issue it is about, whichever committee
+ * heard it (sortedInto.ts). That issue has it, and so has its committee's,
+ * which marks it as sorted under the other.
+ *
  * Beside the bills heard, the catalog counts the bill numbers they moved to:
  * the redrafts, substitutes and other numbers the heard bills' histories lead
  * to (threads.ts). Those never had a hearing of their own, so nothing else
@@ -74,9 +84,12 @@ export type CatalogHearing = {
 export type CatalogIssue = {
   key: IssueKey
   topic: TopicKey
-  /** Its hearings, the earliest first. */
+  /** Its hearings, the earliest first. Those of an issue that goes by
+   * sub-issues include any where another committee heard bills of its own,
+   * with those bills counted alone. */
   hearings: CatalogHearing[]
-  /** The bills its hearings heard, each counted once. */
+  /** The bills its hearings heard and those sorted under it that another
+   * committee's did, each counted once. */
   billCount: number
   /** The bill numbers those bills moved to that its hearings did not hear;
    * null where the bills' histories could not be read. */
@@ -155,6 +168,20 @@ const countLater = (
   bills: Map<string, ThreadBill> | undefined
 ) => (bills ? laterNumbers(heardAt(hearings), bills).length : null)
 
+/** The hearings an issue has bills from: those it holds, with all they heard,
+ * and those of other committees that heard bills sorted under it, with those
+ * bills alone. */
+export const hearingsOn = (
+  issue: Issue,
+  hearings: IndexedHearing[],
+  homes: Homes
+): IndexedHearing[] =>
+  hearings.flatMap(hearing => {
+    if (issueHolds(issue, hearing)) return [hearing]
+    const billIds = hearing.billIds.filter(id => homes.get(id) === issue.key)
+    return billIds.length > 0 ? [{ ...hearing, billIds }] : []
+  })
+
 /**
  * Hearings placed under the issues. A hearing an issue lists from another
  * committee is under both that issue and its own committee's; a hearing no
@@ -166,18 +193,25 @@ const countLater = (
 export function placeHearings(
   court: number,
   hearings: IndexedHearing[],
-  bills?: Map<string, ThreadBill>
+  bills?: Map<string, ThreadBill>,
+  homes: Homes = new Map()
 ): Catalog {
   const withBills = hearings
     .filter(h => h.billIds.length > 0)
     .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
   const progress = bills ? progressReader(bills) : null
+  const heldBy = new Map<IssueKey, IndexedHearing[]>(
+    ISSUES.map(issue => [issue.key, hearingsOn(issue, withBills, homes)])
+  )
   const issues = ISSUES.map((issue): CatalogIssue => {
-    const held = withBills.filter(h => issueHolds(issue, h))
+    const held = heldBy.get(issue.key)!
     return {
       key: issue.key,
       topic: issue.topic,
-      hearings: held.map(listed),
+      // The parts of an issue that goes by its hearings are those it holds.
+      hearings: held
+        .filter(h => goesBySubIssues(court, issue.key) || issueHolds(issue, h))
+        .map(listed),
       billCount: countBills(held),
       laterCount: countLater(held, bills),
       progress: progress ? progress(heardAt(held)) : null
@@ -186,7 +220,9 @@ export function placeHearings(
   // The six topics in the home page's order, so the two pages agree.
   const topics = TOPIC_KEYS.filter(key => ISSUES.some(i => i.topic === key))
   const unplaced = withBills.filter(
-    h => !ISSUES.some(issue => issueHolds(issue, h))
+    h =>
+      !ISSUES.some(issue => issueHolds(issue, h)) &&
+      h.billIds.some(id => !homes.has(id))
   )
   return {
     court,
@@ -194,8 +230,8 @@ export function placeHearings(
       key,
       issues: issues.filter(i => i.topic === key),
       billCount: countBills(
-        withBills.filter(h =>
-          ISSUES.some(issue => issue.topic === key && issueHolds(issue, h))
+        ISSUES.filter(issue => issue.topic === key).flatMap(
+          issue => heldBy.get(issue.key)!
         )
       )
     })),
@@ -250,11 +286,15 @@ export async function loadCatalog(
   court: number,
   { counts = true }: { counts?: boolean } = {}
 ): Promise<Catalog> {
-  const hearings = await listCourtHearings(court)
+  const [hearings, homes] = await Promise.all([
+    listCourtHearings(court),
+    readHomes(court)
+  ])
   return placeHearings(
     court,
     hearings,
-    counts ? await historiesFor(court, hearings) : undefined
+    counts ? await historiesFor(court, hearings) : undefined,
+    homes
   )
 }
 
@@ -265,12 +305,13 @@ export async function loadCatalogIssue(
   key: string
 ): Promise<CatalogIssue | null> {
   if (!isIssue(key)) return null
-  const issue = issueOf(key)
-  const held = (await listCourtHearings(court)).filter(h =>
-    issueHolds(issue, h)
-  )
+  const [hearings, homes] = await Promise.all([
+    listCourtHearings(court),
+    readHomes(court)
+  ])
+  const held = hearingsOn(issueOf(key), hearings, homes)
   return (
-    placeHearings(court, held, await historiesFor(court, held))
+    placeHearings(court, held, await historiesFor(court, held), homes)
       .topics.flatMap(t => t.issues)
       .find(i => i.key === key) ?? null
   )
@@ -341,18 +382,28 @@ export async function readVoices(
   }
 }
 
-/** An issue with its proposals: those its hearings heard, and those its
- * committees have and no hearing has heard. */
-export async function readIssue(court: number, key: IssueKey) {
-  const [hearings, inCommittee] = await Promise.all([
+/**
+ * An issue with its proposals: those its hearings heard, those its committees
+ * have and no hearing has heard, and those of other committees that are
+ * sorted under it. One of its committees' that is sorted under another issue
+ * is listed too, with where it is (`under`).
+ *
+ * `asked` is a bill known to be sorted here that the lists may not find.
+ */
+export async function readIssue(court: number, key: IssueKey, asked?: string) {
+  const [hearings, inCommittee, sorted] = await Promise.all([
     listCourtHearings(court),
     // An issue whose waiting bills can't be read still lists what was heard.
     readInCommittee(court, issueOf(key).committees).catch(
       () => new Map<string, ThreadBill>()
-    )
+    ),
+    readHomes(court)
   ])
-  const held = hearings.filter(
-    h => h.billIds.length > 0 && issueHolds(issueOf(key), h)
+  const homes: Homes = asked ? new Map([...sorted, [asked, key]]) : sorted
+  const held = hearingsOn(
+    issueOf(key),
+    hearings.filter(h => h.billIds.length > 0),
+    homes
   )
   // A committee can have a bill another committee heard first and sent on, or
   // a redraft of one. Those are the other issue's.
@@ -364,20 +415,42 @@ export async function readIssue(court: number, key: IssueKey) {
       bill.actions.flatMap(lineageRefs).some(ref => elsewhere.has(ref))
     )
       inCommittee.delete(id)
-  const bills = await readWithLater(court, heardAt(held), inCommittee).catch(
-    () => undefined
+  // Sorted here, and not heard yet or known by a later number.
+  const waiting = [...homes].flatMap(([id, home]) =>
+    home === key && !here.has(id) && !inCommittee.has(id) ? [id] : []
   )
-  const issue = placeHearings(court, held, bills)
+  const bills = await readWithLater(
+    court,
+    [...here, ...waiting],
+    inCommittee
+  ).catch(() => undefined)
+  const issue = placeHearings(court, held, bills, homes)
     .topics.flatMap(t => t.issues)
     .find(i => i.key === key)!
   const listed = bills
-    ? listProposals(held, bills, { inCommittee: [...inCommittee.keys()] })
+    ? listProposals(held, bills, {
+        inCommittee: [
+          ...inCommittee.keys(),
+          ...waiting.filter(id => bills.has(id))
+        ]
+      })
     : null
   if (!goesBySubIssues(court, key))
-    return { issue, proposals: listed, subIssues: null }
+    return {
+      issue,
+      proposals:
+        listed &&
+        (await markHomes(
+          court,
+          key,
+          listed,
+          id => bills?.get(id)?.title ?? ""
+        ).catch(() => listed)),
+      subIssues: null
+    }
   // Sorting that can't be done leaves every proposal in the full list, and
   // says nothing of which are sorted.
-  const sorted =
+  const placed =
     listed && bills
       ? await sortProposals(court, key, listed, {
           bills,
@@ -387,8 +460,8 @@ export async function readIssue(court: number, key: IssueKey) {
       : null
   return {
     issue,
-    proposals: sorted ?? listed,
-    subIssues: subIssueMenu(court, key, sorted, held)
+    proposals: placed ?? listed,
+    subIssues: subIssueMenu(court, key, placed, hearings)
   }
 }
 
@@ -488,9 +561,10 @@ export async function loadSubIssuePage(
  *
  * - a sub-issue asked for under another issue, or by a hearing it stands for
  *   since, to its one page;
- * - a hearing asked for under an issue that goes by sub-issues, to its page
- *   under the issue of the committee that held it, where that goes by its
- *   hearings, and otherwise to MAPLE's own page of the hearing;
+ * - a hearing asked for under an issue that goes by sub-issues, or that
+ *   doesn't hold it, to its page under the issue of the committee that held
+ *   it, where that goes by its hearings, and otherwise to MAPLE's own page of
+ *   the hearing;
  * - anything else under an issue that goes by sub-issues, such as one MAPLE
  *   has closed, to the issue.
  *
@@ -508,9 +582,10 @@ export async function partMoved(
     const since = court > PRIOR_COURT ? subIssueFrom(part) : undefined
     if (since) return partHref(court, since.issue, since.id)
   }
-  if (!isIssue(key) || !goesBySubIssues(court, key)) return null
+  if (!isIssue(key)) return null
   const hearing = part ? await getHearing(part).catch(() => null) : null
-  if (!hearing) return issueHref(court, key)
+  if (!hearing)
+    return goesBySubIssues(court, key) ? issueHref(court, key) : null
   const owner =
     hearing.court === court ? issueOfCommittee(hearing.committeeCode) : null
   return owner && !goesBySubIssues(court, owner)

@@ -1,17 +1,21 @@
 import { ISSUES } from "components/getStarted/issues"
-import { issueHolds, listCourtHearings } from "components/issues/catalog"
+import { hearingsOn, listCourtHearings } from "components/issues/catalog"
 import { placeFromSearch } from "components/issues/placeFromSearch"
+import { Homes, readHomes } from "components/issues/sortedInto"
 import { goesBySubIssues } from "functions/src/shared"
 import type { HeardAt, Sorted } from "./billsByIssue"
 
 /** Every hearing of a session with the bills on its agenda, from the search
- * index, as the issue pages read them, and where the bills of the issues that
- * go by sub-issues are sorted. Kept apart from the grouping so that can be
+ * index, as the issue pages read them, the issue of each bill someone sorted,
+ * and where the bills of the issues that go by sub-issues are. Kept apart from the grouping so that can be
  * tested without the search index. */
 export async function loadHearingsHeard(
   court: number
-): Promise<{ hearings: HeardAt[]; sorted: Sorted }> {
-  const hearings = await listCourtHearings(court)
+): Promise<{ hearings: HeardAt[]; homes: Homes; sorted: Sorted }> {
+  const [hearings, homes] = await Promise.all([
+    listCourtHearings(court),
+    readHomes(court)
+  ])
   const sorted = await Promise.all(
     ISSUES.filter(issue => goesBySubIssues(court, issue.key)).map(
       async issue =>
@@ -22,14 +26,12 @@ export async function loadHearingsHeard(
             issue.key,
             Array.from(
               new Set(
-                hearings
-                  .filter(h => issueHolds(issue, h))
-                  .flatMap(h => h.billIds)
+                hearingsOn(issue, hearings, homes).flatMap(h => h.billIds)
               )
             )
           )
         ] as const
     )
   )
-  return { hearings, sorted: new Map(sorted) }
+  return { hearings, homes, sorted: new Map(sorted) }
 }

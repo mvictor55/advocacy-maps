@@ -1,5 +1,6 @@
 import {
   goesBySubIssues,
+  homeOfAny,
   issueOfCommittee,
   isSorted,
   OTHER_PART,
@@ -86,14 +87,55 @@ const heardLastSession =
     )
   }
 
+/** Where a proposal's page is under the issue it belongs to: its part there
+ * or, where that issue goes by its hearings, the hearing that heard it. */
+export const underHome = async (
+  court: number,
+  issue: IssueKey,
+  { numbers, hearingId }: Proposal,
+  titleOf: (id: string) => string
+): Promise<Proposal["under"]> => ({
+  issue,
+  part: goesBySubIssues(court, issue)
+    ? (await partOf(
+        court,
+        issue,
+        numbers.map(id => ({ id, title: titleOf(id) }))
+      )) ?? null
+    : hearingId
+})
+
+/** The proposals of an issue that goes by its hearings, those sorted under
+ * another issue each with where its page is (`under`). */
+export const markHomes = (
+  court: number,
+  key: string,
+  proposals: Proposal[],
+  titleOf: (id: string) => string
+): Promise<Proposal[]> =>
+  Promise.all(
+    proposals.map(async proposal => {
+      const home = await homeOfAny(
+        court,
+        proposal.numbers.map(id => ({ id, title: titleOf(id) }))
+      )
+      return home && home !== key
+        ? {
+            ...proposal,
+            under: await underHome(court, home, proposal, titleOf)
+          }
+        : proposal
+    })
+  )
+
 /**
  * An issue's proposals, each with the part it is under (`under`). A proposal
  * is under a sub-issue if any of its bill numbers is.
  *
- * An issue also lists the proposals of a few hearings other committees held
- * on it. Those are under the issue of the committee that heard them, unless
- * someone sorted them here (the ballot petitions on housing, which went to a
- * committee no issue has).
+ * An issue also lists what its committees heard that is sorted under another
+ * issue, and the proposals of any hearings other committees held on it
+ * (`also`), which are under the issue of the committee that heard them unless
+ * someone sorted them here.
  */
 export async function sortProposals(
   court: number,
@@ -126,6 +168,13 @@ export async function sortProposals(
         .find(found => found !== undefined)
       if (part !== undefined)
         return { ...proposal, under: { issue: key, part } }
+      const titleOf = (id: string) => bills.get(id)?.title ?? ""
+      const home = await homeOfAny(court, titled(proposal.numbers))
+      if (home && home !== key)
+        return {
+          ...proposal,
+          under: await underHome(court, home, proposal, titleOf)
+        }
       const owners = proposal.hearings.map(id => ({
         id,
         issue: issueOfCommittee(hearings.get(id)?.committeeCode)
@@ -148,15 +197,17 @@ export async function sortProposals(
 }
 
 /** Other issues' parts that bear on an issue: the sub-issues that stand for
- * the hearings other committees held on it (getStarted/issues.ts) or, where
- * those issues go by their hearings, the hearings. Each has one page, under
- * its own issue, so it is one thing to follow. */
+ * the hearings other committees held on it or near it (`also` and `seeAlso`
+ * in getStarted/issues.ts) or, where those issues go by their hearings, the
+ * hearings. Each has one page, under its own issue, so it is one thing to
+ * follow. */
 function relatedParts(
   court: number,
   key: IssueKey,
-  held: IndexedHearing[]
+  listed: IndexedHearing[]
 ): SubIssueMenuRead["related"] {
-  const also = issueOf(key).also ?? []
+  const { also: on = [], seeAlso: near = [] } = issueOf(key)
+  const also = [...on, ...near]
   const later = SUB_ISSUES.filter(
     s =>
       s.issue !== key &&
@@ -168,7 +219,7 @@ function relatedParts(
     name
   }))
   const hearings = also.flatMap(id => {
-    const hearing = held.find(h => h.id === id)
+    const hearing = listed.find(h => h.id === id)
     const issue = issueOfCommittee(hearing?.committeeCode)
     const name = hearing && namesOfHearing(hearing).name
     return hearing && issue && name && !goesBySubIssues(court, issue)
@@ -186,12 +237,12 @@ function relatedParts(
 }
 
 /** An issue's parts, for the menu beside its pages. `sorted` is null where
- * its proposals could not be sorted. */
+ * its proposals could not be sorted, and `hearings` are the session's. */
 export function subIssueMenu(
   court: number,
   key: IssueKey,
   sorted: Proposal[] | null,
-  held: IndexedHearing[]
+  hearings: IndexedHearing[]
 ): SubIssueMenuRead {
   const count = (part: number | null) =>
     (sorted ?? []).filter(
@@ -206,6 +257,6 @@ export function subIssueMenu(
     })),
     other: count(OTHER_PART),
     unsorted: sorted && count(null),
-    related: isIssue(key) ? relatedParts(court, key, held) : []
+    related: isIssue(key) ? relatedParts(court, key, hearings) : []
   }
 }
