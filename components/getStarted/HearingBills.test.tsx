@@ -115,6 +115,23 @@ describe("HearingBills", () => {
     expect(watch).toHaveAttribute("target", "_blank")
   })
 
+  it("says it is loading the bills, and holds room for them, until they arrive", async () => {
+    const { container } = render(
+      <HearingBills
+        issue="technology"
+        hearing={5349}
+        onChoose={jest.fn()}
+        onBack={jest.fn()}
+      />
+    )
+    expect(screen.getByRole("status")).toHaveTextContent("group.loading")
+    expect(screen.getByText("group.loading")).toBeVisible()
+    expect(container.querySelectorAll(".ghost")).toHaveLength(3)
+    await screen.findByText("H.2: Bill H2")
+    expect(screen.queryByText("group.loading")).not.toBeInTheDocument()
+    expect(container.querySelectorAll(".ghost")).toHaveLength(0)
+  })
+
   it("lists the most co-sponsored first, a few at a time", async () => {
     const { onChoose } = group()
     await screen.findByText("H.2: Bill H2")

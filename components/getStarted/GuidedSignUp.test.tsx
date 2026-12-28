@@ -27,6 +27,7 @@ import {
   Step,
   TourBill
 } from "./GuidedSignUp"
+import { fetchAhead } from "./ahead"
 import type { IssueKey } from "./issues"
 
 // The view takes the sign-up and the pickers as props; the pieces that reach
@@ -63,6 +64,15 @@ const mockFound = {
   }
 }
 jest.mock("next/router", () => ({ useRouter: jest.fn() }))
+// The next steps' code is asked for ahead of them; here only which steps.
+jest.mock("./ahead", () => ({ fetchAhead: jest.fn(() => () => {}) }))
+/** The stand-in each piece that loads on demand is given, in the order the
+ * tour declares them. Kept on a function, which is there before the tour's
+ * own file is read. */
+function mockPlaceholders(): [file: string, loading: unknown][] {
+  const kept = mockPlaceholders as { list?: [string, unknown][] }
+  return (kept.list ??= [])
+}
 jest.mock("components/db/bills", () => ({ getBill: jest.fn() }))
 jest.mock("components/db/profile", () => ({ useProfile: jest.fn() }))
 // What people have said about the bill is read from Firebase. On the page a
@@ -97,9 +107,11 @@ jest.mock("./FollowPicker", () => ({
 // the search chooses H100; the issues choose housing, hearing 5367 or the
 // search; a hearing's bills choose H200, go back or leave for the search; and
 // each shows what else it was handed.
-jest.mock("next/dynamic", () => (load: () => unknown) => {
+jest.mock("next/dynamic", () => (load: () => unknown, options?: any) => {
   const { createElement } = jest.requireActual("react")
   const file = String(load)
+  // What each is to show while its code arrives, by the file it loads.
+  mockPlaceholders().push([file, options?.loading])
   const handed = (testid: string, props: object) =>
     createElement("div", { "data-testid": testid }, JSON.stringify(props))
   const button = (name: string, onClick: () => void) =>
@@ -1672,6 +1684,12 @@ describe("GuidedSignUp", () => {
       senator: mockFound.senator.member
     }
 
+    it("asks for the address box's code from the step before it", () => {
+      address({})
+      render(<GuidedSignUp />)
+      expect(fetchAhead).toHaveBeenLastCalledWith(["topic", "home"])
+    })
+
     it("goes from a part of an issue to where the person lives, then to its bills", () => {
       const { push, go } = at({ step: "topic", issue: "housing" })
       click("stub.hearing")
@@ -1823,6 +1841,48 @@ describe("GuidedSignUp", () => {
         screen.queryByText(/^legislators\.homeDiffers/)
       ).not.toBeInTheDocument()
     })
+  })
+
+  it("gives every piece that loads on demand a stand-in that says it is loading", () => {
+    expect(
+      mockPlaceholders().map(([file]) => /\.\/(\w+)"/.exec(file)?.[1])
+    ).toEqual([
+      "BillPicker",
+      "IssuePicker",
+      "HearingBills",
+      "HearingVoices",
+      "HomeLookup",
+      "LocalBills",
+      "LocalBills"
+    ])
+    for (const [, loading] of mockPlaceholders()) {
+      const Holding = loading as () => JSX.Element
+      const { unmount } = render(<Holding />)
+      expect(screen.getByRole("status")).toHaveTextContent("loading")
+      unmount()
+    }
+  })
+
+  it("says so when a piece's code does not arrive, and offers to try again", () => {
+    const Holding = mockPlaceholders()[0][1] as (props: {
+      error: Error
+      retry: () => void
+    }) => JSX.Element
+    const retry = jest.fn()
+    render(<Holding error={new Error("offline")} retry={retry} />)
+    expect(screen.getByRole("alert")).toHaveTextContent("loadFailed")
+    click("retry")
+    expect(retry).toHaveBeenCalled()
+  })
+
+  it("asks for the next two steps' code while a person is still on a step", () => {
+    address({})
+    const { unmount } = render(<GuidedSignUp />)
+    expect(fetchAhead).toHaveBeenLastCalledWith(["topic", "bill"])
+    unmount()
+    address({ step: "topic" })
+    render(<GuidedSignUp />)
+    expect(fetchAhead).toHaveBeenLastCalledWith(["bill", "process"])
   })
 
   it("opens on the welcome for the step that asks where a person lives, with the lookup off", () => {

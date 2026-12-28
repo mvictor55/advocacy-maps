@@ -1,7 +1,7 @@
 import { useTranslation } from "next-i18next"
 import { useId, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
-import { Button, Form, Spinner } from "components/bootstrap"
+import { Button, Form } from "components/bootstrap"
 import { isBlank } from "components/issues/hearingNames"
 import { Internal } from "components/links"
 import { currentGeneralCourt } from "functions/src/shared"
@@ -19,6 +19,7 @@ import {
   TourHearing
 } from "./hearings"
 import { IssueKey, issueOf } from "./issues"
+import StepLoading from "./StepLoading"
 
 /** How many bills to show at first, and to add at a time. */
 const CHOICES = 5
@@ -136,12 +137,7 @@ export default function HearingBills({
     </p>
   )
 
-  if (group.loading)
-    return (
-      <Spinner animation="border" size="sm" role="status">
-        <span className="visually-hidden">{t("group.loading")}</span>
-      </Spinner>
-    )
+  if (group.loading) return <StepLoading label={t("group.loading")} />
   if (group.error || !group.result || group.result.hearings.length === 0) {
     // All of an issue whose committees have held no hearing yet this session
     // is nothing to list, which is not a failure: the search has its bills.

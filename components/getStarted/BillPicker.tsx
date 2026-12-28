@@ -9,7 +9,7 @@ import {
   useSortBy
 } from "react-instantsearch"
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter"
-import { Form, Spinner } from "components/bootstrap"
+import { Form } from "components/bootstrap"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { topicIndexValues } from "components/homepage/topicSubtopics"
 import { billsRelevanceIndex } from "components/search/bills/useBillSort"
@@ -22,6 +22,7 @@ import { currentGeneralCourt } from "functions/src/shared"
 import { BillChoice, ChoiceList } from "./BillChoice"
 import { Seats, useYours } from "./closeToHome"
 import { BillRecord, countUpcomingHearings } from "./hearings"
+import StepLoading from "./StepLoading"
 
 export { BillChoice }
 
@@ -198,9 +199,7 @@ function Search({
             <p className="note">{t("bill.search.more", { count: CHOICES })}</p>
           </>
         ) : searching ? (
-          <Spinner animation="border" size="sm" role="status">
-            <span className="visually-hidden">{t("bill.search.loading")}</span>
-          </Spinner>
+          <StepLoading label={t("bill.search.loading")} />
         ) : (
           <p className="mb-0">
             {t(

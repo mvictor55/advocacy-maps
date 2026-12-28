@@ -4,6 +4,9 @@
   "progress": "Step {{current}} of {{total}}",
   "back": "Back",
   "continue": "Continue",
+  "loading": "Loading",
+  "loadFailed": "This part of the tour did not load. Check your connection and try again.",
+  "retry": "Try Again",
   "welcome": {
     "heading": "How It Works",
     "what": "Every two years the Massachusetts Legislature takes up thousands of bills. Some are about things you care about. This tour helps you find one, see who is weighing in, and tell your legislators what you think.",

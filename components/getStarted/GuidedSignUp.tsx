@@ -1,5 +1,5 @@
 import { last } from "lodash"
-import dynamic from "next/dynamic"
+import dynamic, { DynamicOptionsLoadingProps } from "next/dynamic"
 import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useEffect, useId, useRef, useState } from "react"
@@ -14,10 +14,12 @@ import { formatBillId } from "components/formatting"
 import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
+import { fetchAhead } from "./ahead"
 import BillVoices from "./BillVoices"
 import type { Seats } from "./closeToHome"
 import FollowPicker from "./FollowPicker"
 import { isIssue, IssueKey, issueOf } from "./issues"
+import StepLoading, { Shape } from "./StepLoading"
 import type { LegislatorLookupResult } from "components/legislatorLookup"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
@@ -1600,23 +1602,48 @@ const stanceOn = (bill: TourBill, memberId: string) =>
     ? ("cosponsor" as const)
     : ("none" as const)
 
-/** The bill search: its own chunk, loaded when the tour reaches the step. */
-const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
+/** What stands in for a piece of a step while its own code arrives: a line
+ * that says it is loading and room for the piece, or, if the code does not
+ * arrive, a line that says so and a way to try again. */
+const holding = (shape: Shape) =>
+  function Holding({ error, retry }: DynamicOptionsLoadingProps) {
+    return <StepLoading shape={shape} error={error} retry={retry} />
+  }
+
+/** The bill search: its own chunk, loaded when the tour reaches the step,
+ * and asked for a step or two ahead (./ahead). */
+const BillPicker = dynamic(() => import("./BillPicker"), {
+  ssr: false,
+  loading: holding("list")
+})
 /** The issues, a hearing's bills and what was said at a hearing: their own
  * chunks too, since each asks the search server or reads a transcript. */
-const IssuePicker = dynamic(() => import("./IssuePicker"), { ssr: false })
-const HearingBills = dynamic(() => import("./HearingBills"), { ssr: false })
-const HearingVoices = dynamic(() => import("./HearingVoices"), { ssr: false })
+const IssuePicker = dynamic(() => import("./IssuePicker"), {
+  ssr: false,
+  loading: holding("list")
+})
+const HearingBills = dynamic(() => import("./HearingBills"), {
+  ssr: false,
+  loading: holding("list")
+})
+const HearingVoices = dynamic(() => import("./HearingVoices"), {
+  ssr: false,
+  loading: holding("line")
+})
 /** The address box, and the bills from a person's legislators and about
  * their town: their own chunks too, with the list of legislators and the
  * search. */
-const HomeLookup = dynamic(() => import("./HomeLookup"), { ssr: false })
+const HomeLookup = dynamic(() => import("./HomeLookup"), {
+  ssr: false,
+  loading: holding("box")
+})
 const LegislatorBills = dynamic(
   () => import("./LocalBills").then(m => m.LegislatorBills),
-  { ssr: false }
+  { ssr: false, loading: holding("line") }
 )
 const TownBills = dynamic(() => import("./LocalBills").then(m => m.TownBills), {
-  ssr: false
+  ssr: false,
+  loading: holding("line")
 })
 
 /** Two seats as the profile keeps them, or null where neither is known. */
@@ -1685,6 +1712,16 @@ export function GuidedSignUp() {
   }, [step])
   const afterTopic: Step =
     legislatorAddressLookup && !homeVisited ? "home" : "bill"
+
+  // The code of the next two steps is asked for while the person is still on
+  // this one, so a step does not open empty while its own code arrives. Two,
+  // since the step that asks where a person lives is often passed straight
+  // through, and a part of an issue can lead past it.
+  useEffect(() => {
+    const steps = stepsOf(legislatorAddressLookup)
+    const at = steps.indexOf(step)
+    return fetchAhead(steps.slice(at + 1, at + 3))
+  }, [step, legislatorAddressLookup])
 
   const profileHook = useProfile()
   const { profile } = profileHook

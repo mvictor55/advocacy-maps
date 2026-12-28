@@ -1,6 +1,5 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { Spinner } from "components/bootstrap"
 import { useMemberSearch } from "components/db"
 import {
   AddressLookup,
@@ -8,6 +7,7 @@ import {
 } from "components/legislatorLookup"
 import { tidyAddress } from "components/legislatorLookup/format"
 import { townName } from "./closeToHome"
+import StepLoading from "./StepLoading"
 
 const Found = styled.div`
   padding: 0.75rem;
@@ -51,12 +51,7 @@ export default function HomeLookup({
   const { t } = useTranslation("getStarted")
   const { index, loading } = useMemberSearch()
 
-  if (loading)
-    return (
-      <Spinner animation="border" size="sm" role="status">
-        <span className="visually-hidden">{t("home.loading")}</span>
-      </Spinner>
-    )
+  if (loading) return <StepLoading shape="box" label={t("home.loading")} />
   if (!index) return <p role="alert">{t("home.failed")}</p>
 
   const seats = [
