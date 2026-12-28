@@ -40,7 +40,11 @@ export const FeatureFlags = z.object({
   /** The 29 issues in place of the older topic tags: the homepage's topics
    * open the issues page, and a legislator's page lists priorities and bills
    * by issue. Needs issuePages. The topic tags stay stored either way. */
-  issuesEverywhere: z.boolean().default(false)
+  issuesEverywhere: z.boolean().default(false),
+  /** Guided sign-up at /get-started: a short tour that ends in an account */
+  guidedSignUp: z.boolean().default(false),
+  /** Find your legislators by typing your address, above the pickers */
+  legislatorAddressLookup: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -70,7 +74,9 @@ const defaults: Record<Env, FeatureFlags> = {
     billPageV2: true,
     billVotes: false,
     issuePages: true,
-    issuesEverywhere: true
+    issuesEverywhere: true,
+    guidedSignUp: true,
+    legislatorAddressLookup: true
   },
   production: {
     testimonyDiffing: false,
@@ -89,7 +95,9 @@ const defaults: Record<Env, FeatureFlags> = {
     billPageV2: false,
     billVotes: false,
     issuePages: false,
-    issuesEverywhere: false
+    issuesEverywhere: false,
+    guidedSignUp: false,
+    legislatorAddressLookup: false
   },
   test: {
     testimonyDiffing: false,
@@ -108,7 +116,9 @@ const defaults: Record<Env, FeatureFlags> = {
     billPageV2: false,
     billVotes: false,
     issuePages: true,
-    issuesEverywhere: false
+    issuesEverywhere: false,
+    guidedSignUp: false,
+    legislatorAddressLookup: false
   }
 }
 
