@@ -7,6 +7,7 @@ import {
   subIssueMoved,
   SubIssuePageProps
 } from "components/issues/catalog"
+import { namesOfHearing } from "components/issues/hearingNames"
 import { HearingThreads } from "components/issues/HearingThreads"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import {
@@ -30,7 +31,14 @@ type Props =
 
 export default createPage<Props>({
   titleI18nKey: "titles.issue",
-  head: ({ name }) => (name ? { title: name } : {}),
+  head: props => {
+    // A hearing's tab is named as its page is (namesOfHearing).
+    const name =
+      props.view === "hearing"
+        ? namesOfHearing({ id: props.hearing.eventId, label: props.name }).name
+        : props.name
+    return name ? { title: name } : {}
+  },
   Page: props => (
     <>
       <IssueBetaBanner />

@@ -6,7 +6,12 @@ import { timeZone } from "../db/events"
 import { Internal } from "../links"
 import { CatalogHearing, hearingHref, issueHref } from "./catalog"
 import { foldMark } from "./foldMark"
-import { isBlank, namesSubject, shortName } from "./hearingNames"
+import {
+  isBlank,
+  namesOfHearing,
+  namesSubject,
+  plainName
+} from "./hearingNames"
 import { formatDate } from "./IssueDetails"
 import { sessionOver } from "./session"
 import { usesSubIssues } from "../../functions/src/shared"
@@ -179,11 +184,21 @@ export const useHearingName = () => {
   }
 }
 
+/** Hearings with the most bills first, and the earlier first among equals,
+ * as the guided sign-up lists them (getStarted/hearings.ts): a committee's
+ * main hearings come ahead of its handfuls of late bills. */
+export const byBillCount = (hearings: CatalogHearing[]) =>
+  [...hearings].sort(
+    (a, b) => b.billCount - a.billCount || a.startsAt - b.startsAt
+  )
+
 /**
  * The hearings under an issue, beside its list of proposals. Each narrows the
- * list to what one committee heard on one day. The hearings whose names say
- * what they were about come first; the rest ("Late Files", "Hearing 4") are
- * folded under them.
+ * list to what one committee heard on one day. The hearings with a plain
+ * name, or whose own names say what they were about, come first, the one
+ * with the most bills at the top; the rest ("Late Files", "Hearing 4") are
+ * folded under them. Each is named as every list of hearings names it
+ * (namesOfHearing).
  */
 export function HearingMenu({
   court,
@@ -201,9 +216,12 @@ export function HearingMenu({
   const nameOf = useHearingName()
   const [open, setOpen] = useState(false)
   if (hearings.length === 0) return null
-  const named = hearings.filter(h => namesSubject(h.label, h.committee))
-  const rest = hearings.filter(h => !namesSubject(h.label, h.committee))
+  const subject = (h: CatalogHearing) =>
+    plainName(h.id) !== null || namesSubject(h.label, h.committee)
+  const named = byBillCount(hearings.filter(subject))
+  const rest = byBillCount(hearings.filter(h => !subject(h)))
   const item = (hearing: CatalogHearing) => {
+    const { name, title } = namesOfHearing(hearing)
     const date = formatDate(
       DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
       i18n.language,
@@ -215,7 +233,8 @@ export function HearingMenu({
           href={hearingHref(court, issueKey, hearing.id)}
           aria-current={hearing.id === current ? "page" : undefined}
         >
-          <b>{shortName(nameOf(hearing.label, hearing.startsAt))}</b>
+          <b>{name ?? nameOf(hearing.label, hearing.startsAt)}</b>
+          {title && <span>{title}</span>}
           <span>
             {[date, t("bill_count", { count: hearing.billCount })]
               .filter(Boolean)

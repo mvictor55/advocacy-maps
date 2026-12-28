@@ -26,6 +26,7 @@ import {
 } from "./catalog"
 import { foldMark } from "./foldMark"
 import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
+import { namesOfHearing } from "./hearingNames"
 import { HowFar } from "./HowFar"
 import { HowMade } from "./HowMade"
 import {
@@ -390,32 +391,36 @@ function HearingList({
   const nameOf = useHearingName()
   return (
     <Hearings>
-      {hearings.map(hearing => (
-        <li key={hearing.id}>
-          <DottedInternal
-            href={
-              issueKey
-                ? hearingHref(court, issueKey, hearing.id)
-                : maple.hearing({ eventId: hearing.id })
-            }
-          >
-            {nameOf(hearing.label, hearing.startsAt)}
-          </DottedInternal>
-          <span>
-            {[
-              formatDate(
-                DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
-                i18n.language,
-                DateTime.DATE_MED
-              ),
-              hearing.committee,
-              t("bill_count", { count: hearing.billCount })
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        </li>
-      ))}
+      {hearings.map(hearing => {
+        const { name, title } = namesOfHearing(hearing)
+        return (
+          <li key={hearing.id}>
+            <DottedInternal
+              href={
+                issueKey
+                  ? hearingHref(court, issueKey, hearing.id)
+                  : maple.hearing({ eventId: hearing.id })
+              }
+            >
+              {name ?? nameOf(hearing.label, hearing.startsAt)}
+            </DottedInternal>
+            {title && <span>{title}</span>}
+            <span>
+              {[
+                formatDate(
+                  DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
+                  i18n.language,
+                  DateTime.DATE_MED
+                ),
+                hearing.committee,
+                t("bill_count", { count: hearing.billCount })
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </li>
+        )
+      })}
     </Hearings>
   )
 }

@@ -211,11 +211,16 @@ describe("ThreadPage", () => {
       "/issues/194/health-costs",
       "/issues/194/health-costs/5162"
     ])
+    // The sub-issue goes by the plain name the standing list has for the
+    // hearing, as its own page does (namesOfHearing), not the committee's.
     expect(
-      trail.getByRole("link", {
+      trail.getByRole("link", { name: "Primary care and medical debt" })
+    ).toBeInTheDocument()
+    expect(
+      trail.queryByRole("link", {
         name: "Primary care and the health care workforce"
       })
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
   })
 
   it("asks for no testimony on what is law, and says so of what was set aside", () => {

@@ -1,7 +1,11 @@
 import { ISSUES, IssueKey } from "components/getStarted/issues"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { issueHolds } from "components/issues/catalog"
-import { namesSubject, shortName } from "components/issues/hearingNames"
+import {
+  namesOfHearing,
+  namesSubject,
+  plainName
+} from "components/issues/hearingNames"
 
 /**
  * A legislator's bills under MAPLE's issues, the way the issue pages place
@@ -24,8 +28,11 @@ export type IssueBills = {
   topic: TopicKey
   /** How many of the legislator's bills the issue's hearings heard. */
   count: number
-  /** The hearings that heard them and whose name says what they were about,
-   * the one with the most of the legislator's bills first. */
+  /** The hearings that heard them and that have a plain name, or whose own
+   * name says what they were about, the one with the most of the
+   * legislator's bills first. Each is named as the issue's pages name it
+   * (namesOfHearing), and hearings of one name are one entry, which opens
+   * the one that heard the most. */
   hearings: { id: number; name: string; count: number }[]
 }
 
@@ -45,18 +52,34 @@ export function groupBillsByIssue(
   const placed = new Set<string>()
   const issues = ISSUES.flatMap((issue): IssueBills[] => {
     const heard = new Set<string>()
-    const named: IssueBills["hearings"] = []
+    const named = new Map<
+      string,
+      { id: number; most: number; bills: Set<string> }
+    >()
     for (const hearing of hearings) {
       if (!issueHolds(issue, hearing)) continue
-      const here = hearing.billIds.filter(id => theirs.has(id))
-      if (here.length === 0) continue
+      const here = new Set(hearing.billIds.filter(id => theirs.has(id)))
+      if (here.size === 0) continue
       here.forEach(id => heard.add(id))
-      if (namesSubject(hearing.label, hearing.committee))
-        named.push({
-          id: hearing.id,
-          name: shortName(hearing.label),
-          count: new Set(here).size
-        })
+      const { name } = namesOfHearing(hearing)
+      if (
+        !name ||
+        !(
+          plainName(hearing.id) ||
+          namesSubject(hearing.label, hearing.committee)
+        )
+      )
+        continue
+      const same = named.get(name)
+      if (!same) {
+        named.set(name, { id: hearing.id, most: here.size, bills: here })
+        continue
+      }
+      here.forEach(id => same.bills.add(id))
+      if (here.size > same.most) {
+        same.id = hearing.id
+        same.most = here.size
+      }
     }
     if (heard.size === 0) return []
     heard.forEach(id => placed.add(id))
@@ -65,7 +88,11 @@ export function groupBillsByIssue(
         key: issue.key,
         topic: issue.topic,
         count: heard.size,
-        hearings: named.sort((a, b) => b.count - a.count || a.id - b.id)
+        hearings: Array.from(named, ([name, { id, bills }]) => ({
+          id,
+          name,
+          count: bills.size
+        })).sort((a, b) => b.count - a.count || a.id - b.id)
       }
     ]
   })
