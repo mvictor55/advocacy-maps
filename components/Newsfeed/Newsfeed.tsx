@@ -53,6 +53,20 @@ const newNumbersNews = ({
     ? { group, path, bills: bills ?? [], billCount: billCount ?? 0 }
     : undefined
 
+const billChangeNews = ({
+  type,
+  billChange,
+  newBillId,
+  newBillTitle
+}: NotificationProps) =>
+  type === "billChange" && billChange
+    ? {
+        billChange,
+        newBillId: newBillId ?? null,
+        newBillTitle: newBillTitle ?? null
+      }
+    : undefined
+
 export default function Newsfeed() {
   const { t } = useTranslation("common")
 
@@ -83,7 +97,7 @@ export default function Newsfeed() {
       if (isShowingOrgs && result.type === "testimony") return true
       if (
         isShowingBills &&
-        ["bill", "subIssue", "newNumbers"].includes(result.type)
+        ["bill", "subIssue", "newNumbers", "billChange"].includes(result.type)
       )
         return true
       if (isShowingBallotQuestions && result.type == "ballotQuestion")
@@ -301,6 +315,7 @@ export default function Newsfeed() {
                           <NewsfeedCard
                             subIssue={subIssueNews(element)}
                             newNumbers={newNumbersNews(element)}
+                            billChange={billChangeNews(element)}
                             authorUid={element.authorUid}
                             billId={element.billId}
                             bodyText={element.bodyText}

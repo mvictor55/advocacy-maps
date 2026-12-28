@@ -24,3 +24,16 @@ export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
  * `BILL_COSIGNS`. Anything but "on" keeps cosigning to conferences only.
  */
 export const billCosignsEnabled = () => process.env.BILL_COSIGNS === "on"
+
+/**
+ * Whether a person with published testimony on a bill is told when a
+ * committee changes it: the bill is carried on by a new number, or reported
+ * favorably, adversely or to a study
+ * (notifications/alertTestifiersOfBillChanges.ts), and whether the email
+ * digests report it (notifications/deliverNotifications.ts). The website's
+ * feature flags do not reach Cloud Functions, so this is set per project in
+ * `functions/.env.<project>` as `BILL_CHANGE_ALERTS`. Anything but "on" and
+ * nothing is read, written or sent.
+ */
+export const billChangeAlertsEnabled = () =>
+  process.env.BILL_CHANGE_ALERTS === "on"

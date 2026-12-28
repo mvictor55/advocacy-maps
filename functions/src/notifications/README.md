@@ -67,9 +67,36 @@ The following cloud functions are involved in the notification process:
    - Removes notifications from the emails collection that are older than 60 days.
 
 5. **updateSubIssueFollowers** (`functions/src/subIssues`):
+
    - Runs each morning before the digests. Adds newly placed bills to what a sub-issue's followers follow, moves followers of a hearing to its sub-issue in a new session, and tells followers when a sub-issue is closed.
    - Then (`updateProposalFollowers.ts`) follows, for the followers of a proposal or a hearing, the new bill numbers it moved to, and tells them once.
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.
+
+6. **alertTestifiersOfBillChanges**:
+   - Runs when a bill is written. Tells each person with published testimony on the bill when a committee changes it, with one notification in their `userNotificationFeed` (type `billChange`), which `deliverNotifications` reports in their next digest under "Bills You Testified On".
+   - Does nothing unless `BILL_CHANGE_ALERTS=on` is set for the project. See [Alerts for people who testified](#alerts-for-people-who-testified) below.
+
+### Alerts for people who testified
+
+A person who published testimony on a bill is told when a committee changes it. The change is read from the lines the Legislature adds to the bill's history (`billChanges.ts`), with the readings the issue pages use (`functions/src/shared/lineage.ts` and `outcome.ts`):
+
+| Change      | What the history says                                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `newNumber` | The bill is carried on by another number: "Accompanied a new draft, see H4746", "Accompanied S857", "New draft substituted, see S3116", "Reprinted, as amended, see S2619". |
+| `favorable` | "Bill reported favorably by committee…", "Committee recommended ought to pass…".                                                                                            |
+| `adverse`   | "Bill reported adversely by committee", "Committee recommended ought NOT to pass…".                                                                                         |
+| `study`     | "Accompanied a study order, see H4678", as the bill's latest line. Also a bill sent on to a number that MAPLE has as a study order.                                         |
+
+Any other line is no change. Where one write adds several, the alert is for the first kind in the table's order.
+
+- **Who is told.** Everyone with published testimony on the bill itself (a cosign counts; testimony on a ballot question or a committee of conference does not), once each. Someone who follows the bill is left out, because they get its news as a follower.
+- **Once.** Each alert is written under the name `billChange-<court>-<bill>-<change>`, where the change is the new number or the kind of report and its day, so a second write of the same news creates nothing.
+- **Nothing from before the switch was on.** Only lines added to a history that MAPLE already had are read. A bill read for the first time, a history that comes back after a day it could not be read (it is written empty that day), a line that was only reworded, and a line dated more than 30 days ago all tell nobody anything.
+- **Notification settings.** The alert shows in the person's notifications on the site. Email goes only through the digest, so someone with emails off gets none, and everyone else gets it at their own frequency.
+
+The switch is `BILL_CHANGE_ALERTS` (`billChangeAlertsEnabled` in `functions/src/environment.ts`), set per project in `functions/.env.<project>`: `on` for development and the local emulators, `off` for production. With any value but `on` the function reads and writes nothing and the digest does not ask for these notifications.
+
+**To turn it on:** change `BILL_CHANGE_ALERTS=off` to `BILL_CHANGE_ALERTS=on` in `functions/.env.digital-testimony-prod`, and merge that. It takes effect with the next production release. Turn `ISSUE_UPDATES` on at the same time or before: it is what sends a bill's news by email to the people who follow the bill, who are left out of these alerts.
 
 ### Database Collections
 

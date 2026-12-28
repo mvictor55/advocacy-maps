@@ -7,18 +7,23 @@
                             font-style: normal">
     {{> header }}
 
+    {{> billChanges }}
+
     {{> moves }}
 
     {{> subIssues }}
 
     {{> newNumbers }}
 
-    {{!-- "No updates" under Bills would be wrong where bills moved. --}}
+    {{!-- "No updates" under Bills would be wrong where bills moved, or a
+      committee changed one the reader testified on. --}}
     {{#if numBillsWithNewTestimony}}
       {{> bills }}
     {{else}}
       {{#unless numBillsMoved}}
-        {{> bills }}
+        {{#unless billChanges}}
+          {{> bills }}
+        {{/unless}}
       {{/unless}}
     {{/if}}
 

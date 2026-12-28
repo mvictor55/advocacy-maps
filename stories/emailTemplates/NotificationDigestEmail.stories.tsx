@@ -2,6 +2,7 @@ import { Meta, StoryObj } from "@storybook/react"
 import digestEmail from "functions/src/email/digestEmail.handlebars"
 import { EmailTemplateRenderer } from "./EmailTemplateRenderer"
 import {
+  BillChangeDigest,
   BillDigest,
   BillResult,
   ConferenceDigest,
@@ -245,6 +246,39 @@ const newNumbers: NewNumbersDigest[] = [
   }
 ]
 
+const billChanges: BillChangeDigest[] = [
+  {
+    billId: "H9005",
+    billCourt: "194",
+    billName: "An Act to expand the use of career and academic plans",
+    action: "Accompanied a new draft, see H9001",
+    newNumber: {
+      billId: "H9001",
+      billName: "An Act relative to career and academic plans"
+    },
+    favorable: false,
+    adverse: false,
+    study: false,
+    open: true
+  },
+  ...(["favorable", "adverse", "study"] as const).map((kind, i) => ({
+    billId: `S900${6 + i}`,
+    billCourt: "194",
+    billName: "An Act relative to voter registration",
+    action: {
+      favorable:
+        "Bill reported favorably by committee and referred to the committee on Senate Ways and Means",
+      adverse: "Committee recommended ought NOT to pass",
+      study: "Accompanied a study order, see S9010"
+    }[kind],
+    newNumber: null,
+    favorable: kind === "favorable",
+    adverse: kind === "adverse",
+    study: kind === "study",
+    open: true
+  }))
+]
+
 const generateTestData = (
   frequency: Exclude<Frequency, "None">,
   numBills: number,
@@ -272,7 +306,9 @@ const generateTestData = (
     numBillsMoved: 0,
     numMoreMoves: 0,
     subIssues: [],
-    newNumbers: []
+    newNumbers: [],
+    billChanges: [],
+    numMoreBillChanges: 0
   }
 }
 
@@ -308,6 +344,12 @@ export const BillsThatMoved: Story = createDigestStory({
   numBillsMoved: 16,
   subIssues: subIssueNews,
   newNumbers
+})
+
+export const BillsYouTestifiedOn: Story = createDigestStory({
+  ...generateTestData("Weekly", 0, 0),
+  billChanges,
+  numMoreBillChanges: 2
 })
 
 export const OnlyUsers: Story = createDigestStory(

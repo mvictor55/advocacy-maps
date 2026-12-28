@@ -77,6 +77,22 @@ export type NewNumbersDigest = {
   /** How many numbers there were, shown or not. */
   billCount: number
 }
+/** A bill the reader testified on that a committee changed
+ * (billChanges.ts). One of newNumber, favorable, adverse and study is set. */
+export type BillChangeDigest = {
+  billId: string
+  billCourt: string
+  billName: string
+  /** The Legislature's line. */
+  action: string
+  /** The number that carries the bill on. */
+  newNumber: { billId: string; billName: string | null } | null
+  favorable: boolean
+  adverse: boolean
+  study: boolean
+  /** Whether testimony can still be given in the bill's session. */
+  open: boolean
+}
 export type NotificationEmailDigest = {
   notificationFrequency: Frequency
   startDate: Date
@@ -95,6 +111,9 @@ export type NotificationEmailDigest = {
   numMoreMoves: number
   subIssues: SubIssueNewsDigest[]
   newNumbers: NewNumbersDigest[]
+  billChanges: BillChangeDigest[] // cap of 6
+  /** The changes past the cap. */
+  numMoreBillChanges: number
 }
 
 type ConferenceUpdateRow = {

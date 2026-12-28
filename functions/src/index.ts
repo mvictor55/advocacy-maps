@@ -54,6 +54,7 @@ export {
   syncTestimonyToVectorIndex
 } from "./testimony"
 export {
+  alertTestifiersOfBillChanges,
   publishNotifications,
   populateBallotQuestionNotificationEvents,
   populateBillHistoryNotificationEvents,

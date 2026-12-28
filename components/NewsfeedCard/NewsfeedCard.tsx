@@ -5,6 +5,7 @@ import { flags } from "../featureFlags"
 import {
   NewsfeedBallotQuestionCardBody,
   NewsfeedBillCardBody,
+  NewsfeedBillChangeCardBody,
   NewsfeedConferenceTestimonyCardBody,
   NewsfeedNewNumbersCardBody,
   NewsfeedSubIssueCardBody,
@@ -13,6 +14,7 @@ import {
 import NewsfeedCardTitle from "./NewsfeedCardTitle"
 import { maple } from "components/links"
 import {
+  BillChangeNews,
   CosignOf,
   NewNumbersNews,
   SubIssueNews
@@ -26,6 +28,8 @@ export const NewsfeedCard = (props: {
   authorUid?: string
   ballotQuestionId?: string
   ballotStatus?: string
+  /** Set on news of a bill the reader testified on. */
+  billChange?: BillChangeNews
   billId?: string
   bodyText: string
   conferenceId?: string | null
@@ -88,7 +92,17 @@ export const NewsfeedCard = (props: {
     />
   )
 
-  if (props.newNumbers) {
+  if (props.billChange) {
+    body = (
+      <NewsfeedBillChangeCardBody
+        billId={props.billId ?? ""}
+        court={Number(props.court)}
+        news={props.billChange}
+        text={props.bodyText}
+        timestamp={formattedTimestamp}
+      />
+    )
+  } else if (props.newNumbers) {
     body = (
       <NewsfeedNewNumbersCardBody
         court={Number(props.court)}

@@ -1,6 +1,7 @@
 import { Frequency } from "../auth/types"
 import { BillHistory } from "../bills/types"
 import { Timestamp } from "../firebase"
+import type { BillChangeKind } from "./billChanges"
 
 export interface Notification {
   type: string
@@ -151,6 +152,32 @@ export interface NewNumbersNotificationFields {
     /** The first few numbers it moved to, and how many there were. */
     bills: { id: string; title: string }[]
     billCount: number
+    timestamp: FirebaseFirestore.Timestamp
+    delivered: boolean
+  }
+  createdAt: FirebaseFirestore.Timestamp
+}
+
+/** News for a person with published testimony on a bill
+ * (alertTestifiersOfBillChanges.ts): a committee changed it. */
+export interface BillChangeNotificationFields {
+  uid: string
+  notification: {
+    type: "billChange"
+    /** What happened to the bill (billChanges.ts). */
+    billChange: BillChangeKind
+    /** The bill's title. */
+    header: string
+    billId: string
+    court: string
+    /** Who acted: "House", "Senate" or "Joint". */
+    subheader: string
+    /** The Legislature's line. */
+    bodyText: string
+    /** The number that carries the bill on, where it has a new one, and its
+     * title where MAPLE had it. */
+    newBillId: string | null
+    newBillTitle: string | null
     timestamp: FirebaseFirestore.Timestamp
     delivered: boolean
   }

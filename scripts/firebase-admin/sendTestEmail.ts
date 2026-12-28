@@ -208,7 +208,9 @@ const generateTestData = (
     numBillsMoved: 0,
     numMoreMoves: 0,
     subIssues: [],
-    newNumbers: []
+    newNumbers: [],
+    billChanges: [],
+    numMoreBillChanges: 0
   }
 }
 
