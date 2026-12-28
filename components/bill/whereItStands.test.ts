@@ -1,3 +1,4 @@
+import type { BallotRecord } from "functions/src/shared"
 import { absenceSentences } from "./absence"
 import { extensionDates, parseLongDate, reportDeadline } from "./reportDeadline"
 import { courtCalendar } from "./courtCalendar"
@@ -162,6 +163,163 @@ const SIGNED_IN_PART_H4240 = [
     "House"
   )
 ]
+
+// An initiative petition as the 194th's record leaves it (H5000 to H5010), and
+// the line that three of them have after the 2026 election.
+const PETITION_H5000 = [
+  h(
+    "Referred to the Special Joint Committee on Initiative Petitions",
+    "House",
+    "2026-02-05T00:00:00"
+  ),
+  h("Senate concurred", "Senate", "2026-02-05T00:00:00"),
+  h(
+    "Hearing scheduled for 03/16/2026 from 10:00 AM-01:00 PM in A-2",
+    "Joint",
+    "2026-03-06T00:00:00"
+  ),
+  h("Committee recommends no action taken", "House", "2026-04-30T00:00:00"),
+  h("For majority report, see H5410", "House", "2026-04-30T00:00:00"),
+  h("Placed on file", "House", "2026-05-07T00:00:00")
+]
+const APPROVED = h(
+  "Approved by people at state election, Chapter 282 of the Acts of 2026",
+  "Joint",
+  "2026-11-03T00:00:00"
+)
+
+describe("an initiative petition", () => {
+  const ballot = (over: Partial<BallotRecord> = {}): BallotRecord => ({
+    id: "25-00",
+    electionYear: 2026,
+    ballotStatus: "expectedOnBallot",
+    ballotQuestionNumber: null,
+    ...over
+  })
+  const today = "2026-12-28"
+  const steps = (s: ReturnType<typeof whereItStands>) =>
+    s.milestones.map(m => `${m.key}${m.reached ? "" : " (not reached)"}`)
+
+  it("becomes law by the voters' approval, on a path of its own", () => {
+    const s = whereItStands([...PETITION_H5000, APPROVED], "H5001", {
+      today,
+      ballot: ballot({ ballotStatus: "accepted", ballotQuestionNumber: 4 })
+    })
+    expect(steps(s)).toEqual(["filed", "heard", "toVoters", "voted"])
+    expect(s.furthest).toBe("voted")
+    expect(s.milestones.find(m => m.key === "heard")).toMatchObject({
+      committee: "Special Joint Committee on Initiative Petitions",
+      reached: true
+    })
+    expect(s.status).toEqual({
+      key: "law",
+      byVoters: true,
+      action: APPROVED.Action,
+      date: APPROVED.Date,
+      chapter: "Chapter 282 of the Acts of 2026"
+    })
+    expect(s.petition).toEqual({
+      standing: "approved",
+      question: 4,
+      year: 2026
+    })
+  })
+
+  it("gives the chapter as the Legislature wrote it (H5009)", () => {
+    const s = whereItStands(
+      [
+        ...PETITION_H5000,
+        h(
+          "Approved by people at state election, Chapter 283 of the Acts of 2025",
+          "Joint",
+          "2026-11-03T00:00:00"
+        )
+      ],
+      "H5009",
+      { today }
+    )
+    expect(s.status?.chapter).toBe("Chapter 283 of the Acts of 2025")
+  })
+
+  it("is what its ballot question's record says, where its own says no more", () => {
+    const read = (over: Partial<BallotRecord>) =>
+      whereItStands(PETITION_H5000, "H5000", { today, ballot: ballot(over) })
+    const approved = read({ ballotStatus: "accepted", ballotQuestionNumber: 3 })
+    expect(approved.status).toMatchObject({ key: "law", byVoters: true })
+    // No line of the bill's record says so, so none is quoted.
+    expect(approved.status?.action).toBeUndefined()
+    const rejected = read({ ballotStatus: "rejected", ballotQuestionNumber: 7 })
+    expect(steps(rejected)).toEqual(["filed", "heard", "toVoters", "voted"])
+    expect(rejected.status?.key).toBe("rejectedByVoters")
+    const off = read({ ballotStatus: "failedToAppear" })
+    expect(steps(off)).toEqual(["filed", "heard"])
+    expect(off.status?.key).toBe("notOnBallot")
+  })
+
+  it("has no result where neither record gives one, and is not dead", () => {
+    for (const record of [ballot(), null]) {
+      const s = whereItStands(PETITION_H5000, "H5000", {
+        today,
+        ballot: record
+      })
+      expect(steps(s)).toEqual([
+        "filed",
+        "heard",
+        "toVoters (not reached)",
+        "voted (not reached)"
+      ])
+      expect(s.status).toEqual({ key: "noResult" })
+    }
+  })
+
+  it("goes to the voters while the election is still to come", () => {
+    const s = whereItStands(PETITION_H5000, "H5000", {
+      today: "2026-08-01",
+      ballot: ballot()
+    })
+    expect(s.status?.key).toBe("sentToVoters")
+    expect(steps(s)).toEqual([
+      "filed",
+      "heard",
+      "toVoters",
+      "voted (not reached)"
+    ])
+  })
+
+  it("has no ending while the Legislature has it", () => {
+    const s = whereItStands(PETITION_H5000.slice(0, 2), "H5000", {
+      today: "2026-03-01"
+    })
+    expect(s.status).toBeUndefined()
+    expect(s.furthest).toBe("filed")
+    expect(steps(s)).toEqual([
+      "filed",
+      "heard (not reached)",
+      "toVoters (not reached)",
+      "voted (not reached)"
+    ])
+  })
+
+  it("has a chamber's vote as a step where its record shows one", () => {
+    const passed = h("Passed to be engrossed", "House", "2026-04-01T00:00:00")
+    const s = whereItStands([...PETITION_H5000, passed], "H5000", { today })
+    expect(steps(s).slice(0, 3)).toEqual(["filed", "heard", "passedFirst"])
+  })
+
+  it("is read as any other law where the Legislature enacted it", () => {
+    const s = whereItStands(
+      [
+        ...PETITION_H5000.slice(0, 2),
+        h("Signed by the Governor, Chapter 1 of the Acts of 2026", "Executive")
+      ],
+      "H5000",
+      { today }
+    )
+    expect(s.petition).toBeUndefined()
+    expect(s.status).toMatchObject({ key: "law" })
+    expect(s.status?.byVoters).toBeUndefined()
+  })
+})
 
 describe("whereItStands", () => {
   it("follows a bill all the way to law (H2268)", () => {

@@ -107,6 +107,8 @@ export function BillStanding({ bill }: { bill: StagedBill }) {
       ) : stage.recordedAs ? (
         // Not a bill: an amendment, say. Its own page says the same.
         <div className="stage">{recordedAs(t, stage.recordedAs)}</div>
+      ) : stage.petition ? (
+        <div className="stage">{t(stageWords(stage.petition))}</div>
       ) : (
         <StageTracker stage={stage} />
       )}

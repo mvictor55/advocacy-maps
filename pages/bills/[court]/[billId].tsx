@@ -1,8 +1,11 @@
 import { ConferenceSummary } from "components/conference/types"
 import { loadConferenceForBill } from "components/conference/load"
 import { BillPageV2 } from "components/bill/v2"
+import { BallotRecordProvider } from "components/bill/v2/ballotRecord"
 import { dbService } from "components/db/api"
+import { getBallotRecord } from "components/db/ballotRecords"
 import { flags, useFlags } from "components/featureFlags"
+import { BallotRecord, isInitiativePetition } from "functions/src/shared"
 import { GetServerSideProps } from "next"
 import { z } from "zod"
 import { BillDetails } from "../../../components/bill"
@@ -14,34 +17,38 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 
 const Query = z.object({ court: z.coerce.number(), billId: z.string({}) })
 
-export default createPage<{ bill: Bill; conference: ConferenceSummary | null }>(
-  {
-    titleI18nKey: "titles.bill",
-    head: ({ bill }, t) => {
-      const names = {
-        billNumber: formatBillId(bill.id),
-        title: bill.content.Title
-      }
-      return {
-        title: t("head.bill_title", names),
-        description: t("head.bill_description", names)
-      }
-    },
-    Page: ({ bill, conference }) => {
-      const { billPageV2 } = useFlags()
-      return (
-        <>
-          <usePublishService.Provider />
-          {billPageV2 ? (
-            <BillPageV2 bill={bill} conference={conference} />
-          ) : (
-            <BillDetails bill={bill} conference={conference} />
-          )}
-        </>
-      )
+export default createPage<{
+  bill: Bill
+  conference: ConferenceSummary | null
+  ballot: BallotRecord | null
+}>({
+  titleI18nKey: "titles.bill",
+  head: ({ bill }, t) => {
+    const names = {
+      billNumber: formatBillId(bill.id),
+      title: bill.content.Title
     }
+    return {
+      title: t("head.bill_title", names),
+      description: t("head.bill_description", names)
+    }
+  },
+  Page: ({ bill, conference, ballot }) => {
+    const { billPageV2 } = useFlags()
+    return (
+      <>
+        <usePublishService.Provider />
+        {billPageV2 ? (
+          <BallotRecordProvider value={ballot}>
+            <BillPageV2 bill={bill} conference={conference} />
+          </BallotRecordProvider>
+        ) : (
+          <BillDetails bill={bill} conference={conference} />
+        )}
+      </>
+    )
   }
-)
+})
 
 export const getServerSideProps: GetServerSideProps = async ctx => {
   ctx.res.setHeader(
@@ -78,10 +85,16 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     ])
   ])
   if (!bill) return { notFound: true }
+  // How an initiative petition came out is on its ballot question's record
+  // more often than on its bill's. Unread, the page says it has no result.
+  const ballot = isInitiativePetition(bill.history.map(h => h.Action))
+    ? await getBallotRecord(bill.court, bill.id).catch(() => null)
+    : null
   return {
     props: {
       bill: JSON.parse(JSON.stringify(bill)),
       conference,
+      ballot,
       ...translations
     }
   }

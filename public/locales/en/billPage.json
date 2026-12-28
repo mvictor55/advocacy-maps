@@ -205,7 +205,13 @@
       "noReportRecorded": "No committee report is recorded.",
       "noFloorActionYet": "No floor action yet.",
       "noFloorActionRecorded": "No floor action recorded.",
-      "orderNotAdopted": "Not adopted so far."
+      "orderNotAdopted": "Not adopted so far.",
+      "ballotUnknown": "MAPLE doesn't have this part of the record."
+    },
+    "petition": {
+      "fromRecord": "From MAPLE's record of the ballot question.",
+      "official": "Official ballot question results, November {{year}}",
+      "question": "See the ballot question"
     },
     "orderSource": "An order is adopted by one branch and does not go to the Governor. Read from the Legislature's record.",
     "remaining": "Not yet: {{steps}}",
