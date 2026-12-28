@@ -84,7 +84,12 @@ export function useMemberVotes(
 ): Async<MemberVote[]> {
   return asAsync(
     useAsync(
-      (c: number, m: string) => loadMemberVotes(c, m).catch(() => []),
+      (c: number, m: string) =>
+        loadMemberVotes(c, m).catch(error => {
+          // Shown as "not available yet"; the reason is for whoever looks.
+          console.warn("Couldn't read the member's floor votes", error)
+          return []
+        }),
       [court, memberCode]
     )
   )

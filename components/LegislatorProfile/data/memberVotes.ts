@@ -3,6 +3,7 @@ import {
   DocumentReference,
   getDoc,
   getDocs,
+  orderBy,
   query,
   where
 } from "firebase/firestore"
@@ -65,7 +66,14 @@ export function tallyVotes(votes: Pick<MemberVote, "response">[]) {
 const isResponse = (r: unknown): r is Response =>
   (RESPONSES as readonly string[]).includes(r as string)
 
-/** Every recorded response of the member in a session, newest first. */
+/**
+ * Every recorded response of the member in a session, newest first.
+ *
+ * The filters and the order are the ones the `vote` collection-group index
+ * in firestore.indexes.json is built for. Until that index is deployed to a
+ * project the query is refused there, and the page says the records are not
+ * available yet.
+ */
 export async function loadMemberVotes(
   court: number,
   memberCode: string
@@ -74,7 +82,8 @@ export async function loadMemberVotes(
     query(
       collectionGroup(firestore, "vote"),
       where("memberCode", "==", memberCode),
-      where("generalCourtNumber", "==", court)
+      where("generalCourtNumber", "==", court),
+      orderBy("rollCallNumber", "desc")
     )
   )
   return snap.docs
