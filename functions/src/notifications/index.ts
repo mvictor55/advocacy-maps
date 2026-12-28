@@ -1,4 +1,5 @@
 // Import the functions
+import { alertTestifiersOfBillChanges } from "./alertTestifiersOfBillChanges"
 import { publishNotifications } from "./publishNotifications"
 import { populateBallotQuestionNotificationEvents } from "./populateBallotQuestionNotificationEvents"
 import { populateBillHistoryNotificationEvents } from "./populateBillHistoryNotificationEvents"
@@ -9,6 +10,7 @@ import { updateUserNotificationFrequency } from "./updateUserNotificationFrequen
 
 // Export the functions
 export {
+  alertTestifiersOfBillChanges,
   publishNotifications,
   populateBallotQuestionNotificationEvents,
   populateBillHistoryNotificationEvents,

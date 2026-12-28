@@ -3,6 +3,7 @@ import { chunk, groupBy } from "lodash"
 import { issueUpdatesEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import {
+  courtOfGroup,
   currentGeneralCourt,
   GroupRecord,
   ISSUE_COMMITTEES,
@@ -14,7 +15,9 @@ import {
   subIssueTopicName,
   usesSubIssues
 } from "../shared"
+import { BATCH, followersOf } from "./followers"
 import { PlacedBill, planFollower, recordFor } from "./plan"
+import { updateProposalFollowers } from "./updateProposalFollowers"
 
 /**
  * Keeps the followers of sub-issues up to date while they are away, once a
@@ -28,30 +31,12 @@ import { PlacedBill, planFollower, recordFor } from "./plan"
  * The site does the second for a follower who opens the page, by the same
  * rule (shared/subIssues.ts).
  *
+ * The followers of proposals and of hearings are brought up to date straight
+ * after, by the same schedule (updateProposalFollowers.ts).
+ *
  * It runs only where the server-side switch is on (environment.ts). Off, it
  * reads and writes nothing.
  */
-
-/** Firestore takes 500 writes to a batch. */
-const BATCH = 450
-
-type Subscription = GroupRecord & {
-  /** On a hearing's record: the session its follower was last carried to. */
-  carriedTo?: number
-}
-
-/** Everyone's records of one kind for one session, by their topics' start. */
-const followersOf = async (prefix: string) => {
-  const found = await db
-    .collectionGroup("activeTopicSubscriptions")
-    .where("topicName", ">=", prefix)
-    .where("topicName", "<", `${prefix}\uf8ff`)
-    .get()
-  return found.docs.map(doc => ({
-    ref: doc.ref,
-    record: doc.data() as Subscription
-  }))
-}
 
 type SessionBill = PlacedBill & { committee: string | null }
 
@@ -190,8 +175,19 @@ export async function updateFollowers(court = currentGeneralCourt) {
     carriedFrom: FirebaseFirestore.DocumentReference[]
   ) {
     const subscriptions = db.collection(`users/${uid}/activeTopicSubscriptions`)
-    const follows = new Set(
-      (await subscriptions.select().get()).docs.map(doc => doc.id)
+    const mine = (await subscriptions.get()).docs
+    const follows = new Set(mine.map(doc => doc.id))
+    // The bills of the proposals and hearings they follow: they have heard of
+    // those there (updateProposalFollowers.ts), and are not told twice.
+    const told = new Set(
+      mine
+        .map(doc => doc.data() as GroupRecord)
+        .filter(
+          group =>
+            (group.type === "thread" || group.type === "hearing") &&
+            courtOfGroup(group) === court
+        )
+        .flatMap(group => group.billIds ?? [])
     )
     const writes: ((batch: FirebaseFirestore.WriteBatch) => void)[] = []
     for (const { record, carried } of items) {
@@ -201,7 +197,8 @@ export async function updateFollowers(court = currentGeneralCourt) {
         SUB_ISSUES.find(s => s.id === subIssueId),
         placed.get(subIssueId) ?? [],
         follows,
-        carried
+        carried,
+        told
       )
       if (!plan) continue
       for (const { topicName, billId } of plan.follow) {
@@ -257,5 +254,16 @@ export const updateSubIssueFollowers = onSchedule(
     memory: "1GiB",
     timeoutSeconds: 540
   },
-  () => updateFollowers()
+  async () => {
+    // Sub-issues first: the second leaves out what the first has told. One's
+    // trouble does not cost the other's followers their update.
+    let failed: unknown
+    try {
+      await updateFollowers()
+    } catch (error) {
+      failed = error
+    }
+    await updateProposalFollowers()
+    if (failed) throw failed
+  }
 )

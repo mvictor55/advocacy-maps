@@ -1,7 +1,21 @@
-import { GroupRecord, groupName, groupPath, groupThrough } from "../shared"
-import { MovedStep, MovesDigest, SubIssueNewsDigest } from "./emailTypes"
 import {
+  GroupRecord,
+  groupName,
+  groupPath,
+  groupThrough,
+  isCurrentCourt
+} from "../shared"
+import {
+  BillChangeDigest,
+  MovedStep,
+  MovesDigest,
+  NewNumbersDigest,
+  SubIssueNewsDigest
+} from "./emailTypes"
+import {
+  BillChangeNotificationFields,
   BillHistoryUpdateNotificationFields,
+  NewNumbersNotificationFields,
   SubIssueNotificationFields
 } from "./types"
 
@@ -15,6 +29,7 @@ import {
 const GROUPS_SHOWN = 4
 const STEPS_SHOWN = 4
 const BILLS_SHOWN = 3
+const CHANGES_SHOWN = 6
 
 const SITE = "https://mapletestimony.org"
 
@@ -115,3 +130,59 @@ export const digestSubIssues = (
       closed: change === "closed",
       billCount
     }))
+
+/** News of the proposals and hearings that moved to new bill numbers, the
+ * latest first. */
+export const digestNewNumbers = (
+  notifications: NewNumbersNotificationFields["notification"][]
+): NewNumbersDigest[] =>
+  [...notifications]
+    .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
+    .map(({ group, header, court, path, bills, billCount }) => {
+      const shown = bills.slice(0, BILLS_SHOWN)
+      return {
+        name: header,
+        url: SITE + path,
+        hearing: group === "hearing",
+        bills: shown.map(({ id }) => ({ billId: id, billCourt: court })),
+        moreBills: Math.max(0, billCount - shown.length),
+        billCount
+      }
+    })
+
+/** What committees did with the bills the reader testified on, the latest
+ * first. */
+export function digestBillChanges(
+  notifications: BillChangeNotificationFields["notification"][]
+): { billChanges: BillChangeDigest[]; numMoreBillChanges: number } {
+  const changes = [...notifications]
+    .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
+    .map(
+      ({
+        billChange,
+        billId,
+        court,
+        header,
+        bodyText,
+        newBillId,
+        newBillTitle
+      }): BillChangeDigest => ({
+        billId,
+        billCourt: court,
+        billName: header,
+        action: bodyText,
+        newNumber:
+          billChange === "newNumber" && newBillId
+            ? { billId: newBillId, billName: newBillTitle ?? null }
+            : null,
+        favorable: billChange === "favorable",
+        adverse: billChange === "adverse",
+        study: billChange === "study",
+        open: isCurrentCourt(Number(court))
+      })
+    )
+  return {
+    billChanges: changes.slice(0, CHANGES_SHOWN),
+    numMoreBillChanges: Math.max(0, changes.length - CHANGES_SHOWN)
+  }
+}

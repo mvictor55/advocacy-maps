@@ -198,6 +198,24 @@
       "closed": "MAPLE has closed this sub-issue. You no longer follow it.",
       "closed_empty": "MAPLE has closed this sub-issue, because it had no bills this session. You no longer follow it.",
       "issue": "See the rest of the issue"
+    },
+    "new_numbers": {
+      "proposal_one": "This proposal has moved to a new bill number. You now follow that number too.",
+      "proposal_other": "This proposal has moved to {{count}} new bill numbers. You now follow those numbers too.",
+      "hearing_one": "A proposal heard at this hearing has moved to a new bill number. You now follow that number too.",
+      "hearing_other": "Proposals heard at this hearing have moved to {{count}} new bill numbers. You now follow those numbers too.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more"
+    },
+    "bill_change": {
+      "new_number": "This bill you testified on was folded into another bill or replaced by a new draft. {{newBill}} carries it forward.",
+      "favorable": "A committee reported this bill you testified on favorably, or recommended that it ought to pass, and sent it on.",
+      "adverse": "A committee reported this bill you testified on adversely, or recommended that it ought not to pass. Bills reported this way rarely go further.",
+      "study": "A committee placed this bill you testified on in a study order. Bills sent to study rarely advance in the same session.",
+      "record": "The Legislature's record says: “{{action}}”",
+      "next_new_number_open": "Your testimony stays on {{bill}}. You can read {{newBill}}, and testify on it too.",
+      "next_new_number": "Your testimony stays on {{bill}}. You can read {{newBill}}.",
+      "next_follow": "Open the bill to follow it and hear what happens next"
     }
   },
   "notInCommittee": "Bill not currently in committee",

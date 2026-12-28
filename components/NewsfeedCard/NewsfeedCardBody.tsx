@@ -8,7 +8,13 @@ import { issueHref } from "components/issues/catalog"
 import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
-import { CosignOf, SubIssueNews } from "../Newsfeed/NotificationProps"
+import { isCurrentCourt } from "functions/src/shared"
+import {
+  BillChangeNews,
+  CosignOf,
+  NewNumbersNews,
+  SubIssueNews
+} from "../Newsfeed/NotificationProps"
 
 export const NewsfeedBallotQuestionCardBody = ({
   ballotQuestionId,
@@ -93,6 +99,109 @@ export const NewsfeedSubIssueCardBody = ({
           </Internal>
         )}
       </div>
+    </CardBootstrap.Body>
+  )
+}
+
+/** News of a proposal or a hearing the reader follows: it moved to new bill
+ * numbers, which they now follow too. Its name is the card's title. */
+export const NewsfeedNewNumbersCardBody = ({
+  court,
+  news,
+  timestamp
+}: {
+  court: number
+  news: NewNumbersNews
+  timestamp?: string
+}) => {
+  const { t } = useTranslation("common")
+  const { group, bills, billCount } = news
+  const more = billCount - bills.length
+  return (
+    <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="mb-2">
+        {t(
+          group === "hearing"
+            ? "newsfeed.new_numbers.hearing"
+            : "newsfeed.new_numbers.proposal",
+          { count: billCount }
+        )}
+      </CardBootstrap.Text>
+      <ul className="list-unstyled mb-2">
+        {bills.map(({ id, title }) => (
+          <li key={id}>
+            <Internal href={`/bills/${court}/${id}`}>
+              {formatBillId(id)}
+            </Internal>{" "}
+            {shortTitle(title)}
+          </li>
+        ))}
+        {more > 0 && <li>{t("newsfeed.new_numbers.more", { count: more })}</li>}
+      </ul>
+      <span className="text-body-secondary small">{timestamp}</span>
+    </CardBootstrap.Body>
+  )
+}
+
+/** What happened to the bill, in the words the issue pages use for it. */
+const BILL_CHANGE_SAYS = {
+  newNumber: "newsfeed.bill_change.new_number",
+  favorable: "newsfeed.bill_change.favorable",
+  adverse: "newsfeed.bill_change.adverse",
+  study: "newsfeed.bill_change.study"
+} as const
+
+/** News of a bill the reader testified on: a committee changed it. Says what
+ * happened, quotes the Legislature's line, and says what they can do next.
+ * The bill is the card's title. */
+export const NewsfeedBillChangeCardBody = ({
+  billId,
+  court,
+  news,
+  text,
+  timestamp
+}: {
+  billId: string
+  court: number
+  news: BillChangeNews
+  text: string
+  timestamp?: string
+}) => {
+  const { t } = useTranslation("common")
+  const { billChange, newBillId, newBillTitle } = news
+  const bill = formatBillId(billId)
+  const newBill = newBillId ? formatBillId(newBillId) : ""
+  return (
+    <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="mb-2">
+        {t(BILL_CHANGE_SAYS[billChange], { newBill })}
+      </CardBootstrap.Text>
+      <CardBootstrap.Text className="mb-2 text-body-secondary">
+        {t("newsfeed.bill_change.record", { action: text })}
+      </CardBootstrap.Text>
+      {billChange === "newNumber" && newBillId ? (
+        <>
+          <CardBootstrap.Text className="mb-2">
+            <Internal href={`/bills/${court}/${newBillId}`}>{newBill}</Internal>
+            {newBillTitle ? ` ${shortTitle(newBillTitle)}` : ""}
+          </CardBootstrap.Text>
+          <CardBootstrap.Text className="mb-2">
+            {t(
+              isCurrentCourt(court)
+                ? "newsfeed.bill_change.next_new_number_open"
+                : "newsfeed.bill_change.next_new_number",
+              { bill, newBill }
+            )}
+          </CardBootstrap.Text>
+        </>
+      ) : (
+        <CardBootstrap.Text className="mb-2">
+          <Internal href={`/bills/${court}/${billId}`}>
+            {t("newsfeed.bill_change.next_follow")}
+          </Internal>
+        </CardBootstrap.Text>
+      )}
+      <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>
   )
 }

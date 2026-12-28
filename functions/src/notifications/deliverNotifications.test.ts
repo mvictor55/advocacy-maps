@@ -458,12 +458,17 @@ describe("buildDigestData — conferences", () => {
 describe("buildDigestData — bills that moved", () => {
   // These are behind the server-side switch (environment.ts).
   const original = process.env.ISSUE_UPDATES
+  const originalAlerts = process.env.BILL_CHANGE_ALERTS
   beforeAll(() => {
     process.env.ISSUE_UPDATES = "on"
+    // The other switch has its own tests, below.
+    delete process.env.BILL_CHANGE_ALERTS
   })
   afterAll(() => {
     if (original === undefined) delete process.env.ISSUE_UPDATES
     else process.env.ISSUE_UPDATES = original
+    if (originalAlerts !== undefined)
+      process.env.BILL_CHANGE_ALERTS = originalAlerts
   })
 
   const at = (iso: string) => {
@@ -588,14 +593,72 @@ describe("buildDigestData — bills that moved", () => {
     )
   })
 
-  it("asks the feed for movement and sub-issue news too", async () => {
+  it("asks the feed for movement, sub-issue news and new numbers too", async () => {
     const feed = setup([], [])
     await buildDigestData("uid1", now as any, "Weekly")
     expect(feed.where).toHaveBeenCalledWith("notification.type", "in", [
       "testimony",
       "bill",
-      "subIssue"
+      "subIssue",
+      "newNumbers"
     ])
+  })
+
+  const newNumbers = {
+    type: "newNumbers",
+    group: "thread",
+    header: "An Act to insure old roofs",
+    bodyText: "",
+    court: "194",
+    path: "/issues/194/insurance/5372/H1",
+    bills: ["H40", "S50", "S51", "S52"].map(id => ({ id, title: "" })),
+    billCount: 4,
+    timestamp: at("2025-02-27"),
+    delivered: false
+  }
+
+  it("tells of the numbers a followed proposal or hearing moved to", async () => {
+    setup(
+      [
+        {
+          ...newNumbers,
+          group: "hearing",
+          header: "Home Insurance",
+          path: "/issues/194/insurance/5372",
+          bills: [{ id: "S60", title: "" }],
+          billCount: 1,
+          timestamp: at("2025-02-26")
+        },
+        newNumbers
+      ],
+      []
+    )
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    // The latest first, a few numbers named and the rest counted.
+    expect(result.newNumbers).toEqual([
+      {
+        name: "An Act to insure old roofs",
+        url: "https://mapletestimony.org/issues/194/insurance/5372/H1",
+        hearing: false,
+        bills: ["H40", "S50", "S51"].map(billId => ({
+          billId,
+          billCourt: "194"
+        })),
+        moreBills: 1,
+        billCount: 4
+      },
+      {
+        name: "Home Insurance",
+        url: "https://mapletestimony.org/issues/194/insurance/5372",
+        hearing: true,
+        bills: [{ billId: "S60", billCourt: "194" }],
+        moreBills: 0,
+        billCount: 1
+      }
+    ])
+    expect(result.numBillsMoved).toBe(0)
   })
 
   describe("with the switch off", () => {
@@ -639,7 +702,8 @@ describe("buildDigestData — bills that moved", () => {
             [
               testimony,
               move("H1", "Passed to be engrossed", "2025-02-27"),
-              subIssueNews
+              subIssueNews,
+              newNumbers
             ],
             [homeInsurance]
           )
@@ -661,6 +725,7 @@ describe("buildDigestData — bills that moved", () => {
           expect(result.numBillsMoved).toBe(0)
           expect(result.numMoreMoves).toBe(0)
           expect(result.subIssues).toEqual([])
+          expect(result.newNumbers).toEqual([])
           expect(mockDb.collection).not.toHaveBeenCalledWith(
             "users/uid1/activeTopicSubscriptions"
           )
@@ -678,6 +743,167 @@ describe("buildDigestData — bills that moved", () => {
   })
 
   beforeEach(() => mockDb.collection.mockReset())
+})
+
+describe("buildDigestData — bills the reader testified on", () => {
+  // These are behind their own server-side switch (environment.ts).
+  const switches = ["BILL_CHANGE_ALERTS", "ISSUE_UPDATES"] as const
+  const original = switches.map(name => process.env[name])
+  beforeEach(() => {
+    process.env.BILL_CHANGE_ALERTS = "on"
+    delete process.env.ISSUE_UPDATES
+  })
+  afterEach(() => {
+    switches.forEach((name, i) => {
+      if (original[i] === undefined) delete process.env[name]
+      else process.env[name] = original[i]
+    })
+    mockDb.collection.mockReset()
+  })
+
+  const at = (iso: string) => {
+    const date = new Date(iso)
+    return { toDate: () => date, toMillis: () => date.getTime() }
+  }
+  const change = (billId: string, billChange: string, more: object = {}) => ({
+    type: "billChange",
+    billChange,
+    header: `An Act about ${billId}`,
+    billId,
+    court: "194",
+    subheader: "House",
+    bodyText: "Bill reported favorably by committee",
+    newBillId: null,
+    newBillTitle: null,
+    timestamp: at("2025-02-27"),
+    delivered: false,
+    ...more
+  })
+  const testimony = {
+    type: "testimony",
+    isBillMatch: true,
+    isUserMatch: false,
+    isBallotQuestionMatch: false,
+    billId: "H7",
+    header: "An Act about H7",
+    court: "194",
+    position: "endorse",
+    subheader: "Ana",
+    authorUid: "author1",
+    ballotQuestionId: null,
+    timestamp: at("2025-02-26"),
+    delivered: false
+  }
+  /** The feed, and what was asked of it. */
+  const setup = (feed: object[]) => {
+    const collection = {
+      where: jest.fn(),
+      get: jest.fn().mockResolvedValue({ docs: feed.map(makeNotificationDoc) })
+    }
+    collection.where.mockReturnValue(collection)
+    mockDb.collection.mockReturnValue(collection)
+    return collection
+  }
+
+  it("says what a committee did with each, the latest first", async () => {
+    setup([
+      change("H2", "favorable", { timestamp: at("2025-02-25") }),
+      change("H1", "newNumber", {
+        bodyText: "Accompanied a new draft, see H40",
+        newBillId: "H40",
+        newBillTitle: "An Act about roofs of any age"
+      }),
+      change("S3", "study", { court: "193", timestamp: at("2025-02-24") }),
+      change("S4", "adverse", { timestamp: at("2025-02-23") })
+    ])
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    const none = {
+      newNumber: null,
+      favorable: false,
+      adverse: false,
+      study: false
+    }
+    expect(result.billChanges).toEqual([
+      {
+        billId: "H1",
+        billCourt: "194",
+        billName: "An Act about H1",
+        action: "Accompanied a new draft, see H40",
+        ...none,
+        newNumber: { billId: "H40", billName: "An Act about roofs of any age" },
+        open: true
+      },
+      expect.objectContaining({ billId: "H2", ...none, favorable: true }),
+      // Testimony is closed on a bill of a session that has ended.
+      expect.objectContaining({
+        billId: "S3",
+        billCourt: "193",
+        ...none,
+        study: true,
+        open: false
+      }),
+      expect.objectContaining({ billId: "S4", ...none, adverse: true })
+    ])
+    expect(result.numMoreBillChanges).toBe(0)
+  })
+
+  it("shows six and counts the rest", async () => {
+    setup(Array.from({ length: 8 }, (_, i) => change(`H${i}`, "favorable")))
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+    expect(result.billChanges).toHaveLength(6)
+    expect(result.numMoreBillChanges).toBe(2)
+  })
+
+  it("asks the feed for them, and for nothing that is switched off", async () => {
+    const feed = setup([])
+    await buildDigestData("uid1", now as any, "Weekly")
+    expect(feed.where).toHaveBeenCalledWith("notification.type", "in", [
+      "testimony",
+      "billChange"
+    ])
+  })
+
+  it("asks for them beside the rest where both switches are on", async () => {
+    process.env.ISSUE_UPDATES = "on"
+    const feed = setup([])
+    await buildDigestData("uid1", now as any, "Weekly")
+    expect(feed.where).toHaveBeenCalledWith("notification.type", "in", [
+      "testimony",
+      "bill",
+      "subIssue",
+      "newNumbers",
+      "billChange"
+    ])
+  })
+
+  it.each([[undefined], ["off"], ["true"]])(
+    "reports none of them when BILL_CHANGE_ALERTS is %s",
+    async value => {
+      if (value === undefined) delete process.env.BILL_CHANGE_ALERTS
+      else process.env.BILL_CHANGE_ALERTS = value
+      // Even if the feed handed them back.
+      const feed = setup([testimony, change("H1", "favorable")])
+
+      const result = await buildDigestData("uid1", now as any, "Weekly")
+
+      // The query the digest always made.
+      expect(feed.where).toHaveBeenCalledWith(
+        "notification.type",
+        "==",
+        "testimony"
+      )
+      expect(feed.where).not.toHaveBeenCalledWith(
+        "notification.type",
+        "in",
+        expect.anything()
+      )
+      expect(result.billChanges).toEqual([])
+      expect(result.numMoreBillChanges).toBe(0)
+      expect(result.numBillsWithNewTestimony).toBe(1)
+    }
+  )
 })
 
 describe("CONFERENCE_STANCES", () => {
@@ -778,12 +1004,18 @@ describe("CONFERENCE_STANCES", () => {
     // bill that moved gets an email only where it is on.
     describe("a reader whose followed bill moved, and nothing else", () => {
       const originalSwitch = process.env.ISSUE_UPDATES
+      const originalAlerts = process.env.BILL_CHANGE_ALERTS
+      beforeEach(() => {
+        delete process.env.BILL_CHANGE_ALERTS
+      })
       afterEach(() => {
         if (originalSwitch === undefined) delete process.env.ISSUE_UPDATES
         else process.env.ISSUE_UPDATES = originalSwitch
+        if (originalAlerts === undefined) delete process.env.BILL_CHANGE_ALERTS
+        else process.env.BILL_CHANGE_ALERTS = originalAlerts
       })
 
-      const deliver = async () => {
+      const deliver = async (news: object = {}) => {
         const profile = {
           id: "user1",
           ref: {},
@@ -813,7 +1045,8 @@ describe("CONFERENCE_STANCES", () => {
           subheader: "House",
           bodyText: "Passed to be engrossed",
           timestamp: { toDate: () => when, toMillis: () => when.getTime() },
-          delivered: false
+          delivered: false,
+          ...news
         })
         // Like Firestore, the feed hands back only the kinds asked for.
         type Feed = {
@@ -878,6 +1111,34 @@ describe("CONFERENCE_STANCES", () => {
       it("gets an email once the switch is on", async () => {
         process.env.ISSUE_UPDATES = "on"
         const batch = await deliver()
+        expect(batch.create).toHaveBeenCalledTimes(1)
+        expect(batch.commit).toHaveBeenCalledTimes(1)
+      })
+
+      // The same of a reader whose only news is of a bill they testified
+      // on, under that news's own switch.
+      const reported = {
+        type: "billChange",
+        billChange: "favorable",
+        newBillId: null,
+        newBillTitle: null
+      }
+
+      it.each([[undefined], ["off"]])(
+        "gets no email about a bill they testified on while BILL_CHANGE_ALERTS is %s",
+        async value => {
+          process.env.ISSUE_UPDATES = "on"
+          if (value) process.env.BILL_CHANGE_ALERTS = value
+          const batch = await deliver(reported)
+          expect(batch.create).not.toHaveBeenCalled()
+          expect(batch.update).toHaveBeenCalledTimes(1)
+        }
+      )
+
+      it("gets an email about a bill they testified on once that switch is on", async () => {
+        delete process.env.ISSUE_UPDATES
+        process.env.BILL_CHANGE_ALERTS = "on"
+        const batch = await deliver(reported)
         expect(batch.create).toHaveBeenCalledTimes(1)
         expect(batch.commit).toHaveBeenCalledTimes(1)
       })

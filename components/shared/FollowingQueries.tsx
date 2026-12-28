@@ -157,9 +157,9 @@ export const followsTopic = async (
  * is followed: it passes to the other when the one that added it goes.
  *
  * When a group gains a number, catchUp adds it; the page calls that for a
- * follower who opens it. While the follower is away, a sub-issue's new bills
- * are added by a job on the server (functions/src/subIssues); nothing does
- * that yet for the numbers a proposal or a hearing's bills move to.
+ * follower who opens it. While the follower is away, a job on the server
+ * (functions/src/subIssues) adds a sub-issue's new bills, and the numbers a
+ * proposal or a hearing's bills move to.
  */
 export type GroupType = GroupRecord["type"]
 

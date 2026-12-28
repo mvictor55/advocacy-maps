@@ -5,9 +5,9 @@ export const isProduction = () =>
 
 /**
  * The server-side switch for what MAPLE 3.0 sends to followers: bills that
- * moved, and news of sub-issues, in the email digests
+ * moved, and news of sub-issues, proposals and hearings, in the email digests
  * (notifications/deliverNotifications.ts), and the daily job that keeps the
- * followers of sub-issues up to date (subIssues/updateSubIssueFollowers.ts).
+ * followers of sub-issues, proposals and hearings up to date (subIssues/).
  * The website's feature flags do not reach the functions, so these have
  * their own.
  *
@@ -35,3 +35,16 @@ export const billCosignsEnabled = () => process.env.BILL_COSIGNS === "on"
  */
 export const transcriptSegmentsEnabled = () =>
   process.env.TRANSCRIPT_SEGMENTS === "on"
+
+/**
+ * Whether a person with published testimony on a bill is told when a
+ * committee changes it: the bill is carried on by a new number, or reported
+ * favorably, adversely or to a study
+ * (notifications/alertTestifiersOfBillChanges.ts), and whether the email
+ * digests report it (notifications/deliverNotifications.ts). The website's
+ * feature flags do not reach Cloud Functions, so this is set per project in
+ * `functions/.env.<project>` as `BILL_CHANGE_ALERTS`. Anything but "on" and
+ * nothing is read, written or sent.
+ */
+export const billChangeAlertsEnabled = () =>
+  process.env.BILL_CHANGE_ALERTS === "on"

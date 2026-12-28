@@ -1,6 +1,20 @@
 import * as fs from "fs"
 import * as path from "path"
-import { issueUpdatesEnabled, transcriptSegmentsEnabled } from "./environment"
+import {
+  billChangeAlertsEnabled,
+  issueUpdatesEnabled,
+  transcriptSegmentsEnabled
+} from "./environment"
+
+// The value each project is deployed with (functions/.env.<project>).
+const deployedWith = (project: string, name: string) => {
+  const file = path.join(__dirname, "..", `.env.${project}`)
+  const line = fs
+    .readFileSync(file, "utf8")
+    .split("\n")
+    .find(l => l.startsWith(`${name}=`))
+  return line?.slice(`${name}=`.length).trim()
+}
 
 describe("issueUpdatesEnabled", () => {
   const original = process.env.ISSUE_UPDATES
@@ -20,21 +34,42 @@ describe("issueUpdatesEnabled", () => {
     expect(issueUpdatesEnabled()).toBe(true)
   })
 
-  // The value each project is deployed with (functions/.env.<project>).
-  const deployedWith = (project: string) => {
-    const file = path.join(__dirname, "..", `.env.${project}`)
-    const line = fs
-      .readFileSync(file, "utf8")
-      .split("\n")
-      .find(l => l.startsWith("ISSUE_UPDATES="))
-    return line?.slice("ISSUE_UPDATES=".length).trim()
-  }
-
   it("is set for each project that is deployed", () => {
     // Production stays off until launch: docs/issue-pages.md says how to
     // turn it on, and this line changes with it.
-    expect(deployedWith("digital-testimony-prod")).toBe("off")
-    expect(deployedWith("digital-testimony-dev")).toBe("on")
+    expect(deployedWith("digital-testimony-prod", "ISSUE_UPDATES")).toBe("off")
+    expect(deployedWith("digital-testimony-dev", "ISSUE_UPDATES")).toBe("on")
+  })
+})
+
+describe("billChangeAlertsEnabled", () => {
+  const original = process.env.BILL_CHANGE_ALERTS
+  afterEach(() => {
+    if (original === undefined) delete process.env.BILL_CHANGE_ALERTS
+    else process.env.BILL_CHANGE_ALERTS = original
+  })
+
+  it("is off unless the project says on", () => {
+    delete process.env.BILL_CHANGE_ALERTS
+    expect(billChangeAlertsEnabled()).toBe(false)
+    for (const value of ["", "off", "true", "1", "ON", " on"]) {
+      process.env.BILL_CHANGE_ALERTS = value
+      expect(billChangeAlertsEnabled()).toBe(false)
+    }
+    process.env.BILL_CHANGE_ALERTS = "on"
+    expect(billChangeAlertsEnabled()).toBe(true)
+  })
+
+  it("is set for each project that is deployed", () => {
+    // Production stays off until launch: the notifications README says how
+    // to turn it on, and this line changes with it.
+    expect(deployedWith("digital-testimony-prod", "BILL_CHANGE_ALERTS")).toBe(
+      "off"
+    )
+    expect(deployedWith("digital-testimony-dev", "BILL_CHANGE_ALERTS")).toBe(
+      "on"
+    )
+    expect(deployedWith("demo-dtp", "BILL_CHANGE_ALERTS")).toBe("on")
   })
 })
 
@@ -57,14 +92,8 @@ describe("transcriptSegmentsEnabled", () => {
   })
 
   it("is off for production and on for development", () => {
-    const deployedWith = (project: string) =>
-      fs
-        .readFileSync(path.join(__dirname, "..", `.env.${project}`), "utf8")
-        .split("\n")
-        .find(l => l.startsWith("TRANSCRIPT_SEGMENTS="))
-        ?.slice("TRANSCRIPT_SEGMENTS=".length)
-        .trim()
-    expect(deployedWith("digital-testimony-prod")).toBe("off")
-    expect(deployedWith("digital-testimony-dev")).toBe("on")
+    const name = "TRANSCRIPT_SEGMENTS"
+    expect(deployedWith("digital-testimony-prod", name)).toBe("off")
+    expect(deployedWith("digital-testimony-dev", name)).toBe("on")
   })
 })

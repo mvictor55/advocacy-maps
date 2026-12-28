@@ -1,0 +1,27 @@
+{{!-- News of the proposals and hearings a reader follows: a proposal moved to
+  a new bill number, which they now follow too. Left out where there is none. --}}
+{{#if newNumbers}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      New Bill Numbers
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 260px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each newNumbers}}
+    <p style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 12px 0">
+      {{#if this.hearing}}
+        {{#ifGreaterThan this.billCount 1}}Proposals heard at{{else}}A proposal heard at{{/ifGreaterThan}}
+        <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>,
+        a hearing you follow, {{#ifGreaterThan this.billCount 1}}have{{else}}has{{/ifGreaterThan}} moved to
+      {{else}}
+        <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>,
+        a proposal you follow, has moved to
+      {{/if}}
+      {{#each this.bills}}{{#unless @first}}, {{/unless}}<a href="https://mapletestimony.org/bills/{{this.billCourt}}/{{this.billId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">{{this.billId}}</a>{{/each}}{{#if this.moreBills}} and {{this.moreBills}} more{{/if}}.
+      You now follow {{#ifGreaterThan this.billCount 1}}those numbers{{else}}that number{{/ifGreaterThan}} too.
+    </p>
+  {{/each}}
+</section>
+{{/if}}

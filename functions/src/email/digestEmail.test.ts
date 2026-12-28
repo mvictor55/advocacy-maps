@@ -1,7 +1,10 @@
 import * as fs from "fs"
 import * as handlebars from "handlebars"
 import * as path from "path"
-import { NotificationEmailDigest } from "../notifications/emailTypes"
+import {
+  BillChangeDigest,
+  NotificationEmailDigest
+} from "../notifications/emailTypes"
 import { registerHelpers, registerPartials } from "./handlebarsHelpers"
 
 const render = (digest: NotificationEmailDigest) => {
@@ -29,7 +32,10 @@ const empty: NotificationEmailDigest = {
   moves: [],
   numBillsMoved: 0,
   numMoreMoves: 0,
-  subIssues: []
+  subIssues: [],
+  newNumbers: [],
+  billChanges: [],
+  numMoreBillChanges: 0
 }
 
 /** The email as it reads, its layout's spaces taken out. */
@@ -103,6 +109,8 @@ describe("digest email, bills that moved", () => {
     const html = render(empty)
     expect(html).not.toContain("What Moved")
     expect(html).not.toContain("Sub-Issues You Follow")
+    expect(html).not.toContain("New Bill Numbers")
+    expect(html).not.toContain("Bills You Testified On")
   })
 })
 
@@ -137,6 +145,130 @@ describe("digest email, sub-issues", () => {
     expect(read({ closed: true, billCount: 4 })).toContain(
       "MAPLE has closed Home insurance. You no longer follow it."
     )
+  })
+})
+
+describe("digest email, new bill numbers", () => {
+  const news = {
+    name: "An Act to insure old roofs",
+    url: "https://mapletestimony.org/issues/194/insurance/5372/H1",
+    hearing: false,
+    bills: [{ billId: "H40", billCourt: "194" }],
+    moreBills: 0,
+    billCount: 1
+  }
+  const read = (change: Partial<typeof news>) =>
+    text(render({ ...empty, newNumbers: [{ ...news, ...change }] }))
+
+  it("tells of a proposal's new number, and links both", () => {
+    const html = render({ ...empty, newNumbers: [news] })
+    expect(html).toContain(
+      'href="https://mapletestimony.org/issues/194/insurance/5372/H1"'
+    )
+    expect(html).toContain('href="https://mapletestimony.org/bills/194/H40"')
+    expect(text(html)).toContain(
+      "An Act to insure old roofs, a proposal you follow, has moved to H40. You now follow that number too."
+    )
+  })
+
+  it("tells of a hearing's, one or many", () => {
+    const hearing = { name: "Home Insurance", hearing: true }
+    expect(read(hearing)).toContain(
+      "A proposal heard at Home Insurance, a hearing you follow, has moved to H40. You now follow that number too."
+    )
+    expect(
+      read({
+        ...hearing,
+        bills: ["H40", "S50", "S51"].map(billId => ({
+          billId,
+          billCourt: "194"
+        })),
+        moreBills: 2,
+        billCount: 5
+      })
+    ).toContain(
+      "Proposals heard at Home Insurance, a hearing you follow, have moved to H40, S50, S51 and 2 more. You now follow those numbers too."
+    )
+  })
+})
+
+describe("digest email, bills the reader testified on", () => {
+  const change: BillChangeDigest = {
+    billId: "H1",
+    billCourt: "194",
+    billName: "An Act to insure old roofs",
+    action: "Accompanied a new draft, see H40",
+    newNumber: null,
+    favorable: false,
+    adverse: false,
+    study: false,
+    open: true
+  }
+  const moved: BillChangeDigest = {
+    ...change,
+    newNumber: { billId: "H40", billName: "An Act to insure roofs of any age" }
+  }
+  const read = (...billChanges: BillChangeDigest[]) =>
+    text(render({ ...empty, billChanges }))
+
+  it("names the new number, links both bills, and says what to do next", () => {
+    const html = render({ ...empty, billChanges: [moved] })
+    expect(html).toContain("Bills You Testified On")
+    expect(html).toContain('href="https://mapletestimony.org/bills/194/H1"')
+    expect(html).toContain('href="https://mapletestimony.org/bills/194/H40"')
+    expect(text(html)).toContain(
+      "H1: An Act to insure old roofs, a bill you testified on, was folded into another bill or replaced by a new draft. H40 carries it forward. Your testimony stays on H1. You can read H40, and testify on it too."
+    )
+    expect(text(html)).toContain(
+      "The Legislature's record says: “Accompanied a new draft, see H40”"
+    )
+  })
+
+  it("does not offer testimony on a session that has ended", () => {
+    const told = read({ ...moved, open: false })
+    expect(told).toContain("You can read H40.")
+    expect(told).not.toContain("testify on it")
+  })
+
+  it.each([
+    [
+      "favorable",
+      "A committee reported H1: An Act to insure old roofs, a bill you testified on, favorably, or recommended that it ought to pass, and sent it on."
+    ],
+    [
+      "adverse",
+      "A committee reported H1: An Act to insure old roofs, a bill you testified on, adversely, or recommended that it ought not to pass. Bills reported this way rarely go further."
+    ],
+    [
+      "study",
+      "A committee placed H1: An Act to insure old roofs, a bill you testified on, in a study order. Bills sent to study rarely advance in the same session."
+    ]
+  ])("says in plain words what a %s report is", (kind, says) => {
+    const told = read({ ...change, [kind]: true })
+    expect(told).toContain(says)
+    expect(told).toContain(
+      "You can follow the bill on MAPLE to hear what happens next."
+    )
+    expect(told).not.toContain("carries it forward")
+  })
+
+  it("counts the changes it does not show", () => {
+    const one = text(
+      render({ ...empty, billChanges: [moved], numMoreBillChanges: 1 })
+    )
+    expect(one).toContain("1 more bill you testified on was changed.")
+    const more = text(
+      render({ ...empty, billChanges: [moved], numMoreBillChanges: 3 })
+    )
+    expect(more).toContain("3 more bills you testified on were changed.")
+    expect(read(moved)).not.toContain("you testified on was changed")
+  })
+
+  it("does not say there are no updates under Bills", () => {
+    const html = render({ ...empty, billChanges: [moved] })
+    expect(html).not.toContain('id="sectionBills"')
+    // With nothing about bills at all, the email still says so.
+    expect(render(empty)).toContain('id="sectionBills"')
   })
 })
 

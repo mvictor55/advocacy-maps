@@ -1,6 +1,8 @@
 import { Timestamp } from "firebase/firestore"
 import type {
+  BillChangeNotificationFields,
   CosignOf,
+  NewNumbersNotificationFields,
   SubIssueNotificationFields
 } from "functions/src/notifications/types"
 
@@ -10,6 +12,20 @@ export type { CosignOf }
 export type SubIssueNews = Pick<
   SubIssueNotificationFields["notification"],
   "change" | "issueId" | "subIssueId" | "bills" | "billCount"
+>
+
+/** What a notice says of a followed proposal or hearing that moved to new
+ * bill numbers, beside its name. */
+export type NewNumbersNews = Pick<
+  NewNumbersNotificationFields["notification"],
+  "group" | "path" | "bills" | "billCount"
+>
+
+/** What a notice says of a bill the reader testified on that a committee
+ * changed, beside the bill and the Legislature's line. */
+export type BillChangeNews = Pick<
+  BillChangeNotificationFields["notification"],
+  "billChange" | "newBillId" | "newBillTitle"
 >
 
 export type NotificationProps = {
@@ -40,6 +56,8 @@ export type NotificationProps = {
   conferenceName?: string | null
   isConferenceMatch?: boolean // is subscribed to the conference
   cosignOf?: CosignOf | null // set when the testimony cosigns another
-} & Partial<SubIssueNews> // set on news of a followed sub-issue
+} & Partial<SubIssueNews> & // set on news of a followed sub-issue
+  Partial<NewNumbersNews> & // set on news of a followed proposal or hearing
+  Partial<BillChangeNews> // set on news of a bill the reader testified on
 
 export type Notifications = NotificationProps[]
