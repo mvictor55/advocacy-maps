@@ -641,9 +641,12 @@ describe("publishTestimony", () => {
       const cosignId = (await publishTestimony({ draftId: cosignDraftId })).data
         .publicationId
 
-      const uid3 = (await signInUser3()).uid
+      // User 4, not user 3: the draft stays behind, and
+      // useTestimonyListing.test.ts expects user 3's bill drafts to be the
+      // seeded ones exactly.
+      const uid4 = (await signInUser4()).uid
       const { draftId: secondDraftId } = await createBillCosignDraft(
-        uid3,
+        uid4,
         billId,
         { cosignOfId: cosignId, cosignOfAuthorUid: uid2 }
       )
