@@ -101,6 +101,7 @@ If this branch went live with every switch off, these would still change:
 - **C3.** Looked at H.4746 and the bill search at 375 and 1280 pixels, with the switch on and off. On: no tags, no Topics filter, and the source line reads "summary written by AI". Off: "Marketing and advertising" and the Topics filter are back. Bills with no issue, such as S.2512, keep their tags. An old link to a topic still filters (1,587 Commerce bills), and its tag now reads "Topic: Commerce" where it read "Topics.lvl0: Commerce". Tests cover all of it.
 - **C6.** No real form letters turned up: 12 of the bills with the most testimony on the development site were checked, and no two texts were the same. So it was looked at with invented letters, since removed, on the bill page, an issue, a hearing and a proposal, at 375 and 1280 pixels. Tests cover it.
 
+- **The finished site.** After everything was merged I opened 17 pages at 375 pixels. Nothing runs off the side and no page shows an error. I opened 17 at 1280 pixels too, some of them before the last two pieces (C3 and the tag names) went in.
 - **The live site's settings.** I ran a copy of the site with every switch set as it is for the live site, reading development data. Issues, Legislators, a legislator's page and Legislature Wrapped all answer "not found". The home page, a bill, a hearing, the bill and testimony searches and the log-in page show the old menu and the old pages, with none of the new parts. I did not compare them side by side with the live site.
 
 ## 3. Questions I would have asked you
@@ -158,12 +159,13 @@ If this branch went live with every switch off, these would still change:
 
 ## 4. What I could not test
 
+- **Pages I never saw:** Edit Profile and its Following tab, the news feed with the new kinds of notice, a claimed legislator page, the sign-up steps after you sign in, the testimony form, and any real email. All of them need an account.
 - Anything behind sign-in, as in round 1: following, co-signing, the sign-up's follow step, a claimed legislator page, Edit Profile.
 - A1 with a real account: logging in, creating an account, Google, the verification email's link, a follow being saved and showing "Following", the co-sign form working, and arriving on the testimony form. Also never seen: "Sign in to follow" on a claimed legislator's page, the follow on a testimony's own page, and the ballot question panel (tests only).
 - A3 on a slow connection or on the preview itself. If the preview's three-second wait is the data arriving and not the step's code, people now see a placeholder for it, but the wait is no shorter.
 - A4 on a real phone. It was checked in a desktop browser set to phone size, so the space an iPhone keeps for its home bar and the on-screen keyboard were not seen. On the smallest phones (320 pixels wide) with the longest issue name, the bar takes about a quarter of the screen.
 - The sign-up's signed-in steps (account, legislators, follow), which use the same bottom bar.
-- A7: a real email, a vetoed or sent-back bill, and the budget page were covered by tests, not looked at.
+- A7: a vetoed or sent-back bill was covered by tests, not looked at. The budget page was opened at 1280 pixels only.
 - A17: no page has been checked on a real phone, only in a desktop browser set to phone size. The legislator page's owner-only buttons, which need a claimed page, were left as they were.
 - C4 and C5 have never run against real data, because this round was not to touch MAPLE's data.
 - C2 while signed in: nobody has withdrawn a real cosign.
