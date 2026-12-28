@@ -8,7 +8,9 @@ import { ProfileIcon } from "components/ProfilePage/StyledUserIcons"
 export const TabNavWrapper = ({ children, className, ...props }: NavProps) => {
   return (
     <Nav
-      className={`d-flex w-100 flex-column flex-lg-row flex-lg-nowrap mb-3 text-center h3 color-dark ${className}`}
+      className={`d-flex w-100 flex-column flex-lg-row flex-lg-nowrap mb-3 text-center h3 color-dark ${
+        className ?? ""
+      }`}
       {...props}
     >
       {children}

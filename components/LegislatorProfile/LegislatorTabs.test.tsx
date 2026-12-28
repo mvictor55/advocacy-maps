@@ -91,7 +91,7 @@ describe("LegislatorTabs", () => {
     }
     const { rerender } = renderTabs()
 
-    expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Bills" })).toHaveAttribute(
       "aria-selected",
       "true"
     )
@@ -117,14 +117,45 @@ describe("LegislatorTabs", () => {
   it.each([
     "/legislators/194/ABC1",
     "/legislators/194/ABC1#not-a-legislator-tab"
-  ])("falls back to priorities for %s", asPath => {
+  ])("opens a claimed page on Priorities for %s", asPath => {
     mockRouter = { ...mockRouter, asPath }
-    renderTabs()
+    renderTabs(true)
 
     expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
       "aria-selected",
       "true"
     )
+  })
+
+  it.each([false, undefined])(
+    "opens an unclaimed page on Bills (claimed: %s)",
+    claimed => {
+      renderTabs(claimed)
+
+      expect(screen.getByRole("tab", { name: "Bills" })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      )
+      expect(screen.getByTestId("bills-tab-content")).toBeInTheDocument()
+      // Priorities is still a tab, and a link to it still opens it.
+      expect(screen.getByRole("tab", { name: "Priorities" })).toBeEnabled()
+    }
+  )
+
+  it("opens Priorities on an unclaimed page when the address asks for it", () => {
+    mockRouter = { ...mockRouter, asPath: "/legislators/194/ABC1#priorities" }
+    renderTabs(false)
+
+    expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+  })
+
+  it("puts no stray class on the tab bar", () => {
+    const { container } = renderTabs()
+
+    expect(container.innerHTML).not.toContain("undefined")
   })
 
   it("adds the selected tab to the URL hash", () => {
@@ -178,7 +209,7 @@ describe("LegislatorTabs", () => {
     renderTabs()
 
     expect(screen.queryByRole("tab", { name: "Elections" })).toBeNull()
-    expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Bills" })).toHaveAttribute(
       "aria-selected",
       "true"
     )
@@ -194,8 +225,8 @@ describe("LegislatorTabs", () => {
       expect(testimony).toHaveAttribute("aria-disabled", "true")
       expect(testimony).toHaveAttribute("title", "Available once claimed")
       expect(screen.queryByTestId("testimony-tab-content")).toBeNull()
-      // A link to the locked tab shows the first tab.
-      expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
+      // A link to the locked tab shows the tab the page opens on.
+      expect(screen.getByRole("tab", { name: "Bills" })).toHaveAttribute(
         "aria-selected",
         "true"
       )

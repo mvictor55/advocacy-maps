@@ -1,6 +1,6 @@
 import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { TabPane } from "react-bootstrap"
 import TabContainer from "react-bootstrap/TabContainer"
 import styled from "styled-components"
@@ -39,9 +39,10 @@ type TabCategory = (typeof tabCategories)[keyof typeof tabCategories]
 const isTabCategory = (value?: string | null): value is TabCategory =>
   Object.values(tabCategories).some(category => category === value)
 
-const tabCategoryFromPath = (path: string): TabCategory => {
+/** The tab an address asks for, if it names one. */
+const tabCategoryFromPath = (path: string): TabCategory | undefined => {
   const hash = path.split("#", 2)[1]
-  return isTabCategory(hash) ? hash : tabCategories.priorities
+  return isTabCategory(hash) ? hash : undefined
 }
 
 /** Tabs with nothing to show yet. Their links (`#elections`) open the first
@@ -64,14 +65,57 @@ const LockIcon = () => (
   </svg>
 )
 
+/** The tabs in one row at every width. On a phone the row scrolls sideways
+ * rather than stacking into a column. */
+const TabsRow = styled(TabNavWrapper)`
+  && {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+  }
+
+  @media (min-width: 992px) {
+    .nav-item {
+      flex: 1 1 auto;
+    }
+  }
+`
+
 const TabNavLink = styled(Nav.Link).attrs(props => ({
-  className: `rounded-top m-0 p-0 ${props.className}`
+  className: `rounded-top m-0 p-0 ${props.className ?? ""}`
 }))`
   color: #6c757d;
+  /* Tall enough to press with a thumb. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 2.75rem;
+
+  p {
+    padding: 0.5rem 0;
+  }
+
+  @media (max-width: 991.98px) {
+    p {
+      margin-left: 0.75rem !important;
+      margin-right: 0.75rem !important;
+    }
+  }
 
   &.active {
     color: #1a3185;
     font-weight: bold;
+  }
+
+  /* The open tab is underlined as well as bold. */
+  &.active hr {
+    border-top: 3px solid #1a3185;
+    opacity: 1;
   }
 
   /* A tab that isn't open to anyone yet (Testimony on an unclaimed page). */
@@ -95,7 +139,7 @@ const TabNavItem = ({
   lockedHint?: string
 }) => {
   return (
-    <Nav.Item className={`flex-lg-fill ${className}`} key={tab.eventKey}>
+    <Nav.Item className={`flex-lg-fill ${className ?? ""}`} key={tab.eventKey}>
       <TabNavLink
         eventKey={tab.eventKey}
         className={`rounded-top m-0 p-0`}
@@ -145,9 +189,9 @@ export function LegislatorTabs({
 }) {
   const router = useRouter()
   const { t } = useTranslation("legislators")
-  const [activeTab, setActiveTab] = useState<TabCategory>(
-    tabCategories.priorities
-  )
+  // The tab the address or the reader asked for, if any.
+  const [activeTab, setActiveTab] = useState<TabCategory>()
+  const tabsRow = useRef<HTMLDivElement>(null)
 
   const testimonyLocked = !claimed
 
@@ -159,8 +203,20 @@ export function LegislatorTabs({
     if (router.isReady) setActiveTab(tabCategoryFromPath(router.asPath))
   }, [router.asPath, router.isReady])
 
-  // A link to a tab that is hidden or locked shows the first tab instead.
-  const shownTab = isOpen(activeTab) ? activeTab : tabCategories.priorities
+  // A claimed page opens on the office's priorities. An unclaimed one has
+  // none to show, so it opens on the legislator's bills; its Priorities tab
+  // is still there.
+  const openingTab = claimed ? tabCategories.priorities : tabCategories.bills
+
+  // A link to a tab that is hidden or locked shows the opening tab instead.
+  const shownTab = activeTab && isOpen(activeTab) ? activeTab : openingTab
+
+  // On a phone the tabs scroll sideways: keep the open one in view.
+  useEffect(() => {
+    tabsRow.current
+      ?.querySelector<HTMLElement>(".nav-link.active")
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+  }, [shownTab])
 
   const handleTabSelect = (nextTab: string | null) => {
     if (!isTabCategory(nextTab) || !isOpen(nextTab)) return
@@ -241,20 +297,22 @@ export function LegislatorTabs({
   return (
     <Container className={`p-0`}>
       <TabContainer activeKey={shownTab} onSelect={handleTabSelect}>
-        <TabNavWrapper>
-          {tabs.map((tab, i) => (
-            <TabNavItem
-              key={i}
-              tab={tab}
-              i={i}
-              lockedHint={
-                tab.eventKey === tabCategories.testimony && testimonyLocked
-                  ? t("claim.lockedHint")
-                  : undefined
-              }
-            />
-          ))}
-        </TabNavWrapper>
+        <div ref={tabsRow}>
+          <TabsRow>
+            {tabs.map((tab, i) => (
+              <TabNavItem
+                key={i}
+                tab={tab}
+                i={i}
+                lockedHint={
+                  tab.eventKey === tabCategories.testimony && testimonyLocked
+                    ? t("claim.lockedHint")
+                    : undefined
+                }
+              />
+            ))}
+          </TabsRow>
+        </div>
         <StyledTabContent>
           {tabs.map(t => (
             // A tab's content is read when the tab is first opened.
