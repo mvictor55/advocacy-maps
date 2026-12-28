@@ -1,5 +1,5 @@
 import { ISSUES } from "../getStarted/issues"
-import { BillForThread, threadOfBill } from "./threadOfBill"
+import { BillForThread, hostCommittee, threadOfBill } from "./threadOfBill"
 
 // An issue and one of its committees, as the catalog has them.
 const issue = ISSUES[0]
@@ -59,6 +59,49 @@ describe("threadOfBill", () => {
       history: []
     }
     expect(await threadOfBill(194, heard, readers([], { 1: "X99" }))).toBeNull()
+  })
+
+  it("does not place a bill at another session's hearing of a bill of its number", async () => {
+    // The 194th's H78 as MAPLE's development data has it: its record names
+    // the 2023 hearing of the 193rd's H78, held by the same committee.
+    const hosts: Record<
+      number,
+      { CommitteeCode: string; GeneralCourtNumber?: number }
+    > = {
+      4626: { CommitteeCode: committee, GeneralCourtNumber: 193 },
+      5114: { CommitteeCode: committee, GeneralCourtNumber: 194 },
+      // A hearing with no session on record is taken as the bill's own.
+      77: { CommitteeCode: committee }
+    }
+    const read = (court: number) => ({
+      bill: jest.fn(async () => undefined),
+      committeeOf: jest.fn(async (eventId: number) =>
+        hostCommittee(court, hosts[eventId])
+      )
+    })
+    const stale = { id: "H78", hearingIds: ["hearing-4626"], history: [] }
+    expect(await threadOfBill(194, stale, read(194))).toBeNull()
+
+    // Its own session's hearing places it, whichever comes first.
+    const both = {
+      id: "H78",
+      hearingIds: ["hearing-4626", "hearing-5114"],
+      history: []
+    }
+    expect((await threadOfBill(194, both, read(194)))?.href).toBe(
+      `/issues/194/${issue.key}/5114/H78`
+    )
+    const unsessioned = { id: "H9", hearingIds: ["hearing-77"], history: [] }
+    expect((await threadOfBill(194, unsessioned, read(194)))?.eventId).toBe(77)
+  })
+
+  it("reads a hearing's committee from its host, for the bill's session alone", () => {
+    const host = { CommitteeCode: "J33", GeneralCourtNumber: 193 }
+    expect(hostCommittee(193, host)).toBe("J33")
+    expect(hostCommittee(194, host)).toBeUndefined()
+    expect(hostCommittee(194, { GeneralCourtNumber: 194 })).toBeNull()
+    expect(hostCommittee(194, { CommitteeCode: "J33" })).toBe("J33")
+    expect(hostCommittee(194, undefined)).toBeNull()
   })
 
   it("does not follow a study order, or go round a pair that name each other", async () => {

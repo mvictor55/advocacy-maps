@@ -7,7 +7,7 @@ import { firestore } from "../firebase"
 import { Internal } from "../links"
 import { isIssue } from "../getStarted/issues"
 import { issueHref, issueOfCommittee } from "./catalog"
-import { ThreadPointer, threadOfBill } from "./threadOfBill"
+import { hostCommittee, ThreadPointer, threadOfBill } from "./threadOfBill"
 
 const Card = styled.p`
   margin: 0.75rem 0 0;
@@ -24,13 +24,12 @@ const Card = styled.p`
   }
 `
 
-/** The committee that held a hearing, from the hearing's own record. */
-async function committeeOf(eventId: number) {
+/** The committee that held a hearing, from the hearing's own record; none
+ * for a hearing of another session than the bill's. */
+async function committeeOf(court: number, eventId: number) {
   const snap = await getDoc(doc(firestore, "events", `hearing-${eventId}`))
   if (!snap.exists()) return undefined
-  return (snap.data()?.content?.HearingHost?.CommitteeCode ?? null) as
-    | string
-    | null
+  return hostCommittee(court, snap.data()?.content?.HearingHost)
 }
 
 /**
@@ -51,7 +50,7 @@ export function PartOfThread({ bill }: { bill: Bill }) {
     setThread(null)
     threadOfBill(bill.court, bill, {
       bill: id => getBill(bill.court, id),
-      committeeOf
+      committeeOf: eventId => committeeOf(bill.court, eventId)
     })
       .then(found => current && setThread(found))
       // A thread that can't be read is a link that isn't shown.

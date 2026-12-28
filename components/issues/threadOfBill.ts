@@ -36,8 +36,33 @@ export type ThreadReaders = {
   /** A bill of the court; undefined where MAPLE has none. */
   bill: (id: string) => Promise<BillForThread | undefined>
   /** The code of the committee that held a hearing; null where the hearing
-   * names none, undefined where MAPLE has no record of the hearing. */
+   * names none, undefined where MAPLE has no record of the hearing or it
+   * was another session's (hostCommittee). */
   committeeOf: (eventId: number) => Promise<string | null | undefined>
+}
+
+/** What a hearing's record says of who held it. */
+export type HearingHost = {
+  CommitteeCode?: string | null
+  GeneralCourtNumber?: number | null
+}
+
+/**
+ * What `committeeOf` answers for a hearing with this host, asked for a bill
+ * of `court`: the committee's code, null where the record names none, and
+ * undefined where the hearing was another session's. Bill numbers are reused
+ * every session, and a bill's record can name the hearing of an earlier
+ * session's bill of its number. This session has no page under that hearing
+ * (readAgenda), so the bill is not placed there. A few hearings have no
+ * session on record, and are taken as the bill's own.
+ */
+export function hostCommittee(
+  court: number,
+  host: HearingHost | undefined
+): string | null | undefined {
+  const session = host?.GeneralCourtNumber
+  if (session && session !== court) return undefined
+  return host?.CommitteeCode ?? null
 }
 
 /** How many bills back a later number is followed, and how many are read at

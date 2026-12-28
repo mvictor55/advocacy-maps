@@ -1,0 +1,102 @@
+import "@testing-library/jest-dom"
+import { act, render, screen } from "@testing-library/react"
+import { Bill } from "../db/bills"
+import { ISSUES } from "../getStarted/issues"
+import { PartOfThread } from "./PartOfThread"
+
+jest.mock("next-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key })
+}))
+
+// The hearings' records and the bills, by path and id; cleared for each test.
+const mockDocs: Record<string, unknown> = {}
+const mockBills: Record<string, unknown> = {}
+jest.mock("firebase/firestore", () => ({
+  doc: (_db: unknown, collection: string, id: string) => ({
+    path: `${collection}/${id}`
+  }),
+  getDoc: async ({ path }: { path: string }) => ({
+    exists: () => path in mockDocs,
+    data: () => mockDocs[path]
+  })
+}))
+jest.mock("../firebase", () => ({ firestore: {} }))
+jest.mock("../db/bills", () => ({
+  getBill: async (_court: number, id: string) => mockBills[id]
+}))
+
+// An issue and one of its committees, as the catalog has them.
+const issue = ISSUES[0]
+const committee = issue.committees[0]
+
+const hearing = (session: number) => ({
+  content: {
+    HearingHost: { CommitteeCode: committee, GeneralCourtNumber: session }
+  }
+})
+
+const bill = (id: string, rest: Partial<Bill> = {}) =>
+  ({
+    id,
+    court: 194,
+    history: [],
+    currentCommittee: { id: committee, name: "A committee" },
+    ...rest
+  } as Bill)
+
+async function renderTrail(of: Bill) {
+  render(<PartOfThread bill={of} />)
+  // The thread is read after the page has loaded.
+  await act(async () => {})
+}
+
+const proposalLink = () =>
+  screen.queryByRole("link", { name: "bill.thread.link" })
+
+describe("PartOfThread", () => {
+  beforeEach(() => {
+    for (const key of Object.keys(mockDocs)) delete mockDocs[key]
+    for (const key of Object.keys(mockBills)) delete mockBills[key]
+  })
+
+  it("links a heard bill to its issue and to the proposal's page", async () => {
+    mockDocs["events/hearing-5114"] = hearing(194)
+    await renderTrail(bill("H78", { hearingIds: ["hearing-5114"] }))
+    expect(
+      screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
+    ).toHaveAttribute("href", `/issues/194/${issue.key}`)
+    expect(proposalLink()).toHaveAttribute(
+      "href",
+      `/issues/194/${issue.key}/5114/H78`
+    )
+  })
+
+  it("does not link to a proposal page under another session's hearing", async () => {
+    // The bill's record names the hearing of an earlier session's bill of
+    // the same number: this session has no page under that hearing.
+    mockDocs["events/hearing-4626"] = hearing(193)
+    await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
+    expect(
+      screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
+    ).toBeInTheDocument()
+    expect(proposalLink()).not.toBeInTheDocument()
+  })
+
+  it("follows a later number to the bill heard in its own session", async () => {
+    mockDocs["events/hearing-4626"] = hearing(193)
+    mockDocs["events/hearing-5114"] = hearing(194)
+    mockBills.H78 = bill("H78", { hearingIds: ["hearing-4626"] })
+    mockBills.H80 = bill("H80", { hearingIds: ["hearing-5114"] })
+    await renderTrail(
+      bill("H4746", {
+        history: [
+          { Date: "", Branch: "House", Action: "New draft of H78 and H80" }
+        ]
+      })
+    )
+    expect(proposalLink()).toHaveAttribute(
+      "href",
+      `/issues/194/${issue.key}/5114/H80`
+    )
+  })
+})
