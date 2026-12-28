@@ -1,0 +1,31 @@
+<article style="padding: 16px 20px 12px 20px; background: #EAE7E7; border-radius: 12px; margin-bottom: 16px">
+  <div style="font-weight: 700; font-size: 18px; line-height: 125%; color: #000000">
+    {{#if this.url}}
+      <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit">{{this.name}}</a>
+    {{else}}
+      Bills you follow
+    {{/if}}
+  </div>
+  <div style="font-weight: 600; font-size: 14px; line-height: 150%; color: #3E3E3E; margin-bottom: 8px">
+    {{#ifGreaterThan this.billCount 1}}{{this.billCount}} bills{{else}}1 bill{{/ifGreaterThan}} moved
+  </div>
+  {{#each this.steps}}
+    <div style="padding: 10px 0; border-top: 1px solid #B8B5B5; font-size: 14px; line-height: 150%; color: #000000">
+      <div style="font-weight: 700">{{this.branch}}: {{this.action}}</div>
+      {{#each this.bills}}
+        <div>
+          <a href="https://mapletestimony.org/bills/{{this.billCourt}}/{{this.billId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">{{this.billId}}</a>
+          {{this.billName}}
+        </div>
+      {{/each}}
+      {{#if this.moreBills}}
+        <div style="color: #3E3E3E">and {{this.moreBills}} more</div>
+      {{/if}}
+    </div>
+  {{/each}}
+  {{#if this.moreSteps}}
+    <div style="padding: 10px 0; border-top: 1px solid #B8B5B5; font-size: 14px; line-height: 150%; color: #3E3E3E">
+      {{#ifGreaterThan this.moreSteps 1}}{{this.moreSteps}} more steps{{else}}1 more step{{/ifGreaterThan}} in your newsfeed
+    </div>
+  {{/if}}
+</article>
