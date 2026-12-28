@@ -1,5 +1,11 @@
 import { ISSUES } from "../getStarted/issues"
-import { BillForThread, hostCommittee, threadOfBill } from "./threadOfBill"
+import {
+  BillForThread,
+  hostCommittee,
+  issueOfBill,
+  keepsTopicTags,
+  threadOfBill
+} from "./threadOfBill"
 
 // An issue and one of its committees, as the catalog has them.
 const issue = ISSUES[0]
@@ -183,5 +189,50 @@ describe("threadOfBill", () => {
     const read = readers(bills, {})
     expect(await threadOfBill(194, bill, read)).toBeNull()
     expect(read.bill.mock.calls.map(call => call[0])).toEqual(["H2"])
+  })
+})
+
+describe("the issue a bill's page names, and its topic tags", () => {
+  // A bill a committee of the issue has, one a committee under no issue
+  // has, and that one's thread, found under the issue.
+  const inIssue = { currentCommittee: { id: committee } }
+  const elsewhere = { currentCommittee: { id: "NOT-A-COMMITTEE" } }
+  const thread = {
+    href: `/issues/194/${issue.key}/5114/H78`,
+    issueKey: issue.key,
+    eventId: 5114,
+    heard: "H78"
+  }
+
+  it("names the thread's issue, or else that of the committee that has the bill", () => {
+    expect(issueOfBill(inIssue, null)).toBe(issue.key)
+    expect(issueOfBill(elsewhere, thread)).toBe(issue.key)
+    expect(issueOfBill(elsewhere, null)).toBeNull()
+    expect(issueOfBill({}, null)).toBeNull()
+  })
+
+  it("keeps the topic tags, whatever the bill, unless the issues stand in for them", () => {
+    for (const flags of [
+      { issuePages: false, issuesEverywhere: false },
+      { issuePages: true, issuesEverywhere: false },
+      // No issue is named on the page without issue pages.
+      { issuePages: false, issuesEverywhere: true }
+    ]) {
+      expect(keepsTopicTags(flags, inIssue, null, false)).toBe(true)
+      expect(keepsTopicTags(flags, elsewhere, thread, true)).toBe(true)
+    }
+  })
+
+  it("where the issues stand in, leaves the tags out of a bill with an issue, and keeps them on one with none", () => {
+    const flags = { issuePages: true, issuesEverywhere: true }
+    // By its committee: known before the thread is read.
+    expect(keepsTopicTags(flags, inIssue, null, false)).toBe(false)
+    expect(keepsTopicTags(flags, inIssue, null, true)).toBe(false)
+    // By its thread.
+    expect(keepsTopicTags(flags, elsewhere, thread, true)).toBe(false)
+    // With no issue: kept, but not shown until the thread has been read.
+    expect(keepsTopicTags(flags, elsewhere, null, false)).toBe(false)
+    expect(keepsTopicTags(flags, elsewhere, null, true)).toBe(true)
+    expect(keepsTopicTags(flags, {}, null, true)).toBe(true)
   })
 })

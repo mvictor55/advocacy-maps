@@ -1,5 +1,6 @@
-import { ISSUES } from "../getStarted/issues"
-import { issueHolds, threadHref } from "./catalog"
+import type { FeatureFlags } from "../featureFlags"
+import { isIssue, ISSUES } from "../getStarted/issues"
+import { issueHolds, issueOfCommittee, threadHref } from "./catalog"
 import { lineageRefs } from "./threads"
 
 /**
@@ -158,3 +159,30 @@ export async function threadOfBill(
   }
   return null
 }
+
+/** The issue a bill's page names: its thread's, or else that of the
+ * committee that has the bill now; null where it has neither. */
+export const issueOfBill = (
+  bill: { currentCommittee?: { id?: string } },
+  thread: ThreadPointer | null
+) => {
+  const issue = thread?.issueKey ?? issueOfCommittee(bill.currentCommittee?.id)
+  return isIssue(issue) ? issue : null
+}
+
+/**
+ * Whether a bill's page shows the bill's older topic tags. Where the issues
+ * stand in for the tags (the issuesEverywhere flag), a bill whose page names
+ * its issue leaves them out. A bill with no issue has nothing in their
+ * place, and keeps them: shown once its thread has been read (`read`) and
+ * has given no issue either, so they never show and then go.
+ */
+export const keepsTopicTags = (
+  {
+    issuePages,
+    issuesEverywhere
+  }: Pick<FeatureFlags, "issuePages" | "issuesEverywhere">,
+  bill: { currentCommittee?: { id?: string } },
+  thread: ThreadPointer | null,
+  read: boolean
+) => !(issuePages && issuesEverywhere) || (read && !issueOfBill(bill, thread))

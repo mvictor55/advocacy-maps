@@ -6,11 +6,11 @@ import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
 import { query } from "../getStarted/hearings"
-import { isIssue } from "../getStarted/issues"
-import { issueHref, issueOfCommittee } from "./catalog"
+import { issueHref } from "./catalog"
 import {
   HeardAt,
   hostCommittee,
+  issueOfBill,
   ThreadPointer,
   threadOfBill
 } from "./threadOfBill"
@@ -61,32 +61,36 @@ async function heardAt(court: number, billId: string): Promise<HeardAt[]> {
 
 /**
  * The thread a bill is part of, read in the browser after the page has
- * loaded, so the bill's page waits on nothing. Null until it is read, and
- * where the bill has none or it can't be read. Nothing is read while
- * `enabled` is false.
+ * loaded, so the bill's page waits on nothing. The thread is null until it
+ * is read, and where the bill has none or it can't be read; `read` says
+ * which, true once the reading is over. Nothing is read while `enabled` is
+ * false.
  */
-export function useThreadOfBill(
+export function useThreadRead(
   bill: Bill,
-  enabled = true
-): ThreadPointer | null {
-  const [thread, setThread] = useState<ThreadPointer | null>(null)
+  enabled: boolean
+): { thread: ThreadPointer | null; read: boolean } {
+  const [state, setState] = useState<{
+    thread: ThreadPointer | null
+    read: boolean
+  }>({ thread: null, read: false })
   useEffect(() => {
     if (!enabled) return
     let current = true
-    setThread(null)
+    setState(was => (was.read ? { thread: null, read: false } : was))
     threadOfBill(bill.court, bill, {
       bill: id => getBill(bill.court, id),
       committeeOf: eventId => committeeOf(bill.court, eventId),
       heardAt: id => heardAt(bill.court, id)
     })
-      .then(found => current && setThread(found))
       // A thread that can't be read is a link that isn't shown.
-      .catch(() => undefined)
+      .catch(() => null)
+      .then(thread => current && setState({ thread, read: true }))
     return () => {
       current = false
     }
   }, [bill, enabled])
-  return thread
+  return state
 }
 
 /**
@@ -97,7 +101,7 @@ export function useThreadOfBill(
  * that has it.
  *
  * A page that shows the thread elsewhere too reads it once
- * (useThreadOfBill) and passes it in; otherwise it is read here. A bill with
+ * (useThreadRead) and passes it in; otherwise it is read here. A bill with
  * neither an issue nor a thread shows nothing.
  */
 export function PartOfThread({
@@ -109,10 +113,10 @@ export function PartOfThread({
   thread?: ThreadPointer | null
 }) {
   const { t } = useTranslation(["common", "issues"])
-  const read = useThreadOfBill(bill, given === undefined)
-  const thread = given === undefined ? read : given
-  const issue = thread?.issueKey ?? issueOfCommittee(bill.currentCommittee?.id)
-  if (!issue || !isIssue(issue)) return null
+  const own = useThreadRead(bill, given === undefined)
+  const thread = given === undefined ? own.thread : given
+  const issue = issueOfBill(bill, thread)
+  if (!issue) return null
   return (
     <Card>
       {t("bill.thread.issue")}{" "}

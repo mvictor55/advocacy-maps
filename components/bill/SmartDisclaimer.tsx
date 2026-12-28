@@ -9,16 +9,23 @@ const SmartTagDesc = styled(Row)`
   font-size: 12px;
 `
 
-export const SmartDisclaimer = () => {
+export const SmartDisclaimer = ({
+  tags = true
+}: {
+  /** Whether the bill's topic tags are shown with the summary; where they
+   * are left out, the title names the summary alone. */
+  tags?: boolean
+}) => {
   const isMobile = useMediaQuery("(max-width: 768px)")
   const { t } = useTranslation("common")
+  const title = tags ? t("bill.smart_summary") : t("bill.smart_summary_alone")
 
   return (
     <>
       {isMobile ? (
         <div className={`m-3`}>
           <Row className={`fs-5 fw-bold`} fontSize={"12px"}>
-            {t("bill.smart_summary")}
+            {title}
           </Row>
           <SmartTagDesc>
             <Col>
@@ -39,7 +46,7 @@ export const SmartDisclaimer = () => {
             <Image src="/images/smart-summary.svg" alt={t("bill.smart_tag")} />
           </Col>
           <Col className={`mt-1`} xs="10">
-            <Row className={`fs-5 fw-bold`}>{t("bill.smart_summary")}</Row>
+            <Row className={`fs-5 fw-bold`}>{title}</Row>
             <SmartTagDesc>
               <Col>
                 <Trans

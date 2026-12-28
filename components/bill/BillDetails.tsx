@@ -13,7 +13,8 @@ import { Summary } from "./Summary"
 import { BillProps } from "./types"
 import { Back } from "components/shared/CommonComponents"
 import { useFlags } from "components/featureFlags"
-import { PartOfThread } from "components/issues/PartOfThread"
+import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
+import { keepsTopicTags } from "components/issues/threadOfBill"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { ConferenceBanner } from "components/conference/ConferenceBanner"
@@ -33,6 +34,9 @@ export const BillDetails = ({
   const isPendingUpgrade = useAuth().claims?.role === "pendingUpgrade"
   const flags = useFlags()
   const { user } = useAuth()
+  // Read once here: the trail shows the thread, and the summary leaves out
+  // the topic tags where the bill's issue stands in for them.
+  const { thread, read } = useThreadRead(bill, flags.issuePages)
 
   let isBallotMeasure = false
   const curComm = bill?.currentCommittee?.id
@@ -96,10 +100,13 @@ export const BillDetails = ({
             </Col>
           </Row>
         )}
-        {flags.issuePages && <PartOfThread bill={bill} />}
+        {flags.issuePages && <PartOfThread bill={bill} thread={thread} />}
         <Row className="my-2">
           <Col>
-            <Summary bill={bill} />
+            <Summary
+              bill={bill}
+              topics={keepsTopicTags(flags, bill, thread, read)}
+            />
           </Col>
         </Row>
         <Row className="mt-4">

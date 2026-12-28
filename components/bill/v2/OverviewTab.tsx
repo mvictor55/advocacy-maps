@@ -36,12 +36,15 @@ const OVERVIEW_PAGE = 100
 export function OverviewTab({
   bill,
   draft,
-  hearings
+  hearings,
+  topics = true
 }: {
   bill: Bill
   draft?: DraftOrigin
   /** The bill's hearing documents, once loaded. */
   hearings?: BillHearing[]
+  /** Whether the summary shows the bill's topics (SummaryPanel). */
+  topics?: boolean
 }) {
   const { t } = useTranslation(["billPage", "common"])
   const long = useBillUrlState().layout === "sections"
@@ -85,7 +88,7 @@ export function OverviewTab({
 
   return (
     <>
-      {hasSummary(bill) && <SummaryPanel bill={bill} />}
+      {hasSummary(bill, topics) && <SummaryPanel bill={bill} topics={topics} />}
 
       <PanelSection title={t("billPage:stance.title")}>
         {total > 0 ? (

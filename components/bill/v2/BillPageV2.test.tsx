@@ -33,6 +33,7 @@ const baseFlags = {
   billPageV2: true,
   billVotes: false,
   issuePages: false,
+  issuesEverywhere: false,
   legislatorBrief: false,
   billPageJumpLinks: false,
   legislators: false
@@ -49,11 +50,15 @@ jest.mock("components/bill/SmartDisclaimer", () => ({
 }))
 
 // The trail reads the bill's thread from the database in the browser. A
-// test that needs a thread sets it here; cleared after each test.
-let mockThread: { href: string; heard: string } | null = null
+// test that needs a thread sets it here, and one that needs the reading
+// still under way says so; both are put back after each test.
+let mockThread: { href: string; heard: string; issueKey?: string } | null = null
+let mockThreadRead = true
 jest.mock("components/issues/PartOfThread", () => ({
-  useThreadOfBill: (_bill: unknown, enabled: boolean) =>
-    enabled ? mockThread : null,
+  useThreadRead: (_bill: unknown, enabled: boolean) => ({
+    thread: enabled && mockThreadRead ? mockThread : null,
+    read: enabled && mockThreadRead
+  }),
   PartOfThread: ({
     bill,
     thread
@@ -275,6 +280,7 @@ describe("BillPageV2", () => {
     Object.assign(mockFlags, baseFlags)
     for (const path of Object.keys(mockDocs)) delete mockDocs[path]
     mockThread = null
+    mockThreadRead = true
     mockOtherSessionHearings = false
     mockPhone = false
     window.location.hash = ""
@@ -949,6 +955,99 @@ describe("BillPageV2", () => {
     const topic = screen.getByRole("link", { name: /Consumer protection/ })
     expect(topic).toHaveAttribute("target", "_blank")
     expect(topic.getAttribute("href")).toContain("/bills?")
+  })
+
+  describe("the topic tags under the summary", () => {
+    // In a committee under an issue (heard), and in one under none
+    // (newDraft, with House Ways and Means).
+    const tagged = (bill: Bill): Bill => ({
+      ...bill,
+      summary: "What the bill would do.",
+      topics: [{ category: "Commerce", topic: "Consumer protection" }]
+    })
+    const tag = () =>
+      screen.queryByRole("link", { name: /Consumer protection/ })
+
+    it("are shown, as they were, where the issues do not stand in for them", () => {
+      // Issue pages alone leave the tags be.
+      mockFlags.issuePages = true
+      const first = renderPage(tagged(heard))
+      expect(tag()).toBeInTheDocument()
+      expect(screen.getByText("text.topics")).toBeInTheDocument()
+      expect(screen.getByText("source.ai")).toBeInTheDocument()
+      first.unmount()
+
+      // And so does the issues flag without issue pages: no issue is named.
+      mockFlags.issuePages = false
+      mockFlags.issuesEverywhere = true
+      renderPage(tagged(heard))
+      expect(tag()).toBeInTheDocument()
+      expect(screen.getByText("source.ai")).toBeInTheDocument()
+    })
+
+    it("are left out where the issues stand in and the page names the bill's issue", () => {
+      mockFlags.issuePages = true
+      mockFlags.issuesEverywhere = true
+      // The reading of the thread is not waited for: the committee is enough.
+      mockThreadRead = false
+      const first = renderPage(tagged(heard))
+      expect(screen.getByTestId("part-of-thread")).toBeInTheDocument()
+      expect(tag()).not.toBeInTheDocument()
+      expect(screen.queryByText("text.topics")).not.toBeInTheDocument()
+      // The summary stays, and its source names the summary alone.
+      expect(screen.getByText("What the bill would do.")).toBeInTheDocument()
+      expect(screen.getByText("source.aiSummary")).toBeInTheDocument()
+      expect(screen.queryByText("source.ai")).not.toBeInTheDocument()
+      first.unmount()
+
+      // The Summary and text tab leaves them out too.
+      renderPage(tagged(heard), "text")
+      expect(screen.getByText("What the bill would do.")).toBeInTheDocument()
+      expect(tag()).not.toBeInTheDocument()
+    })
+
+    it("are left out where the issue comes from the bill's proposal", () => {
+      mockFlags.issuePages = true
+      mockFlags.issuesEverywhere = true
+      mockThread = {
+        href: "/issues/194/technology/5114/H78",
+        heard: "H78",
+        issueKey: "technology"
+      }
+      renderPage(tagged(newDraft))
+      expect(tag()).not.toBeInTheDocument()
+      expect(screen.getByText("source.aiSummary")).toBeInTheDocument()
+    })
+
+    it("stay on a bill with no issue, once its proposal has been looked for", () => {
+      mockFlags.issuePages = true
+      mockFlags.issuesEverywhere = true
+      // Not while the proposal is still being read: it may bring an issue.
+      mockThreadRead = false
+      const first = renderPage(tagged(newDraft))
+      expect(tag()).not.toBeInTheDocument()
+      first.unmount()
+
+      mockThreadRead = true
+      renderPage(tagged(newDraft))
+      expect(tag()).toHaveAttribute("target", "_blank")
+      expect(screen.getByText("text.topics")).toBeInTheDocument()
+      expect(screen.getByText("source.ai")).toBeInTheDocument()
+    })
+
+    it("leave no empty Summary on the Overview where a bill has tags and no summary", () => {
+      const tagsOnly = { ...tagged(heard), summary: undefined }
+      const first = renderPage(tagsOnly)
+      expect(screen.getByText("text.summaryTitle")).toBeInTheDocument()
+      expect(tag()).toBeInTheDocument()
+      first.unmount()
+
+      mockFlags.issuePages = true
+      mockFlags.issuesEverywhere = true
+      renderPage(tagsOnly)
+      expect(screen.queryByText("text.summaryTitle")).not.toBeInTheDocument()
+      expect(tag()).not.toBeInTheDocument()
+    })
   })
 
   it("opens the tab a link to a section of the long page names", () => {

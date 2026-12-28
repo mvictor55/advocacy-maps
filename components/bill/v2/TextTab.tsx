@@ -45,9 +45,17 @@ const BALLOT_SUMMARY_CHAR_LIMIT = 1000
 
 /**
  * The AI summary and the topics. Also the first thing on the Overview, as on
- * the page this one replaces, which opens with the summary.
+ * the page this one replaces, which opens with the summary. The topics are
+ * left out (`topics`) where the bill's issue stands in for them
+ * (keepsTopicTags in components/issues/threadOfBill.ts).
  */
-export function SummaryPanel({ bill }: { bill: Bill }) {
+export function SummaryPanel({
+  bill,
+  topics = true
+}: {
+  bill: Bill
+  topics?: boolean
+}) {
   const { t } = useTranslation("billPage")
   const [showFullSummary, setShowFullSummary] = useState(false)
   const isBallotMeasure =
@@ -58,7 +66,7 @@ export function SummaryPanel({ bill }: { bill: Bill }) {
     <PanelSection title={t("text.summaryTitle")} id="summary">
       {summary ? (
         <>
-          {!isBallotMeasure && <SmartDisclaimer />}
+          {!isBallotMeasure && <SmartDisclaimer tags={topics} />}
           {isBallotMeasure && summary.length > BALLOT_SUMMARY_CHAR_LIMIT ? (
             <Prose>
               {summary.slice(0, BALLOT_SUMMARY_CHAR_LIMIT)}…{" "}
@@ -89,7 +97,7 @@ export function SummaryPanel({ bill }: { bill: Bill }) {
       ) : (
         <Muted>{t("text.noSummary")}</Muted>
       )}
-      {bill.topics && bill.topics.length > 0 && (
+      {topics && bill.topics && bill.topics.length > 0 && (
         <div className="mt-3">
           <div className="fw-semibold small mb-1">{t("text.topics")}</div>
           <Topics>
@@ -101,16 +109,19 @@ export function SummaryPanel({ bill }: { bill: Bill }) {
           </Topics>
         </div>
       )}
-      {(summary || bill.topics?.length) && (
-        <SourceNote>{t("source.ai")}</SourceNote>
-      )}
+      {topics
+        ? (summary || bill.topics?.length) && (
+            <SourceNote>{t("source.ai")}</SourceNote>
+          )
+        : summary && <SourceNote>{t("source.aiSummary")}</SourceNote>}
     </PanelSection>
   )
 }
 
-/** Whether the bill has an AI summary or topics to show. */
-export const hasSummary = (bill: Bill) =>
-  Boolean(bill.summary || bill.topics?.length)
+/** Whether the bill has an AI summary or topics to show; a summary, where
+ * the topics are left out. */
+export const hasSummary = (bill: Bill, topics = true) =>
+  Boolean(bill.summary || (topics && bill.topics?.length))
 
 /**
  * The AI summary and topics, then the bill text as filed. The text MAPLE
@@ -120,10 +131,13 @@ export const hasSummary = (bill: Bill) =>
  */
 export function TextTab({
   bill,
-  summary = true
+  summary = true,
+  topics = true
 }: {
   bill: Bill
   summary?: boolean
+  /** Whether the summary shows the bill's topics (SummaryPanel). */
+  topics?: boolean
 }) {
   const { t } = useTranslation("billPage")
   const [showFullText, setShowFullText] = useState(false)
@@ -132,7 +146,7 @@ export function TextTab({
 
   return (
     <>
-      {summary && <SummaryPanel bill={bill} />}
+      {summary && <SummaryPanel bill={bill} topics={topics} />}
 
       <PanelSection title={t("text.textTitle")} id="text">
         <Muted className="small mb-2">{t("text.textNote")}</Muted>

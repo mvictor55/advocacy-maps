@@ -170,8 +170,15 @@ const BALLOT_SUMMARY_CHAR_LIMIT = 1000
 
 export const Summary = ({
   bill,
-  className
-}: BillProps & { className?: string }) => {
+  className,
+  topics = true
+}: BillProps & {
+  className?: string
+  /** Whether the bill's topic tags are shown under the summary. They are
+   * left out where the bill's issue stands in for them (keepsTopicTags in
+   * components/issues/threadOfBill.ts). */
+  topics?: boolean
+}) => {
   const [showBillDetails, setShowBillDetails] = useState(false)
   const [showFullSummary, setShowFullSummary] = useState(false)
   const handleShowBillDetails = () => setShowBillDetails(true)
@@ -271,7 +278,7 @@ export const Summary = ({
       {bill.summary !== undefined && bill.topics !== undefined ? (
         <>
           <hr className={`m-0 border-bottom border-2`} />
-          <SmartDisclaimer />
+          <SmartDisclaimer tags={topics} />
         </>
       ) : bill.summary !== undefined && isBallotMeasure ? (
         <>
@@ -314,11 +321,13 @@ export const Summary = ({
       ) : (
         <SummaryRow className="mx-1 mb-3">{bill.summary}</SummaryRow>
       )}
-      <SoftSmartTagRow className={`mx-0 my-1`} xs="auto">
-        {bill.topics?.map(t => (
-          <SoftSmartTag key={t.topic} topic={t} />
-        ))}
-      </SoftSmartTagRow>
+      {topics && (
+        <SoftSmartTagRow className={`mx-0 my-1`} xs="auto">
+          {bill.topics?.map(t => (
+            <SoftSmartTag key={t.topic} topic={t} />
+          ))}
+        </SoftSmartTagRow>
+      )}
     </SummaryContainer>
   )
 }
