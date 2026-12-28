@@ -415,7 +415,7 @@
     "latest": "latest step {{date}}",
     "renumbered_one": "It has had {{count}} bill number and is now {{bill}}.",
     "renumbered_other": "It has had {{count}} bill numbers and is now {{bill}}.",
-    "your_aside": "A committee set this aside, so it is unlikely to move this session. You can still write testimony on {{bill}}, or follow it in case it comes back.",
+    "your_aside": "This was set aside, so it is unlikely to move this session. You can still write testimony on {{bill}}, or follow it in case it comes back.",
     "your_law": "This is now law. You can follow it for anything the Legislature records next."
   },
   "money": {
@@ -548,14 +548,14 @@
       "passed": "The House, the Senate or both voted for it. It is not law yet.",
       "advanced": "A committee sent it on, or put a new draft in its place. It still needs votes in the House and Senate.",
       "waiting": "A committee has it, and no decision is on record. Some have not had a hearing yet.",
-      "aside": "A committee sent it to study or recommended against it. Bills set aside rarely come back in the same session."
+      "aside": "A committee sent it to study or recommended against it, or it was placed on file. Bills set aside rarely come back in the same session."
     },
     "means_over": {
       "law": "The Governor signed it, or it is now a chapter of the Acts.",
       "passed": "The House, the Senate or both voted for it, and no signing is on record.",
       "advanced": "A committee sent it on, or put a new draft in its place. It got no further before the session ended.",
       "waiting": "No committee decision was on record when the session ended.",
-      "aside": "A committee sent it to study or recommended against it."
+      "aside": "A committee sent it to study or recommended against it, or it was placed on file."
     },
     "clear": "Clear",
     "combines_one": "combines {{count}} bill",
