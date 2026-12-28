@@ -1,11 +1,21 @@
+import { query } from "../getStarted/hearings"
 import type { IndexedHearing } from "./catalog"
-import { proposalsFound } from "./searchProposals"
+import { readWithLater } from "./histories"
+import { proposalsFound, searchProposals } from "./searchProposals"
 
-// The search server is not reached here.
+// The search server is not reached here, nor are the bills' histories read.
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../hearing/hearing", () => ({
   fetchHearingData: jest.fn(),
   fetchTranscriptionData: jest.fn()
+}))
+jest.mock("../getStarted/hearings", () => ({
+  ...jest.requireActual("../getStarted/hearings"),
+  query: jest.fn()
+}))
+jest.mock("./histories", () => ({
+  ...jest.requireActual("./histories"),
+  readWithLater: jest.fn()
 }))
 
 const hearing = (
@@ -87,5 +97,100 @@ describe("proposalsFound", () => {
     expect(proposalsFound(["H2"], [hearing(1, "X99", ["H2"])], bills)).toEqual(
       []
     )
+  })
+})
+
+describe("searchProposals", () => {
+  type Search = { collection: string; q: string; query_by?: string }
+  const asked = jest.mocked(query)
+  /** The titles and the summaries that have each word, by bill. */
+  const serve = (
+    titles: Record<string, string[]>,
+    summaries: Record<string, string[]> = {}
+  ) =>
+    asked.mockImplementation(async searches =>
+      (searches as Search[]).map(search => {
+        const ids =
+          search.collection === "hearings"
+            ? []
+            : (search.query_by === "summary" ? summaries : titles)[search.q] ??
+              []
+        return {
+          found: ids.length,
+          hits:
+            search.collection === "hearings"
+              ? [
+                  {
+                    document: {
+                      eventId: 1,
+                      startsAt: 1000,
+                      committeeCode: "J28",
+                      agendaTopics: [],
+                      billNumbers: ["H1", "H2", "H3"]
+                    }
+                  }
+                ]
+              : ids.map(id => ({
+                  document: { number: id, title: bills.get(id)?.title }
+                }))
+        } as any
+      })
+    )
+  const searched = () =>
+    (asked.mock.calls[0][0] as Search[]).map(search => [
+      search.query_by,
+      search.q
+    ])
+
+  beforeEach(() => {
+    asked.mockReset()
+    jest.mocked(readWithLater).mockResolvedValue(bills as any)
+  })
+
+  it("finds what the words that mean the same find, the words typed first", async () => {
+    serve({ firearms: ["H3"], guns: ["H2"], firearm: ["H3"] })
+    const found = await searchProposals(194, "Guns")
+    expect(searched()).toEqual([
+      ["numberVariants,title", "guns"],
+      ["numberVariants,title", "firearms"],
+      ["numberVariants,title", "firearm"],
+      ["numberVariants,title", "gun"],
+      ["summary", "guns"],
+      ["summary", "firearms"],
+      ["summary", "firearm"],
+      ["summary", "gun"]
+    ])
+    expect(found.q).toBe("Guns")
+    expect(
+      found.hits.map(hit => [hit.proposal.id, hit.issueKey, hit.named])
+    ).toEqual([
+      ["H2", "housing", true],
+      ["H3", "housing", true]
+    ])
+  })
+
+  it("keeps apart what only a summary has, under any of the words", async () => {
+    serve({ childcare: ["H2"] }, { "child care": ["H2", "H3"] })
+    const found = await searchProposals(194, "daycare")
+    expect(found.hits.map(hit => [hit.proposal.id, hit.named])).toEqual([
+      ["H2", true],
+      ["H3", false]
+    ])
+  })
+
+  it("leaves small words out of what it asks", async () => {
+    serve({ "protect ponds": ["H2"] })
+    const found = await searchProposals(194, "protect the ponds")
+    expect(searched()).toEqual([
+      ["numberVariants,title", "protect ponds"],
+      ["summary", "protect ponds"]
+    ])
+    expect(found.hits.map(hit => hit.proposal.id)).toEqual(["H2"])
+  })
+
+  it("asks nothing where only small words were typed", async () => {
+    const found = await searchProposals(194, "the")
+    expect(asked).not.toHaveBeenCalled()
+    expect(found).toMatchObject({ q: "the", hits: [], failed: false })
   })
 })

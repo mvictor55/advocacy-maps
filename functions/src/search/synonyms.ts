@@ -29,14 +29,16 @@ export const legislativeSynonymItems: SynonymItemSchema[] = [
   multiWay("firearms", "firearm", "gun", "guns"),
   multiWay("educators", "educator", "teacher", "teachers"),
   multiWay("cannabis", "marijuana", "marihuana"),
+  oneWay("weed", "cannabis", "marijuana"),
   oneWay("doctor", "physician"),
   oneWay("doctors", "physicians", "physician"),
   ...["senior citizens", "seniors", "elders", "older adults"].map(root =>
     oneWay(root, "elderly")
   ),
   multiWay("alcohol", "liquor", "alcoholic beverages", "alcoholic beverage"),
-  ...["child care", "daycare", "day care"].map(root =>
-    oneWay(root, "childcare")
+  oneWay("child care", "childcare"),
+  ...["daycare", "day care"].map(root =>
+    oneWay(root, "childcare", "child care")
   ),
   oneWay("healthcare", "health care"),
   multiWay(
@@ -48,6 +50,7 @@ export const legislativeSynonymItems: SynonymItemSchema[] = [
   ),
   multiWay("mbta", "massachusetts bay transportation authority"),
   oneWay("public transit", "mbta"),
+  oneWay("the t", "mbta", "public transit"),
   ...["servicemember", "service member"].map(root =>
     oneWay(root, "veteran", "veterans")
   ),

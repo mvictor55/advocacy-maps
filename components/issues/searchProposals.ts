@@ -9,18 +9,21 @@ import {
 import type { HearingRecord } from "./catalog"
 import { readWithLater } from "./histories"
 import { listProposals, Proposal } from "./proposals"
+import { searchesFor } from "./searchWords"
 
 /**
  * A search across every issue: the proposals whose bills match some words.
  *
  * The words are looked for in the bill search the rest of the site uses, by
- * bill number and title, and then in MAPLE's summaries. A summary is written
- * by AI and mentions much that a bill is not about, so what only a summary
- * matches is kept apart. Each bill found is then followed to the proposal it
- * is part of, under whatever number that proposal has now (threads.ts), and
- * to the hearing and the issue it was heard under. A bill no committee has
- * heard is under the issue of the committee that has it; one no issue's
- * committee has is listed apart.
+ * bill number and title, and then in MAPLE's summaries: the words typed,
+ * without the small ones, and then the words that mean the same
+ * (searchWords.ts). A summary is written by AI and mentions much that a bill
+ * is not about, so what only a summary matches is kept apart. Each bill
+ * found is then followed to the proposal it is part of, under whatever
+ * number that proposal has now (threads.ts), and to the hearing and the
+ * issue it was heard under. A bill no committee has heard is under the issue
+ * of the committee that has it; one no issue's committee has is listed
+ * apart.
  */
 export type ProposalHit = {
   proposal: Proposal
@@ -51,6 +54,16 @@ const MENTIONED = 40
 const UNPLACED = 8
 
 type Found = { number: string; title: string }
+
+/** The bills several searches found, each once, those of the first search
+ * first. */
+const billsOf = (results: { hits?: { document: Found }[] }[]) => {
+  const seen = new Set<string>()
+  return results
+    .flatMap(result => result.hits ?? [])
+    .map(hit => hit.document)
+    .filter(bill => !seen.has(bill.number) && seen.add(bill.number))
+}
 
 /**
  * The proposals that have any of the bills found, the best match first.
@@ -114,41 +127,46 @@ export async function searchProposals(
 ): Promise<ProposalSearch> {
   const q = words.trim().slice(0, 200)
   const none = { q, hits: [], bills: [], more: false, failed: false }
-  if (!q) return none
+  // The words typed, then the words that mean the same.
+  const asked = searchesFor(q)
+  if (asked.length === 0) return none
   try {
     const search = {
       collection: "bills",
-      q,
       filter_by: `court:=${court}`,
       include_fields: "number,title",
       // Every word is looked for; none is dropped to find more.
       drop_tokens_threshold: 0
     }
-    const [titles, summaries] = await query<Found>([
-      {
+    const results = await query<Found>([
+      ...asked.map(words => ({
         ...search,
+        q: words,
         query_by: "numberVariants,title",
         query_by_weights: "8,4",
         // "rent" is not a misspelling of "sent".
         min_len_1typo: 6,
         per_page: NAMED
-      },
-      {
+      })),
+      ...asked.map(words => ({
         ...search,
+        q: words,
         query_by: "summary",
         // The words themselves, not words that start or are spelled like them.
         prefix: false,
         num_typos: 0,
         per_page: MENTIONED
-      }
+      }))
     ])
-    const byTitle = (titles.hits ?? []).map(hit => hit.document)
+    const titles = results.slice(0, asked.length)
+    const everyTitle = billsOf(titles)
+    const byTitle = everyTitle.slice(0, NAMED)
     const named = new Set(byTitle.map(bill => bill.number))
     const found = [
       ...byTitle,
-      ...(summaries.hits ?? [])
-        .map(hit => hit.document)
+      ...billsOf(results.slice(asked.length))
         .filter(bill => !named.has(bill.number))
+        .slice(0, MENTIONED)
     ]
     if (found.length === 0) return none
     const ids = found.map(bill => bill.number)
@@ -179,7 +197,9 @@ export async function searchProposals(
         .filter(bill => !placed.has(bill.number))
         .slice(0, UNPLACED)
         .map(bill => ({ id: bill.number, title: bill.title.trim() })),
-      more: titles.found > byTitle.length,
+      more:
+        everyTitle.length > byTitle.length ||
+        titles.some(result => result.found > (result.hits ?? []).length),
       failed: false
     }
   } catch {

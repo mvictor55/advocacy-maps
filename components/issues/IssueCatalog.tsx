@@ -41,6 +41,7 @@ import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { ProposalSearch } from "./searchProposals"
+import { hasWords, searchesFor } from "./searchWords"
 import { SessionNote, SessionSwitch } from "./SessionNote"
 import {
   catalogHref,
@@ -504,19 +505,24 @@ function SearchResults({
   const { q, hits, bills, more, failed } = search
   const byName = hits.filter(hit => hit.named)
   const mentions = hits.filter(hit => !hit.named)
-  const words = q.toLowerCase().split(/\W+/).filter(Boolean)
-  // An issue whose name or line has the words is an answer in itself.
-  const named = issues.filter(({ key }) => {
-    const text = `${t(`catalog.issues.${key}`)} ${t(
-      `catalog.hints.${key}`
-    )}`.toLowerCase()
-    return words.length > 0 && words.every(word => text.includes(word))
-  })
+  // An issue whose name or line has the words, or words that mean the same,
+  // is an answer in itself.
+  const searches = searchesFor(q)
+  const named = issues.filter(({ key }) =>
+    hasWords(
+      `${t(`catalog.issues.${key}`)} ${t(`catalog.hints.${key}`)}`,
+      searches
+    )
+  )
   const issueOf = new Map(
     hits.map(hit => [hit.proposal, hit.issueKey] as const)
   )
   const hrefOf = (proposal: Proposal) =>
     proposalHref(court, issueOf.get(proposal) as IssueKey, proposal)
+  const issueNameOf = (proposal: Proposal) =>
+    t(`catalog.issues.${issueOf.get(proposal)}`)
+  // What only the summaries match is the answer where no title matches.
+  const onlyMentions = byName.length === 0 && mentions.length > 0
   // The bills page keeps its search in its address in these names.
   const billsHref = `/bills?${new URLSearchParams({
     "bills[query]": q,
@@ -527,6 +533,8 @@ function SearchResults({
       <Heading id="results-title">
         {failed
           ? t("search.failed")
+          : onlyMentions
+          ? t("search.mentioned", { count: mentions.length, q })
           : t("search.found", { count: byName.length, q })}
       </Heading>
       {named.length > 0 && (
@@ -544,22 +552,37 @@ function SearchResults({
           court={court}
           proposals={byName.map(hit => hit.proposal)}
           hrefOf={hrefOf}
+          issueOf={issueNameOf}
           found={q}
           label={t("list.label")}
         />
       )}
-      {mentions.length > 0 && (
-        <Mentions open={byName.length === 0}>
-          <summary>
-            {t("search.mentions", { count: mentions.length, q })}
-          </summary>
+      {onlyMentions ? (
+        <>
+          <Line className="mt-2">{t("search.mentioned_note")}</Line>
           <ProposalRows
             court={court}
             proposals={mentions.map(hit => hit.proposal)}
             hrefOf={hrefOf}
+            issueOf={issueNameOf}
             label={t("search.mentions_label")}
           />
-        </Mentions>
+        </>
+      ) : (
+        mentions.length > 0 && (
+          <Mentions>
+            <summary>
+              {t("search.mentions", { count: mentions.length })}
+            </summary>
+            <ProposalRows
+              court={court}
+              proposals={mentions.map(hit => hit.proposal)}
+              hrefOf={hrefOf}
+              issueOf={issueNameOf}
+              label={t("search.mentions_label")}
+            />
+          </Mentions>
+        )
       )}
       {bills.length > 0 && (
         <>

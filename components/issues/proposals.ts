@@ -1,4 +1,5 @@
 import type { IndexedHearing } from "./catalog"
+import { sameMeaning, withoutSmallWords } from "./searchWords"
 import { shortTitle } from "./shortTitle"
 import { Stage, stageOf } from "./stage"
 import { End, endIn, Standing, STANDINGS, standingOf } from "./standing"
@@ -236,33 +237,48 @@ const wordsOf = (text: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
 
+/** What a search looks for: its words without the small ones, and the same
+ * with the words that mean the same (searchWords.ts). */
+const lookedFor = (words: string[]) =>
+  [words, ...sameMeaning(words)]
+    .map(withoutSmallWords)
+    .filter(list => list.length > 0)
+
+/** Whether some text has every word of one of the lists, each at the start
+ * of a word. */
+const hasEvery = (text: string, lists: string[][]) => {
+  const own = wordsOf(text)
+  return lists.some(list =>
+    list.every(word => own.some(w => w.startsWith(word)))
+  )
+}
+
 /** Whether a proposal's name, the names it was heard under or its numbers
- * have every word of a search, each at the start of a word. */
+ * have every word of a search, or words that mean the same, each at the
+ * start of a word. Small words are passed over, unless nothing else has
+ * been typed yet: the list narrows as its reader types. */
 export function matches(proposal: Proposal, text: string) {
   const words = wordsOf(text)
   if (words.length === 0) return true
-  const own = wordsOf(
+  const typed = withoutSmallWords(words).length > 0 ? [] : [words]
+  return hasEvery(
     [
       proposal.title,
       ...proposal.heardAs.map(bill => bill.title),
       ...proposal.numbers
-    ].join(" ")
+    ].join(" "),
+    [...typed, ...lookedFor(words)]
   )
-  return words.every(word => own.some(w => w.startsWith(word)))
 }
 
 /** Of the bills a proposal was heard as, the first whose title has the
  * search's words where the proposal's own name does not: why it is in the
  * results. */
 export function matchedAs(proposal: Proposal, text: string) {
-  const words = wordsOf(text)
-  if (words.length === 0) return null
-  const has = (title: string) => {
-    const own = wordsOf(title)
-    return words.every(word => own.some(w => w.startsWith(word)))
-  }
-  if (has(proposal.title)) return null
-  return proposal.heardAs.find(bill => has(bill.title)) ?? null
+  const lists = lookedFor(wordsOf(text))
+  if (lists.length === 0) return null
+  if (hasEvery(proposal.title, lists)) return null
+  return proposal.heardAs.find(bill => hasEvery(bill.title, lists)) ?? null
 }
 
 /** How many proposals stand at each point. */
