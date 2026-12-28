@@ -5,12 +5,12 @@ import type { TopicKey } from "../homepage/TopicChips"
 import { hearingHref, issueHref } from "./catalog"
 import { catalogHref } from "./session"
 
-const Nav = styled.nav`
+export const Nav = styled.nav`
   margin: 1rem 0 0.25rem;
   font-size: 0.9375rem;
 `
 
-const Steps = styled.ol`
+export const Steps = styled.ol`
   list-style: none;
   margin: 0;
   padding: 0;

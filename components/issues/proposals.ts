@@ -257,7 +257,10 @@ const hasEvery = (text: string, lists: string[][]) => {
  * have every word of a search, or words that mean the same, each at the
  * start of a word. Small words are passed over, unless nothing else has
  * been typed yet: the list narrows as its reader types. */
-export function matches(proposal: Proposal, text: string) {
+export function matches(
+  proposal: Pick<Proposal, "title" | "heardAs" | "numbers">,
+  text: string
+) {
   const words = wordsOf(text)
   if (words.length === 0) return true
   const typed = withoutSmallWords(words).length > 0 ? [] : [words]

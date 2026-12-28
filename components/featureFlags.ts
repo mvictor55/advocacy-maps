@@ -84,7 +84,10 @@ export const FeatureFlags = z.object({
    * page with ways on. Off there until they are released. */
   livePagePolish: z.boolean().default(false),
   /** Legislature Wrapped: a recap of the laws a session made */
-  legislatureWrapped: z.boolean().default(false)
+  legislatureWrapped: z.boolean().default(false),
+  /** A page for each committee that has bills, a list of them at
+   * /committees, and committee names that open them (docs/committee-pages.md). */
+  committeePages: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -126,7 +129,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issueNeeds: true,
     livePagePolish: true,
     formLetterGroups: true,
-    legislatureWrapped: true
+    legislatureWrapped: true,
+    committeePages: true
   },
   production: {
     testimonyDiffing: false,
@@ -157,7 +161,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issueNeeds: false,
     livePagePolish: false,
     formLetterGroups: false,
-    legislatureWrapped: false
+    legislatureWrapped: false,
+    committeePages: false
   },
   test: {
     testimonyDiffing: false,
@@ -188,7 +193,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issueNeeds: false,
     livePagePolish: false,
     formLetterGroups: false,
-    legislatureWrapped: true
+    legislatureWrapped: true,
+    committeePages: false
   }
 }
 

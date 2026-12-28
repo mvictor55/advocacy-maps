@@ -2,6 +2,7 @@ import Link from "next/link"
 import { AnchorHTMLAttributes, forwardRef, PropsWithChildren } from "react"
 import { BillTopic, CurrentCommittee } from "../functions/src/bills/types"
 import { Testimony } from "components/db/testimony"
+import { mayHavePage } from "./committees/pages"
 import { Bill, MemberContent } from "./db"
 import { useFlags } from "./featureFlags"
 import { formatBillId } from "./formatting"
@@ -84,6 +85,9 @@ export const maple = {
     `/bills/${court}/${id}`,
   legislator: ({ court, memberCode }: { court: number; memberCode: string }) =>
     `/legislators/${court}/${memberCode}`,
+  committees: () => `/committees`,
+  committee: ({ court, code }: { court: number; code: string }) =>
+    `/committees/${court}/${code}`,
   conferences: () => `/conferences`,
   conferenceExplorer: () => `/conferences/explorer`,
   conferenceTutorial: () => `/conferences/tutorial`,
@@ -136,8 +140,33 @@ export function externalBillLink(bill: Bill) {
   return <External href={url}>{formatBillId(bill.id)}</External>
 }
 
-export function committeeURL(CommitteeCode: string) {
-  return `https://malegislature.gov/Committees/Detail/${CommitteeCode}`
+/** A committee's page on the legislature's site: as it is now, or as it was
+ * in a session that is named. */
+export function committeeURL(CommitteeCode: string, court?: number) {
+  return `https://malegislature.gov/Committees/Detail/${CommitteeCode}${
+    court ? `/${court}` : ""
+  }`
+}
+
+/**
+ * A committee's name as a link: to MAPLE's own page for it where those pages
+ * are on (the `committeePages` flag) and the committee can have one
+ * (committees/pages.ts), and otherwise to its page on the legislature's
+ * site, as before. Pass `known={false}` for a committee the page knows has
+ * no bills, and so no page here.
+ */
+export function CommitteeLink({
+  court,
+  code,
+  known = true,
+  children
+}: PropsWithChildren<{ court: number; code: string; known?: boolean }>) {
+  const { committeePages } = useFlags()
+  return committeePages && known && mayHavePage(court, code) ? (
+    <Internal href={maple.committee({ court, code })}>{children}</Internal>
+  ) : (
+    <External href={committeeURL(code)}>{children}</External>
+  )
 }
 
 export function committeeLink(

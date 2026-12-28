@@ -31,14 +31,16 @@ const AT_ONCE = 8
 const MAX_STEPS = 5
 
 /** A field as the REST API writes it; only the kinds read here. */
-type Value = {
+export type Value = {
   stringValue?: string
   /** A whole number, which the API writes as a string. */
   integerValue?: string
+  timestampValue?: string
+  booleanValue?: boolean
   mapValue?: { fields?: Fields }
   arrayValue?: { values?: Value[] }
 }
-type Fields = Record<string, Value | undefined>
+export type Fields = Record<string, Value | undefined>
 
 /** A bill's document as the REST API returns it. */
 export type RestDocument = { name: string; fields?: Fields }
@@ -49,7 +51,7 @@ type Read = { found?: RestDocument }
 
 /** Where the documents are, as a web address and as the path the API names
  * them by. The emulator is used where the SDK uses it (firebase.ts). */
-function database() {
+export function database() {
   const emulated =
     process.env.NODE_ENV !== "production" &&
     ["1", "true"].includes(process.env.NEXT_PUBLIC_USE_EMULATOR ?? "")

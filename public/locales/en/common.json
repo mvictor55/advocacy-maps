@@ -151,6 +151,7 @@
     "browseTestimony": "Browse Testimony",
     "closeNavMenu": "Close Navigation Menu",
     "closeProfileMenu": "Close Profile Menu",
+    "committees": "Committees",
     "communicatingWithLegislators": "Communicating with Legislators",
     "editProfile": "Edit Profile",
     "faq": "FAQ",
@@ -286,6 +287,7 @@
     "admin": "Admin",
     "ballotQuestion": "Ballot Question",
     "bill": "Bill",
+    "committee": "Committee",
     "conference": "Conference Committee",
     "conferences": "Conference Committees",
     "conference_explorer": "Conference Explorer",
@@ -321,6 +323,7 @@
   "head": {
     "bill_title": "{{billNumber}}: {{title}}",
     "bill_description": "Read testimony on {{billNumber}}, {{title}}, and submit your own to the Massachusetts Legislature.",
+    "committee_description": "{{name}}, {{session}} session. {{what}} See its members, hearings, bills and votes.",
     "conference_title": "{{name}} Conference Committee ({{bills}})",
     "conference_description": "See the open questions between the House and Senate versions of {{title}}, who the conferees are, and how to share your input.",
     "conference_description_not_covered": "See who is negotiating the final version of {{title}} in conference committee.",

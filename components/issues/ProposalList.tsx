@@ -22,9 +22,9 @@ import { StandingMark } from "./StandingMark"
 const TOOLS_FROM = 9
 
 /** How many proposals show at first, and how many more at a time. */
-const STEP = 25
+export const STEP = 25
 
-const Tools = styled.div`
+export const Tools = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -43,7 +43,7 @@ const Tools = styled.div`
   }
 `
 
-const Search = styled.input`
+export const Search = styled.input`
   width: 100%;
   min-height: 2.875rem;
   padding: 0.5rem 0.875rem;
@@ -63,7 +63,7 @@ const Search = styled.input`
 `
 
 /** Two choices side by side, one always on. */
-const Scope = styled.div`
+export const Scope = styled.div`
   display: flex;
   padding: 0.1875rem;
   background: var(--maple-surface-muted);
@@ -169,7 +169,7 @@ const Showing = styled.p`
   }
 `
 
-const TextButton = styled.button`
+export const TextButton = styled.button`
   padding: 0;
   font: inherit;
   font-weight: 600;
@@ -185,7 +185,7 @@ const TextButton = styled.button`
   }
 `
 
-const Rows = styled.ul`
+export const Rows = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
@@ -195,7 +195,7 @@ const Rows = styled.ul`
   overflow: hidden;
 `
 
-const Row = styled.li`
+export const Row = styled.li`
   position: relative;
   display: grid;
   gap: 0.5rem 1.5rem;
@@ -217,7 +217,7 @@ const Row = styled.li`
 
 /** The proposal's name. Its link covers the row, so the whole row opens the
  * proposal. */
-const Name = styled.h3`
+export const Name = styled.h3`
   margin: 0;
   font-family: var(--maple-font-body);
   font-size: 1.0625rem;
@@ -246,7 +246,7 @@ const Name = styled.h3`
   }
 `
 
-const Meta = styled.p`
+export const Meta = styled.p`
   margin: 0.125rem 0 0;
   font-size: 0.875rem;
   line-height: 1.45;
@@ -258,7 +258,7 @@ const Meta = styled.p`
   }
 `
 
-const More = styled.button`
+export const More = styled.button`
   display: block;
   width: 100%;
   min-height: 3rem;
@@ -278,7 +278,7 @@ const More = styled.button`
   }
 `
 
-const Empty = styled.p`
+export const Empty = styled.p`
   margin: 0;
   padding: 1.5rem 1.25rem;
   color: var(--maple-text-body);
