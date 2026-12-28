@@ -3,7 +3,7 @@
     "bills": "Bills"
   },
   "header": {
-    "court": "{{courtOrdinal}} General Court",
+    "session": "{{session}} session",
     "latestAction": "Latest action",
     "latestActionTooltip": "As recorded by the Legislature on {{date}}",
     "noHistory": "The Legislature has recorded no actions on this bill yet.",
@@ -206,7 +206,7 @@
       "inPart": "in part",
       "supersededBy": "Continues as",
       "sentToStudy": "Sent to study (presumed dead)",
-      "deadAtDissolution": "Died when the {{court}}th General Court ended",
+      "deadAtDissolution": "Died when the {{session}} session ended",
       "placedOnFile": "Placed on file",
       "adverseReport": "Reported “ought not to pass”",
       "vetoed": "Vetoed by the Governor",
@@ -352,6 +352,6 @@
   },
   "head": {
     "title": "{{bill}}: {{title}} | {{maple}}",
-    "description": "{{bill}}, {{court}} General Court: {{status}}. {{title}}"
+    "description": "{{bill}}, {{session}} session: {{status}}. {{title}}"
   }
 }

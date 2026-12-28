@@ -19,7 +19,7 @@ import { splitTerms, TextPart } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import { Outcome, OUTCOMES, progressRank } from "./outcome"
 import { SessionNote } from "./SessionNote"
-import { catalogHref, sessionOver } from "./session"
+import { catalogHref, sessionOver, sessionYears } from "./session"
 import { Term } from "./Term"
 import type {
   BillGroup,
@@ -533,7 +533,9 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
   return (
     <PageColumn>
       <Header>
-        <Eyebrow>{t("eyebrow", { court: issue.court })}</Eyebrow>
+        <Eyebrow>
+          {t("eyebrow", { session: sessionYears(issue.court) })}
+        </Eyebrow>
         <Title>{issue.name}</Title>
         <Lead>{issue.description}</Lead>
         <SessionNote

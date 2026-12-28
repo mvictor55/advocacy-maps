@@ -18,7 +18,10 @@ import { Col, Row } from "../../bootstrap"
 import { ResultCount } from "../ResultCount"
 import { pathToSearchState, searchStateToUrl } from "../routingHelpers"
 import { SearchContainer } from "../SearchContainer"
+import { CollapsibleRefinements } from "../CollapsibleRefinements"
 import { SortBy, SortByWithConfigurationItem } from "../SortBy"
+import { useTagLabels } from "../tagLabels"
+import { useFlags } from "../../featureFlags"
 import { RefinementPanel, RefinementPanelConfig } from "./RefinementPanel"
 import { VirtualRefinements } from "./VirtualRefinements"
 import { ResultsPane } from "./ResultsPane"
@@ -89,6 +92,8 @@ export const SearchPage = <TRecord extends Hit>({
   searchParameters
 }: SearchPageProps<TRecord>) => {
   const { t } = useTranslation("search")
+  const { livePagePolish } = useFlags()
+  const tagLabels = useTagLabels(currentRefinementsProps.transformItems)
   const sortByItems = useMemo<SortByWithConfigurationItem[]>(
     () =>
       sortOptions.map(({ labelKey, ...opts }) => ({
@@ -161,7 +166,21 @@ export const SearchPage = <TRecord extends Hit>({
                   <SortBy items={sortByItems} />
                   {filterToggle}
                 </RefinementToolbar>
-                <CurrentRefinements {...currentRefinementsProps} />
+                {/* The filters in plain words, drawn as Browse Bills draws
+                    its own; InstantSearch's own tags where that is off. */}
+                {livePagePolish ? (
+                  <CollapsibleRefinements
+                    includedAttributes={
+                      currentRefinementsProps.includedAttributes
+                    }
+                    excludedAttributes={
+                      currentRefinementsProps.excludedAttributes
+                    }
+                    transformItems={tagLabels}
+                  />
+                ) : (
+                  <CurrentRefinements {...currentRefinementsProps} />
+                )}
               </ControlsBar>
               <Row>
                 <Col

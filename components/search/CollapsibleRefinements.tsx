@@ -33,7 +33,7 @@ export const CollapsibleRefinements = (props: UseCurrentRefinementsProps) => {
       <ul className="ais-CurrentRefinements-list">
         {items.map(item => (
           <RefinementGroup
-            key={[item.indexName, item.label].join("/")}
+            key={[item.indexName, item.attribute].join("/")}
             item={item}
           />
         ))}
@@ -112,9 +112,12 @@ const RefinementGroup = ({ item }: { item: Item }) => {
 
   return (
     <li ref={ref} className="ais-CurrentRefinements-item">
-      <span className="ais-CurrentRefinements-label">
-        {capitalize(item.label)}:{" "}
-      </span>
+      {/* A filter that is one phrase ("Has video") has no name before it. */}
+      {item.label && (
+        <span className="ais-CurrentRefinements-label">
+          {capitalize(item.label)}:{" "}
+        </span>
+      )}
       {visible.map(refinement => (
         <span
           key={refinement.label}

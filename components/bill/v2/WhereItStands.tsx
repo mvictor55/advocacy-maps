@@ -10,6 +10,7 @@ import {
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
 import { Bill } from "components/db"
 import { formatBillId } from "components/formatting"
+import { sessionYears } from "components/issues/session"
 import { Internal, maple } from "components/links"
 import Link from "next/link"
 import { useTranslation } from "next-i18next"
@@ -214,7 +215,13 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
         </>
       )
     case "deadAtDissolution":
-      return <>{t("stands.status.deadAtDissolution", { court })}</>
+      return (
+        <>
+          {t("stands.status.deadAtDissolution", {
+            session: sessionYears(court)
+          })}
+        </>
+      )
     case "placedOnFile":
       return <Term id="placedOnFile">{t("stands.status.placedOnFile")}</Term>
     case "adverseReport":
@@ -490,7 +497,9 @@ export function useStandsSummary(bill: Bill): {
         : s.key === "supersededBy"
         ? `${t("stands.status.supersededBy")} ${bill_}`
         : s.key === "deadAtDissolution"
-        ? t("stands.status.deadAtDissolution", { court: bill.court })
+        ? t("stands.status.deadAtDissolution", {
+            session: sessionYears(bill.court)
+          })
         : s.key === "inConference"
         ? t("stands.status.inConference", { date: formatHistoryDate(s.date) })
         : t(`stands.status.${s.key}`)

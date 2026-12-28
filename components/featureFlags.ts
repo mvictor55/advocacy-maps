@@ -54,7 +54,12 @@ export const FeatureFlags = z.object({
   districtProfile: z.boolean().default(false),
   /** Cosign someone's testimony on a bill. Cloud Functions accept one only
    * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
-  billCosigns: z.boolean().default(false)
+  billCosigns: z.boolean().default(false),
+  /** Small fixes to pages the live site shows today: plain words on the
+   * search pages' filter tags, the BETA tag's colours, the hearing page's
+   * title and bill numbers, and a page-not-found page with ways on. Off
+   * there until they are released. */
+  livePagePolish: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -89,7 +94,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: true,
     legislatorAddressLookup: true,
     districtProfile: true,
-    billCosigns: true
+    billCosigns: true,
+    livePagePolish: true
   },
   production: {
     testimonyDiffing: false,
@@ -113,7 +119,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: false,
     legislatorAddressLookup: false,
     districtProfile: false,
-    billCosigns: false
+    billCosigns: false,
+    livePagePolish: false
   },
   test: {
     testimonyDiffing: false,
@@ -137,7 +144,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: false,
     legislatorAddressLookup: false,
     districtProfile: false,
-    billCosigns: false
+    billCosigns: false,
+    livePagePolish: false
   }
 }
 

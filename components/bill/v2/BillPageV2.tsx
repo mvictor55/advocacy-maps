@@ -44,7 +44,7 @@ import {
 import { usePhoneWidth } from "./usePhoneWidth"
 import { useStandsSummary } from "./WhereItStands"
 import { formatBillId } from "components/formatting"
-import { courtOrdinal } from "components/lobbying/sessions"
+import { sessionYears } from "components/issues/session"
 
 const Page = styled(Container)`
   padding-top: var(--maple-space-lg);
@@ -146,7 +146,7 @@ function BillPageBody({
   })
   const description = t("billPage:head.description", {
     bill: formatBillId(bill.id),
-    court: courtOrdinal(bill.court),
+    session: sessionYears(bill.court),
     status: summary.text,
     title: truncate(bill.content.Title, 160)
   })
@@ -251,7 +251,9 @@ function BillPageBody({
       {isPendingUpgrade && <PendingUpgradeBanner />}
       {!isCurrentCourt(bill.court) && (
         <PageBanner>
-          {t("bill.old_session", { billCourt: bill.court })}
+          {t("bill.old_session_years", {
+            session: sessionYears(bill.court)
+          })}
         </PageBanner>
       )}
       {isBallotMeasure && (

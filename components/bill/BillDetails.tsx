@@ -14,6 +14,7 @@ import { BillProps } from "./types"
 import { Back } from "components/shared/CommonComponents"
 import { useFlags } from "components/featureFlags"
 import { PartOfThread } from "components/issues/PartOfThread"
+import { sessionYears } from "components/issues/session"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { ConferenceBanner } from "components/conference/ConferenceBanner"
@@ -46,7 +47,12 @@ export const BillDetails = ({
       {isPendingUpgrade && <PendingUpgradeBanner />}
       {!isCurrentCourt(bill.court) && (
         <PageBanner>
-          {t("bill.old_session", { billCourt: bill.court })}
+          {/* The session by its years; its number where that is off. */}
+          {flags.livePagePolish
+            ? t("bill.old_session_years", {
+                session: sessionYears(bill.court)
+              })
+            : t("bill.old_session", { billCourt: bill.court })}
         </PageBanner>
       )}
       {isBallotMeasure && (
