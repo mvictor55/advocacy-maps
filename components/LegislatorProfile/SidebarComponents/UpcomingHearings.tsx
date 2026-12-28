@@ -8,6 +8,7 @@ import { SidebarBlock, SidebarLink, SidebarTitle } from "../LegislatorSidebar"
 import { useUpcomingEvents } from "components/db/events"
 import { EventData } from "components/HearingsScheduled"
 import { formatDate } from "components/HearingsScheduled/dateUtils"
+import { Internal, maple } from "components/links"
 
 const EventBlock = styled.div`
   border-bottom: 1px solid #b8c0c9;
@@ -25,6 +26,15 @@ const EventTitle = styled.div`
   color: #212529;
   font-weight: 600;
   text-decoration: none;
+
+  a {
+    color: inherit;
+  }
+`
+
+const NoEvents = styled.div`
+  font-size: 12px;
+  color: #6c757d;
 `
 
 const EventLocation = styled.div`
@@ -82,20 +92,24 @@ export function UpcomingHearings({ committeeList }: { committeeList: any[] }) {
   return (
     <SidebarBlock className="mb-2">
       <SidebarTitle className={`my-1`}>{t("upcomingHearings")}</SidebarTitle>
-      {legislatorEvents ? (
+      {legislatorEvents.length > 0 ? (
         <>
           {legislatorEvents.slice(0, 3).map(e => (
             <EventBlock key={e.id}>
               <EventDate>
                 {e.month} {e.date} {" · "} {e.time}
               </EventDate>
-              <EventTitle>{e.name}</EventTitle>
+              <EventTitle>
+                <Internal href={maple.hearing({ eventId: e.id })}>
+                  {e.name}
+                </Internal>
+              </EventTitle>
               <EventLocation>{e.location}</EventLocation>
             </EventBlock>
           ))}
         </>
       ) : (
-        <div>{t("noEvents")}</div>
+        events && <NoEvents>{t("noEvents")}</NoEvents>
       )}
       <Col>
         <SidebarLink href="/hearings">

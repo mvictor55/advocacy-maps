@@ -112,6 +112,42 @@ export const StyledSubsectionTable = styled.table`
   border-collapse: collapse;
   text-align: left;
   background-color: white;
+
+  /* On a phone each row becomes a short stack, so nothing is cut off. */
+  @media (max-width: 575.98px) {
+    display: block;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody,
+    tr {
+      display: block;
+    }
+
+    tr {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    td {
+      display: block;
+      padding: 0.15rem 0.25rem;
+      border-bottom: 0;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label) ": ";
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+  }
 `
 
 export const StyledSubsectionTableColumnHeader = styled.th`
@@ -159,6 +195,7 @@ export const StyledChairPill = styled.div``
 
 export const StyledButtonFilterGroup = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
 `
@@ -177,7 +214,8 @@ export const StyledButtonBase = styled(Button)<{ $selected?: boolean }>`
 `
 
 /* --- Footer Link Row --- */
-export const StyledRecentBillsFooter = styled.a`
+/* A block around the footer's link; a link itself would nest two links. */
+export const StyledRecentBillsFooter = styled.div`
   display: block;
   text-align: center;
   padding: 0.9rem;

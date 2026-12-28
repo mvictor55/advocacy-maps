@@ -35,9 +35,6 @@ export const FeatureFlags = z.object({
   /** How each legislator voted on a roll call, read from the votes
    * collection. Off everywhere until the votes backend is deployed. */
   billVotes: z.boolean().default(false),
-  /** The redesigned legislator profile: section nav, bills with a stage
-   * tracker, votes, committees and hearings, campaign finance */
-  legislatorProfileV2: z.boolean().default(false),
   /** Issue pages, which group bills by the hearing they were heard at */
   issuePages: z.boolean().default(false)
 })
@@ -68,7 +65,6 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: true,
     billPageV2: true,
     billVotes: false,
-    legislatorProfileV2: true,
     issuePages: true
   },
   production: {
@@ -87,7 +83,6 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billVotes: false,
-    legislatorProfileV2: false,
     issuePages: false
   },
   test: {
@@ -106,7 +101,6 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billVotes: false,
-    legislatorProfileV2: false,
     issuePages: true
   }
 }

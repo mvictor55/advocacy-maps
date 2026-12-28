@@ -8,43 +8,11 @@ import {
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { DateTime } from "luxon"
-import { HearingSummary, MemberCommittee } from "../data/committees"
-import { Async } from "../data/useProfileData"
-import {
-  Card,
-  CardTitle,
-  Chip,
-  Empty,
-  Note,
-  Rows,
-  SectionTitle,
-  Source
-} from "../ProfileUi"
-
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--maple-space-md);
-  margin-bottom: var(--maple-space-lg);
-
-  section {
-    background: var(--maple-surface-base);
-    border: 1px solid var(--maple-surface-border);
-    border-radius: var(--maple-radius-md);
-    padding: var(--maple-space-lg);
-  }
-
-  h3 {
-    font-size: 1rem;
-    font-weight: 700;
-    margin: var(--maple-space-sm) 0 4px;
-  }
-
-  .next {
-    font-size: 0.875rem;
-    color: var(--maple-text-muted);
-  }
-`
+import { HearingSummary } from "components/LegislatorProfile/data/committees"
+import { useProfileRecord } from "components/LegislatorProfile/data/ProfileRecord"
+import { TabBlock } from "components/LegislatorProfile/LegislatorComponents"
+import { Empty, Note, Rows } from "components/LegislatorProfile/ProfileUi"
+import { StyledSubSectionHeaders } from "../StyledComponents/BillStyledComponents"
 
 const DateBox = styled.div`
   width: 56px;
@@ -98,9 +66,9 @@ export function HearingDate({ iso }: { iso: string }) {
 export function useAgendaLine() {
   const { t } = useTranslation("legislators")
   return (h: HearingSummary, possessive: string) => {
-    const bills = t("v2.hearings.agenda", { count: h.billCount })
+    const bills = t("record.hearings.agenda", { count: h.billCount })
     const line = h.herBills.length
-      ? t("v2.hearings.including", {
+      ? t("record.hearings.including", {
           bills,
           possessive,
           list: h.herBills.map(formatBillId).join(", ")
@@ -144,8 +112,8 @@ export function HearingList({
             <div className="agenda">{agenda(h, possessive)}</div>
             <Internal href={maple.hearing({ eventId: h.eventId })}>
               {past && h.hasVideo
-                ? t("v2.hearings.videoLink")
-                : t("v2.hearings.agendaLink")}
+                ? t("record.hearings.videoLink")
+                : t("record.hearings.agendaLink")}
             </Internal>
           </div>
         </HearingItem>
@@ -154,58 +122,30 @@ export function HearingList({
   )
 }
 
-export function CommitteesSection({
-  committees,
-  hearings,
-  possessive
-}: {
-  committees: Async<MemberCommittee[]>
-  hearings: Async<{ upcoming: HearingSummary[]; past: HearingSummary[] }>
-  possessive: string
-}) {
+/**
+ * Hearings of the committees the legislator sits on: the ones coming up and
+ * the recent ones, each linked to its hearing page. Shows nothing outside a
+ * legislator's page, where the hearings haven't been read.
+ */
+export function CommitteeHearings({ possessive }: { possessive: string }) {
   const { t } = useTranslation("legislators")
-  const list = committees.status === "ready" ? committees.value : []
-  const names = new Map(list.map(c => [c.code, c.name]))
-  const h = hearings.status === "ready" ? hearings.value : undefined
-  const nextFor = (code: string) =>
-    h?.upcoming.find(x => x.committeeCode === code)
+  const record = useProfileRecord()
+  if (!record) return null
+  const committees =
+    record.committees.status === "ready" ? record.committees.value : []
+  if (record.committees.status === "ready" && committees.length === 0)
+    return null
+  const names = new Map(committees.map(c => [c.code, c.name]))
+  const h = record.hearings.status === "ready" ? record.hearings.value : null
 
   return (
     <div>
-      <SectionTitle>{t("v2.nav.committees")}</SectionTitle>
-      <Source>{t("v2.committees.source")}</Source>
-      {committees.status === "loading" ? (
-        <Empty>{t("v2.common.loading")}</Empty>
-      ) : list.length === 0 ? (
-        <Card>
-          <Empty>{t("v2.committees.none")}</Empty>
-        </Card>
-      ) : (
-        <Grid>
-          {list.map(c => {
-            const next = nextFor(c.code)
-            return (
-              <section key={c.code}>
-                <Chip $tone={c.role === "member" ? "gray" : "blue"}>
-                  {t(`v2.committees.role.${c.role}`)}
-                </Chip>
-                <h3>{c.name}</h3>
-                <div className="next">
-                  {next
-                    ? t("v2.committees.next", {
-                        date: formatHearingDate(next.date)
-                      })
-                    : t("v2.committees.noNext")}
-                </div>
-              </section>
-            )
-          })}
-        </Grid>
-      )}
-      <Card aria-labelledby="cm-upcoming">
-        <CardTitle id="cm-upcoming">{t("v2.hearings.upcoming")}</CardTitle>
+      <StyledSubSectionHeaders>
+        {t("record.hearings.upcoming")}
+      </StyledSubSectionHeaders>
+      <TabBlock>
         {!h ? (
-          <Empty>{t("v2.common.loading")}</Empty>
+          <Empty>{t("record.common.loading")}</Empty>
         ) : h.upcoming.length ? (
           <HearingList
             hearings={h.upcoming}
@@ -213,13 +153,15 @@ export function CommitteesSection({
             possessive={possessive}
           />
         ) : (
-          <Empty>{t("v2.hearings.noneUpcoming")}</Empty>
+          <Empty>{t("record.hearings.noneUpcoming")}</Empty>
         )}
-      </Card>
-      <Card aria-labelledby="cm-past">
-        <CardTitle id="cm-past">{t("v2.hearings.recent")}</CardTitle>
+      </TabBlock>
+      <StyledSubSectionHeaders>
+        {t("record.hearings.recent")}
+      </StyledSubSectionHeaders>
+      <TabBlock>
         {!h ? (
-          <Empty>{t("v2.common.loading")}</Empty>
+          <Empty>{t("record.common.loading")}</Empty>
         ) : h.past.length ? (
           <HearingList
             hearings={h.past.slice(0, 8)}
@@ -228,10 +170,10 @@ export function CommitteesSection({
             past
           />
         ) : (
-          <Empty>{t("v2.hearings.noneRecent")}</Empty>
+          <Empty>{t("record.hearings.noneRecent")}</Empty>
         )}
-        <Note>{t("v2.hearings.attendanceNote")}</Note>
-      </Card>
+        <Note>{t("record.hearings.attendanceNote")}</Note>
+      </TabBlock>
     </div>
   )
 }

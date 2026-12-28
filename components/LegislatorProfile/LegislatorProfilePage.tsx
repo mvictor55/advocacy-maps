@@ -8,7 +8,9 @@ import * as links from "../links"
 
 import { useLegislatorClaim } from "./claim"
 import { ClaimMarker, ClaimPrompt } from "./ClaimStatus"
-import { useCommittees } from "./data/useProfileData"
+import { ProfileRecordProvider } from "./data/ProfileRecord"
+import { useLoadProfileRecord } from "./data/useLoadProfileRecord"
+import { DataSources } from "./DataSources"
 
 import {
   Bluesky,
@@ -132,10 +134,12 @@ export function LegislatorProfilePage({
     () => (member?.Committees ?? []).map(c => c.CommitteeCode),
     [member]
   )
-  const committees = useCommittees(court, memberCode, committeeCodes)
+  // Committees, their hearings and floor votes, read once and shared with
+  // the tabs and the sidebar.
+  const record = useLoadProfileRecord(court, memberCode, committeeCodes)
   const chairs =
-    committees.status === "ready"
-      ? committees.value.filter(c => c.role !== "member")
+    record.committees.status === "ready"
+      ? record.committees.value.filter(c => c.role !== "member")
       : []
 
   if (memberLoading) {
@@ -394,32 +398,36 @@ export function LegislatorProfilePage({
         )}
       </div>
 
-      <Row className={`mt-4`}>
-        <Col md="9">
-          <LegislatorTabs
-            claimed={claim === undefined ? undefined : !!claim}
-            court={court}
-            district={district}
-            districtLoading={districtLoading}
-            legislatorData={legislatorData}
-            legislatorId={legislatorId}
-            member={member}
-            name={member.Name}
-            finance={finance}
-            memberCode={memberCode}
-          />
-        </Col>
-        <Col md="3">
-          <LegislatorSidebar
-            committeeList={member.Committees}
-            court={court}
-            legislatorData={legislatorData}
-            legislatorId={legislatorId}
-            memberCode={memberCode}
-            sponsoredBills={member.SponsoredBills}
-          />
-        </Col>
-      </Row>
+      <ProfileRecordProvider record={record}>
+        <Row className={`mt-4`}>
+          <Col md="9">
+            <LegislatorTabs
+              claimed={claim === undefined ? undefined : !!claim}
+              court={court}
+              district={district}
+              districtLoading={districtLoading}
+              legislatorData={legislatorData}
+              legislatorId={legislatorId}
+              member={member}
+              name={member.Name}
+              finance={finance}
+              memberCode={memberCode}
+            />
+          </Col>
+          <Col md="3">
+            <LegislatorSidebar
+              committeeList={member.Committees}
+              court={court}
+              legislatorData={legislatorData}
+              legislatorId={legislatorId}
+              memberCode={memberCode}
+              sponsoredBills={member.SponsoredBills}
+            />
+          </Col>
+        </Row>
+      </ProfileRecordProvider>
+
+      <DataSources claimed={!!claim} title={title} />
     </Container>
   )
 }

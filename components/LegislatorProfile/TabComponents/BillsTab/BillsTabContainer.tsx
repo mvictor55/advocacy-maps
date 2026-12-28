@@ -8,6 +8,8 @@ import { MemberContent } from "components/db"
 import { BillsByTopic } from "./Bills/BillsByTopic"
 import { RecentBills } from "./Bills/RecentBills"
 import { CommitteePositions } from "./Committees/CommitteePositions"
+import { CommitteeHearings } from "./Committees/CommitteeHearings"
+import { shortTitle } from "../../names"
 import { MemberBillSummary } from "functions/src/members/memberBillSummary"
 
 export function BillsTabContainer({
@@ -35,6 +37,13 @@ export function BillsTabContainer({
         court={court}
       />
       <CommitteePositions member={member} />
+      {member?.Name && (
+        <CommitteeHearings
+          possessive={t("record.common.possessive", {
+            title: shortTitle(member)
+          })}
+        />
+      )}
     </StyledBillsTab>
   )
 }

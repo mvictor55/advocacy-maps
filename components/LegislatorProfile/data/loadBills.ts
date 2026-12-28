@@ -12,11 +12,7 @@ import { firestore } from "components/firebase"
  * uses (9.6); later SDKs allow 30. */
 const IN_LIMIT = 10
 
-/** Bill numbers, newest filing first: "H4302" before "H1204". */
-export function byNumberDesc(a: string, b: string): number {
-  const n = (id: string) => Number(/(\d+)$/.exec(id)?.[1] ?? 0)
-  return n(b) - n(a) || b.localeCompare(a)
-}
+export { byNumberDesc } from "./byNumberDesc"
 
 /**
  * Bill documents by id, in the order asked, leaving out any MAPLE doesn't

@@ -12,6 +12,7 @@ import { ElectionsTab } from "./TabComponents/ElectionsTab"
 import { FinanceTab } from "./TabComponents/FinanceTab"
 import { shortTitle } from "./names"
 import { PrioritiesTab } from "./TabComponents/PrioritiesTab"
+import { RecentActivity } from "./TabComponents/RecentActivity"
 import { TestimonyTab } from "./TabComponents/TestimonyTab"
 import { VotesTab } from "./TabComponents/VotesTab"
 
@@ -174,12 +175,15 @@ export function LegislatorTabs({
       title: t("tabs.priorities"),
       eventKey: tabCategories.priorities,
       content: (
-        <PrioritiesTab
-          claimed={claimed}
-          legislatorData={legislatorData}
-          legislatorId={legislatorId}
-          title={shortTitle({ Branch: member.Branch, Name: name })}
-        />
+        <>
+          <PrioritiesTab
+            claimed={claimed}
+            legislatorData={legislatorData}
+            legislatorId={legislatorId}
+            title={shortTitle({ Branch: member.Branch, Name: name })}
+          />
+          <RecentActivity court={court} member={member} />
+        </>
       )
     },
     {
@@ -216,7 +220,7 @@ export function LegislatorTabs({
     {
       title: t("tabs.votes"),
       eventKey: tabCategories.votes,
-      content: <VotesTab />
+      content: <VotesTab court={court} member={member} />
     }
   ]
   const tabs = allTabs.filter(tab => !HIDDEN_TABS.includes(tab.eventKey))
@@ -240,7 +244,13 @@ export function LegislatorTabs({
         </TabNavWrapper>
         <StyledTabContent>
           {tabs.map(t => (
-            <TabPane key={t.eventKey} title={t.title} eventKey={t.eventKey}>
+            // A tab's content is read when the tab is first opened.
+            <TabPane
+              key={t.eventKey}
+              title={t.title}
+              eventKey={t.eventKey}
+              mountOnEnter
+            >
               {t.content}
             </TabPane>
           ))}

@@ -65,7 +65,7 @@ describe("CommitteePositions", () => {
     })
 
     expect(screen.getByText("Joint Committee on Example")).toBeTruthy()
-    expect(screen.getByText("Member")).toBeTruthy()
+    expect(screen.getByText("committeeRole.member")).toBeTruthy()
     expect(getFirestore).toHaveBeenCalledTimes(1)
     expect(doc).toHaveBeenCalledWith(
       { type: "db" },

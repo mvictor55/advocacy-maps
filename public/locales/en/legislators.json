@@ -47,7 +47,7 @@
   "keyPriorities": "Key Priorities",
   "legislators": "Legislators",
   "loading": "Loading district...",
-  "noEvents": "This legislator does not have hearings in the near term future",
+  "noEvents": "No hearings scheduled for this legislator’s committees.",
   "noTestimony": "No testimony found for this legislator's bills.",
   "notClaimed": "This legislator has not claimed their MAPLE account",
   "otherTestimony": "Others' testimony on their bills",
@@ -70,7 +70,9 @@
       "role": "Role",
       "since": "Since",
       "loading": "Loading positions...",
-      "empty": "No committee positions found."
+      "empty": "No committee positions found.",
+      "nextHearing": "Next hearing",
+      "noHearing": "None scheduled"
     },
     "coSponsor": "co-sponsor",
     "primarySponsor": "primary sponsor",
@@ -122,63 +124,49 @@
     "pending": "Your request to manage this page is waiting for the office’s answer. The banner on your profile says where it stands.",
     "lockedHint": "Available once the legislator’s office claims this page"
   },
-  "v2": {
-    "head": {
-      "title": "{{name}} | {{maple}}"
-    },
-    "crumbs": {
-      "label": "Breadcrumb"
-    },
+  "priorities": {
+    "loading": "Loading…",
+    "note": "Written by {{title}}’s office and shown as submitted. MAPLE doesn’t edit or fact-check it.",
+    "unclaimed": "{{title}} has not claimed this page yet",
+    "unclaimedDetail": "Priorities are written by the legislator’s office. They appear here once the office claims this page.",
+    "empty": "{{title}} has not added priorities yet.",
+    "ownerEmptyTitle": "Add your priorities",
+    "ownerEmpty": "Tell visitors what you are working on: a short statement in your own words, and three to five priorities.",
+    "add": "Add priorities",
+    "edit": "Edit priorities",
+    "form": {
+      "words": "In your own words",
+      "wordsPlaceholder": "What you want constituents to know about your work",
+      "wordsHelp": "Optional. Up to {{max}} characters.",
+      "countHint": "Add three to five priorities. They appear on your page exactly as you write them.",
+      "priority": "Priority {{number}}",
+      "topic": "Topic icon",
+      "noTopic": "No topic icon",
+      "name": "Name",
+      "namePlaceholder": "For example: Lower housing costs",
+      "text": "What you are working on",
+      "textPlaceholder": "One or two sentences",
+      "textHelp": "Up to {{max}} characters.",
+      "nameRequired": "Add a name or choose a topic.",
+      "textRequired": "Add a sentence about this priority.",
+      "tooFew": "Add at least three priorities.",
+      "remove": "Remove",
+      "addAnother": "Add another priority",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "failed": "Your priorities could not be saved. Try again."
+    }
+  },
+  "record": {
     "common": {
       "loading": "Loading…",
-      "error": "This couldn’t be loaded. Try again later.",
       "showMore": "Show more",
       "show": "Show",
       "hide": "Hide",
       "possessive": "{{title}}’s"
     },
-    "header": {
-      "court": "{{court}} General Court",
-      "photoAlt": "Official photo of {{name}}",
-      "claimed": "Claimed by {{title}}’s office",
-      "unclaimed": "Unclaimed page",
-      "room": "State House, Room {{room}}",
-      "official": "Official page on malegislature.gov",
-      "followHint": "Activity from this legislator shows in your newsfeed.",
-      "signInToFollow": "Sign in to follow",
-      "findYours": "Not sure who represents you? Find your legislators"
-    },
-    "claim": {
-      "prompt": "{{title}} or staff?",
-      "open": "Claim this page",
-      "how": "MAPLE confirms a claim through the address on the legislator’s official page, {{email}}. Email {{maple}} from that address to start.",
-      "send": "Email MAPLE from the official address",
-      "cancel": "Cancel",
-      "mailSubject": "Claim the MAPLE page for {{name}}",
-      "mailBody": "We’d like to claim the MAPLE legislator page for {{name}}: {{url}}"
-    },
-    "facts": {
-      "lead": "Bills as lead sponsor",
-      "cosponsored": "Bills cosponsored",
-      "committees": "Committees"
-    },
-    "nav": {
-      "label": "Profile sections",
-      "overview": "Overview",
-      "bills": "Bills",
-      "votes": "Votes",
-      "testimony": "Testimony",
-      "committees": "Committees and hearings",
-      "finance": "Campaign finance",
-      "lockedHint": "Available once the legislator’s office claims this page"
-    },
     "overview": {
-      "fromLegislator": "From {{title}}",
-      "wordsNote": "Shown as submitted. MAPLE doesn’t edit or fact-check legislator statements.",
-      "topics": "What {{title}} files bills on",
-      "topicsSub_one": "{{count}} bill as lead sponsor this session, by topic.",
-      "topicsSub_other": "{{count}} bills as lead sponsor this session, by topic.",
-      "seeBills": "See {{possessive}} bills →",
       "activity": "Recent activity",
       "noActivity": "No recent activity on record."
     },
@@ -194,24 +182,8 @@
       "hearing_other": "{{committee}} held a hearing on {{count}} bills."
     },
     "bills": {
-      "source": "Source: malegislature.gov, {{court}} General Court.",
-      "scopeLabel": "Sponsorship",
-      "leadTab": "Lead sponsor ({{count}})",
-      "coTab": "Cosponsor ({{count}})",
-      "byTopic": "By topic",
-      "noTopics": "No topics assigned yet.",
-      "topicsNote": "Topics are assigned automatically by MAPLE. A bill can have more than one.",
-      "billCount_one": "{{count}} bill",
-      "billCount_other": "{{count}} bills",
-      "leadHeading": "Bills filed as lead sponsor",
-      "coHeading": "Bills cosponsored",
-      "none": "No bills this session.",
-      "leadSponsor": "Lead sponsor: {{name}}",
-      "whereItStands": "Where it stands",
       "latestAction": "Latest action, {{date}}: “{{action}}”",
       "continuedAs": "Redrafted; continues as {{bill}}",
-      "showing": "Showing {{shown}} of {{total}}, newest filed first",
-      "browse": "Browse all in bill search →",
       "stageNote": "“Where it stands” is read automatically from the bill’s history on malegislature.gov, and the latest action is quoted as written there. A bill that was redrafted under a new number may look stalled here while its new version moves ahead.",
       "status": {
         "sentToStudy": "Sent to study {{bill}}",
@@ -296,32 +268,8 @@
         "note": "Committee votes posted on bills this legislator filed as lead sponsor. A vote is on the committee’s recommendation, not the bill, and members can “reserve their rights” instead of voting for or against."
       }
     },
-    "testimony": {
-      "source": "Published on MAPLE, shown exactly as submitted. This section is available because {{title}}’s office has claimed the page.",
-      "byTab": "By {{title}}",
-      "onTab": "On their bills",
-      "byHeading": "Testimony {{title}} published, most recent first",
-      "onHeading": "Most recent testimony on bills they filed",
-      "noneBy": "No published testimony yet.",
-      "noneOn": "No testimony on these bills yet.",
-      "anonymous": "Anonymous",
-      "readFull": "Read full testimony →",
-      "browse": "Browse all in testimony search →"
-    },
-    "committees": {
-      "source": "Source: malegislature.gov. Hearing transcripts are generated automatically by MAPLE from the official video.",
-      "role": {
-        "houseChair": "House Chair",
-        "senateChair": "Senate Chair",
-        "member": "Member"
-      },
-      "next": "Next hearing: {{date}}",
-      "noNext": "No hearing scheduled",
-      "none": "No committee assignments on record."
-    },
     "hearings": {
       "upcoming": "Upcoming hearings",
-      "upcomingAside": "Upcoming hearings in {{possessive}} committees",
       "recent": "Recent hearings",
       "agenda_one": "{{count}} bill on the agenda",
       "agenda_other": "{{count}} bills on the agenda",
@@ -332,37 +280,6 @@
       "noneRecent": "No hearings in the last four months.",
       "attendanceNote": "These are hearings of committees this legislator sits on. The record doesn’t show which members attended."
     },
-    "finance": {
-      "source": "Source: reports filed with the Office of Campaign and Political Finance (OCPF).",
-      "periodLabel": "Reporting period",
-      "allPeriods": "All reports",
-      "yearSoFar": "{{year}} so far",
-      "keyFigures": "Key figures",
-      "raised": "Raised",
-      "spent": "Spent",
-      "cash": "Cash on hand",
-      "cashAsOf": "Cash on hand, {{date}}",
-      "contributors": "Itemized contributors",
-      "bySource": "Receipts by source",
-      "bySize": "Individual contributions by size",
-      "sources": {
-        "individual": "Individuals (itemized)",
-        "unitemized": "Individuals, $50 or less",
-        "committee": "PACs and political committees",
-        "union": "Unions and associations",
-        "candidateFunds": "Candidate’s own funds",
-        "inKind": "In-kind contributions"
-      },
-      "sizes": {
-        "upTo50": "$50 or less",
-        "51to199": "$51 to $199",
-        "200up": "$200 and up"
-      },
-      "sizeNote": "Grouped by the amount of each contribution as reported.",
-      "noneItemized": "No contributions reported for this period.",
-      "limitsNote": "Massachusetts limits an individual’s contributions to a candidate to $1,000 per calendar year. Contributions of $50 or less don’t have to be itemized, so they are reported as a lump sum.",
-      "fullReports": "Full reports on ocpf.us (filer ID {{id}})"
-    },
     "sources": {
       "link": "Where this information comes from",
       "recordTitle": "Public record",
@@ -371,40 +288,6 @@
       "users": "Testimony from residents and organizations, shown exactly as submitted.",
       "legislatorTitle": "The legislator",
       "legislator": "{{title}}’s statement and testimony, shown as submitted. The office claimed this page through the official legislature email address."
-    }
-  },
-  "priorities": {
-    "loading": "Loading…",
-    "note": "Written by {{title}}’s office and shown as submitted. MAPLE doesn’t edit or fact-check it.",
-    "unclaimed": "{{title}} has not claimed this page yet",
-    "unclaimedDetail": "Priorities are written by the legislator’s office. They appear here once the office claims this page.",
-    "empty": "{{title}} has not added priorities yet.",
-    "ownerEmptyTitle": "Add your priorities",
-    "ownerEmpty": "Tell visitors what you are working on: a short statement in your own words, and three to five priorities.",
-    "add": "Add priorities",
-    "edit": "Edit priorities",
-    "form": {
-      "words": "In your own words",
-      "wordsPlaceholder": "What you want constituents to know about your work",
-      "wordsHelp": "Optional. Up to {{max}} characters.",
-      "countHint": "Add three to five priorities. They appear on your page exactly as you write them.",
-      "priority": "Priority {{number}}",
-      "topic": "Topic icon",
-      "noTopic": "No topic icon",
-      "name": "Name",
-      "namePlaceholder": "For example: Lower housing costs",
-      "text": "What you are working on",
-      "textPlaceholder": "One or two sentences",
-      "textHelp": "Up to {{max}} characters.",
-      "nameRequired": "Add a name or choose a topic.",
-      "textRequired": "Add a sentence about this priority.",
-      "tooFew": "Add at least three priorities.",
-      "remove": "Remove",
-      "addAnother": "Add another priority",
-      "save": "Save",
-      "saving": "Saving…",
-      "cancel": "Cancel",
-      "failed": "Your priorities could not be saved. Try again."
     }
   }
 }

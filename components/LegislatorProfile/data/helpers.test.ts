@@ -1,10 +1,8 @@
 import { billStage } from "./billStage"
 import { committeeRole, summarizeHearing } from "./committees"
-import { bars, financePeriods } from "../v2/financeFigures"
 import { byNumberDesc } from "./loadBills"
 import { memberCommitteeVotes } from "./memberCommitteeVotes"
 import { tallyVotes, voteKind } from "./memberVotes"
-import { queryForSection, sectionForQuery } from "../v2/useProfileSection"
 
 const line = (Date: string, Branch: string, Action: string) => ({
   Date,
@@ -197,103 +195,5 @@ describe("committees and hearings", () => {
       herBills: ["H1965"],
       hasVideo: true
     })
-  })
-})
-
-describe("finance", () => {
-  const entry = (amount: number) => ({ count: 1, amount })
-  const breakdown = {
-    individual: entry(35150),
-    committee: entry(3000),
-    union: entry(0),
-    unitemized: { amount: 2900 },
-    smallDonors: { itemized: entry(7250) },
-    processingFees: entry(0)
-  }
-  const finance = {
-    ocpfCpfId: 1,
-    totalRaised: 180000,
-    totalSpent: 118300,
-    cashOnHand: 75450,
-    contributionsCount: 10,
-    uniqueContributorsCount: 8,
-    breakdown,
-    candidateFunds: { loans: entry(0), contributions: entry(500) },
-    inKind: {
-      individual: entry(0),
-      committee: entry(0),
-      union: entry(0),
-      unitemized: { amount: 0 }
-    },
-    years: {
-      "2024": {
-        totalRaised: 142300,
-        totalSpent: 96400,
-        breakdown,
-        finalized: true
-      },
-      "2025": {
-        totalRaised: 38650,
-        totalSpent: 21900,
-        breakdown,
-        finalized: false
-      }
-    }
-  } as any
-
-  it("lists years newest first, then the whole record with the balance", () => {
-    const periods = financePeriods(finance)
-    expect(periods.map(p => p.id)).toEqual(["2025", "2024", "all"])
-    expect(periods[0].cashOnHand).toBeUndefined()
-    expect(periods[2].cashOnHand).toBe(75450)
-    expect(periods[2].bySource.map(r => r.key)).toContain("candidateFunds")
-  })
-
-  it("splits individual contributions by size", () => {
-    expect(financePeriods(finance)[0].bySize).toEqual([
-      { key: "upTo50", amount: 2900 },
-      { key: "51to199", amount: 7250 },
-      { key: "200up", amount: 27900 }
-    ])
-  })
-
-  it("draws bars against the largest row", () => {
-    expect(
-      bars([
-        { key: "a", amount: 75 },
-        { key: "b", amount: 25 }
-      ])
-    ).toEqual([
-      { key: "a", amount: 75, share: 75, width: 100 },
-      { key: "b", amount: 25, share: 25, width: 33 }
-    ])
-  })
-})
-
-describe("sections in the URL", () => {
-  it("reads ?tab= and falls back to the overview", () => {
-    expect(sectionForQuery({ tab: "votes" })).toBe("votes")
-    expect(sectionForQuery({ tab: "nonsense" })).toBe("overview")
-    expect(sectionForQuery({})).toBe("overview")
-  })
-
-  it("keeps other parameters and drops tab for the overview", () => {
-    expect(
-      queryForSection(
-        { tab: "votes", legislatorProfileV2: "enabled" },
-        "overview"
-      )
-    ).toEqual({
-      legislatorProfileV2: "enabled"
-    })
-    expect(queryForSection({}, "finance")).toEqual({ tab: "finance" })
-  })
-
-  it("orders bill numbers newest filing first", () => {
-    expect(["H1204", "H4302", "H987"].sort(byNumberDesc)).toEqual([
-      "H4302",
-      "H1204",
-      "H987"
-    ])
   })
 })

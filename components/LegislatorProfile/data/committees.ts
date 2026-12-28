@@ -10,32 +10,10 @@ import {
 import { loadDoc } from "components/db/common"
 import { firestore } from "components/firebase"
 
-export type CommitteeRole = "houseChair" | "senateChair" | "member"
+import { CommitteeDoc, committeeRole, MemberCommittee } from "./committeeRole"
 
-export type MemberCommittee = {
-  code: string
-  name: string
-  role: CommitteeRole
-}
-
-type CommitteeDoc = {
-  content?: {
-    FullName?: string
-    HouseChairperson?: { MemberCode?: string } | null
-    SenateChairperson?: { MemberCode?: string } | null
-  }
-}
-
-export function committeeRole(
-  doc: CommitteeDoc | undefined,
-  memberCode: string
-): CommitteeRole {
-  if (doc?.content?.HouseChairperson?.MemberCode === memberCode)
-    return "houseChair"
-  if (doc?.content?.SenateChairperson?.MemberCode === memberCode)
-    return "senateChair"
-  return "member"
-}
+export { committeeRole }
+export type { CommitteeRole, MemberCommittee } from "./committeeRole"
 
 /** The member's committees with their names and her role, chairs first. */
 export async function loadMemberCommittees(

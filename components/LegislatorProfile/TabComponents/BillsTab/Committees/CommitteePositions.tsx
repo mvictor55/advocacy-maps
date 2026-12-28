@@ -12,16 +12,23 @@ import { MemberContent } from "functions/src/members/types"
 import { getFirestore, doc, getDoc } from "firebase/firestore"
 import { CSSProperties } from "react"
 import { supportedGeneralCourts } from "functions/src/shared/constants"
+import { formatHearingDate } from "components/bill/v2/dates"
+import { Internal, maple } from "components/links"
+import {
+  committeeRole,
+  CommitteeRole
+} from "components/LegislatorProfile/data/committeeRole"
+import { useProfileRecord } from "components/LegislatorProfile/data/ProfileRecord"
 
 interface CommitteeRow {
   code: string
   name: string
-  role: string
+  role: CommitteeRole
   since: string
 }
 
-const getRoleBadgeStyle = (role: string): CSSProperties =>
-  role === "Chair"
+const getRoleBadgeStyle = (role: CommitteeRole): CSSProperties =>
+  role !== "member"
     ? { backgroundColor: "#dcfce7", color: "#15803d" }
     : { backgroundColor: "#e2e8f0", color: "#1e293b" }
 
@@ -33,6 +40,11 @@ export const CommitteePositions = ({
   const { t } = useTranslation("legislators")
   const [committees, setCommittees] = useState<CommitteeRow[]>([])
   const [loading, setLoading] = useState<boolean>(false)
+
+  // Each committee's next hearing, where the page has read the hearings.
+  const hearings = useProfileRecord()?.hearings
+  const upcoming = hearings?.status === "ready" ? hearings.value.upcoming : null
+  const columns = upcoming ? 4 : 3
 
   useEffect(() => {
     const fetchCommittees = async () => {
@@ -63,21 +75,19 @@ export const CommitteePositions = ({
 
           let shortName = code // Fallback
 
-          let role = "Member"
+          let role: CommitteeRole = "member"
 
           let courtDate = "Unknown"
 
           if (committeeSnap.exists()) {
             const data = committeeSnap.data()
 
+            // The full name ("Joint Committee on Revenue") reads more
+            // clearly than the short one ("Revenue (J)").
             shortName =
-              data.content?.ShortName || data.content?.FullName || code
+              data.content?.FullName || data.content?.ShortName || code
 
-            const isChair =
-              data.content?.HouseChairperson?.MemberCode === memberCode ||
-              data.content?.SenateChairperson?.MemberCode === memberCode
-
-            role = isChair ? "Chair" : "Member"
+            role = committeeRole(data, memberCode)
           }
 
           let sinceCourtNum = member.GeneralCourtNumber
@@ -166,39 +176,71 @@ export const CommitteePositions = ({
               <StyledSubsectionTableColumnHeader>
                 {t("profiles.committeePositions.since")}
               </StyledSubsectionTableColumnHeader>
+              {upcoming && (
+                <StyledSubsectionTableColumnHeader>
+                  {t("profiles.committeePositions.nextHearing")}
+                </StyledSubsectionTableColumnHeader>
+              )}
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <StyledSubsectionTableColumnData colSpan={3}>
+                <StyledSubsectionTableColumnData colSpan={columns}>
                   {t("profiles.committeePositions.loading")}
                 </StyledSubsectionTableColumnData>
               </tr>
             ) : committees.length === 0 ? (
               <tr>
-                <StyledSubsectionTableColumnData colSpan={3}>
+                <StyledSubsectionTableColumnData colSpan={columns}>
                   {t("profiles.committeePositions.empty")}
                 </StyledSubsectionTableColumnData>
               </tr>
             ) : (
-              committees.map(committee => (
-                <tr key={committee.code}>
-                  <StyledSubsectionTableColumnData>
-                    {committee.name}
-                  </StyledSubsectionTableColumnData>
+              committees.map(committee => {
+                const next = upcoming?.find(
+                  h => h.committeeCode === committee.code
+                )
+                return (
+                  <tr key={committee.code}>
+                    <StyledSubsectionTableColumnData>
+                      {committee.name}
+                    </StyledSubsectionTableColumnData>
 
-                  <StyledSubsectionTableColumnData>
-                    <StyledBadge style={getRoleBadgeStyle(committee.role)}>
-                      {committee.role}
-                    </StyledBadge>
-                  </StyledSubsectionTableColumnData>
+                    <StyledSubsectionTableColumnData
+                      data-label={t("profiles.committeePositions.role")}
+                    >
+                      <StyledBadge style={getRoleBadgeStyle(committee.role)}>
+                        {t(`committeeRole.${committee.role}`)}
+                      </StyledBadge>
+                    </StyledSubsectionTableColumnData>
 
-                  <StyledSubsectionTableColumnData>
-                    {committee.since}
-                  </StyledSubsectionTableColumnData>
-                </tr>
-              ))
+                    <StyledSubsectionTableColumnData
+                      data-label={t("profiles.committeePositions.since")}
+                    >
+                      {committee.since}
+                    </StyledSubsectionTableColumnData>
+
+                    {upcoming && (
+                      <StyledSubsectionTableColumnData
+                        data-label={t(
+                          "profiles.committeePositions.nextHearing"
+                        )}
+                      >
+                        {next ? (
+                          <Internal
+                            href={maple.hearing({ eventId: next.eventId })}
+                          >
+                            {formatHearingDate(next.date)}
+                          </Internal>
+                        ) : (
+                          t("profiles.committeePositions.noHearing")
+                        )}
+                      </StyledSubsectionTableColumnData>
+                    )}
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </StyledSubsectionTable>
