@@ -7,7 +7,12 @@ import { setRole } from "../auth"
 import { signupProfile } from "./signupProfile"
 
 const CreateProfileRequest = z.object({
-  requestedRole: z.enum(["user", "organization", "pendingUpgrade"])
+  requestedRole: z.enum([
+    "user",
+    "organization",
+    "pendingUpgrade",
+    "pendingLegislator"
+  ])
 })
 
 export const finishSignupV2 = onCall(async (request: CallableRequest) => {
@@ -21,6 +26,9 @@ export const finishSignupV2 = onCall(async (request: CallableRequest) => {
   // There's a nextjs api route: PATCH /users/<uid> {"role": <role>}
   if (requestedRole === "organization") {
     await setRole({ role: "organization", auth, db, uid, newProfile })
+  } else if (requestedRole === "pendingLegislator") {
+    await setRole({ role: "pendingLegislator", auth, db, uid, newProfile })
+    await db.doc(`/claimedMemberCodes/${newProfile.memberCode}`).set({ uid })
   } else {
     await setRole({ role: "user", auth, db, uid, newProfile })
   }

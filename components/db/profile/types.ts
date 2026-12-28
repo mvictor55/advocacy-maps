@@ -47,4 +47,6 @@ export type Profile = {
   memberId?: string
   website?: string
   inTheirOwnWords?: string
+  memberCode?: string
+  legislatorBiography?: string
 }

@@ -5,18 +5,20 @@ import { Button, Col, Modal, Stack, Image } from "../bootstrap"
 import { OutlineButton } from "../buttons"
 import styled from "styled-components"
 import { useTranslation } from "next-i18next"
+import { useFlags } from "../featureFlags"
 
-/* The two cards side by side in the large dialog (lg, 800px from 992px), as
-   they always were; one above the other below that, where the dialog is 500px
-   or the phone's width. */
+/* The cards side by side in the large dialog (lg, 800px from 992px); one above
+   the other below that, where the dialog is 500px or the phone's width. */
 const CardRow = styled.div`
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   margin-bottom: 1rem;
 
   @media (min-width: 992px) {
-    grid-template-columns: 1fr 1fr;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
   }
 `
 
@@ -125,13 +127,16 @@ export default function ProfileTypeModal({
   show,
   onHide,
   onIndividualUserClick,
-  onOrgUserClick
+  onOrgUserClick,
+  onLegislatorUserClick
 }: Pick<ModalProps, "show" | "onHide"> & {
   onHide: () => void
   onIndividualUserClick: () => void
   onOrgUserClick: () => void
+  onLegislatorUserClick: () => void
 }) {
   const { t } = useTranslation("auth")
+  const { legislators } = useFlags()
 
   return (
     <Modal
@@ -174,6 +179,20 @@ export default function ProfileTypeModal({
                 </div>
                 <p className="description">{t("orgDescription")}</p>
               </StyledButton>
+
+              {legislators && (
+                <StyledButton
+                  type="button"
+                  variant="secondary"
+                  onClick={onLegislatorUserClick}
+                >
+                  <div className="card-head">
+                    <Image alt="" src="/profile-legislator-white.svg" />
+                    <p className="user-type">{t("legislator")}</p>
+                  </div>
+                  <p className="description">{t("legislatorDescription")}</p>
+                </StyledButton>
+              )}
             </CardRow>
             <hr />
             {/* Coloured as the Settings dialog's secondary Cancel

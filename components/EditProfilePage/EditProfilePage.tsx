@@ -24,6 +24,7 @@ import { TestimoniesTab } from "./TestimoniesTab"
 import { useFlags } from "components/featureFlags"
 import LoginPage from "components/Login/Login"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
+import { PendingLegislatorBanner } from "components/PendingLegislatorBanner"
 import { FollowersTab } from "./FollowersTab"
 import { TabsRow } from "components/OurTeam/OurTeam"
 
@@ -111,6 +112,7 @@ export function EditProfileForm({
 
   const { claims, user } = useAuth()
   const isPendingUpgrade = claims?.role === "pendingUpgrade"
+  const isPendingLegislator = claims?.role === "pendingLegislator"
 
   isOrg = isOrg || isPendingUpgrade
 
@@ -182,6 +184,7 @@ export function EditProfileForm({
   return (
     <>
       {isPendingUpgrade && <PendingUpgradeBanner />}
+      {isPendingLegislator && <PendingLegislatorBanner />}
 
       <Container>
         {/* Verify Account first, above the heading, as on the profile page. */}
