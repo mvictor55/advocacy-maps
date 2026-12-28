@@ -29,7 +29,7 @@
     "ballotQuestions": "Ballot Questions I Follow",
     "conferences": "Conference Committees I Follow",
     "threads": "Proposals I Follow",
-    "sub_issues": "Sub-issues I Follow",
+    "sub_issues": "Parts of Issues I Follow",
     "hearings": "Hearings I Follow",
     "through_one": "{{count}} more bill comes with what you follow above.",
     "through_other": "{{count}} more bills come with what you follow above.",
@@ -39,8 +39,8 @@
     "your_followers": "Your Followers",
     "nothing": {
       "title": "You Aren't Following Anything Yet",
-      "what": "Follow what you care about and MAPLE tells you when it changes. Press Follow on the page of a bill, a hearing or a proposal, or on the profile of a person or organization. Here is where to find them:",
-      "issues": "Issues, with their hearings and proposals",
+      "what": "Follow what you care about and MAPLE tells you when it changes. Press Follow on the page of a bill, a proposal or a part of an issue, or on the profile of a person or organization. Here is where to find them:",
+      "issues": "Issues, with their parts and proposals",
       "bills": "Bills",
       "people": "Testimony, and the people and organizations who gave it"
     },

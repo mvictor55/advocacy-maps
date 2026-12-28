@@ -109,7 +109,11 @@
     "change": "Pick a different issue",
     "search": "Search every bill instead",
     "choose_one": "See this bill",
-    "choose_other": "See these bills"
+    "choose_other": "See these bills",
+    "leadParts_one": "Bills on this go to the {{committees}}. MAPLE has sorted them by subject. Pick a subject to see its bills.",
+    "leadParts_other": "Bills on this go to the {{committees}}. MAPLE has sorted them by subject. Pick a subject to see its bills.",
+    "chooseCount_one": "See this bill",
+    "chooseCount_other": "See these {{count}} bills"
   },
   "process": {
     "heading": "How It Gets Decided",
@@ -242,7 +246,9 @@
     "more_one": "Show the last bill",
     "more_other": "Show more ({{count}} bills not shown)",
     "note": "Summaries are written by AI and may not be accurate.",
-    "change": "Pick a different group of bills"
+    "change": "Pick a different group of bills",
+    "leadPart_one": "This is the {{count}} bill on this part of {{issue}} this session.",
+    "leadPart_other": "These are the {{count}} bills on this part of {{issue}} this session, whenever they were heard."
   },
   "hearing": {
     "heading": "What Was Said at Its Hearing",
@@ -344,7 +350,7 @@
     "subIssues": "Parts of {{issue}} You Can Follow",
     "subIssueBills_one": "{{count}} bill heard together. Updates when it moves.",
     "subIssueBills_other": "{{count}} bills heard together. Updates when any of them moves.",
-    "subIssueFacts": "Updates when a bill under it moves",
+    "subIssueFacts": "No bills yet. Follow this to hear when there are.",
     "subIssuesNote": "Following one of these follows every bill under it, so you don't have to pick them one by one.",
     "subIssuesAll": "See everything under {{issue}}",
     "subIssuesFailed": "MAPLE could not load the parts of this issue. You can follow them later from the Issues page.",
@@ -358,7 +364,9 @@
     "failed": "MAPLE could not load the organizations that testified. You can follow them later from their profile pages.",
     "where": "Updates appear on your Newsfeed and in an email, weekly unless you change it in your profile settings.",
     "anyTime": "Following is optional. You can follow or unfollow any bill from its page, and any person or organization from their profile, at any time.",
-    "needAccount": "Create an account or sign in to follow bills and organizations."
+    "needAccount": "Create an account or sign in to follow bills and organizations.",
+    "partBills_one": "{{count}} bill now. Updates when it moves, or a new one is added.",
+    "partBills_other": "{{count}} bills now. Updates when any of them moves, or a new one is added."
   },
   "done": {
     "heading": "You're Set Up",

@@ -61,7 +61,7 @@ export function HearingIssueLink({
       <Internal href={place.issueHref}>
         {t(`catalog.issues.${place.issueKey}`, { ns: "issues" })}
       </Internal>
-      {billsInAgenda && billsInAgenda.length > 0 && (
+      {place.hearingHref && billsInAgenda && billsInAgenda.length > 0 && (
         <span>
           <Internal href={place.hearingHref}>
             {subject

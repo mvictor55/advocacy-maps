@@ -1,4 +1,4 @@
-import { subIssueOf } from "../../functions/src/shared"
+import { subIssueFrom } from "../../functions/src/shared"
 
 /**
  * How a hearing is named for a reader, and which of the committees' names
@@ -65,10 +65,10 @@ export const isBlank = (label: string) =>
   /^(bill no\.?|bills?|hearing|public hearing)?$/i.test(label.trim())
 
 /** The plain name the standing list of sub-issues has for a hearing: that of
- * the sub-issue drawn from it. Null for a hearing the list was not drawn
- * from. */
+ * the sub-issue that stands for it. Null for a hearing none does, as those of
+ * an issue whose bills are sorted one by one. */
 export const plainName = (hearingId: number) =>
-  subIssueOf(hearingId)?.name ?? null
+  subIssueFrom(hearingId)?.name ?? null
 
 /** As much of a hearing's title as the Legislature's record keeps. A longer
  * one is cut there, wherever that falls: "... Health Equity, and Childre". */

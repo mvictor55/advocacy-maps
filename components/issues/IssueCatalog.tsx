@@ -11,7 +11,7 @@ import {
 } from "../conference/styles"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
-import { SUB_ISSUES, usesSubIssues } from "../../functions/src/shared"
+import { goesBySubIssues, subIssuesOf } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
 import { Internal, maple } from "../links"
@@ -22,6 +22,7 @@ import {
   hearingHref,
   issueHref,
   IssueVoices as Voices,
+  partHref,
   proposalHref
 } from "./catalog"
 import { foldMark } from "./foldMark"
@@ -59,7 +60,7 @@ import {
 } from "./session"
 import { shortTitle } from "./shortTitle"
 import { SubIssueMenu } from "./SubIssueMenu"
-import { SubIssueMenuRead, subIssueHref, subIssuesUnder } from "./subIssues"
+import type { SubIssueMenuRead } from "./subIssues"
 import { Trail } from "./Trail"
 
 const SearchForm = styled.form`
@@ -442,7 +443,7 @@ function HearingList({
   )
 }
 
-/** The sub-issues of a session whose sub-issues are a standing list. */
+/** The sub-issues of an issue that goes by them. */
 const SubIssueList = ({
   court,
   issueKey
@@ -451,9 +452,9 @@ const SubIssueList = ({
   issueKey: string
 }) => (
   <Hearings>
-    {subIssuesUnder(issueKey).map(subIssue => (
+    {subIssuesOf(issueKey).map(subIssue => (
       <li key={subIssue.id}>
-        <DottedInternal href={subIssueHref(court, subIssue)}>
+        <DottedInternal href={partHref(court, issueKey, subIssue.id)}>
           {subIssue.name}
         </DottedInternal>
       </li>
@@ -650,8 +651,7 @@ export function IssueCatalog({
 }) {
   const { t } = useTranslation("issues")
   const { court } = catalog
-  /** Whether the session's sub-issues are MAPLE's list, not its hearings. */
-  const sorted = usesSubIssues(court)
+  const bySubIssues = (issue: CatalogIssue) => goesBySubIssues(court, issue.key)
   const issues = catalog.topics.flatMap(topic => topic.issues)
   return (
     <PageColumn>
@@ -722,23 +722,21 @@ export function IssueCatalog({
         </Line>
         <Fold>
           <summary>
-            {sorted
-              ? t("catalog.all_sub_issues", { count: SUB_ISSUES.length })
-              : t("catalog.all_show", { count: catalog.subIssueCount })}
+            {t("catalog.all_parts", { count: catalog.partCount })}
           </summary>
           {issues.map(issue => (
             <Fold key={issue.key}>
               <summary>
                 {t(`catalog.issues.${issue.key}`)}
                 <span>
-                  {sorted
-                    ? t("catalog.sub_issues", {
-                        count: subIssuesUnder(issue.key).length
+                  {bySubIssues(issue)
+                    ? t("catalog.parts", {
+                        count: subIssuesOf(issue.key).length
                       })
                     : t("catalog.hearings", { count: issue.hearings.length })}
                 </span>
               </summary>
-              {sorted ? (
+              {bySubIssues(issue) ? (
                 <SubIssueList court={court} issueKey={issue.key} />
               ) : (
                 <HearingList
@@ -764,7 +762,8 @@ export function IssueCatalog({
         <About>
           <summary>{t("catalog.about.summary")}</summary>
           <p>{t("catalog.about.issues")}</p>
-          <p>{t(sorted ? "made.sub_issues" : "catalog.about.hearings")}</p>
+          <p>{t("catalog.about.parts")}</p>
+          {!issues.every(bySubIssues) && <p>{t("catalog.about.hearings")}</p>}
           <p>{t("catalog.about.proposals")}</p>
           <p>{t("catalog.about.limits")}</p>
         </About>
@@ -776,6 +775,55 @@ export function IssueCatalog({
 const Head = styled(Header)`
   padding: 0.75rem 0 1.5rem;
 `
+
+/** How many of the proposals not sorted yet an issue's page lists; their own
+ * page has them all. */
+const UNSORTED_SHOWN = 5
+
+/** Under the full list, the proposals nobody has sorted yet, so that what a
+ * reader may have looked for in a part is in plain view. */
+function Unsorted({
+  court,
+  issueKey,
+  proposals
+}: {
+  court: number
+  issueKey: IssueKey
+  proposals: Proposal[]
+}) {
+  const { t } = useTranslation("issues")
+  return (
+    <Section
+      id="unsorted"
+      aria-labelledby="unsorted-title"
+      className="mt-4 mb-0"
+    >
+      <SectionTitle id="unsorted-title">
+        {t("sub_issue.unsorted.title", { count: proposals.length })}
+      </SectionTitle>
+      <Line>
+        {t("sub_issue.unsorted.lead", {
+          issue: t(`catalog.issues.${issueKey}`)
+        })}
+      </Line>
+      <div className="mt-3">
+        <ProposalRows
+          court={court}
+          proposals={proposals.slice(0, UNSORTED_SHOWN)}
+          hrefOf={proposal => proposalHref(court, issueKey, proposal)}
+          label={t("sub_issue.unsorted.name")}
+        />
+      </div>
+      {proposals.length > UNSORTED_SHOWN && (
+        <Line>
+          <DottedInternal href={partHref(court, issueKey, null)}>
+            {t("sub_issue.unsorted.all", { count: proposals.length })}
+          </DottedInternal>
+        </Line>
+      )}
+    </Section>
+  )
+}
 
 const Named = styled.div`
   display: flex;
@@ -791,9 +839,10 @@ const Named = styled.div`
 
 /**
  * An issue's page: everything proposed under it this session, as one list to
- * search and filter, with its sub-issues beside it to narrow the list by (its
- * hearings, in a session that goes by those), and under it the testimony on MAPLE across all of it. A hearing's own page
- * (HearingThreads.tsx) is the same page, narrowed.
+ * search and filter, with its parts beside it to narrow the list by, and
+ * under it the testimony on MAPLE across all of it. The parts are its
+ * sub-issues, or its hearings where it goes by those. A part's own page
+ * (SubIssuePage.tsx, HearingThreads.tsx) is the same page, narrowed.
  */
 export function IssueOutline({
   court,
@@ -804,7 +853,7 @@ export function IssueOutline({
 }: {
   court: number
   issue: CatalogIssue
-  /** Null in a session whose sub-issues are its hearings. */
+  /** Null where the issue goes by its hearings. */
   subIssues: SubIssueMenuRead | null
   /** Null where the bills' histories could not be read. */
   proposals: Proposal[] | null
@@ -817,6 +866,9 @@ export function IssueOutline({
   const partsToFollow = subIssues
     ? !sessionOver(court) && subIssues.entries.length > 0
     : hearingsToFollow(court, issue.hearings)
+  const unsorted = (proposals ?? []).filter(
+    ({ under }) => under?.issue === issue.key && under.part === null
+  )
   const body = (
     <div>
       {proposals === null ? (
@@ -830,10 +882,13 @@ export function IssueOutline({
           proposals={proposals}
         />
       )}
+      {unsorted.length > 0 && (
+        <Unsorted court={court} issueKey={issue.key} proposals={unsorted} />
+      )}
       {voices && (
         <IssueVoices court={court} issueKey={issue.key} voices={voices} />
       )}
-      <HowMade sorted={subIssues !== null} />
+      <HowMade court={court} issueKey={issue.key} />
     </div>
   )
   return (

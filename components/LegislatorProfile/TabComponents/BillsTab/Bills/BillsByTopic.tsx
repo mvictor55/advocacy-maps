@@ -22,8 +22,9 @@ import {
 import { BillFilter, BillFilterButtons } from "./BillFilterButtons"
 import { billSearchByTopicLinkAndSponsorType } from "components/links"
 import { MemberContent } from "components/db"
-import { usesSubIssues } from "functions/src/shared"
-import { groupBillsByIssue } from "../../../data/billsByIssue"
+import { partHref } from "components/issues/address"
+import { usePartName } from "components/issues/usePartName"
+import { groupBillsByIssue, IssueBills } from "../../../data/billsByIssue"
 import { loadHearingsHeard } from "../../../data/loadHearingsHeard"
 import { memberBillIds } from "../../../data/memberBills"
 
@@ -102,13 +103,13 @@ const BillsByTopicContainer = ({
 }
 
 /** How many of an issue's hearings are named in its row; the issue's own
- * page lists them all. */
+ * page lists them all. Sub-issues are few, and all named. */
 const HEARINGS_SHOWN = 4
 
 /**
  * The same block by MAPLE's issues in place of the topic tags: each issue
  * whose hearings heard a bill of the legislator's, linked to the issue's
- * page, with the hearings that heard them.
+ * page, with the parts of it they are under.
  */
 const BillsByIssueContainer = ({
   billGroup,
@@ -123,6 +124,7 @@ const BillsByIssueContainer = ({
 }) => {
   const { t } = useTranslation("legislators")
   const { t: tIssues } = useTranslation("issues")
+  const partName = usePartName()
   const filterLabel =
     selectedFilter === "all"
       ? t("All")
@@ -130,9 +132,9 @@ const BillsByIssueContainer = ({
       ? t("profiles.primarySponsor")
       : t("profiles.coSponsor")
 
-  const hearings = useAsync(loadHearingsHeard, [court])
+  const heard = useAsync(loadHearingsHeard, [court])
   const grouped = useMemo(() => {
-    if (!hearings.result) return undefined
+    if (!heard.result) return undefined
     const { lead, cosponsored } = memberBillIds(member ?? {})
     const ids =
       selectedFilter === "sponsored"
@@ -140,11 +142,10 @@ const BillsByIssueContainer = ({
         : selectedFilter === "cosponsored"
         ? cosponsored
         : [...lead, ...cosponsored]
-    return groupBillsByIssue(ids, hearings.result)
-  }, [hearings.result, member, selectedFilter])
-  // From the session after the 194th a sub-issue is no longer a hearing, so
-  // the hearings are not offered as places to go.
-  const linkHearings = !usesSubIssues(court)
+    return groupBillsByIssue(ids, heard.result.hearings, heard.result.sorted)
+  }, [heard.result, member, selectedFilter])
+  const shownOf = ({ parts, bySubIssues }: IssueBills) =>
+    bySubIssues ? parts : parts.slice(0, HEARINGS_SHOWN)
 
   return (
     <StyledBillsByTopic>
@@ -157,10 +158,10 @@ const BillsByIssueContainer = ({
         </StyledBillsByTopicHeaderSubtitle>
       </StyledBillsByTopicHeader>
       <div>
-        {hearings.loading && (
+        {heard.loading && (
           <StyledTopicRow>{t("profiles.loadingMsgs.loading")}</StyledTopicRow>
         )}
-        {hearings.error && (
+        {heard.error && (
           <StyledTopicRow>{t("profiles.byIssue.failed")}</StyledTopicRow>
         )}
         {grouped && grouped.issues.length === 0 && (
@@ -178,23 +179,25 @@ const BillsByIssueContainer = ({
                 {issue.count} {t("profiles.bills")}
               </StyledCountLabel>
             </StyledTopicMeta>
-            {linkHearings && issue.hearings.length > 0 && (
+            {issue.parts.length > 0 && (
               <StyledSubtopicContainer>
-                {issue.hearings.slice(0, HEARINGS_SHOWN).map(hearing => (
+                {shownOf(issue).map(({ id, name }) => (
                   <StyledTopicLink
-                    key={hearing.id}
-                    href={`/issues/${court}/${issue.key}/${hearing.id}`}
+                    key={id}
+                    href={partHref(court, issue.key, id)}
                   >
-                    <StyledSubtopicTag>{hearing.name}</StyledSubtopicTag>
+                    <StyledSubtopicTag>
+                      {partName(issue.key, id, name)}
+                    </StyledSubtopicTag>
                   </StyledTopicLink>
                 ))}
-                {issue.hearings.length > HEARINGS_SHOWN && (
+                {issue.parts.length > shownOf(issue).length && (
                   <StyledTopicLink
                     className="align-self-center"
                     href={`/issues/${court}/${issue.key}`}
                   >
                     {t("profiles.byIssue.moreHearings", {
-                      count: issue.hearings.length - HEARINGS_SHOWN
+                      count: issue.parts.length - HEARINGS_SHOWN
                     })}
                   </StyledTopicLink>
                 )}

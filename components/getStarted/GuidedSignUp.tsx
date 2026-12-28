@@ -1788,7 +1788,8 @@ export function GuidedSignUp() {
   const billId = billIdFrom(billNamed)
   const bill = useTourBill(billId)
   // The hearing to quote for the chosen bill: the one the person came
-  // through if the bill was on it, and otherwise the last one the bill lists.
+  // through if the bill was on it, and otherwise the last one the bill lists,
+  // as for a bill reached through a subject.
   // A bill that lists none, such as a committee's new draft, has none.
   const billHearing =
     bill?.status !== "found"

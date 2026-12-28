@@ -4,7 +4,7 @@ import CardBootstrap from "react-bootstrap/Card"
 import { usePublicProfile } from "components/db"
 import { formatBillId } from "components/formatting"
 import { Internal } from "components/links"
-import { hearingHref } from "components/issues/catalog"
+import { partHref } from "components/issues/address"
 import { shortName } from "components/issues/hearingNames"
 import { shortTitle } from "components/issues/shortTitle"
 import type {
@@ -256,7 +256,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
             </Internal>
           ) : subIssue && subIssue.change !== "closed" ? (
             <Internal
-              href={hearingHref(
+              href={partHref(
                 Number(court),
                 subIssue.issueId,
                 subIssue.subIssueId

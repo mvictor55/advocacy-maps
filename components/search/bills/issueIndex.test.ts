@@ -45,8 +45,15 @@ describe("readPlacedSessions", () => {
 })
 
 describe("partsOf", () => {
-  const hearing = (eventId: number, committeeCode: string, topic: string) => ({
+  // Of the 193rd session, where Housing goes by its hearings.
+  const hearing = (
+    eventId: number,
+    committeeCode: string,
+    topic: string,
+    court = 193
+  ) => ({
     eventId,
+    court,
     startsAt: at + eventId,
     committeeCode,
     agendaTopics: [topic]
@@ -64,6 +71,15 @@ describe("partsOf", () => {
     expect(parts.get("transportation")?.get(5187)).toEqual(plain)
     expect(parts.get("housing")?.get(9001)?.name).toBe("Roofs")
     expect(parts.get("housing")?.get(9002)?.name).toBeNull()
+  })
+
+  it("lists no hearing of an issue that goes by sub-issues there", () => {
+    const parts = partsOf([
+      hearing(5474, "J28", "Landlord and tenant", 194),
+      hearing(9001, "J26", "Roofs", 194)
+    ])
+    expect(parts.get("housing")?.size).toBe(0)
+    expect(parts.get("taxes")?.get(9001)?.name).toBe("Roofs")
   })
 
   it("marks a name another part of the same issue has", () => {
@@ -87,6 +103,7 @@ describe("readParts", () => {
           {
             document: {
               eventId: 9000 + page,
+              court: 193,
               startsAt: at,
               committeeCode: "J28",
               agendaTopics: [`Page ${page}`]

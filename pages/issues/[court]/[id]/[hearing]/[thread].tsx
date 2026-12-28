@@ -2,17 +2,18 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
-import { threadHref } from "components/issues/catalog"
 import { threadHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
-import { loadThreadPage, ThreadPageProps } from "components/issues/loadThread"
+import { loadThreadAt, ThreadPageProps } from "components/issues/loadThread"
 import { ThreadPage, threadTitle } from "components/issues/ThreadPage"
 import { createPage } from "../../../../../components/page"
 
 const Query = z.object({
   court: z.coerce.number(),
   id: z.string(),
-  hearing: z.coerce.number().int().positive(),
+  /** The part of the issue the proposal is in (components/issues/address.ts),
+   * or whatever once named it. */
+  hearing: z.string(),
   /** A bill of the thread, as MAPLE writes a bill's id: "H1234", "S867". */
   thread: z.string().regex(/^[A-Za-z]+\d+$/)
 })
@@ -45,7 +46,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const { court, id, hearing, thread } = query.data
 
   const [page, translations] = await Promise.all([
-    loadThreadPage(court, id, hearing, thread),
+    loadThreadAt(court, id, hearing, thread),
     serverSideTranslations(locale, [
       "auth",
       // The words for where a bill stands (components/bill/statusWords.ts).
@@ -57,15 +58,10 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     ])
   ])
   if (!page) return { notFound: true }
-  // A thread has one address, by its first bill heard; any other of its
-  // bills leads there.
+  // A thread has one address, under its part and by its first bill heard; any
+  // other that names one of its bills leads there.
   if ("moved" in page)
-    return {
-      redirect: {
-        destination: threadHref(court, id, hearing, page.moved),
-        permanent: false
-      }
-    }
+    return { redirect: { destination: page.moved, permanent: false } }
 
   return { props: { ...page, ...translations } }
 }

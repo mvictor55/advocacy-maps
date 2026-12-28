@@ -1,4 +1,4 @@
-import { ISSUE_COMMITTEES } from "./subIssues"
+import { goesBySubIssues, ISSUE_COMMITTEES } from "./subIssues"
 
 /** The homepage's six topics, by key (components/homepage/TopicChips.tsx). */
 export type IssueTopic =
@@ -205,3 +205,24 @@ export const issueHolds = (
   (hearing.committeeCode !== null &&
     issue.committees.includes(hearing.committeeCode)) ||
   (issue.also ?? []).includes(hearing.id)
+
+/**
+ * The issues that hold a hearing of a session, the one whose pages have it
+ * first: where a bill heard there belongs, among several.
+ *
+ * An issue that goes by sub-issues lists the bills of the hearings under
+ * "also", and leaves them to the issue of the committee that held each. So
+ * that issue comes first, where there is one.
+ */
+export const issuesHolding = (
+  court: number,
+  hearing: { id: number; committeeCode: string | null }
+): (typeof ISSUES)[number][] => {
+  const holding = ISSUES.filter(issue => issueHolds(issue, hearing))
+  const owner = issueOfCommittee(hearing.committeeCode)
+  const lists = (key: IssueKey) => key !== owner && goesBySubIssues(court, key)
+  return [
+    ...holding.filter(({ key }) => !lists(key)),
+    ...holding.filter(({ key }) => lists(key))
+  ]
+}

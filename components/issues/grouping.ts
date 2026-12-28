@@ -91,7 +91,8 @@ export function groupByTitle<T extends { id: string; title: string }>(
 ): { title: string; bills: T[] }[] {
   const groups = new Map<string, { title: string; bills: T[] }>()
   for (const bill of bills) {
-    const key = titleKey(bill.title)
+    // Bills MAPLE has no title for have nothing in common.
+    const key = titleKey(bill.title) || bill.id
     const group = groups.get(key)
     if (group) group.bills.push(bill)
     else groups.set(key, { title: bill.title, bills: [bill] })

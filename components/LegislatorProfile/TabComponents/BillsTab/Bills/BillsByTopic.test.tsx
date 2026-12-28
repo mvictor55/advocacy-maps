@@ -120,7 +120,7 @@ describe("BillsByTopic", () => {
   })
 
   describe("by issue", () => {
-    // J28 is the Housing committee, J14 Education.
+    // J11 is the Financial Services committee, J14 Education.
     const hearing = (
       id: number,
       committeeCode: string,
@@ -134,10 +134,13 @@ describe("BillsByTopic", () => {
     } as unknown as MemberContent
 
     beforeEach(() => {
-      loadHearingsHeard.mockResolvedValue([
-        hearing(11, "J28", "Rent and evictions", ["H1", "H2"]),
-        hearing(12, "J14", "School funding", ["H5"])
-      ])
+      loadHearingsHeard.mockResolvedValue({
+        sorted: new Map(),
+        hearings: [
+          hearing(11, "J11", "Bank fees", ["H1", "H2"]),
+          hearing(12, "J14", "School funding", ["H5"])
+        ]
+      })
     })
 
     it("lists the issues whose hearings heard the bills, each linked to its page", async () => {
@@ -147,10 +150,10 @@ describe("BillsByTopic", () => {
       // The tab opens on the bills they filed; this looks at all of them.
       fireEvent.click(screen.getByRole("button", { name: /All/ }))
 
-      const housing = await screen.findByRole("link", {
-        name: "catalog.issues.housing"
+      const insurance = await screen.findByRole("link", {
+        name: "catalog.issues.insurance"
       })
-      expect(housing.getAttribute("href")).toBe("/issues/194/housing")
+      expect(insurance.getAttribute("href")).toBe("/issues/194/insurance")
       expect(
         screen
           .getByRole("link", { name: "catalog.issues.schools" })
@@ -158,10 +161,8 @@ describe("BillsByTopic", () => {
       ).toBe("/issues/194/schools")
       // The hearing that heard them is a way in to its own page.
       expect(
-        screen
-          .getByRole("link", { name: "Rent and evictions" })
-          .getAttribute("href")
-      ).toBe("/issues/194/housing/11")
+        screen.getByRole("link", { name: "Bank fees" }).getAttribute("href")
+      ).toBe("/issues/194/insurance/11")
       // H9 has had no hearing under an issue.
       expect(screen.getByText(/profiles\.byIssue\.unplaced 1/)).toBeTruthy()
       expect(screen.getByText("profiles.byIssue.title")).toBeTruthy()
@@ -172,9 +173,9 @@ describe("BillsByTopic", () => {
       render(
         <BillsByTopic summary={summary} court={194} member={filer} byIssue />
       )
-      // Opens on the bills they filed: Housing heard them, Schools did not.
+      // Opens on the bills they filed: Banking and insurance heard them, Schools did not.
       expect(
-        await screen.findByRole("link", { name: "catalog.issues.housing" })
+        await screen.findByRole("link", { name: "catalog.issues.insurance" })
       ).toBeTruthy()
       expect(
         screen.queryByRole("link", { name: "catalog.issues.schools" })

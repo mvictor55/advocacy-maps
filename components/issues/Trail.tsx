@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
 import type { TopicKey } from "../homepage/TopicChips"
-import { hearingHref, issueHref } from "./catalog"
+import { issueHref, PartId, partHref } from "./address"
 import { catalogHref } from "./session"
 
 export const Nav = styled.nav`
@@ -47,7 +47,7 @@ export const Steps = styled.ol`
       color: var(--maple-brand-primary);
     }
   }
-  /* A sub-issue's name can run to several lines; in the trail it keeps to
+  /* A part's name can run to several lines; in the trail it keeps to
      one. */
   li[data-long] {
     min-width: 0;
@@ -68,8 +68,8 @@ export const topicHref = (court: number, topic: TopicKey) =>
 
 /**
  * Where a page sits in the hierarchy: the levels above it, each a link. All
- * issues, the topic, on a sub-issue's page the issue, and on a thread's
- * page the sub-issue too. The page itself is its title, just below, so the
+ * issues, the topic, on the page of a part the issue, and on a proposal's
+ * page the part too. The page itself is its title, just below, so the
  * trail does not repeat it. An issue written by hand has no topic, so its
  * trail leaves that out.
  */
@@ -77,14 +77,14 @@ export function Trail({
   court,
   topic,
   issue,
-  hearing
+  part
 }: {
   court: number
   topic: TopicKey | null
   /** The issue above the page; none on the issue's own page. */
   issue?: { id: string; name: string }
-  /** The sub-issue above a thread's page, by its hearing's number. */
-  hearing?: { id: number; name: string }
+  /** The part of the issue above a proposal's page. */
+  part?: { id: PartId; name: string }
 }) {
   const { t } = useTranslation("issues")
   const { t: tHome } = useTranslation("homepage")
@@ -110,10 +110,10 @@ export function Trail({
             </DottedInternal>
           </li>
         )}
-        {issue && hearing && (
+        {issue && part && (
           <li data-long>
-            <DottedInternal href={hearingHref(court, issue.id, hearing.id)}>
-              {hearing.name}
+            <DottedInternal href={partHref(court, issue.id, part.id)}>
+              {part.name}
             </DottedInternal>
           </li>
         )}

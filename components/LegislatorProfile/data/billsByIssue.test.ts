@@ -1,3 +1,4 @@
+import { OTHER_PART, subIssuesOf } from "functions/src/shared"
 import { groupBillsByIssue, HeardAt } from "./billsByIssue"
 
 // J28 is the Housing committee, J14 Education (functions/src/shared/subIssues.ts).
@@ -36,7 +37,7 @@ describe("groupBillsByIssue", () => {
 
   it("lists the hearings named for a subject, the fullest first", () => {
     const { issues } = groupBillsByIssue(["H1", "H2", "H3", "H4"], hearings)
-    expect(issues[0].hearings).toEqual([
+    expect(issues[0].parts).toEqual([
       { id: 1, name: "Rent and evictions", count: 2 },
       { id: 2, name: "Zoning", count: 2 }
     ])
@@ -48,15 +49,17 @@ describe("groupBillsByIssue", () => {
     const { issues } = groupBillsByIssue(
       ["H1", "H2"],
       [
-        hearing(5419, "J28", "Seasonal Communities, EOHLC, Misc", ["H1"]),
+        hearing(5187, "J11", "Property", ["H1"]),
         // A blank title, and still a part of the issue by its plain name.
-        hearing(5240, "J28", "Bill No", ["H1", "H2"]),
-        hearing(3, "J28", "Late Files", ["H2"])
+        hearing(5372, "J11", "Bill No", ["H1", "H2"]),
+        hearing(3, "J11", "Late Files", ["H2"])
       ]
     )
-    expect(issues[0].hearings).toEqual([
-      { id: 5240, name: "Affordable housing", count: 2 },
-      { id: 5419, name: "Emergency shelter and seasonal communities", count: 1 }
+    // Transportation lists the hearing on auto insurance too.
+    const insurance = issues.find(issue => issue.key === "insurance")!
+    expect(insurance.parts).toEqual([
+      { id: 5372, name: "Home insurance", count: 2 },
+      { id: 5187, name: "Auto insurance", count: 1 }
     ])
   })
 
@@ -74,7 +77,7 @@ describe("groupBillsByIssue", () => {
       ]
     )
     const housing = issues.find(issue => issue.key === "housing")!
-    expect(housing.hearings).toEqual([
+    expect(housing.parts).toEqual([
       { id: 5297, name: "Land use, zoning and permitting", count: 3 }
     ])
   })
@@ -86,9 +89,44 @@ describe("groupBillsByIssue", () => {
       ["H1"],
       [hearing(1, "J28", cut, ["H1"])]
     )
-    expect(issues[0].hearings[0].name).toBe(
+    expect(issues[0].parts[0].name).toBe(
       `${"Roads and bridges, ".repeat(5).slice(0, -2)}…`
     )
+  })
+
+  it("lists the sub-issues of an issue that goes by them, in their order", () => {
+    const [first, second] = subIssuesOf("housing")
+    const { issues } = groupBillsByIssue(
+      ["H1", "H2", "H3", "H4", "H5"],
+      hearings,
+      new Map([
+        [
+          "housing",
+          new Map([
+            ["H1", OTHER_PART],
+            ["H2", second.id],
+            ["H3", second.id],
+            ["H4", first.id]
+          ])
+        ]
+      ])
+    )
+    expect(issues[0]).toMatchObject({
+      key: "housing",
+      count: 4,
+      bySubIssues: true,
+      parts: [
+        { id: first.id, name: first.name, count: 1 },
+        { id: second.id, name: second.name, count: 2 },
+        { id: OTHER_PART, name: null, count: 1 }
+      ]
+    })
+    // Another issue beside it still goes by its hearings.
+    expect(issues[1]).toMatchObject({
+      key: "schools",
+      bySubIssues: false,
+      parts: [{ id: 4, name: "School funding", count: 1 }]
+    })
   })
 
   it("counts the bills no issue's hearing has heard", () => {

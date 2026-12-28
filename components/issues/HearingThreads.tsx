@@ -8,14 +8,13 @@ import {
   PageColumn,
   Title
 } from "../conference/styles"
-import { usesSubIssues } from "../../functions/src/shared"
 import { timeZone } from "../db/events"
 import { useFlags } from "../featureFlags"
 import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { Internal, maple } from "../links"
 import { SentBy } from "../testimony/SentBy"
-import { threadHref } from "./catalog"
+import { partHref, threadHref } from "./address"
 import { FollowHearing } from "./FollowHearing"
 import { splitTerms } from "./glossary"
 import { Beside, HearingMenu, MENU_BESIDE, useHearingName } from "./HearingMenu"
@@ -37,7 +36,7 @@ import type { HearingPageProps, ThreadView } from "./loadHearing"
 import { ProposalList } from "./ProposalList"
 import { SessionNote } from "./SessionNote"
 import { sessionOver } from "./session"
-import { goesOnAs, subIssueHref } from "./subIssues"
+import { goesOnAs } from "./subIssues"
 import { shortTitle } from "./shortTitle"
 import { foldLetters, LetterSent, TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
@@ -321,7 +320,7 @@ export function HearingThreads({
   // Named as the menu beside the list names it.
   const named = namesOfHearing({ id: hearing.eventId, label: name })
   const over = sessionOver(issue.court)
-  // Where the hearing's subject goes on, once sub-issues are a standing list.
+  // Where the hearing's subject goes on, once its issue goes by sub-issues.
   const next = goesOnAs(issue.court + 1, hearing.eventId)
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const date = hearing.startsAt
@@ -351,7 +350,7 @@ export function HearingThreads({
           <HearingSearch hearing={hearing} inputId="hearing-said" />
         </Section>
       )}
-      <HowMade />
+      <HowMade court={issue.court} issueKey={issue.id} />
     </div>
   )
   return (
@@ -385,12 +384,8 @@ export function HearingThreads({
         </div>
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
-          {over
-            ? t("hearing.your.over")
-            : usesSubIssues(issue.court)
-            ? t("hearing.your.open")
-            : t("hearing.your.body")}
-          {proposals.length > 0 && !usesSubIssues(issue.court) && (
+          {over ? t("hearing.your.over") : t("hearing.your.body")}
+          {proposals.length > 0 && (
             <FollowHearing
               ended={over}
               heardCount={billCount}
@@ -411,7 +406,9 @@ export function HearingThreads({
       </Top>
       <SessionNote
         court={issue.court}
-        hrefOf={next ? other => subIssueHref(other, next) : undefined}
+        hrefOf={
+          next ? other => partHref(other, next.issue, next.id) : undefined
+        }
       />
       {menu.length > 0 ? (
         <Beside>

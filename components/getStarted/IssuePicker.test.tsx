@@ -4,6 +4,7 @@ import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import { listIssueHearings, TourHearing } from "./hearings"
 import IssuePicker from "./IssuePicker"
 import { ISSUES, isIssue, issueOf, issuesOn } from "./issues"
+import { OTHER_PART, sortedBills } from "functions/src/shared"
 
 // The hearings come from the search server; the rest of the file is used
 // as it is.
@@ -36,7 +37,7 @@ const hearing = (
   court: 194,
   startsAt: Date.UTC(2025, 5, 4, 15) + id,
   committee: "Joint Committee on Tests",
-  committeeCode: "J28",
+  committeeCode: "J11",
   label: `Hearing ${id}`,
   billIds: Array.from({ length: bills }, (_, i) => `H${id}${i}`),
   hasVideo: true,
@@ -125,17 +126,17 @@ describe("IssuePicker", () => {
       own: [hearing(1, 2), hearing(2, 9), hearing(3, 5, { hasVideo: false })],
       also: []
     })
-    const { onHearing } = picker({ issue: "housing" })
-    expect(listIssueHearings).toHaveBeenCalledWith(issueOf("housing"), 194)
+    const { onHearing } = picker({ issue: "insurance" })
+    expect(listIssueHearings).toHaveBeenCalledWith(issueOf("insurance"), 194)
     expect(
       await screen.findByText("issue.lead(1,Joint Committee on Tests)")
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("heading", { level: 3, name: "issues.housing" })
+      screen.getByRole("heading", { level: 3, name: "issues.insurance" })
     ).toBeInTheDocument()
     const parts = screen.getAllByRole("listitem")
     expect(parts.map(part => part.querySelector(".name")?.textContent)).toEqual(
-      ["issue.all(issues.housing)", "Hearing 2", "Hearing 3", "Hearing 1"]
+      ["issue.all(issues.insurance)", "Hearing 2", "Hearing 3", "Hearing 1"]
     )
     // Every bill once, and how many hearings.
     expect(parts[0]).toHaveTextContent("issue.allFacts(16,3)")
@@ -152,7 +153,7 @@ describe("IssuePicker", () => {
       own: Array.from({ length: 9 }, (_, i) => hearing(i + 1, 20 - i)),
       also: []
     })
-    picker({ issue: "housing" })
+    picker({ issue: "insurance" })
     await screen.findByText("Hearing 1")
     // The six largest, and everything heard.
     expect(screen.getAllByRole("listitem")).toHaveLength(7)
@@ -173,7 +174,7 @@ describe("IssuePicker", () => {
         })
       ]
     })
-    const { onHearing } = picker({ issue: "housing" })
+    const { onHearing } = picker({ issue: "insurance" })
     expect(
       await screen.findByRole("heading", { level: 4, name: "issue.also" })
     ).toBeInTheDocument()
@@ -191,7 +192,7 @@ describe("IssuePicker", () => {
       own: [hearing(1, 1, { startsAt: Date.now() + day, label: "" })],
       also: []
     })
-    picker({ issue: "housing" })
+    picker({ issue: "insurance" })
     expect(await screen.findByText("issue.unnamed")).toBeInTheDocument()
     expect(screen.getByRole("listitem")).toHaveTextContent(
       "issue.upcoming(1,date(date))"
@@ -203,7 +204,7 @@ describe("IssuePicker", () => {
       own: [hearing(1, 3, { label: "Bill No" }), hearing(2, 2)],
       also: []
     })
-    picker({ issue: "housing" })
+    picker({ issue: "insurance" })
     expect(await screen.findByText("issue.unnamed")).toBeInTheDocument()
     expect(screen.queryByText("Bill No")).not.toBeInTheDocument()
   })
@@ -224,5 +225,34 @@ describe("IssuePicker", () => {
     expect(
       screen.getByRole("button", { name: "issue.search" })
     ).toBeInTheDocument()
+  })
+
+  it("lists the parts of an issue whose bills are sorted by subject", async () => {
+    const sorted = await sortedBills(194, "housing")
+    const idsOf = (part: number) =>
+      sorted.filter(b => b.part === part).map(b => b.id)
+    jest.mocked(listIssueHearings).mockResolvedValue({
+      own: [
+        hearing(1, 0, { billIds: [...idsOf(5367).slice(0, 2)] }),
+        hearing(2, 0, { billIds: [idsOf(5474)[0], idsOf(OTHER_PART)[0]] })
+      ],
+      also: []
+    })
+    const { onHearing } = picker({ issue: "housing" })
+    expect(await screen.findByText(/^issue\.leadParts/)).toBeInTheDocument()
+    // In the issue's own order, without the hearings or the bills that fit
+    // no part, and none with nothing to choose from.
+    expect(
+      screen
+        .getAllByRole("button")
+        .map(b => b.querySelector(".name")?.textContent)
+        .filter(Boolean)
+    ).toEqual([
+      "issue.all(issues.housing)",
+      "Rent, landlords and tenants",
+      "Zoning and building more homes"
+    ])
+    fireEvent.click(screen.getByRole("button", { name: /^Zoning/ }))
+    expect(onHearing).toHaveBeenCalledWith(5367)
   })
 })

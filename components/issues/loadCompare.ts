@@ -1,9 +1,13 @@
+import { goesBySubIssues, subIssueOf } from "../../functions/src/shared"
 import { getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
 import { hearingLabel } from "../getStarted/hearings"
+import { isIssue } from "../getStarted/issues"
+import { PartId, readPart } from "./address"
 import { agendaBills } from "./grouping"
 import type { HearingDoc } from "./load"
 import { HearingPageProps, issueOfHearing } from "./loadHearing"
+import { findProposal } from "./loadThread"
 import {
   compareTexts,
   DiffPart,
@@ -29,7 +33,10 @@ export type CompareSection =
 
 export type ComparePageProps = {
   issue: HearingPageProps["issue"]
-  hearing: { eventId: number; name: string | null }
+  /** The part of the issue the proposal is under, with no name for a hearing
+   * the committee gave none, the bills that fit no sub-issue and those not
+   * sorted yet. */
+  part: { id: PartId; name: string | null; isHearing: boolean }
   /** The thread the comparison was opened from, by its first bill heard. */
   thread: string
   from: { id: string; title: string }
@@ -46,6 +53,44 @@ const MARKED_UP_TO = 700_000
 
 const textOf = (bill: { content?: { DocumentText?: string } } | undefined) =>
   bill?.content?.DocumentText ?? ""
+
+/** The comparison by its address, whose part is a hearing or a sub-issue, or
+ * whatever once named the proposal's part (loadThread.ts). */
+export async function loadCompareAt(
+  court: number,
+  issueId: string,
+  segment: string,
+  thread: string,
+  fromId: string,
+  toId: string
+): Promise<ComparePageProps | null> {
+  const asked = readPart(segment)
+  if (asked === undefined) return null
+  if (!isIssue(issueId) || !goesBySubIssues(court, issueId))
+    return asked
+      ? loadComparePage(court, issueId, asked, thread, fromId, toId)
+      : null
+  const at = (await findProposal(court, issueId, thread))?.page
+  if (!at) return null
+  const page = await loadComparePage(
+    court,
+    issueId,
+    at.eventId,
+    at.billId,
+    fromId,
+    toId
+  )
+  return (
+    page && {
+      ...page,
+      part: {
+        id: at.part,
+        name: (at.part && subIssueOf(at.part)?.name) || null,
+        isHearing: false
+      }
+    }
+  )
+}
 
 /**
  * The comparison of two bills' texts, opened from a thread's page. Null
@@ -115,8 +160,9 @@ export async function loadComparePage(
 
   return {
     issue,
-    hearing: {
-      eventId,
+    part: {
+      id: eventId,
+      isHearing: true,
       name:
         hearingLabel(
           (doc.content?.HearingAgendas ?? []).map(a => a.Topic ?? ""),

@@ -1,46 +1,43 @@
 import {
-  placeBills,
+  goesBySubIssues,
+  issueOfCommittee,
+  isSorted,
+  OTHER_PART,
+  partOf,
+  placeUnder,
   PRIOR_COURT,
   SUB_ISSUES,
   SubIssue,
-  subIssueOf,
-  usesSubIssues
+  subIssueFrom,
+  subIssuesOf
 } from "../../functions/src/shared"
 import { isIssue, IssueKey, issueOf } from "../getStarted/issues"
+import { hearingHref, partHref } from "./address"
 import type { IndexedHearing } from "./catalog"
+import { namesOfHearing } from "./hearingNames"
 import { readTitles } from "./histories"
 import type { Proposal } from "./proposals"
 import type { ThreadBill } from "./threads"
 
 /**
- * The sub-issues of a session from the 195th on: the standing list
- * (functions/src/shared/subIssues.ts), and which of an issue's proposals go
- * under each.
+ * The sub-issues of an issue that goes by them in a session
+ * (functions/src/shared/subIssues.ts), and which of its proposals go under
+ * each.
  */
 
-/** The sub-issues under an issue, in the order the list has them. */
-export const subIssuesUnder = (key: string) =>
-  SUB_ISSUES.filter(s => s.issue === key)
+/** Whether an issue's bills in a session go by a list sorted one by one: its
+ * own or, in a new session, last session's. Its pages then say so, and where
+ * to write about a bill in the wrong place. */
+export const sortedByHand = (court: number, key: string) =>
+  goesBySubIssues(court, key) &&
+  (isSorted(court, key) || isSorted(PRIOR_COURT, key))
 
-/** Another issue's sub-issues that bear on this one: those drawn from the
- * hearings other committees held on it (getStarted/issues.ts). Each has one
- * page, under its own issue, so it is one thing to follow. */
-export const relatedSubIssues = (key: string): SubIssue[] => {
-  const also = isIssue(key) ? issueOf(key).also ?? [] : []
-  return SUB_ISSUES.filter(
-    s => s.issue !== key && s.from.some(id => also.includes(id))
-  )
+/** Where a hearing's subject goes on in a later session; null where no
+ * sub-issue stands for it, or the issue goes by its hearings there too. */
+export const goesOnAs = (court: number, hearingId: number) => {
+  const found = subIssueFrom(hearingId)
+  return found && goesBySubIssues(court, found.issue) ? found : null
 }
-
-export const subIssueHref = (
-  court: number,
-  subIssue: Pick<SubIssue, "issue" | "id">
-) => `/issues/${court}/${subIssue.issue}/${subIssue.id}`
-
-/** Where a hearing's subject goes on in a later session; null where the list
- * has nothing drawn from it, or the session is one that goes by hearings. */
-export const goesOnAs = (court: number, hearingId: number) =>
-  (usesSubIssues(court) && subIssueOf(hearingId)) || null
 
 /** A sub-issue as its issue's menu lists it. */
 export type SubIssueEntry = {
@@ -53,81 +50,162 @@ export type SubIssueEntry = {
 
 export type SubIssueMenuRead = {
   entries: SubIssueEntry[]
-  /** Another issue's, with no count: this page does not read their bills. */
-  related: Omit<SubIssueEntry, "count">[]
-  /** How many of the issue's proposals are under none. */
-  unsorted: number
+  /** How many of the issue's proposals somebody looked at and put under none
+   * (OTHER_PART). */
+  other: number
+  /** How many nobody has looked at. Null where that could not be told. */
+  unsorted: number | null
+  /** Other issues' parts that bear on this one, with no count: this page does
+   * not read their bills. */
+  related: {
+    href: string
+    issue: IssueKey
+    name: string
+    /** When a hearing was held, in milliseconds: two can have one name. */
+    startsAt?: number
+  }[]
 }
 
-/** The bills heard last session at the hearings an issue's sub-issues were
- * drawn from, by hearing. */
-async function heardLastSession(
-  among: SubIssue[],
-  listHearings: (court: number) => Promise<IndexedHearing[]>
-) {
-  const from = new Set(among.flatMap(s => s.from))
-  const hearings = (await listHearings(PRIOR_COURT)).filter(h => from.has(h.id))
-  const titles = await readTitles(
-    PRIOR_COURT,
-    hearings.flatMap(h => h.billIds)
-  )
-  return new Map(
-    hearings.map(h => [
-      h.id,
-      h.billIds.map(id => ({ id, title: titles.get(id)?.title ?? "" }))
-    ])
-  )
-}
+/** The bills heard last session at some hearings, by hearing. */
+const heardLastSession =
+  (listHearings: (court: number) => Promise<IndexedHearing[]>) =>
+  async (ids: number[]) => {
+    const from = new Set(ids)
+    const hearings = (await listHearings(PRIOR_COURT)).filter(h =>
+      from.has(h.id)
+    )
+    const titles = await readTitles(
+      PRIOR_COURT,
+      hearings.flatMap(h => h.billIds)
+    )
+    return new Map(
+      hearings.map(h => [
+        h.id,
+        h.billIds.map(id => ({ id, title: titles.get(id)?.title ?? "" }))
+      ])
+    )
+  }
 
-/** The sub-issue of each proposal, by the bill that carries it. A proposal is
- * under one if any of its bill numbers is. */
-export async function placeProposals(
+/**
+ * An issue's proposals, each with the part it is under (`under`). A proposal
+ * is under a sub-issue if any of its bill numbers is.
+ *
+ * An issue also lists the proposals of a few hearings other committees held
+ * on it. Those are under the issue of the committee that heard them, unless
+ * someone sorted them here (the ballot petitions on housing, which went to a
+ * committee no issue has).
+ */
+export async function sortProposals(
   court: number,
-  key: string,
+  key: IssueKey,
   proposals: Proposal[],
-  bills: Map<string, ThreadBill>,
-  listHearings: (court: number) => Promise<IndexedHearing[]>
-): Promise<Map<string, number>> {
-  const among = subIssuesUnder(key)
-  if (proposals.length === 0 || among.length === 0) return new Map()
-  const placed = placeBills(
+  {
+    bills,
+    held,
+    listHearings
+  }: {
+    bills: Map<string, ThreadBill>
+    /** The hearings the issue holds. */
+    held: IndexedHearing[]
+    listHearings: (court: number) => Promise<IndexedHearing[]>
+  }
+): Promise<Proposal[]> {
+  const titled = (ids: string[]) =>
+    ids.map(id => ({ id, title: bills.get(id)?.title ?? "" }))
+  const placed = await placeUnder(
     court,
-    proposals.flatMap(p =>
-      p.numbers.map(id => ({ id, title: bills.get(id)?.title ?? "" }))
-    ),
-    await heardLastSession(among, listHearings),
-    among
+    key,
+    titled(proposals.flatMap(p => p.numbers)),
+    heardLastSession(listHearings)
   )
-  return new Map(
-    proposals.flatMap(proposal => {
-      const found = proposal.numbers.map(id => placed.get(id)).find(Boolean)
-      return found === undefined ? [] : [[proposal.billId, found] as const]
+  const hearings = new Map(held.map(h => [h.id, h]))
+  return Promise.all(
+    proposals.map(async (proposal): Promise<Proposal> => {
+      const part = proposal.numbers
+        .map(id => placed.get(id))
+        .find(found => found !== undefined)
+      if (part !== undefined)
+        return { ...proposal, under: { issue: key, part } }
+      const owners = proposal.hearings.map(id => ({
+        id,
+        issue: issueOfCommittee(hearings.get(id)?.committeeCode)
+      }))
+      const other = owners.find(({ issue }) => issue !== null)
+      if (!other?.issue || owners.some(({ issue }) => issue === key))
+        return { ...proposal, under: { issue: key, part: null } }
+      return {
+        ...proposal,
+        under: {
+          issue: other.issue,
+          part: goesBySubIssues(court, other.issue)
+            ? (await partOf(court, other.issue, titled(proposal.numbers))) ??
+              null
+            : other.id
+        }
+      }
     })
   )
 }
 
+/** Other issues' parts that bear on an issue: the sub-issues that stand for
+ * the hearings other committees held on it (getStarted/issues.ts) or, where
+ * those issues go by their hearings, the hearings. Each has one page, under
+ * its own issue, so it is one thing to follow. */
+function relatedParts(
+  court: number,
+  key: IssueKey,
+  held: IndexedHearing[]
+): SubIssueMenuRead["related"] {
+  const also = issueOf(key).also ?? []
+  const later = SUB_ISSUES.filter(
+    s =>
+      s.issue !== key &&
+      goesBySubIssues(court, s.issue) &&
+      s.from.some(id => also.includes(id))
+  ).map(({ id, issue, name }) => ({
+    href: partHref(court, issue, id),
+    issue,
+    name
+  }))
+  const hearings = also.flatMap(id => {
+    const hearing = held.find(h => h.id === id)
+    const issue = issueOfCommittee(hearing?.committeeCode)
+    const name = hearing && namesOfHearing(hearing).name
+    return hearing && issue && name && !goesBySubIssues(court, issue)
+      ? [
+          {
+            href: hearingHref(court, issue, id),
+            issue,
+            name,
+            startsAt: hearing.startsAt
+          }
+        ]
+      : []
+  })
+  return [...later, ...hearings]
+}
+
+/** An issue's parts, for the menu beside its pages. `sorted` is null where
+ * its proposals could not be sorted. */
 export function subIssueMenu(
-  key: string,
-  proposals: Proposal[],
-  placed: Map<string, number>
+  court: number,
+  key: IssueKey,
+  sorted: Proposal[] | null,
+  held: IndexedHearing[]
 ): SubIssueMenuRead {
-  const counts = new Map<number, number>()
-  for (const { billId } of proposals) {
-    const id = placed.get(billId)
-    if (id !== undefined) counts.set(id, (counts.get(id) ?? 0) + 1)
-  }
+  const count = (part: number | null) =>
+    (sorted ?? []).filter(
+      ({ under }) => under?.issue === key && under.part === part
+    ).length
   return {
-    entries: subIssuesUnder(key).map(({ id, issue, name }) => ({
+    entries: subIssuesOf(key).map(({ id, issue, name }: SubIssue) => ({
       id,
       issue,
       name,
-      count: counts.get(id) ?? 0
+      count: count(id)
     })),
-    related: relatedSubIssues(key).map(({ id, issue, name }) => ({
-      id,
-      issue,
-      name
-    })),
-    unsorted: proposals.filter(p => !placed.has(p.billId)).length
+    other: count(OTHER_PART),
+    unsorted: sorted && count(null),
+    related: isIssue(key) ? relatedParts(court, key, held) : []
   }
 }

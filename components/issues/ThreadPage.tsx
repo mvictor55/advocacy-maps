@@ -21,7 +21,7 @@ import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
-import { compareHref, hearingHref, threadHref } from "./catalog"
+import { compareHref, partHref, threadHref } from "./address"
 import { useFlags } from "../featureFlags"
 import { foldMark } from "./foldMark"
 import { FollowThread } from "./FollowThread"
@@ -61,6 +61,7 @@ import { ThreadLobbying } from "./ThreadLobbying"
 import { ThreadSynthesis } from "./ThreadSynthesis"
 import { foldLetters, sendersOf } from "./testimony"
 import { Trail } from "./Trail"
+import { usePartName } from "./usePartName"
 import type { ThreadVote } from "./votes"
 
 /** Where the proposal stands, in words, under the steps it took. */
@@ -562,6 +563,7 @@ export function ThreadPage({
   issue,
   hearing,
   hearingName,
+  part,
   held,
   thread,
   summary,
@@ -580,6 +582,7 @@ export function ThreadPage({
   const { lobbyingTable, formLetterGroups } = useFlags()
   const letters = formLetterGroups ? sendersOf(thread.testimony) : null
   const titleOf = useHearingName()
+  const partName = usePartName()
   const [worded, setWorded] = useState(false)
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const { carriedBy, heard, later, links } = thread
@@ -623,11 +626,15 @@ export function ThreadPage({
   const steps =
     worded || !drawn ? journey : journey.filter(step => step.kind !== "moved")
   const hearingLink = maple.hearing(hearing)
-  const subIssue = hearingHref(issue.court, issue.id, hearing.eventId)
-  // The sub-issue above the page, named as its own page names it.
-  const name =
-    namesOfHearing({ id: hearing.eventId, label: hearingName }).name ??
-    titleOf(hearingName, hearing.startsAt)
+  // The part above the page, named as its own page names it.
+  const above = part
+    ? { id: part.id, name: partName(issue.id, part.id, part.name) }
+    : {
+        id: hearing.eventId,
+        name:
+          namesOfHearing({ id: hearing.eventId, label: hearingName }).name ??
+          titleOf(hearingName, hearing.startsAt)
+      }
   // Each term is explained once on the page.
   const seen = new Set<string>()
   const billsSeen = new Set<string>()
@@ -652,7 +659,7 @@ export function ThreadPage({
         court={issue.court}
         topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
         issue={{ id: issue.id, name: issueName }}
-        hearing={{ id: hearing.eventId, name }}
+        part={above}
       />
       <Top as="header">
         <div>
@@ -890,7 +897,7 @@ export function ThreadPage({
                           href={compareHref(
                             issue.court,
                             issue.id,
-                            hearing.eventId,
+                            above.id,
                             thread.id,
                             pair.from,
                             pair.to
@@ -939,7 +946,9 @@ export function ThreadPage({
           </Section>
           <Section aria-labelledby="others-title">
             <SectionTitle id="others-title">
-              {t("thread.others.title")}
+              {part
+                ? t("thread.others.in_part", { part: above.name })
+                : t("thread.others.title")}
             </SectionTitle>
             {neighbors.length > 0 && (
               <Others>
@@ -949,7 +958,7 @@ export function ThreadPage({
                       href={threadHref(
                         issue.court,
                         issue.id,
-                        hearing.eventId,
+                        above.id,
                         other.id
                       )}
                     >
@@ -963,8 +972,10 @@ export function ThreadPage({
               </Others>
             )}
             <Line>
-              <DottedInternal href={subIssue}>
-                {t("thread.others.all", { count: threadCount })}
+              <DottedInternal href={partHref(issue.court, issue.id, above.id)}>
+                {t(part ? "thread.others.all_in_part" : "thread.others.all", {
+                  count: threadCount
+                })}
               </DottedInternal>
             </Line>
           </Section>

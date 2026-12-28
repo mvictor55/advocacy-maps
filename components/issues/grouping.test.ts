@@ -58,6 +58,15 @@ describe("hearingTopic", () => {
 })
 
 describe("groupByTitle", () => {
+  it("does not join bills MAPLE has no title for", () => {
+    expect(
+      groupByTitle([
+        { id: "H1", title: "" },
+        { id: "H2", title: "" }
+      ])
+    ).toHaveLength(2)
+  })
+
   const bill = (id: string, title: string) => ({ id, title })
 
   it("puts a House bill with its Senate companion, Senate first", () => {

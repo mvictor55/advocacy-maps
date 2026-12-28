@@ -2,18 +2,17 @@ import { DateTime } from "luxon"
 import {
   BillForThread,
   generalCourts,
+  goesBySubIssues,
   HeardAt,
   HearingHost,
   hostCommittee,
   IssueKey,
   issueOfBill,
   IssuePlace,
-  placeBills,
-  SUB_ISSUES,
+  placeUnder,
   ThreadReaders,
   threadsOfBill,
-  throughRecord,
-  usesSubIssues
+  throughRecord
 } from "../shared"
 
 /**
@@ -24,8 +23,8 @@ import {
  * The rules are those of a bill's own page: the issue of a hearing that heard
  * the bill, or that heard the bill its record leads back to, and otherwise of
  * the committee that has it (shared/threadOfBill.ts). A part of an issue is
- * such a hearing up to the 194th session, and from the 195th on an entry of
- * the standing list, by the rule its followers' bills are placed by
+ * such a hearing or, where the issue goes by sub-issues in the session, one
+ * of those, by the rule its followers' bills are placed by
  * (shared/subIssues.ts).
  *
  * A bill's page names one issue. The bill also has a place under each other
@@ -105,13 +104,11 @@ export async function placeSession(
       own.length > 0 || !issue ? own : [{ issue, part: null }]
     )
   }
-  return usesSubIssues(court)
-    ? underSubIssues(court, byId, hearings, places)
-    : places
+  return underSubIssues(court, byId, hearings, places)
 }
 
-/** The same places with sub-issues of the standing list for their parts, in
- * a session that goes by it. */
+/** The same places with sub-issues for their parts, in the issues that go by
+ * them in the session. */
 async function underSubIssues(
   court: number,
   bills: Map<string, SessionBill>,
@@ -119,38 +116,35 @@ async function underSubIssues(
   places: Map<string, IssuePlace[]>
 ) {
   const heard = new Map(hearings.map(h => [h.eventId, h.bills]))
+  const heardAt = async (ids: number[]) =>
+    new Map(ids.map(id => [id, heard.get(id) ?? []]))
   const byIssue = new Map<IssueKey, SessionBill[]>()
-  const issuesOf = new Map(
-    [...places].map(([id, own]) => [id, [...new Set(own.map(p => p.issue))]])
-  )
-  for (const [id, issues] of issuesOf)
-    for (const issue of issues)
-      byIssue.set(issue, [...(byIssue.get(issue) ?? []), bills.get(id)!])
-  const placed = new Map(
-    [...byIssue].map(([issue, own]) => [
-      issue,
-      placeBills(
-        court,
-        own,
-        heard,
-        SUB_ISSUES.filter(s => s.issue === issue)
-      )
-    ])
-  )
+  for (const [id, own] of places)
+    for (const issue of new Set(own.map(place => place.issue)))
+      if (goesBySubIssues(court, issue))
+        byIssue.set(issue, [...(byIssue.get(issue) ?? []), bills.get(id)!])
+  const placed = new Map<IssueKey, Map<string, number>>()
+  for (const [issue, own] of byIssue)
+    placed.set(issue, await placeUnder(court, issue, own, heardAt))
   const found = new Map<string, IssuePlace[]>()
-  for (const [id, issues] of issuesOf) {
+  for (const [id, listed] of places) {
     const own: IssuePlace[] = []
-    for (const issue of issues)
-      own.push({
-        issue,
-        // A new draft can have a title of its own. It goes where the bill it
-        // came from does, as the issue's page keeps a proposal together.
-        part: await throughRecord(
-          bills.get(id)!,
-          async ref => bills.get(ref),
-          async bill => placed.get(issue)?.get(bill.id) ?? null
-        )
-      })
+    for (const place of listed) {
+      const parts = placed.get(place.issue)
+      if (!parts) own.push(place)
+      // Heard at two hearings of the issue, it is still in one part.
+      else if (!own.some(other => other.issue === place.issue))
+        own.push({
+          issue: place.issue,
+          // A new draft can have a title of its own. It goes where the bill it
+          // came from does, as the issue's page keeps a proposal together.
+          part: await throughRecord(
+            bills.get(id)!,
+            async ref => bills.get(ref),
+            async bill => parts.get(bill.id) ?? null
+          )
+        })
+    }
     found.set(id, own)
   }
   return found

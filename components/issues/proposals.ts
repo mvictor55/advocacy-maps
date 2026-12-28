@@ -1,3 +1,5 @@
+import type { IssueKey } from "../getStarted/issues"
+import type { PartId } from "./address"
 import type { IndexedHearing } from "./catalog"
 import { sameMeaning, withoutSmallWords } from "./searchWords"
 import { petitionOf } from "./petition"
@@ -26,6 +28,10 @@ export type Proposal = {
    * committee has heard yet has no hearing, and so no page but its bill's. */
   id: string
   hearingId: number | null
+  /** The issue and the part its page is under, where that is not its hearing
+   * under the issue of the list: in an issue that goes by sub-issues, one of
+   * those (or none yet), and for a proposal another issue has, that issue. */
+  under?: { issue: IssueKey; part: PartId }
   /** The bill that carries it now, and the name the list shows. */
   billId: string
   title: string

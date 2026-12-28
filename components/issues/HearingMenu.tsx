@@ -5,7 +5,8 @@ import styled from "styled-components"
 import { timeZone } from "../db/events"
 import { useFlags } from "../featureFlags"
 import { Internal } from "../links"
-import { CatalogHearing, hearingHref, issueHref } from "./catalog"
+import { hearingHref, issueHref } from "./address"
+import type { CatalogHearing } from "./catalog"
 import { foldMark } from "./foldMark"
 import {
   isBlank,
@@ -15,7 +16,6 @@ import {
 } from "./hearingNames"
 import { formatDate } from "./IssueDetails"
 import { sessionOver } from "./session"
-import { usesSubIssues } from "../../functions/src/shared"
 
 /** Where an issue's pages set the menu beside the list rather than over
  * it. */
@@ -275,9 +275,9 @@ const subject = (h: CatalogHearing) =>
   plainName(h.id) !== null || namesSubject(h.label, h.committee)
 
 /** Whether an issue's menu says its hearings can be followed: not once the
- * session is over, and not where sub-issues are followed in their place. */
+ * session is over. */
 export const hearingsToFollow = (court: number, hearings: CatalogHearing[]) =>
-  !sessionOver(court) && !usesSubIssues(court) && hearings.some(subject)
+  !sessionOver(court) && hearings.some(subject)
 
 /**
  * The hearings under an issue, beside its list of proposals. Each narrows the

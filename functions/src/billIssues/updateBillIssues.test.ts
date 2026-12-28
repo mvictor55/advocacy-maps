@@ -69,7 +69,7 @@ describe("the daily job for bills' issues", () => {
       startsAt: { toMillis: () => Date.UTC(2025, 5, 3, 14) },
       content: {
         EventId: 9001,
-        HearingHost: { CommitteeCode: "J28", GeneralCourtNumber: 194 },
+        HearingHost: { CommitteeCode: "J14", GeneralCourtNumber: 194 },
         HearingAgendas: [
           { DocumentsInAgenda: [{ BillNumber: "H1", Title: "Roofs" }] },
           { DocumentsInAgenda: null }
@@ -101,7 +101,7 @@ describe("the daily job for bills' issues", () => {
 
   it("stores each bill's places, and says so of a bill with none", async () => {
     await updateIssues(194)
-    expect(placesOf("H1")).toEqual([{ issue: "housing", part: 9001 }])
+    expect(placesOf("H1")).toEqual([{ issue: "schools", part: 9001 }])
     expect(placesOf("H2")).toEqual([{ issue: "taxes", part: null }])
     // Looked at, and under no issue: not the same as not looked at yet.
     expect(placesOf("H3")).toEqual([])

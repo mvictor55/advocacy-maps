@@ -1,11 +1,7 @@
 import { query } from "../getStarted/hearings"
-import { ISSUES, IssueKey } from "../getStarted/issues"
-import {
-  IndexedHearing,
-  issueHolds,
-  issueOfCommittee,
-  toIndexed
-} from "./catalog"
+import { issuesHolding, partOf } from "../../functions/src/shared"
+import type { IssueKey } from "../getStarted/issues"
+import { IndexedHearing, issueOfCommittee, toIndexed } from "./catalog"
 import type { HearingRecord } from "./catalog"
 import { readWithLater } from "./histories"
 import { listProposals, Proposal } from "./proposals"
@@ -71,6 +67,7 @@ const billsOf = (results: { hits?: { document: Found }[] }[]) => {
  * lineage leads to, and `bills` the histories of all of them.
  */
 export function proposalsFound(
+  court: number,
   found: string[],
   heard: IndexedHearing[],
   bills: Parameters<typeof listProposals>[1],
@@ -79,7 +76,7 @@ export function proposalsFound(
 ): ProposalHit[] {
   const at = new Map(found.map((id, i) => [id, i]))
   const placed = heard.flatMap(hearing => {
-    const issue = ISSUES.find(i => issueHolds(i, hearing))
+    const [issue] = issuesHolding(court, hearing)
     return issue
       ? [
           {
@@ -119,6 +116,28 @@ export function proposalsFound(
           ]
         : []
     })
+}
+
+/** A proposal with the part of its issue its page is under, where the issue
+ * goes by sub-issues and that can be told. Where it can't, the address by its
+ * hearing leads on to the page. */
+async function withPart(
+  court: number,
+  { proposal, issueKey, named }: ProposalHit,
+  bills: Parameters<typeof listProposals>[1]
+): Promise<ProposalHit> {
+  const part = await partOf(
+    court,
+    issueKey,
+    proposal.numbers.map(id => ({ id, title: bills.get(id)?.title ?? "" }))
+  ).catch(() => undefined)
+  return part === undefined
+    ? { proposal, issueKey, named }
+    : {
+        proposal: { ...proposal, under: { issue: issueKey, part } },
+        issueKey,
+        named
+      }
 }
 
 export async function searchProposals(
@@ -183,11 +202,15 @@ export async function searchProposals(
           "eventId,startsAt,committeeCode,committeeName,description,agendaTopics,billNumbers"
       }
     ])
-    const hits = proposalsFound(
+    const matched = proposalsFound(
+      court,
       ids,
       (hearings.hits ?? []).map(hit => toIndexed(hit.document)),
       known,
       named
+    )
+    const hits = await Promise.all(
+      matched.map(hit => withPart(court, hit, known))
     )
     const placed = new Set(hits.flatMap(hit => hit.proposal.numbers))
     return {

@@ -5,7 +5,8 @@ import { GroupRecord } from "../shared"
 export const BATCH = 450
 
 export type Subscription = GroupRecord & {
-  /** On a hearing's record: the session its follower was last carried to. */
+  /** On a hearing's or a sub-issue's record: the session its follower was
+   * last carried to. */
   carriedTo?: number
 }
 

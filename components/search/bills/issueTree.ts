@@ -4,7 +4,10 @@ import {
   issueValue,
   IssueValue,
   NO_ISSUE,
-  readIssueValue
+  OTHER_PART,
+  readIssueValue,
+  SORTED,
+  subIssuesOf
 } from "functions/src/shared"
 
 /** The issue filter's choices, from the values the search index gives for the
@@ -22,9 +25,19 @@ export type Choice = {
   under: Choice[]
 }
 
+/** Where a part comes in its issue's own list, for an issue whose bills are
+ * sorted one by one: the bills that fit none last. A hearing of an earlier
+ * session comes after those, and the parts of any other issue have no order
+ * but by their bills. */
+const listed = (issue: string, part: number) => {
+  if (!SORTED.some(file => file.issue === issue)) return 0
+  const at = subIssuesOf(issue).findIndex(s => s.id === part)
+  return at >= 0 ? at : part === OTHER_PART ? 1000 : 1001
+}
+
 /**
  * The topics in the home page's order, each with its issues in theirs, and
- * each issue's parts with the most bills first. Only what the bills found are
+ * each issue's parts in the order of its own list, or with the most bills first. Only what the bills found are
  * under is listed, and whatever is chosen. The bills with no issue yet stand
  * apart; null where there are none.
  */
@@ -44,7 +57,7 @@ export function issueTree(found: Found[]): {
       under
     }
   }
-  const listed = (c: Choice) => byValue.has(c.value) || c.under.length > 0
+  const shown = (c: Choice) => byValue.has(c.value) || c.under.length > 0
 
   const parts = found.flatMap(({ value }) => {
     const names = readIssueValue(value)
@@ -62,13 +75,16 @@ export function issueTree(found: Found[]): {
               parts
                 .filter(part => part.names.issue === key)
                 .sort(
-                  (a, b) => b.count - a.count || a.names.part! - b.names.part!
+                  (a, b) =>
+                    listed(key, a.names.part!) - listed(key, b.names.part!) ||
+                    b.count - a.count ||
+                    a.names.part! - b.names.part!
                 )
             )
           )
-          .filter(listed)
+          .filter(shown)
       )
-    ).filter(listed),
+    ).filter(shown),
     none: none ? { count: none.count, chosen: none.isRefined } : null
   }
 }

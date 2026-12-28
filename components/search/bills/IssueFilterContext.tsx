@@ -19,11 +19,14 @@ import { useFlags } from "components/featureFlags"
 import {
   IssueValue,
   NO_ISSUE,
+  OTHER_PART,
   readIssueValue,
+  subIssueOf,
   supportedGeneralCourts
 } from "functions/src/shared"
 import { timeZone } from "../../db/events"
 import { plainName } from "../../issues/hearingNames"
+import { usePartName } from "../../issues/usePartName"
 import type { Parts } from "./issueIndex"
 
 /**
@@ -156,22 +159,27 @@ const IssuesUndrawn = () => {
 export const IssuesFromAddress = () =>
   useIssueFilter().placed.length > 0 ? <IssuesUndrawn /> : null
 
-/** Names a topic, an issue or a part of one for a reader. A hearing goes by
- * the name the issue pages give it. */
+/** Names a topic, an issue or a part of one for a reader. A sub-issue has its
+ * own name, and a hearing the one the issue pages give it. */
 export const useIssueNames = () => {
   const { t, i18n } = useTranslation(["search", "issues", "homepage"])
   const { parts } = useIssueFilter()
+  const partName = usePartName()
   const language = i18n?.language
   return useCallback(
     ({ topic, issue, part }: IssueValue): string => {
       if (issue === undefined) return t(`topics.${topic}`, { ns: "homepage" })
       if (part === undefined)
         return t(`catalog.issues.${issue}`, { ns: "issues" })
+      if (part === OTHER_PART) return partName(issue, part)
       const held = parts?.get(issue)?.get(part)
-      if (!held)
+      if (!held) {
+        const subIssue = subIssueOf(part)
         return (
-          plainName(part) ?? t("issue_filter.part_number", { number: part })
+          (subIssue?.issue === issue ? subIssue.name : plainName(part)) ??
+          t("issue_filter.part_number", { number: part })
         )
+      }
       const { name, startsAt, shared } = held
       const date = DateTime.fromMillis(startsAt, { zone: timeZone })
         .setLocale(language)
@@ -179,7 +187,7 @@ export const useIssueNames = () => {
       if (!name) return t("hearing.untitled", { ns: "issues", date })
       return shared ? t("issue_filter.part_dated", { name, date }) : name
     },
-    [t, parts, language]
+    [t, parts, partName, language]
   )
 }
 
@@ -205,10 +213,9 @@ export const issueTags =
         // One that names no issue of ours any more: as InstantSearch has it.
         else if (!names) groups.issue.push(tag)
         else
-          groups[names.part ? "part" : names.issue ? "issue" : "topic"].push({
-            ...tag,
-            label: nameOf(names)
-          })
+          groups[
+            names.part !== undefined ? "part" : names.issue ? "issue" : "topic"
+          ].push({ ...tag, label: nameOf(names) })
       }
       return (["topic", "issue", "part", "none"] as const)
         .filter(level => groups[level].length > 0)

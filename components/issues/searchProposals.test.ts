@@ -49,6 +49,7 @@ const bills = new Map(
 describe("proposalsFound", () => {
   it("follows a later number to the proposal and issue it was heard under", () => {
     const [hit] = proposalsFound(
+      194,
       ["H90"],
       [hearing(1, "J28", ["H1", "H2", "H400"])],
       bills
@@ -59,6 +60,7 @@ describe("proposalsFound", () => {
 
   it("keeps the search's order, and leaves out what it did not find", () => {
     const hits = proposalsFound(
+      194,
       ["H2", "H1"],
       [hearing(1, "J28", ["H1", "H2", "H3"])],
       bills
@@ -68,6 +70,7 @@ describe("proposalsFound", () => {
 
   it("tells what a title matched from what only a summary did", () => {
     const hits = proposalsFound(
+      194,
       ["H2", "H3"],
       [hearing(1, "J28", ["H2", "H3"])],
       bills,
@@ -81,6 +84,7 @@ describe("proposalsFound", () => {
 
   it("puts a bill no hearing heard under the issue of its committee", () => {
     const hits = proposalsFound(
+      194,
       ["H7", "H8"],
       [],
       new Map([
@@ -94,9 +98,9 @@ describe("proposalsFound", () => {
   })
 
   it("leaves out a hearing no issue holds", () => {
-    expect(proposalsFound(["H2"], [hearing(1, "X99", ["H2"])], bills)).toEqual(
-      []
-    )
+    expect(
+      proposalsFound(194, ["H2"], [hearing(1, "X99", ["H2"])], bills)
+    ).toEqual([])
   })
 })
 

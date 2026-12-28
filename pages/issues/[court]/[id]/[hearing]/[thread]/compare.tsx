@@ -3,12 +3,9 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
-import { threadHref } from "components/issues/catalog"
+import { readPart, threadHref } from "components/issues/address"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
-import {
-  ComparePageProps,
-  loadComparePage
-} from "components/issues/loadCompare"
+import { ComparePageProps, loadCompareAt } from "components/issues/loadCompare"
 import { TextCompare } from "components/issues/TextCompare"
 import { createPage } from "../../../../../../components/page"
 
@@ -17,7 +14,8 @@ const billId = z.string().regex(/^[A-Za-z]+\d+$/)
 const Path = z.object({
   court: z.coerce.number(),
   id: z.string(),
-  hearing: z.coerce.number().int().positive(),
+  /** The part of the issue the proposal is in. */
+  hearing: z.string(),
   thread: billId
 })
 /** The two bills to compare, which follow the path: ?from=S1&to=S2. */
@@ -48,20 +46,22 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const path = Path.safeParse(ctx.query)
   if (!path.success) return { notFound: true }
   const { court, id, hearing, thread } = path.data
+  const part = readPart(hearing)
+  if (part === undefined) return { notFound: true }
   // An address cut short, with one bill or neither, still says which
   // proposal it is of: its page lists the texts there are to compare.
   const pair = Pair.safeParse(ctx.query)
   if (!pair.success)
     return {
       redirect: {
-        destination: threadHref(court, id, hearing, thread),
+        destination: threadHref(court, id, part, thread),
         permanent: false
       }
     }
   const { from, to } = pair.data
 
   const [page, translations] = await Promise.all([
-    loadComparePage(court, id, hearing, thread, from, to),
+    loadCompareAt(court, id, hearing, thread, from, to),
     serverSideTranslations(locale, [
       "auth",
       "common",

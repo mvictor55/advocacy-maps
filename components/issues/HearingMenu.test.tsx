@@ -34,8 +34,8 @@ const hearing = (
 ): CatalogHearing => ({
   id,
   startsAt,
-  committee: "Joint Committee on Housing",
-  committeeCode: "J28",
+  committee: "Joint Committee on Financial Services",
+  committeeCode: "J11",
   label,
   billCount
 })
@@ -45,15 +45,15 @@ const hearing = (
 // not, the earliest first, as an issue's page is given them.
 const hearings = [
   hearing(5131, "Constitutional Amendment", 1, day(1)),
-  hearing(5240, "Bill No", 26, day(2)),
-  hearing(5304, "EOHLC, Misc", 36, day(3)),
-  hearing(5367, "Zoning & Chapter 40B", 22, day(4)),
+  hearing(5372, "Bill No", 26, day(2)),
+  hearing(5297, "Municipal finance", 36, day(3)),
+  hearing(5291, "Land Use, Zoning & Permitting", 22, day(4)),
   hearing(5485, "Late Files", 14, day(5)),
   hearing(5526, "Late File Legislation", 1, day(6))
 ]
 
 const show = () =>
-  render(<HearingMenu court={194} issueKey="housing" hearings={hearings} />)
+  render(<HearingMenu court={194} issueKey="insurance" hearings={hearings} />)
 const lists = () =>
   within(screen.getByRole("navigation", { name: "menu.label" }))
     .getAllByRole("list")
@@ -66,7 +66,7 @@ const lists = () =>
 describe("byBillCount", () => {
   it("puts the hearing with the most bills first, the earlier first among equals", () => {
     expect(byBillCount(hearings).map(h => h.id)).toEqual([
-      5304, 5240, 5367, 5485, 5131, 5526
+      5297, 5372, 5291, 5485, 5131, 5526
     ])
     // The list it was given is left as it was.
     expect(hearings[0].id).toBe(5131)
@@ -93,14 +93,12 @@ describe("HearingMenu", () => {
     show()
     const [, named] = lists()
     expect(named[0]).toBe(
-      'State housing programsEOHLC, MiscMay 3, 2025 · bill_count {"count":36}'
+      'Land use, zoning and permittingMunicipal financeMay 3, 2025 · bill_count {"count":36}'
     )
     // No title of the committee's to add, or one that says the same.
-    expect(named[1]).toBe(
-      'Affordable housingMay 2, 2025 · bill_count {"count":26}'
-    )
+    expect(named[1]).toBe('Home insuranceMay 2, 2025 · bill_count {"count":26}')
     expect(named[2]).toBe(
-      'Zoning and Chapter 40BMay 4, 2025 · bill_count {"count":22}'
+      'Land use, zoning and permittingMay 4, 2025 · bill_count {"count":22}'
     )
     // The list has no plain name for it: the committee's title is its name.
     expect(named[3]).toBe(
@@ -110,10 +108,10 @@ describe("HearingMenu", () => {
 
   it("keeps a hearing with a plain name out of the fold of hearings with no subject", () => {
     show()
-    // "Bill No" names no subject, and "Affordable housing" does.
+    // "Bill No" names no subject, and "Home insurance" does.
     expect(screen.getByText('menu.rest {"count":2}')).toBeInTheDocument()
     const [, , rest] = lists()
-    expect(rest.join(" ")).not.toContain("Affordable housing")
+    expect(rest.join(" ")).not.toContain("Home insurance")
   })
 
   it("calls its button on a phone by the plainer label only where that is turned on", () => {

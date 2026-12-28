@@ -1,5 +1,5 @@
 import { threadPath } from "./followedGroups"
-import { issueHolds, issueOfCommittee, IssueKey, ISSUES } from "./issues"
+import { issueOfCommittee, issuesHolding, IssueKey } from "./issues"
 import { lineageRefs } from "./lineage"
 
 /**
@@ -15,6 +15,10 @@ import { lineageRefs } from "./lineage"
  *
  * A hearing sits under an issue by its committee, or because the issue
  * lists it (issueHolds). A hearing no issue holds has no thread page.
+ *
+ * In an issue that goes by sub-issues a thread's page is under one of those
+ * and not under the hearing (partOf in subIssues.ts), and the address made
+ * here leads on to it.
  */
 
 /** As much of a bill as finding its thread takes. */
@@ -87,20 +91,18 @@ const eventIdOf = (hearingId: string) => {
 
 /** A bill's thread under a hearing, for each issue that holds the hearing:
  * none where no issue does. A hearing one committee held can be listed by
- * another issue too, and has a page under both. */
+ * another issue too (issuesHolding). */
 const under = (
   court: number,
   billId: string,
   { eventId, committeeCode }: HeardAt
 ): ThreadPointer[] =>
-  ISSUES.filter(issue => issueHolds(issue, { id: eventId, committeeCode })).map(
-    issue => ({
-      href: threadPath(court, issue.key, eventId, billId),
-      issueKey: issue.key,
-      eventId,
-      heard: billId
-    })
-  )
+  issuesHolding(court, { id: eventId, committeeCode }).map(issue => ({
+    href: threadPath(court, issue.key, eventId, billId),
+    issueKey: issue.key,
+    eventId,
+    heard: billId
+  }))
 
 /**
  * The threads of a bill that was itself heard, by the hearings on its

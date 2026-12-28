@@ -3,6 +3,7 @@ import { useAsync } from "react-async-hook"
 import styled from "styled-components"
 import { useAuth } from "components/auth"
 import { Spinner } from "components/bootstrap"
+import { partHref } from "components/issues/address"
 import {
   namesOfHearing,
   namesSubject,
@@ -17,17 +18,14 @@ import {
   unfollowHearing,
   unfollowSubIssue
 } from "components/shared/FollowingQueries"
-import {
-  SUB_ISSUES,
-  subIssueTopicName,
-  usesSubIssues
-} from "functions/src/shared"
+import { goesBySubIssues, subIssueTopicName } from "functions/src/shared"
 import { bySize, listIssueHearings, TourHearing } from "./hearings"
 import { IssueKey, issueOf } from "./issues"
+import { loadParts } from "./parts"
 
-/** How many of an issue's sub-issues the tour offers; the issue's own page
- * has them all. */
-export const SUB_ISSUES_OFFERED = 5
+/** How many of an issue's hearings the tour offers; the issue's own page has
+ * them all. An issue that goes by sub-issues has all of them offered. */
+export const HEARINGS_OFFERED = 5
 
 /**
  * The hearings of an issue the tour offers to follow: the one a person
@@ -38,7 +36,7 @@ export const SUB_ISSUES_OFFERED = 5
 export function hearingsToOffer(
   hearings: TourHearing[],
   chosen: number | null,
-  limit = SUB_ISSUES_OFFERED
+  limit = HEARINGS_OFFERED
 ): TourHearing[] {
   const named = bySize(
     hearings.filter(h => plainName(h.id) || namesSubject(h.label, h.committee))
@@ -94,46 +92,52 @@ type Offer = {
   name: string
   /** The committee's own title for a hearing, where it says something else. */
   title?: string | null
-  /** How many bills it holds now; null where the tour has not counted. */
-  billCount: number | null
+  /** Its bills now, in words. */
+  facts: "together" | "under"
+  billCount: number
   href: string
   topicName: string
   follow: (uid: string | undefined) => Promise<void>
   unfollow: (uid: string | undefined) => Promise<void>
 }
 
-/** A session's sub-issues are its hearings up to the 194th, and the standing
- * list after it (functions/src/shared/subIssues.ts). */
+/** What the tour offers: the sub-issues of an issue that goes by them, the one
+ * picked first, and otherwise its hearings
+ * (functions/src/shared/subIssues.ts). */
 async function loadOffers(
   issue: IssueKey,
   court: number,
   chosen: number | null
 ): Promise<Offer[]> {
-  if (usesSubIssues(court))
-    return SUB_ISSUES.filter(s => s.issue === issue)
-      .slice(0, SUB_ISSUES_OFFERED)
-      .map(s => {
-        // It can be followed before any bill is placed under it; its page
-        // brings a follower up to date with the bills it has gained.
-        const ref = {
-          court,
-          issueId: issue,
-          subIssueId: s.id,
-          name: s.name,
-          billIds: []
-        }
-        return {
-          key: `sub-issue-${s.id}`,
-          name: s.name,
-          billCount: null,
-          href: `/issues/${court}/${issue}/${s.id}`,
-          topicName: subIssueTopicName(court, s.id),
-          follow: uid => followSubIssue(uid, ref),
-          unfollow: uid => unfollowSubIssue(uid, ref)
-        }
-      })
+  if (goesBySubIssues(court, issue)) {
+    const parts = await loadParts(issue, court)
+    return [
+      ...parts.filter(({ id }) => id === chosen),
+      ...parts.filter(({ id }) => id !== chosen)
+    ].map(({ id, name, billIds, numbers }): Offer => {
+      // One with no bills yet can be followed all the same: the server adds
+      // them as they come.
+      const ref = {
+        court,
+        issueId: issue,
+        subIssueId: id,
+        name,
+        billIds: numbers
+      }
+      return {
+        key: `sub-issue-${id}`,
+        name,
+        facts: "under",
+        billCount: billIds.length,
+        href: partHref(court, issue, id),
+        topicName: subIssueTopicName(court, id),
+        follow: uid => followSubIssue(uid, ref),
+        unfollow: uid => unfollowSubIssue(uid, ref)
+      }
+    })
+  }
   const { own, also } = await listIssueHearings(issueOf(issue), court)
-  return hearingsToOffer([...own, ...also], chosen).map(h => {
+  return hearingsToOffer([...own, ...also], chosen).map((h): Offer => {
     const ref = {
       court,
       issueId: issue,
@@ -147,8 +151,9 @@ async function loadOffers(
       key: `hearing-${h.id}`,
       name: name ?? h.label,
       title,
+      facts: "together",
       billCount: h.billIds.length,
-      href: `/issues/${court}/${issue}/${h.id}`,
+      href: partHref(court, issue, h.id),
       topicName: hearingTopicName(ref),
       follow: uid => followHearing(uid, ref),
       unfollow: uid => unfollowHearing(uid, ref)
@@ -169,7 +174,7 @@ export default function FollowSubIssues({
 }: {
   issue: IssueKey
   court: number
-  /** The hearing picked earlier in the tour, if one was. */
+  /** The part picked earlier in the tour, if one was. */
   chosen: number | null
 }) {
   const { t } = useTranslation("getStarted")
@@ -206,9 +211,11 @@ export default function FollowSubIssues({
                   </Internal>
                   {offer.title && <span className="facts">{offer.title}</span>}
                   <span className="facts">
-                    {offer.billCount === null
-                      ? t("follow.subIssueFacts")
-                      : t("follow.subIssueBills", { count: offer.billCount })}
+                    {offer.facts === "together"
+                      ? t("follow.subIssueBills", { count: offer.billCount })
+                      : offer.billCount > 0
+                      ? t("follow.partBills", { count: offer.billCount })
+                      : t("follow.subIssueFacts")}
                   </span>
                 </span>
                 <BaseFollowButton

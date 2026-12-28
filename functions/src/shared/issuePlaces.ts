@@ -15,9 +15,10 @@ import { IssueKey, isIssue, issueOf, ISSUES, IssueTopic } from "./issues"
 /** One place a bill has. */
 export type IssuePlace = {
   issue: IssueKey
-  /** Its part of the issue, by number: a hearing's or, from the 195th session
-   * on, a sub-issue's (subIssues.ts), which has the number of the first
-   * hearing it was drawn from. Null while it is under none. */
+  /** Its part of the issue, by number: a hearing's or, where the issue goes by
+   * sub-issues in the bill's session, a sub-issue's (subIssues.ts) or
+   * OTHER_PART. Null for a bill not sorted yet, and for one the issue only
+   * lists, whose part is under another. */
   part: number | null
 }
 

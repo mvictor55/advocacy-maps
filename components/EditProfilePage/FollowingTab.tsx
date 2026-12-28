@@ -5,7 +5,7 @@ import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { conferenceName, isShown } from "components/conference/types"
 import { getConference } from "components/db/conferences"
-import { hearingHref, threadHref } from "components/issues/catalog"
+import { partHref, threadHref } from "components/issues/address"
 import { namesOfHearing } from "components/issues/hearingNames"
 import { readProposalNow } from "components/issues/proposalNow"
 import { sessionYears } from "components/issues/session"
@@ -33,7 +33,10 @@ import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { ComponentProps, useEffect, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
-import { subIssueTopicName } from "../../functions/src/shared"
+import {
+  followedHearingPath,
+  subIssueTopicName
+} from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import { Alert, Spinner } from "../bootstrap"
 import { TitledSectionCard } from "../shared"
@@ -341,9 +344,7 @@ function FollowedSubIssueCard(subIssue: {
   return (
     <FollowedItemRow
       lead={
-        <Internal href={hearingHref(court, issueId, subIssueId)}>
-          {name}
-        </Internal>
+        <Internal href={partHref(court, issueId, subIssueId)}>{name}</Internal>
       }
       title={sessionYears(court)}
       action={<UnfollowGroup onClick={() => toggle()} />}
@@ -371,9 +372,7 @@ function FollowedHearingCard(hearing: {
   return (
     <FollowedItemRow
       lead={
-        <Internal
-          href={hearingHref(hearing.court, hearing.issueId, hearing.hearingId)}
-        >
+        <Internal href={followedHearingPath(hearing)}>
           {namesOfHearing({ id: hearing.hearingId, label: hearing.name })
             .name ?? hearing.name}
         </Internal>

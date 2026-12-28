@@ -1,35 +1,42 @@
 import { onSchedule } from "firebase-functions/v2/scheduler"
-import { chunk, groupBy } from "lodash"
+import { chunk, groupBy, memoize } from "lodash"
 import { issueUpdatesEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import {
   courtOfGroup,
   currentGeneralCourt,
+  goesBySubIssues,
   GroupRecord,
   ISSUE_COMMITTEES,
   IssueName,
-  placeBills,
-  PRIOR_COURT,
-  SUB_ISSUES,
+  ISSUES,
+  lineageReach,
+  onwardLinks,
+  placeUnder,
+  sortedBills,
+  subIssueFrom,
   subIssueOf,
-  subIssueTopicName,
-  usesSubIssues
+  subIssueTopicName
 } from "../shared"
-import { BATCH, followersOf } from "./followers"
+import { BATCH, followersOf, Subscription } from "./followers"
 import { PlacedBill, planFollower, recordFor } from "./plan"
+import { readWithLater } from "./readBills"
 import { updateProposalFollowers } from "./updateProposalFollowers"
 
 /**
  * Keeps the followers of sub-issues up to date while they are away, once a
  * day, before the digests go out (notifications/deliverNotifications.ts).
  *
- * 1. In a new session, a reader who followed a hearing last session follows
- *    the sub-issue drawn from it, once; one they then unfollow stays so.
- * 2. Bills placed under a sub-issue since are followed for its followers.
+ * 1. In a new session, a reader who followed a sub-issue last session, or a
+ *    hearing one stands for, follows the sub-issue, once; one they then
+ *    unfollow stays so.
+ * 2. Bills placed under a sub-issue since are followed for its followers, with
+ *    the numbers its bills have moved to.
  * 3. The followers of a sub-issue taken off the list are told it is closed.
  *
  * The site does the second for a follower who opens the page, by the same
- * rule (shared/subIssues.ts).
+ * rule (shared/subIssues.ts). A bill under "Other ... bills" or not sorted is
+ * under no sub-issue, and nobody follows it through this.
  *
  * The followers of proposals and of hearings are brought up to date straight
  * after, by the same schedule (updateProposalFollowers.ts).
@@ -52,14 +59,10 @@ const readSessionBills = async (court: number): Promise<SessionBill[]> => {
   }))
 }
 
-/** The bills heard last session, by hearing, for the hearings the list was
- * drawn from. */
-const readHeard = async (issues: IssueName[]) => {
-  const ids = SUB_ISSUES.filter(s => issues.includes(s.issue)).flatMap(
-    s => s.from
-  )
+/** The bills some hearings heard, by hearing. */
+const readHeard = async (hearings: number[]) => {
   const heard = new Map<number, PlacedBill[]>()
-  for (const group of chunk(ids, 100)) {
+  for (const group of chunk(hearings, 100)) {
     const docs = await db.getAll(
       ...group.map(id => db.doc(`events/hearing-${id}`))
     )
@@ -80,47 +83,66 @@ const readHeard = async (issues: IssueName[]) => {
   return heard
 }
 
-/** The bills under each sub-issue of some issues, among those the issues'
- * committees have now. */
+/**
+ * The bills under each sub-issue of some issues: those someone sorted and
+ * those the issues' committees have now, and then the numbers the record
+ * sends them on to. A number is under one sub-issue at most: its own, or
+ * that of the first bill sent on to it.
+ */
 const readPlaced = async (court: number, issues: IssueName[]) => {
-  const [bills, heard] = await Promise.all([
-    readSessionBills(court),
-    readHeard(issues)
-  ])
   const placed = new Map<number, PlacedBill[]>()
+  if (issues.length === 0) return placed
+  const bills = await readSessionBills(court)
   for (const issue of issues) {
     const committees: readonly string[] = ISSUE_COMMITTEES[issue]
+    const sorted = new Set((await sortedBills(court, issue)).map(b => b.id))
     const own = bills.filter(
-      b => b.committee !== null && committees.includes(b.committee)
+      b =>
+        sorted.has(b.id) ||
+        (b.committee !== null && committees.includes(b.committee))
     )
-    const where = placeBills(
-      court,
-      own,
-      heard,
-      SUB_ISSUES.filter(s => s.issue === issue)
-    )
-    for (const { id, title } of own) {
-      const under = where.get(id)
-      if (under !== undefined)
-        placed.set(under, [...(placed.get(under) ?? []), { id, title }])
-    }
+    const where = await placeUnder(court, issue, own, readHeard)
+    const later = await readWithLater(court, [...where.keys()])
+    const reach = memoize(lineageReach(later, onwardLinks))
+    const titles = new Map([
+      ...[...later].map(([id, { title }]) => [id, title] as const),
+      ...own.map(({ id, title }) => [id, title] as const)
+    ])
+    const under = new Map(where)
+    for (const [id, part] of where)
+      for (const number of reach(id))
+        if (!under.has(number) && titles.has(number)) under.set(number, part)
+    for (const [id, part] of under)
+      placed.set(part, [
+        ...(placed.get(part) ?? []),
+        { id, title: titles.get(id) ?? "" }
+      ])
   }
   return placed
 }
+
+/** The sub-issue that goes on from what a record of last session's follows:
+ * the sub-issue itself, or the one that stands for the hearing. */
+const goesOnAs = ({ hearingLookup, subIssueLookup }: Subscription) =>
+  subIssueLookup
+    ? subIssueOf(subIssueLookup.subIssueId)
+    : hearingLookup && subIssueFrom(hearingLookup.hearingId)
 
 export async function updateFollowers(court = currentGeneralCourt) {
   if (!issueUpdatesEnabled()) {
     console.log("ISSUE_UPDATES is not on for this project; nothing to do")
     return
   }
-  if (!usesSubIssues(court)) {
+  if (!ISSUES.some(issue => goesBySubIssues(court, issue.key))) {
     console.log(`The ${court}th session goes by hearings; nothing to do`)
     return
   }
-  const [last, now] = await Promise.all([
-    court - 1 === PRIOR_COURT ? followersOf(`hearing-${PRIOR_COURT}-`) : [],
+  const [hearings, before, now] = await Promise.all([
+    followersOf(`hearing-${court - 1}-`),
+    followersOf(`sub-issue-${court - 1}-`),
     followersOf(`sub-issue-${court}-`)
   ])
+  const last = [...before, ...hearings]
   const topicsByUser = new Map(
     Object.entries(groupBy(now, f => f.record.uid)).map(([uid, records]) => [
       uid,
@@ -136,11 +158,11 @@ export async function updateFollowers(court = currentGeneralCourt) {
 
   for (const { record } of now) add(record.uid, { record, carried: false })
   for (const { ref, record } of last) {
-    if ((record.carriedTo ?? 0) >= court || !record.hearingLookup) continue
+    if ((record.carriedTo ?? 0) >= court) continue
     const { uid } = record
     marks.set(uid, [...(marks.get(uid) ?? []), ref])
-    const subIssue = subIssueOf(record.hearingLookup.hearingId)
-    if (!subIssue) continue
+    const subIssue = goesOnAs(record)
+    if (!subIssue || !goesBySubIssues(court, subIssue.issue)) continue
     const topics = topicsByUser.get(uid) ?? new Set<string>()
     const topicName = subIssueTopicName(court, subIssue.id)
     // Followed already, or drawn from two hearings they followed.
@@ -194,7 +216,7 @@ export async function updateFollowers(court = currentGeneralCourt) {
       const { subIssueId } = record.subIssueLookup!
       const plan = planFollower(
         record,
-        SUB_ISSUES.find(s => s.id === subIssueId),
+        subIssueOf(subIssueId),
         placed.get(subIssueId) ?? [],
         follows,
         carried,

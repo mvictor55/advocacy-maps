@@ -1,10 +1,12 @@
 import { GetServerSideProps } from "next"
+import type { TFunction } from "next-i18next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import { readPart } from "components/issues/address"
 import {
   loadSubIssuePage,
-  subIssueMoved,
+  partMoved,
   SubIssuePageProps
 } from "components/issues/catalog"
 import { namesOfHearing } from "components/issues/hearingNames"
@@ -16,15 +18,29 @@ import {
   loadHearingPage
 } from "components/issues/loadHearing"
 import { SubIssuePage } from "components/issues/SubIssuePage"
+import { inSentence } from "components/issues/usePartName"
+import { isIssue } from "components/getStarted/issues"
+import { goesBySubIssues, OTHER_PART } from "functions/src/shared"
 import { createPage } from "../../../../components/page"
 
 const Query = z.object({
   court: z.coerce.number(),
   id: z.string(),
-  /** A hearing's number or, from the 195th session on, a sub-issue's: that
-   * of a hearing of the 194th, so no hearing of its own session has it. */
-  hearing: z.coerce.number().int().positive()
+  /** A part of the issue (components/issues/address.ts): a hearing or, where
+   * the issue goes by those, a sub-issue. */
+  hearing: z.string()
 })
+
+/** The name of a part that has none of its own (usePartName.ts). */
+const partWords = (
+  { issueKey, part }: Pick<SubIssuePageProps, "issueKey" | "part">,
+  t: TFunction
+) =>
+  part === OTHER_PART
+    ? t("issues:sub_issue.other.name", {
+        issue: inSentence(t(`issues:catalog.issues.${issueKey}`))
+      })
+    : t("issues:sub_issue.unsorted.name")
 
 type Props =
   | ({ view: "hearing" } & HearingPageProps)
@@ -37,7 +53,7 @@ export default createPage<Props>({
       return subIssueHead(
         {
           court: props.court,
-          name: props.name,
+          name: props.name ?? partWords(props, t),
           issue: t(`issues:catalog.issues.${props.issueKey}`)
         },
         t
@@ -87,10 +103,14 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   if (!query.success) return { notFound: true }
 
   const { court, id, hearing } = query.data
+  const part = readPart(hearing)
+  if (part === undefined) return { notFound: true }
   const load = async (): Promise<Props | null> => {
-    const subIssue = await loadSubIssuePage(court, id, hearing)
+    const subIssue = await loadSubIssuePage(court, id, part)
     if (subIssue) return { view: "subIssue", ...subIssue }
-    const page = await loadHearingPage(court, id, hearing)
+    // An issue that goes by sub-issues has no page for a hearing.
+    if (!part || (isIssue(id) && goesBySubIssues(court, id))) return null
+    const page = await loadHearingPage(court, id, part)
     return page && { view: "hearing", ...page }
   }
   const [page, translations] = await Promise.all([
@@ -106,7 +126,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     ])
   ])
   if (!page) {
-    const moved = subIssueMoved(court, id, hearing)
+    const moved = await partMoved(court, id, part)
     return moved
       ? { redirect: { destination: moved, permanent: false } }
       : { notFound: true }

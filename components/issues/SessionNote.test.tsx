@@ -51,10 +51,10 @@ const AWAITED = 'session.awaited {"session":"2027–2028","shown":"2025–2026"}
 
 /** A session's list of issues, with no hearings held. */
 const catalog = (court: number) => placeHearings(court, [])
-const housing = (court: number) =>
+const insurance = (court: number) =>
   catalog(court)
     .topics.flatMap(topic => topic.issues)
-    .find(issue => issue.key === "housing")!
+    .find(issue => issue.key === "insurance")!
 
 describe("the list of issues, while the new session's bills are awaited", () => {
   it("says it is last session's, why it is shown, and where to follow", () => {
@@ -93,8 +93,8 @@ describe("the list of issues, while the new session's bills are awaited", () => 
     expect(container.querySelector('input[name="session"]')).toHaveValue("194")
     // Its issues open in the session shown.
     expect(
-      screen.getByRole("link", { name: /catalog\.issues\.housing/ })
-    ).toHaveAttribute("href", "/issues/194/housing")
+      screen.getByRole("link", { name: /catalog\.issues\.insurance/ })
+    ).toHaveAttribute("href", "/issues/194/insurance")
   })
 
   it("says so before the old session has ended, too", () => {
@@ -151,7 +151,7 @@ describe("an issue's page in last session", () => {
   const outline = (court: number) => (
     <IssueOutline
       court={court}
-      issue={housing(court)}
+      issue={insurance(court)}
       proposals={[]}
       voices={null}
       subIssues={null}
@@ -167,12 +167,12 @@ describe("an issue's page in last session", () => {
       within(note).getByRole("link", {
         name: 'session.follow_issue {"session":"2027–2028"}'
       })
-    ).toHaveAttribute("href", "/issues/195/housing")
+    ).toHaveAttribute("href", "/issues/195/insurance")
     expect(
       within(
         screen.getByRole("navigation", { name: "session.label" })
       ).getByRole("link", { name: "2027–2028" })
-    ).toHaveAttribute("href", "/issues/195/housing")
+    ).toHaveAttribute("href", "/issues/195/insurance")
   })
 
   it("says nothing while its session runs", () => {

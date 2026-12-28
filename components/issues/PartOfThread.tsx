@@ -6,7 +6,9 @@ import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
 import { query } from "../getStarted/hearings"
-import { issueHref } from "./catalog"
+import { partOf, subIssueOf } from "../../functions/src/shared"
+import type { IssueKey } from "../getStarted/issues"
+import { issueHref, PartId, partHref, threadHref } from "./address"
 import {
   HeardAt,
   hostCommittee,
@@ -14,6 +16,7 @@ import {
   ThreadPointer,
   threadOfBill
 } from "./threadOfBill"
+import { usePartName } from "./usePartName"
 
 const Card = styled.p`
   margin: 0.75rem 0 0;
@@ -97,12 +100,43 @@ export function useThreadRead(
   return state
 }
 
+/** The part of its issue a bill is sorted into, in an issue whose bills are
+ * sorted one by one; undefined until it is known, and in any other issue. */
+function usePart(
+  bill: Bill,
+  issue: IssueKey | null,
+  heard: string | undefined
+): PartId | undefined {
+  const [part, setPart] = useState<PartId>()
+  const { court, id } = bill
+  const title = bill.content?.Title ?? ""
+  useEffect(() => {
+    let current = true
+    setPart(undefined)
+    if (issue)
+      partOf(court, issue, [
+        { id, title },
+        // The bill its thread was found by, which a new draft has its place
+        // from.
+        ...(heard && heard !== id ? [{ id: heard, title: "" }] : [])
+      ])
+        // One that can't be told is a name that isn't shown.
+        .catch(() => undefined)
+        .then(found => current && setPart(found))
+    return () => {
+      current = false
+    }
+  }, [court, id, title, issue, heard])
+  return part
+}
+
 /**
  * On a bill's page: the way back up to its issue and the thread it is part
  * of. The bill number a reader lands on is often one of several the proposal
  * has had; the thread's page follows it across all of them. A bill no
  * committee has heard has no thread yet, and shows the issue of the committee
- * that has it.
+ * that has it. Where the issue's bills are sorted one by one, the part of it
+ * the bill is in is named too.
  *
  * A page that shows the thread elsewhere too reads it once
  * (useThreadRead) and passes it in; otherwise it is read here. A bill with
@@ -120,6 +154,8 @@ export function PartOfThread({
   const own = useThreadRead(bill, given === undefined)
   const thread = given === undefined ? own.thread : given
   const issue = issueOfBill(bill, thread)
+  const part = usePart(bill, issue, thread?.heard)
+  const partName = usePartName()
   if (!issue) return null
   return (
     <Card>
@@ -127,11 +163,27 @@ export function PartOfThread({
       <Internal href={issueHref(bill.court, issue)}>
         {t(`catalog.issues.${issue}`, { ns: "issues" })}
       </Internal>
+      {part !== undefined && (
+        <>
+          {" › "}
+          <Internal href={partHref(bill.court, issue, part)}>
+            {partName(issue, part, part ? subIssueOf(part)?.name : null)}
+          </Internal>
+        </>
+      )}
       {thread && (
         <>
           <br />
           {t("bill.thread.lead")}{" "}
-          <Internal href={thread.href}>{t("bill.thread.link")}</Internal>
+          <Internal
+            href={
+              part === undefined
+                ? thread.href
+                : threadHref(bill.court, issue, part, thread.heard)
+            }
+          >
+            {t("bill.thread.link")}
+          </Internal>
         </>
       )}
     </Card>

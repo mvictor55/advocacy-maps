@@ -3,7 +3,7 @@ import {
   IssueKey,
   ISSUES,
   TOP_VALUES,
-  usesSubIssues
+  goesBySubIssues
 } from "functions/src/shared"
 import { hearingLabel, PAGE, query } from "../../getStarted/hearings"
 import { namesOfHearing } from "../../issues/hearingNames"
@@ -56,6 +56,7 @@ export type Parts = Map<IssueKey, Map<number, Part>>
 
 type HearingRecord = {
   eventId: number
+  court: number
   startsAt: number
   committeeCode?: string
   description?: string
@@ -65,6 +66,7 @@ type HearingRecord = {
 export function partsOf(hearings: HearingRecord[]): Parts {
   const named = hearings.map(h => ({
     id: h.eventId,
+    court: h.court,
     startsAt: h.startsAt,
     committeeCode: h.committeeCode ?? null,
     name: namesOfHearing({
@@ -74,7 +76,11 @@ export function partsOf(hearings: HearingRecord[]): Parts {
   }))
   return new Map(
     ISSUES.map(issue => {
-      const held = named.filter(h => issueHolds(issue, h))
+      // Where the issue goes by sub-issues, its parts are those, and a hearing
+      // can have the number of one.
+      const held = named.filter(
+        h => issueHolds(issue, h) && !goesBySubIssues(h.court, issue.key)
+      )
       const times = new Map<string, number>()
       const key = (name: string) => name.toLowerCase()
       for (const { name } of held)
@@ -96,10 +102,12 @@ export function partsOf(hearings: HearingRecord[]): Parts {
   )
 }
 
-/** The hearings of the sessions whose parts are hearings. A later session's
- * parts have their names in the standing list (subIssues.ts). */
+/** The hearings of the sessions where some issue's parts are hearings. The
+ * sub-issues have their names in their own list (subIssues.ts). */
 export async function readParts(courts: number[]): Promise<Parts> {
-  const byHearing = courts.filter(court => !usesSubIssues(court))
+  const byHearing = courts.filter(court =>
+    ISSUES.some(issue => !goesBySubIssues(court, issue.key))
+  )
   if (byHearing.length === 0) return partsOf([])
   const search = (page: number) => ({
     collection: "hearings",
@@ -108,7 +116,8 @@ export async function readParts(courts: number[]): Promise<Parts> {
     sort_by: "startsAt:asc",
     per_page: PAGE,
     page,
-    include_fields: "eventId,startsAt,committeeCode,description,agendaTopics"
+    include_fields:
+      "eventId,court,startsAt,committeeCode,description,agendaTopics"
   })
   const [first] = await query<HearingRecord>([search(1)])
   const more = Math.ceil(first.found / PAGE) - 1

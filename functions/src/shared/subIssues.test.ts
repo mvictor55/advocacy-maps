@@ -1,10 +1,14 @@
+import { OTHER_PART, SortedBill, sortedBills } from "./sortedBills"
 import {
+  goesBySubIssues,
+  partOf,
   placeBills,
+  placeUnder,
   SUB_ISSUES,
-  SubIssue,
+  subIssueFrom,
   subIssueOf,
-  titleKey,
-  usesSubIssues
+  subIssuesOf,
+  titleKey
 } from "./subIssues"
 
 describe("the standing list", () => {
@@ -21,14 +25,28 @@ describe("the standing list", () => {
   })
 
   it("finds a sub-issue by any hearing it was drawn from", () => {
-    expect(subIssueOf(5187)?.id).toBe(5187)
-    expect(subIssueOf(5436)).toBe(subIssueOf(5187))
-    expect(subIssueOf(1)).toBeUndefined()
+    expect(subIssueFrom(5187)?.id).toBe(5187)
+    expect(subIssueFrom(5436)).toBe(subIssueFrom(5187))
+    expect(subIssueFrom(1)).toBeUndefined()
   })
 
-  it("begins with the 195th session", () => {
-    expect(usesSubIssues(194)).toBe(false)
-    expect(usesSubIssues(195)).toBe(true)
+  it("does not take a hearing for the sorted sub-issue of its number", () => {
+    expect(subIssueOf(5474)?.issue).toBe("housing")
+    expect(subIssueFrom(5474)).toBeUndefined()
+  })
+
+  it("lists no sub-issue for the bills that fit none", () => {
+    expect(subIssueOf(OTHER_PART)).toBeUndefined()
+  })
+})
+
+describe("which issues go by sub-issues", () => {
+  it("is each one whose bills are sorted, and all from the 195th session", () => {
+    expect(goesBySubIssues(194, "housing")).toBe(true)
+    expect(goesBySubIssues(194, "taxes")).toBe(false)
+    expect(goesBySubIssues(193, "housing")).toBe(false)
+    expect(goesBySubIssues(195, "housing")).toBe(true)
+    expect(goesBySubIssues(195, "taxes")).toBe(true)
   })
 })
 
@@ -47,30 +65,16 @@ describe("titleKey", () => {
 })
 
 describe("placeBills", () => {
-  const roofs: SubIssue = {
-    id: 1,
-    issue: "housing",
-    name: "Roofs",
-    from: [1, 2]
-  }
-  const ponds: SubIssue = { id: 3, issue: "housing", name: "Ponds", from: [3] }
-  const heard = new Map([
-    [2, [{ id: "H10", title: "An Act to prevent roof leaks" }]],
-    [
-      3,
-      [
-        { id: "H11", title: "An Act relative to clean ponds" },
-        { id: "H12", title: "An Act preventing roof leaks" },
-        { id: "H13", title: "An Act relative to ponds" }
-      ]
-    ]
-  ])
-  const place = (title: string, byHand = {}) =>
-    placeBills(195, [{ id: "H1", title }], heard, [roofs, ponds], byHand).get(
-      "H1"
-    )
+  const last = [
+    { id: "H10", title: "An Act to prevent roof leaks", part: 1 },
+    { id: "H11", title: "An Act relative to clean ponds", part: 3 },
+    { id: "H12", title: "An Act preventing roof leaks", part: 3 },
+    { id: "H13", title: "An Act relative to ponds", part: 3 }
+  ]
+  const place = (title: string, sorted: SortedBill[] = []) =>
+    placeBills([{ id: "H1", title }], { sorted, last }).get("H1")
 
-  it("puts a bill filed again where its title was heard, the first that fits", () => {
+  it("puts a bill filed again where its title was, the first that fits", () => {
     expect(place("An Act preventing roof leaks")).toBe(1)
     expect(place("An Act relative to clean ponds")).toBe(3)
   })
@@ -80,8 +84,76 @@ describe("placeBills", () => {
     expect(place("An Act relative to ponds")).toBeUndefined()
   })
 
-  it("takes a hand's placing over the title's, unless it is elsewhere's", () => {
-    expect(place("An Act preventing roof leaks", { H1: 3 })).toBe(3)
-    expect(place("An Act preventing roof leaks", { H1: 99 })).toBe(1)
+  it("takes a hand's placing over the title's, Other among them", () => {
+    const by = (part: number) => [{ id: "H1", title: "", part }]
+    expect(place("An Act preventing roof leaks", by(3))).toBe(3)
+    expect(place("An Act preventing roof leaks", by(OTHER_PART))).toBe(
+      OTHER_PART
+    )
+  })
+})
+
+describe("placeUnder", () => {
+  const none = async () => {
+    throw Error("should not ask for hearings")
+  }
+
+  it("goes by the sorted bills, and never puts the rest under Other", async () => {
+    const placed = await placeUnder(
+      194,
+      "housing",
+      [
+        { id: "H1573", title: "" },
+        { id: "H9999", title: "An Act relative to something nobody read" }
+      ],
+      none
+    )
+    expect(placed).toEqual(new Map([["H1573", OTHER_PART]]))
+  })
+
+  it("finds a new session's bill among last session's sorted ones", async () => {
+    const [bill] = await sortedBills(194, "housing")
+    const placed = await placeUnder(
+      195,
+      "housing",
+      [{ id: "S1", title: bill.title }],
+      none
+    )
+    expect(placed.get("S1")).toBe(bill.part)
+  })
+
+  it("goes by last session's hearings for an issue not sorted yet", async () => {
+    const insurance = subIssuesOf("insurance")[0]
+    const placed = await placeUnder(
+      195,
+      "insurance",
+      [{ id: "H1", title: "An Act insuring old roofs" }],
+      async hearings =>
+        new Map(
+          hearings
+            .filter(id => id === insurance.from[0])
+            .map(id => [
+              id,
+              [{ id: "H9", title: "An Act to insure old roofs" }]
+            ])
+        )
+    )
+    expect(placed.get("H1")).toBe(insurance.id)
+  })
+})
+
+describe("partOf", () => {
+  it("tells a sorted bill's part by any of its numbers", async () => {
+    const bills = [
+      { id: "H9999", title: "" },
+      { id: "H1573", title: "" }
+    ]
+    expect(await partOf(194, "housing", bills)).toBe(OTHER_PART)
+    expect(await partOf(194, "housing", bills.slice(0, 1))).toBeNull()
+  })
+
+  it("has none to tell in an issue that is not sorted", async () => {
+    expect(await partOf(194, "taxes", [])).toBeUndefined()
+    expect(await partOf(195, "taxes", [])).toBeUndefined()
   })
 })

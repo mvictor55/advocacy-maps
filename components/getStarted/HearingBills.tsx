@@ -19,6 +19,7 @@ import {
   TourHearing
 } from "./hearings"
 import { IssueKey, issueOf } from "./issues"
+import { isPart, loadParts } from "./parts"
 import StepLoading from "./StepLoading"
 
 /** How many bills to show at first, and to add at a time. */
@@ -34,7 +35,8 @@ const byNumber = (a: BillRecord, b: BillRecord) =>
 
 /**
  * The bills of one part of an issue: those a committee heard together at one
- * hearing, or every bill the issue's committees heard this session.
+ * hearing, those on one subject whenever they were heard (./parts.ts), or
+ * every bill the issue's committees heard this session.
  *
  * The bills come from the bill search, by the numbers on the hearings'
  * agendas. For a single hearing the tour also reads the transcript of its
@@ -50,7 +52,8 @@ export default function HearingBills({
   onSearch
 }: {
   issue: IssueKey | null
-  /** A hearing's number, or "all" for every bill heard on the issue. */
+  /** The number of a hearing or, in an issue that goes by sub-issues, of one
+   * of those; or "all" for every bill heard on the issue. */
   hearing: number | "all"
   /** The person's own legislators, where the tour knows them, to say which
    * bills they filed or signed on to. */
@@ -73,6 +76,16 @@ export default function HearingBills({
   // session is not one the tour can show bills for: it looks bills up in
   // the current one.
   const group = useAsync(async () => {
+    if (
+      issue &&
+      typeof hearing === "number" &&
+      isPart(currentGeneralCourt, issue, hearing)
+    ) {
+      const parts = await loadParts(issue, currentGeneralCourt)
+      const part = parts.find(p => p.id === hearing)!
+      const { bills } = await listBills(currentGeneralCourt, part.billIds)
+      return { part, hearings: [], bills, about: [] }
+    }
     const hearings: TourHearing[] =
       hearing === "all"
         ? issue
@@ -85,7 +98,7 @@ export default function HearingBills({
       currentGeneralCourt,
       billIdsOf(hearings)
     )
-    return { hearings, bills, about }
+    return { part: null, hearings, bills, about }
   }, [issue, hearing])
 
   // One hearing: the one chosen, or all of an issue that has had only one.
@@ -138,10 +151,16 @@ export default function HearingBills({
   )
 
   if (group.loading) return <StepLoading label={t("group.loading")} />
-  if (group.error || !group.result || group.result.hearings.length === 0) {
+  const part = group.result?.part
+  if (
+    group.error ||
+    !group.result ||
+    (part ? bills.length === 0 : group.result.hearings.length === 0)
+  ) {
     // All of an issue whose committees have held no hearing yet this session
     // is nothing to list, which is not a failure: the search has its bills.
-    const none = !group.error && hearing === "all"
+    // Nor is a part of it with none.
+    const none = !group.error && (hearing === "all" || Boolean(part))
     return (
       <>
         {none ? (
@@ -165,7 +184,12 @@ export default function HearingBills({
 
   const names = single && namesOfHearing(single)
   const list = new Intl.ListFormat(i18n.language, { type: "conjunction" })
-  const lead = single
+  const lead = part
+    ? t("group.leadPart", {
+        count: bills.length,
+        issue: issue ? t(`issues.${issue}`) : ""
+      })
+    : single
     ? t(single.startsAt > Date.now() ? "group.leadUpcoming" : "group.lead", {
         count: bills.length,
         date: tCommon("date", { date: new Date(single.startsAt) }),
@@ -178,6 +202,8 @@ export default function HearingBills({
       })
   return (
     <div>
+      {part && <h3 className="subheading mt-0">{part.name}</h3>}
+      {part?.covers && <p className="note">{part.covers}</p>}
       {names?.name && <h3 className="subheading mt-0">{names.name}</h3>}
       {names?.title && <p className="note">{names.title}</p>}
       <p className="lead-text">

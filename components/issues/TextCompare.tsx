@@ -14,6 +14,7 @@ import { threadHref } from "./catalog"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import type { ComparePageProps, CompareSection } from "./loadCompare"
 import { Trail } from "./Trail"
+import { usePartName } from "./usePartName"
 
 /** A section of the later text. Added words are underlined on a tinted
  * ground and removed words struck through, so neither is told by colour
@@ -126,7 +127,7 @@ function SectionPart({
  */
 export function TextCompare({
   issue,
-  hearing,
+  part,
   thread,
   from,
   to,
@@ -135,6 +136,7 @@ export function TextCompare({
   sections
 }: ComparePageProps) {
   const { t } = useTranslation("issues")
+  const partName = usePartName()
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const [earlier, later] = [formatBillId(from.id), formatBillId(to.id)]
   const inLater = sections.filter(s => s.kind !== "removed")
@@ -146,9 +148,11 @@ export function TextCompare({
         court={issue.court}
         topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
         issue={{ id: issue.id, name: issueName }}
-        hearing={{
-          id: hearing.eventId,
-          name: hearing.name ?? t("catalog.unnamed")
+        part={{
+          id: part.id,
+          name: part.isHearing
+            ? part.name ?? t("catalog.unnamed")
+            : partName(issue.id, part.id, part.name)
         }}
       />
       <Card as="header">
@@ -166,7 +170,7 @@ export function TextCompare({
         <Line>{t("compare.method")}</Line>
         <Line>
           <DottedInternal
-            href={threadHref(issue.court, issue.id, hearing.eventId, thread)}
+            href={threadHref(issue.court, issue.id, part.id, thread)}
           >
             {t("compare.back")}
           </DottedInternal>

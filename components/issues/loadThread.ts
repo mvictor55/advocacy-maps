@@ -1,9 +1,16 @@
-import { conferenceName } from "../../functions/src/shared"
+import {
+  conferenceName,
+  goesBySubIssues,
+  subIssueOf
+} from "../../functions/src/shared"
 import { isShown } from "../conference/types"
 import { listConferences } from "../db/conferences"
 import { loadDoc } from "../db/common"
 import { flags } from "../featureFlags"
+import { isIssue, IssueKey } from "../getStarted/issues"
 import type { CommitteeRecommendation } from "../hearing/hearing"
+import { PartId, proposalHref, readPart, threadHref } from "./address"
+import { readIssue } from "./catalog"
 import { DatedAction, JourneyStep, journeyOf } from "./journey"
 import { LineageChart, lineageChartOf } from "./lineageChart"
 import {
@@ -14,6 +21,7 @@ import {
 } from "./loadHearing"
 import { petitionOf } from "./petition"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
+import type { Proposal } from "./proposals"
 import type { Stage } from "./stage"
 import { End, endOf } from "./standing"
 import { SynthesisRecord, synthesisFor } from "./synthesis"
@@ -31,7 +39,7 @@ export type TextPair = {
   words: TextComparison["words"]
 }
 
-/** Another thread of the same hearing, as a thread's page links to it. */
+/** Another thread of the same part, as a thread's page links to it. */
 export type ThreadNeighbor = {
   id: string
   /** The title of the bill that carries it now. */
@@ -45,8 +53,12 @@ export type ThreadNeighbor = {
 export type ThreadPageProps = {
   issue: HearingPageProps["issue"]
   hearing: IssueHearing
-  /** The committee's name for what the hearing covered: the sub-issue. */
+  /** The committee's name for what the hearing covered. */
   hearingName: string | null
+  /** The part of the issue it is under, where the issue goes by sub-issues:
+   * no name for the bills that fit none and those not sorted yet, which go
+   * by the site's words. Null where its part is the hearing. */
+  part: { id: PartId; name: string | null } | null
   /** Whether the hearing has been held. */
   held: boolean
   thread: ThreadView
@@ -75,10 +87,10 @@ export type ThreadPageProps = {
   conference: IssueConference | null
   /** False where the testimony search could not be reached. */
   testimonyListed: boolean
-  /** The hearing's other threads that join bills or moved, furthest along
-   * first; at most six. */
+  /** The part's other threads, furthest along first; at most six. A
+   * hearing's are those that join bills or moved. */
   neighbors: ThreadNeighbor[]
-  /** How many threads and bills heard alone the hearing has in all. */
+  /** How many threads and bills heard alone the part has in all. */
   threadCount: number
 }
 
@@ -154,11 +166,109 @@ async function namesFor(
   }
 }
 
+/** A proposal in an issue that goes by sub-issues, found by any of its bills:
+ * the page it has, and the part it is under with the other proposals there. */
+type Placed = {
+  href: string
+  /** Null for one that has no page here: another issue's, or one no
+   * committee has heard. */
+  page: {
+    eventId: number
+    billId: string
+    part: PartId
+    siblings: Proposal[]
+  } | null
+}
+
 /**
- * Everything a thread's page renders. `billId` is any bill of the thread.
- * The page's address names the thread by its first bill heard, so a thread
- * asked for by another of its bills comes back as `{ moved }`, the id to
- * send the reader to. Null where the hearing isn't the issue's, or no
+ * Finds a proposal in an issue that goes by sub-issues. Its page can be asked
+ * for by any of its bills, under any part or hearing: whatever once named it
+ * still leads to it. Null where the issue has no proposal with the bill.
+ */
+export async function findProposal(
+  court: number,
+  key: IssueKey,
+  billId: string
+): Promise<Placed | null> {
+  const { proposals } = await readIssue(court, key)
+  const found = proposals?.find(p => p.numbers.includes(billId))
+  if (!found) return null
+  const { under, hearingId } = found
+  const href = proposalHref(court, key, found)
+  if (hearingId === null || (under && under.issue !== key))
+    return { href, page: null }
+  const part = under?.part ?? null
+  return {
+    // Where the bills could not be sorted, the page is with those that are
+    // not sorted yet.
+    href: threadHref(court, key, part, found.id),
+    page: {
+      eventId: hearingId,
+      billId: found.id,
+      part,
+      siblings: proposals!.filter(
+        p => p !== found && p.under?.issue === key && p.under.part === part
+      )
+    }
+  }
+}
+
+/**
+ * A thread's page by its address: the part of the issue, as the address
+ * writes it, and any bill of the thread. A thread has one address
+ * (address.ts), and any other comes back as `{ moved }`, the address to send
+ * the reader to. Null where there is no such thread.
+ */
+export async function loadThreadAt(
+  court: number,
+  issueId: string,
+  segment: string,
+  billId: string
+): Promise<ThreadPageProps | { moved: string } | null> {
+  const asked = readPart(segment)
+  if (asked === undefined) return null
+  if (!isIssue(issueId) || !goesBySubIssues(court, issueId)) {
+    if (!asked) return null
+    const page = await loadThreadPage(court, issueId, asked, billId)
+    return page && "moved" in page
+      ? { moved: threadHref(court, issueId, asked, page.moved) }
+      : page
+  }
+  const found = await findProposal(court, issueId, billId)
+  if (!found) return null
+  const { href, page: at } = found
+  if (!at || threadHref(court, issueId, asked, billId) !== href)
+    return { moved: href }
+  const page = await loadThreadPage(court, issueId, at.eventId, at.billId)
+  if (!page || "moved" in page) return null
+  return {
+    ...page,
+    part: {
+      id: at.part,
+      name: (at.part && subIssueOf(at.part)?.name) || null
+    },
+    // Bills that fit no part, and those not sorted, have nothing in common.
+    neighbors: at.part
+      ? at.siblings
+          .filter(p => p.hearingId !== null)
+          .slice(0, NEIGHBORS)
+          .map(({ id, title, billId, stage, end }) => ({
+            id,
+            title,
+            billId,
+            stage,
+            end
+          }))
+      : [],
+    threadCount: at.siblings.length + 1
+  }
+}
+
+/**
+ * Everything a thread's page renders, by its hearing. `billId` is any bill of
+ * the thread. The page's address names the thread by its first bill heard, so
+ * a thread asked for by another of its bills comes back as `{ moved }`, the
+ * id to send the reader to. Null where the hearing isn't the issue's, or no
  * thread of it has the bill.
  */
 export async function loadThreadPage(
@@ -255,6 +365,7 @@ export async function loadThreadPage(
     issue: read.issue,
     hearing: read.hearing,
     hearingName: read.name,
+    part: null,
     held: read.held,
     thread: view,
     summary:

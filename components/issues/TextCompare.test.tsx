@@ -13,7 +13,7 @@ jest.mock("next-i18next", () => ({
 
 const page: ComparePageProps = {
   issue: { id: "health-costs", court: 194, name: null },
-  hearing: { eventId: 5162, name: "Ponds" },
+  part: { id: 5162, name: "Ponds", isHearing: true },
   thread: "H1",
   from: { id: "H1", title: "An Act about ponds" },
   to: { id: "H90", title: "An Act about pond safety" },

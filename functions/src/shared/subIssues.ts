@@ -1,33 +1,54 @@
+import { HOUSING_SUB_ISSUES } from "./housingSubIssues"
+import { isSorted, SortedBill, sortedBills } from "./sortedBills"
+
 /**
- * The sub-issues people follow from one session to the next.
+ * The sub-issues people follow from one session to the next. A sub-issue is a
+ * subject; a hearing is an event, which can take up several.
  *
- * In the 194th session a sub-issue was a hearing: what one committee heard on
- * one day. That leaves a new session with nothing to follow until committees
- * schedule their hearings, and committees group and name them differently each
- * time (of the 194th's named hearings, 8 in 100 kept a name from the 193rd).
- * So from the 195th on a sub-issue is an entry of this list, drawn from the
- * 194th's hearings, and a new session's bills are placed under it one by one.
+ * An issue goes by these sub-issues in a session once its bills there have
+ * been sorted into them one by one (sortedBills/), and every issue does from
+ * the 195th session on. In the 194th the parts of an issue not yet sorted are
+ * its hearings: what one committee heard on one day. That mixes subjects,
+ * leaves a new session with nothing to follow until committees schedule their
+ * hearings, and committees group and name them differently each time (of the
+ * 194th's named hearings, 8 in 100 kept a name from the 193rd).
  *
- * To add a sub-issue, add an entry: a number no other entry has, and no
- * hearings under "from" if none fit. To close one, delete its entry: its
- * followers are told, by the name they followed it under, and their record of
- * it goes (functions/src/subIssues). Never reuse a number or change one. To
- * rename one, change its name and nothing else.
+ * Housing was sorted first. The sub-issues of the other issues are still
+ * whole hearings of the 194th, joined and renamed. To move an issue over,
+ * list its sub-issues here with no hearings (as Housing's are) and add its
+ * sorted bills. Nothing else names an issue that has moved.
  *
- * The names were drafted with AI from the committees' own names for the
- * hearings and the bills they heard, and are for MAPLE to review.
+ * To add a sub-issue, add an entry with a number of MAPLE's own
+ * (OWN_NUMBERS). To close one, delete its entry: its followers are told, by
+ * the name they followed it under, and their record of it goes
+ * (functions/src/subIssues). Never reuse a number or change one. To rename
+ * one, change its name and nothing else.
+ *
+ * The names were drafted with AI, and are for MAPLE to review.
  */
 export type SubIssue = {
   /** Its number, in its address and its followers' records: that of the
-   * first hearing it was drawn from. */
+   * first hearing it was drawn from, or one of MAPLE's own. */
   id: number
   /** The issue it is under, by its key (ISSUE_COMMITTEES). */
   issue: IssueName
   name: string
-  /** The hearings it was drawn from, by the Legislature's numbers. A bill
-   * filed again under the title of one heard at any of them goes here. */
+  /** What it covers, in a sentence: what its bills are sorted by, and what
+   * its page says under its name. Only sorted issues have it. */
+  covers?: string
+  /** The hearings it stands for, by the Legislature's numbers. A bill filed
+   * again under the title of one heard at any of them goes here. None in an
+   * issue whose bills are sorted one by one. */
   from: readonly number[]
 }
+
+/**
+ * The first number for a sub-issue that keeps no hearing's. The Legislature
+ * numbers its hearings upward as it schedules them: about 5,800 of them in
+ * the years to 2026, a few hundred a year. It would not reach a million for
+ * thousands of years, so a number from here up can never be a hearing's.
+ */
+export const OWN_NUMBERS = 1_000_001
 
 /** The committees that work on each issue of the guided sign-up, by the
  * Legislature's codes (components/getStarted/issues.ts). */
@@ -65,11 +86,14 @@ export const ISSUE_COMMITTEES = {
 
 export type IssueName = keyof typeof ISSUE_COMMITTEES
 
-/** The last session whose sub-issues are its hearings. */
+/** The last session in which an issue can still go by its hearings. */
 const LAST_BY_HEARING = 194
 
-/** Whether a session's sub-issues are this list's. */
-export const usesSubIssues = (court: number) => court > LAST_BY_HEARING
+/** Whether an issue's parts in a session are the sub-issues of this list, and
+ * not its hearings: from the 195th session on, and before it for an issue
+ * whose bills have been sorted (sortedBills/). */
+export const goesBySubIssues = (court: number, issue: string) =>
+  court > LAST_BY_HEARING || isSorted(court, issue)
 
 /** The session a sub-issue's bills were last heard in, whose titles place a
  * new session's bills. */
@@ -82,14 +106,9 @@ const under = (
   entries.map(([name, ...from]) => ({ id: from[0], issue, name, from }))
 
 export const SUB_ISSUES: readonly SubIssue[] = [
-  ...under("housing", [
-    ["Rent, landlords and tenants", 5474],
-    ["Zoning and Chapter 40B", 5367],
-    ["Affordable housing", 5240],
-    ["Condos, public housing and manufactured homes", 5197],
-    ["State housing programs", 5304],
-    ["Emergency shelter and seasonal communities", 5419]
-  ]),
+  ...HOUSING_SUB_ISSUES.map(
+    (entry): SubIssue => ({ ...entry, issue: "housing", from: [] })
+  ),
   ...under("transportation", [
     ["Public transit", 5345],
     ["Biking, walking and self-driving vehicles", 5226, 5694],
@@ -337,19 +356,18 @@ export const SUB_ISSUES: readonly SubIssue[] = [
   ])
 ]
 
-/**
- * Bills someone has placed by hand, by session and bill id, each with its
- * sub-issue's number: those filed under a new title, which nothing else
- * places, or that the title put in the wrong one.
- */
-export const PLACED_BY_HAND: Readonly<
-  Record<number, Readonly<Record<string, number>>>
-> = {}
+/** The sub-issues of an issue, in the order readers see. */
+export const subIssuesOf = (issue: string) =>
+  SUB_ISSUES.filter(s => s.issue === issue)
 
-/** The sub-issue of a number: its own, or that of a hearing it was drawn
- * from. */
-export const subIssueOf = (id: number, list = SUB_ISSUES) =>
-  list.find(s => s.id === id) ?? list.find(s => s.from.includes(id))
+/** The sub-issue with a number, by its own. */
+export const subIssueOf = (id: number) => SUB_ISSUES.find(s => s.id === id)
+
+/** The sub-issue that stands for a hearing. None for the hearings of an issue
+ * whose bills are sorted one by one: 5474 is the number of a hearing and of a
+ * sub-issue of Housing, and what that hearing heard went to several. */
+export const subIssueFrom = (hearingId: number) =>
+  SUB_ISSUES.find(s => s.from.includes(hearingId))
 
 /** The words of a title that tell one bill from another, or "" where there
  * are too few to ("An Act relative to transportation" is a dozen bills). The
@@ -372,38 +390,86 @@ export const titleKey = (title: string) => {
 type Titled = { id: string; title: string }
 
 /**
- * Which sub-issue each of a session's bills goes under. A bill is under one
- * at most: where it was placed by hand, or else where the bill of that title
- * was heard last session. The rest are left out, to be shown as not sorted:
- * guessing from the words of a title put half of last session's bills in the
- * wrong place, and followers would be sent them.
+ * Which part of an issue each of some bills goes under. A bill is under one
+ * at most: where someone sorted it, or else where last session's bill of the
+ * same title was. The rest are left out, to be shown as not sorted: guessing
+ * from the words of a title put half of last session's bills in the wrong
+ * place, and followers would be sent them.
  *
- * `heard` holds the last session's bills by hearing. `among` is the
- * sub-issues to place under, the first of two that fit first.
+ * Of last session's bills, the first of two with one title counts.
  */
 export function placeBills(
-  court: number,
   bills: Titled[],
-  heard: Map<number, Titled[]>,
-  among: readonly SubIssue[] = SUB_ISSUES,
-  byHand = PLACED_BY_HAND[court] ?? {}
+  { sorted = [], last = [] }: { sorted?: SortedBill[]; last?: SortedBill[] }
 ): Map<string, number> {
+  const byHand = new Map(sorted.map(bill => [bill.id, bill.part]))
   const byTitle = new Map<string, number>()
-  for (const subIssue of among)
-    for (const { title } of subIssue.from.flatMap(id => heard.get(id) ?? [])) {
-      const key = titleKey(title)
-      if (key && !byTitle.has(key)) byTitle.set(key, subIssue.id)
-    }
+  for (const { title, part } of last) {
+    const key = titleKey(title)
+    if (key && !byTitle.has(key)) byTitle.set(key, part)
+  }
   const placed = new Map<string, number>()
   for (const { id, title } of bills) {
-    const hand = byHand[id]
-    const found =
-      hand !== undefined && among.some(s => s.id === hand)
-        ? hand
-        : byTitle.get(titleKey(title))
-    if (found !== undefined) placed.set(id, found)
+    const part = byHand.get(id) ?? byTitle.get(titleKey(title))
+    if (part !== undefined) placed.set(id, part)
   }
   return placed
+}
+
+/** The bills an issue's sub-issues heard at the hearings they stand for, each
+ * with its part. `heard` is the bills of each hearing. */
+export const heardUnder = (
+  issue: string,
+  heard: Map<number, Titled[]>
+): SortedBill[] =>
+  subIssuesOf(issue).flatMap(({ id: part, from }) =>
+    from.flatMap(hearing =>
+      (heard.get(hearing) ?? []).map(({ id, title }) => ({ id, title, part }))
+    )
+  )
+
+/**
+ * Which part of an issue each of some bills of a session goes under, in an
+ * issue that goes by sub-issues there (placeBills).
+ *
+ * Last session's bills are those sorted one by one, where the issue's were,
+ * and otherwise those of the hearings its sub-issues stand for. `heardAt`
+ * reads the bills of hearings of PRIOR_COURT, and is asked only for those.
+ */
+export async function placeUnder(
+  court: number,
+  issue: string,
+  bills: Titled[],
+  heardAt: (hearings: number[]) => Promise<Map<number, Titled[]>>
+): Promise<Map<string, number>> {
+  if (bills.length === 0) return new Map()
+  const last = async () => {
+    if (court <= PRIOR_COURT) return []
+    if (isSorted(PRIOR_COURT, issue)) return sortedBills(PRIOR_COURT, issue)
+    const from = subIssuesOf(issue).flatMap(s => s.from)
+    return from.length > 0 ? heardUnder(issue, await heardAt(from)) : []
+  }
+  return placeBills(bills, {
+    sorted: await sortedBills(court, issue),
+    last: await last()
+  })
+}
+
+/**
+ * A proposal's part of an issue in a session, told from the sorted bills
+ * alone, for a page that has one proposal at hand. `bills` are its numbers.
+ * Null where it is not sorted yet. Undefined where the issue goes by hearings,
+ * or where telling would take reading what last session's hearings heard.
+ */
+export async function partOf(
+  court: number,
+  issue: string,
+  bills: Titled[]
+): Promise<number | null | undefined> {
+  if (!goesBySubIssues(court, issue)) return undefined
+  if (!isSorted(court, issue) && !isSorted(PRIOR_COURT, issue)) return undefined
+  const placed = await placeUnder(court, issue, bills, async () => new Map())
+  return bills.map(b => placed.get(b.id)).find(p => p !== undefined) ?? null
 }
 
 /** The record of a sub-issue in what a reader follows. */

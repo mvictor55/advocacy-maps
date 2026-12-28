@@ -565,7 +565,7 @@ describe("buildDigestData — bills that moved", () => {
     added: ["H1", "H2", "H10", "H11"],
     hearingLookup: {
       court: 194,
-      issueId: "housing",
+      issueId: "insurance",
       hearingId: 5372,
       name: "Home Insurance",
       startsAt: 0
@@ -591,7 +591,7 @@ describe("buildDigestData — bills that moved", () => {
     expect(result.moves).toEqual([
       {
         name: "Home insurance",
-        url: "https://mapletestimony.org/issues/194/housing/5372",
+        url: "https://mapletestimony.org/issues/194/insurance/5372",
         billCount: 4,
         steps: [
           {

@@ -8,9 +8,9 @@ jest.mock("next-i18next/serverSideTranslations", () => ({
 jest.mock("../page", () => ({ createPage: () => () => null }))
 jest.mock("./IssueBetaBanner", () => ({ IssueBetaBanner: () => null }))
 jest.mock("./TextCompare", () => ({ TextCompare: () => null }))
-const mockLoadComparePage = jest.fn()
+const mockLoadCompareAt = jest.fn()
 jest.mock("./loadCompare", () => ({
-  loadComparePage: (...args: unknown[]) => mockLoadComparePage(...args)
+  loadCompareAt: (...args: unknown[]) => mockLoadCompareAt(...args)
 }))
 
 import { getServerSideProps } from "../../pages/issues/[court]/[id]/[hearing]/[thread]/compare"
@@ -30,7 +30,7 @@ const toProposal = {
 }
 
 beforeEach(() => {
-  mockLoadComparePage.mockReset()
+  mockLoadCompareAt.mockReset()
   mockFlags.issuePages = true
 })
 
@@ -43,26 +43,35 @@ describe("a proposal's compare page", () => {
     expect(await open({ ...path, from: "S1022", to: "the-next" })).toEqual(
       toProposal
     )
-    expect(mockLoadComparePage).not.toHaveBeenCalled()
+    expect(mockLoadCompareAt).not.toHaveBeenCalled()
   })
 
   it("compares the two bills an address names", async () => {
-    mockLoadComparePage.mockResolvedValue({ thread: "S1022" })
+    mockLoadCompareAt.mockResolvedValue({ thread: "S1022" })
     expect(await open({ ...path, from: "S1022", to: "S2720" })).toEqual({
       props: { thread: "S1022" }
     })
-    expect(mockLoadComparePage).toHaveBeenCalledWith(
+    expect(mockLoadCompareAt).toHaveBeenCalledWith(
       194,
       "housing",
-      5419,
+      "5419",
       "S1022",
       "S1022",
       "S2720"
     )
   })
 
+  it("keeps the part's name in the address back to the proposal", async () => {
+    expect(await open({ ...path, hearing: "other" })).toEqual({
+      redirect: {
+        destination: "/issues/194/housing/other/S1022",
+        permanent: false
+      }
+    })
+  })
+
   it("is not found where the two bills are not the proposal's to compare", async () => {
-    mockLoadComparePage.mockResolvedValue(null)
+    mockLoadCompareAt.mockResolvedValue(null)
     expect(await open({ ...path, from: "S1022", to: "H1" })).toEqual({
       notFound: true
     })

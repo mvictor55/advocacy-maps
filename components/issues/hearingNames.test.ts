@@ -78,14 +78,16 @@ describe("isBlank", () => {
 // names the standing list has for them (functions/src/shared/subIssues.ts).
 describe("plainName", () => {
   it("is the name of the sub-issue drawn from the hearing", () => {
-    expect(plainName(5474)).toBe("Rent, landlords and tenants")
-    expect(plainName(5419)).toBe("Emergency shelter and seasonal communities")
+    expect(plainName(5372)).toBe("Home insurance")
     // The second of two hearings one sub-issue was drawn from.
     expect(plainName(5297)).toBe("Land use, zoning and permitting")
   })
 
   it("is null for a hearing the list was not drawn from", () => {
     expect(plainName(5485)).toBeNull()
+    // Housing's sub-issue 5474 kept the number of this hearing, which heard
+    // bills of several.
+    expect(plainName(5474)).toBeNull()
     expect(plainName(1)).toBeNull()
   })
 })
@@ -93,26 +95,22 @@ describe("plainName", () => {
 describe("namesOfHearing", () => {
   it("puts the plain name first and the committee's title second", () => {
     expect(
-      namesOfHearing({ id: 5419, label: "Seasonal Communities, EOHLC, Misc" })
+      namesOfHearing({ id: 5297, label: "Home rules, municipal finance" })
     ).toEqual({
-      name: "Emergency shelter and seasonal communities",
-      title: "Seasonal Communities, EOHLC, Misc"
-    })
-    expect(namesOfHearing({ id: 5304, label: "EOHLC, Misc" })).toEqual({
-      name: "State housing programs",
-      title: "EOHLC, Misc"
+      name: "Land use, zoning and permitting",
+      title: "Home rules, municipal finance"
     })
   })
 
   it("gives no second title where the committee gave none, or it says the same", () => {
-    expect(namesOfHearing({ id: 5240, label: "Bill No" })).toEqual({
-      name: "Affordable housing",
+    expect(namesOfHearing({ id: 5372, label: "Bill No" })).toEqual({
+      name: "Home insurance",
       title: null
     })
-    expect(namesOfHearing({ id: 5240 }).title).toBeNull()
-    expect(namesOfHearing({ id: 5367, label: "Zoning & Chapter 40B" })).toEqual(
-      { name: "Zoning and Chapter 40B", title: null }
-    )
+    expect(namesOfHearing({ id: 5372 }).title).toBeNull()
+    expect(
+      namesOfHearing({ id: 5291, label: "Land Use, Zoning & Permitting" })
+    ).toEqual({ name: "Land use, zoning and permitting", title: null })
     expect(
       namesOfHearing({ id: 5282, label: "Matters relating to real estate" })
     ).toEqual({ name: "Real estate", title: null })

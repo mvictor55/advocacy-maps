@@ -215,13 +215,13 @@
     "viewFullTestimony": "View Full Testimony",
     "viewConferenceInput": "View on the Conference Page",
     "sub_issue": {
-      "carried": "A new session has begun, and you still follow this sub-issue. New bills will show here as committees get them.",
-      "added_one": "{{count}} bill was added to this sub-issue. You now follow it too.",
-      "added_other": "{{count}} bills were added to this sub-issue. You now follow them too.",
+      "carried": "A new session has begun, and you still follow this part of the issue. New bills will show here as committees get them.",
+      "added_one": "{{count}} bill was added to this part of the issue. You now follow it too.",
+      "added_other": "{{count}} bills were added to this part of the issue. You now follow them too.",
       "more_one": "and {{count}} more",
       "more_other": "and {{count}} more",
-      "closed": "MAPLE has closed this sub-issue. You no longer follow it.",
-      "closed_empty": "MAPLE has closed this sub-issue, because it had no bills this session. You no longer follow it.",
+      "closed": "MAPLE has closed this part of the issue. You no longer follow it.",
+      "closed_empty": "MAPLE has closed this part of the issue, because it had no bills this session. You no longer follow it.",
       "issue": "See the rest of the issue"
     },
     "new_numbers": {

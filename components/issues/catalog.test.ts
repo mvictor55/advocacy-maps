@@ -1,3 +1,4 @@
+import { subIssuesOf } from "../../functions/src/shared"
 import {
   hearingHref,
   IndexedHearing,
@@ -90,12 +91,10 @@ describe("placeHearings", () => {
     expect(catalog.hearingCount).toBe(5)
   })
 
-  it("counts as sub-issues only the hearings an issue holds, each once", () => {
-    expect(catalog.subIssueCount).toBe(3)
-    const listings = catalog.topics
-      .flatMap(t => t.issues)
-      .reduce((n, issue) => n + issue.hearings.length, 0)
-    expect(listings).toBeGreaterThan(catalog.subIssueCount)
+  it("counts the parts of each issue: its sub-issues, or its hearings", () => {
+    // Housing goes by its sub-issues, however many hearings it lists. The
+    // hearing on housing taxes is a part of taxes, which goes by its own.
+    expect(catalog.partCount).toBe(subIssuesOf("housing").length + 1)
   })
 
   it("keeps every topic and issue, the topics in the home page's order", () => {

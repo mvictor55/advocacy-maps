@@ -10,6 +10,7 @@ import {
   TourHearing
 } from "./hearings"
 import { issueOf } from "./issues"
+import { sortedBills } from "functions/src/shared"
 
 // The hearings, bills and transcripts come from the search server and the
 // database; counting and sorting are used as they are.
@@ -296,5 +297,36 @@ describe("HearingBills", () => {
     jest.mocked(listBills).mockRejectedValue(new Error("offline"))
     group()
     expect(await screen.findByRole("alert")).toHaveTextContent("group.failed")
+  })
+
+  it("lists the bills on one subject, whenever they were heard", async () => {
+    const zoning = (await sortedBills(194, "housing"))
+      .filter(b => b.part === 5367)
+      .map(b => b.id)
+    jest.mocked(listIssueHearings).mockResolvedValue({
+      own: [
+        { ...HEARING, id: 1, billIds: [zoning[0], "H9001"] },
+        { ...HEARING, id: 2, billIds: [zoning[1]] }
+      ],
+      also: []
+    })
+    group({ issue: "housing", hearing: 5367 })
+    expect(
+      await screen.findByRole("heading", {
+        name: "Zoning and building more homes"
+      })
+    ).toBeInTheDocument()
+    expect(jest.mocked(listBills)).toHaveBeenLastCalledWith(
+      194,
+      zoning.slice(0, 2)
+    )
+    // 5367 is a hearing's number too, but not here.
+    expect(getHearing).not.toHaveBeenCalled()
+  })
+
+  it("still lists a hearing's bills for an old link to one", async () => {
+    group({ issue: "housing", hearing: 5131 })
+    await screen.findByText("H.2: Bill H2")
+    expect(getHearing).toHaveBeenCalledWith(5131)
   })
 })

@@ -6,10 +6,11 @@ import { Button } from "components/bootstrap"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import { namesOfHearing } from "components/issues/hearingNames"
-import { currentGeneralCourt } from "functions/src/shared"
+import { currentGeneralCourt, goesBySubIssues } from "functions/src/shared"
 import { Choice, ChoiceList } from "./BillChoice"
 import { billIdsOf, bySize, listIssueHearings, TourHearing } from "./hearings"
 import { IssueKey, issueOf, issuesOn } from "./issues"
+import { loadParts, TourPart } from "./parts"
 import StepLoading from "./StepLoading"
 
 /** How many of a committee's hearings to list at first: its main ones. The
@@ -129,6 +130,26 @@ export function HearingChoice({
   )
 }
 
+/** One part of an issue that goes by sub-issues, as a button that chooses its
+ * bills. */
+export function PartChoice({
+  part,
+  onChoose
+}: {
+  part: TourPart
+  onChoose: (id: number) => void
+}) {
+  const { t } = useTranslation("getStarted")
+  const count = part.billIds.length
+  return (
+    <Choice type="button" onClick={() => onChoose(part.id)}>
+      <span className="name">{part.name}</span>
+      {part.covers && <span className="facts">{part.covers}</span>}
+      <span className="choose">{t("issue.chooseCount", { count })}</span>
+    </Choice>
+  )
+}
+
 /**
  * The first choice in the guided sign-up: an issue, then a part of it.
  *
@@ -136,7 +157,9 @@ export function HearingChoice({
  * under the homepage's topics (./issues.ts). An issue's parts are its
  * committee's hearings this session, each a group of bills heard together
  * under the committee's own name for it, read from the hearings search. A
- * hearing chosen here is where the tour looks next.
+ * hearing chosen here is where the tour looks next. An issue whose bills have
+ * been sorted by subject has those subjects for its parts instead, whenever
+ * their bills were heard (./parts.ts).
  */
 export default function IssuePicker({
   topic,
@@ -150,7 +173,8 @@ export default function IssuePicker({
   topic: TopicKey | null
   issue: IssueKey | null
   onIssue: (issue: IssueKey | null) => void
-  /** Called with a hearing's number, or "all" for every bill the issue's
+  /** Called with the number of a hearing or, in an issue that goes by
+   * sub-issues, of one of those; or "all" for every bill the issue's
    * committees heard. */
   onHearing: (hearing: number | "all") => void
   /** Leaves for the bill search. */
@@ -160,11 +184,16 @@ export default function IssuePicker({
   const { t: tHome } = useTranslation("homepage")
   const [everyTopic, setEveryTopic] = useState(false)
   const [everyHearing, setEveryHearing] = useState(false)
-  const hearings = useAsync(
-    async () =>
-      issue ? listIssueHearings(issueOf(issue), currentGeneralCourt) : null,
-    [issue]
-  )
+  const hearings = useAsync(async () => {
+    if (!issue) return null
+    const [held, parts] = await Promise.all([
+      listIssueHearings(issueOf(issue), currentGeneralCourt),
+      goesBySubIssues(currentGeneralCourt, issue)
+        ? loadParts(issue, currentGeneralCourt)
+        : null
+    ])
+    return { ...held, parts }
+  }, [issue])
 
   if (!issue) {
     const topics = topic && !everyTopic ? [topic] : TOPIC_KEYS
@@ -211,7 +240,10 @@ export default function IssuePicker({
   const committees = Array.from(
     new Set(own.flatMap(({ committee }) => (committee ? [committee] : [])))
   )
-  const shown = everyHearing ? own : own.slice(0, SHOWN)
+  // Its parts where it goes by sub-issues; with those, its hearings are not
+  // offered.
+  const parts = hearings.result?.parts?.filter(p => p.billIds.length > 0)
+  const shown = parts ? [] : everyHearing ? own : own.slice(0, SHOWN)
 
   return (
     <Parts>
@@ -226,7 +258,7 @@ export default function IssuePicker({
         <>
           {committees.length > 0 && (
             <p>
-              {t("issue.lead", {
+              {t(parts ? "issue.leadParts" : "issue.lead", {
                 count: committees.length,
                 committees: new Intl.ListFormat(i18n.language, {
                   type: "conjunction"
@@ -253,13 +285,18 @@ export default function IssuePicker({
                 </Choice>
               </li>
             )}
+            {parts?.map(part => (
+              <li key={part.id}>
+                <PartChoice part={part} onChoose={onHearing} />
+              </li>
+            ))}
             {shown.map(hearing => (
               <li key={hearing.id}>
                 <HearingChoice hearing={hearing} onChoose={onHearing} />
               </li>
             ))}
           </ChoiceList>
-          {own.length > shown.length && (
+          {!parts && own.length > shown.length && (
             <p className="note">
               <Button
                 variant="link"
@@ -270,7 +307,7 @@ export default function IssuePicker({
               </Button>
             </p>
           )}
-          {also.length > 0 && (
+          {!parts && also.length > 0 && (
             <>
               <h4>{t("issue.also")}</h4>
               <ChoiceList>

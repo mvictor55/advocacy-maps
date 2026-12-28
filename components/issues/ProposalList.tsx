@@ -293,7 +293,8 @@ export function ProposalRow({
   href,
   over = false,
   found = "",
-  issue
+  issue,
+  sortedUnder
 }: {
   proposal: Proposal
   href: string
@@ -303,6 +304,8 @@ export function ProposalRow({
   found?: string
   /** The name of its issue, in a list that is not all one issue's. */
   issue?: string
+  /** Where it is sorted, for one the list's own issue leaves to another. */
+  sortedUnder?: string
 }) {
   const { t } = useTranslation("issues")
   const as = matchedAs(proposal, found)
@@ -338,6 +341,9 @@ export function ProposalRow({
             .filter(Boolean)
             .join(" · ")}
         </Meta>
+        {sortedUnder && (
+          <Meta>{t("list.sorted_under", { issue: sortedUnder })}</Meta>
+        )}
         {as && (
           <Meta>
             {t("list.includes", {
@@ -357,6 +363,7 @@ export function ProposalRows({
   proposals,
   hrefOf,
   issueOf,
+  sortedUnder,
   found,
   label
 }: {
@@ -365,6 +372,9 @@ export function ProposalRows({
   hrefOf: (proposal: Proposal) => string
   /** The name of each proposal's issue, where the list crosses issues. */
   issueOf?: (proposal: Proposal) => string
+  /** The name of the issue a proposal is sorted under, where that is not the
+   * list's own. */
+  sortedUnder?: (proposal: Proposal) => string | undefined
   found?: string
   label: string
 }) {
@@ -379,6 +389,7 @@ export function ProposalRows({
           href={hrefOf(proposal)}
           found={found}
           issue={issueOf?.(proposal)}
+          sortedUnder={sortedUnder?.(proposal)}
         />
       ))}
     </Rows>
@@ -568,6 +579,11 @@ export function ProposalList({
           court={court}
           proposals={list.slice(0, shown)}
           hrefOf={hrefOf}
+          sortedUnder={({ under }) =>
+            under && under.issue !== issueKey
+              ? t(`catalog.issues.${under.issue}`)
+              : undefined
+          }
           found={find}
           label={t("list.label")}
         />

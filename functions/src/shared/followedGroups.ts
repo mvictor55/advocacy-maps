@@ -1,4 +1,4 @@
-import { subIssueOf } from "./subIssues"
+import { goesBySubIssues, subIssueFrom } from "./subIssues"
 
 /**
  * What a reader follows that stands for many bills: a proposal (a thread), a
@@ -90,17 +90,36 @@ export function groupThrough(
 export const groupName = (group: GroupRecord) =>
   group.threadLookup?.title ??
   group.subIssueLookup?.name ??
-  (group.hearingLookup && subIssueOf(group.hearingLookup.hearingId)?.name) ??
+  (group.hearingLookup && subIssueFrom(group.hearingLookup.hearingId)?.name) ??
   group.hearingLookup?.name ??
   ""
 
-/** A thread's page on the site: under its hearing, by a bill heard there. */
+/** A thread's page on the site: under its hearing, by a bill heard there. In
+ * an issue that goes by sub-issues the address leads on to the page under the
+ * thread's own part (components/issues/loadThread.ts), so a record kept from before
+ * still opens it. */
 export const threadPath = (
   court: number,
   issueId: string,
   hearingId: number,
   billId: string
 ) => `/issues/${court}/${issueId}/${hearingId}/${billId}`
+
+/** The page of a hearing somebody follows: its own under its issue or, once
+ * the issue goes by sub-issues, MAPLE's page of the hearing. A sub-issue can
+ * have the hearing's number and hold other bills. */
+export const followedHearingPath = ({
+  court,
+  issueId,
+  hearingId
+}: {
+  court: number
+  issueId: string
+  hearingId: number
+}) =>
+  goesBySubIssues(court, issueId)
+    ? `/hearing/${hearingId}`
+    : `/issues/${court}/${issueId}/${hearingId}`
 
 /** A group's page on the site. */
 export function groupPath(group: GroupRecord) {
@@ -114,7 +133,5 @@ export function groupPath(group: GroupRecord) {
     )
   if (subIssueLookup)
     return `/issues/${subIssueLookup.court}/${subIssueLookup.issueId}/${subIssueLookup.subIssueId}`
-  return hearingLookup
-    ? `/issues/${hearingLookup.court}/${hearingLookup.issueId}/${hearingLookup.hearingId}`
-    : "/issues"
+  return hearingLookup ? followedHearingPath(hearingLookup) : "/issues"
 }

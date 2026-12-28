@@ -34,8 +34,9 @@ jest.mock("../db/bills", () => ({
   getBill: async (_court: number, id: string) => mockBills[id]
 }))
 
-// An issue and one of its committees, as the catalog has them.
-const issue = ISSUES[0]
+// An issue that goes by its hearings and one of its committees, as the
+// catalog has them.
+const issue = ISSUES.find(i => i.key === "transportation")!
 const committee = issue.committees[0]
 
 const hearing = (session: number) => ({
@@ -124,6 +125,38 @@ describe("PartOfThread", () => {
     await act(async () => {})
     expect(proposalLink()).toHaveAttribute("href", href)
     expect(mockGetDoc).not.toHaveBeenCalled()
+  })
+
+  it("names the part of its issue a sorted bill is in, and links to its page there", async () => {
+    // H1573 is under "Other housing bills", and H5000 under zoning
+    // (functions/src/shared/sortedBills/194/housing.ts).
+    const { rerender } = render(
+      <PartOfThread
+        bill={bill("H5000")}
+        thread={{
+          href: "/issues/194/housing/5598/H5000",
+          issueKey: "housing",
+          eventId: 5598,
+          heard: "H5000"
+        }}
+      />
+    )
+    expect(
+      await screen.findByRole("link", {
+        name: "Zoning and building more homes"
+      })
+    ).toHaveAttribute("href", "/issues/194/housing/5367")
+    expect(proposalLink()).toHaveAttribute(
+      "href",
+      "/issues/194/housing/5367/H5000"
+    )
+    const other = bill("H1573", {
+      currentCommittee: { id: "J28", name: "Housing" }
+    })
+    rerender(<PartOfThread bill={other} thread={null} />)
+    expect(
+      await screen.findByRole("link", { name: "sub_issue.other.name" })
+    ).toHaveAttribute("href", "/issues/194/housing/other")
   })
 
   it("given that the page has found no thread, shows the issue alone", async () => {

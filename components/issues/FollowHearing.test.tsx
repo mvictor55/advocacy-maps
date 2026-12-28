@@ -14,7 +14,7 @@ const nameGiven = (hearingId: number, name: string) => {
     <FollowHearing
       hearing={{
         court: 194,
-        issueId: "housing",
+        issueId: "local-government",
         hearingId,
         name,
         startsAt: 1760544000000,
@@ -28,8 +28,8 @@ const nameGiven = (hearingId: number, name: string) => {
 
 describe("FollowHearing", () => {
   it("goes by the plain name its page is headed with", () => {
-    expect(nameGiven(5419, "Seasonal Communities, EOHLC, Misc")).toBe(
-      "Emergency shelter and seasonal communities"
+    expect(nameGiven(5297, "Home rules, municipal finance")).toBe(
+      "Land use, zoning and permitting"
     )
   })
 
