@@ -64,7 +64,8 @@
     "history": "Revision History"
   },
   "policyActions": {
-    "actions": "Actions"
+    "actions": "Actions",
+    "yourCosign": "Your co-sign on {{bill}}"
   },
   "testimonyVersionBanner": {
     "viewingVersion": "Viewing out of date version of testimony",

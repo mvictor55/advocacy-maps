@@ -61,7 +61,7 @@ function Label({
             {t(`cosign.edited.${who}`)}
           </Internal>
           {!carriesOver(testimony, parent) &&
-            ` ${t(`cosign.changedSides.${who}`)}`}
+            `. ${t(`cosign.changedSides.${who}`)}`}
         </p>
       )}
     </div>

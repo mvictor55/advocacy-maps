@@ -11,11 +11,16 @@ import { useBillCosignsFlag } from "./helpers"
  */
 export function CosignActions({
   testimony,
-  isOwn
+  isOwn,
+  own,
+  onPosted
 }: {
   testimony: Testimony
   /** The reader wrote it and may edit it here. */
   isOwn: boolean
+  /** The reader's own testimony on the bill, where the page looked it up. */
+  own?: Testimony | null
+  onPosted?: () => void
 }) {
   const offered = useBillCosignsFlag()
   return (
@@ -23,7 +28,9 @@ export function CosignActions({
       <CosignTally testimony={testimony} className="text-body-secondary" />
       {testimony.cosignOfId
         ? isOwn && <EditCosignButton cosign={testimony} />
-        : offered && <CosignButton testimony={testimony} />}
+        : offered && (
+            <CosignButton testimony={testimony} own={own} onPosted={onPosted} />
+          )}
     </>
   )
 }

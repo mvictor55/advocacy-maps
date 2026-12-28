@@ -5,6 +5,7 @@ import {
   readAsked,
   rememberAsked
 } from "components/auth/signInResume"
+import type { Testimony } from "components/db"
 import { FollowContext } from "components/shared/FollowContext"
 import { PolicyActions } from "./PolicyActions"
 
@@ -28,7 +29,7 @@ jest.mock("components/featureFlags", () => ({
 let uid: string | undefined = "user-1"
 jest.mock("components/auth", () => ({
   useAuth: () => ({
-    user: uid ? { uid } : null
+    user: uid ? { uid, emailVerified: true } : null
   })
 }))
 
@@ -235,6 +236,64 @@ describe("PolicyActions", () => {
       page()
       await waitFor(() => expect(readAsked()).toBeUndefined())
       expect(mockFollowBallotQuestion).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("on bill testimony", () => {
+    const actions = (
+      props: Partial<Parameters<typeof PolicyActions>[0]>,
+      revision: Record<string, unknown> = {}
+    ) => {
+      mockDetails = {
+        bill: { id: "S1447", court: 194 },
+        ballotQuestion: null,
+        conference: null,
+        revision
+      }
+      render(
+        <FollowContext.Provider
+          value={{ followStatus: {}, setFollowStatus: jest.fn() }}
+        >
+          <PolicyActions
+            isReporting={false}
+            setReporting={jest.fn()}
+            {...props}
+          />
+        </FollowContext.Provider>
+      )
+    }
+    const own = (fields: Record<string, unknown> = {}) =>
+      ({ id: "t-mine", ...fields } as unknown as Testimony)
+
+    it("offers a reader with none on the bill to add theirs", () => {
+      actions({ own: null })
+      expect(screen.getByText("Add Testimony for S.1447")).toBeInTheDocument()
+    })
+
+    it("offers a reader with their own on the bill to edit it", () => {
+      actions({ own: own() })
+      expect(screen.getByText("Edit Testimony for S.1447")).toBeInTheDocument()
+    })
+
+    it("leads a cosigner to their cosign, not to the testimony form", () => {
+      actions({ own: own({ cosignOfId: "t-rosa" }) })
+      expect(
+        screen.getByText("policyActions.yourCosign").closest("a")
+      ).toHaveAttribute("href", "/testimony/t-mine")
+      expect(screen.queryByText(/Testimony for/)).not.toBeInTheDocument()
+    })
+
+    it("offers no testimony form on the reader's own cosign", () => {
+      actions(
+        { isUser: true, own: own({ cosignOfId: "t-rosa" }) },
+        {
+          cosignOfId: "t-rosa"
+        }
+      )
+      expect(screen.queryByText(/Testimony for/)).not.toBeInTheDocument()
+      expect(
+        screen.queryByText("policyActions.yourCosign")
+      ).not.toBeInTheDocument()
     })
   })
 

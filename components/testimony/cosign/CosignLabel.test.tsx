@@ -82,6 +82,8 @@ describe("CosignLabel", () => {
     expect(
       await screen.findByRole("link", { name: "cosign.edited.you" })
     ).toBeInTheDocument()
-    expect(edited()).toHaveTextContent("cosign.changedSides.you")
+    expect(edited()).toHaveTextContent(
+      "cosign.edited.you. cosign.changedSides.you"
+    )
   })
 })

@@ -1,4 +1,5 @@
 import { Card, ListItem, ListItemProps } from "components/Card"
+import type { Testimony } from "components/db"
 import { dbService } from "components/db/api"
 import { conferenceName } from "components/conference/types"
 import { takesTestimony } from "functions/src/shared"
@@ -32,6 +33,8 @@ import { isActiveBallotQuestionPhase } from "components/ballotquestions/status"
 interface PolicyActionsProps {
   className?: string
   isUser?: boolean
+  /** The reader's own testimony on the bill (useOwnTestimony). */
+  own?: Testimony | null
   isReporting: boolean
   setReporting: (boolean: boolean) => void
 }
@@ -56,6 +59,7 @@ const PolicyActionItem: FC<React.PropsWithChildren<ListItemProps>> = props => (
 export const PolicyActions: FC<React.PropsWithChildren<PolicyActionsProps>> = ({
   className,
   isUser,
+  own,
   isReporting,
   setReporting
 }) => {
@@ -206,6 +210,17 @@ export const PolicyActions: FC<React.PropsWithChildren<PolicyActionsProps>> = ({
           href={maple.conference(conference)}
         />
       )
+  } else if (isUser ? revision.cosignOfId : own?.cosignOfId) {
+    // A cosign is the reader's testimony on the bill, and its note is edited
+    // where the cosign is, not in the testimony form.
+    if (!isUser && own)
+      items.push(
+        <PolicyActionItem
+          key="your-cosign"
+          billName={t("policyActions.yourCosign", { bill: policyLabel })}
+          href={maple.testimony({ publishedId: own.id })}
+        />
+      )
   } else if (canEditBallotQuestionTestimony)
     items.push(
       <PolicyActionItem
@@ -213,7 +228,7 @@ export const PolicyActions: FC<React.PropsWithChildren<PolicyActionsProps>> = ({
         billName={
           isUnverified
             ? t("panel.unverifiedEmail.title")
-            : `${isUser ? "Edit" : "Add"} Testimony for ${policyLabel}`
+            : `${isUser || own ? "Edit" : "Add"} Testimony for ${policyLabel}`
         }
         href={
           isUnverified

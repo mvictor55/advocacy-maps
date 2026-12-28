@@ -31,7 +31,17 @@ const cannotPublish = (role?: string) =>
  * (components/auth/signInResume.ts); the form itself says why where the
  * reader turns out not to be able to cosign.
  */
-export function CosignButton({ testimony }: { testimony: Testimony }) {
+export function CosignButton({
+  testimony,
+  own,
+  onPosted
+}: {
+  testimony: Testimony
+  /** The reader's own testimony on the bill, where the page looked it up
+   * (useOwnTestimony). */
+  own?: Testimony | null
+  onPosted?: () => void
+}) {
   const { t } = useTranslation("testimony")
   const { user, claims } = useAuth()
   const dispatch = useAppDispatch()
@@ -45,19 +55,23 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
     if (resume && uid && takeAsked("cosign", testimony.id)) setOpen(true)
   }, [resume, uid, testimony.id])
 
+  // A draft, on its author's profile, is not published to be signed.
+  if (!testimony.id) return null
   if (testimony.ballotQuestionId || testimony.conferenceId) return null
   if (cosignRefusal(user?.uid, testimony)) return null
   if (cannotPublish(claims?.role)) return null
 
   // On the bill's own page the reader's testimony on it is already loaded.
   const mine =
-    user &&
+    own ??
+    (user &&
     !publish.ballotQuestionId &&
     publish.bill?.id === testimony.billId &&
     publish.bill?.court === testimony.court
       ? publish.publication
-      : undefined
-  const signed = cosigned || mine?.cosignOfId === testimony.id
+      : undefined)
+  const signed =
+    cosigned || (!!mine?.cosignOfId && mine.cosignOfId === testimony.id)
   // Theirs is of an earlier version, so they can sign it as it now reads.
   const outdated =
     !cosigned &&
@@ -128,6 +142,7 @@ export function CosignButton({ testimony }: { testimony: Testimony }) {
           onPosted={() => {
             setCosigned(true)
             dispatch(testimonyChangedElsewhere())
+            onPosted?.()
           }}
         />
       )}

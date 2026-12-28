@@ -14,6 +14,7 @@ import { useCurrentTestimonyDetails } from "./testimonyDetailSlice"
 import { TestimonyDetail } from "./TestimonyDetail"
 import { VersionBanner } from "./TestimonyVersionBanner"
 import { isCosign } from "components/testimony/cosign/helpers"
+import { useOwnTestimony } from "components/testimony/cosign/useOwnTestimony"
 import { useAuth } from "components/auth"
 import { useMediaQuery } from "usehooks-ts"
 
@@ -22,7 +23,8 @@ export const TestimonyDetailPage: FC<React.PropsWithChildren<unknown>> = () => {
   const reportMutation = useReportTestimony()
   const didReport = reportMutation.isError || reportMutation.isSuccess
   const isMobile = useMediaQuery("(max-width: 768px)")
-  const { authorUid, revision } = useCurrentTestimonyDetails()
+  const { authorUid, revision, testimony } = useCurrentTestimonyDetails()
+  const { own, reload } = useOwnTestimony(testimony)
   const uid = useAuth().user?.uid
   const isUser = uid === authorUid
   const { t } = useTranslation("testimony", { keyPrefix: "reportModal" })
@@ -37,7 +39,7 @@ export const TestimonyDetailPage: FC<React.PropsWithChildren<unknown>> = () => {
 
         <Row>
           <Col md={8}>
-            <TestimonyDetail />
+            <TestimonyDetail own={own} onCosigned={reload} />
           </Col>
 
           <Col md={4}>
@@ -45,6 +47,7 @@ export const TestimonyDetailPage: FC<React.PropsWithChildren<unknown>> = () => {
               <PolicyActions
                 className="mb-4"
                 isUser={isUser}
+                own={own}
                 isReporting={isReporting}
                 setReporting={setIsReporting}
               />

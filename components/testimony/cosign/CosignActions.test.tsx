@@ -184,6 +184,41 @@ describe("the Cosign button", () => {
     expect(screen.getByText("cosign.yours")).toBeInTheDocument()
   })
 
+  it("goes by the reader's testimony where the page looked it up", () => {
+    on()
+    const own = { id: "t-mine", cosignOfId: "t-rosa" } as Testimony
+    const { rerender } = render(
+      <CosignActions testimony={theirs} isOwn={false} own={own} />
+    )
+    expect(cosignButton()).toBeNull()
+    expect(screen.getByText("cosign.yours")).toBeInTheDocument()
+    // They wrote their own, so there is nothing to offer.
+    rerender(
+      <CosignActions
+        testimony={theirs}
+        isOwn={false}
+        own={{ id: "t-mine" } as Testimony}
+      />
+    )
+    expect(cosignButton()).toBeNull()
+    expect(screen.queryByText("cosign.yours")).toBeNull()
+    // They have none.
+    rerender(<CosignActions testimony={theirs} isOwn={false} own={null} />)
+    expect(cosignButton()).toBeInTheDocument()
+  })
+
+  it("says nothing of cosigning on a draft", () => {
+    on()
+    mockPublish = {
+      bill: { id: "H1234", court: 194 },
+      publication: { id: "t-mine" }
+    }
+    const { container } = render(
+      <CosignActions testimony={{ ...theirs, id: undefined! }} isOwn />
+    )
+    expect(container).toHaveTextContent(/^$/)
+  })
+
   it("offers the new version to a reader who cosigned an earlier one", () => {
     on()
     mockPublish = {

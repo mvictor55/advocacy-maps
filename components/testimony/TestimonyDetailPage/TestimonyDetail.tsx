@@ -1,4 +1,4 @@
-import { Position } from "components/db"
+import { Position, Testimony } from "components/db"
 import { ViewAttachment } from "components/ViewAttachment"
 import { FC, ImgHTMLAttributes } from "react"
 import styled from "styled-components"
@@ -18,7 +18,7 @@ const Container = styled.div`
   padding: 1rem;
 `
 
-const Testimony = styled(props => {
+const Says = styled(props => {
   const { revision, authorTitle } = useCurrentTestimonyDetails()
   const { testimonyDiffing } = useFlags()
   const previous = testimonyDiffing ? revision.previous?.content : undefined
@@ -110,10 +110,16 @@ const Separator = styled.div`
   height: 1px;
 `
 
+type OwnTestimony = {
+  /** The reader's own testimony on the bill (useOwnTestimony). */
+  own?: Testimony | null
+  onCosigned?: () => void
+}
+
 /** The cosigns of testimony on a bill: on its latest version, how many and the
  * offer to add one; on an earlier version that took the other side, how many
  * people signed it then. */
-const Cosigns = () => {
+const Cosigns = ({ own, onCosigned }: OwnTestimony) => {
   const { revision, testimony, isCurrentVersion, authorUid } =
     useCurrentTestimonyDetails()
   const uid = useAuth().user?.uid
@@ -122,7 +128,12 @@ const Cosigns = () => {
   if (isCurrentVersion)
     return (
       <div className="d-flex flex-wrap column-gap-3 row-gap-1 mt-3">
-        <CosignActions testimony={testimony} isOwn={uid === authorUid} />
+        <CosignActions
+          testimony={testimony}
+          isOwn={uid === authorUid}
+          own={own}
+          onPosted={onCosigned}
+        />
       </div>
     )
   const earlier =
@@ -135,18 +146,18 @@ const Cosigns = () => {
   ) : null
 }
 
-export const TestimonyDetail: FC<React.PropsWithChildren<unknown>> = () => {
+export const TestimonyDetail: FC<OwnTestimony> = props => {
   const { revision } = useCurrentTestimonyDetails()
 
   return (
     <Container>
       <Header />
       <Separator />
-      <Testimony />
+      <Says />
       <div className="mt-2">
         <ViewAttachment testimony={revision} />
       </div>
-      <Cosigns />
+      <Cosigns {...props} />
     </Container>
   )
 }
