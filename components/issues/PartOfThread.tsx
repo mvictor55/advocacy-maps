@@ -5,9 +5,15 @@ import styled from "styled-components"
 import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
+import { query } from "../getStarted/hearings"
 import { isIssue } from "../getStarted/issues"
 import { issueHref, issueOfCommittee } from "./catalog"
-import { hostCommittee, ThreadPointer, threadOfBill } from "./threadOfBill"
+import {
+  HeardAt,
+  hostCommittee,
+  ThreadPointer,
+  threadOfBill
+} from "./threadOfBill"
 
 const Card = styled.p`
   margin: 0.75rem 0 0;
@@ -32,6 +38,27 @@ async function committeeOf(court: number, eventId: number) {
   return hostCommittee(court, snap.data()?.content?.HearingHost)
 }
 
+/** The hearings of a session with a bill on their agenda, as the hearings
+ * search has them, earliest first; none where it can't be asked. */
+async function heardAt(court: number, billId: string): Promise<HeardAt[]> {
+  // A bill's id as MAPLE writes it, as the thread's own address requires.
+  if (!/^[A-Za-z]+\d+$/.test(billId)) return []
+  const [result] = await query<{ eventId: number; committeeCode?: string }>([
+    {
+      collection: "hearings",
+      q: "*",
+      filter_by: `court:=${court} && billNumbers:=${billId}`,
+      sort_by: "startsAt:asc",
+      per_page: 10,
+      include_fields: "eventId,committeeCode"
+    }
+  ]).catch(() => [undefined])
+  return (result?.hits ?? []).map(({ document }) => ({
+    eventId: document.eventId,
+    committeeCode: document.committeeCode ?? null
+  }))
+}
+
 /**
  * The thread a bill is part of, read in the browser after the page has
  * loaded, so the bill's page waits on nothing. Null until it is read, and
@@ -49,7 +76,8 @@ export function useThreadOfBill(
     setThread(null)
     threadOfBill(bill.court, bill, {
       bill: id => getBill(bill.court, id),
-      committeeOf: eventId => committeeOf(bill.court, eventId)
+      committeeOf: eventId => committeeOf(bill.court, eventId),
+      heardAt: id => heardAt(bill.court, id)
     })
       .then(found => current && setThread(found))
       // A thread that can't be read is a link that isn't shown.

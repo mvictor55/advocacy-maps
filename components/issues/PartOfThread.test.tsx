@@ -22,6 +22,14 @@ jest.mock("firebase/firestore", () => ({
   getDoc: (ref: { path: string }) => mockGetDoc(ref)
 }))
 jest.mock("../firebase", () => ({ firestore: {} }))
+// The hearings search: the hearings a search for a bill's number finds.
+const mockSearch = jest.fn(async (_searches: { filter_by: string }[]) => [
+  { found: 0, hits: [] as { document: unknown }[] }
+])
+jest.mock("../getStarted/hearings", () => ({
+  ...jest.requireActual("../getStarted/hearings"),
+  query: (searches: { filter_by: string }[]) => mockSearch(searches)
+}))
 jest.mock("../db/bills", () => ({
   getBill: async (_court: number, id: string) => mockBills[id]
 }))
@@ -59,6 +67,7 @@ describe("PartOfThread", () => {
     for (const key of Object.keys(mockDocs)) delete mockDocs[key]
     for (const key of Object.keys(mockBills)) delete mockBills[key]
     mockGetDoc.mockClear()
+    mockSearch.mockClear()
   })
 
   it("links a heard bill to its issue and to the proposal's page", async () => {
@@ -106,6 +115,38 @@ describe("PartOfThread", () => {
     // The bill's record names the hearing of an earlier session's bill of
     // the same number: this session has no page under that hearing.
     mockDocs["events/hearing-4626"] = hearing(193)
+    await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
+    expect(
+      screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
+    ).toBeInTheDocument()
+    expect(proposalLink()).not.toBeInTheDocument()
+    // The hearings search was asked, and has no hearing of the session.
+    expect(mockSearch).toHaveBeenCalledTimes(1)
+  })
+
+  it("finds in the hearings search the hearing a bill's record misnames", async () => {
+    mockDocs["events/hearing-4626"] = hearing(193)
+    mockSearch.mockResolvedValueOnce([
+      {
+        found: 1,
+        hits: [{ document: { eventId: 5114, committeeCode: committee } }]
+      }
+    ])
+    await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
+    expect(proposalLink()).toHaveAttribute(
+      "href",
+      `/issues/194/${issue.key}/5114/H78`
+    )
+    // Asked for this bill, in its own session.
+    expect(mockSearch).toHaveBeenCalledTimes(1)
+    expect(mockSearch.mock.calls[0][0][0].filter_by).toBe(
+      "court:=194 && billNumbers:=H78"
+    )
+  })
+
+  it("shows the issue alone where the hearings search can't be reached", async () => {
+    mockDocs["events/hearing-4626"] = hearing(193)
+    mockSearch.mockRejectedValueOnce(new Error("search is down"))
     await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
     expect(
       screen.getByRole("link", { name: `catalog.issues.${issue.key}` })

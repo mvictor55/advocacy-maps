@@ -95,6 +95,71 @@ describe("threadOfBill", () => {
     expect((await threadOfBill(194, unsessioned, read(194)))?.eventId).toBe(77)
   })
 
+  describe("where a bill's record names the wrong hearings", () => {
+    // The 194th's H78 again: the hearings search has it on the agenda of
+    // its own hearing, 5114, which its record does not name.
+    const search = (found: Record<string, number[]>) =>
+      jest.fn(async (billId: string) =>
+        (found[billId] ?? []).map(eventId => ({
+          eventId,
+          committeeCode: committee
+        }))
+      )
+    const stale = { id: "H78", hearingIds: ["hearing-4626"], history: [] }
+
+    it("finds the bill's hearing in the hearings search", async () => {
+      const heardAt = search({ H78: [5114] })
+      // 4626 was another session's: no committee is given for it.
+      const read = { ...readers([], {}), heardAt }
+      expect(await threadOfBill(194, stale, read)).toEqual({
+        href: `/issues/194/${issue.key}/5114/H78`,
+        issueKey: issue.key,
+        eventId: 5114,
+        heard: "H78"
+      })
+      expect(heardAt).toHaveBeenCalledWith("H78")
+    })
+
+    it("finds it for a later number of the bill too", async () => {
+      const heardAt = search({ H78: [5114] })
+      const later = { id: "H4746", history: [line("New draft of H78")] }
+      const found = await threadOfBill(194, later, {
+        ...readers([stale], {}),
+        heardAt
+      })
+      expect(found?.href).toBe(`/issues/194/${issue.key}/5114/H78`)
+      expect(found?.heard).toBe("H78")
+      // A bill whose record names no hearing was not heard: nothing to ask.
+      expect(heardAt.mock.calls).toEqual([["H78"]])
+    })
+
+    it("has none where the search has no hearing of the session for it", async () => {
+      const heardAt = search({})
+      const read = { ...readers([], {}), heardAt }
+      expect(await threadOfBill(194, stale, read)).toBeNull()
+    })
+
+    it("does not ask about a bill placed by its record, or heard where no issue holds the hearing", async () => {
+      const heardAt = search({ S867: [5114], H9: [5114] })
+      const heard = { id: "S867", hearingIds: ["hearing-5162"], history: [] }
+      const placed = await threadOfBill(194, heard, {
+        ...readers([], { 5162: committee }),
+        heardAt
+      })
+      expect(placed?.eventId).toBe(5162)
+
+      // Its own session's hearing, of a committee no issue has.
+      const unplaced = { id: "H9", hearingIds: ["hearing-1"], history: [] }
+      expect(
+        await threadOfBill(194, unplaced, {
+          ...readers([], { 1: "X99" }),
+          heardAt
+        })
+      ).toBeNull()
+      expect(heardAt).not.toHaveBeenCalled()
+    })
+  })
+
   it("reads a hearing's committee from its host, for the bill's session alone", () => {
     const host = { CommitteeCode: "J33", GeneralCourtNumber: 193 }
     expect(hostCommittee(193, host)).toBe("J33")
