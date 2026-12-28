@@ -412,8 +412,42 @@ followed hearing both hold stays until neither is followed.
 - The email digest says which bills moved, under what the reader follows them
   through, with the bills that took the same step together
   (`functions/src/notifications/moves.ts`), beside the new testimony.
-- The job and the digest run on MAPLE's servers, so they start when this is
-  merged and deployed. A preview has the pages and the buttons only.
+- The job and the digest run on MAPLE's servers, where the website's feature
+  flags do not reach, so they have a switch of their own (below). A preview
+  has the pages and the buttons only.
+
+#### The server-side switch
+
+Two things are behind one setting, `ISSUE_UPDATES`
+(`issueUpdatesEnabled` in `functions/src/environment.ts`):
+
+- the bills that moved, and news of followed sub-issues, in the email digests;
+- the daily job that keeps the followers of sub-issues up to date.
+
+They are on only where the project's settings file says `ISSUE_UPDATES=on`.
+With any other value, or none, the digests report new testimony alone, exactly
+as they did before, and the job reads and writes nothing.
+
+| Where                 | File                                    | Value |
+| --------------------- | --------------------------------------- | ----- |
+| Production            | `functions/.env.digital-testimony-prod` | `off` |
+| Development           | `functions/.env.digital-testimony-dev`  | `on`  |
+| Local emulators       | `functions/.env.demo-dtp`               | `on`  |
+| Anywhere not set here |                                         | off   |
+
+It is on in development so the emails and the job can be tried before launch.
+Development digests have "DEV:" in their subject and go to development
+accounts only.
+
+**To turn it on at launch:** change `ISSUE_UPDATES=off` to `ISSUE_UPDATES=on`
+in `functions/.env.digital-testimony-prod`, and merge that. It takes effect
+with the next production release, which deploys the functions with that file.
+From the next morning, everyone who follows a bill and gets digests is told
+which of their bills moved. To stop it again, change it back and release.
+
+The switch does not change the newsfeed on the site, which already lists the
+bills that moved, or the follow buttons, which are behind the `issuePages`
+flag.
 
 ### Study orders, and the bills the issues don't hold
 

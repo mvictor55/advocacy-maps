@@ -110,12 +110,42 @@ const file = (id: string, title: string, committee: string | null) =>
 const OURS = `${subs("u1")}/sub-issue-195-5372`
 
 describe("updateFollowers", () => {
+  // The job is behind the server-side switch (environment.ts).
+  const original = process.env.ISSUE_UPDATES
   beforeEach(() => {
+    process.env.ISSUE_UPDATES = "on"
     mockStore.clear()
     jest.spyOn(console, "log").mockImplementation(() => undefined)
     heardAt(5372, "An Act to insure old roofs")
   })
-  afterEach(() => jest.restoreAllMocks())
+  afterEach(() => {
+    if (original === undefined) delete process.env.ISSUE_UPDATES
+    else process.env.ISSUE_UPDATES = original
+    jest.restoreAllMocks()
+  })
+
+  it.each([[undefined], ["off"], ["true"]])(
+    "reads and writes nothing while ISSUE_UPDATES is %s",
+    async value => {
+      if (value === undefined) delete process.env.ISSUE_UPDATES
+      else process.env.ISSUE_UPDATES = value
+      // Everything the job would act on with the switch on.
+      followHearing("u1", 5372)
+      file("H1", "An Act insuring old roofs", "J11")
+      const { db } = require("../firebase")
+      const reads = [
+        jest.spyOn(db, "collectionGroup"),
+        jest.spyOn(db, "collection"),
+        jest.spyOn(db, "getAll")
+      ]
+      const before = new Map(mockStore)
+
+      await updateFollowers(195)
+
+      expect(mockStore).toEqual(before)
+      for (const read of reads) expect(read).not.toHaveBeenCalled()
+    }
+  )
 
   it("does nothing in a session that goes by hearings", async () => {
     followHearing("u1", 5372)

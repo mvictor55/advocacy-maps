@@ -2,3 +2,17 @@ const PRODUCTION_PROJECT = "digital-testimony-prod"
 
 export const isProduction = () =>
   process.env.GCLOUD_PROJECT === PRODUCTION_PROJECT
+
+/**
+ * The server-side switch for what MAPLE 3.0 sends to followers: bills that
+ * moved, and news of sub-issues, in the email digests
+ * (notifications/deliverNotifications.ts), and the daily job that keeps the
+ * followers of sub-issues up to date (subIssues/updateSubIssueFollowers.ts).
+ * The website's feature flags do not reach the functions, so these have
+ * their own.
+ *
+ * On only where `ISSUE_UPDATES=on` is set for the project, in
+ * `functions/.env.<project>`. Anywhere else, the digests report new
+ * testimony alone, as they did before, and the job does nothing.
+ */
+export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
