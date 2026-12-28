@@ -308,7 +308,7 @@ const headStyle: React.CSSProperties = {
 /** A Lobbying page's description under its title: the panel hints' light,
  * spaced grey, a size up, as it introduces the page. */
 export const pageIntroStyle: React.CSSProperties = {
-  color: MAPLE_COLORS.textMuted,
+  color: "var(--maple-text-muted)",
   fontSize: 16,
   fontWeight: 300,
   // 1.5%, as the hints'.
