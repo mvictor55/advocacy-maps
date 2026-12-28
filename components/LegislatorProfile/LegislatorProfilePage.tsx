@@ -1,11 +1,14 @@
-import { collection, getDocs, limit, query, where } from "firebase/firestore"
 import ErrorPage from "next/error"
+import Head from "next/head"
 import { useTranslation } from "next-i18next"
-import { useEffect, useState } from "react"
+import { useMemo } from "react"
 import styled from "styled-components"
 
-import { firestore } from "../firebase"
 import * as links from "../links"
+
+import { useLegislatorClaim } from "./claim"
+import { ClaimMarker, ClaimPrompt } from "./ClaimStatus"
+import { useCommittees } from "./data/useProfileData"
 
 import {
   Bluesky,
@@ -18,6 +21,8 @@ import {
 } from "./LegislatorComponents"
 import { LegislatorSidebar } from "./LegislatorSidebar"
 import { LegislatorTabs } from "./LegislatorTabs"
+import { shortTitle } from "./names"
+import { Chip } from "./ProfileUi"
 
 import { useAuth } from "components/auth"
 import { Col, Container, Row, Spinner } from "components/bootstrap"
@@ -112,32 +117,26 @@ export function LegislatorProfilePage({
   )
   const { finance } = useMembersFinance(court, memberCode)
   const { t } = useTranslation("legislators")
+  const { t: tCommon } = useTranslation("common")
 
-  const [legislatorId, setLegislatorId] = useState("")
-  const [legislatorData, setLegislatorData] = useState<any[]>([])
-
-  async function getLegislatorUID(memberCode: string) {
-    let docList: any[] = []
-    const q = query(
-      collection(firestore, "profiles"),
-      where("memberId", "==", memberCode),
-      where("role", "==", "legislator"),
-      where("public", "==", true),
-      limit(1)
-    )
-    const docData = await getDocs(q)
-
-    docData.forEach(doc => {
-      // doc.data() is never undefined for query doc snapshots
-      docList.push(doc.data())
-      setLegislatorData(docList)
-      setLegislatorId(doc.id)
-    })
-  }
-
-  useEffect(() => {
-    getLegislatorUID(memberCode)
-  }, [memberCode])
+  // The account that manages this page, if the legislator's office has
+  // claimed it (./claim.ts). The tabs and sidebar take it in the shape the
+  // page has always passed down: the profile in a list, and the account's id.
+  const claim = useLegislatorClaim(memberCode)
+  const legislatorId = claim?.uid ?? ""
+  const legislatorData = useMemo<any[]>(
+    () => (claim ? [claim.profile] : []),
+    [claim]
+  )
+  const committeeCodes = useMemo(
+    () => (member?.Committees ?? []).map(c => c.CommitteeCode),
+    [member]
+  )
+  const committees = useCommittees(court, memberCode, committeeCodes)
+  const chairs =
+    committees.status === "ready"
+      ? committees.value.filter(c => c.role !== "member")
+      : []
 
   if (memberLoading) {
     return (
@@ -151,8 +150,15 @@ export function LegislatorProfilePage({
     return <ErrorPage statusCode={404} withDarkMode={false} />
   }
 
+  const title = shortTitle(member)
+
   return (
     <Container className="my-3 legislator-profile-page">
+      <Head>
+        <title>
+          {t("pageTitle", { name: member.Name, maple: tCommon("maple_abbr") })}
+        </title>
+      </Head>
       {/* The Learn and About pages' breadcrumb (Home > Legislators > name).
           Legislators is plain text until there is a legislators page. */}
       <LearnBreadcrumb eyebrow={t("legislators")} section={member.Name} />
@@ -161,7 +167,7 @@ export function LegislatorProfilePage({
         <CircleImage className="me-2">
           <img
             src={`https://malegislature.gov/Legislators/Profile/170/${member.MemberCode}.jpg`}
-            alt={""}
+            alt={t("photoAlt", { name: member.Name })}
             className={`image`}
           />
         </CircleImage>
@@ -185,10 +191,24 @@ export function LegislatorProfilePage({
             {/* <span className="px-2">· Town</span> */}
           </RoleLine>
 
-          <div className="d-flex mb-2">
+          <div className="d-flex flex-wrap gap-1 mb-2">
             <PartyLabel party={member.Party} />
             {/* Incumbent Label */}
             <DistrictLabel district={member.District} />
+          </div>
+
+          {/* Roles the Legislature records, and whether the legislator's
+              office manages this page. */}
+          <div className="d-flex flex-wrap gap-1 mb-2">
+            {member.LeadershipPosition && (
+              <Chip $tone="blue">{member.LeadershipPosition}</Chip>
+            )}
+            {chairs.map(c => (
+              <Chip key={c.code} $tone="blue">
+                {t(`committeeRole.${c.role}`)}, {c.name}
+              </Chip>
+            ))}
+            <ClaimMarker claim={claim} title={title} />
           </div>
 
           <SocialLine>
@@ -226,6 +246,15 @@ export function LegislatorProfilePage({
               <div>
                 <span className="px-2">·</span>
                 <PhoneNum>{formatPhoneNumber(member.PhoneNumber)}</PhoneNum>
+              </div>
+            ) : (
+              <></>
+            )}
+
+            {member.RoomNumber ? (
+              <div>
+                <span className="px-2">·</span>
+                <PhoneNum>{t("room", { room: member.RoomNumber })}</PhoneNum>
               </div>
             ) : (
               <></>
@@ -305,6 +334,12 @@ export function LegislatorProfilePage({
             <div className="mb-2">
               <FollowUserButton profileId={legislatorId} />
             </div>
+          ) : legislatorId ? (
+            <div className="mb-2">
+              <links.Internal href="/login">
+                {t("signInToFollow")}
+              </links.Internal>
+            </div>
           ) : (
             <></>
           )}
@@ -323,15 +358,11 @@ export function LegislatorProfilePage({
             }
           />
         </ButtonContainer>
+
+        <ClaimPrompt claim={claim} memberCode={memberCode} title={title} />
       </HeaderBlock>
 
       <div className="d-flex flex-wrap gap-2 justify-content-between mt-2">
-        <StatBlock>
-          <Col className="flex-grow-0 mx-auto">
-            <StatNum>?</StatNum>
-            <StatLine>{t("termsServed")}</StatLine>
-          </Col>
-        </StatBlock>
         <StatBlock>
           <Col className="flex-grow-0 mx-auto">
             <StatNum>{member.SponsoredBills.length}</StatNum>
@@ -346,19 +377,27 @@ export function LegislatorProfilePage({
         </StatBlock>
         <StatBlock>
           <Col className="flex-grow-0 mx-auto">
-            <StatNum>
-              {finance?.totalRaised != null
-                ? "$" + Math.round(finance.totalRaised).toLocaleString()
-                : "?"}
-            </StatNum>
-            <StatLine>{t("fundsRaised")}</StatLine>
+            <StatNum>{committeeCodes.length}</StatNum>
+            <StatLine>{t("committeesCount")}</StatLine>
           </Col>
         </StatBlock>
+        {/* Shown once OCPF has a report for the legislator. */}
+        {finance?.totalRaised != null && (
+          <StatBlock>
+            <Col className="flex-grow-0 mx-auto">
+              <StatNum>
+                {"$" + Math.round(finance.totalRaised).toLocaleString()}
+              </StatNum>
+              <StatLine>{t("fundsRaised")}</StatLine>
+            </Col>
+          </StatBlock>
+        )}
       </div>
 
       <Row className={`mt-4`}>
         <Col md="9">
           <LegislatorTabs
+            claimed={claim === undefined ? undefined : !!claim}
             court={court}
             district={district}
             districtLoading={districtLoading}

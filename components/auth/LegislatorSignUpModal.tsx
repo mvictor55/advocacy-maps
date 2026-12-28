@@ -20,10 +20,14 @@ import { ProfileMember } from "../db"
 export default function LegislatorSignUpModal({
   show,
   onHide,
-  onSuccessfulSubmit
+  onSuccessfulSubmit,
+  startMemberId
 }: Pick<ModalProps, "show" | "onHide"> & {
   onSuccessfulSubmit: () => void
   onHide: () => void
+  /** The member code of the legislator to start on, if the dialog was opened
+   * from their page. The person can still choose another. */
+  startMemberId?: string
 }) {
   const {
     register,
@@ -57,6 +61,21 @@ export default function LegislatorSignUpModal({
   )
 
   const { t } = useTranslation("auth")
+
+  // Opened from a legislator's page ("Claim this page"): start on them.
+  useEffect(() => {
+    if (!show || !startMemberId) return
+    const member = memberIndex.find(m => m.MemberCode === startMemberId)
+    if (member)
+      setSelectedMember(
+        current =>
+          current ?? {
+            id: member.MemberCode,
+            district: member.District,
+            name: member.Name
+          }
+      )
+  }, [show, startMemberId, memberIndex])
 
   useEffect(() => {
     if (!show) {

@@ -113,6 +113,26 @@
   "upcomingHearings": "Upcoming Hearings",
   "viewAllHearings": "View all hearings",
   "viewAllTestimony": "View all testimony",
+  "pageTitle": "{{name}} | {{maple}}",
+  "photoAlt": "Official photo of {{name}}",
+  "room": "State House, Room {{room}}",
+  "signInToFollow": "Sign in to follow",
+  "committeesCount": "Committees",
+  "committeeRole": {
+    "houseChair": "House Chair",
+    "senateChair": "Senate Chair",
+    "member": "Member"
+  },
+  "claim": {
+    "claimed": "Claimed by {{title}}’s office",
+    "unclaimed": "Unclaimed page",
+    "prompt": "{{title}} or staff?",
+    "open": "Claim this page",
+    "how": "You’ll sign up with a State House email address, and the legislator’s office confirms it by email.",
+    "signedIn": "To claim this page, sign out, then sign up as a legislator with a State House email address.",
+    "pending": "Your request to manage this page is waiting for the office’s answer. The banner on your profile says where it stands.",
+    "lockedHint": "Available once the legislator’s office claims this page"
+  },
   "v2": {
     "head": {
       "title": "{{name}} | {{maple}}"

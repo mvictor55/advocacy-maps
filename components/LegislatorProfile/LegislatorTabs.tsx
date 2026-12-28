@@ -42,6 +42,26 @@ const tabCategoryFromPath = (path: string): TabCategory => {
   return isTabCategory(hash) ? hash : tabCategories.priorities
 }
 
+/** Tabs with nothing to show yet. Their links (`#elections`) open the first
+ * tab until they have content; to bring one back, take it off this list. */
+const HIDDEN_TABS: readonly TabCategory[] = [tabCategories.elections]
+
+const LockIcon = () => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+    className="ms-1"
+  >
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </svg>
+)
+
 const TabNavLink = styled(Nav.Link).attrs(props => ({
   className: `rounded-top m-0 p-0 ${props.className}`
 }))`
@@ -51,22 +71,38 @@ const TabNavLink = styled(Nav.Link).attrs(props => ({
     color: #1a3185;
     font-weight: bold;
   }
+
+  /* A tab that isn't open to anyone yet (Testimony on an unclaimed page). */
+  &.disabled {
+    color: #9aa1a9;
+    cursor: not-allowed;
+    pointer-events: auto;
+  }
 `
 
 const TabNavItem = ({
   tab,
   i: i,
-  className
+  className,
+  lockedHint
 }: {
   tab: TabType
   i: number
   className?: string
+  /** Set for a tab that can't be opened yet: why, shown on hover. */
+  lockedHint?: string
 }) => {
   return (
     <Nav.Item className={`flex-lg-fill ${className}`} key={tab.eventKey}>
-      <TabNavLink eventKey={tab.eventKey} className={`rounded-top m-0 p-0`}>
+      <TabNavLink
+        eventKey={tab.eventKey}
+        className={`rounded-top m-0 p-0`}
+        disabled={!!lockedHint}
+        title={lockedHint}
+      >
         <p className={`fs-6 my-0 text-nowrap ${i === 0 ? "" : "mx-4"}`}>
           {tab.title}
+          {lockedHint && <LockIcon />}
         </p>
         <hr className={`my-0`} />
       </TabNavLink>
@@ -75,6 +111,7 @@ const TabNavItem = ({
 }
 
 export function LegislatorTabs({
+  claimed,
   court,
   district,
   districtLoading,
@@ -85,6 +122,9 @@ export function LegislatorTabs({
   finance,
   memberCode
 }: {
+  /** Whether the legislator's office has claimed the page; `undefined` while
+   * that is being read. The Testimony tab opens only on a claimed page. */
+  claimed?: boolean
   court: number
   district?: District | undefined
   districtLoading?: boolean
@@ -101,12 +141,21 @@ export function LegislatorTabs({
     tabCategories.priorities
   )
 
+  const testimonyLocked = !claimed
+
+  const isOpen = (tab: TabCategory) =>
+    !HIDDEN_TABS.includes(tab) &&
+    !(tab === tabCategories.testimony && testimonyLocked)
+
   useEffect(() => {
     if (router.isReady) setActiveTab(tabCategoryFromPath(router.asPath))
   }, [router.asPath, router.isReady])
 
+  // A link to a tab that is hidden or locked shows the first tab instead.
+  const shownTab = isOpen(activeTab) ? activeTab : tabCategories.priorities
+
   const handleTabSelect = (nextTab: string | null) => {
-    if (!isTabCategory(nextTab)) return
+    if (!isTabCategory(nextTab) || !isOpen(nextTab)) return
 
     setActiveTab(nextTab)
 
@@ -119,7 +168,7 @@ export function LegislatorTabs({
     })
   }
 
-  const tabs = [
+  const allTabs = [
     {
       title: t("tabs.priorities"),
       eventKey: tabCategories.priorities,
@@ -155,7 +204,13 @@ export function LegislatorTabs({
     {
       title: t("tabs.testimony"),
       eventKey: tabCategories.testimony,
-      content: <TestimonyTab legislatorId={legislatorId} name={name} />
+      // Mounted only on a claimed page: it lists the legislator's own
+      // testimony, which needs their account.
+      content: testimonyLocked ? (
+        <></>
+      ) : (
+        <TestimonyTab legislatorId={legislatorId} name={name} />
+      )
     },
     {
       title: t("tabs.votes"),
@@ -163,13 +218,23 @@ export function LegislatorTabs({
       content: <VotesTab />
     }
   ]
+  const tabs = allTabs.filter(tab => !HIDDEN_TABS.includes(tab.eventKey))
 
   return (
     <Container className={`p-0`}>
-      <TabContainer activeKey={activeTab} onSelect={handleTabSelect}>
+      <TabContainer activeKey={shownTab} onSelect={handleTabSelect}>
         <TabNavWrapper>
-          {tabs.map((t, i) => (
-            <TabNavItem key={i} tab={t} i={i} />
+          {tabs.map((tab, i) => (
+            <TabNavItem
+              key={i}
+              tab={tab}
+              i={i}
+              lockedHint={
+                tab.eventKey === tabCategories.testimony && testimonyLocked
+                  ? t("claim.lockedHint")
+                  : undefined
+              }
+            />
           ))}
         </TabNavWrapper>
         <StyledTabContent>

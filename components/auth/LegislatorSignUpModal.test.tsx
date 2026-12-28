@@ -106,3 +106,24 @@ it("stops until a legislator is chosen", async () => {
   expect(await screen.findByText(auth.legislatorRequired)).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "agree" })).toBeNull()
 })
+
+it("starts on the legislator whose page it was opened from", async () => {
+  render(
+    <LegislatorSignUpModal
+      show
+      onHide={() => {}}
+      onSuccessfulSubmit={() => {}}
+      startMemberId="SAM0"
+    />
+  )
+  expect(
+    await screen.findByText("Sam Sample | Second Sample")
+  ).toBeInTheDocument()
+  const user = await fill("aide@masenate.gov")
+  await user.click(next())
+  await user.click(await screen.findByRole("button", { name: "agree" }))
+  await screen.findByRole("button", { name: "Sign Up" })
+  expect(execute).toHaveBeenCalledWith(
+    expect.objectContaining({ memberId: "SAM0" })
+  )
+})

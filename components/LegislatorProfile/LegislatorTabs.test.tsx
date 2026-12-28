@@ -25,7 +25,8 @@ jest.mock("next-i18next", () => ({
         "tabs.finance": "Campaign Finance",
         "tabs.district": "District",
         "tabs.testimony": "Testimony",
-        "tabs.votes": "Votes"
+        "tabs.votes": "Votes",
+        "claim.lockedHint": "Available once claimed"
       }[key] ?? key)
   })
 }))
@@ -53,15 +54,16 @@ jest.mock("./TabComponents/DistrictTab", () => ({
   DistrictTab: () => null
 }))
 jest.mock("./TabComponents/TestimonyTab", () => ({
-  TestimonyTab: () => null
+  TestimonyTab: () => <div data-testid="testimony-tab-content" />
 }))
 jest.mock("./TabComponents/VotesTab", () => ({
   VotesTab: () => null
 }))
 
-const renderTabs = () =>
+const renderTabs = (claimed?: boolean) =>
   render(
     <LegislatorTabs
+      claimed={claimed}
       court={194}
       legislatorData={[]}
       legislatorId="legislator-id"
@@ -84,7 +86,7 @@ describe("LegislatorTabs", () => {
   it("selects the tab from the URL hash after the router is ready", () => {
     mockRouter = {
       ...mockRouter,
-      asPath: "/legislators/194/ABC1#elections",
+      asPath: "/legislators/194/ABC1#district",
       isReady: false
     }
     const { rerender } = renderTabs()
@@ -106,7 +108,7 @@ describe("LegislatorTabs", () => {
       />
     )
 
-    expect(screen.getByRole("tab", { name: "Elections" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "District" })).toHaveAttribute(
       "aria-selected",
       "true"
     )
@@ -143,11 +145,11 @@ describe("LegislatorTabs", () => {
   it("updates the selected tab when browser history changes the hash", () => {
     mockRouter = {
       ...mockRouter,
-      asPath: "/legislators/194/ABC1#elections"
+      asPath: "/legislators/194/ABC1#district"
     }
     const { rerender } = renderTabs()
 
-    expect(screen.getByRole("tab", { name: "Elections" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "District" })).toHaveAttribute(
       "aria-selected",
       "true"
     )
@@ -169,5 +171,53 @@ describe("LegislatorTabs", () => {
       "true"
     )
     expect(screen.getByTestId("bills-tab-content")).toHaveTextContent("ABC123")
+  })
+
+  it("leaves out the Elections tab until it has content", () => {
+    mockRouter = { ...mockRouter, asPath: "/legislators/194/ABC1#elections" }
+    renderTabs()
+
+    expect(screen.queryByRole("tab", { name: "Elections" })).toBeNull()
+    expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+  })
+
+  it.each([false, undefined])(
+    "grays out Testimony while the page is unclaimed (claimed: %s)",
+    claimed => {
+      mockRouter = { ...mockRouter, asPath: "/legislators/194/ABC1#testimony" }
+      renderTabs(claimed)
+
+      const testimony = screen.getByRole("tab", { name: "Testimony" })
+      expect(testimony).toHaveAttribute("aria-disabled", "true")
+      expect(testimony).toHaveAttribute("title", "Available once claimed")
+      expect(screen.queryByTestId("testimony-tab-content")).toBeNull()
+      // A link to the locked tab shows the first tab.
+      expect(screen.getByRole("tab", { name: "Priorities" })).toHaveAttribute(
+        "aria-selected",
+        "true"
+      )
+
+      fireEvent.click(testimony)
+      expect(push).not.toHaveBeenCalled()
+    }
+  )
+
+  it("opens Testimony on a claimed page", () => {
+    renderTabs(true)
+
+    const testimony = screen.getByRole("tab", { name: "Testimony" })
+    expect(testimony).not.toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(testimony)
+
+    expect(testimony).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByTestId("testimony-tab-content")).toBeInTheDocument()
+    expect(push).toHaveBeenCalledWith(
+      "/legislators/194/ABC1#testimony",
+      undefined,
+      { shallow: true, scroll: false }
+    )
   })
 })

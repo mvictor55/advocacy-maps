@@ -11,7 +11,7 @@ import { useAppDispatch } from "components/hooks"
 
 export default function AuthModal() {
   const dispatch = useAppDispatch()
-  const { authFlowStep: currentModal } = useAuth()
+  const { authFlowStep: currentModal, legislatorSignUpMemberId } = useAuth()
   const setCurrentModal = (step: AuthFlowStep) =>
     dispatch(authStepChanged(step))
   const close = () => dispatch(authStepChanged(null))
@@ -50,6 +50,7 @@ export default function AuthModal() {
         show={currentModal === "legislatorSignUp"}
         onHide={close}
         onSuccessfulSubmit={() => setCurrentModal("verifyEmail")}
+        startMemberId={legislatorSignUpMemberId}
       />
       <VerifyEmailModal show={currentModal === "verifyEmail"} onHide={close} />
       <ForgotPasswordModal
