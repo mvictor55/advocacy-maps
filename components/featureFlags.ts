@@ -29,7 +29,15 @@ export const FeatureFlags = z.object({
   askMaple: z.boolean().default(false),
   /** Research briefs on bills for legislative staff (beta): the brief page, its API route and
    * the link on bill pages. Needs the chat agent deployed */
-  legislatorBrief: z.boolean().default(false)
+  legislatorBrief: z.boolean().default(false),
+  /** The redesigned bill detail page (header, stat tiles and tabs) */
+  billPageV2: z.boolean().default(false),
+  /** How each legislator voted on a roll call, read from the votes
+   * collection. Off everywhere until the votes backend is deployed. */
+  billVotes: z.boolean().default(false),
+  /** The redesigned legislator profile: section nav, bills with a stage
+   * tracker, votes, committees and hearings, campaign finance */
+  legislatorProfileV2: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -55,7 +63,10 @@ const defaults: Record<Env, FeatureFlags> = {
     conferences: true,
     closedConferences: true,
     askMaple: true,
-    legislatorBrief: true
+    legislatorBrief: true,
+    billPageV2: true,
+    billVotes: false,
+    legislatorProfileV2: true
   },
   production: {
     testimonyDiffing: false,
@@ -70,7 +81,10 @@ const defaults: Record<Env, FeatureFlags> = {
     conferences: true,
     closedConferences: true,
     askMaple: true,
-    legislatorBrief: false
+    legislatorBrief: false,
+    billPageV2: false,
+    billVotes: false,
+    legislatorProfileV2: false
   },
   test: {
     testimonyDiffing: false,
@@ -85,7 +99,10 @@ const defaults: Record<Env, FeatureFlags> = {
     conferences: true,
     closedConferences: true,
     askMaple: true,
-    legislatorBrief: false
+    legislatorBrief: false,
+    billPageV2: false,
+    billVotes: false,
+    legislatorProfileV2: false
   }
 }
 

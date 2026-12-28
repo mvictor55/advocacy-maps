@@ -1,0 +1,352 @@
+{
+  "breadcrumb": {
+    "bills": "Bills"
+  },
+  "header": {
+    "court": "{{courtOrdinal}} General Court",
+    "latestAction": "Latest action",
+    "latestActionTooltip": "As recorded by the Legislature on {{date}}",
+    "noHistory": "The Legislature has recorded no actions on this bill yet.",
+    "sponsor": "Sponsor",
+    "committee": "Committee",
+    "hearing": "Hearing",
+    "cosponsors_one": "{{count}} cosponsor",
+    "cosponsors_other": "{{count}} cosponsors",
+    "newDraftOf": "New draft of",
+    "substitutedFor": "Substituted for",
+    "sponsorPhotoAlt": "",
+    "heardWith_one": "Heard with {{count}} other bill",
+    "heardWith_other": "Heard with {{count}} other bills"
+  },
+  "tiles": {
+    "testimony_one": "testimony",
+    "testimony_other": "testimonies",
+    "hearings_one": "hearing",
+    "hearings_other": "hearings",
+    "rollCalls_one": "roll call in the bill history",
+    "rollCalls_other": "roll calls in the bill history",
+    "organizations_one": "organization lobbying",
+    "organizations_other": "organizations lobbying",
+    "goTo": "Go to {{tab}}"
+  },
+  "tabs": {
+    "ariaLabel": "Bill page sections",
+    "overview": "Overview",
+    "testimony": "Testimony",
+    "hearing": "Hearing",
+    "history": "History & votes",
+    "lobbying": "Lobbying",
+    "text": "Text & summary"
+  },
+  "stance": {
+    "title": "Testimony at a glance",
+    "count_one": "{{count}} testimony",
+    "count_other": "{{count}} testimonies",
+    "label": "{{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose",
+    "endorse": "Endorse",
+    "neutral": "Neutral",
+    "oppose": "Oppose",
+    "noneCurrent": "No testimony has been submitted on MAPLE for this bill yet.",
+    "nonePast": "No testimony was submitted on MAPLE for this bill."
+  },
+  "source": {
+    "legislature": "Source: the Legislature's record on malegislature.gov.",
+    "testimony": "Source: testimony submitted by MAPLE users.",
+    "ai": "Source: summary and topics written by AI."
+  },
+  "overview": {
+    "seeAll_one": "See the testimony",
+    "seeAll_other": "See all {{count}} testimonies",
+    "hearingTitle": "Hearing",
+    "hearingScheduled": "Hearing scheduled for {{date}}",
+    "hearingDetails": "Hearing details",
+    "hearingSee": "Hearing details, video and transcript",
+    "lettersTitle": "From the testimony",
+    "lettersNote": "At most one testimony per author; identical letters are shown once.",
+    "hearingHeld": "Hearing {{date}}",
+    "hearingCommittee": "Before the {{committee}}"
+  },
+  "hearing": {
+    "title": "Hearings",
+    "intro_one": "The Legislature's record lists {{count}} hearing for this bill.",
+    "intro_other": "The Legislature's record lists {{count}} hearings for this bill.",
+    "hearingNumber": "Hearing {{id}}",
+    "videoAndTranscript": "Video and transcript",
+    "onLegislatureSite": "Hearing details on malegislature.gov",
+    "scheduled": "Scheduled for {{date}}",
+    "noneRecorded": "MAPLE has no hearing on record for this bill.",
+    "newDraft": {
+      "before": "No hearing is recorded under {{bill}}. It's a new draft of",
+      "after": "; their hearings and testimony are on those bills' pages."
+    },
+    "substitute": {
+      "before": "No hearing is recorded under {{bill}}. It's a substitute for",
+      "after": "; the hearing and testimony are on that bill's page."
+    },
+    "otherType": "The Legislature records this document as “{{type}}”, not a bill, and MAPLE has no hearing on record for it.",
+    "committeeDocument": "This document was reported by a committee rather than filed as a bill. MAPLE has no hearing on record under this number.",
+    "dateTime": "{{date}}, {{time}}",
+    "hearingPage": "Hearing page",
+    "loading": "Loading hearing details…",
+    "loadError": "The hearing details couldn't be loaded.",
+    "fromHistory": "From the bill history. MAPLE has no hearing document for this bill, so there is no video or transcript.",
+    "scheduledFor": "Hearing scheduled for {{date}}, {{time}}",
+    "rescheduledTo": "Hearing rescheduled to {{date}}, {{time}}",
+    "canceled": "Hearing canceled",
+    "heardWith_one": "Heard with {{count}} other bill:",
+    "heardWith_other": "Heard with {{count}} other bills:",
+    "andMore": "and {{count}} more",
+    "showFewer": "Show fewer"
+  },
+  "history": {
+    "title": "Bill history"
+  },
+  "lobbying": {
+    "title": "Lobbying on this bill",
+    "orgs_one": "{{count}} organization reported lobbying on this bill.",
+    "orgs_other": "{{count}} organizations reported lobbying on this bill.",
+    "positionNote": "Positions are shown as reported in each lobbying disclosure. Lobbyists are listed under the organization they filed for.",
+    "none": "No lobbying disclosure in MAPLE's data names this bill.",
+    "explorer": "Open in the Lobbying Explorer",
+    "loading": "Loading lobbying disclosures…",
+    "notCovered": "MAPLE's lobbying data doesn't cover the {{courtOrdinal}} General Court.",
+    "loadError": "The lobbying disclosures couldn't be loaded. Try again later, or open the Lobbying Explorer.",
+    "noneThrough": "No lobbying disclosure in MAPLE's data names this bill (data through {{year}}).",
+    "partial": "MAPLE's lobbying data for the {{courtOrdinal}} General Court is incomplete, and no disclosure in it names this bill."
+  },
+  "text": {
+    "summaryTitle": "Summary",
+    "noSummary": "MAPLE has no AI summary for this bill.",
+    "topics": "Topics",
+    "textTitle": "Bill text as filed",
+    "textNote": "This is the text as filed with the Legislature. If the bill was amended, redrafted or substituted since, the current text is on malegislature.gov.",
+    "currentText": "Current text and documents on malegislature.gov",
+    "pdf": "Download the PDF",
+    "noText": "MAPLE has no text for this bill.",
+    "viewFullSummary": "View full summary",
+    "showFull": "Show the full text",
+    "showLess": "Show less"
+  },
+  "testimony": {
+    "title": "Testimony",
+    "newDraft": {
+      "before": "No testimony is filed under {{bill}}. It's a new draft of",
+      "after": "; testimony on this subject is on those bills' pages."
+    },
+    "substitute": {
+      "before": "No testimony is filed under {{bill}}. It's a substitute for",
+      "after": "; testimony on this subject is on that bill's page."
+    },
+    "intro_one": "{{count}} testimony on this bill, from MAPLE users.",
+    "intro_other": "{{count}} testimonies on this bill, from MAPLE users.",
+    "positionFilter": "Filter by position",
+    "allPositions": "All positions ({{count}})",
+    "positionOption": "{{position}} ({{count}})",
+    "roleFilter": "Filter by author",
+    "roleAll": "Everyone",
+    "roleIndividual": "Individuals",
+    "roleOrganization": "Organizations",
+    "sort": "Sort",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "showing": "Showing",
+    "showingCount_one": "({{count}} testimony)",
+    "showingCount_other": "({{count}} testimonies)",
+    "clearFilters": "Clear",
+    "noMatch": "No testimony matches these filters.",
+    "noneCurrent": "No testimony has been submitted on MAPLE for this bill yet.",
+    "nonePast": "No testimony was submitted on MAPLE for this bill.",
+    "cap": "Filters apply to the newest {{max}} of {{total}} testimonies.",
+    "loading": "Loading testimony…",
+    "loadError": "The testimony couldn't be loaded. Try again later.",
+    "showMore": "Show {{count}} more",
+    "remaining_one": "· {{count}} remaining",
+    "remaining_other": "· {{count}} remaining",
+    "yours": "Your testimony"
+  },
+  "list": {
+    "and": "and"
+  },
+  "card": {
+    "readMore": "Read more",
+    "readMoreOf": "Read more of the testimony from {{name}}",
+    "showLess": "Show less",
+    "showLessOf": "Show less of the testimony from {{name}}",
+    "moreDetails": "More details",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "linkTo": "Link to the testimony from {{name}}",
+    "report": "Report",
+    "edit": "Edit testimony",
+    "shared_one": "{{count}} testimony shares this text.",
+    "shared_other": "{{count}} testimonies share this text.",
+    "emptyDraft": "This testimony has no text."
+  },
+  "stands": {
+    "title": "Where it stands",
+    "source": "Read from the Legislature's record of actions on this bill; hover a step for the Legislature's own wording.",
+    "recordedAs": "Recorded as:",
+    "inCommitteeNamed": "In committee ({{committee}})",
+    "steps": {
+      "filed": "Filed",
+      "inCommittee": "In committee",
+      "reportedOut": "Reported out of committee",
+      "passed": "Passed the {{branch}}",
+      "toGovernor": "Sent to the Governor",
+      "law": "Signed into law",
+      "adopted": "Adopted"
+    },
+    "status": {
+      "law": "Signed into law",
+      "inPart": "in part",
+      "supersededBy": "Continues as",
+      "sentToStudy": "Sent to study (presumed dead)",
+      "deadAtDissolution": "Died when the {{court}}th General Court ended",
+      "placedOnFile": "Placed on file",
+      "adverseReport": "Reported “ought not to pass”",
+      "vetoed": "Vetoed by the Governor",
+      "returnedWithAmendment": "Returned by the Governor with an amendment",
+      "inConference": "In conference committee since {{date}}"
+    },
+    "notes": {
+      "hearing": "Hearing {{date}}",
+      "noHearingYet": "No hearing scheduled yet.",
+      "noHearingRecorded": "No hearing is recorded for this bill.",
+      "noReportYet": "The committee hasn't reported yet.",
+      "noReportRecorded": "No committee report is recorded.",
+      "noFloorActionYet": "No floor action yet.",
+      "noFloorActionRecorded": "No floor action recorded.",
+      "orderNotAdopted": "Not adopted so far."
+    },
+    "orderSource": "An order is adopted by one branch and does not go to the Governor. Read from the Legislature's record.",
+    "otherDocument": "Recorded as “{{type}}”",
+    "remaining": "Not yet: {{steps}}",
+    "tally": "{{yeas}}–{{nays}}, roll call {{number}}"
+  },
+  "terms": {
+    "learnMore": "About the legislative process",
+    "studyOrder": {
+      "term": "study order",
+      "definition": "A committee's recommendation that a bill be studied instead of advancing. The study rarely happens; in practice the bill goes no further this session and must be refiled to be considered again."
+    },
+    "reportedFavorably": {
+      "term": "reported favorably",
+      "definition": "The committee recommended that the bill “ought to pass”, sending it on to the next step. A favorable report is a recommendation, not a vote by the full House or Senate."
+    },
+    "reservedRight": {
+      "term": "reserved their rights",
+      "definition": "Took no position on the committee's report (in effect, an abstention), reserving the right to take one later."
+    },
+    "engrossed": {
+      "term": "engrossed",
+      "definition": "“Passed to be engrossed” means one branch (House or Senate) approved the bill's text after its third reading. Both branches must engross the same text, and then each votes to enact it, before the bill goes to the Governor."
+    },
+    "newDraft": {
+      "term": "new draft",
+      "definition": "A rewritten version of a bill that a committee reports under a new bill number. From then on, progress is recorded on the new number, and the original stops moving."
+    },
+    "jointRule10": {
+      "term": "Joint Rule 10",
+      "definition": "The joint rule that sets the deadline for joint committees to report on the bills referred to them: in 2025–26, the first Wednesday of December 2025, unless the committee is granted an extension. Bills filed by House members follow House Rule 27 instead: 60 days after the hearing, plus up to 30 more, after which the House chair files a study order."
+    },
+    "placedOnFile": {
+      "term": "placed on file",
+      "definition": "Set aside without further action. A document placed on file is not expected to advance."
+    },
+    "conferenceCommittee": {
+      "term": "conference committee",
+      "definition": "Usually three members from each branch, appointed to work out one version of a bill when the House and Senate passed different versions. Its report must be accepted by both branches."
+    },
+    "rollCall": {
+      "term": "roll call",
+      "definition": "A vote in which each member's yea or nay is recorded by name. Most votes are voice votes with no count; a roll call is taken when enough members request one or the rules require it."
+    },
+    "ordersOfTheDay": {
+      "term": "Orders of the Day",
+      "definition": "The House or Senate calendar of matters scheduled for action at a sitting. Placing a bill in the Orders of the Day brings it to the floor."
+    },
+    "correctlyDrawn": {
+      "term": "correctly drawn",
+      "definition": "The finding of the committee on Bills in the Third Reading that a bill's text is in proper legal form before its third reading."
+    },
+    "billsInTheThirdReading": {
+      "term": "Bills in the Third Reading",
+      "definition": "A committee in each branch that reviews a bill's wording for legal form and consistency after its second reading, before the branch votes on passing it to be engrossed."
+    },
+    "enacted": {
+      "term": "enacted",
+      "definition": "The final vote by which each branch approves the exact text of a bill before it goes to the Governor. In Massachusetts, “enacted” is a legislative step; a bill becomes law when the Governor signs it, lets it take effect without signing, or both branches override a veto."
+    }
+  },
+  "votes": {
+    "committeeTitle": "Committee reports",
+    "committeeIntro": "A committee's report is its recommendation on the bill. Members' votes are votes on that recommendation, not on the bill: a favorable vote on a study order sends the bill to study.",
+    "notReportedYet": "The committee hasn't reported yet.",
+    "notReportedRecorded": "No committee report is recorded.",
+    "reportedNoVote": "Reported out of committee without a recorded vote.",
+    "report": "{{committee}}: {{action}}",
+    "recordedAs": "Recorded by the Legislature as “{{action}}”",
+    "question": "Question: {{question}}",
+    "forReport_one": "Voted for the committee's report ({{count}})",
+    "forReport_other": "Voted for the committee's report ({{count}})",
+    "againstReport_one": "Voted against the committee's report ({{count}})",
+    "againstReport_other": "Voted against the committee's report ({{count}})",
+    "reserved_one": "Reserved their rights ({{count}})",
+    "reserved_other": "Reserved their rights ({{count}})",
+    "noVote_one": "No vote recorded ({{count}})",
+    "noVote_other": "No vote recorded ({{count}})",
+    "committeeSource": "Source: the Legislature's record of committee recommendations on this bill.",
+    "actions": {
+      "favorable": "Recommended the bill ought to pass",
+      "favorableWithAmendment": "Recommended the bill ought to pass, with an amendment",
+      "favorableWithChanges": "Recommended the bill ought to pass, with changes",
+      "redraft": "Recommended a new draft",
+      "accompanied": "Reported the bill as accompanying another document",
+      "study": "Recommended a study order",
+      "studyTimeExpired": "Recommended a study order after the reporting deadline passed",
+      "adverse": "Recommended the bill ought not to pass",
+      "placeInOrdersOfTheDay": "Recommended placing it in the Orders of the Day",
+      "correctlyDrawn": "Found it correctly drawn",
+      "discharge": "Recommended discharging it to another committee",
+      "suspendRules": "Recommended suspending the rules",
+      "oughtToBeAdopted": "Recommended it be adopted",
+      "oughtNotToBeApproved": "Recommended against approval",
+      "inPart": "Reported on part of the document",
+      "placeOnFile": "Recommended placing it on file",
+      "compromisedVersion": "Recommended a compromise version"
+    },
+    "rollCallsTitle": "Roll calls",
+    "rollCallsIntro_one": "The bill history cites {{count}} roll call. The tally is as the Legislature recorded it; whether a vote carried can depend on the rule in force (some need two-thirds).",
+    "rollCallsIntro_other": "The bill history cites {{count}} roll calls. Tallies are as the Legislature recorded them; whether a vote carried can depend on the rule in force (some need two-thirds).",
+    "noRollCalls": "No roll call is cited in the bill history. Most votes are voice votes, which have no recorded count.",
+    "tally": "Yeas {{yeas}} – Nays {{nays}}",
+    "quorumCall": "Quorum call (attendance)",
+    "quorumNote": "A quorum roll call records who was present, not a vote on the bill.",
+    "pdf": "Official roll call (PDF)",
+    "noPdf": "The Legislature's PDF for this series isn't linked.",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "linkTo": "Link to roll call {{number}}",
+    "unreadable": "The bill history also cites a roll call this page couldn't read:",
+    "rollCallSource": "Source: the bill history on malegislature.gov; each tally links to the Legislature's official roll call.",
+    "branchRule": "Under the 2025–26 joint rules, only members from the branch where a bill was filed vote on it in committee, except on Senate money bills, House constitutional amendments and matters not filed by a member.",
+    "members": {
+      "loading": "Loading how each member voted…",
+      "incomplete": "The member-by-member list for this roll call is incomplete ({{yeas}} of {{tallyYeas}} yeas, {{nays}} of {{tallyNays}} nays recorded).",
+      "quorum": "On a quorum call, “Yea” means the member was present.",
+      "Yea_one": "Yea ({{count}})",
+      "Yea_other": "Yea ({{count}})",
+      "Nay_one": "Nay ({{count}})",
+      "Nay_other": "Nay ({{count}})",
+      "NotVoting_one": "Not voting ({{count}})",
+      "NotVoting_other": "Not voting ({{count}})",
+      "Present_one": "Present ({{count}})",
+      "Present_other": "Present ({{count}})",
+      "source": "Source: the Legislature's roll call records, as collected by MAPLE."
+    }
+  },
+  "head": {
+    "title": "{{bill}}: {{title}} | {{maple}}",
+    "description": "{{bill}}, {{court}} General Court: {{status}}. {{title}}"
+  }
+}
