@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Massachusetts · {{court}} General Court",
+  "eyebrow": "Massachusetts Legislature · {{session}} session",
   "title": "{{years}} Legislature Wrapped",
   "lede": "Through {{last}}, {{total}} bills became law this session. {{local}} of them, {{percent}}%, apply to a single city, town or district.",
   "figures": {

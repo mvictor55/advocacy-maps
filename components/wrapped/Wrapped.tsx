@@ -2,7 +2,8 @@ import { useMemo } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { maple } from "components/links"
-import { courtOrdinal, courtYears } from "components/lobbying/sessions"
+import { sessionYears } from "components/issues/session"
+import { courtYears } from "components/lobbying/sessions"
 import { BarList } from "./BarList"
 import { formatCount, formatDate, formatMonth } from "./format"
 import { LawTable } from "./LawTable"
@@ -121,7 +122,7 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
   return (
     <Page>
       <header>
-        <Eyebrow>{t("eyebrow", { court: courtOrdinal(data.court) })}</Eyebrow>
+        <Eyebrow>{t("eyebrow", { session: sessionYears(data.court) })}</Eyebrow>
         <h1>{t("title", { years: courtYears(data.court) })}</h1>
         <Lede>
           {t("lede", {
