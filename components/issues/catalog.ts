@@ -1,13 +1,15 @@
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import {
+  issueHolds,
+  issueOfCommittee,
   PRIOR_COURT,
   subIssueOf,
   usesSubIssues
 } from "../../functions/src/shared"
 import { maple } from "../links"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
-import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
+import { isIssue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
@@ -26,6 +28,10 @@ import {
   TestimonyView
 } from "./testimony"
 import { laterNumbers, lineageRefs, ThreadBill } from "./threads"
+
+// Which issue holds a hearing or a committee's bills is read in
+// functions/src/shared/issues.ts, where the server places bills by it too.
+export { issueHolds, issueOfCommittee }
 
 /**
  * The catalog: every committee hearing of a session that had bills on its
@@ -126,23 +132,6 @@ export const toIndexed = (record: HearingRecord): IndexedHearing => ({
   label: hearingLabel(record.agendaTopics ?? [], record.description),
   billIds: Array.from(new Set(record.billNumbers ?? []))
 })
-
-/** The issue whose committee has a bill now; null where none of theirs does. */
-export const issueOfCommittee = (code: string | null | undefined) =>
-  (code &&
-    ISSUES.find(issue => (issue.committees as readonly string[]).includes(code))
-      ?.key) ||
-  null
-
-/** Whether an issue holds a hearing: its own committee held it, or the
- * issue lists it among the hearings other committees held on it. */
-export const issueHolds = (
-  issue: Issue,
-  hearing: { id: number; committeeCode: string | null }
-) =>
-  (hearing.committeeCode !== null &&
-    issue.committees.includes(hearing.committeeCode)) ||
-  (issue.also ?? []).includes(hearing.id)
 
 const listed = ({ billIds, ...hearing }: IndexedHearing): CatalogHearing => ({
   ...hearing,
