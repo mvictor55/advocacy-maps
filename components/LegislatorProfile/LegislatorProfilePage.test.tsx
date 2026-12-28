@@ -47,7 +47,9 @@ jest.mock("components/db/membersFinance", () => ({
   useMembersFinance: () => ({ finance: undefined })
 }))
 jest.mock("components/auth", () => ({ useAuth: () => ({ user: null }) }))
-jest.mock("components/featureFlags", () => ({ useFlags: () => ({}) }))
+// Every flag off, as in production, except where a test turns one on.
+const mockFlags: { legislators?: boolean } = {}
+jest.mock("components/featureFlags", () => ({ useFlags: () => mockFlags }))
 jest.mock("components/shared/FollowButton", () => ({
   FollowUserButton: () => null
 }))
@@ -85,6 +87,10 @@ describe("formatPhoneNumber", () => {
 })
 
 describe("LegislatorProfilePage", () => {
+  afterEach(() => {
+    delete mockFlags.legislators
+  })
+
   it("has the legislator's name as its one main heading", () => {
     render(<LegislatorProfilePage court={194} memberCode="RTE1" />)
 
@@ -117,5 +123,23 @@ describe("LegislatorProfilePage", () => {
       "aria-current",
       "page"
     )
+  })
+
+  it("keeps the breadcrumb's Legislators as plain text while the legislators page is off", () => {
+    render(<LegislatorProfilePage court={194} memberCode="RTE1" />)
+
+    const trail = screen.getByRole("navigation")
+    expect(within(trail).getByText("Legislators")).toBeInTheDocument()
+    expect(within(trail).getAllByRole("link")).toHaveLength(1)
+  })
+
+  it("links the breadcrumb's Legislators to the legislators page where it is on", () => {
+    mockFlags.legislators = true
+    render(<LegislatorProfilePage court={194} memberCode="RTE1" />)
+
+    const trail = screen.getByRole("navigation")
+    expect(
+      within(trail).getByRole("link", { name: "Legislators" })
+    ).toHaveAttribute("href", "/legislators")
   })
 })

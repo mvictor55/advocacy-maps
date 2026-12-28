@@ -19,6 +19,7 @@ import {
   NavbarLinkEffective,
   NavbarLinkHearings,
   NavbarLinkIssues,
+  NavbarLinkLegislators,
   NavbarLinkLobbying,
   NavbarLinkProcess,
   NavbarLinkWhyUse,
@@ -129,6 +130,9 @@ const MobileNav: React.FC<{
         <NavbarLinkTestimony handleClick={closeNav} />
         {flags().lobbyingTable ? (
           <NavbarLinkLobbying handleClick={closeNav} />
+        ) : null}
+        {flags().legislators ? (
+          <NavbarLinkLegislators handleClick={closeNav} />
         ) : null}
         {authenticated ? <NavbarLinkNewsfeed handleClick={closeNav} /> : <></>}
         <NavDropdown className={"navLink-primary"} title={t("learn")}>
@@ -262,9 +266,9 @@ const DesktopNav: React.FC<{
   const { t } = useTranslation(["common", "auth"])
 
   // How much of the bar folds into the Browse More menu, by how much room its
-  // links have: 0, none (every link on the bar); 1, Conference Committees and
-  // Lobbying; 2, Hearings and Testimony as well; 3, Bills too, where Issues
-  // leads the bar (issuePages). The first link always stays out. The
+  // links have: 0, none (every link on the bar); 1, Conference Committees,
+  // Lobbying and Legislators; 2, Hearings and Testimony as well; 3, Bills
+  // too, where Issues leads the bar (issuePages). The first link stays out. The
   // bar is measured at each step, before paint and whenever it or its links
   // change size; when its links overflow, the window width they need at that
   // step is kept, and below it the next step is taken. The links do not shrink
@@ -342,7 +346,7 @@ const DesktopNav: React.FC<{
         <div className={`desktop-navbar-items align-items-center d-flex gap-2`}>
           {/* Issues (while on) and Bills, then the rest on the bar while
               there's room for them, in the bar's order (Conference Committees next to Bills):
-              Conference Committees and Lobbying go into Browse More first,
+              Conference Committees, Lobbying and Legislators go into Browse More first,
               then Hearings and Testimony (folded, above). */}
           {flags().issuePages ? (
             <div className={`align-self-center`}>
@@ -386,9 +390,18 @@ const DesktopNav: React.FC<{
             </div>
           ) : null}
 
+          {folded < 1 && flags().legislators ? (
+            <div className={`align-self-center`}>
+              <NavbarLinkLegislators />
+            </div>
+          ) : null}
+
           {/* Only with something in it. */}
           {folded >= 2 ||
-          (folded === 1 && (flags().conferences || flags().lobbyingTable)) ? (
+          (folded === 1 &&
+            (flags().conferences ||
+              flags().lobbyingTable ||
+              flags().legislators)) ? (
             <div className={`align-self-center`}>
               <Dropdown>
                 <Dropdown.Toggle
@@ -408,6 +421,9 @@ const DesktopNav: React.FC<{
                   {folded >= 2 ? <NavbarLinkTestimony dropdown /> : null}
                   {flags().lobbyingTable ? (
                     <NavbarLinkLobbying dropdown />
+                  ) : null}
+                  {flags().legislators ? (
+                    <NavbarLinkLegislators dropdown />
                   ) : null}
                 </Dropdown.Menu>
               </Dropdown>

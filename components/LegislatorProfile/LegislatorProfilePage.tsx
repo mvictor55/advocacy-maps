@@ -172,6 +172,7 @@ export function LegislatorProfilePage({
     legislatorBrief,
     issuePages,
     issuesEverywhere,
+    legislators,
     districtProfile: showDistrictProfile
   } = useFlags()
 
@@ -218,9 +219,13 @@ export function LegislatorProfilePage({
         </title>
       </Head>
       {/* The Learn and About pages' breadcrumb (Home > Legislators > name).
-          Legislators is plain text until there is a legislators page. */}
+          Legislators opens the legislators page, where there is one. */}
       <TapLinks>
-        <LearnBreadcrumb eyebrow={t("legislators")} section={member.Name} />
+        <LearnBreadcrumb
+          eyebrow={t("legislators")}
+          eyebrowHref={legislators ? "/legislators" : undefined}
+          section={member.Name}
+        />
       </TapLinks>
 
       <HeaderBlock>
