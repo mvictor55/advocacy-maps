@@ -59,8 +59,17 @@ const None = styled.span`
 export const MIN_TESTIMONY_FOR_BAR = 5
 
 /** Signature element: how residents testified on MAPLE. The visible counts mean colour is never the only signal. */
-export function TestimonySplit({ counts }: { counts: TestimonyCounts }) {
+export function TestimonySplit({
+  counts,
+  cosigns
+}: {
+  counts: TestimonyCounts
+  cosigns?: TestimonyCounts
+}) {
   const { t } = useTranslation("chat")
+  const cosigned = cosigns
+    ? cosigns.support + cosigns.oppose + cosigns.neutral
+    : 0
   const total = counts.support + counts.oppose + counts.neutral
   if (total === 0) return <None>{t("split.none")}</None>
   const bar = total >= MIN_TESTIMONY_FOR_BAR
@@ -84,6 +93,7 @@ export function TestimonySplit({ counts }: { counts: TestimonyCounts }) {
           </span>
         ))}
       </Legend>
+      {cosigned > 0 && <None>{t("split.cosigns", { count: cosigned })}</None>}
     </>
   )
 }

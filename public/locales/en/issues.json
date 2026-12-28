@@ -91,6 +91,8 @@
     "not_on_maple": "Not on MAPLE yet.",
     "sponsor": "Sponsor: {{name}}",
     "continued_in": "See {{bill}}",
+    "cosigns_one": "{{count}} co-sign.",
+    "cosigns_other": "{{count}} co-signs.",
     "testimony_one": "{{count}} testimony on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
     "testimony_other": "{{count}} testimonies on MAPLE ({{endorse}} endorse, {{neutral}} neutral, {{oppose}} oppose).",
     "latest_action_dated": "Latest action, {{date}}:",

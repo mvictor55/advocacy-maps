@@ -44,7 +44,8 @@ const roofs: Proposal = {
   end: null,
   local: false,
   last: "",
-  testimony: 0
+  testimony: 0,
+  cosigns: 0
 }
 const page: SubIssuePageProps = {
   court: 195,

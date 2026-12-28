@@ -82,6 +82,7 @@ describe("toThreadBill", () => {
       lastDate: "2025-06-01",
       branches: ["House", "House"],
       testimony: 0,
+      cosigns: 0,
       city: null,
       committee: null
     })
@@ -95,6 +96,7 @@ describe("toThreadBill", () => {
       lastDate: null,
       branches: [],
       testimony: 0,
+      cosigns: 0,
       city: null,
       committee: null
     })
@@ -106,10 +108,11 @@ describe("toThreadBill", () => {
         name: "a/b/H8",
         fields: {
           testimonyCount: { integerValue: "3" },
+          cosignCount: { integerValue: "7" },
           city: { stringValue: "Millbrook" }
         }
       })
-    ).toMatchObject({ testimony: 3, city: "Millbrook" })
+    ).toMatchObject({ testimony: 3, cosigns: 7, city: "Millbrook" })
   })
 })
 
@@ -130,6 +133,7 @@ describe("readHistories", () => {
           "content.Title",
           "history",
           "testimonyCount",
+          "cosignCount",
           "city",
           "currentCommittee.id"
         ]

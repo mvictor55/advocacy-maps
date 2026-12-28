@@ -68,6 +68,7 @@ export const billView = (
     counts: bill
       ? {
           total: bill.testimonyCount ?? 0,
+          cosigns: bill.cosignCount ?? 0,
           endorse: bill.endorseCount ?? 0,
           neutral: bill.neutralCount ?? 0,
           oppose: bill.opposeCount ?? 0

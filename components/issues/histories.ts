@@ -17,6 +17,7 @@ const FIELDS = [
   "content.Title",
   "history",
   "testimonyCount",
+  "cosignCount",
   "city",
   "currentCommittee.id"
 ]
@@ -79,6 +80,7 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     lastDate: field(history[history.length - 1], "Date") ?? null,
     branches: history.map(entry => field(entry, "Branch") ?? ""),
     testimony: Number(doc.fields?.testimonyCount?.integerValue ?? 0),
+    cosigns: Number(doc.fields?.cosignCount?.integerValue ?? 0),
     city: doc.fields?.city?.stringValue ?? null,
     committee: field(doc.fields?.currentCommittee, "id") ?? null
   }

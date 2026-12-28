@@ -303,11 +303,9 @@ export function CosignModalView({
                     )}
               </p>
               <p className="mb-2">{t(`cosign.modal.position.${position}`)}</p>
-              {!editing && (
-                <p className="mb-3 text-body-secondary">
-                  {t("cosign.modal.rule")}
-                </p>
-              )}
+              <p className="mb-3 text-body-secondary">
+                {t(editing ? "cosign.modal.editRule" : "cosign.modal.rule")}
+              </p>
               {replacesDraft && (
                 <Alert variant="warning" className="py-2">
                   {t("cosign.modal.replacesDraft")}

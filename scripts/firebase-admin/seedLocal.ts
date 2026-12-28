@@ -3,9 +3,11 @@ import * as yaml from "js-yaml"
 import * as path from "path"
 import { Timestamp } from "../../functions/src/firebase"
 import { createMemberSearchIndex } from "../../functions/src/members/createMemberSearchIndex"
-import { conferenceCountFields } from "../../functions/src/conferences/types"
 import type { Testimony } from "../../functions/src/testimony/types"
-import { updateTestimonyCounts } from "../../functions/src/testimony/updateTestimonyCounts"
+import {
+  conferenceCounts,
+  updateTestimonyCounts
+} from "../../functions/src/testimony/updateTestimonyCounts"
 import { script as syncConferences } from "./syncConferences"
 import { Script } from "./types"
 
@@ -230,7 +232,7 @@ export const script: Script = async ctx => {
       ...cosigns.map(([of]) => sample[of][2])
     ].reduce(
       (counts, position) =>
-        updateTestimonyCounts(conferenceCountFields, counts, undefined, {
+        updateTestimonyCounts(conferenceCounts, counts, undefined, {
           position
         }),
       {}

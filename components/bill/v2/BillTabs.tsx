@@ -6,14 +6,24 @@ import { sectionId, TabKey, useBillUrlState } from "./useBillUrlState"
 
 export type TabSpec = {
   key: TabKey
-  /** Shown after the label; omitted when undefined. */
+  /** How many there are of what the tab holds. None, or not known yet,
+   * shows no number: a 0 reads as an answer the tab may not give, as on a
+   * bill heard under another number. */
   count?: number
+  /** Something else the tab holds, counted apart and named: "7 cosigns". */
+  also?: string
   /** The label's key in the billPage translations, where it isn't the
    * tab's own (`tabs.<key>`). */
   labelKey?: string
 }
 
+/** Beside the sidebar the strip stays at the top of the window as the page
+ * scrolls, as the phone's does (JumpNav), so every tab is one click away. */
 const Nav = styled.nav`
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--maple-surface-page);
   display: flex;
   gap: 2px;
   border-bottom: 1px solid var(--maple-border-default);
@@ -82,14 +92,18 @@ const Nav = styled.nav`
  * sections are always one tap away.
  */
 const JumpNav = styled(Nav)`
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--maple-surface-page);
   margin-left: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
   margin-right: calc(var(--bs-gutter-x, 1.5rem) * -0.5);
   padding: 0 calc(var(--bs-gutter-x, 1.5rem) * 0.5);
 `
+
+/** What follows a tab's label. */
+const Counts = ({ count, also }: Pick<TabSpec, "count" | "also">) => (
+  <>
+    {!!count && <span className="count">{count}</span>}
+    {also && <span className="count">{also}</span>}
+  </>
+)
 
 /** Keeps the active tab in view when the strip scrolls sideways. */
 function scrollIntoStrip(strip: HTMLElement, tab: HTMLElement) {
@@ -111,38 +125,52 @@ export function BillTabs({ tabs }: { tabs: TabSpec[] }) {
   const { tab: active, hrefForTab, layout } = useBillUrlState()
   const stripRef = useRef<HTMLElement>(null)
 
+  const topRef = useRef<HTMLDivElement>(null)
+  const opened = useRef(active)
+
   useEffect(() => {
     const strip = stripRef.current
     const current = strip?.querySelector<HTMLElement>('a[aria-current="page"]')
     if (strip && current) scrollIntoStrip(strip, current)
+    // A tab opened from far down another starts at its own top, not as far
+    // down as the reader had got.
+    if (opened.current !== active) {
+      opened.current = active
+      const top = topRef.current
+      if (top && top.getBoundingClientRect().top < 0)
+        top.scrollIntoView?.({ behavior: "instant" })
+    }
   }, [active])
 
   if (layout === "sections")
     return (
       <JumpNav aria-label={t("tabs.jumpAriaLabel")}>
-        {tabs.map(({ key, count, labelKey }) => (
+        {tabs.map(({ key, count, also, labelKey }) => (
           <a key={key} href={`#${sectionId(key)}`}>
             {t(labelKey ?? `tabs.${key}`)}
-            {count !== undefined && <span className="count">{count}</span>}
+            <Counts count={count} also={also} />
           </a>
         ))}
       </JumpNav>
     )
 
   return (
-    <Nav ref={stripRef} aria-label={t("tabs.ariaLabel")}>
-      {tabs.map(({ key, count, labelKey }) => (
-        <Link
-          key={key}
-          href={hrefForTab(key)}
-          shallow
-          scroll={false}
-          aria-current={key === active ? "page" : undefined}
-        >
-          {t(labelKey ?? `tabs.${key}`)}
-          {count !== undefined && <span className="count">{count}</span>}
-        </Link>
-      ))}
-    </Nav>
+    <>
+      <div ref={topRef} />
+      <Nav ref={stripRef} aria-label={t("tabs.ariaLabel")}>
+        {tabs.map(({ key, count, also, labelKey }) => (
+          <Link
+            key={key}
+            href={hrefForTab(key)}
+            shallow
+            scroll={false}
+            aria-current={key === active ? "page" : undefined}
+          >
+            {t(labelKey ?? `tabs.${key}`)}
+            <Counts count={count} also={also} />
+          </Link>
+        ))}
+      </Nav>
+    </>
   )
 }

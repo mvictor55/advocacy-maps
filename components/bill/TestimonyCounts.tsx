@@ -54,17 +54,20 @@ const CountTally = styled.div`
 export const TestimonyCounts = ({
   bill: {
     testimonyCount: total,
+    cosignCount: cosigns = 0,
     neutralCount: neutral,
     endorseCount: endorse,
     opposeCount: oppose
   }
 }: BillProps) => {
-  const { t } = useTranslation(["testimony"])
+  const { t } = useTranslation(["testimony", "common"])
 
   return (
     <Stack className={`align-self-center mx-auto`}>
       <CountTotal className={`ms-2`}>
         {t("counts.total", { count: total })}
+        {cosigns > 0 &&
+          `, ${t("common:bill.cosign_count", { count: cosigns })}`}
       </CountTotal>
       <CountDirection className={`me-1 ms-4 my-1`}>
         <Col className={`px-2`}>

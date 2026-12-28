@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { formatBillId } from "components/formatting"
+import { countsIn } from "components/search/bills/counts"
 import type { Yours } from "./closeToHome"
 import type { BillRecord } from "./hearings"
 
@@ -83,6 +84,7 @@ export function BillChoice({
   const { t } = useTranslation("getStarted")
   const { t: tCommon } = useTranslation("common")
   const others = Math.max((bill.cosponsorCount ?? 0) - 1, 0)
+  const voices = countsIn(bill)
   // A hearing still to come; one already held is the bill's history.
   const hearing =
     bill.nextHearingAt && bill.nextHearingAt >= Date.now()
@@ -112,14 +114,19 @@ export function BillChoice({
           {t("bill.mentioned", { count: mentions })}
         </span>
       )}
-      {bill.testimonyCount > 0 && (
+      {voices.testimony > 0 && (
         <span className="facts voices">
-          {t("bill.voicesShort", { count: bill.testimonyCount })}{" "}
+          {t("bill.voicesShort", { count: voices.testimony })}{" "}
           {t("bill.positions", {
             endorse: bill.endorseCount ?? 0,
             oppose: bill.opposeCount ?? 0,
             neutral: bill.neutralCount ?? 0
           })}
+        </span>
+      )}
+      {voices.cosigns > 0 && (
+        <span className="facts voices">
+          {t("bill.cosigned", { count: voices.cosigns })}
         </span>
       )}
       {/* The sponsor as Browse Bills words it. The search's count of

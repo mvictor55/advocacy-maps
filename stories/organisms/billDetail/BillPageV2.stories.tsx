@@ -2,7 +2,6 @@ import { Meta, StoryObj } from "@storybook/react"
 import { BillHeader } from "components/bill/v2/BillHeader"
 import { BillTabs } from "components/bill/v2/BillTabs"
 import { StanceBar } from "components/bill/v2/StanceBar"
-import { StatTiles } from "components/bill/v2/StatTiles"
 import { Provider } from "react-redux"
 import configureStore from "redux-mock-store"
 import { Bill } from "components/db"
@@ -145,27 +144,6 @@ export const HeaderOfNewDraft: StoryObj<typeof BillHeader> = {
   )
 }
 
-export const Tiles: StoryObj<typeof StatTiles> = {
-  render: () => (
-    <StatTiles
-      testimony={{ total: 12, endorse: 8, neutral: 1, oppose: 3 }}
-      hearings={1}
-      rollCalls={2}
-      organizations={7}
-    />
-  )
-}
-
-export const TilesWithoutLobbying: StoryObj<typeof StatTiles> = {
-  render: () => (
-    <StatTiles
-      testimony={{ total: 0, endorse: 0, neutral: 0, oppose: 0 }}
-      hearings={0}
-      rollCalls={0}
-    />
-  )
-}
-
 export const Tabs: StoryObj<typeof BillTabs> = {
   render: () => (
     <BillTabs
@@ -183,4 +161,13 @@ export const Tabs: StoryObj<typeof BillTabs> = {
 
 export const Stance: StoryObj<typeof StanceBar> = {
   render: () => <StanceBar counts={{ endorse: 8, neutral: 1, oppose: 3 }} />
+}
+
+export const StanceWithCosigns: StoryObj<typeof StanceBar> = {
+  render: () => (
+    <StanceBar
+      counts={{ endorse: 2, neutral: 0, oppose: 1 }}
+      cosigns={{ endorse: 7, neutral: 0, oppose: 0 }}
+    />
+  )
 }

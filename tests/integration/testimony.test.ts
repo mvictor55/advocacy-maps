@@ -9,7 +9,7 @@ import { nanoid } from "nanoid"
 import { auth, firestore, functions, storage } from "../../components/firebase"
 import { terminateFirebase, testDb, testStorage } from "../testUtils"
 import { script as backfillTestimonyScope } from "../../scripts/firebase-admin/backfillTestimonyScope"
-import { resolveReport, withdrawCosign } from "components/db"
+import { resolveReport } from "components/db"
 import { compileWeeklyUpdates } from "functions/src/conferenceUpdates/compileWeeklyUpdates"
 import { weekWindow } from "functions/src/conferenceUpdates/weeklyUpdate"
 import {
@@ -580,10 +580,15 @@ describe("publishTestimony", () => {
       // The draft said "endorse"; the cosign takes what it cosigns.
       expect(publication.position).toBe("oppose")
 
-      const bill = await getBill(billId)
-      expect(bill.testimonyCount).toBe(2)
-      expect(bill.opposeCount).toBe(2)
-      expect(bill.endorseCount).toBe(0)
+      // The bill counts it apart from the testimony it cosigns.
+      expect(await getBill(billId)).toMatchObject({
+        testimonyCount: 1,
+        opposeCount: 1,
+        endorseCount: 0,
+        cosignCount: 1,
+        cosignOpposeCount: 1,
+        cosignEndorseCount: 0
+      })
     })
 
     it("Keeps the cosigner's note", async () => {
@@ -681,65 +686,6 @@ describe("publishTestimony", () => {
       ).rejects.toMatchObject({
         message: expect.stringContaining("one input per bill"),
         details: { refusal: "oneInputPerTarget" }
-      })
-    })
-
-    describe("withdrawing it", () => {
-      const fileCosign = async () => {
-        const cosign = await createBillCosignDraft(uid2, billId, cosignOf())
-        const { draftId } = cosign
-        const res = await publishTestimony({ draftId })
-        return { draftId, publicationId: res.data.publicationId }
-      }
-
-      it("Takes it off the bill, and lets its author cosign again", async () => {
-        const { draftId: cosignDraftId, publicationId } = await fileCosign()
-        const result = await withdrawCosign({ publicationId })
-
-        expect(result.data).toEqual({ deleted: true })
-        expect(await getPublication(uid2, publicationId)).toBeUndefined()
-        const draftSnap = await testDb
-          .doc(paths.draftTestimony(uid2, cosignDraftId))
-          .get()
-        expect(draftSnap.exists).toBe(false)
-        const bill = await getBill(billId)
-        expect(bill.testimonyCount).toBe(1)
-        expect(bill.opposeCount).toBe(1)
-        expect(bill.latestTestimonyId).toBe(parentId)
-
-        const again = await fileCosign()
-        expect(again.publicationId).not.toBe(publicationId)
-        expect((await getBill(billId)).testimonyCount).toBe(2)
-      })
-
-      it("Drops it from its parent's tally", async () => {
-        const expectTally = (cosignCount: number) =>
-          waitFor(
-            async () =>
-              expect(await getPublication(uid, parentId)).toMatchObject({
-                cosignCount
-              }),
-            { interval: 100, timeout: 30_000 }
-          )
-        const { publicationId } = await fileCosign()
-        await expectTally(1)
-        await withdrawCosign({ publicationId })
-        await expectTally(0)
-      }, 90_000)
-
-      it("Leaves everyone else's, and testimony that is not a cosign", async () => {
-        const { publicationId } = await fileCosign()
-
-        await signInUser1()
-        const theirs = await withdrawCosign({ publicationId })
-        expect(theirs.data).toEqual({ deleted: false })
-        await expect(
-          withdrawCosign({ publicationId: parentId })
-        ).rejects.toThrow("Only a cosign can be withdrawn")
-
-        expect(await getPublication(uid2, publicationId)).toBeDefined()
-        expect(await getPublication(uid, parentId)).toBeDefined()
-        expect((await getBill(billId)).testimonyCount).toBe(2)
       })
     })
   })

@@ -41,6 +41,8 @@ export type Proposal = {
   last: string
   /** Testimony on MAPLE across its bill numbers, as the bills count it. */
   testimony: number
+  /** Co-signs of that testimony, counted apart. */
+  cosigns: number
 }
 
 /**
@@ -148,6 +150,7 @@ export function listProposals(
           isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
         last: carrier.lastDate ?? "",
         testimony: 0,
+        cosigns: 0,
         heard: new Set(thread.heard)
       })
     }
@@ -190,6 +193,7 @@ export function listProposals(
       local: isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
       last: carrier.lastDate ?? "",
       testimony: 0,
+      cosigns: 0,
       heard: new Set(thread.heard)
     })
   }
@@ -210,6 +214,10 @@ export function listProposals(
         heardCount: heard.size,
         testimony: proposal.numbers.reduce(
           (n, id) => n + (bills.get(id)?.testimony ?? 0),
+          0
+        ),
+        cosigns: proposal.numbers.reduce(
+          (n, id) => n + (bills.get(id)?.cosigns ?? 0),
           0
         )
       }

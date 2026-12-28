@@ -361,6 +361,8 @@ export function BillLine({
             neutral: counts.neutral,
             oppose: counts.oppose
           })}
+          {counts.cosigns > 0 &&
+            ` ${t("bill.cosigns", { count: counts.cosigns })}`}
         </Detail>
       )}
     </li>

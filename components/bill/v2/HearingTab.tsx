@@ -16,6 +16,7 @@ import {
 } from "./dates"
 import { documentKind } from "./documentKind"
 import { DraftNote } from "./DraftNote"
+import { HeardAs, HeardAsNote } from "./HeardAsNote"
 import { hearingsFromHistory, HistoryHearing } from "./hearingHistory"
 import { DraftOrigin } from "./newDraft"
 import { Muted, PanelSection, SourceNote } from "./SourceNote"
@@ -248,11 +249,14 @@ function NoHearing({ bill }: { bill: Bill }) {
 export function HearingTab({
   bill,
   draft,
+  heardAs,
   hearings,
   loading
 }: {
   bill: Bill
   draft?: DraftOrigin
+  /** The number its proposal was heard under, where not its own. */
+  heardAs?: HeardAs
   /** The bill's hearings from its own session; undefined while loading. */
   hearings: BillHearing[] | undefined
   loading: boolean
@@ -289,13 +293,20 @@ export function HearingTab({
       </>
     )
   } else if (draft) {
-    body = <DraftNote bill={bill} draft={draft} about="hearing" />
+    body = (
+      <>
+        <DraftNote bill={bill} draft={draft} about="hearing" />
+        <HeardAsNote heardAs={heardAs} />
+      </>
+    )
   } else if (hearingSoon) {
     body = (
       <Muted>
         {t("common:bill.hearing_scheduled_for", { date: hearingSoon })}
       </Muted>
     )
+  } else if (heardAs) {
+    body = <HeardAsNote heardAs={heardAs} />
   } else {
     body = <NoHearing bill={bill} />
   }

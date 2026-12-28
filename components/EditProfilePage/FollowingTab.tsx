@@ -7,6 +7,7 @@ import { conferenceName, isShown } from "components/conference/types"
 import { getConference } from "components/db/conferences"
 import { hearingHref, threadHref } from "components/issues/catalog"
 import { namesOfHearing } from "components/issues/hearingNames"
+import { readProposalNow } from "components/issues/proposalNow"
 import { sessionYears } from "components/issues/session"
 import { shortTitle } from "components/issues/shortTitle"
 import {
@@ -32,13 +33,10 @@ import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { ComponentProps, useEffect, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
-import {
-  currentGeneralCourt,
-  subIssueTopicName,
-  usesSubIssues
-} from "../../functions/src/shared"
+import { subIssueTopicName } from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import { Alert, Spinner } from "../bootstrap"
+import { TitledSectionCard } from "../shared"
 import { timeZone } from "../db/events"
 import { firestore } from "../firebase"
 import { FollowUserCard } from "./FollowUserCard"
@@ -48,6 +46,11 @@ import {
   PaginatedItemsCard
 } from "components/shared/PaginatedItemsCard"
 
+/**
+ * What the reader follows, a card for each kind of thing. A kind they follow
+ * nothing of has no card, and a reader who follows nothing at all is told how
+ * to.
+ */
 export function FollowingTab({ className }: { className?: string }) {
   const { t } = useTranslation("editProfile")
   const followedBallotQuestions = useFollowedBallotQuestions()
@@ -55,9 +58,7 @@ export function FollowingTab({ className }: { className?: string }) {
   const followedThreads = useFollowedThreads()
   const followedHearings = useFollowedHearings()
   const followedSubIssues = useFollowedSubIssues()
-  // Hearings are what there is to follow until sub-issues are a standing
-  // list, and those from then on; the other shows where it is followed still.
-  const bySubIssue = usesSubIssues(currentGeneralCourt)
+  const followedUsers = useFollowedUsers()
   // A sub-issue's bills are followed one by one, and there can be fifty of
   // them: the bills that came with something are counted, not listed.
   const through = billsThrough(useFollowedGroups(flags().issuePages))
@@ -66,12 +67,27 @@ export function FollowingTab({ className }: { className?: string }) {
     ({ court, billId }) => !through.has(billTopicName(court, billId))
   )
   const came = bills.items.length - own.length
+  const followed = [
+    bills,
+    followedUsers,
+    ...(flags().issuePages
+      ? [followedSubIssues, followedHearings, followedThreads]
+      : []),
+    ...(flags().ballotQuestions ? [followedBallotQuestions] : []),
+    ...(flags().conferences ? [followedConferences] : [])
+  ]
+  if (!followed.some(hasSomething))
+    return followed.some(({ loading }) => loading) ? (
+      <Spinner animation="border" className="d-block mx-auto my-4" />
+    ) : (
+      <NothingFollowed className={className} />
+    )
   // Titles in the cards' header bands, as on the profile page.
   return (
     <>
       {flags().issuePages && (
         <>
-          {(bySubIssue || followedSubIssues.items.length > 0) && (
+          {hasSomething(followedSubIssues) && (
             <PaginatedItemsCard
               className={className}
               title={t("follow.sub_issues")}
@@ -80,7 +96,7 @@ export function FollowingTab({ className }: { className?: string }) {
               {...followedSubIssues}
             />
           )}
-          {(!bySubIssue || followedHearings.items.length > 0) && (
+          {hasSomething(followedHearings) && (
             <PaginatedItemsCard
               className={className}
               title={t("follow.hearings")}
@@ -89,27 +105,31 @@ export function FollowingTab({ className }: { className?: string }) {
               {...followedHearings}
             />
           )}
-          <PaginatedItemsCard
-            className={className}
-            title={t("follow.threads")}
-            titleInHeader
-            ItemCard={FollowedThreadCard}
-            {...followedThreads}
-          />
+          {hasSomething(followedThreads) && (
+            <PaginatedItemsCard
+              className={className}
+              title={t("follow.threads")}
+              titleInHeader
+              ItemCard={FollowedThreadCard}
+              {...followedThreads}
+            />
+          )}
         </>
       )}
-      <PaginatedItemsCard
-        className={className}
-        title={t("follow.bills")}
-        titleInHeader
-        ItemCard={FollowedBillCard}
-        {...bills}
-        items={own}
-        description={
-          came > 0 ? t("follow.through", { count: came }) : undefined
-        }
-      />
-      {flags().ballotQuestions && (
+      {hasSomething(bills) && (
+        <PaginatedItemsCard
+          className={className}
+          title={t("follow.bills")}
+          titleInHeader
+          ItemCard={FollowedBillCard}
+          {...bills}
+          items={own}
+          description={
+            came > 0 ? t("follow.through", { count: came }) : undefined
+          }
+        />
+      )}
+      {flags().ballotQuestions && hasSomething(followedBallotQuestions) && (
         <PaginatedItemsCard
           className={className}
           title={t("follow.ballotQuestions")}
@@ -118,7 +138,7 @@ export function FollowingTab({ className }: { className?: string }) {
           {...followedBallotQuestions}
         />
       )}
-      {flags().conferences && (
+      {flags().conferences && hasSomething(followedConferences) && (
         <PaginatedItemsCard
           className={className}
           title={t("follow.conferences")}
@@ -127,14 +147,47 @@ export function FollowingTab({ className }: { className?: string }) {
           {...followedConferences}
         />
       )}
-      <PaginatedItemsCard
-        className={className}
-        title={t("follow.orgs")}
-        titleInHeader
-        ItemCard={item => <FollowUserCard {...item} confirmUnfollow={true} />}
-        {...useFollowedUsers()}
-      />
+      {hasSomething(followedUsers) && (
+        <PaginatedItemsCard
+          className={className}
+          title={t("follow.orgs")}
+          titleInHeader
+          ItemCard={item => <FollowUserCard {...item} confirmUnfollow={true} />}
+          {...followedUsers}
+        />
+      )}
     </>
+  )
+}
+
+/** Something to show in its card: what is followed, or that it can't be read. */
+const hasSomething = ({ items, error }: LoadableItemsState<object>) =>
+  items.length > 0 || error !== null
+
+function NothingFollowed({ className }: { className?: string }) {
+  const { t } = useTranslation("editProfile")
+  return (
+    <TitledSectionCard
+      className={className}
+      title={t("follow.nothing.title").toString()}
+    >
+      <p>{t("follow.nothing.what")}</p>
+      <ul className="mb-0">
+        {flags().issuePages && (
+          <li>
+            <Internal href="/issues">{t("follow.nothing.issues")}</Internal>
+          </li>
+        )}
+        <li>
+          <Internal href={maple.billSearch()}>
+            {t("follow.nothing.bills")}
+          </Internal>
+        </li>
+        <li>
+          <Internal href="/testimony">{t("follow.nothing.people")}</Internal>
+        </li>
+      </ul>
+    </TitledSectionCard>
   )
 }
 
@@ -182,7 +235,7 @@ function useTopicSubscription<T extends object>(
 ): LoadableItemsState<T> {
   const [state, setState] = useState<LoadableItemsState<T>>({
     items: [],
-    loading: false,
+    loading: true,
     error: null
   })
   const { t } = useTranslation("editProfile")
@@ -333,8 +386,9 @@ function FollowedHearingCard(hearing: {
   )
 }
 
-/** A followed thread: a proposal across its bill numbers. Unfollowing it here
- * takes away the numbers the thread added. */
+/** A followed thread: a proposal across its bill numbers, with the number that
+ * carries it now. Unfollowing it here takes away the numbers the thread
+ * added. */
 function FollowedThreadCard(thread: {
   court: number
   issueId: string
@@ -348,6 +402,11 @@ function FollowedThreadCard(thread: {
     async () => undefined,
     () => unfollowThread(uid, thread)
   )
+  const { loading, result: now } = useAsync(readProposalNow, [
+    thread.court,
+    thread.hearingId,
+    thread.billId
+  ])
   if (!following) return null
   return (
     <FollowedItemRow
@@ -363,7 +422,7 @@ function FollowedThreadCard(thread: {
           {shortTitle(thread.title) || formatBillId(thread.billId)}
         </Internal>
       }
-      title={formatBillId(thread.billId)}
+      title={loading ? undefined : formatBillId(now?.billId ?? thread.billId)}
       action={<UnfollowGroup onClick={() => toggle()} />}
     />
   )

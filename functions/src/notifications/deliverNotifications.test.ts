@@ -112,6 +112,60 @@ describe("buildDigestData — bills", () => {
   })
 })
 
+describe("buildDigestData — cosigns on a bill", () => {
+  const input = (over: object) => ({
+    type: "testimony",
+    isBillMatch: true,
+    isUserMatch: false,
+    billId: "H1234",
+    header: "A Bill",
+    court: "194",
+    position: "endorse",
+    timestamp: now,
+    authorUid: "alice",
+    subheader: "Alice",
+    ...over
+  })
+  const cosignOf = { authorName: "Alice", content: "Please pass it." }
+
+  it("counts them apart from the testimony", async () => {
+    setupCollection([
+      input({}),
+      input({ authorUid: "bob", subheader: "Bob", cosignOf }),
+      input({
+        authorUid: "cy",
+        subheader: "Cy",
+        cosignOf,
+        position: "oppose"
+      })
+    ])
+    const { bills } = await buildDigestData("uid1", now as any, "Weekly")
+    expect(bills).toEqual([
+      expect.objectContaining({
+        endorseCount: 1,
+        opposeCount: 0,
+        cosigns: { total: 2, endorse: 1, neutral: 0, oppose: 1 }
+      })
+    ])
+  })
+
+  it("says nothing of cosigns where there were none", async () => {
+    setupCollection([input({})])
+    const { bills } = await buildDigestData("uid1", now as any, "Weekly")
+    expect(bills[0]).not.toHaveProperty("cosigns")
+  })
+
+  it("tells a followed person's cosigns from their testimony", async () => {
+    setupCollection([
+      input({ isUserMatch: true }),
+      input({ isUserMatch: true, billId: "H2", cosignOf })
+    ])
+    const { users } = await buildDigestData("uid1", now as any, "Weekly")
+    expect(users[0]).toMatchObject({ newTestimonyCount: 1, newCosignCount: 1 })
+    expect(users[0].bills).toHaveLength(2)
+  })
+})
+
 describe("buildDigestData — ballot questions", () => {
   it("aggregates ballot question testimony by position", async () => {
     setupCollection([

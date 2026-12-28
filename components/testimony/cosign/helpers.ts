@@ -38,6 +38,7 @@ export type CosignProblem =
   | "parentGone"
   | "alreadyTestified"
   | "alreadyCosigned"
+  | "editLimit"
   | "generic"
 
 /** The refusal the server words for the reader, from a failed publish. */
@@ -48,5 +49,7 @@ export function problemOf(error: unknown): CosignProblem {
     ? "parentGone"
     : refusal === "oneInputPerTarget"
     ? "alreadyTestified"
+    : refusal === "editLimit"
+    ? "editLimit"
     : "generic"
 }
