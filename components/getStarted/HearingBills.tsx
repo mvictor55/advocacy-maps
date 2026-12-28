@@ -2,6 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useId, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
 import { Button, Form, Spinner } from "components/bootstrap"
+import { isBlank } from "components/issues/hearingNames"
 import { Internal } from "components/links"
 import { currentGeneralCourt } from "functions/src/shared"
 import { BillChoice, ChoiceList } from "./BillChoice"
@@ -161,7 +162,9 @@ export default function HearingBills({
       })
   return (
     <div>
-      {single?.label && <h3 className="subheading mt-0">{single.label}</h3>}
+      {single?.label && !isBlank(single.label) && (
+        <h3 className="subheading mt-0">{single.label}</h3>
+      )}
       <p className="lead-text">
         {lead}
         {group.result.about.length > 0 &&

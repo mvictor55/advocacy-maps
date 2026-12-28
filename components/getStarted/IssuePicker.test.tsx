@@ -198,6 +198,16 @@ describe("IssuePicker", () => {
     )
   })
 
+  it("gives no name to a hearing whose name is an agenda's column heading", async () => {
+    jest.mocked(listIssueHearings).mockResolvedValue({
+      own: [hearing(1, 3, { label: "Bill No" }), hearing(2, 2)],
+      also: []
+    })
+    picker({ issue: "housing" })
+    expect(await screen.findByText("issue.unnamed")).toBeInTheDocument()
+    expect(screen.queryByText("Bill No")).not.toBeInTheDocument()
+  })
+
   it("says so when an issue has had no hearings, or they do not load", async () => {
     const { onIssue, onSearch } = picker({ issue: "arts" })
     expect(await screen.findByText("issue.none")).toBeInTheDocument()

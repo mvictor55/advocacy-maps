@@ -5,6 +5,7 @@ import styled from "styled-components"
 import { Button, Spinner } from "components/bootstrap"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
+import { isBlank } from "components/issues/hearingNames"
 import { currentGeneralCourt } from "functions/src/shared"
 import { Choice, ChoiceList } from "./BillChoice"
 import { billIdsOf, bySize, listIssueHearings, TourHearing } from "./hearings"
@@ -104,7 +105,13 @@ export function HearingChoice({
   }
   return (
     <Choice type="button" onClick={() => onChoose(hearing.id)}>
-      <span className="name">{hearing.label || t("issue.unnamed")}</span>
+      {/* "Bill No" and the like are an agenda's column heading left where
+          its topic should be, as on the issue's own page (isBlank). */}
+      <span className="name">
+        {hearing.label && !isBlank(hearing.label)
+          ? hearing.label
+          : t("issue.unnamed")}
+      </span>
       {withCommittee && hearing.committee && (
         <span className="facts">{hearing.committee}</span>
       )}
