@@ -1,4 +1,4 @@
-import { lineageChartOf, scaleOf } from "./lineageChart"
+import { daysOnOneLine, lineageChartOf, scaleOf } from "./lineageChart"
 import { PRIMARY_CARE } from "./primaryCare.fixture"
 
 describe("lineageChartOf, on the primary care thread", () => {
@@ -153,5 +153,58 @@ describe("lineageChartOf", () => {
     expect(busy.knots).toHaveLength(11)
     expect(busy.knots[1].at - busy.knots[0].at).toBeCloseTo(0.1)
     expect(busy.knots[10].at).toBeCloseTo(1)
+  })
+})
+
+describe("daysOnOneLine, the dates a phone has room for", () => {
+  const evenly = (dates: string[]) =>
+    dates.map((date, i) => ({ date, at: i / (dates.length - 1) }))
+  const labels = (days: { date: string; year: boolean }[]) =>
+    days.map(d => (d.year ? d.date : d.date.slice(5)))
+
+  it("labels the first and last days of a thread of a few, each with its year", () => {
+    const chart = lineageChartOf(PRIMARY_CARE)!
+    const { knots } = scaleOf(chart, ["2025-05-12"])
+    // Six marked days: on a phone there is no room between the two ends,
+    // not even for the hearing's.
+    expect(labels(daysOnOneLine(knots, ["2025-05-12"]))).toEqual([
+      "2025-02-27",
+      "2026-07-31"
+    ])
+  })
+
+  it("leaves the year off a last day in the first day's year", () => {
+    const knots = evenly(["2025-03-01", "2025-05-12", "2025-11-19"])
+    expect(labels(daysOnOneLine(knots))).toEqual(["2025-03-01", "11-19"])
+  })
+
+  it("labels the hearing's day before any other where a longer thread has room", () => {
+    // Fourteen days a month apart: a chart a phone slides sideways.
+    const knots = evenly([
+      ...Array.from(
+        { length: 12 },
+        (_, i) => `2025-${String(i + 1).padStart(2, "0")}-10`
+      ),
+      "2026-01-10",
+      "2026-02-10"
+    ])
+    const hearing = knots[5].date
+    const days = daysOnOneLine(knots, [hearing])
+    expect(days[0]).toEqual({ ...knots[0], year: true })
+    expect(days[days.length - 1].date).toBe(knots[13].date)
+    expect(days.map(d => d.date)).toContain(hearing)
+    // The day before the hearing's would run into its date, and goes
+    // without one.
+    expect(days.map(d => d.date)).not.toContain(knots[4].date)
+    expect(days.length).toBeGreaterThan(3)
+    expect(days.length).toBeLessThan(knots.length)
+    // They come back in the order of the days.
+    expect(days.map(d => d.date)).toEqual(days.map(d => d.date).sort())
+  })
+
+  it("labels a chart of one day", () => {
+    expect(daysOnOneLine([{ date: "2026-07-30", at: 0.5 }])).toEqual([
+      { date: "2026-07-30", at: 0.5, year: true }
+    ])
   })
 })

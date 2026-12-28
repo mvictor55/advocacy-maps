@@ -186,3 +186,57 @@ export function scaleOf(
   }
   return { knots, place }
 }
+
+/** The width a marked day is sure of on a phone, and the least the days run
+ * across in all, in px at the browser's usual text size. LineagePicture.tsx
+ * sets both, in rem. */
+export const DAY_ON_PHONE = 30
+export const LEAST_ACROSS = 160
+/** What a date takes at the size the chart sets it, with its year and
+ * without ("Sep 30, 2026", "Sep 30"), and the least room between two. */
+const DATED = 80
+const DATED_SHORT = 44
+const BETWEEN = 8
+
+/** A day a phone labels, and whether its date needs its year. */
+export type LabelledDay = ChartKnot & { year: boolean }
+
+/**
+ * The marked days a phone has room to label on one line. A wider screen
+ * labels every one, on three lines turn about; on a phone, where the days
+ * are a thumb's width apart, that reads as a jumble. So the first and last
+ * days are labelled always, which say how long it all took; then any day in
+ * `marks` (the hearing's), then each other day from the left, wherever its
+ * date clears those already chosen at the narrowest the chart is drawn. A
+ * date sits over its day's line and inside the chart: flush left on the
+ * first day, flush right on the last, and by degrees between.
+ *
+ * The first day's date has its year, and so has a day in any other year.
+ */
+export function daysOnOneLine(
+  knots: ChartKnot[],
+  marks: string[] = []
+): LabelledDay[] {
+  const across = Math.max(knots.length * DAY_ON_PHONE, LEAST_ACROSS)
+  const days = knots.map((knot, i) => {
+    const year = i === 0 || knot.date.slice(0, 4) !== knots[0].date.slice(0, 4)
+    const takes = year ? DATED : DATED_SHORT
+    const left = knot.at * (across - takes)
+    return { knot, year, left, right: left + takes }
+  })
+  const ends = [days[0], ...days.slice(1).slice(-1)]
+  const between = days.slice(1, -1)
+  const chosen = [...ends]
+  for (const day of [
+    ...between.filter(d => marks.includes(d.knot.date)),
+    ...between.filter(d => !marks.includes(d.knot.date))
+  ]) {
+    const clear = chosen.every(
+      c => day.right + BETWEEN <= c.left || c.right + BETWEEN <= day.left
+    )
+    if (clear) chosen.push(day)
+  }
+  return days
+    .filter(day => chosen.includes(day))
+    .map(({ knot, year }) => ({ ...knot, year }))
+}
