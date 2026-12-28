@@ -204,6 +204,42 @@ export const NavbarLinkLobbying: React.FC<
   )
 }
 
+export const NavbarLinkLegislators: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+    /** In the Browse More menu (components/Navbar.tsx) rather than on the
+     * bar. */
+    dropdown?: boolean
+  }>
+> = ({ handleClick, other, dropdown = false }) => {
+  const isMobile = useNavbarIsMobile()
+  const { t } = useTranslation(["common", "auth"])
+  const { pathname } = useRouter()
+  if (dropdown) {
+    return (
+      <NavbarDropdownLink
+        href="/legislators"
+        handleClick={handleClick}
+        other={{ active: pathname.startsWith("/legislators"), ...other }}
+      >
+        {t("navigation.legislators")}
+      </NavbarDropdownLink>
+    )
+  }
+  return (
+    <Nav.Item onClick={handleClick}>
+      <NavLink
+        className={isMobile ? "navLink-primary" : DESKTOP_NAV_ITEM_CLASS}
+        href="/legislators"
+        {...other}
+      >
+        {t("navigation.legislators")}
+      </NavLink>
+    </Nav.Item>
+  )
+}
+
 export const NavbarLinkBallotQuestions: React.FC<
   React.PropsWithChildren<{
     handleClick?: any

@@ -1,18 +1,8 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faLocationDot } from "@fortawesome/free-solid-svg-icons"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { TabBlock } from "../LegislatorComponents"
 import { DistrictProfilePanel } from "./DistrictProfilePanel"
 import type { District, DistrictProfile } from "components/db"
-
-const MapPreview = styled.div`
-  background: #dfe8fb;
-  border: 1px solid #d4deef;
-  border-radius: 8px 8px 0 0;
-  color: #18358f;
-  min-height: 300px;
-`
 
 const DistrictCard = styled.section`
   border: 1px var(--maple-card-outline, #b8c0c9) solid;
@@ -75,15 +65,8 @@ export function DistrictTab({
   return (
     <>
       <DistrictCard className="bg-white">
-        <MapPreview className="d-flex flex-column align-items-center justify-content-center text-center p-3">
-          <FontAwesomeIcon icon={faLocationDot} size="2x" className="mb-4" />
-          <h2 className="h4 fw-bold mb-2">{district.district} District</h2>
-          <p className="fs-5 mb-0" style={{ color: "#5e74b6" }}>
-            Interactive map &middot; Coming soon
-          </p>
-        </MapPreview>
         <div className="p-4">
-          <h1 className="h3 fw-bold mb-2">{district.district} District</h1>
+          <h2 className="h3 fw-bold mb-2">{district.district} District</h2>
           <p className="fs-5 text-body-secondary mb-3">
             {municipalitySummary(district)}
           </p>

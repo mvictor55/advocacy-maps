@@ -1,5 +1,17 @@
 import { ReactNode } from "react"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
+
+/** For a link or button that stands on its own: on a phone, at least 44px
+ * tall with its words centered in that height, so it is comfortable to press
+ * with a thumb. Wider screens keep their size. A link inside a sentence stays
+ * as text. */
+export const tapTarget = css`
+  @media (max-width: 767.98px) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+`
 
 /** The profile's card: white on the page's warm gray. */
 export const Card = styled.section`
@@ -160,6 +172,12 @@ export const Pills = styled.div`
     background: var(--maple-surface-base);
     color: var(--bs-secondary);
     font-weight: 700;
+  }
+
+  @media (max-width: 767.98px) {
+    button {
+      min-height: 44px;
+    }
   }
 
   button[aria-pressed="true"] {

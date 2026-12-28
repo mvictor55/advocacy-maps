@@ -1,6 +1,7 @@
 import styled from "styled-components"
 import { Button, Table } from "react-bootstrap"
 import { TabBlock } from "components/LegislatorProfile/LegislatorComponents"
+import { tapTarget } from "components/LegislatorProfile/ProfileUi"
 
 export const StyledBillsTab = styled.div``
 
@@ -53,6 +54,11 @@ export const StyledTopicName = styled.div`
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 0.15rem;
+
+  /* As a link (an issue's name). */
+  &[href] {
+    ${tapTarget}
+  }
 `
 
 export const StyledTopicNameBox = styled.div`
@@ -95,6 +101,16 @@ export const StyledSubtopicContainer = styled.div`
   /* A long name wraps inside its pill, where it used to be cut off. */
   > a {
     max-width: 100%;
+    ${tapTarget}
+  }
+
+  /* On a phone the pill fills its link's height. */
+  @media (max-width: 767.98px) {
+    > a > div {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+    }
   }
 `
 export const StyledSubtopicTag = styled.div`
@@ -177,6 +193,10 @@ export const StyledSubsectionTableColumnData = styled.td`
 export const StyledBillId = styled.div`
   font-weight: 700;
   color: #1c39bb;
+
+  a {
+    ${tapTarget}
+  }
 `
 
 export const StyledTitleCell = styled.div`
@@ -217,14 +237,19 @@ export const StyledButtonBase = styled(Button)<{ $selected?: boolean }>`
   background-color: ${({ $selected }) => ($selected ? "#1c39bb" : "#ffffff")};
   color: ${({ $selected }) => ($selected ? "#ffffff" : "#475569")};
   cursor: pointer;
+
+  @media (max-width: 767.98px) {
+    align-items: center;
+    min-height: 44px;
+  }
 `
 
 /* --- Footer Link Row --- */
-/* A block around the footer's link; a link itself would nest two links. */
+/* A block around the footer's link; a link itself would nest two links. The
+   link fills the block, so the whole row can be pressed. */
 export const StyledRecentBillsFooter = styled.div`
   display: block;
   text-align: center;
-  padding: 0.9rem;
   font-size: 0.875rem;
   font-weight: 600;
   color: #1c39bb;
@@ -234,5 +259,10 @@ export const StyledRecentBillsFooter = styled.div`
     background-color: #f8fafc;
     text-decoration: underline;
     cursor: pointer;
+  }
+
+  > a {
+    display: block;
+    padding: 0.9rem;
   }
 `

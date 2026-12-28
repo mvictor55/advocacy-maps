@@ -11,7 +11,12 @@ import { DateTime } from "luxon"
 import { HearingSummary } from "components/LegislatorProfile/data/committees"
 import { useProfileRecord } from "components/LegislatorProfile/data/ProfileRecord"
 import { TabBlock } from "components/LegislatorProfile/LegislatorComponents"
-import { Empty, Note, Rows } from "components/LegislatorProfile/ProfileUi"
+import {
+  Empty,
+  Note,
+  Rows,
+  tapTarget
+} from "components/LegislatorProfile/ProfileUi"
 import { StyledSubSectionHeaders } from "../StyledComponents/BillStyledComponents"
 
 const DateBox = styled.div`
@@ -49,6 +54,10 @@ const HearingItem = styled.li`
   .agenda {
     font-size: 0.875rem;
     color: var(--maple-text-body);
+  }
+
+  a {
+    ${tapTarget}
   }
 `
 

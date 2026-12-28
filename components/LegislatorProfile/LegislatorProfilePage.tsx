@@ -26,7 +26,7 @@ import { LegislatorSidebar } from "./LegislatorSidebar"
 import { LegislatorTools } from "./LegislatorTools"
 import { LegislatorTabs } from "./LegislatorTabs"
 import { shortTitle } from "./names"
-import { Chip } from "./ProfileUi"
+import { Chip, tapTarget } from "./ProfileUi"
 
 import { useAuth } from "components/auth"
 import {
@@ -62,10 +62,29 @@ const HeaderBlock = styled.div.attrs(props => ({
   padding: 16px;
 `
 
-const HeaderName = styled.div`
+/* The page's main heading, kept at the size and spacing it had as plain
+   text. */
+const HeaderName = styled.h1`
   font-size: 26px;
   font-weight: 700;
+  line-height: 1.5;
   color: #0b0a3e;
+  margin: 0;
+`
+
+/* Around the breadcrumb and the "Sign in to follow" link: on a phone their
+   links are tall enough to press with a thumb. */
+const TapLinks = styled.div`
+  a {
+    ${tapTarget}
+  }
+`
+
+/* A role in the header. A long one ("House Chair, House Committee on
+   Intergovernmental Affairs") wraps inside its pill, where it ran off the
+   side of a phone's screen. */
+const RoleChip = styled(Chip)`
+  white-space: normal;
 `
 
 const RoleLine = styled.div.attrs(props => ({
@@ -84,6 +103,27 @@ const SocialLine = styled.div.attrs(props => ({
 }))`
   font-size: 12px;
   text-decoration: none;
+
+  /* On a phone, one to a line in place of the dots between them, with each
+     link tall enough to press with a thumb. A long address wraps. */
+  a {
+    ${tapTarget}
+  }
+
+  @media (max-width: 767.98px) {
+    flex-direction: column;
+    overflow-wrap: anywhere;
+
+    .px-2 {
+      display: none;
+    }
+
+    /* The social icons. */
+    a.pe-2 {
+      justify-content: center;
+      min-width: 44px;
+    }
+  }
 `
 
 const StatBlock = styled(Col).attrs(props => ({
@@ -139,6 +179,7 @@ export function LegislatorProfilePage({
     legislatorBrief,
     issuePages,
     issuesEverywhere,
+    legislators,
     districtProfile: showDistrictProfile
   } = useFlags()
 
@@ -187,8 +228,14 @@ export function LegislatorProfilePage({
         </title>
       </Head>
       {/* The Learn and About pages' breadcrumb (Home > Legislators > name).
-          Legislators is plain text until there is a legislators page. */}
-      <LearnBreadcrumb eyebrow={t("legislators")} section={member.Name} />
+          Legislators opens the legislators page, where there is one. */}
+      <TapLinks>
+        <LearnBreadcrumb
+          eyebrow={t("legislators")}
+          eyebrowHref={legislators ? "/legislators" : undefined}
+          section={member.Name}
+        />
+      </TapLinks>
 
       <HeaderBlock>
         <CircleImage className="me-2">
@@ -199,7 +246,9 @@ export function LegislatorProfilePage({
           />
         </CircleImage>
 
-        <Col>
+        {/* On a phone, under the photo at the full width, whatever it
+            holds. */}
+        <Col xs={12} sm>
           <Col className="d-flex" xs="6" sm="12">
             <links.External
               href={`https://malegislature.gov/Legislators/Profile/${member.MemberCode}`}
@@ -228,12 +277,12 @@ export function LegislatorProfilePage({
               office manages this page. */}
           <div className="d-flex flex-wrap gap-1 mb-2">
             {member.LeadershipPosition && (
-              <Chip $tone="blue">{member.LeadershipPosition}</Chip>
+              <RoleChip $tone="blue">{member.LeadershipPosition}</RoleChip>
             )}
             {chairs.map(c => (
-              <Chip key={c.code} $tone="blue">
+              <RoleChip key={c.code} $tone="blue">
                 {t(`committeeRole.${c.role}`)}, {c.name}
-              </Chip>
+              </RoleChip>
             ))}
             <ClaimMarker claim={claim} title={title} />
           </div>
@@ -362,7 +411,7 @@ export function LegislatorProfilePage({
               <FollowUserButton profileId={legislatorId} />
             </div>
           ) : legislatorId ? (
-            <div className="mb-2">
+            <TapLinks className="mb-2">
               {/* With signInResume on, the log-in page names the follow
                   and leads back here with it made
                   (components/auth/signInResume.ts). */}
@@ -380,7 +429,7 @@ export function LegislatorProfilePage({
               >
                 {t("signInToFollow")}
               </links.Internal>
-            </div>
+            </TapLinks>
           ) : (
             <></>
           )}

@@ -401,5 +401,29 @@
       "invalid": "Enter a bill number such as H.1234 or S.56.",
       "yourBills": "Your recent bills:"
     }
+  },
+  "directory": {
+    "title": "Legislators",
+    "description": "Find your Massachusetts state representative and state senator by address, or find any member of the House and Senate by name.",
+    "lead": "Every member of the Massachusetts House and Senate has a page on MAPLE, with the bills they filed, their committees, their votes and their campaign finance.",
+    "address": {
+      "title": "Find yours by address",
+      "pages": "Their pages on MAPLE:"
+    },
+    "list": {
+      "title": "Find a legislator by name",
+      "search": "Name or district",
+      "chamber": "House or Senate",
+      "all": "All ({{total}})",
+      "house": "House ({{total}})",
+      "senate": "Senate ({{total}})",
+      "representative": "Rep. {{name}}",
+      "senator": "Sen. {{name}}",
+      "count_one": "{{count}} legislator",
+      "count_other": "{{count}} legislators, in order of last name",
+      "none": "No legislator here matches what you typed. Check the spelling, or choose All.",
+      "loading": "Loading the list of legislators…",
+      "failed": "MAPLE could not load the list of legislators. Try again in a moment."
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from "next-i18next"
 import { useState, useEffect } from "react"
+import styled from "styled-components"
 import {
   StyledBadge,
   StyledSubSectionHeaders,
@@ -19,6 +20,11 @@ import {
   CommitteeRole
 } from "components/LegislatorProfile/data/committeeRole"
 import { useProfileRecord } from "components/LegislatorProfile/data/ProfileRecord"
+import { tapTarget } from "components/LegislatorProfile/ProfileUi"
+
+const HearingLink = styled(Internal)`
+  ${tapTarget}
+`
 
 interface CommitteeRow {
   code: string
@@ -228,11 +234,11 @@ export const CommitteePositions = ({
                         )}
                       >
                         {next ? (
-                          <Internal
+                          <HearingLink
                             href={maple.hearing({ eventId: next.eventId })}
                           >
                             {formatHearingDate(next.date)}
-                          </Internal>
+                          </HearingLink>
                         ) : (
                           t("profiles.committeePositions.noHearing")
                         )}

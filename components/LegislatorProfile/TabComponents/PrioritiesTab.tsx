@@ -19,6 +19,7 @@ import {
   readOwnWords,
   readPriorities
 } from "../priorities"
+import { tapTarget } from "../ProfileUi"
 
 import { useAuth } from "components/auth"
 import { isIssue, issueOf, issuesOn } from "components/getStarted/issues"
@@ -226,6 +227,7 @@ const PriorityIssueLink = styled(Internal)`
   display: inline-block;
   font-size: 12px;
   margin-top: 8px;
+  ${tapTarget}
 `
 
 const PriorityNote = styled.p`

@@ -28,6 +28,10 @@ The guided sign-up (`/get-started`, [components/getStarted/](../components/getSt
 - The bill step then lists the bills those legislators filed or signed on to among the bills heard on the chosen issue (or, with only a topic chosen, on that topic), with those they filed first; and the bills about the city or town alone. Every bill the tour lists says when one of the person's legislators filed it or signed on. The legislators' bills come from their member records (`SponsoredBills`, `CoSponsoredBills`). A town's bills are those the Legislature lists under the town (the bill search's `city` field) together with those whose title names it as a city or town ("the town of Acton"); see `listTownBills` in `components/getStarted/closeToHome.ts` for why both.
 - Once the person has an account, the legislators fill the profile's empty seats. Seats the profile already has are left alone, and the legislators step offers to replace them.
 
+## On the legislators page
+
+The legislators page (`/legislators`, behind the `legislators` flag; [components/LegislatorProfile/LegislatorDirectory.tsx](../components/LegislatorProfile/LegislatorDirectory.tsx)) uses the guided sign-up's box as it is, above its list of legislators by name, while this flag is on. It needs no account. What the address finds is kept in the page's memory to link to the two legislators' pages; it is not put in the page's address or saved, and a reload forgets it.
+
 ## When it goes wrong
 
 - If MassGIS doesn't answer, the user is pointed to the legislature's own [find your legislator tool](https://malegislature.gov/Search/FindMyLegislator), as before.

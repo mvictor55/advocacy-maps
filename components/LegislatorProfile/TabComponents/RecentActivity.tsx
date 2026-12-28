@@ -13,7 +13,7 @@ import { memberBillIds } from "../data/memberBills"
 import { loadRollCallDetails, MemberVote, voteKind } from "../data/memberVotes"
 import { useProfileRecord } from "../data/ProfileRecord"
 import { TabBlock } from "../LegislatorComponents"
-import { Chip, Empty } from "../ProfileUi"
+import { Chip, Empty, tapTarget } from "../ProfileUi"
 
 const Heading = styled.div`
   font-size: 10px;
@@ -58,6 +58,10 @@ const Activity = styled.ol`
 
   p {
     margin: 4px 0 0;
+  }
+
+  a {
+    ${tapTarget}
   }
 `
 
