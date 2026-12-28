@@ -54,6 +54,7 @@ A follower also used to hear only the last line when several were added on one d
 
 ### Also fixed along the way
 
+- Under "Where it stands", the note a step opens is now titled with the step's own words. "Advanced by a committee" used to open a note titled "reported favorably". The Legislature's term is explained in the text instead ("The Legislature calls this being reported favorably"). The notes for a passed bill, one sent to the Governor and one sent to study changed the same way.
 - Hearing times on the new bill page and legislator pages were wrong for anyone whose device is not set to Massachusetts time. A noon hearing could show as 7 AM.
 - The word was "cosign" in some places and "co-sign" in others. On bills it is now "co-sign" everywhere. Conference pages still say "cosign", as you decided (section 3).
 
@@ -86,7 +87,12 @@ Every page was looked at on my own copy of the site with the development data, b
 | C          | Both widths: search with the filter off, and with it on against example results.                                                                                                                                                                | The rules, the morning job and the filter. The practice-server tests on GitHub run a real search by issue.                                                                                                          |
 | D          | Both widths: the list, House and Senate Ways and Means, Health Care Financing, Housing, Public Health, Transportation and Steering. The data for all 38 pages loaded without errors.                                                            | The lists, counts, links with the switch on and off, a committee with no members yet, and a finished session.                                                                                                       |
 
-Before each push I ran all five checks. The last run had 600 server tests and 1,902 website tests, all passing.
+**Checked by Matt on December 28**, on the preview:
+
+- With a real account: the newsfeed's wording, the Following tab, Edit Profile at tablet widths, the tour's last screen, and the follow box on the last testimony step and in the co-sign form (shown and ticked). All passed.
+- On a real phone: tapping a step under "Where it stands" opens its note, and the note stays open.
+
+Before each push I ran all five checks. All of them passed.
 
 ## 3. Decisions
 
@@ -127,11 +133,10 @@ Counted in the development database on December 28.
 
 ## 4. What I could not test
 
-- **Anything signed in**, on any page. Co-signing, the notices, the emails, the new counts and the issue filter also cannot be tried on the preview until this merges, because the development server only updates then.
-- The follow box with a real account, on the testimony form or the co-sign form.
+- **Publishing testimony, co-signing, and following through the box.** Matt saw the box shown and ticked, but nobody has yet published with it and seen the follow made. Tests cover it.
+- Co-signing, its notices and emails, the new counts and the issue filter cannot be tried on the preview until this merges, because the development server only updates then.
 - Any real email.
-- Anything on a real phone. Under "Where it stands", tapping a step opened its note and then closed it in my test browser. I think that is the test browser, but a real phone should confirm it.
-- The preview itself, in a browser.
+- The preview in my own browser. Matt's checks above were made on it.
 - The issue filter on MAPLE's own search index.
 - Committee pages for a session whose members are not named yet, or once this session ends in January. Tests only.
 
@@ -140,7 +145,8 @@ Counted in the development database on December 28.
 **Matt**
 
 - The newsfeed pull request is open on the team's repository: [codeforboston/maple#2440](https://github.com/codeforboston/maple/pull/2440). It needs a teammate's review.
-- The signed-in checks sent in the chat.
+- If a reviewer asks for changes to it, Matt will bring them back.
+- Publish one piece of testimony with the follow box ticked, and check that the proposal then shows on the Following tab.
 
 **Someone with access to MAPLE's data**
 
@@ -161,7 +167,7 @@ Counted in the development database on December 28.
 **Before anything here is public**
 
 - Approve the AI-drafted names for the 29 issues and 189 sub-issues, and the 38 sentences on what each committee does.
-- Test signed in: making a new account now; co-signing and claiming a legislator page after the merge.
+- Test signed in: making a new account, and publishing with the follow box, can be done now; co-signing and claiming a legislator page only after the merge.
 - Tell the team before the Bill Tracker is hidden. Tell Nathan and Matt King that bill-movement emails start for development accounts at the merge.
 - Fact-check the Community Health needs counts and the Legislature Wrapped summaries.
 
