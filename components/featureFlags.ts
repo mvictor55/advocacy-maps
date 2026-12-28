@@ -44,7 +44,11 @@ export const FeatureFlags = z.object({
   /** Guided sign-up at /get-started: a short tour that ends in an account */
   guidedSignUp: z.boolean().default(false),
   /** Find your legislators by typing your address, above the pickers */
-  legislatorAddressLookup: z.boolean().default(false)
+  legislatorAddressLookup: z.boolean().default(false),
+  /** "About This District" on a legislator's District tab: Census figures
+   * for the district, shown once the district's profile has been built
+   * (docs/district-profiles.md) */
+  districtProfile: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -76,7 +80,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issuePages: true,
     issuesEverywhere: true,
     guidedSignUp: true,
-    legislatorAddressLookup: true
+    legislatorAddressLookup: true,
+    districtProfile: true
   },
   production: {
     testimonyDiffing: false,
@@ -97,7 +102,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issuePages: false,
     issuesEverywhere: false,
     guidedSignUp: false,
-    legislatorAddressLookup: false
+    legislatorAddressLookup: false,
+    districtProfile: false
   },
   test: {
     testimonyDiffing: false,
@@ -118,7 +124,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issuePages: true,
     issuesEverywhere: false,
     guidedSignUp: false,
-    legislatorAddressLookup: false
+    legislatorAddressLookup: false,
+    districtProfile: false
   }
 }
 

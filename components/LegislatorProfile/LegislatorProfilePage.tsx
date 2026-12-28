@@ -30,7 +30,7 @@ import { Chip } from "./ProfileUi"
 import { useAuth } from "components/auth"
 import { useFlags } from "components/featureFlags"
 import { Col, Container, Row, Spinner } from "components/bootstrap"
-import { useDistrict, useMember } from "components/db"
+import { useDistrict, useDistrictProfile, useMember } from "components/db"
 import { useMembersFinance } from "components/db/membersFinance"
 import { FollowUserButton } from "components/shared/FollowButton"
 import { OutlineButton } from "components/buttons"
@@ -119,10 +119,21 @@ export function LegislatorProfilePage({
     member?.Branch,
     member?.District
   )
+  const { districtProfile } = useDistrictProfile(
+    court,
+    member?.Branch,
+    member?.District
+  )
   const { finance } = useMembersFinance(court, memberCode)
   const { t } = useTranslation("legislators")
   const { t: tCommon } = useTranslation("common")
-  const { askMaple, legislatorBrief, issuePages, issuesEverywhere } = useFlags()
+  const {
+    askMaple,
+    legislatorBrief,
+    issuePages,
+    issuesEverywhere,
+    districtProfile: showDistrictProfile
+  } = useFlags()
 
   // The account that manages this page, if the legislator's office has
   // claimed it (./claim.ts). The tabs and sidebar take it in the shape the
@@ -421,6 +432,9 @@ export function LegislatorProfilePage({
               court={court}
               district={district}
               districtLoading={districtLoading}
+              districtProfile={
+                showDistrictProfile ? districtProfile : undefined
+              }
               legislatorData={legislatorData}
               legislatorId={legislatorId}
               member={member}
