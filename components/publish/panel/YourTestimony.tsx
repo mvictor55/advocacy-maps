@@ -11,6 +11,7 @@ import { ArchiveTestimonyConfirmation } from "./ArchiveTestimonyConfirmation"
 import { useTranslation } from "next-i18next"
 import { EditCosignButton } from "components/testimony/cosign/CosignButton"
 import { CosignLabel } from "components/testimony/cosign/CosignLabel"
+import { WithdrawCosignButton } from "components/testimony/cosign/WithdrawCosign"
 
 export const YourTestimony = ({
   variant = "default"
@@ -63,6 +64,7 @@ const MainPanel = styled(
               {t("cosign.panel.noNote")}
             </p>
           )}
+          <WithdrawCosignButton cosign={publication} />
         </div>
       )
 

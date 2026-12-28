@@ -42,6 +42,11 @@ jest.mock("components/publish/redux", () => ({
   testimonyChangedElsewhere: () => ({ type: "publish/changedElsewhere" })
 }))
 
+const mockWithdraw = jest.fn(async (_: unknown) => ({ data: {} }))
+jest.mock("components/db", () => ({
+  withdrawCosign: (request: unknown) => mockWithdraw(request)
+}))
+
 jest.mock("./loadCosignParent", () => ({
   loadCosignParent: jest.fn(async () => ({ fullName: "Rosa Quill" }))
 }))
@@ -76,6 +81,12 @@ const theirs = {
 } as unknown as Testimony
 
 const on = () => (mockQuery = { billCosigns: "enabled" })
+/** Presses Withdraw cosign, and then the button that confirms it. */
+const withdraw = async () => {
+  fireEvent.click(screen.getByText("cosign.withdraw.button"))
+  await act(async () => {})
+  await act(async () => screen.getByText("cosign.withdraw.confirm").click())
+}
 const cosignButton = () =>
   screen.queryByRole("button", { name: /^cosign.buttonLabel/ })
 
@@ -175,6 +186,42 @@ describe("the Cosign button", () => {
     render(<CosignActions testimony={theirs} isOwn={false} />)
     expect(cosignButton()).toBeNull()
     expect(screen.getByText("cosign.yours")).toBeInTheDocument()
+  })
+
+  it("lets a reader who cosigned it withdraw, then offers to cosign again", async () => {
+    on()
+    const bill = { id: "H1234", court: 194 }
+    mockPublish = {
+      bill,
+      publication: {
+        id: "t-mine",
+        billId: "H1234",
+        cosignOfId: "t-rosa",
+        cosignOfAuthorUid: "rosa"
+      }
+    }
+    const card = <CosignActions testimony={theirs} isOwn={false} />
+    const { rerender } = render(card)
+    await withdraw()
+    expect(mockWithdraw).toHaveBeenCalledWith({ publicationId: "t-mine" })
+
+    // Their testimony on the bill is read afresh, and is gone.
+    mockPublish = { bill }
+    rerender(<CosignActions testimony={{ ...theirs }} isOwn={false} />)
+    expect(screen.queryByText("cosign.yours")).toBeNull()
+    expect(screen.getByText("cosign.withdraw.done")).toBeInTheDocument()
+    fireEvent.click(screen.getByText("cosign.modal.done"))
+    expect(cosignButton()).toBeInTheDocument()
+  })
+
+  it("lets nobody withdraw from testimony they did not cosign", () => {
+    on()
+    mockPublish = {
+      bill: { id: "H1234", court: 194 },
+      publication: { id: "t-mine", billId: "H1234", cosignOfId: "t-other" }
+    }
+    render(<CosignActions testimony={theirs} isOwn={false} />)
+    expect(screen.queryByRole("button")).toBeNull()
   })
 
   it("sends a signed-out visitor to sign in", () => {
@@ -322,6 +369,23 @@ describe("the reader's own cosign", () => {
     await act(async () => {})
     fireEvent.click(screen.getByRole("button", { name: "cosign.editNote" }))
     expect(screen.getByRole("dialog")).toHaveTextContent("modal for t-rosa")
+  })
+
+  it("offers to withdraw it, then says it was withdrawn", async () => {
+    on()
+    render(<CosignActions testimony={mine} isOwn />)
+    await withdraw()
+    expect(mockWithdraw).toHaveBeenCalledWith({ publicationId: "t-mine" })
+    fireEvent.click(screen.getByText("cosign.modal.done"))
+    // The list still holds the card until it is loaded again.
+    expect(screen.getByText("cosign.withdraw.yoursWas")).toBeInTheDocument()
+    expect(screen.queryByRole("button")).toBeNull()
+  })
+
+  it("does not offer to withdraw it while the flag is off", async () => {
+    render(<CosignActions testimony={mine} isOwn />)
+    await act(async () => {})
+    expect(screen.queryByText("cosign.withdraw.button")).toBeNull()
   })
 
   it("offers nothing on someone else's cosign", () => {
