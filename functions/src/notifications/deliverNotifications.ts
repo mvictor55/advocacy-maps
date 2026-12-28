@@ -8,7 +8,12 @@ import {
   getNotificationStartDate
 } from "./helpers"
 import { startOfDay } from "date-fns"
-import { TestimonySubmissionNotificationFields, Profile } from "./types"
+import {
+  BillHistoryUpdateNotificationFields,
+  Profile,
+  SubIssueNotificationFields,
+  TestimonySubmissionNotificationFields
+} from "./types"
 import {
   BallotQuestionDigest,
   BillDigest,
@@ -18,9 +23,11 @@ import {
   Position,
   UserDigest
 } from "./emailTypes"
+import { digestMoves, digestSubIssues } from "./moves"
 import { prepareHandlebars } from "../email/handlebarsHelpers"
 import { Frequency } from "../auth/types"
 import { ConferencePosition } from "../testimony/types"
+import { GROUP_TYPES, GroupRecord } from "../shared"
 import { CONFERENCE_STANCES } from "../shared/conferences"
 import { isProduction } from "../environment"
 
@@ -114,7 +121,9 @@ const deliverEmailNotifications = async () => {
         digestData.numBillsWithNewTestimony === 0 &&
         digestData.numUsersWithNewTestimony === 0 &&
         digestData.numBallotQuestionsWithNewTestimony === 0 &&
-        digestData.numConferencesWithNewTestimony === 0
+        digestData.numConferencesWithNewTestimony === 0 &&
+        digestData.numBillsMoved === 0 &&
+        digestData.subIssues.length === 0
       ) {
         console.log(
           `No new notifications for ${profileDoc.id} - not sending email`
@@ -163,6 +172,15 @@ const deliverEmailNotifications = async () => {
   console.log(`Finished processing ${numProfilesProcessed} profiles`)
 }
 
+/** The proposals, hearings and sub-issues a reader follows. */
+const getFollowedGroups = async (userId: string) => {
+  const found = await db
+    .collection(`users/${userId}/activeTopicSubscriptions`)
+    .where("type", "in", [...GROUP_TYPES])
+    .get()
+  return found.docs.map(doc => doc.data() as GroupRecord)
+}
+
 export const buildDigestData = async (
   userId: string,
   now: Timestamp,
@@ -172,7 +190,7 @@ export const buildDigestData = async (
 
   const notificationsSnapshot = await db
     .collection(`users/${userId}/userNotificationFeed`)
-    .where("notification.type", "==", "testimony") // Email digest only cares about testimony
+    .where("notification.type", "in", ["testimony", "bill", "subIssue"])
     .where("notification.timestamp", ">=", startDate)
     .where("notification.timestamp", "<", now)
     .get()
@@ -182,9 +200,27 @@ export const buildDigestData = async (
   const ballotQuestionsById: { [bqId: string]: BallotQuestionDigest } = {}
   const conferencesById: { [conferenceId: string]: ConferenceDigest } = {}
 
-  notificationsSnapshot.docs.forEach(notificationDoc => {
-    const { notification } =
-      notificationDoc.data() as TestimonySubmissionNotificationFields
+  const notifications = notificationsSnapshot.docs.map(
+    doc =>
+      doc.data().notification as
+        | TestimonySubmissionNotificationFields["notification"]
+        | BillHistoryUpdateNotificationFields["notification"]
+        | SubIssueNotificationFields["notification"]
+  )
+  const moved = notifications.filter(
+    (n): n is BillHistoryUpdateNotificationFields["notification"] =>
+      n.type === "bill"
+  )
+  const news = notifications.filter(
+    (n): n is SubIssueNotificationFields["notification"] =>
+      n.type === "subIssue"
+  )
+  const testimony = notifications.filter(
+    (n): n is TestimonySubmissionNotificationFields["notification"] =>
+      n.type === "testimony"
+  )
+
+  testimony.forEach(notification => {
     // Read only for conference testimony; a bill position has no stance.
     const stance =
       CONFERENCE_STANCES[notification.position as ConferencePosition]
@@ -325,6 +361,11 @@ export const buildDigestData = async (
   )
 
   return {
+    ...digestMoves(
+      moved,
+      moved.length > 0 ? await getFollowedGroups(userId) : []
+    ),
+    subIssues: digestSubIssues(news),
     notificationFrequency,
     startDate: startDate.toDate(),
     endDate: now.toDate(),

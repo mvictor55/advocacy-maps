@@ -7,8 +7,11 @@ import conferenceItem from "./users/conferenceItem.handlebars"
 import conferences from "./conferences/conferences.handlebars"
 import footer from "./footer.handlebars"
 import header from "./header.handlebars"
+import move from "./moves/move.handlebars"
+import moves from "./moves/moves.handlebars"
 import newsFeedLink from "./newsFeedLink.handlebars"
 import noUpdates from "./noUpdates.handlebars"
+import subIssues from "./moves/subIssues.handlebars"
 import user from "./users/user.handlebars"
 import users from "./users/users.handlebars"
 
@@ -22,8 +25,11 @@ export const partials = {
   conferences,
   footer,
   header,
+  move,
+  moves,
   newsFeedLink,
   noUpdates,
+  subIssues,
   user,
   users
 }

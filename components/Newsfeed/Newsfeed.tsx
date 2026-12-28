@@ -17,6 +17,30 @@ import ProfileSettingsModal from "components/EditProfilePage/ProfileSettingsModa
 import LoginPage from "components/Login/Login"
 import { NewsfeedCard } from "components/NewsfeedCard/NewsfeedCard"
 import { ProfileButtons } from "components/ProfilePage/ProfileButtons"
+import { shortName } from "components/issues/hearingNames"
+import { shortTitle } from "components/issues/shortTitle"
+import {
+  followedThrough,
+  useFollowedGroups
+} from "components/shared/useFollowedGroups"
+
+const subIssueNews = ({
+  type,
+  change,
+  issueId,
+  subIssueId,
+  bills,
+  billCount
+}: NotificationProps) =>
+  type === "subIssue" && change && issueId && subIssueId
+    ? {
+        change,
+        issueId,
+        subIssueId,
+        bills: bills ?? [],
+        billCount: billCount ?? 0
+      }
+    : undefined
 
 export default function Newsfeed() {
   const { t } = useTranslation("common")
@@ -25,6 +49,15 @@ export default function Newsfeed() {
   const uid = user?.uid
   const result = useProfile()
   const isUser = user?.uid !== undefined
+  const groups = useFollowedGroups(flags().issuePages)
+  /** The proposal or sub-issue that brought a bill here, by name. */
+  const throughOf = (element: NotificationProps) => {
+    const name =
+      element.isBillMatch && element.billId
+        ? followedThrough(groups, Number(element.court), element.billId)
+        : null
+    return name ? shortName(shortTitle(name)) : undefined
+  }
 
   const [isShowingOrgs, setIsShowingOrgs] = useState<boolean>(true)
   const [isShowingBills, setIsShowingBills] = useState<boolean>(true)
@@ -37,7 +70,8 @@ export default function Newsfeed() {
   const filteredResults = useMemo(() => {
     return allResults.filter(result => {
       if (isShowingOrgs && result.type === "testimony") return true
-      if (isShowingBills && result.type === "bill") return true
+      if (isShowingBills && ["bill", "subIssue"].includes(result.type))
+        return true
       if (isShowingBallotQuestions && result.type == "ballotQuestion")
         return true
       return false
@@ -251,6 +285,7 @@ export default function Newsfeed() {
                       .map((element: NotificationProps) => (
                         <div className="pb-4" key={element.id}>
                           <NewsfeedCard
+                            subIssue={subIssueNews(element)}
                             authorUid={element.authorUid}
                             billId={element.billId}
                             bodyText={element.bodyText}
@@ -258,6 +293,7 @@ export default function Newsfeed() {
                             conferenceName={element.conferenceName}
                             cosignOf={element.cosignOf}
                             court={element.court}
+                            followedThrough={throughOf(element)}
                             header={element.header}
                             isBillMatch={element.isBillMatch}
                             isConferenceMatch={element.isConferenceMatch}

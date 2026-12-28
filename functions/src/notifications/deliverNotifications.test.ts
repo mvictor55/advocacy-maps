@@ -455,6 +455,126 @@ describe("buildDigestData — conferences", () => {
   })
 })
 
+describe("buildDigestData — bills that moved", () => {
+  const at = (iso: string) => {
+    const date = new Date(iso)
+    return { toDate: () => date, toMillis: () => date.getTime() }
+  }
+  const move = (billId: string, action: string, when: string) => ({
+    type: "bill",
+    isBillMatch: true,
+    isUserMatch: false,
+    billId,
+    header: `An Act about ${billId}`,
+    court: "194",
+    subheader: "House",
+    bodyText: action,
+    timestamp: at(when),
+    delivered: false
+  })
+
+  /** The feed and what the reader follows, each from its own collection. */
+  const setup = (feed: object[], follows: object[]) =>
+    mockDb.collection.mockImplementation((name: string) => {
+      const docs = name.endsWith("userNotificationFeed")
+        ? feed.map(makeNotificationDoc)
+        : follows.map(record => ({ data: () => record }))
+      const collection = {
+        where: jest.fn(),
+        get: jest.fn().mockResolvedValue({ docs })
+      }
+      collection.where.mockReturnValue(collection)
+      return collection
+    })
+
+  const homeInsurance = {
+    type: "hearing",
+    topicName: "hearing-194-5372",
+    uid: "uid1",
+    billIds: ["H1", "H2", "H10", "H11"],
+    added: ["H1", "H2", "H10", "H11"],
+    hearingLookup: {
+      court: 194,
+      issueId: "housing",
+      hearingId: 5372,
+      name: "Home Insurance",
+      startsAt: 0
+    }
+  }
+
+  it("puts bills under what they are followed through, a shared step once", async () => {
+    const study = "Accompanied a study order, see H9000"
+    setup(
+      [
+        move("H10", study, "2025-02-26"),
+        move("H2", study, "2025-02-26"),
+        move("H11", study, "2025-02-26"),
+        move("H1", study, "2025-02-26"),
+        move("S5", "Signed by the Governor", "2025-02-27")
+      ],
+      [homeInsurance]
+    )
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    expect(result.numBillsMoved).toBe(5)
+    expect(result.moves).toEqual([
+      {
+        name: "Home Insurance",
+        url: "https://mapletestimony.org/issues/194/housing/5372",
+        billCount: 4,
+        steps: [
+          {
+            branch: "House",
+            action: study,
+            bills: ["H1", "H2", "H10"].map(billId => ({
+              billId,
+              billCourt: "194",
+              billName: `An Act about ${billId}`
+            })),
+            moreBills: 1
+          }
+        ],
+        moreSteps: 0
+      },
+      expect.objectContaining({ name: null, url: null, billCount: 1 })
+    ])
+    // Movement is not testimony.
+    expect(result.numBillsWithNewTestimony).toBe(0)
+  })
+
+  it("gives a bill that moved twice its latest step", async () => {
+    setup(
+      [
+        move("H1", "Passed to be engrossed", "2025-02-27"),
+        move("H1", "Read a second time", "2025-02-26")
+      ],
+      []
+    )
+
+    const { moves, numBillsMoved } = await buildDigestData(
+      "uid1",
+      now as any,
+      "Weekly"
+    )
+
+    expect(numBillsMoved).toBe(1)
+    expect(moves[0].steps.map(step => step.action)).toEqual([
+      "Passed to be engrossed"
+    ])
+  })
+
+  it("does not read what is followed where nothing moved", async () => {
+    setup([], [])
+    await buildDigestData("uid1", now as any, "Weekly")
+    expect(mockDb.collection).not.toHaveBeenCalledWith(
+      "users/uid1/activeTopicSubscriptions"
+    )
+  })
+
+  beforeEach(() => mockDb.collection.mockReset())
+})
+
 describe("CONFERENCE_STANCES", () => {
   it("says what the site says", () => {
     const { input } = require("../../../public/locales/en/conferences.json")
@@ -504,6 +624,7 @@ describe("CONFERENCE_STANCES", () => {
           get: jest.fn().mockResolvedValue({
             docs: [
               makeNotificationDoc({
+                type: "testimony",
                 isBillMatch: true,
                 billId: "H1234",
                 header: "A Bill",

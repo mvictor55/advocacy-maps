@@ -1,0 +1,108 @@
+import "@testing-library/jest-dom"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { useState } from "react"
+import { FollowContext } from "../shared/FollowContext"
+import { FollowThread } from "./FollowThread"
+
+jest.mock("next-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: Record<string, unknown>) =>
+      opts ? `${key} ${JSON.stringify(opts)}` : key
+  })
+}))
+const push = jest.fn()
+jest.mock("next/router", () => ({
+  useRouter: () => ({ push, asPath: "/issues/194/health-costs/5162/S867" })
+}))
+let uid: string | undefined
+jest.mock("../auth", () => ({
+  useAuth: () => ({ user: uid ? { uid } : null })
+}))
+const queries = {
+  followsTopic: jest.fn(),
+  followThread: jest.fn().mockResolvedValue(undefined),
+  unfollowThread: jest.fn().mockResolvedValue(undefined),
+  catchUpThread: jest.fn()
+}
+jest.mock("../shared/FollowingQueries", () => ({
+  threadTopicName: () => "thread-194-5162-S867",
+  followsTopic: (...args: unknown[]) => queries.followsTopic(...args),
+  followThread: (...args: unknown[]) => queries.followThread(...args),
+  unfollowThread: (...args: unknown[]) => queries.unfollowThread(...args),
+  catchUpThread: (...args: unknown[]) => queries.catchUpThread(...args)
+}))
+
+const thread = {
+  court: 194,
+  issueId: "health-costs",
+  hearingId: 5162,
+  billId: "S867",
+  title: "An Act relative to primary care for you",
+  billIds: ["S867", "S3116", "S3141"]
+}
+
+function Page() {
+  const [followStatus, setFollowStatus] = useState({})
+  return (
+    <FollowContext.Provider value={{ followStatus, setFollowStatus }}>
+      <FollowThread thread={thread} />
+    </FollowContext.Provider>
+  )
+}
+
+beforeEach(() => {
+  uid = undefined
+  push.mockClear()
+  Object.values(queries).forEach(q => q.mockClear())
+  queries.followsTopic.mockResolvedValue(false)
+  queries.catchUpThread.mockResolvedValue([])
+})
+
+describe("FollowThread", () => {
+  it("sends a visitor who isn't signed in to sign in, and follows nothing", async () => {
+    render(<Page />)
+    await userEvent.click(
+      screen.getByRole("button", { name: "thread.follow.follow" })
+    )
+    expect(queries.followThread).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledWith(
+      "/login?redirect=%2Fissues%2F194%2Fhealth-costs%2F5162%2FS867"
+    )
+  })
+
+  it("follows the thread with every bill number it has, and says it is followed", async () => {
+    uid = "u1"
+    render(<Page />)
+    const button = screen.getByRole("button", { name: "thread.follow.follow" })
+    await waitFor(() => expect(button).toBeEnabled())
+    await userEvent.click(button)
+    expect(queries.followThread).toHaveBeenCalledWith("u1", thread)
+    expect(
+      await screen.findByRole("button", { name: "thread.follow.following" })
+    ).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("tells a follower which bill numbers the thread moved to while they were away", async () => {
+    uid = "u1"
+    queries.followsTopic.mockResolvedValue(true)
+    queries.catchUpThread.mockResolvedValue(["S3141"])
+    render(<Page />)
+    expect(
+      await screen.findByText(
+        'thread.follow.gained {"count":1,"bills":"S.3141"}'
+      )
+    ).toHaveAttribute("role", "status")
+    expect(queries.catchUpThread).toHaveBeenCalledWith("u1", thread)
+  })
+
+  it("unfollows on a second press", async () => {
+    uid = "u1"
+    queries.followsTopic.mockResolvedValue(true)
+    render(<Page />)
+    await userEvent.click(
+      await screen.findByRole("button", { name: "thread.follow.following" })
+    )
+    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", thread)
+  })
+})

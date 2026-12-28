@@ -1,0 +1,822 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { DateTime } from "luxon"
+import { useTranslation } from "next-i18next"
+import { useEffect, useState } from "react"
+import styled from "styled-components"
+import {
+  DottedInternal,
+  Eyebrow,
+  PageColumn,
+  Title
+} from "../conference/styles"
+import { timeZone } from "../db/events"
+import { formatBillId } from "../formatting"
+import {
+  currentGeneralCourt,
+  SUB_ISSUES,
+  usesSubIssues
+} from "../../functions/src/shared"
+import type { IssueKey } from "../getStarted/issues"
+import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
+import { Internal, maple } from "../links"
+import {
+  Catalog,
+  CatalogHearing,
+  CatalogIssue,
+  hearingHref,
+  issueHref,
+  IssueVoices as Voices,
+  proposalHref
+} from "./catalog"
+import { foldMark } from "./foldMark"
+import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
+import { HowFar } from "./HowFar"
+import { HowMade } from "./HowMade"
+import {
+  About,
+  formatDate,
+  Header,
+  Lead,
+  Line,
+  Section,
+  SectionTitle
+} from "./IssueDetails"
+import { IssueVoices } from "./IssueVoices"
+import { ProposalList, ProposalRows } from "./ProposalList"
+import type { Proposal } from "./proposals"
+import type { ProposalSearch } from "./searchProposals"
+import { SessionNote, SessionSwitch } from "./SessionNote"
+import { catalogHref, sessionOver, sessionYears } from "./session"
+import { shortTitle } from "./shortTitle"
+import { SubIssueMenu } from "./SubIssueMenu"
+import { SubIssueMenuRead, subIssueHref, subIssuesUnder } from "./subIssues"
+import { Trail } from "./Trail"
+
+const SearchForm = styled.form`
+  display: flex;
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin: 1.5rem 0 0;
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+    font-size: 1.125rem;
+    color: var(--maple-text-strong);
+    background: var(--maple-surface-base);
+    border: 2px solid var(--maple-brand-primary);
+    border-radius: var(--maple-radius-md);
+  }
+  input::placeholder {
+    color: var(--maple-text-muted);
+  }
+  button {
+    flex: none;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    font-weight: 700;
+    color: var(--maple-text-inverse);
+    background: var(--maple-brand-primary);
+    border: 0;
+    border-radius: var(--maple-radius-md);
+  }
+  button:hover {
+    background: var(--maple-brand-primary-strong);
+  }
+  input:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const Try = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--maple-text-muted);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+`
+
+const Heading = styled.h2`
+  margin: 0;
+  font-family: var(--maple-font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--maple-text-strong);
+`
+
+/** Below this, a topic's issues are folded under its name: twenty-nine
+ * issues in one column are a long way to scroll for the sixth topic. */
+const UNFOLDED = "(min-width: 40rem)"
+
+const Topics = styled.div`
+  display: grid;
+  gap: 0.625rem;
+  margin: 1.25rem 0 2.5rem;
+
+  @media ${UNFOLDED} {
+    gap: 2rem;
+  }
+`
+
+const TopicName = styled.h3`
+  margin: 0;
+  font-family: var(--maple-font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--maple-text-strong);
+  /* Clear of a pinned navbar when reached from a page's trail. */
+  scroll-margin-top: 5rem;
+
+  > span,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  > span {
+    margin-bottom: 0.75rem;
+  }
+  button {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 1rem 0.5rem 0.75rem;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: var(--maple-surface-base);
+    border: 1px solid var(--maple-surface-border);
+    border-radius: var(--maple-radius-lg);
+  }
+  button::after {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 0.125rem 0.25rem auto;
+    border: solid var(--maple-brand-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  button[aria-expanded="true"]::after {
+    margin-bottom: -0.25rem;
+    transform: rotate(-135deg);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+  @media ${UNFOLDED} {
+    button {
+      display: none;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    > span {
+      display: none;
+    }
+  }
+`
+
+const Disc = styled.span`
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1rem;
+  border-radius: 50%;
+`
+
+const Cards = styled.ul`
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+
+  @media ${UNFOLDED} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 62rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 39.99rem) {
+    margin: 0.625rem 0 0.625rem;
+
+    &[data-open="false"] {
+      display: none;
+    }
+  }
+`
+
+/** An issue to open: its name, and in a line what its hearings covered. */
+const Card = styled(Internal)`
+  display: block;
+  height: 100%;
+  padding: 0.875rem 1.125rem;
+  color: var(--maple-text-body);
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-lg);
+  text-decoration: none;
+
+  strong {
+    display: block;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    color: var(--maple-brand-primary);
+  }
+  span {
+    display: block;
+    margin-top: 0.1875rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  &:hover {
+    color: var(--maple-text-body);
+    border-color: var(--maple-brand-primary);
+    background: var(--maple-color-blue-subtle-bg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const Results = styled.section`
+  margin: 0 0 2.5rem;
+
+  ul[aria-label] {
+    margin-top: 1rem;
+  }
+`
+
+const Chips = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    background: var(--maple-surface-base);
+    border: 1px solid var(--maple-brand-primary);
+    border-radius: var(--maple-radius-pill);
+    text-decoration: none;
+  }
+`
+
+/** What only MAPLE's summaries match, under what the titles match. */
+const Mentions = styled.details`
+  margin-top: 0.75rem;
+
+  summary {
+    ${foldMark}
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+`
+
+const Unheard = styled.ul`
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+`
+
+/** A fold the size of a row, for the parts most readers do not need. */
+const Fold = styled.details`
+  border-top: 1px solid var(--maple-surface-border);
+
+  &:first-of-type {
+    margin-top: 0.75rem;
+  }
+  summary {
+    ${foldMark}
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 0;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+  summary span {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--maple-text-muted);
+  }
+  &[open] {
+    padding-bottom: 0.75rem;
+  }
+`
+
+const Hearings = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+
+  li {
+    padding: 0.375rem 0;
+  }
+  span {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--maple-text-muted);
+  }
+`
+
+/** A topic's icon in its tint, as the homepage shows it. */
+function TopicDisc({ topic }: { topic: TopicKey }) {
+  const found = TOPICS.find(({ key }) => key === topic)
+  if (!found) return null
+  return (
+    <Disc
+      aria-hidden="true"
+      style={{
+        background: `var(--maple-color-${found.tint}-subtle-bg)`,
+        color: `var(--maple-color-${found.tint}-subtle-text)`
+      }}
+    >
+      <FontAwesomeIcon icon={found.icon} />
+    </Disc>
+  )
+}
+
+function HearingList({
+  court,
+  issueKey,
+  hearings
+}: {
+  court: number
+  /** The issue the hearings' pages sit under; without one a hearing links
+   * to its own page on MAPLE. */
+  issueKey?: string
+  hearings: CatalogHearing[]
+}) {
+  const { t, i18n } = useTranslation("issues")
+  const nameOf = useHearingName()
+  return (
+    <Hearings>
+      {hearings.map(hearing => (
+        <li key={hearing.id}>
+          <DottedInternal
+            href={
+              issueKey
+                ? hearingHref(court, issueKey, hearing.id)
+                : maple.hearing({ eventId: hearing.id })
+            }
+          >
+            {nameOf(hearing.label, hearing.startsAt)}
+          </DottedInternal>
+          <span>
+            {[
+              formatDate(
+                DateTime.fromMillis(hearing.startsAt, { zone: timeZone }),
+                i18n.language,
+                DateTime.DATE_MED
+              ),
+              hearing.committee,
+              t("bill_count", { count: hearing.billCount })
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </li>
+      ))}
+    </Hearings>
+  )
+}
+
+/** The sub-issues of a session whose sub-issues are a standing list. */
+const SubIssueList = ({
+  court,
+  issueKey
+}: {
+  court: number
+  issueKey: string
+}) => (
+  <Hearings>
+    {subIssuesUnder(issueKey).map(subIssue => (
+      <li key={subIssue.id}>
+        <DottedInternal href={subIssueHref(court, subIssue)}>
+          {subIssue.name}
+        </DottedInternal>
+      </li>
+    ))}
+  </Hearings>
+)
+
+/** A topic and its issues. On a phone the topic is a button that opens
+ * them, open already where the address names it (Trail.tsx). */
+function TopicIssues({
+  court,
+  topic
+}: {
+  court: number
+  topic: Catalog["topics"][number]
+}) {
+  const { t } = useTranslation("issues")
+  const { t: tHome } = useTranslation("homepage")
+  const [open, setOpen] = useState(false)
+  const id = `topic-${topic.key}`
+  useEffect(() => {
+    if (window.location.hash === `#${id}`) setOpen(true)
+  }, [id])
+  const name = (
+    <>
+      <TopicDisc topic={topic.key} />
+      {tHome(`topics.${topic.key}`)}
+    </>
+  )
+  return (
+    <div>
+      <TopicName id={id}>
+        <span>{name}</span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-issues`}
+          onClick={() => setOpen(!open)}
+        >
+          {name}
+        </button>
+      </TopicName>
+      <Cards id={`${id}-issues`} data-open={open}>
+        {topic.issues.map(issue => (
+          <li key={issue.key}>
+            <Card href={issueHref(court, issue.key)}>
+              <strong>{t(`catalog.issues.${issue.key}`)}</strong>
+              <span>{t(`catalog.hints.${issue.key}`)}</span>
+            </Card>
+          </li>
+        ))}
+      </Cards>
+    </div>
+  )
+}
+
+/** Searches that find something, for a reader who does not know what to
+ * type. Keys under "catalog.try" in issues.json. */
+const EXAMPLES = ["rent", "privacy", "special_education", "pfas"] as const
+
+function SearchResults({
+  court,
+  search,
+  issues
+}: {
+  court: number
+  search: ProposalSearch
+  issues: CatalogIssue[]
+}) {
+  const { t } = useTranslation("issues")
+  const { q, hits, bills, more, failed } = search
+  const byName = hits.filter(hit => hit.named)
+  const mentions = hits.filter(hit => !hit.named)
+  const words = q.toLowerCase().split(/\W+/).filter(Boolean)
+  // An issue whose name or line has the words is an answer in itself.
+  const named = issues.filter(({ key }) => {
+    const text = `${t(`catalog.issues.${key}`)} ${t(
+      `catalog.hints.${key}`
+    )}`.toLowerCase()
+    return words.length > 0 && words.every(word => text.includes(word))
+  })
+  const issueOf = new Map(
+    hits.map(hit => [hit.proposal, hit.issueKey] as const)
+  )
+  const hrefOf = (proposal: Proposal) =>
+    proposalHref(court, issueOf.get(proposal) as IssueKey, proposal)
+  // The bills page keeps its search in its address in these names.
+  const billsHref = `/bills?${new URLSearchParams({
+    "bills[query]": q,
+    "bills[refinementList][court][]": String(court)
+  }).toString()}`
+  return (
+    <Results aria-labelledby="results-title" id="results">
+      <Heading id="results-title">
+        {failed
+          ? t("search.failed")
+          : t("search.found", { count: byName.length, q })}
+      </Heading>
+      {named.length > 0 && (
+        <Chips>
+          {t("search.issues")}
+          {named.map(issue => (
+            <Internal key={issue.key} href={issueHref(court, issue.key)}>
+              {t(`catalog.issues.${issue.key}`)}
+            </Internal>
+          ))}
+        </Chips>
+      )}
+      {byName.length > 0 && (
+        <ProposalRows
+          court={court}
+          proposals={byName.map(hit => hit.proposal)}
+          hrefOf={hrefOf}
+          found={q}
+          label={t("list.label")}
+        />
+      )}
+      {mentions.length > 0 && (
+        <Mentions open={byName.length === 0}>
+          <summary>
+            {t("search.mentions", { count: mentions.length, q })}
+          </summary>
+          <ProposalRows
+            court={court}
+            proposals={mentions.map(hit => hit.proposal)}
+            hrefOf={hrefOf}
+            label={t("search.mentions_label")}
+          />
+        </Mentions>
+      )}
+      {bills.length > 0 && (
+        <>
+          <Line className="mt-3">{t("search.unheard")}</Line>
+          <Unheard>
+            {bills.map(bill => (
+              <li key={bill.id}>
+                <DottedInternal href={maple.bill({ court, id: bill.id })}>
+                  {shortTitle(bill.title) || formatBillId(bill.id)}
+                </DottedInternal>{" "}
+                {formatBillId(bill.id)}
+              </li>
+            ))}
+          </Unheard>
+        </>
+      )}
+      <Line className="mt-3">
+        {more && `${t("search.more")} `}
+        <DottedInternal href={billsHref}>
+          {t("search.all_bills", { q })}
+        </DottedInternal>
+      </Line>
+    </Results>
+  )
+}
+
+/**
+ * The way in to the issues: a search, then the issues under their topics.
+ * What most readers do not come for is under those: how far the session's
+ * bills got, the bills no one issue holds, and every hearing by its issue.
+ */
+export function IssueCatalog({
+  catalog,
+  search = null
+}: {
+  catalog: Catalog
+  /** What was searched for, and found; null where nothing was. */
+  search?: ProposalSearch | null
+}) {
+  const { t } = useTranslation("issues")
+  const { court } = catalog
+  /** Whether the session's sub-issues are MAPLE's list, not its hearings. */
+  const sorted = usesSubIssues(court)
+  const issues = catalog.topics.flatMap(topic => topic.issues)
+  return (
+    <PageColumn>
+      <Header>
+        <Eyebrow>
+          {t("catalog.eyebrow", { session: sessionYears(court) })}
+        </Eyebrow>
+        <Title>{t("catalog.title")}</Title>
+        <Lead>
+          {t(sessionOver(court) ? "catalog.lead_over" : "catalog.lead")}
+        </Lead>
+        <SessionSwitch court={court} hrefOf={other => catalogHref(other)} />
+        <SessionNote court={court} />
+        <SearchForm action="/issues" method="get" role="search">
+          {court !== currentGeneralCourt && (
+            <input type="hidden" name="session" value={court} />
+          )}
+          <input
+            type="search"
+            name="q"
+            required
+            defaultValue={search?.q ?? ""}
+            key={search?.q ?? ""}
+            placeholder={t("search.placeholder")}
+            aria-label={t("search.label")}
+          />
+          <button type="submit">{t("search.button")}</button>
+        </SearchForm>
+        <Try>
+          {t("search.try")}
+          {EXAMPLES.map(example => (
+            <DottedInternal
+              key={example}
+              href={catalogHref(court, { q: t(`search.examples.${example}`) })}
+            >
+              {t(`search.examples.${example}`)}
+            </DottedInternal>
+          ))}
+        </Try>
+      </Header>
+      {search && (
+        <SearchResults court={court} search={search} issues={issues} />
+      )}
+      <section aria-labelledby="pick-title">
+        <Heading id="pick-title">{t("catalog.pick_title")}</Heading>
+        <Topics>
+          {catalog.topics.map(topic => (
+            <TopicIssues key={topic.key} court={court} topic={topic} />
+          ))}
+        </Topics>
+      </section>
+      {catalog.progress && catalog.billCount > 0 && (
+        <HowFar progress={catalog.progress} scope="session" />
+      )}
+      <Section aria-labelledby="other-title">
+        <SectionTitle id="other-title">{t("catalog.other_title")}</SectionTitle>
+        <Line>
+          <DottedInternal href={`/issues/${court}/budget-and-bonds`}>
+            {t("money.title")}
+          </DottedInternal>
+          {". "}
+          {t("catalog.money_lead")}
+        </Line>
+        <Fold>
+          <summary>
+            {sorted
+              ? t("catalog.all_sub_issues", { count: SUB_ISSUES.length })
+              : t("catalog.all_show", { count: catalog.subIssueCount })}
+          </summary>
+          {issues.map(issue => (
+            <Fold key={issue.key}>
+              <summary>
+                {t(`catalog.issues.${issue.key}`)}
+                <span>
+                  {sorted
+                    ? t("catalog.sub_issues", {
+                        count: subIssuesUnder(issue.key).length
+                      })
+                    : t("catalog.hearings", { count: issue.hearings.length })}
+                </span>
+              </summary>
+              {sorted ? (
+                <SubIssueList court={court} issueKey={issue.key} />
+              ) : (
+                <HearingList
+                  court={court}
+                  issueKey={issue.key}
+                  hearings={issue.hearings}
+                />
+              )}
+            </Fold>
+          ))}
+        </Fold>
+        {catalog.unplaced.length > 0 && (
+          <Fold>
+            <summary>
+              {t("catalog.unplaced_title", {
+                count: catalog.unplaced.length
+              })}
+            </summary>
+            <Line>{t("catalog.unplaced_lead")}</Line>
+            <HearingList court={court} hearings={catalog.unplaced} />
+          </Fold>
+        )}
+        <About>
+          <summary>{t("catalog.about.summary")}</summary>
+          <p>{t("catalog.about.issues")}</p>
+          <p>{t(sorted ? "made.sub_issues" : "catalog.about.hearings")}</p>
+          <p>{t("catalog.about.proposals")}</p>
+          <p>{t("catalog.about.limits")}</p>
+        </About>
+      </Section>
+    </PageColumn>
+  )
+}
+
+const Head = styled(Header)`
+  padding: 0.75rem 0 1.5rem;
+`
+
+const Named = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  > span {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.25rem;
+  }
+`
+
+/**
+ * An issue's page: everything proposed under it this session, as one list to
+ * search and filter, with its sub-issues beside it to narrow the list by (its
+ * hearings, in a session that goes by those), and under it the testimony on MAPLE across all of it. A hearing's own page
+ * (HearingThreads.tsx) is the same page, narrowed.
+ */
+export function IssueOutline({
+  court,
+  issue,
+  proposals,
+  voices,
+  subIssues
+}: {
+  court: number
+  issue: CatalogIssue
+  /** Null in a session whose sub-issues are its hearings. */
+  subIssues: SubIssueMenuRead | null
+  /** Null where the bills' histories could not be read. */
+  proposals: Proposal[] | null
+  /** Null where there is no testimony, or it could not be read. */
+  voices: Voices | null
+}) {
+  const { t } = useTranslation("issues")
+  const body = (
+    <div>
+      {proposals === null ? (
+        <Line>{t("list.unread")}</Line>
+      ) : proposals.length === 0 ? (
+        <Line>{t("catalog.no_proposals")}</Line>
+      ) : (
+        <ProposalList
+          court={court}
+          issueKey={issue.key}
+          proposals={proposals}
+        />
+      )}
+      {voices && (
+        <IssueVoices court={court} issueKey={issue.key} voices={voices} />
+      )}
+      <HowMade sorted={subIssues !== null} />
+    </div>
+  )
+  return (
+    <PageColumn>
+      <Trail court={court} topic={issue.topic} />
+      <Head>
+        <Named>
+          <TopicDisc topic={issue.topic} />
+          <Title>{t(`catalog.issues.${issue.key}`)}</Title>
+        </Named>
+        <Lead>
+          {t("catalog.issue_lead", {
+            hint: t(`catalog.hints.${issue.key}`),
+            session: sessionYears(court)
+          })}
+        </Lead>
+        <SessionSwitch
+          court={court}
+          hrefOf={other => issueHref(other, issue.key)}
+        />
+        <SessionNote
+          court={court}
+          hrefOf={other => issueHref(other, issue.key)}
+        />
+      </Head>
+      {subIssues ? (
+        <Beside>
+          <SubIssueMenu court={court} issueKey={issue.key} menu={subIssues} />
+          {body}
+        </Beside>
+      ) : issue.hearings.length > 0 ? (
+        <Beside>
+          <HearingMenu
+            court={court}
+            issueKey={issue.key}
+            hearings={issue.hearings}
+          />
+          {body}
+        </Beside>
+      ) : (
+        // Early in a session no hearing has been held to narrow the list by.
+        body
+      )}
+    </PageColumn>
+  )
+}

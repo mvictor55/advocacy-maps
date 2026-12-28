@@ -5,17 +5,41 @@ import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { conferenceName, isShown } from "components/conference/types"
 import { getConference } from "components/db/conferences"
+import { hearingHref, threadHref } from "components/issues/catalog"
+import { shortName } from "components/issues/hearingNames"
+import { sessionYears } from "components/issues/session"
+import { shortTitle } from "components/issues/shortTitle"
+import {
+  billTopicName,
+  hearingTopicName,
+  threadTopicName,
+  unfollowHearing,
+  unfollowSubIssue,
+  unfollowThread
+} from "components/shared/FollowingQueries"
+import {
+  billsThrough,
+  useFollowedGroups
+} from "components/shared/useFollowedGroups"
 import {
   FollowBallotQuestionButton,
   FollowBillButton,
-  FollowConferenceTopicButton
+  FollowConferenceTopicButton,
+  useFollowTopic
 } from "components/shared/FollowButton"
 import { collection, onSnapshot, query, where } from "firebase/firestore"
+import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { ComponentProps, useEffect, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
+import {
+  currentGeneralCourt,
+  subIssueTopicName,
+  usesSubIssues
+} from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import { Alert, Spinner } from "../bootstrap"
+import { timeZone } from "../db/events"
 import { firestore } from "../firebase"
 import { FollowUserCard } from "./FollowUserCard"
 import { FollowedItemRow } from "./FollowedItemRow"
@@ -28,15 +52,62 @@ export function FollowingTab({ className }: { className?: string }) {
   const { t } = useTranslation("editProfile")
   const followedBallotQuestions = useFollowedBallotQuestions()
   const followedConferences = useFollowedConferences()
+  const followedThreads = useFollowedThreads()
+  const followedHearings = useFollowedHearings()
+  const followedSubIssues = useFollowedSubIssues()
+  // Hearings are what there is to follow until sub-issues are a standing
+  // list, and those from then on; the other shows where it is followed still.
+  const bySubIssue = usesSubIssues(currentGeneralCourt)
+  // A sub-issue's bills are followed one by one, and there can be fifty of
+  // them: the bills that came with something are counted, not listed.
+  const through = billsThrough(useFollowedGroups(flags().issuePages))
+  const bills = useFollowedBills()
+  const own = bills.items.filter(
+    ({ court, billId }) => !through.has(billTopicName(court, billId))
+  )
+  const came = bills.items.length - own.length
   // Titles in the cards' header bands, as on the profile page.
   return (
     <>
+      {flags().issuePages && (
+        <>
+          {(bySubIssue || followedSubIssues.items.length > 0) && (
+            <PaginatedItemsCard
+              className={className}
+              title={t("follow.sub_issues")}
+              titleInHeader
+              ItemCard={FollowedSubIssueCard}
+              {...followedSubIssues}
+            />
+          )}
+          {(!bySubIssue || followedHearings.items.length > 0) && (
+            <PaginatedItemsCard
+              className={className}
+              title={t("follow.hearings")}
+              titleInHeader
+              ItemCard={FollowedHearingCard}
+              {...followedHearings}
+            />
+          )}
+          <PaginatedItemsCard
+            className={className}
+            title={t("follow.threads")}
+            titleInHeader
+            ItemCard={FollowedThreadCard}
+            {...followedThreads}
+          />
+        </>
+      )}
       <PaginatedItemsCard
         className={className}
         title={t("follow.bills")}
         titleInHeader
         ItemCard={FollowedBillCard}
-        {...useFollowedBills()}
+        {...bills}
+        items={own}
+        description={
+          came > 0 ? t("follow.through", { count: came }) : undefined
+        }
       />
       {flags().ballotQuestions && (
         <PaginatedItemsCard
@@ -75,6 +146,18 @@ const useFollowedBallotQuestions = (): LoadableItemsState<
   ComponentProps<typeof FollowedBallotQuestionCard>
 > => useTopicSubscription("ballotQuestion")
 
+const useFollowedThreads = (): LoadableItemsState<
+  ComponentProps<typeof FollowedThreadCard>
+> => useTopicSubscription("thread")
+
+const useFollowedHearings = (): LoadableItemsState<
+  ComponentProps<typeof FollowedHearingCard>
+> => useTopicSubscription("hearing")
+
+const useFollowedSubIssues = (): LoadableItemsState<
+  ComponentProps<typeof FollowedSubIssueCard>
+> => useTopicSubscription("subIssue")
+
 const useFollowedConferences = (): LoadableItemsState<
   ComponentProps<typeof FollowedConferenceCard>
 > => useTopicSubscription("conference")
@@ -88,7 +171,10 @@ const TOPIC_KEYS = {
   bill: "billLookup",
   ballotQuestion: "ballotQuestionLookup",
   conference: "conferenceLookup",
-  testimony: "userLookup"
+  testimony: "userLookup",
+  thread: "threadLookup",
+  hearing: "hearingLookup",
+  subIssue: "subIssueLookup"
 } as const
 
 function useTopicSubscription<T extends object>(
@@ -164,6 +250,120 @@ function FollowedBillCard({
       }
       title={bill.content.Title}
       action={<FollowBillButton bill={bill} confirmUnfollow={true} />}
+    />
+  )
+}
+
+/** The button on a row that stands for many bills. Following again from here
+ * would need its bill numbers, which its page has; the row only unfollows. */
+function UnfollowGroup({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation("editProfile")
+  return (
+    <button
+      type="button"
+      className="btn btn-outline-secondary btn-sm"
+      onClick={onClick}
+    >
+      {t("follow.unfollow")}
+    </button>
+  )
+}
+
+/** A followed sub-issue of the standing list. Unfollowing it here takes away
+ * the bills it added. */
+function FollowedSubIssueCard(subIssue: {
+  court: number
+  issueId: string
+  subIssueId: number
+  name: string
+}) {
+  const uid = useAuth().user?.uid
+  const { court, issueId, subIssueId, name } = subIssue
+  const { following, toggle } = useFollowTopic(
+    subIssueTopicName(court, subIssueId),
+    async () => undefined,
+    () => unfollowSubIssue(uid, subIssue)
+  )
+  if (!following) return null
+  return (
+    <FollowedItemRow
+      lead={
+        <Internal href={hearingHref(court, issueId, subIssueId)}>
+          {name}
+        </Internal>
+      }
+      title={sessionYears(court)}
+      action={<UnfollowGroup onClick={() => toggle()} />}
+    />
+  )
+}
+
+/** A followed hearing: what one hearing heard, under the committee's name
+ * for it. Unfollowing it here takes away the bills it added. */
+function FollowedHearingCard(hearing: {
+  court: number
+  issueId: string
+  hearingId: number
+  name: string
+  startsAt: number
+}) {
+  const { i18n } = useTranslation("editProfile")
+  const uid = useAuth().user?.uid
+  const { following, toggle } = useFollowTopic(
+    hearingTopicName(hearing),
+    async () => undefined,
+    () => unfollowHearing(uid, hearing)
+  )
+  if (!following) return null
+  return (
+    <FollowedItemRow
+      lead={
+        <Internal
+          href={hearingHref(hearing.court, hearing.issueId, hearing.hearingId)}
+        >
+          {shortName(hearing.name)}
+        </Internal>
+      }
+      title={DateTime.fromMillis(hearing.startsAt, { zone: timeZone })
+        .setLocale(i18n.language)
+        .toLocaleString(DateTime.DATE_MED)}
+      action={<UnfollowGroup onClick={() => toggle()} />}
+    />
+  )
+}
+
+/** A followed thread: a proposal across its bill numbers. Unfollowing it here
+ * takes away the numbers the thread added. */
+function FollowedThreadCard(thread: {
+  court: number
+  issueId: string
+  hearingId: number
+  billId: string
+  title: string
+}) {
+  const uid = useAuth().user?.uid
+  const { following, toggle } = useFollowTopic(
+    threadTopicName(thread),
+    async () => undefined,
+    () => unfollowThread(uid, thread)
+  )
+  if (!following) return null
+  return (
+    <FollowedItemRow
+      lead={
+        <Internal
+          href={threadHref(
+            thread.court,
+            thread.issueId,
+            thread.hearingId,
+            thread.billId
+          )}
+        >
+          {shortTitle(thread.title) || formatBillId(thread.billId)}
+        </Internal>
+      }
+      title={formatBillId(thread.billId)}
+      action={<UnfollowGroup onClick={() => toggle()} />}
     />
   )
 }

@@ -1,0 +1,1 @@
+export { updateSubIssueFollowers } from "./updateSubIssueFollowers"

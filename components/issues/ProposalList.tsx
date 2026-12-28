@@ -1,0 +1,572 @@
+import { useTranslation } from "next-i18next"
+import { useRouter } from "next/router"
+import { useEffect, useMemo, useState } from "react"
+import styled from "styled-components"
+import { formatBillId } from "../formatting"
+import { Internal } from "../links"
+import { proposalHref } from "./catalog"
+import {
+  countStandings,
+  matchedAs,
+  matches,
+  Proposal,
+  standingOfProposal
+} from "./proposals"
+import { sessionOver } from "./session"
+import { shortTitle } from "./shortTitle"
+import { Standing, STANDINGS } from "./standing"
+import { StandingMark } from "./StandingMark"
+
+/** A list this short is read, not searched: it has no tools over it. */
+const TOOLS_FROM = 9
+
+/** How many proposals show at first, and how many more at a time. */
+const STEP = 25
+
+const Tools = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  input {
+    flex: 1 1 18rem;
+  }
+  > div {
+    flex: 0 1 auto;
+  }
+  @media (max-width: 47.99rem) {
+    > div {
+      flex-basis: 100%;
+    }
+  }
+`
+
+const Search = styled.input`
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 1rem;
+  color: var(--maple-text-strong);
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-text-muted);
+  border-radius: var(--maple-radius-md);
+
+  &::placeholder {
+    color: var(--maple-text-muted);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 1px;
+  }
+`
+
+/** Two choices side by side, one always on. */
+const Scope = styled.div`
+  display: flex;
+  padding: 0.1875rem;
+  background: var(--maple-surface-muted);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-md);
+
+  button {
+    flex: 1 1 auto;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--maple-text-body);
+    background: transparent;
+    border: 0;
+    border-radius: var(--maple-radius-sm);
+  }
+  button[aria-pressed="true"] {
+    color: var(--maple-brand-primary);
+    background: var(--maple-surface-base);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+  }
+  span {
+    font-weight: 400;
+    color: var(--maple-text-muted);
+  }
+`
+
+/** The tools, clear of the list under them. */
+const Over = styled.div`
+  margin-bottom: 1rem;
+`
+
+/** Where the proposals stand, as a row of counts that are also the filter:
+ * the same five in the same order on every page. */
+const Standings = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+`
+
+const Choice = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 3.75rem;
+  padding: 0.375rem 0.75rem 0.5rem;
+  text-align: left;
+  color: var(--maple-text-body);
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-lg);
+
+  strong {
+    font-family: var(--maple-font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--maple-text-strong);
+  }
+  span {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  &:hover:not(:disabled) {
+    border-color: var(--maple-brand-primary);
+  }
+  &:disabled {
+    opacity: 0.55;
+  }
+  &[aria-pressed="true"] {
+    color: var(--maple-text-inverse);
+    background: var(--maple-brand-primary);
+    border-color: var(--maple-brand-primary);
+  }
+  &[aria-pressed="true"] strong {
+    color: inherit;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+/** What the list below is showing, and what the chosen standing means. */
+const Showing = styled.p`
+  margin: 0.875rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--maple-text-body);
+
+  strong {
+    color: var(--maple-text-strong);
+  }
+`
+
+const TextButton = styled.button`
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--maple-brand-primary);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const Rows = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-xl);
+  overflow: hidden;
+`
+
+const Row = styled.li`
+  position: relative;
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  padding: 0.875rem 1.25rem;
+
+  & + & {
+    border-top: 1px solid var(--maple-surface-border);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: var(--maple-color-blue-subtle-bg);
+    }
+  }
+  @media (min-width: 48rem) {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+    align-items: center;
+  }
+`
+
+/** The proposal's name. Its link covers the row, so the whole row opens the
+ * proposal. */
+const Name = styled.h3`
+  margin: 0;
+  font-family: var(--maple-font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+
+  a {
+    color: var(--maple-brand-primary);
+    text-decoration: none;
+  }
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  a:focus-visible::after {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: -2px;
+  }
+`
+
+const Meta = styled.p`
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--maple-text-muted);
+`
+
+const More = styled.button`
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  font-weight: 700;
+  color: var(--maple-brand-primary);
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-brand-primary);
+  border-radius: var(--maple-radius-md);
+
+  &:hover {
+    background: var(--maple-color-blue-subtle-bg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 2px;
+  }
+`
+
+const Empty = styled.p`
+  margin: 0;
+  padding: 1.5rem 1.25rem;
+  color: var(--maple-text-body);
+  background: var(--maple-surface-base);
+  border: 1px solid var(--maple-surface-border);
+  border-radius: var(--maple-radius-xl);
+`
+
+/** One proposal, as every list of them shows it. */
+export function ProposalRow({
+  proposal,
+  href,
+  over = false,
+  found = ""
+}: {
+  proposal: Proposal
+  href: string
+  /** Whether its session is over. */
+  over?: boolean
+  /** The words searched for, to say why a proposal is among the results. */
+  found?: string
+}) {
+  const { t } = useTranslation("issues")
+  const as = matchedAs(proposal, found)
+  return (
+    <Row>
+      <div>
+        <Name>
+          <Internal href={href}>
+            {proposal.title
+              ? shortTitle(proposal.title)
+              : formatBillId(proposal.billId)}
+          </Internal>
+        </Name>
+        <Meta>
+          {[
+            formatBillId(proposal.billId),
+            proposal.heardCount > 1
+              ? t("list.combines", { count: proposal.heardCount })
+              : null,
+            proposal.testimony > 0
+              ? t("testimony_count", { count: proposal.testimony })
+              : null
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </Meta>
+        {as && (
+          <Meta>
+            {t("list.includes", {
+              bill: formatBillId(as.id),
+              title: shortTitle(as.title)
+            })}
+          </Meta>
+        )}
+      </div>
+      <StandingMark stage={proposal.stage} end={proposal.end} over={over} />
+    </Row>
+  )
+}
+
+export function ProposalRows({
+  court,
+  proposals,
+  hrefOf,
+  found,
+  label
+}: {
+  court: number
+  proposals: Proposal[]
+  hrefOf: (proposal: Proposal) => string
+  found?: string
+  label: string
+}) {
+  const over = sessionOver(court)
+  return (
+    <Rows aria-label={label}>
+      {proposals.map(proposal => (
+        <ProposalRow
+          key={`${proposal.hearingId}-${proposal.id}`}
+          proposal={proposal}
+          over={over}
+          href={hrefOf(proposal)}
+          found={found}
+        />
+      ))}
+    </Rows>
+  )
+}
+
+type Place = "state" | "local"
+type Chosen = { find: string; at: Standing | null; place: Place | null }
+
+const one = (value: string | string[] | undefined) =>
+  (Array.isArray(value) ? value[0] : value) ?? ""
+
+const isStanding = (value: string): value is Standing =>
+  (STANDINGS as readonly string[]).includes(value)
+
+/**
+ * The proposals under an issue or a hearing: how many stand where, a search,
+ * and the list. The same on both pages, so it is learned once.
+ *
+ * What is chosen is kept in the page's address (?at=passed&find=rent), so a
+ * reader who opens a proposal and comes back finds the list as they left it,
+ * and a list can be shared.
+ */
+export function ProposalList({
+  court,
+  issueKey,
+  proposals
+}: {
+  court: number
+  issueKey: string
+  proposals: Proposal[]
+}) {
+  const { t } = useTranslation("issues")
+  const router = useRouter()
+  const asked = router.query
+  const [chosen, setChosen] = useState<Chosen>(() => {
+    const at = one(asked.at)
+    const place = one(asked.place)
+    return {
+      find: one(asked.find),
+      at: isStanding(at) ? at : null,
+      place: place === "local" || place === "state" ? place : null
+    }
+  })
+  const [shown, setShown] = useState(STEP)
+  const { find, at } = chosen
+
+  const localCount = proposals.filter(p => p.local).length
+  const mixed = localCount > 0 && localCount < proposals.length
+  // Statewide bills first: most readers came for those.
+  const place: Place | null = mixed ? chosen.place ?? "state" : null
+
+  const found = useMemo(
+    () => proposals.filter(p => matches(p, find)),
+    [proposals, find]
+  )
+  const placed = found.filter(p => !place || p.local === (place === "local"))
+  const counts = countStandings(placed)
+  const list = at ? placed.filter(p => standingOfProposal(p) === at) : placed
+  const elsewhere = found.length - placed.length
+
+  const choose = (next: Partial<Chosen>) => {
+    setChosen({ ...chosen, ...next })
+    setShown(STEP)
+  }
+
+  // The address follows a moment after, so typing is not held up by it.
+  useEffect(() => {
+    if (!router.isReady) return
+    const { find: _f, at: _a, place: _p, ...rest } = router.query
+    const query = {
+      ...rest,
+      ...(chosen.find ? { find: chosen.find } : {}),
+      ...(chosen.at ? { at: chosen.at } : {}),
+      ...(chosen.place === "local" ? { place: "local" } : {})
+    }
+    if (JSON.stringify(query) === JSON.stringify(router.query)) return
+    const timer = setTimeout(
+      () =>
+        router.replace({ pathname: router.pathname, query }, undefined, {
+          shallow: true,
+          scroll: false
+        }),
+      300
+    )
+    return () => clearTimeout(timer)
+    // Only a choice changes the address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen])
+
+  const hrefOf = (p: Proposal) => proposalHref(court, issueKey, p)
+  const over = sessionOver(court)
+  /** A session that is over has left "no decision yet" behind. */
+  const wordsFor = (kind: "standing" | "means", standing: Standing) =>
+    t(
+      over && (kind === "means" || standing === "waiting")
+        ? `list.${kind}_over.${standing}`
+        : `list.${kind}.${standing}`
+    )
+  const tools = proposals.length >= TOOLS_FROM
+  // Early in a session nothing has moved, and a row of zeros says little.
+  const spread =
+    at !== null || new Set(proposals.map(standingOfProposal)).size > 1
+
+  return (
+    <div>
+      {tools && (
+        <Over>
+          <Tools role="search" aria-label={t("list.search_label")}>
+            <Search
+              type="search"
+              value={find}
+              placeholder={t("list.search")}
+              aria-label={t("list.search")}
+              onChange={e => choose({ find: e.target.value })}
+            />
+            {mixed && (
+              <Scope role="group" aria-label={t("list.place.label")}>
+                {(["state", "local"] as const).map(value => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={place === value}
+                    onClick={() => choose({ place: value })}
+                  >
+                    {t(`list.place.${value}`)}{" "}
+                    <span>
+                      {
+                        found.filter(p => p.local === (value === "local"))
+                          .length
+                      }
+                    </span>
+                  </button>
+                ))}
+              </Scope>
+            )}
+          </Tools>
+          {spread && (
+            <Standings role="group" aria-label={t("list.standing_label")}>
+              <Choice
+                type="button"
+                aria-pressed={at === null}
+                onClick={() => choose({ at: null })}
+              >
+                <strong>{placed.length}</strong>
+                <span>{t("list.standing.all")}</span>
+              </Choice>
+              {STANDINGS.map(standing => (
+                <Choice
+                  key={standing}
+                  type="button"
+                  aria-pressed={at === standing}
+                  disabled={counts[standing] === 0 && at !== standing}
+                  onClick={() =>
+                    choose({ at: at === standing ? null : standing })
+                  }
+                >
+                  <strong>{counts[standing]}</strong>
+                  <span>{wordsFor("standing", standing)}</span>
+                </Choice>
+              ))}
+            </Standings>
+          )}
+          {(at || find) && (
+            <Showing role="status">
+              <strong>{t("list.showing", { count: list.length })}</strong>{" "}
+              {at && wordsFor("means", at)}{" "}
+              <TextButton
+                type="button"
+                onClick={() => choose({ at: null, find: "" })}
+              >
+                {t("list.clear")}
+              </TextButton>
+            </Showing>
+          )}
+        </Over>
+      )}
+      {list.length > 0 ? (
+        <ProposalRows
+          court={court}
+          proposals={list.slice(0, shown)}
+          hrefOf={hrefOf}
+          found={find}
+          label={t("list.label")}
+        />
+      ) : (
+        <Empty>
+          {t("list.empty")}{" "}
+          {find && elsewhere > 0 && place && (
+            <TextButton
+              type="button"
+              onClick={() =>
+                choose({ place: place === "local" ? "state" : "local" })
+              }
+            >
+              {t(`list.elsewhere.${place === "local" ? "state" : "local"}`, {
+                count: elsewhere
+              })}
+            </TextButton>
+          )}
+        </Empty>
+      )}
+      {list.length > shown && (
+        <More type="button" onClick={() => setShown(shown + STEP)}>
+          {t("list.more", {
+            count: Math.min(STEP, list.length - shown),
+            left: list.length - shown
+          })}
+        </More>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,206 @@
+import {
+  readHistories,
+  readInCommittee,
+  readWithLater,
+  toThreadBill
+} from "./histories"
+
+const text = (stringValue: string) => ({ stringValue })
+
+/** A bill's document as Firestore's REST API writes it. */
+const doc = (id: string, title: string, history: [string, string][]) => ({
+  name: `projects/demo/databases/(default)/documents/generalCourts/194/bills/${id}`,
+  fields: {
+    id: text(id),
+    content: { mapValue: { fields: { Title: text(title) } } },
+    history: {
+      arrayValue: {
+        values: history.map(([Date, Action]) => ({
+          mapValue: {
+            fields: {
+              Date: text(Date),
+              Action: text(Action),
+              Branch: text("House")
+            }
+          }
+        }))
+      }
+    }
+  }
+})
+
+const store = new Map(
+  [
+    doc("H1", " An Act about ponds ", [
+      ["2025-02-01", "Referred to the committee on Ponds"],
+      ["2025-06-01", "Accompanied a new draft, see H4"]
+    ]),
+    doc("H2", "An Act about roads", [
+      ["2025-06-01", "Accompanied a study order, see H9"]
+    ]),
+    doc("H4", "An Act about ponds", [
+      ["2025-06-01", "New draft of H1"],
+      ["2025-07-01", "New draft substituted, see H5"]
+    ]),
+    doc("H5", "An Act about ponds", [["2025-07-01", "New draft of H4"]]),
+    doc("H9", "Study Order", [["2025-06-01", "Accompanied by H2"]])
+  ].map(d => [d.name.split("/").pop()!, d])
+)
+
+/** Answers a batch as the API does: a document for each bill it has. */
+const fetchMock = jest.fn(async (_url: string, init: { body: string }) => {
+  const { documents } = JSON.parse(init.body) as { documents: string[] }
+  return {
+    ok: true,
+    json: async () =>
+      documents.map(name => {
+        const found = store.get(name.split("/").pop()!)
+        return found ? { found } : { missing: name }
+      })
+  }
+})
+
+beforeEach(() => {
+  fetchMock.mockClear()
+  ;(global as any).fetch = fetchMock
+})
+
+const asked = () =>
+  fetchMock.mock.calls.map(([, init]) =>
+    (JSON.parse(init.body).documents as string[]).map(n => n.split("/").pop())
+  )
+
+describe("toThreadBill", () => {
+  it("reads a bill's id, title, actions and latest date", () => {
+    expect(toThreadBill(store.get("H1")!)).toEqual({
+      id: "H1",
+      title: "An Act about ponds",
+      actions: [
+        "Referred to the committee on Ponds",
+        "Accompanied a new draft, see H4"
+      ],
+      lastDate: "2025-06-01",
+      branches: ["House", "House"],
+      testimony: 0,
+      city: null,
+      committee: null
+    })
+  })
+
+  it("reads a bill with no history yet", () => {
+    expect(toThreadBill({ name: "a/b/H7", fields: {} })).toEqual({
+      id: "H7",
+      title: "",
+      actions: [],
+      lastDate: null,
+      branches: [],
+      testimony: 0,
+      city: null,
+      committee: null
+    })
+  })
+
+  it("reads how much testimony a bill has, and the town it is listed under", () => {
+    expect(
+      toThreadBill({
+        name: "a/b/H8",
+        fields: {
+          testimonyCount: { integerValue: "3" },
+          city: { stringValue: "Millbrook" }
+        }
+      })
+    ).toMatchObject({ testimony: 3, city: "Millbrook" })
+  })
+})
+
+describe("readHistories", () => {
+  it("asks for each bill once, and for no bill's text", async () => {
+    const bills = await readHistories(194, ["H1", "H2", "H1", "H3"])
+    expect([...bills.keys()]).toEqual(["H1", "H2"])
+    expect(asked()).toEqual([["H1", "H2", "H3"]])
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toMatch(/documents:batchGet$/)
+    expect(JSON.parse(init.body)).toMatchObject({
+      documents: expect.arrayContaining([
+        expect.stringMatching(/\/generalCourts\/194\/bills\/H1$/)
+      ]),
+      mask: {
+        fieldPaths: [
+          "id",
+          "content.Title",
+          "history",
+          "testimonyCount",
+          "city",
+          "currentCommittee.id"
+        ]
+      }
+    })
+  })
+
+  it("asks a few hundred at a time", async () => {
+    const ids = Array.from({ length: 450 }, (_, i) => `S${i + 1}`)
+    await readHistories(194, ids)
+    expect(asked().map(batch => batch.length)).toEqual([200, 200, 50])
+  })
+
+  it("asks for nothing that is not a bill's id", async () => {
+    await readHistories(194, ["H1/../x", ""])
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("fails where the database refuses", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 403 } as any)
+    await expect(readHistories(194, ["H1"])).rejects.toThrow("403")
+  })
+})
+
+describe("readInCommittee", () => {
+  it("asks for the bills the committees have now, and for no bill's text", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ document: store.get("H2") }, { readTime: "" }]
+    } as any)
+    const bills = await readInCommittee(194, ["J44", "J46"])
+    expect([...bills.keys()]).toEqual(["H2"])
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toMatch(/\/generalCourts\/194:runQuery$/)
+    const { structuredQuery } = JSON.parse(init.body)
+    expect(structuredQuery.where.fieldFilter).toMatchObject({
+      field: { fieldPath: "currentCommittee.id" },
+      op: "IN",
+      value: {
+        arrayValue: { values: [{ stringValue: "J44" }, { stringValue: "J46" }] }
+      }
+    })
+    expect(structuredQuery.select.fields).toContainEqual({
+      fieldPath: "history"
+    })
+  })
+})
+
+describe("readWithLater", () => {
+  it("does not read again what it is given, and follows it too", async () => {
+    const read = new Map([["H1", toThreadBill(store.get("H1")!)]])
+    const bills = await readWithLater(194, ["H2"], read)
+    expect([...bills.keys()].sort()).toEqual(["H1", "H2", "H4", "H5"])
+    expect(asked()).toEqual([["H2"], ["H4"], ["H5"]])
+  })
+
+  it("follows lineage to the bills it leads to, and not to study orders", async () => {
+    const bills = await readWithLater(194, ["H1", "H2"])
+    expect([...bills.keys()]).toEqual(["H1", "H2", "H4", "H5"])
+    expect(asked()).toEqual([["H1", "H2"], ["H4"], ["H5"]])
+  })
+
+  it("does not ask twice for a bill MAPLE has no copy of", async () => {
+    store.set(
+      "H6",
+      doc("H6", "An Act about bridges", [
+        ["2025-06-01", "Accompanied a new draft, see H77"]
+      ])
+    )
+    await readWithLater(194, ["H6"])
+    expect(asked()).toEqual([["H6"], ["H77"]])
+    store.delete("H6")
+  })
+})

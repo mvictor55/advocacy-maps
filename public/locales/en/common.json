@@ -72,7 +72,12 @@
     "status_and_history": "Status & History",
     "status_history": "Status History",
     "view_bill": "View Bill Text",
-    "view_full_summary": "View Full Summary"
+    "view_full_summary": "View Full Summary",
+    "thread": {
+      "issue": "Issue:",
+      "lead": "A proposal often changes bill number as it moves through the Legislature. This bill is one number of a proposal MAPLE follows from its hearing.",
+      "link": "See the whole proposal: where it stands, votes and testimony"
+    }
   },
   "bill_updates": "Bill Updates",
   "browse_bills": "browse bills",
@@ -135,6 +140,7 @@
     "hearing": "Hearing",
     "hearings": "Hearings",
     "home": "Home",
+    "issues": "Issues",
     "learnAboutTestimony": "Learn About Testimony",
     "legislativeProcess": "The MA Legislative Process",
     "legislator": "Legislator",
@@ -177,8 +183,19 @@
     "follow": "You follow ",
     "notFollow": "You do not follow ",
     "or": " or ",
+    "through": " through {{name}}",
     "viewFullTestimony": "View Full Testimony",
-    "viewConferenceInput": "View on the Conference Page"
+    "viewConferenceInput": "View on the Conference Page",
+    "sub_issue": {
+      "carried": "A new session has begun, and you still follow this sub-issue. New bills will show here as committees get them.",
+      "added_one": "{{count}} bill was added to this sub-issue. You now follow it too.",
+      "added_other": "{{count}} bills were added to this sub-issue. You now follow them too.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "closed": "MAPLE has closed this sub-issue. You no longer follow it.",
+      "closed_empty": "MAPLE has closed this sub-issue, because it had no bills this session. You no longer follow it.",
+      "issue": "See the rest of the issue"
+    }
   },
   "notInCommittee": "Bill not currently in committee",
   "noResults": "No Results",
@@ -219,6 +236,9 @@
     "conference_explorer": "Conference Explorer",
     "conference_tutorial": "Conference Committee Tutorial",
     "in_the_news": "In The News",
+    "issue": "Issue",
+    "issues": "Issues",
+    "money_bills": "Budget, bond and omnibus bills",
     "learn_hub": "Learn",
     "legislative_process": "How To Have Impact Through Legislative Testimony",
     "lobbying": {
@@ -228,7 +248,7 @@
       "client": "Client Profile",
       "clients": "Clients",
       "firm": "Lobbyist Profile",
-      "firms": "Lobbyists"     
+      "firms": "Lobbyists"
     },
     "newsletter": "Newsletter",
     "our_team": "Our Team",

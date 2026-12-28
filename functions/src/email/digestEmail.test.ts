@@ -25,8 +25,120 @@ const empty: NotificationEmailDigest = {
   ballotQuestions: [],
   numBallotQuestionsWithNewTestimony: 0,
   conferences: [],
-  numConferencesWithNewTestimony: 0
+  numConferencesWithNewTestimony: 0,
+  moves: [],
+  numBillsMoved: 0,
+  numMoreMoves: 0,
+  subIssues: []
 }
+
+/** The email as it reads, its layout's spaces taken out. */
+const text = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/ ([.,])/g, "$1")
+
+describe("digest email, bills that moved", () => {
+  const moved: NotificationEmailDigest = {
+    ...empty,
+    numBillsMoved: 6,
+    moves: [
+      {
+        name: "Home Insurance",
+        url: "https://mapletestimony.org/issues/194/housing/5372",
+        billCount: 5,
+        steps: [
+          {
+            branch: "House",
+            action: "Accompanied a study order, see H9000",
+            bills: [
+              { billId: "H1", billCourt: "194", billName: "An Act on roofs" }
+            ],
+            moreBills: 4
+          }
+        ],
+        moreSteps: 1
+      },
+      {
+        name: null,
+        url: null,
+        billCount: 1,
+        steps: [
+          {
+            branch: "Senate",
+            action: "Passed to be engrossed",
+            bills: [
+              { billId: "S5", billCourt: "194", billName: "An Act on ponds" }
+            ],
+            moreBills: 0
+          }
+        ],
+        moreSteps: 0
+      }
+    ]
+  }
+
+  it("says what moved, under what the reader follows", () => {
+    const html = render(moved)
+    expect(html).toContain(
+      'href="https://mapletestimony.org/issues/194/housing/5372"'
+    )
+    expect(html).toContain('href="https://mapletestimony.org/bills/194/H1"')
+    const words = text(html)
+    expect(words).toContain("Home Insurance 5 bills moved")
+    expect(words).toContain(
+      "House: Accompanied a study order, see H9000 H1 An Act on roofs and 4 more 1 more step in your newsfeed"
+    )
+    expect(words).toContain("Bills you follow 1 bill moved")
+  })
+
+  it("does not say there is no news of bills when some moved", () => {
+    const noNews = (html: string) => html.match(/No updates for/g)?.length ?? 0
+    // Under users and ballot questions still, but not under bills.
+    expect(noNews(render(moved))).toBe(noNews(render(empty)) - 1)
+  })
+
+  it("leaves the sections out where there is nothing for them", () => {
+    const html = render(empty)
+    expect(html).not.toContain("What Moved")
+    expect(html).not.toContain("Sub-Issues You Follow")
+  })
+})
+
+describe("digest email, sub-issues", () => {
+  const news = {
+    name: "Home insurance",
+    url: "https://mapletestimony.org/issues/195/insurance/5372",
+    carried: false,
+    closed: false,
+    billCount: 0
+  }
+  const read = (change: Partial<typeof news>) =>
+    text(render({ ...empty, subIssues: [{ ...news, ...change }] }))
+
+  it("tells of new bills, a new session and a closed sub-issue", () => {
+    expect(read({ billCount: 3 })).toContain(
+      "3 bills were added to Home insurance."
+    )
+    expect(read({ billCount: 1 })).toContain(
+      "1 bill was added to Home insurance."
+    )
+    expect(read({ carried: true })).toContain(
+      "A new session has begun, and you still follow Home insurance. It has no bills yet."
+    )
+    expect(read({ carried: true, billCount: 2 })).toContain(
+      "It has 2 bills so far."
+    )
+    expect(read({ closed: true })).toContain(
+      "MAPLE has closed Home insurance, because it had no bills this session. You no longer follow it."
+    )
+    // No reason is given that isn't so.
+    expect(read({ closed: true, billCount: 4 })).toContain(
+      "MAPLE has closed Home insurance. You no longer follow it."
+    )
+  })
+})
 
 describe("digest email, conferences", () => {
   it("links a followed conference and words its stances", () => {

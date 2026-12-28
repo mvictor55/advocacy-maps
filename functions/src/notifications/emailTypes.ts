@@ -40,6 +40,31 @@ export type ConferenceDigest = {
   /** Every stance, in the site's order, so digests compare at a glance. */
   stances: { stance: string; count: number }[]
 }
+/** One step in the Legislature's record, in its words, and the bills that
+ * took it. */
+export type MovedStep = {
+  branch: string
+  action: string
+  bills: { billId: string; billCourt: string; billName: string }[]
+  moreBills: number
+}
+/** The bills that moved under one thing the reader follows. */
+export type MovesDigest = {
+  /** Null for the bills followed on their own. */
+  name: string | null
+  url: string | null
+  billCount: number
+  steps: MovedStep[]
+  moreSteps: number
+}
+/** A sub-issue that goes on in a new session, has new bills or was closed. */
+export type SubIssueNewsDigest = {
+  name: string
+  url: string
+  carried: boolean
+  closed: boolean
+  billCount: number
+}
 export type NotificationEmailDigest = {
   notificationFrequency: Frequency
   startDate: Date
@@ -52,6 +77,11 @@ export type NotificationEmailDigest = {
   numBallotQuestionsWithNewTestimony: number
   conferences: ConferenceDigest[] // cap of 4
   numConferencesWithNewTestimony: number
+  moves: MovesDigest[] // cap of 4
+  numBillsMoved: number
+  /** The things followed with moved bills that are past the cap. */
+  numMoreMoves: number
+  subIssues: SubIssueNewsDigest[]
 }
 
 type ConferenceUpdateRow = {

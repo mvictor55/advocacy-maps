@@ -70,6 +70,7 @@ export {
   unfollowUserV2,
   getFollowersV2
 } from "./subscriptions"
+export { updateSubIssueFollowers } from "./subIssues"
 export {
   compileConferenceUpdates,
   recordConferenceInput

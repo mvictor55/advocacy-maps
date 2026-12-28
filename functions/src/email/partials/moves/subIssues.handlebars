@@ -1,0 +1,34 @@
+{{!-- News of the sub-issues a reader follows: new bills, a new session, or
+  that MAPLE closed one. Left out where there is none. --}}
+{{#if subIssues}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      Sub-Issues You Follow
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 200px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each subIssues}}
+    <p style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 12px 0">
+      {{#if this.closed}}
+        MAPLE has closed <strong>{{this.name}}</strong>{{#unless this.billCount}}, because it had no bills this session{{/unless}}. You no longer follow it.
+        <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit">See the rest of the issue</a>
+      {{else}}
+        {{#if this.carried}}
+          A new session has begun, and you still follow
+          <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>.
+          {{#if this.billCount}}
+            It has {{#ifGreaterThan this.billCount 1}}{{this.billCount}} bills{{else}}1 bill{{/ifGreaterThan}} so far.
+          {{else}}
+            It has no bills yet.
+          {{/if}}
+        {{else}}
+          {{#ifGreaterThan this.billCount 1}}{{this.billCount}} bills were{{else}}1 bill was{{/ifGreaterThan}} added to
+          <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>.
+        {{/if}}
+      {{/if}}
+    </p>
+  {{/each}}
+</section>
+{{/if}}

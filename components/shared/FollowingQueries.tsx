@@ -1,6 +1,29 @@
-import { collection, deleteDoc, doc, getDoc, setDoc } from "firebase/firestore"
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  query,
+  setDoc,
+  where,
+  writeBatch
+} from "firebase/firestore"
+import {
+  billTopicName,
+  GROUP_TYPES,
+  GroupRecord,
+  HearingLookup,
+  SubIssueLookup,
+  subIssueTopicName,
+  ThreadLookup
+} from "../../functions/src/shared"
 import { BallotQuestion, Bill } from "../db"
 import { firestore } from "../firebase"
+
+export { billTopicName }
+export type { GroupRecord }
 
 function getTopicRef(uid: string | undefined, topicName: string) {
   return doc(
@@ -9,8 +32,6 @@ function getTopicRef(uid: string | undefined, topicName: string) {
   )
 }
 
-export const billTopicName = (court: number, billId: string) =>
-  `bill-${court}-${billId}`
 export const profileTopicName = (profileId: string) => `testimony-${profileId}`
 export const ballotQuestionTopicName = (court: number, id: string) =>
   `ballot-question-${court}-${id}`
@@ -20,18 +41,27 @@ export const conferenceTopicName = (court: number, id: string) =>
 /** What following a conference needs to know of it. */
 export type ConferenceRef = { id: string; court: number }
 
-export const followBill = async (uid: string | undefined, bill: Bill) => {
-  const topicName = billTopicName(bill.court, bill.id)
-  await setDoc(getTopicRef(uid, topicName), {
-    topicName,
-    uid,
-    billLookup: {
-      billId: bill.id,
-      court: bill.court
-    },
-    type: "bill"
-  })
-}
+const billRecord = (
+  uid: string | undefined,
+  bill: Pick<Bill, "id" | "court">
+) => ({
+  topicName: billTopicName(bill.court, bill.id),
+  uid,
+  billLookup: {
+    billId: bill.id,
+    court: bill.court
+  },
+  type: "bill"
+})
+
+export const followBill = async (
+  uid: string | undefined,
+  bill: Pick<Bill, "id" | "court">
+) =>
+  await setDoc(
+    getTopicRef(uid, billTopicName(bill.court, bill.id)),
+    billRecord(uid, bill)
+  )
 
 const unfollowTopic = async (uid: string | undefined, topicName: string) =>
   await deleteDoc(getTopicRef(uid, topicName))
@@ -113,3 +143,247 @@ export const followsTopic = async (
   uid: string | undefined,
   topicName: string
 ) => !!uid && (await getDoc(getTopicRef(uid, topicName))).exists()
+
+/**
+ * Following many bills as one thing: a thread (one proposal across the bill
+ * numbers it has had), a hearing (everything it heard) or a sub-issue (the
+ * bills placed under it, functions/src/shared/subIssues.ts).
+ *
+ * MAPLE sends updates by bill number, so following one follows each of its
+ * numbers as a bill, and keeps a record of its own saying what was followed
+ * and which numbers it added. A number the reader already followed is left as
+ * theirs: unfollowing takes away only the numbers the record added. A number
+ * two records hold, as a proposal's and its hearing's do, stays while either
+ * is followed: it passes to the other when the one that added it goes.
+ *
+ * When a group gains a number, catchUp adds it; the page calls that for a
+ * follower who opens it. While the follower is away, a sub-issue's new bills
+ * are added by a job on the server (functions/src/subIssues); nothing does
+ * that yet for the numbers a proposal or a hearing's bills move to.
+ */
+export type GroupType = GroupRecord["type"]
+
+type Group = {
+  type: GroupType
+  topicName: string
+  court: number
+  /** What the profile's list needs to show and link it. */
+  lookup: Record<string, unknown>
+  billIds: string[]
+}
+
+const recordOf = (uid: string, group: Group, added: string[]) => ({
+  topicName: group.topicName,
+  uid,
+  [`${group.type}Lookup`]: group.lookup,
+  billIds: group.billIds,
+  added,
+  type: group.type
+})
+
+/** Everything a reader follows, by topic. */
+const subscriptionsOf = async (uid: string) => {
+  const found = await getDocs(
+    query(
+      collection(firestore, `/users/${uid}/activeTopicSubscriptions/`),
+      where("uid", "==", uid)
+    )
+  )
+  return new Map(found.docs.map(d => [d.id, d.data()]))
+}
+
+/** Follows the bills given that the reader does not follow yet, and records
+ * the group with them added to those it had added before. */
+const addToGroup = async (
+  uid: string,
+  group: Group,
+  ids: string[],
+  before: string[] = []
+) => {
+  const mine = await subscriptionsOf(uid)
+  const added = ids.filter(id => !mine.has(billTopicName(group.court, id)))
+  const batch = writeBatch(firestore)
+  for (const id of added)
+    batch.set(
+      getTopicRef(uid, billTopicName(group.court, id)),
+      billRecord(uid, { court: group.court, id })
+    )
+  batch.set(
+    getTopicRef(uid, group.topicName),
+    recordOf(uid, group, [...before, ...added])
+  )
+  await batch.commit()
+}
+
+const unfollowGroup = async (
+  uid: string,
+  { topicName, court }: Pick<Group, "topicName" | "court">
+) => {
+  const mine = await subscriptionsOf(uid)
+  const added = (mine.get(topicName)?.added ?? []) as string[]
+  const others = [...mine.values()].filter(
+    d =>
+      (GROUP_TYPES as readonly string[]).includes(d.type) &&
+      d.topicName !== topicName &&
+      d[`${d.type}Lookup`]?.court === court
+  ) as GroupRecord[]
+  const passed = new Map<GroupRecord, string[]>()
+  const batch = writeBatch(firestore)
+  for (const id of added) {
+    const heir = others.find(other => other.billIds.includes(id))
+    if (heir) passed.set(heir, [...(passed.get(heir) ?? []), id])
+    else batch.delete(getTopicRef(uid, billTopicName(court, id)))
+  }
+  for (const [heir, ids] of passed)
+    batch.set(getTopicRef(uid, heir.topicName), {
+      ...heir,
+      added: [...heir.added, ...ids]
+    })
+  batch.delete(getTopicRef(uid, topicName))
+  await batch.commit()
+}
+
+/**
+ * Brings a followed group up to date: follows the bill numbers it has gained
+ * since it was followed, and returns them. Returns none where the group isn't
+ * followed or has not moved.
+ */
+const catchUpGroup = async (uid: string, group: Group): Promise<string[]> => {
+  const record = (await getDoc(getTopicRef(uid, group.topicName))).data()
+  if (!record) return []
+  const known = (record.billIds ?? []) as string[]
+  const gained = group.billIds.filter(id => !known.includes(id))
+  if (gained.length === 0) return []
+  await addToGroup(uid, group, gained, (record.added ?? []) as string[])
+  return gained
+}
+
+/** A thread (components/issues/threads.ts), as following it needs it, with
+ * every bill number it has now. */
+export type ThreadRef = ThreadLookup & { billIds: string[] }
+
+export const threadTopicName = (
+  thread: Pick<ThreadRef, "court" | "hearingId" | "billId">
+) => `thread-${thread.court}-${thread.hearingId}-${thread.billId}`
+
+const threadGroup = ({ billIds, ...lookup }: ThreadRef): Group => ({
+  type: "thread",
+  topicName: threadTopicName(lookup),
+  court: lookup.court,
+  lookup,
+  billIds
+})
+
+export const followThread = async (
+  uid: string | undefined,
+  thread: ThreadRef
+) => {
+  if (uid) await addToGroup(uid, threadGroup(thread), thread.billIds)
+}
+
+export const unfollowThread = async (
+  uid: string | undefined,
+  thread: Pick<ThreadRef, "court" | "hearingId" | "billId">
+) => {
+  if (uid)
+    await unfollowGroup(uid, {
+      topicName: threadTopicName(thread),
+      court: thread.court
+    })
+}
+
+export const catchUpThread = async (
+  uid: string | undefined,
+  thread: ThreadRef
+) => (uid ? catchUpGroup(uid, threadGroup(thread)) : [])
+
+/** A hearing, with every bill number its proposals have now. In the 194th
+ * session these are the sub-issues. */
+export type HearingRef = HearingLookup & { billIds: string[] }
+
+/** One hearing can sit under two issues; it is one thing to follow. */
+export const hearingTopicName = (
+  hearing: Pick<HearingRef, "court" | "hearingId">
+) => `hearing-${hearing.court}-${hearing.hearingId}`
+
+const hearingGroup = ({ billIds, ...lookup }: HearingRef): Group => ({
+  type: "hearing",
+  topicName: hearingTopicName(lookup),
+  court: lookup.court,
+  lookup,
+  billIds
+})
+
+export const followHearing = async (
+  uid: string | undefined,
+  hearing: HearingRef
+) => {
+  if (uid) await addToGroup(uid, hearingGroup(hearing), hearing.billIds)
+}
+
+export const unfollowHearing = async (
+  uid: string | undefined,
+  hearing: Pick<HearingRef, "court" | "hearingId">
+) => {
+  if (uid)
+    await unfollowGroup(uid, {
+      topicName: hearingTopicName(hearing),
+      court: hearing.court
+    })
+}
+
+export const catchUpHearing = async (
+  uid: string | undefined,
+  hearing: HearingRef
+) => (uid ? catchUpGroup(uid, hearingGroup(hearing)) : [])
+
+/** A sub-issue from the 195th session on, with every bill number its
+ * proposals have now: none, early in a session. */
+export type SubIssueRef = SubIssueLookup & { billIds: string[] }
+
+const subIssueGroup = ({ billIds, ...lookup }: SubIssueRef): Group => ({
+  type: "subIssue",
+  topicName: subIssueTopicName(lookup.court, lookup.subIssueId),
+  court: lookup.court,
+  lookup,
+  billIds
+})
+
+export const followSubIssue = async (
+  uid: string | undefined,
+  subIssue: SubIssueRef
+) => {
+  if (uid) await addToGroup(uid, subIssueGroup(subIssue), subIssue.billIds)
+}
+
+export const unfollowSubIssue = async (
+  uid: string | undefined,
+  subIssue: Pick<SubIssueRef, "court" | "subIssueId">
+) => {
+  if (uid)
+    await unfollowGroup(uid, {
+      topicName: subIssueTopicName(subIssue.court, subIssue.subIssueId),
+      court: subIssue.court
+    })
+}
+
+export const catchUpSubIssue = async (
+  uid: string | undefined,
+  subIssue: SubIssueRef
+) => (uid ? catchUpGroup(uid, subIssueGroup(subIssue)) : [])
+
+/** Calls back with the groups a reader follows, now and as they change. */
+export const watchGroups = (
+  uid: string,
+  onChange: (groups: GroupRecord[]) => void
+) =>
+  onSnapshot(
+    query(
+      collection(firestore, `/users/${uid}/activeTopicSubscriptions/`),
+      where("uid", "==", uid),
+      where("type", "in", [...GROUP_TYPES])
+    ),
+    found => onChange(found.docs.map(d => d.data() as GroupRecord)),
+    // The lists that lean on this say less without it, and still show.
+    () => onChange([])
+  )

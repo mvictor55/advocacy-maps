@@ -203,7 +203,11 @@ const generateTestData = (
     ballotQuestions: [],
     numBallotQuestionsWithNewTestimony: 0,
     conferences: [],
-    numConferencesWithNewTestimony: 0
+    numConferencesWithNewTestimony: 0,
+    moves: [],
+    numBillsMoved: 0,
+    numMoreMoves: 0,
+    subIssues: []
   }
 }
 

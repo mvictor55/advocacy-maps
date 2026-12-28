@@ -37,7 +37,9 @@ export const FeatureFlags = z.object({
   billVotes: z.boolean().default(false),
   /** The redesigned legislator profile: section nav, bills with a stage
    * tracker, votes, committees and hearings, campaign finance */
-  legislatorProfileV2: z.boolean().default(false)
+  legislatorProfileV2: z.boolean().default(false),
+  /** Issue pages, which group bills by the hearing they were heard at */
+  issuePages: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -66,7 +68,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: true,
     billPageV2: true,
     billVotes: false,
-    legislatorProfileV2: true
+    legislatorProfileV2: true,
+    issuePages: true
   },
   production: {
     testimonyDiffing: false,
@@ -84,7 +87,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billVotes: false,
-    legislatorProfileV2: false
+    legislatorProfileV2: false,
+    issuePages: false
   },
   test: {
     testimonyDiffing: false,
@@ -102,7 +106,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billVotes: false,
-    legislatorProfileV2: false
+    legislatorProfileV2: false,
+    issuePages: true
   }
 }
 

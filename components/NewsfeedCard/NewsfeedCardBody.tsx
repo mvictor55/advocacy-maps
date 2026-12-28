@@ -3,10 +3,12 @@ import CardBootstrap from "react-bootstrap/Card"
 import { useMediaQuery } from "usehooks-ts"
 import { Col, Row } from "../bootstrap"
 import { Internal } from "components/links"
-import { truncateText } from "components/formatting"
+import { formatBillId, truncateText } from "components/formatting"
+import { issueHref } from "components/issues/catalog"
+import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
-import { CosignOf } from "../Newsfeed/NotificationProps"
+import { CosignOf, SubIssueNews } from "../Newsfeed/NotificationProps"
 
 export const NewsfeedBallotQuestionCardBody = ({
   ballotQuestionId,
@@ -39,6 +41,58 @@ export const NewsfeedBallotQuestionCardBody = ({
           View ballot question
         </Internal>
       )}
+    </CardBootstrap.Body>
+  )
+}
+
+/** News of a sub-issue the reader follows: a new session, new bills, or that
+ * MAPLE closed it. Its name is the card's title. */
+export const NewsfeedSubIssueCardBody = ({
+  court,
+  news,
+  timestamp
+}: {
+  court: number
+  news: SubIssueNews
+  timestamp?: string
+}) => {
+  const { t } = useTranslation("common")
+  const { change, issueId, bills, billCount } = news
+  const more = billCount - bills.length
+  return (
+    <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="mb-2">
+        {change === "closed"
+          ? t(
+              billCount === 0
+                ? "newsfeed.sub_issue.closed_empty"
+                : "newsfeed.sub_issue.closed"
+            )
+          : change === "carried"
+          ? t("newsfeed.sub_issue.carried")
+          : t("newsfeed.sub_issue.added", { count: billCount })}
+      </CardBootstrap.Text>
+      {change !== "closed" && bills.length > 0 && (
+        <ul className="list-unstyled mb-2">
+          {bills.map(({ id, title }) => (
+            <li key={id}>
+              <Internal href={`/bills/${court}/${id}`}>
+                {formatBillId(id)}
+              </Internal>{" "}
+              {shortTitle(title)}
+            </li>
+          ))}
+          {more > 0 && <li>{t("newsfeed.sub_issue.more", { count: more })}</li>}
+        </ul>
+      )}
+      <div className="d-flex flex-wrap justify-content-between column-gap-3">
+        <span className="text-body-secondary small">{timestamp}</span>
+        {change === "closed" && (
+          <Internal href={issueHref(court, issueId)}>
+            {t("newsfeed.sub_issue.issue")}
+          </Internal>
+        )}
+      </div>
     </CardBootstrap.Body>
   )
 }

@@ -1,0 +1,23 @@
+{{!-- What the bills a reader follows did, under what they follow them through.
+  Left out where nothing moved. --}}
+{{#if moves}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      What Moved
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 330px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  <div id="sectionMoves">
+    {{#each moves}}
+      {{> move}}
+    {{/each}}
+  </div>
+  {{#if numMoreMoves}}
+    <p style="font-weight: 600; font-size: 14px; line-height: 150%; color: #3E3E3E; margin: 0 0 12px 0">
+      Bills also moved under {{numMoreMoves}} more of what you follow. Your newsfeed has them all.
+    </p>
+  {{/if}}
+</section>
+{{/if}}

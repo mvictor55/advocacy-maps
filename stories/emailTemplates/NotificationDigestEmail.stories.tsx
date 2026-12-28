@@ -5,7 +5,9 @@ import {
   BillDigest,
   BillResult,
   ConferenceDigest,
+  MovesDigest,
   NotificationEmailDigest,
+  SubIssueNewsDigest,
   UserDigest
 } from "functions/src/notifications/emailTypes"
 import { CONFERENCE_STANCES } from "functions/src/shared/conferences"
@@ -170,6 +172,56 @@ const conferences: ConferenceDigest[] = [
   }
 ]
 
+// Invented steps, on the bills above: many bills in one step, bills in
+// several, and a bill followed on its own.
+const movedBill = ({ billId, billCourt, billName }: BillDigest) => ({
+  billId,
+  billCourt,
+  billName
+})
+const moves: MovesDigest[] = [
+  {
+    name: "Voting access and registration",
+    url: "https://mapletestimony.org/issues",
+    billCount: 15,
+    steps: [
+      {
+        branch: "House",
+        action: "Accompanied a study order, see H9999",
+        bills: bills.slice(0, 3).map(movedBill),
+        moreBills: 11
+      },
+      {
+        branch: "House",
+        action:
+          "Bill reported favorably by committee and referred to the committee on House Ways and Means",
+        bills: bills.slice(3, 4).map(movedBill),
+        moreBills: 0
+      }
+    ],
+    moreSteps: 0
+  },
+  {
+    name: null,
+    url: null,
+    billCount: 1,
+    steps: [
+      {
+        branch: "Senate",
+        action: "Passed to be engrossed",
+        bills: bills.slice(4).map(movedBill),
+        moreBills: 0
+      }
+    ],
+    moreSteps: 0
+  }
+]
+const subIssueNews: SubIssueNewsDigest[] = [
+  { name: "Home insurance", carried: true, closed: false, billCount: 0 },
+  { name: "Public transit", carried: false, closed: false, billCount: 4 },
+  { name: "Lighthouses", carried: false, closed: true, billCount: 0 }
+].map(news => ({ ...news, url: "https://mapletestimony.org/issues" }))
+
 const generateTestData = (
   frequency: Exclude<Frequency, "None">,
   numBills: number,
@@ -192,7 +244,11 @@ const generateTestData = (
     ballotQuestions: [],
     numBallotQuestionsWithNewTestimony: 0,
     conferences: conferences.slice(0, numConferences),
-    numConferencesWithNewTestimony: numConferences
+    numConferencesWithNewTestimony: numConferences,
+    moves: [],
+    numBillsMoved: 0,
+    numMoreMoves: 0,
+    subIssues: []
   }
 }
 
@@ -221,6 +277,13 @@ export const OnlyBills: Story = createDigestStory(
 export const OnlyConferences: Story = createDigestStory(
   generateTestData("Weekly", 0, 0, 2)
 )
+
+export const BillsThatMoved: Story = createDigestStory({
+  ...generateTestData("Weekly", 0, 0),
+  moves,
+  numBillsMoved: 16,
+  subIssues: subIssueNews
+})
 
 export const OnlyUsers: Story = createDigestStory(
   generateTestData("Weekly", 0, 5)

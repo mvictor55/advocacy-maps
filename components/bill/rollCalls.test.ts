@@ -158,7 +158,7 @@ describe("parseRollCallLine", () => {
     expect(parseRollCallLine("Passed to be engrossed", 0)).toBeUndefined()
     // Voice and standing votes are not roll calls.
     expect(
-      parseRollCallLine("Amendment #24 (Tarr) rejected (standing vote 5-10)", 0)
+      parseRollCallLine("Amendment #24 (Rowe) rejected (standing vote 5-10)", 0)
     ).toBeUndefined()
   })
 })
