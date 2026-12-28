@@ -8,8 +8,7 @@ import { Col, Image, Modal, Row, Dropdown } from "../bootstrap"
 import { useFlags } from "../featureFlags"
 import { firestore } from "../firebase"
 import { formatBillId } from "../formatting"
-import * as links from "../links"
-import { billSiteURL, Internal } from "../links"
+import { billSiteURL, Internal, LegislatorLink } from "../links"
 import { LabeledIcon } from "../shared"
 import {
   CommitteeRecommendation,
@@ -64,11 +63,12 @@ function MemberItem({
       idImage={`https://malegislature.gov/Legislators/Profile/170/${member.id}.jpg`}
       mainText={branch}
       subText={
-        <links.External
-          href={`https://malegislature.gov/Legislators/Profile/${member.id}`}
+        <LegislatorLink
+          court={Number(generalCourtNumber)}
+          memberCode={member.id}
         >
           {member.name}
-        </links.External>
+        </LegislatorLink>
       }
     />
   )
@@ -169,6 +169,11 @@ export const HearingSidebar = ({
   const toggleMembers = () => {
     setShowMembers(!showMembers)
   }
+
+  // MAPLE has a page for a legislator on the committee's list of members,
+  // which is drawn from the session's own (see LegislatorLink).
+  const inSession = (memberCode: string) =>
+    members?.some(member => member.id === memberCode) ?? false
 
   const committeeData = useCallback(async () => {
     const committee = await getDoc(
@@ -276,11 +281,13 @@ export const HearingSidebar = ({
                   idImage={`https://malegislature.gov/Legislators/Profile/170/${houseChairperson.MemberCode}.jpg`}
                   mainText={t("house_chair", { ns: "hearing" })}
                   subText={
-                    <links.External
-                      href={`https://malegislature.gov/Legislators/Profile/${houseChairperson.MemberCode}`}
+                    <LegislatorLink
+                      court={Number(generalCourtNumber)}
+                      memberCode={houseChairperson.MemberCode}
+                      known={inSession(houseChairperson.MemberCode)}
                     >
                       {houseChairName}
-                    </links.External>
+                    </LegislatorLink>
                   }
                 />
               )}
@@ -291,11 +298,13 @@ export const HearingSidebar = ({
                   idImage={`https://malegislature.gov/Legislators/Profile/170/${senateChairperson.MemberCode}.jpg`}
                   mainText={t("senate_chair", { ns: "hearing" })}
                   subText={
-                    <links.External
-                      href={`https://malegislature.gov/Legislators/Profile/${senateChairperson.MemberCode}`}
+                    <LegislatorLink
+                      court={Number(generalCourtNumber)}
+                      memberCode={senateChairperson.MemberCode}
+                      known={inSession(senateChairperson.MemberCode)}
                     >
                       {senateChairName}
-                    </links.External>
+                    </LegislatorLink>
                   }
                 />
               )}
@@ -649,6 +658,8 @@ function Vote({
 }) {
   const { t } = useTranslation(["common", "hearing"])
   const [branch, setBranch] = useState<string>("")
+  // Whether MAPLE has the member in the session's list, and so a page.
+  const [known, setKnown] = useState(false)
   const [memberName, setMemberName] = useState<string>("")
   const [party, setParty] = useState<string>("")
 
@@ -662,6 +673,7 @@ function Vote({
     const docData = memberList.data()
 
     setBranch(docData?.content.Branch)
+    setKnown(Boolean(docData))
     setMemberName(docData?.content.Name)
     setParty(docData?.content.Party)
   }, [memberCode])
@@ -675,11 +687,13 @@ function Vote({
       <VoteValue className={`ms-4`}>{t(value, { ns: "hearing" })}</VoteValue>
       <Col className={`d-block justify-content-start `} xs={5}>
         <Row>
-          <links.External
-            href={`https://malegislature.gov/Legislators/Profile/${memberCode}`}
+          <LegislatorLink
+            court={Number(generalCourtNumber)}
+            memberCode={memberCode}
+            known={known}
           >
             {memberName}
-          </links.External>
+          </LegislatorLink>
         </Row>
         <Row className={`ps-4`}>
           <em>{party}</em>

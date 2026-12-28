@@ -46,17 +46,24 @@ export const writtenIssueHead = (
   image: SITE_PICTURE
 })
 
-/** A sub-issue, or a hearing as an issue's page lists it. */
+/** A sub-issue, or a hearing as an issue's page lists it. A hearing a
+ * committee named as its issue is named is not said to be part of itself. */
 export const subIssueHead = (
   { court, name, issue }: { court: number; name: string; issue: string },
   t: TFunction
 ): HeadMeta => ({
   title: name,
-  description: t("head.sub_issue_description", {
-    name,
-    issue,
-    session: sessionYears(court)
-  }),
+  description:
+    name.trim().toLowerCase() === issue.trim().toLowerCase()
+      ? t("head.sub_issue_description_same", {
+          name,
+          session: sessionYears(court)
+        })
+      : t("head.sub_issue_description", {
+          name,
+          issue,
+          session: sessionYears(court)
+        }),
   image: SITE_PICTURE
 })
 

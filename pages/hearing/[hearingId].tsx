@@ -57,7 +57,9 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "common",
       "footer",
       "hearing",
-      "conferences"
+      "conferences",
+      // The name of the hearing's issue (components/hearing/HearingIssueLink.tsx).
+      ...(flags().issuePages ? ["issues"] : [])
     ])
   ])
 
