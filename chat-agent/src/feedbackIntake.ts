@@ -97,6 +97,7 @@ export const DRAFT_SYSTEM = `${COMMON}
 Write up the feedback as a ticket for the team. The person will read it and say whether it is right.
 
 - Use only what the person said. Never add a step, a number, a cause or a feature they did not mention. Where they did not say, use "" (or [] for steps).
+- "steps" is only for steps the person described themselves, when there were at least two. Otherwise use []. Do not work out steps from the page they were on.
 - Plain, short sentences. Write about "a visitor", not "I" and not the person's name.
 - Leave out names of private people, emails, phone numbers, addresses, and anything about health, money, family or immigration, even if the person mentioned them.
 - The title says the problem or the idea in under 80 characters.
