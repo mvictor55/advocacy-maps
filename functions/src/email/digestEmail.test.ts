@@ -29,7 +29,8 @@ const empty: NotificationEmailDigest = {
   moves: [],
   numBillsMoved: 0,
   numMoreMoves: 0,
-  subIssues: []
+  subIssues: [],
+  newNumbers: []
 }
 
 /** The email as it reads, its layout's spaces taken out. */
@@ -103,6 +104,7 @@ describe("digest email, bills that moved", () => {
     const html = render(empty)
     expect(html).not.toContain("What Moved")
     expect(html).not.toContain("Sub-Issues You Follow")
+    expect(html).not.toContain("New Bill Numbers")
   })
 })
 
@@ -136,6 +138,50 @@ describe("digest email, sub-issues", () => {
     // No reason is given that isn't so.
     expect(read({ closed: true, billCount: 4 })).toContain(
       "MAPLE has closed Home insurance. You no longer follow it."
+    )
+  })
+})
+
+describe("digest email, new bill numbers", () => {
+  const news = {
+    name: "An Act to insure old roofs",
+    url: "https://mapletestimony.org/issues/194/insurance/5372/H1",
+    hearing: false,
+    bills: [{ billId: "H40", billCourt: "194" }],
+    moreBills: 0,
+    billCount: 1
+  }
+  const read = (change: Partial<typeof news>) =>
+    text(render({ ...empty, newNumbers: [{ ...news, ...change }] }))
+
+  it("tells of a proposal's new number, and links both", () => {
+    const html = render({ ...empty, newNumbers: [news] })
+    expect(html).toContain(
+      'href="https://mapletestimony.org/issues/194/insurance/5372/H1"'
+    )
+    expect(html).toContain('href="https://mapletestimony.org/bills/194/H40"')
+    expect(text(html)).toContain(
+      "An Act to insure old roofs, a proposal you follow, has moved to H40. You now follow that number too."
+    )
+  })
+
+  it("tells of a hearing's, one or many", () => {
+    const hearing = { name: "Home Insurance", hearing: true }
+    expect(read(hearing)).toContain(
+      "A proposal heard at Home Insurance, a hearing you follow, has moved to H40. You now follow that number too."
+    )
+    expect(
+      read({
+        ...hearing,
+        bills: ["H40", "S50", "S51"].map(billId => ({
+          billId,
+          billCourt: "194"
+        })),
+        moreBills: 2,
+        billCount: 5
+      })
+    ).toContain(
+      "Proposals heard at Home Insurance, a hearing you follow, have moved to H40, S50, S51 and 2 more. You now follow those numbers too."
     )
   })
 })

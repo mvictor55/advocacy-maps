@@ -10,6 +10,7 @@ import {
 import { startOfDay } from "date-fns"
 import {
   BillHistoryUpdateNotificationFields,
+  NewNumbersNotificationFields,
   Profile,
   SubIssueNotificationFields,
   TestimonySubmissionNotificationFields
@@ -23,7 +24,7 @@ import {
   Position,
   UserDigest
 } from "./emailTypes"
-import { digestMoves, digestSubIssues } from "./moves"
+import { digestMoves, digestNewNumbers, digestSubIssues } from "./moves"
 import { prepareHandlebars } from "../email/handlebarsHelpers"
 import { Frequency } from "../auth/types"
 import { ConferencePosition } from "../testimony/types"
@@ -123,7 +124,8 @@ const deliverEmailNotifications = async () => {
         digestData.numBallotQuestionsWithNewTestimony === 0 &&
         digestData.numConferencesWithNewTestimony === 0 &&
         digestData.numBillsMoved === 0 &&
-        digestData.subIssues.length === 0
+        digestData.subIssues.length === 0 &&
+        digestData.newNumbers.length === 0
       ) {
         console.log(
           `No new notifications for ${profileDoc.id} - not sending email`
@@ -188,13 +190,18 @@ export const buildDigestData = async (
 ) => {
   const startDate = getNotificationStartDate(notificationFrequency, now)
 
-  // Bills that moved and news of sub-issues are read only where the switch
-  // is on (environment.ts). Off, this is the query the digest always made,
-  // and the email reports new testimony alone.
+  // Bills that moved, and news of sub-issues, proposals and hearings, are
+  // read only where the switch is on (environment.ts). Off, this is the query
+  // the digest always made, and the email reports new testimony alone.
   const withIssueUpdates = issueUpdatesEnabled()
   const feed = db.collection(`users/${userId}/userNotificationFeed`)
   const notificationsSnapshot = await (withIssueUpdates
-    ? feed.where("notification.type", "in", ["testimony", "bill", "subIssue"])
+    ? feed.where("notification.type", "in", [
+        "testimony",
+        "bill",
+        "subIssue",
+        "newNumbers"
+      ])
     : feed.where("notification.type", "==", "testimony")
   )
     .where("notification.timestamp", ">=", startDate)
@@ -212,6 +219,7 @@ export const buildDigestData = async (
         | TestimonySubmissionNotificationFields["notification"]
         | BillHistoryUpdateNotificationFields["notification"]
         | SubIssueNotificationFields["notification"]
+        | NewNumbersNotificationFields["notification"]
   )
   const moved = notifications.filter(
     (n): n is BillHistoryUpdateNotificationFields["notification"] =>
@@ -220,6 +228,10 @@ export const buildDigestData = async (
   const news = notifications.filter(
     (n): n is SubIssueNotificationFields["notification"] =>
       withIssueUpdates && n.type === "subIssue"
+  )
+  const numbers = notifications.filter(
+    (n): n is NewNumbersNotificationFields["notification"] =>
+      withIssueUpdates && n.type === "newNumbers"
   )
   const testimony = notifications.filter(
     (n): n is TestimonySubmissionNotificationFields["notification"] =>
@@ -372,6 +384,7 @@ export const buildDigestData = async (
       moved.length > 0 ? await getFollowedGroups(userId) : []
     ),
     subIssues: digestSubIssues(news),
+    newNumbers: digestNewNumbers(numbers),
     notificationFrequency,
     startDate: startDate.toDate(),
     endDate: now.toDate(),

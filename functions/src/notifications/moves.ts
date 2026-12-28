@@ -1,7 +1,13 @@
 import { GroupRecord, groupName, groupPath, groupThrough } from "../shared"
-import { MovedStep, MovesDigest, SubIssueNewsDigest } from "./emailTypes"
+import {
+  MovedStep,
+  MovesDigest,
+  NewNumbersDigest,
+  SubIssueNewsDigest
+} from "./emailTypes"
 import {
   BillHistoryUpdateNotificationFields,
+  NewNumbersNotificationFields,
   SubIssueNotificationFields
 } from "./types"
 
@@ -115,3 +121,22 @@ export const digestSubIssues = (
       closed: change === "closed",
       billCount
     }))
+
+/** News of the proposals and hearings that moved to new bill numbers, the
+ * latest first. */
+export const digestNewNumbers = (
+  notifications: NewNumbersNotificationFields["notification"][]
+): NewNumbersDigest[] =>
+  [...notifications]
+    .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
+    .map(({ group, header, court, path, bills, billCount }) => {
+      const shown = bills.slice(0, BILLS_SHOWN)
+      return {
+        name: header,
+        url: SITE + path,
+        hearing: group === "hearing",
+        bills: shown.map(({ id }) => ({ billId: id, billCourt: court })),
+        moreBills: Math.max(0, billCount - shown.length),
+        billCount
+      }
+    })

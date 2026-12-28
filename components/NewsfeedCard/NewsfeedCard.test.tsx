@@ -105,6 +105,61 @@ describe("NewsfeedCard", () => {
     ).toHaveAttribute("href", "/issues/195/housing")
   })
 
+  it("tells of a followed proposal's new bill numbers, and links it and them", () => {
+    render(
+      <NewsfeedCard
+        bodyText=""
+        court="194"
+        header="An Act to insure old roofs"
+        newNumbers={{
+          group: "thread",
+          path: "/issues/194/insurance/5372/H1",
+          bills: [{ id: "H40", title: "An Act to insure roofs of any age" }],
+          billCount: 2
+        }}
+        timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
+        type="newNumbers"
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: "Insure old roofs" })
+    ).toHaveAttribute("href", "/issues/194/insurance/5372/H1")
+    expect(screen.getByRole("link", { name: "H.40" })).toHaveAttribute(
+      "href",
+      "/bills/194/H40"
+    )
+    expect(screen.getByText("Insure roofs of any age")).toBeInTheDocument()
+    expect(
+      screen.getByText("newsfeed.new_numbers.proposal")
+    ).toBeInTheDocument()
+    expect(screen.getByText("newsfeed.new_numbers.more")).toBeInTheDocument()
+  })
+
+  it("tells of a followed hearing's, under the hearing's name", () => {
+    render(
+      <NewsfeedCard
+        bodyText=""
+        court="194"
+        header="Matters concerning home insurance"
+        newNumbers={{
+          group: "hearing",
+          path: "/issues/194/insurance/5372",
+          bills: [{ id: "S50", title: "" }],
+          billCount: 1
+        }}
+        timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
+        type="newNumbers"
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: "Home insurance" })
+    ).toHaveAttribute("href", "/issues/194/insurance/5372")
+    expect(screen.getByText("newsfeed.new_numbers.hearing")).toBeInTheDocument()
+    expect(
+      screen.queryByText("newsfeed.new_numbers.more")
+    ).not.toBeInTheDocument()
+  })
+
   it("renders ballot-question updates with the follow reason and destination link", () => {
     render(
       <NewsfeedCard

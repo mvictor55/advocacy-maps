@@ -439,9 +439,20 @@ followed hearing both hold stays until neither is followed.
 - Each morning a job (`functions/src/subIssues`) adds the bills placed under a
   sub-issue to what its followers follow, and tells them. In a new session it
   moves each follower of a hearing to the sub-issue drawn from it, once.
+- The same job then does as much for the followers of a proposal and of a
+  hearing (`updateProposalFollowers.ts`): where the record leads from a bill
+  they follow it by to a number they do not have, by the lineage threads use
+  (`functions/src/shared/lineage.ts`), it follows that number for them and
+  tells them, in their newsfeed and their email. It reads forward from the
+  numbers a follower's own record has, so it adds the numbers the proposal
+  moved to and not the other bills a new draft took in. A number MAPLE has no
+  copy of yet waits for the day it has one.
+- Nobody is told of one number twice. Where a proposal and its hearing both
+  gain it, the proposal brings the news and the hearing takes the number
+  quietly. Where a sub-issue is given a number a followed proposal or hearing
+  already holds, or the other way round, the second says nothing.
 - A follower who opens the page after it has gained a number is brought up to
-  date there too. Nothing else adds the numbers a proposal or a hearing's bills
-  move to while the follower is away.
+  date there too.
 - The profile's Following tab lists sub-issues, hearings and proposals first.
   The bills that came with them are counted under "Bills I Follow", not listed:
   a hearing can hold fifty (`useFollowedGroups.ts`).
@@ -458,8 +469,10 @@ followed hearing both hold stays until neither is followed.
 Two things are behind one setting, `ISSUE_UPDATES`
 (`issueUpdatesEnabled` in `functions/src/environment.ts`):
 
-- the bills that moved, and news of followed sub-issues, in the email digests;
-- the daily job that keeps the followers of sub-issues up to date.
+- the bills that moved, and news of followed sub-issues, proposals and
+  hearings, in the email digests;
+- the daily job that keeps the followers of sub-issues, proposals and hearings
+  up to date.
 
 They are on only where the project's settings file says `ISSUE_UPDATES=on`.
 With any other value, or none, the digests report new testimony alone, exactly

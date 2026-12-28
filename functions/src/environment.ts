@@ -5,9 +5,9 @@ export const isProduction = () =>
 
 /**
  * The server-side switch for what MAPLE 3.0 sends to followers: bills that
- * moved, and news of sub-issues, in the email digests
+ * moved, and news of sub-issues, proposals and hearings, in the email digests
  * (notifications/deliverNotifications.ts), and the daily job that keeps the
- * followers of sub-issues up to date (subIssues/updateSubIssueFollowers.ts).
+ * followers of sub-issues, proposals and hearings up to date (subIssues/).
  * The website's feature flags do not reach the functions, so these have
  * their own.
  *

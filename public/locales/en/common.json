@@ -198,6 +198,14 @@
       "closed": "MAPLE has closed this sub-issue. You no longer follow it.",
       "closed_empty": "MAPLE has closed this sub-issue, because it had no bills this session. You no longer follow it.",
       "issue": "See the rest of the issue"
+    },
+    "new_numbers": {
+      "proposal_one": "This proposal has moved to a new bill number. You now follow that number too.",
+      "proposal_other": "This proposal has moved to {{count}} new bill numbers. You now follow those numbers too.",
+      "hearing_one": "A proposal heard at this hearing has moved to a new bill number. You now follow that number too.",
+      "hearing_other": "Proposals heard at this hearing have moved to {{count}} new bill numbers. You now follow those numbers too.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more"
     }
   },
   "notInCommittee": "Bill not currently in committee",

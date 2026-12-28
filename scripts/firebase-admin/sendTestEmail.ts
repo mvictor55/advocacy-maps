@@ -207,7 +207,8 @@ const generateTestData = (
     moves: [],
     numBillsMoved: 0,
     numMoreMoves: 0,
-    subIssues: []
+    subIssues: [],
+    newNumbers: []
   }
 }
 

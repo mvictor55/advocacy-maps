@@ -6,6 +6,7 @@ import {
   BillResult,
   ConferenceDigest,
   MovesDigest,
+  NewNumbersDigest,
   NotificationEmailDigest,
   SubIssueNewsDigest,
   UserDigest
@@ -222,6 +223,28 @@ const subIssueNews: SubIssueNewsDigest[] = [
   { name: "Lighthouses", carried: false, closed: true, billCount: 0 }
 ].map(news => ({ ...news, url: "https://mapletestimony.org/issues" }))
 
+const newNumbers: NewNumbersDigest[] = [
+  {
+    name: "An Act to expand the use of career and academic plans",
+    url: "https://mapletestimony.org/issues",
+    hearing: false,
+    bills: [{ billId: "H9001", billCourt: "194" }],
+    moreBills: 0,
+    billCount: 1
+  },
+  {
+    name: "Voting access and registration",
+    url: "https://mapletestimony.org/issues",
+    hearing: true,
+    bills: ["H9002", "S9003", "S9004"].map(billId => ({
+      billId,
+      billCourt: "194"
+    })),
+    moreBills: 2,
+    billCount: 5
+  }
+]
+
 const generateTestData = (
   frequency: Exclude<Frequency, "None">,
   numBills: number,
@@ -248,7 +271,8 @@ const generateTestData = (
     moves: [],
     numBillsMoved: 0,
     numMoreMoves: 0,
-    subIssues: []
+    subIssues: [],
+    newNumbers: []
   }
 }
 
@@ -282,7 +306,8 @@ export const BillsThatMoved: Story = createDigestStory({
   ...generateTestData("Weekly", 0, 0),
   moves,
   numBillsMoved: 16,
-  subIssues: subIssueNews
+  subIssues: subIssueNews,
+  newNumbers
 })
 
 export const OnlyUsers: Story = createDigestStory(

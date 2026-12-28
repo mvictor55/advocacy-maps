@@ -65,6 +65,18 @@ export type SubIssueNewsDigest = {
   closed: boolean
   billCount: number
 }
+/** A proposal or a hearing that moved to new bill numbers, which the reader
+ * now follows too. */
+export type NewNumbersDigest = {
+  name: string
+  url: string
+  /** A hearing, whose proposals moved; a proposal otherwise. */
+  hearing: boolean
+  bills: { billId: string; billCourt: string }[] // cap of 3
+  moreBills: number
+  /** How many numbers there were, shown or not. */
+  billCount: number
+}
 export type NotificationEmailDigest = {
   notificationFrequency: Frequency
   startDate: Date
@@ -82,6 +94,7 @@ export type NotificationEmailDigest = {
   /** The things followed with moved bills that are past the cap. */
   numMoreMoves: number
   subIssues: SubIssueNewsDigest[]
+  newNumbers: NewNumbersDigest[]
 }
 
 type ConferenceUpdateRow = {

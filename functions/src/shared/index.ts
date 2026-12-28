@@ -1,5 +1,6 @@
 export * from "./conferences"
 export * from "./constants"
 export * from "./followedGroups"
+export * from "./lineage"
 export * from "./names"
 export * from "./subIssues"

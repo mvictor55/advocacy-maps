@@ -58,7 +58,7 @@ The following cloud functions are involved in the notification process:
    - Sends notifications to users who have a `notificationFrequency` of 'daily' and whose `nextDigestAt` is less than or equal to the current time.
    - Populates the `emails` collection with a notification document.
    - Prefixes digest subjects with `DEV: ` outside the production Firebase project.
-   - Reports new testimony. Where `ISSUE_UPDATES=on` is set for the project (`functions/.env.<project>`; see `docs/issue-pages.md`), it also reports the bills that moved (`moves.ts`) and news of followed sub-issues. Bills are listed under the proposal, hearing or sub-issue the reader follows them through, and those that took the same step are listed together.
+   - Reports new testimony. Where `ISSUE_UPDATES=on` is set for the project (`functions/.env.<project>`; see `docs/issue-pages.md`), it also reports the bills that moved (`moves.ts`), news of followed sub-issues, and the new bill numbers that followed proposals and hearings moved to. Bills are listed under the proposal, hearing or sub-issue the reader follows them through, and those that took the same step are listed together.
 
 4. **cleanUpNotifications**:
 
@@ -68,6 +68,7 @@ The following cloud functions are involved in the notification process:
 
 5. **updateSubIssueFollowers** (`functions/src/subIssues`):
    - Runs each morning before the digests. Adds newly placed bills to what a sub-issue's followers follow, moves followers of a hearing to its sub-issue in a new session, and tells followers when a sub-issue is closed.
+   - Then (`updateProposalFollowers.ts`) follows, for the followers of a proposal or a hearing, the new bill numbers it moved to, and tells them once.
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.
 
 ### Database Collections

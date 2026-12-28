@@ -9,6 +9,7 @@ import footer from "./footer.handlebars"
 import header from "./header.handlebars"
 import move from "./moves/move.handlebars"
 import moves from "./moves/moves.handlebars"
+import newNumbers from "./moves/newNumbers.handlebars"
 import newsFeedLink from "./newsFeedLink.handlebars"
 import noUpdates from "./noUpdates.handlebars"
 import subIssues from "./moves/subIssues.handlebars"
@@ -27,6 +28,7 @@ export const partials = {
   header,
   move,
   moves,
+  newNumbers,
   newsFeedLink,
   noUpdates,
   subIssues,

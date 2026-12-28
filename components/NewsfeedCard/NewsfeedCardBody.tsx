@@ -8,7 +8,11 @@ import { issueHref } from "components/issues/catalog"
 import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
-import { CosignOf, SubIssueNews } from "../Newsfeed/NotificationProps"
+import {
+  CosignOf,
+  NewNumbersNews,
+  SubIssueNews
+} from "../Newsfeed/NotificationProps"
 
 export const NewsfeedBallotQuestionCardBody = ({
   ballotQuestionId,
@@ -93,6 +97,46 @@ export const NewsfeedSubIssueCardBody = ({
           </Internal>
         )}
       </div>
+    </CardBootstrap.Body>
+  )
+}
+
+/** News of a proposal or a hearing the reader follows: it moved to new bill
+ * numbers, which they now follow too. Its name is the card's title. */
+export const NewsfeedNewNumbersCardBody = ({
+  court,
+  news,
+  timestamp
+}: {
+  court: number
+  news: NewNumbersNews
+  timestamp?: string
+}) => {
+  const { t } = useTranslation("common")
+  const { group, bills, billCount } = news
+  const more = billCount - bills.length
+  return (
+    <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="mb-2">
+        {t(
+          group === "hearing"
+            ? "newsfeed.new_numbers.hearing"
+            : "newsfeed.new_numbers.proposal",
+          { count: billCount }
+        )}
+      </CardBootstrap.Text>
+      <ul className="list-unstyled mb-2">
+        {bills.map(({ id, title }) => (
+          <li key={id}>
+            <Internal href={`/bills/${court}/${id}`}>
+              {formatBillId(id)}
+            </Internal>{" "}
+            {shortTitle(title)}
+          </li>
+        ))}
+        {more > 0 && <li>{t("newsfeed.new_numbers.more", { count: more })}</li>}
+      </ul>
+      <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>
   )
 }

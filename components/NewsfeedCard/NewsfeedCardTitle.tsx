@@ -5,7 +5,12 @@ import { usePublicProfile } from "components/db"
 import { formatBillId } from "components/formatting"
 import { Internal } from "components/links"
 import { hearingHref } from "components/issues/catalog"
-import type { SubIssueNews } from "../Newsfeed/NotificationProps"
+import { shortName } from "components/issues/hearingNames"
+import { shortTitle } from "components/issues/shortTitle"
+import type {
+  NewNumbersNews,
+  SubIssueNews
+} from "../Newsfeed/NotificationProps"
 
 interface NewsfeedCardTitleProps {
   authorUid?: string
@@ -20,6 +25,9 @@ interface NewsfeedCardTitleProps {
   /** The proposal or sub-issue the reader follows the bill through */
   followedThrough?: string
   header?: string
+  /** Set on news of a proposal or hearing the reader follows, whose name is
+   * `header` */
+  newNumbers?: NewNumbersNews
   subheader?: string
   /** Set on news of a sub-issue the reader follows, whose name is `header` */
   subIssue?: SubIssueNews
@@ -49,6 +57,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
     isBallotQuestionMatch,
     isConferenceMatch,
     isUserMatch,
+    newNumbers,
     subheader,
     subIssue,
     type,
@@ -67,11 +76,12 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           cosigned={cosigned}
           court={court}
           header={header}
+          newNumbers={newNumbers}
           subheader={subheader}
           subIssue={subIssue}
           type={type}
         />
-        {isNewsfeed && !subIssue ? (
+        {isNewsfeed && !subIssue && !newNumbers ? (
           <CardTitleFollowing
             billId={billId}
             conferenceName={conferenceName}
@@ -109,6 +119,7 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
       )
     case "bill":
     case "subIssue":
+    case "newNumbers":
       return (
         <div className="justify-content-middle d-flex flex-column align-items-center">
           <img
@@ -132,6 +143,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
     cosigned,
     court,
     header,
+    newNumbers,
     subheader,
     subIssue,
     type
@@ -202,8 +214,18 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
         <CardBootstrap.Title
           className={`align-items-start fs-6 lh-sm mb-1 text-secondary`}
         >
-          {/* A closed sub-issue has no page. */}
-          {subIssue && subIssue.change !== "closed" ? (
+          {/* A proposal goes by its bill's title, a hearing by its name, each
+              as the profile's Following tab shortens it. A closed sub-issue
+              has no page. */}
+          {newNumbers ? (
+            <Internal href={newNumbers.path}>
+              <strong>
+                {newNumbers.group === "thread"
+                  ? shortTitle(header ?? "")
+                  : shortName(header ?? "")}
+              </strong>
+            </Internal>
+          ) : subIssue && subIssue.change !== "closed" ? (
             <Internal
               href={hearingHref(
                 Number(court),

@@ -588,14 +588,72 @@ describe("buildDigestData — bills that moved", () => {
     )
   })
 
-  it("asks the feed for movement and sub-issue news too", async () => {
+  it("asks the feed for movement, sub-issue news and new numbers too", async () => {
     const feed = setup([], [])
     await buildDigestData("uid1", now as any, "Weekly")
     expect(feed.where).toHaveBeenCalledWith("notification.type", "in", [
       "testimony",
       "bill",
-      "subIssue"
+      "subIssue",
+      "newNumbers"
     ])
+  })
+
+  const newNumbers = {
+    type: "newNumbers",
+    group: "thread",
+    header: "An Act to insure old roofs",
+    bodyText: "",
+    court: "194",
+    path: "/issues/194/insurance/5372/H1",
+    bills: ["H40", "S50", "S51", "S52"].map(id => ({ id, title: "" })),
+    billCount: 4,
+    timestamp: at("2025-02-27"),
+    delivered: false
+  }
+
+  it("tells of the numbers a followed proposal or hearing moved to", async () => {
+    setup(
+      [
+        {
+          ...newNumbers,
+          group: "hearing",
+          header: "Home Insurance",
+          path: "/issues/194/insurance/5372",
+          bills: [{ id: "S60", title: "" }],
+          billCount: 1,
+          timestamp: at("2025-02-26")
+        },
+        newNumbers
+      ],
+      []
+    )
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    // The latest first, a few numbers named and the rest counted.
+    expect(result.newNumbers).toEqual([
+      {
+        name: "An Act to insure old roofs",
+        url: "https://mapletestimony.org/issues/194/insurance/5372/H1",
+        hearing: false,
+        bills: ["H40", "S50", "S51"].map(billId => ({
+          billId,
+          billCourt: "194"
+        })),
+        moreBills: 1,
+        billCount: 4
+      },
+      {
+        name: "Home Insurance",
+        url: "https://mapletestimony.org/issues/194/insurance/5372",
+        hearing: true,
+        bills: [{ billId: "S60", billCourt: "194" }],
+        moreBills: 0,
+        billCount: 1
+      }
+    ])
+    expect(result.numBillsMoved).toBe(0)
   })
 
   describe("with the switch off", () => {
@@ -639,7 +697,8 @@ describe("buildDigestData — bills that moved", () => {
             [
               testimony,
               move("H1", "Passed to be engrossed", "2025-02-27"),
-              subIssueNews
+              subIssueNews,
+              newNumbers
             ],
             [homeInsurance]
           )
@@ -661,6 +720,7 @@ describe("buildDigestData — bills that moved", () => {
           expect(result.numBillsMoved).toBe(0)
           expect(result.numMoreMoves).toBe(0)
           expect(result.subIssues).toEqual([])
+          expect(result.newNumbers).toEqual([])
           expect(mockDb.collection).not.toHaveBeenCalledWith(
             "users/uid1/activeTopicSubscriptions"
           )

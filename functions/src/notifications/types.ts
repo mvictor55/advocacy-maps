@@ -133,6 +133,30 @@ export interface SubIssueNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
+/** News of a proposal or a hearing the reader follows
+ * (subIssues/updateProposalFollowers.ts): it has moved to new bill numbers,
+ * which they now follow too. */
+export interface NewNumbersNotificationFields {
+  uid: string
+  notification: {
+    type: "newNumbers"
+    /** What they follow that moved: a proposal (a thread) or a hearing. */
+    group: "thread" | "hearing"
+    /** Its name. */
+    header: string
+    bodyText: string
+    court: string
+    /** Its page on the site. */
+    path: string
+    /** The first few numbers it moved to, and how many there were. */
+    bills: { id: string; title: string }[]
+    billCount: number
+    timestamp: FirebaseFirestore.Timestamp
+    delivered: boolean
+  }
+  createdAt: FirebaseFirestore.Timestamp
+}
+
 export interface Profile {
   email?: string
   notificationFrequency?: Frequency
