@@ -85,6 +85,21 @@
     "peopleSaying": "What people are saying...",
     "browseTestimony": "Browse All Testimony"
   },
+  "followOnTestify": {
+    "proposal": {
+      "box": "Follow this proposal, to hear when it moves",
+      "following": "You follow this proposal, so MAPLE will tell you when it moves.",
+      "followed": "You now follow this proposal. MAPLE will tell you when it moves, even under a new bill number.",
+      "failed": "MAPLE couldn't follow the proposal for you. You can follow it from its page."
+    },
+    "bill": {
+      "box": "Follow this bill, to hear when it moves",
+      "following": "You follow this bill, so MAPLE will tell you when it moves.",
+      "followed": "You now follow this bill. MAPLE will tell you when it moves.",
+      "failed": "MAPLE couldn't follow the bill for you. You can follow it from its page."
+    },
+    "stop": "See what you follow, or stop following"
+  },
   "reportModal": {
     "character_count": "{{count}}/{{limit}} characters",
     "reportTestimony": "Report Testimony",

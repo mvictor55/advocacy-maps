@@ -60,6 +60,11 @@ export const FeatureFlags = z.object({
   /** Cosign someone's testimony on a bill. Cloud Functions accept one only
    * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
   billCosigns: z.boolean().default(false),
+  /** On the last step of testifying on a bill, and in the cosign form, a box
+   * already ticked that follows the proposal
+   * (components/publish/useFollowOnTestify.ts). Needs notifications; with
+   * issuePages off, it follows the bill alone. */
+  followOnTestify: z.boolean().default(false),
   /** A letter several people sent word for word is listed once, with how many
    * sent it and who, on the redesigned bill page and the issue pages
    * (components/testimony/formLetters.ts) */
@@ -126,6 +131,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: true,
     districtProfile: true,
     billCosigns: true,
+    followOnTestify: true,
     signInResume: true,
     plainHearingMenuLabel: true,
     issueNeeds: true,
@@ -158,6 +164,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: false,
     districtProfile: false,
     billCosigns: false,
+    followOnTestify: false,
     signInResume: false,
     plainHearingMenuLabel: false,
     issueNeeds: false,
@@ -190,6 +197,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorAddressLookup: false,
     districtProfile: false,
     billCosigns: false,
+    followOnTestify: false,
     signInResume: false,
     plainHearingMenuLabel: false,
     issueNeeds: false,
