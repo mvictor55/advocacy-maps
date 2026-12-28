@@ -9,7 +9,7 @@ import { useFlags } from "../featureFlags"
 
 /* The cards side by side in the large dialog (lg, 800px from 992px); one above
    the other below that, where the dialog is 500px or the phone's width. */
-const CardRow = styled.div`
+const CardRow = styled.div<{ $three: boolean }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
@@ -19,6 +19,14 @@ const CardRow = styled.div`
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     grid-template-columns: none;
+
+    /* Three across leave no room for the title beside its icon, so it goes
+       under it. */
+    && .card-head {
+      ${p =>
+        p.$three &&
+        "flex-direction: column; align-items: flex-start; gap: 0.75rem;"}
+    }
   }
 `
 
@@ -70,6 +78,7 @@ export const StyledButton = styled(Button)`
      (profile-individual-white.svg). */
   .card-head img,
   .org-icon {
+    flex: none;
     width: 48px;
     height: 48px;
   }
@@ -153,7 +162,7 @@ export default function ProfileTypeModal({
         <Col md={12} className="mx-auto">
           <Stack gap={2} direction="vertical">
             <h2>{t("registerAs")}</h2>
-            <CardRow>
+            <CardRow $three={legislators}>
               <StyledButton
                 type="button"
                 variant="secondary"

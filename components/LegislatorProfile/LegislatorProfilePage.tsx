@@ -121,6 +121,7 @@ export function LegislatorProfilePage({
     const q = query(
       collection(firestore, "profiles"),
       where("memberId", "==", memberCode),
+      where("role", "==", "legislator"),
       where("public", "==", true),
       limit(1)
     )

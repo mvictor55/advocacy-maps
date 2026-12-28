@@ -77,8 +77,10 @@ const isPublic = (profile: Profile | undefined, role: Role) => {
     case "pendingUpgrade":
     case "pendingLegislator":
     case "admin":
-    case "legislator":
       return false
+    // A legislator's account is there to speak to constituents, and their
+    // page only shows a public profile.
+    case "legislator":
     case "organization":
       return true
     case "user":

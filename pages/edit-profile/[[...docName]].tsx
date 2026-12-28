@@ -39,5 +39,6 @@ export const getStaticProps = createGetStaticTranslationProps([
   "editProfile",
   "profile",
   "footer",
+  "legislatorClaim",
   "testimony"
 ])

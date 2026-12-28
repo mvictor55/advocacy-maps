@@ -4,6 +4,7 @@ import { db, auth } from "../firebase"
 import { z } from "zod"
 import { checkRequestZod, checkAuth } from "../common"
 import { setRole } from "../auth"
+import { checkLegislatorSignup } from "../legislatorClaims/checkSignup"
 import { signupProfile } from "./signupProfile"
 
 const CreateProfileRequest = z.object({
@@ -27,8 +28,18 @@ export const finishSignupV2 = onCall(async (request: CallableRequest) => {
   if (requestedRole === "organization") {
     await setRole({ role: "organization", auth, db, uid, newProfile })
   } else if (requestedRole === "pendingLegislator") {
-    await setRole({ role: "pendingLegislator", auth, db, uid, newProfile })
-    await db.doc(`/claimedMemberCodes/${newProfile.memberCode}`).set({ uid })
+    // The account's own address, not the one the browser sent.
+    const email = await checkLegislatorSignup(
+      { db, auth },
+      { uid, memberId: newProfile.memberId }
+    )
+    await setRole({
+      role: "pendingLegislator",
+      auth,
+      db,
+      uid,
+      newProfile: { ...newProfile, email }
+    })
   } else {
     await setRole({ role: "user", auth, db, uid, newProfile })
   }

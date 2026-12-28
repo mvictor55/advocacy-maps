@@ -1,4 +1,5 @@
 import { firestore } from "components/firebase"
+import { LegislatorClaimBanner } from "components/legislatorClaim"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { FollowContext, OrgFollowStatus } from "components/shared/FollowContext"
 import { collectionGroup, getDocs, query, where } from "firebase/firestore"
@@ -109,6 +110,7 @@ export function ProfilePage(profileprops: {
   return (
     <FollowContext.Provider value={{ followStatus, setFollowStatus }}>
       {isPendingUpgrade && isCurrentUser && <PendingUpgradeBanner />}
+      {isCurrentUser && <LegislatorClaimBanner />}
       {["user", "admin"].includes(role) && isCurrentUser ? (
         <>
           <PageBanner>

@@ -36,6 +36,11 @@ export {
   buildMemberBillSummaries
 } from "./members"
 export { completePhoneVerificationV2, finishSignupV2 } from "./profile"
+export {
+  answerLegislatorClaimLink,
+  readLegislatorClaimLink,
+  requestLegislatorClaim
+} from "./legislatorClaims"
 export { checkSearchIndexVersion, searchHealthCheck } from "./search"
 export {
   deleteCosignsOfDeletedTestimony,

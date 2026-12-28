@@ -9,6 +9,7 @@ import {
   WithRecord,
   useListContext,
   useListController,
+  useNotify,
   useRefresh
 } from "react-admin"
 
@@ -18,7 +19,7 @@ import {
 } from "components/api/upgrade-org"
 import {
   acceptLegislatorRequest,
-  rejectLegislatorRequest
+  removeLegislatorAccount
 } from "components/api/upgrade-legislator"
 import { Profile } from "components/db"
 import { Internal } from "components/links"
@@ -27,6 +28,7 @@ import { ButtonGroup } from "@mui/material"
 import { Role } from "components/auth"
 import { createFakeOrg } from "components/moderation"
 import { loremIpsum } from "lorem-ipsum"
+import { currentGeneralCourt } from "functions/src/shared"
 import { nanoid } from "nanoid"
 
 const UserRoleToolBar = () => {
@@ -147,6 +149,14 @@ export function InnerListProfiles({
   const { clearUpdating, getJustUpdated, setIsJustUpdated } = tracking
   const { filterValues, setFilters } = useListController()
   const refresh = useRefresh()
+  const notify = useNotify()
+  const { data: listed } = useListContext()
+
+  /** How many of the accounts listed are asking for this legislator's page. */
+  const requestsFor = (memberId: string) =>
+    listed?.filter(
+      d => d.role === "pendingLegislator" && d.memberId === memberId
+    ).length ?? 0
 
   const getBGHighlight = (record: RaRecord) => {
     if (record.role === "pendingUpgrade") return "lightyellow"
@@ -172,20 +182,17 @@ export function InnerListProfiles({
     refresh()
   }
 
-  async function handleAcceptLegislator(record: any) {
-    setIsJustUpdated(record.id)
-    await acceptLegislatorRequest(record.id)
+  async function changeLegislator(
+    record: any,
+    change: (userId: string) => Promise<void>
+  ) {
+    try {
+      await change(record.id)
+      setIsJustUpdated(record.id)
+    } catch (err) {
+      notify((err as Error).message, { type: "error" })
+    }
     clearUpdating()
-    filterValues["role"] === "pendingLegislator" &&
-      setFilters({ role: "legislator" }, [])
-    refresh()
-  }
-
-  async function handleRejectLegislator(record: any) {
-    setIsJustUpdated(record.id)
-    await rejectLegislatorRequest(record.id)
-    clearUpdating()
-    filterValues["role"] === "pendingLegislator" && setFilters({}, [])
     refresh()
   }
 
@@ -204,7 +211,27 @@ export function InnerListProfiles({
       <TextField source="contactInfo.publicEmail" label="email" />
       <TextField source="contactInfo.publicPhone" label="phone" />
       <TextField source="contactInfo.website" label="website" />
-      <TextField source="memberCode" label="memberCode" />
+      <WithRecord
+        label="legislator"
+        render={(record: Profile & RaRecord) => {
+          if (!record.memberId) return <></>
+          const requests = requestsFor(record.memberId)
+          return (
+            <>
+              <Internal
+                href={`/legislators/${currentGeneralCourt}/${record.memberId}`}
+              >
+                {record.memberId}
+              </Internal>
+              {/* The address the account signed up with. */}
+              <div>{record.email}</div>
+              {record.role === "pendingLegislator" && requests > 1 && (
+                <div>{requests} requests for this legislator</div>
+              )}
+            </>
+          )
+        }}
+      />
       <WithRecord
         render={(record: Profile & RaRecord) => {
           return (
@@ -242,14 +269,29 @@ export function InnerListProfiles({
                 <Button
                   label="approve"
                   variant="outlined"
-                  onClick={async () => await handleAcceptLegislator(record)}
+                  onClick={() =>
+                    changeLegislator(record, acceptLegislatorRequest)
+                  }
                 />
                 <Button
                   label="reject"
                   variant="outlined"
-                  onClick={async () => await handleRejectLegislator(record)}
+                  onClick={() =>
+                    changeLegislator(record, removeLegislatorAccount)
+                  }
                 />
               </div>
+            )
+          }
+          if (record.role === "legislator") {
+            return (
+              <Button
+                label="take page back"
+                variant="outlined"
+                onClick={() =>
+                  changeLegislator(record, removeLegislatorAccount)
+                }
+              />
             )
           }
           return <div></div>

@@ -13,7 +13,8 @@ import {
 import TermsOfServiceModal from "./TermsOfServiceModal"
 import { useTranslation } from "next-i18next"
 import { Search } from "../legislatorSearch"
-import { useClaimedMemberCodes, useMemberSearch } from "../db/members"
+import { useMemberSearch } from "../db/members"
+import { isStateHouseEmail } from "functions/src/legislatorClaims/stateHouseEmail"
 import { ProfileMember } from "../db"
 
 export default function LegislatorSignUpModal({
@@ -47,13 +48,13 @@ export default function LegislatorSignUpModal({
     useCreateLegislatorWithEmailAndPassword()
 
   const { index } = useMemberSearch()
-  const { claimedCodes } = useClaimedMemberCodes()
 
-  const memberIndex = useMemo(() => {
-    const all = [...(index?.representatives ?? []), ...(index?.senators ?? [])]
-    if (!claimedCodes) return all
-    return all.filter(m => !claimedCodes.has(m.MemberCode))
-  }, [index, claimedCodes])
+  // Everyone, whether or not an account already manages their page: a name
+  // missing from the list would look like a mistake. The claim says so later.
+  const memberIndex = useMemo(
+    () => [...(index?.representatives ?? []), ...(index?.senators ?? [])],
+    [index]
+  )
 
   const { t } = useTranslation("auth")
 
@@ -70,31 +71,24 @@ export default function LegislatorSignUpModal({
 
   const onSubmit = handleSubmit(newUser => {
     if (!selectedMember) {
-      setMemberError(
-        t("legislatorRequired") ?? "Please select your legislator profile."
-      )
+      setMemberError(t("legislatorRequired").toString())
       return
     }
     setMemberError(undefined)
     const promise = createLegislatorWithEmailAndPassword.execute({
       ...newUser,
-      memberCode: selectedMember.id
+      memberId: selectedMember.id
     })
     promise.then(onSuccessfulSubmit).catch(() => {})
   })
 
   async function handleContinueClick() {
-    if (!selectedMember) {
-      setMemberError(
-        t("legislatorRequired") ?? "Please select your legislator profile."
-      )
-      return
-    }
-    setMemberError(undefined)
+    // Both, so every field that needs fixing says so at once.
     const isValid = await trigger()
-    if (isValid) {
-      setTosStep("reading")
-    }
+    setMemberError(
+      selectedMember ? undefined : t("legislatorRequired").toString()
+    )
+    if (isValid && selectedMember) setTosStep("reading")
   }
 
   useEffect(() => {
@@ -136,16 +130,20 @@ export default function LegislatorSignUpModal({
 
               <Stack gap={3} className="mb-4">
                 <Input
-                  label={t("email") ?? "Email"}
+                  label={t("stateHouseEmail")}
                   type="email"
+                  help={errors.email ? undefined : t("stateHouseEmailNote")}
                   {...register("email", {
-                    required: t("emailIsRequired") ?? "An email is required."
+                    required: t("emailIsRequired") ?? "An email is required.",
+                    validate: value =>
+                      isStateHouseEmail(value) ||
+                      t("stateHouseEmailRequired").toString()
                   })}
                   error={errors.email?.message}
                 />
 
                 <Input
-                  label={t("fullName") ?? "Full Name"}
+                  label={t("yourFullName")}
                   type="text"
                   {...register("fullName", {
                     validate: value =>

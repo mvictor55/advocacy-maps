@@ -15,7 +15,7 @@ export function signupProfile(
     orgCategories,
     notificationFrequency,
     email,
-    memberCode,
+    memberId,
     public: isPublic
   } = (data ?? {}) as Partial<Profile>
 
@@ -23,7 +23,7 @@ export function signupProfile(
     requestedRole === "organization"
       ? { fullName, email, orgCategories }
       : requestedRole === "pendingLegislator"
-      ? { fullName, email, memberCode }
+      ? { fullName, notificationFrequency, email, memberId }
       : { fullName, notificationFrequency, email, public: isPublic }
 
   return omitBy(fields, isUndefined)

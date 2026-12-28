@@ -5,6 +5,13 @@ import { ensureAdminAuthenticated } from "../../../components/server-api/middlew
 
 // Import the setRole function directly to avoid pulling in other cloud function dependencies.
 import { setRole } from "functions/src/auth/setRole"
+import {
+  becomeLegislator,
+  legislatorOf,
+  recordClaim,
+  removeLegislator
+} from "functions/src/legislatorClaims/claims"
+import { currentGeneralCourt } from "functions/src/shared"
 
 /**
  * Routes for changes to user
@@ -34,8 +41,7 @@ const ROLES = [
   "admin", // Can do anything, set in the db manually for now
   "pendingUpgrade", // Sign up as org, admin has to manually upgrade
   "organization", // An upgraded organization approved by an admin
-  "pendingLegislator", // Sign up as legislator, admin has to manually approve
-  "legislator" // An approved legislator account
+  "legislator" // Approved to manage a legislator's page
 ] as const
 
 const BodySchema = z.object({
@@ -70,21 +76,19 @@ async function patch(req: NextApiRequest, res: NextApiResponse) {
   try {
     const user = await auth.getUser(uid)
 
-    // When rejecting a pending legislator request, release their claimed member code
-    if (role === "user") {
-      const profileSnap = await db.doc(`/profiles/${uid}`).get()
-      const memberCode = profileSnap.data()?.memberCode
-      if (memberCode) {
-        await db.doc(`/claimedMemberCodes/${memberCode}`).delete()
-      }
-    }
+    const profile = (await db.doc(`/profiles/${uid}`).get()).data()
+    const current: string | undefined = profile?.role
 
-    await setRole({
-      uid: user.uid,
-      role,
-      auth,
-      db
-    })
+    if (role === "legislator") {
+      const refusal = await approveLegislator(uid, user.emailVerified, profile)
+      if (refusal) return res.status(409).json({ error: refusal })
+    } else if (current === "pendingLegislator" || current === "legislator") {
+      // Turning down a request, or taking the page back from an account.
+      await removeLegislator({ db, auth }, uid)
+      if (role !== "user") await setRole({ uid, role, auth, db })
+    } else {
+      await setRole({ uid, role, auth, db })
+    }
 
     return res.status(200).json({
       data: user
@@ -95,4 +99,32 @@ async function patch(req: NextApiRequest, res: NextApiResponse) {
       error: "User doesn't exist."
     })
   }
+}
+
+/** Gives the account the page it asked for. Returns why not, if it can't. */
+async function approveLegislator(
+  uid: string,
+  emailVerified: boolean,
+  profile: { [field: string]: any } | undefined
+): Promise<string | undefined> {
+  const memberId: string | undefined = profile?.memberId ?? undefined
+  if (profile?.role !== "pendingLegislator" || !memberId) {
+    return "This account hasn't asked for a legislator's page."
+  }
+  if (!emailVerified) {
+    return "This account hasn't verified its email address yet."
+  }
+  const member = await legislatorOf(db, memberId)
+  if (!member) return "That legislator isn't in the current session."
+  const status = await recordClaim(db, {
+    memberId,
+    uid,
+    court: currentGeneralCourt,
+    via: "admin",
+    requestedBy: profile.fullName
+  })
+  if (status === "taken") {
+    return "Another account already manages this legislator's page. Remove it first."
+  }
+  await becomeLegislator({ db, auth }, { uid, memberId, name: member.name })
 }
