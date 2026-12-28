@@ -18,6 +18,7 @@ import { fetchAhead } from "./ahead"
 import BillVoices from "./BillVoices"
 import type { Seats } from "./closeToHome"
 import FollowPicker from "./FollowPicker"
+import { issueHref } from "components/issues/catalog"
 import { isIssue, IssueKey, issueOf } from "./issues"
 import StepLoading, { Shape } from "./StepLoading"
 import type { LegislatorLookupResult } from "components/legislatorLookup"
@@ -556,6 +557,9 @@ export type GuidedSignUpViewProps = {
   legislators?: TourLegislator[]
   /** Whether the hearings page is on, to link to it at the end. */
   showHearings?: boolean
+  /** The chosen issue's own page, where the issue pages are on: where the
+   * tour's end leads a person who chose no bill. */
+  issuePage?: string
   /** Whether the address lookup is on: the tour then asks where a person
    * lives before showing bills, and the pickers have the lookup above them. */
   addressLookup?: boolean
@@ -604,6 +608,7 @@ export function GuidedSignUpView({
   followPicker,
   legislators = [],
   showHearings = false,
+  issuePage,
   addressLookup = false,
   today
 }: GuidedSignUpViewProps) {
@@ -1513,6 +1518,17 @@ export function GuidedSignUpView({
                       </Actions>
                       <p className="note">{t("done.newTab")}</p>
                     </>
+                  ) : issuePage ? (
+                    <>
+                      <p className="lead-text">
+                        {t("done.findInIssue", { issue: issueName })}
+                      </p>
+                      <Actions className="mt-0">
+                        <Internal href={issuePage} className="btn btn-primary">
+                          {t("done.toIssue", { issue: issueName })}
+                        </Internal>
+                      </Actions>
+                    </>
                   ) : (
                     <>
                       <p className="lead-text">{t("done.findBill")}</p>
@@ -1536,8 +1552,8 @@ export function GuidedSignUpView({
               )}
               <h3 className="subheading">{t("done.next")}</h3>
               <LinkList>
-                {/* Whichever of the bill's page and the topic's bills is not
-                    already the page's button. */}
+                {/* Whichever of the bill's page, the issue's and the topic's
+                    bills is not already the page's button. */}
                 {!authenticated && billHref && (
                   <li>
                     <Internal href={billHref} {...newTab}>
@@ -1545,7 +1561,14 @@ export function GuidedSignUpView({
                     </Internal>
                   </li>
                 )}
-                {(!authenticated || billHref) && (
+                {issuePage && (!authenticated || billHref) && (
+                  <li>
+                    <Internal href={issuePage}>
+                      {t("done.toIssue", { issue: issueName })}
+                    </Internal>
+                  </li>
+                )}
+                {(!authenticated || billHref || issuePage) && (
                   <li>
                     <Internal href={billsHref}>{billsLabel}</Internal>
                   </li>
@@ -2013,6 +2036,9 @@ export function GuidedSignUp() {
         ) : null
       }
       showHearings={hearingsAndTranscriptions}
+      issuePage={
+        issuePages && issue ? issueHref(currentGeneralCourt, issue) : undefined
+      }
       addressLookup={legislatorAddressLookup}
     />
   )

@@ -37,6 +37,13 @@
     "hearing_bills_other": "{{count}} bills",
     "orgs": "Users I Follow",
     "your_followers": "Your Followers",
+    "nothing": {
+      "title": "You Aren't Following Anything Yet",
+      "what": "Follow what you care about and MAPLE tells you when it changes. Press Follow on the page of a bill, a hearing or a proposal, or on the profile of a person or organization. Here is where to find them:",
+      "issues": "Issues, with their hearings and proposals",
+      "bills": "Bills",
+      "people": "Testimony, and the people and organizations who gave it"
+    },
     "unfollow": "Unfollow",
     "follow": "Follow",
     "follower_info_disclaimer": "Names and follower counts are not publicly available; only visible to you."
