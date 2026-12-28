@@ -47,5 +47,23 @@ export type Profile = {
   /** For a legislator account, whose page it is: the member code. */
   memberId?: string | null
   website?: string
+  /** A legislator's statement and priorities, written by their office. Read
+   * them with `readOwnWords` and `readPriorities`
+   * (components/LegislatorProfile/priorities.ts). */
   inTheirOwnWords?: string
+  priorityOneIcon?: string
+  priorityOneName?: string
+  priorityOneText?: string
+  priorityTwoIcon?: string
+  priorityTwoName?: string
+  priorityTwoText?: string
+  priorityThreeIcon?: string
+  priorityThreeName?: string
+  priorityThreeText?: string
+  priorityFourIcon?: string
+  priorityFourName?: string
+  priorityFourText?: string
+  priorityFiveIcon?: string
+  priorityFiveName?: string
+  priorityFiveText?: string
 }

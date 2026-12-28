@@ -14,7 +14,8 @@ const config = {
     customExportConditions: ["node", "node-addons"]
   },
   moduleNameMapper: {
-    "^components/(.*)$": "<rootDir>/components/$1"
+    "^components/(.*)$": "<rootDir>/components/$1",
+    "^public/(.*)$": "<rootDir>/public/$1"
   },
   // Blocks real network access; see the file for details
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"]

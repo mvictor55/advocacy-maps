@@ -15,6 +15,10 @@ import { Profile, ProfileMember, SocialLinks, ContactInfo } from "./types"
 import { cleanSocialLinks, cleanOrgURL } from "./urlCleanup"
 import { updateUserDisplayNameTestimonies } from "../testimony/updateUserTestimonies"
 import { IconType } from "components/LegislatorProfile/TabComponents/PrioritiesTab"
+import {
+  Priority,
+  priorityFields
+} from "components/LegislatorProfile/priorities"
 
 export type ProfileHook = ReturnType<typeof useProfile>
 
@@ -39,6 +43,7 @@ type ProfileState = {
   updatingPriorityTwoText: boolean
   updatingPriorityThreeIcon: boolean
   updatingPriorityThreeText: boolean
+  updatingPriorities: boolean
   profile: Profile | undefined
 }
 
@@ -85,6 +90,7 @@ export function useProfile() {
         updatingPriorityTwoText: false,
         updatingPriorityThreeIcon: false,
         updatingPriorityThreeText: false,
+        updatingPriorities: false,
         profile
       }
     )
@@ -256,7 +262,7 @@ export function useProfile() {
         if (uid) {
           dispatch({ updatingPriorityThreeIcon: true })
           await updatePriorityThreeIcon(uid, priorityThreeIcon)
-          dispatch({ updatingPriorityTwoIcon: false })
+          dispatch({ updatingPriorityThreeIcon: false })
         }
       },
       updatePriorityThreeText: async (priorityThreeText: string) => {
@@ -264,6 +270,20 @@ export function useProfile() {
           dispatch({ updatingPriorityThreeText: true })
           await updatePriorityThreeText(uid, priorityThreeText)
           dispatch({ updatingPriorityThreeText: false })
+        }
+      },
+      /** Saves the statement and every priority in one write. */
+      updatePriorities: async (
+        inTheirOwnWords: string,
+        priorities: Partial<Priority>[]
+      ) => {
+        if (uid) {
+          dispatch({ updatingPriorities: true })
+          try {
+            await updatePriorities(uid, inTheirOwnWords, priorities)
+          } finally {
+            dispatch({ updatingPriorities: false })
+          }
         }
       }
     }),
@@ -447,6 +467,18 @@ function updatePriorityThreeText(uid: string, priorityThreeText: string) {
   return setDoc(
     profileRef(uid),
     { priorityThreeText: priorityThreeText ?? deleteField() },
+    { merge: true }
+  )
+}
+
+function updatePriorities(
+  uid: string,
+  inTheirOwnWords: string,
+  priorities: Partial<Priority>[]
+) {
+  return setDoc(
+    profileRef(uid),
+    priorityFields(inTheirOwnWords, priorities, deleteField()),
     { merge: true }
   )
 }

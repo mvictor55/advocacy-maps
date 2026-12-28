@@ -1,12 +1,23 @@
 import { useTranslation } from "next-i18next"
-import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
+import { useState } from "react"
+import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import styled from "styled-components"
 
-import { Col, Form, Row } from "../../bootstrap"
-import { ProfileHook, useProfile } from "../../db"
-import Input from "../../forms/Input"
-import { SubmitButton, TabBlock } from "../LegislatorComponents"
+import { Button, Col, Form, Row } from "../../bootstrap"
+import { useProfile } from "../../db"
+import { TabBlock } from "../LegislatorComponents"
+import {
+  ENFORCE_MIN_PRIORITIES,
+  isFilled,
+  MAX_OWN_WORDS,
+  MAX_PRIORITIES,
+  MAX_PRIORITY_NAME,
+  MAX_PRIORITY_TEXT,
+  MIN_PRIORITIES,
+  Priority,
+  readOwnWords,
+  readPriorities
+} from "../priorities"
 
 import { useAuth } from "components/auth"
 
@@ -58,32 +69,58 @@ const SVG_MAP = {
 
 export type IconType = keyof typeof SVG_MAP
 
-type ProfilePriorities = {
-  inTheirOwnWords?: string
-  priorityOneIcon?: IconType
-  priorityOneText?: string
-  priorityTwoIcon?: IconType
-  priorityTwoText?: string
-  priorityThreeIcon?: IconType
-  priorityThreeText?: string
+/** Each topic icon's name, as a key in the `common` wording file. */
+const ICON_LABELS: Record<IconType, string> = {
+  commerce: "bill.icon.commerce",
+  crime: "bill.icon.crime_and_law_enforcement",
+  economics: "bill.icon.economics_and_public_finance",
+  education: "bill.icon.education",
+  emergency: "bill.icon.emergency_management",
+  energy: "bill.icon.energy",
+  environment: "bill.icon.environmental_protection",
+  families: "bill.icon.families",
+  fda: "bill.icon.food_drugs_and_alcohol",
+  government: "bill.icon.government_operations_and_elections",
+  healthcare: "bill.icon.healthcare",
+  housing: "bill.icon.housing_and_community_development",
+  immigrants: "bill.icon.immigrants_and_foreign_nationals",
+  labor: "bill.icon.labor_and_employment",
+  law: "bill.icon.law_and_judiciary",
+  publicResources: "bill.icon.public_and_natural_resources",
+  social: "bill.icon.social_services",
+  sports: "bill.icon.sports_and_recreation",
+  taxation: "bill.icon.taxation",
+  technology: "bill.icon.technology_and_communications",
+  transportation: "bill.icon.transportation_and_public_works"
 }
 
-type UpdateProfilePriorities = {
-  inTheirOwnWords: string
-  priorityOneIcon: IconType
-  priorityOneText: string
-  priorityTwoIcon: IconType
-  priorityTwoText: string
-  priorityThreeIcon: IconType
-  priorityThreeText: string
+function isIcon(key: string): key is IconType {
+  return key in SVG_MAP
 }
 
-type Props = {
-  profile: ProfilePriorities
-  actions: ProfileHook
-  uid?: string
-  setFormUpdated?: any
-  className?: string
+/** Shown for a priority that has a name but no topic icon. */
+function GenericIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 21V4h11l-2 4 2 4H6"
+        stroke="#1a3185"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function PriorityIcon({ icon }: { icon: string }) {
+  return isIcon(icon) ? SVG_MAP[icon] : <GenericIcon />
 }
 
 const IconBlock = styled.div`
@@ -95,6 +132,7 @@ const IconBlock = styled.div`
   align-items: center;
   justify-content: center;
   margin-bottom: 8px;
+  flex: none;
 `
 
 const PriorityBlock = styled(TabBlock)`
@@ -108,6 +146,8 @@ const PriorityBlockAlt = styled(TabBlock)`
   border-radius: 8px;
   padding: 14px;
   border-top: 3px solid #1a3185;
+  height: 100%;
+  margin-bottom: 0;
 `
 
 const PriorityDesc = styled.div`
@@ -117,6 +157,8 @@ const PriorityDesc = styled.div`
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 `
 
 const PriorityTitle = styled.div`
@@ -142,6 +184,7 @@ const PriorityTitleAlt2 = styled.div`
   font-weight: 700;
   color: #0b0a3e;
   margin-bottom: 3px;
+  overflow-wrap: anywhere;
 
   &::first-letter {
     text-transform: uppercase;
@@ -153,440 +196,445 @@ const PriorityWords = styled.div`
   color: #212529;
   line-height: 1.75;
   font-style: italic;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 `
 
-function MenuOptions() {
-  const { t } = useTranslation("common")
+const PriorityNote = styled.p`
+  font-size: 12px;
+  color: #6c757d;
+  margin: 10px 0 0;
+`
+
+const EmptyBlock = styled(TabBlock)`
+  padding: 24px 16px;
+  text-align: center;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0b0a3e;
+    margin: 0 0 6px;
+  }
+
+  p {
+    font-size: 14px;
+    color: #495057;
+    margin: 0 auto;
+    max-width: 46ch;
+  }
+`
+
+const PriorityFieldset = styled.fieldset`
+  border: 1px var(--maple-card-outline, #b8c0c9) solid;
+  border-top: 3px solid #1a3185;
+  border-radius: 8px;
+  background: #fff;
+  padding: 14px;
+  margin-bottom: 10px;
+
+  legend {
+    float: none;
+    width: auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b0a3e;
+    margin: 0;
+  }
+`
+
+/** How the page is being looked at: read while the claim loads, by a visitor
+ * to an unclaimed or a claimed page, or by the legislator whose page it is. */
+export type PrioritiesViewer = "loading" | "unclaimed" | "visitor" | "owner"
+
+/**
+ * The legislator's statement and priorities as visitors see them, with a
+ * plain empty state for each viewer when there is nothing yet.
+ */
+export function PrioritiesView({
+  words,
+  priorities,
+  viewer,
+  title,
+  onEdit
+}: {
+  words: string
+  priorities: Priority[]
+  viewer: PrioritiesViewer
+  /** "Rep. Lastname", for the empty states. */
+  title: string
+  onEdit?: () => void
+}) {
+  const { t } = useTranslation("legislators")
+  const { t: tCommon } = useTranslation("common")
+  const empty = !words && priorities.length === 0
+
+  if (viewer === "loading") {
+    return (
+      <EmptyBlock>
+        <p>{t("priorities.loading")}</p>
+      </EmptyBlock>
+    )
+  }
+
+  if (viewer === "unclaimed") {
+    return (
+      <EmptyBlock>
+        <h3>{t("priorities.unclaimed", { title })}</h3>
+        <p>{t("priorities.unclaimedDetail")}</p>
+      </EmptyBlock>
+    )
+  }
+
+  if (empty && viewer === "owner") {
+    return (
+      <EmptyBlock>
+        <h3>{t("priorities.ownerEmptyTitle")}</h3>
+        <p>{t("priorities.ownerEmpty")}</p>
+        <Button className="mt-3" onClick={onEdit}>
+          {t("priorities.add")}
+        </Button>
+      </EmptyBlock>
+    )
+  }
+
+  if (empty) {
+    return (
+      <EmptyBlock>
+        <p>{t("priorities.empty", { title })}</p>
+      </EmptyBlock>
+    )
+  }
 
   return (
     <>
-      <option value="" disabled>
-        {t("bill.icon.selectMenu")}
-      </option>
-      <option value="commerce">{t("bill.icon.commerce")}</option>
-      <option value="crime">{t("bill.icon.crime_and_law_enforcement")}</option>
-      <option value="economics">
-        {t("bill.icon.economics_and_public_finance")}
-      </option>
-      <option value="education">{t("bill.icon.education")}</option>
-      <option value="emergency">{t("bill.icon.emergency_management")}</option>
-      <option value="energy">{t("bill.icon.energy")}</option>
-      <option value="environment">
-        {t("bill.icon.environmental_protection")}
-      </option>
-      <option value="families">{t("bill.icon.families")}</option>
-      <option value="fda">{t("bill.icon.food_drugs_and_alcohol")}</option>
-      <option value="government">
-        {t("bill.icon.government_operations_and_elections")}
-      </option>
-      <option value="healthcare">{t("bill.icon.healthcare")}</option>
-      <option value="housing">
-        {t("bill.icon.housing_and_community_development")}
-      </option>
-      <option value="immigrants">
-        {t("bill.icon.immigrants_and_foreign_nationals")}
-      </option>
-      <option value="labor">{t("bill.icon.labor_and_employment")}</option>
-      <option value="law">{t("bill.icon.law_and_judiciary")}</option>
-      <option value="publicResources">
-        {t("bill.icon.public_and_natural_resources")}
-      </option>
-      <option value="social">{t("bill.icon.social_services")}</option>
-      <option value="sports">{t("bill.icon.sports_and_recreation")}</option>
-      <option value="taxation">{t("bill.icon.taxation")}</option>
-      <option value="technology">
-        {t("bill.icon.technology_and_communications")}
-      </option>
-      <option value="transportation">
-        {t("bill.icon.transportation_and_public_works")}
-      </option>
+      {viewer === "owner" && (
+        <div className="d-flex justify-content-end mb-2">
+          <Button variant="outline-secondary" size="sm" onClick={onEdit}>
+            {t("priorities.edit")}
+          </Button>
+        </div>
+      )}
+
+      {words && (
+        <PriorityBlock>
+          <PriorityTitle className="my-1">{t("inTheirOwnWords")}</PriorityTitle>
+          <PriorityWords>
+            <span>&ldquo;</span>
+            {words}
+            <span>&rdquo;</span>
+          </PriorityWords>
+        </PriorityBlock>
+      )}
+
+      {priorities.length > 0 && (
+        <>
+          <PriorityTitleAlt>{t("keyPriorities")}</PriorityTitleAlt>
+          <Row as="ul" className="g-2 list-unstyled mb-0">
+            {priorities.map((p, i) => (
+              <Col as="li" md="4" sm="6" key={i}>
+                <PriorityBlockAlt>
+                  <IconBlock>
+                    <PriorityIcon icon={p.icon} />
+                  </IconBlock>
+                  <PriorityTitleAlt2>
+                    {p.name ||
+                      (isIcon(p.icon) ? tCommon(ICON_LABELS[p.icon]) : "")}
+                  </PriorityTitleAlt2>
+                  <PriorityDesc>{p.text}</PriorityDesc>
+                </PriorityBlockAlt>
+              </Col>
+            ))}
+          </Row>
+        </>
+      )}
+
+      <PriorityNote>{t("priorities.note", { title })}</PriorityNote>
     </>
   )
 }
 
-async function updatePriorities(
-  { actions }: Props,
-  data: UpdateProfilePriorities
-) {
-  const {
-    updateInTheirOwnWords,
-    updatePriorityOneIcon,
-    updatePriorityOneText,
-    updatePriorityTwoIcon,
-    updatePriorityTwoText,
-    updatePriorityThreeIcon,
-    updatePriorityThreeText
-  } = actions
+type FormValues = { inTheirOwnWords: string; priorities: Priority[] }
 
-  await updateInTheirOwnWords(data.inTheirOwnWords)
-  await updatePriorityOneIcon(data.priorityOneIcon)
-  await updatePriorityOneText(data.priorityOneText)
-  await updatePriorityTwoIcon(data.priorityTwoIcon)
-  await updatePriorityTwoText(data.priorityTwoText)
-  await updatePriorityThreeIcon(data.priorityThreeIcon)
-  await updatePriorityThreeText(data.priorityThreeText)
+const BLANK: Priority = { icon: "", name: "", text: "" }
+
+/**
+ * One form for the statement and all the priorities, saved together. It
+ * starts with three priorities and can grow to five.
+ */
+export function PrioritiesForm({
+  words,
+  priorities,
+  onSave,
+  onCancel
+}: {
+  words: string
+  priorities: Priority[]
+  onSave: (inTheirOwnWords: string, priorities: Priority[]) => Promise<void>
+  onCancel: () => void
+}) {
+  const { t } = useTranslation("legislators")
+  const { t: tCommon } = useTranslation("common")
+  const [failed, setFailed] = useState(false)
+  const [tooFew, setTooFew] = useState(false)
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting }
+  } = useForm<FormValues>({
+    defaultValues: {
+      inTheirOwnWords: words,
+      priorities: [
+        ...priorities,
+        ...Array.from(
+          { length: Math.max(0, MIN_PRIORITIES - priorities.length) },
+          () => BLANK
+        )
+      ]
+    }
+  })
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "priorities"
+  })
+  const current = useWatch({ control, name: "priorities" })
+
+  const onSubmit = handleSubmit(async values => {
+    setFailed(false)
+    setTooFew(false)
+    let valid = true
+    values.priorities.forEach((p, i) => {
+      if (!isFilled(p)) return
+      if (!p.name.trim() && !isIcon(p.icon)) {
+        setError(`priorities.${i}.name`, {
+          message: t("priorities.form.nameRequired")
+        })
+        valid = false
+      }
+      if (!p.text.trim()) {
+        setError(`priorities.${i}.text`, {
+          message: t("priorities.form.textRequired")
+        })
+        valid = false
+      }
+    })
+    if (
+      ENFORCE_MIN_PRIORITIES &&
+      values.priorities.filter(isFilled).length < MIN_PRIORITIES
+    ) {
+      setTooFew(true)
+      valid = false
+    }
+    if (!valid) return
+    try {
+      await onSave(values.inTheirOwnWords, values.priorities)
+    } catch {
+      setFailed(true)
+    }
+  })
+
+  return (
+    <Form onSubmit={onSubmit} noValidate>
+      <PriorityBlock>
+        <Form.Group controlId="priorities-own-words">
+          <Form.Label as={PriorityTitle}>
+            {t("priorities.form.words")}
+          </Form.Label>
+          <Form.Control
+            as="textarea"
+            rows={5}
+            maxLength={MAX_OWN_WORDS}
+            placeholder={t("priorities.form.wordsPlaceholder")}
+            {...register("inTheirOwnWords")}
+          />
+          <Form.Text>
+            {t("priorities.form.wordsHelp", { max: MAX_OWN_WORDS })}
+          </Form.Text>
+        </Form.Group>
+      </PriorityBlock>
+
+      <PriorityTitleAlt>{t("keyPriorities")}</PriorityTitleAlt>
+      <p className="small text-body-secondary mb-2">
+        {t("priorities.form.countHint")}
+      </p>
+
+      {fields.map((field, i) => {
+        const nameError = errors.priorities?.[i]?.name?.message
+        const textError = errors.priorities?.[i]?.text?.message
+        return (
+          <PriorityFieldset key={field.id}>
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <legend>
+                {t("priorities.form.priority", { number: i + 1 })}
+              </legend>
+              {fields.length > MIN_PRIORITIES && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="p-0"
+                  onClick={() => remove(i)}
+                >
+                  {t("priorities.form.remove")}
+                </Button>
+              )}
+            </div>
+
+            <Row className="g-2">
+              <Col md="5">
+                <Form.Group controlId={`priority-${i}-icon`}>
+                  <Form.Label className="small mb-1">
+                    {t("priorities.form.topic")}
+                  </Form.Label>
+                  <div className="d-flex align-items-center gap-2">
+                    <IconBlock className="mb-0">
+                      <PriorityIcon icon={current?.[i]?.icon ?? ""} />
+                    </IconBlock>
+                    <Form.Select {...register(`priorities.${i}.icon`)}>
+                      <option value="">{t("priorities.form.noTopic")}</option>
+                      {Object.entries(ICON_LABELS).map(([key, label]) => (
+                        <option key={key} value={key}>
+                          {tCommon(label)}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </div>
+                </Form.Group>
+              </Col>
+              <Col md="7">
+                <Form.Group controlId={`priority-${i}-name`}>
+                  <Form.Label className="small mb-1">
+                    {t("priorities.form.name")}
+                  </Form.Label>
+                  <Form.Control
+                    maxLength={MAX_PRIORITY_NAME}
+                    placeholder={t("priorities.form.namePlaceholder")}
+                    isInvalid={Boolean(nameError)}
+                    {...register(`priorities.${i}.name`)}
+                  />
+                  <Form.Control.Feedback type="invalid">
+                    {nameError}
+                  </Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+              <Col xs="12">
+                <Form.Group controlId={`priority-${i}-text`}>
+                  <Form.Label className="small mb-1">
+                    {t("priorities.form.text")}
+                  </Form.Label>
+                  <Form.Control
+                    as="textarea"
+                    rows={3}
+                    maxLength={MAX_PRIORITY_TEXT}
+                    placeholder={t("priorities.form.textPlaceholder")}
+                    isInvalid={Boolean(textError)}
+                    {...register(`priorities.${i}.text`)}
+                  />
+                  <Form.Control.Feedback type="invalid">
+                    {textError}
+                  </Form.Control.Feedback>
+                  <Form.Text>
+                    {t("priorities.form.textHelp", { max: MAX_PRIORITY_TEXT })}
+                  </Form.Text>
+                </Form.Group>
+              </Col>
+            </Row>
+          </PriorityFieldset>
+        )
+      })}
+
+      {fields.length < MAX_PRIORITIES && (
+        <Button
+          variant="outline-secondary"
+          size="sm"
+          className="mb-3"
+          onClick={() => append(BLANK)}
+        >
+          {t("priorities.form.addAnother")}
+        </Button>
+      )}
+
+      {tooFew && (
+        <p className="text-danger small" role="alert">
+          {t("priorities.form.tooFew")}
+        </p>
+      )}
+      {failed && (
+        <p className="text-danger small" role="alert">
+          {t("priorities.form.failed")}
+        </p>
+      )}
+
+      <div className="d-flex gap-2">
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? t("priorities.form.saving")
+            : t("priorities.form.save")}
+        </Button>
+        <Button variant="link" onClick={onCancel} disabled={isSubmitting}>
+          {t("priorities.form.cancel")}
+        </Button>
+      </div>
+    </Form>
+  )
 }
 
 export function PrioritiesTab({
-  court,
+  claimed,
   legislatorData,
   legislatorId,
-  memberCode
+  title
 }: {
-  court: number
+  /** Whether the page is claimed; `undefined` while that is being read. */
+  claimed?: boolean
   legislatorData: any[]
   legislatorId: string
-  memberCode: string
+  /** "Rep. Lastname", for the empty states. */
+  title: string
 }) {
   const { user } = useAuth()
-  const uid = user?.uid
-
-  let pageOwner = false
-  if (uid === legislatorId) {
-    pageOwner = true
-  }
-
   const userResult = useProfile()
+  const [editing, setEditing] = useState(false)
 
-  if (userResult.profile && pageOwner) {
-    // the user is the legislator who owns this page
-    // therefore they get edit privledges
+  // The legislator whose page this is can edit it. They see their own
+  // profile as it is now, so a save shows without reloading the page.
+  const pageOwner = Boolean(user?.uid && user.uid === legislatorId)
+  const profile =
+    pageOwner && userResult.profile ? userResult.profile : legislatorData[0]
+  const words = readOwnWords(profile)
+  const priorities = readPriorities(profile)
+
+  if (pageOwner && editing) {
     return (
-      <EditablePriorities
-        actions={userResult}
-        court={court}
-        memberCode={memberCode}
-        profile={userResult.profile}
+      <PrioritiesForm
+        words={words}
+        priorities={priorities}
+        onSave={async (inTheirOwnWords, list) => {
+          await userResult.updatePriorities(inTheirOwnWords, list)
+          setEditing(false)
+        }}
+        onCancel={() => setEditing(false)}
       />
     )
   }
 
-  // the user is not the legislator who owns this page
-  // therefore they get read-only privledges
-  return <ReadonlyPriorities legislatorData={legislatorData} />
-}
-
-function EditablePriorities({
-  actions,
-  court,
-  memberCode,
-  profile
-}: {
-  actions: ProfileHook
-  court: number
-  memberCode: string
-  profile: ProfilePriorities
-}) {
-  const {
-    register,
-    formState: { errors, isDirty },
-    handleSubmit
-  } = useForm<UpdateProfilePriorities>()
-  const {
-    inTheirOwnWords,
-    priorityOneIcon,
-    priorityOneText,
-    priorityTwoIcon,
-    priorityTwoText,
-    priorityThreeIcon,
-    priorityThreeText
-  }: ProfilePriorities = profile
-  const [formUpdated, setFormUpdated] = useState(false)
-  const { t } = useTranslation("legislators")
-
-  const currentOneOption = priorityOneIcon || "commerce"
-  const currentTwoOption = priorityTwoIcon || "commerce"
-  const currentThreeOption = priorityThreeIcon || "commerce"
-  const [selectedOneOption, setSelectedOneOption] = useState<IconType>(
-    priorityOneIcon ? priorityOneIcon : "commerce"
-  )
-  const [selectedTwoOption, setSelectedTwoOption] = useState<IconType>(
-    priorityTwoIcon ? priorityTwoIcon : "commerce"
-  )
-  const [selectedThreeOption, setSelectedThreeOption] = useState<IconType>(
-    priorityThreeIcon ? priorityThreeIcon : "commerce"
-  )
-
-  const handleOneChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedOneOption(e.target.value as IconType)
-  }
-  const handleTwoChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedTwoOption(e.target.value as IconType)
-  }
-  const handleThreeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedThreeOption(e.target.value as IconType)
-  }
-
-  const onSubmit = handleSubmit(async update => {
-    await updatePriorities({ profile, actions }, update)
-    location.assign(`/legislators/${court}/${memberCode}`)
-    setFormUpdated(false)
-  })
-
-  useEffect(() => {
-    setFormUpdated(isDirty)
-  }, [isDirty, setFormUpdated])
-
   return (
-    <>
-      <PriorityBlock>
-        <Form onSubmit={onSubmit}>
-          <div className={`d-flex justify-content-between`}>
-            <PriorityTitle className={`align-self-center d-inline my-1`}>
-              {t("inTheirOwnWords")}
-            </PriorityTitle>
-
-            <SubmitButton
-              type="submit"
-              className={`btn btn-primary d-inline m-1 w-auto`}
-              disabled={!formUpdated}
-            >
-              {t("submit")}
-            </SubmitButton>
-          </div>
-
-          <Input
-            as="textarea"
-            {...register("inTheirOwnWords")}
-            style={{ fontSize: "11px", height: "10rem" }}
-            className="mt-3"
-            label={t("editWords")}
-            defaultValue={inTheirOwnWords ? inTheirOwnWords : t("addWords")}
-          />
-        </Form>
-      </PriorityBlock>
-
-      <PriorityTitleAlt>{t("keyPriorities")}</PriorityTitleAlt>
-
-      <PriorityBlockAlt>
-        <Form onSubmit={onSubmit}>
-          <div className="d-flex justify-content-between">
-            <PriorityTitle className={`align-self-center d-inline my-1`}>
-              {t("selectIconAndText")}
-              {t("priorityOne")}
-            </PriorityTitle>
-
-            <SubmitButton
-              type="submit"
-              className={`btn btn-primary d-inline m-1 w-auto`}
-            >
-              {t("submit")}
-            </SubmitButton>
-          </div>
-
-          <div className="mb-2">
-            {SVG_MAP[currentOneOption]} {t("currentIcon")}
-          </div>
-
-          <div className="d-flex align-items-center justify-content-between">
-            <div className="me-3 text-nowrap">
-              {SVG_MAP[selectedOneOption]} {t("selectedIcon")}
-            </div>
-
-            <select
-              className="form-select"
-              {...register("priorityOneIcon")}
-              id="choices"
-              value={selectedOneOption}
-              onChange={handleOneChange}
-              required
-            >
-              <MenuOptions />
-            </select>
-          </div>
-
-          <div>
-            <Input
-              as="textarea"
-              {...register("priorityOneText")}
-              style={{ fontSize: "11px", height: "10rem" }}
-              className="mt-2"
-              label={"Edit Text:"}
-              defaultValue={priorityOneText ? priorityOneText : t("addWords")}
-            />
-          </div>
-        </Form>
-      </PriorityBlockAlt>
-
-      <PriorityBlockAlt>
-        <Form onSubmit={onSubmit}>
-          <div className="d-flex justify-content-between">
-            <PriorityTitle className={`align-self-center d-inline my-1`}>
-              {t("selectIconAndText")}
-              {t("priorityTwo")}
-            </PriorityTitle>
-
-            <SubmitButton
-              type="submit"
-              className={`btn btn-primary d-inline m-1 w-auto`}
-            >
-              {t("submit")}
-            </SubmitButton>
-          </div>
-
-          <div className="mb-2">
-            {SVG_MAP[currentTwoOption]} {t("currentIcon")}
-          </div>
-
-          <div className="d-flex align-items-center justify-content-between">
-            <div className="me-3 text-nowrap">
-              {SVG_MAP[selectedTwoOption]} {t("selectedIcon")}
-            </div>
-
-            <select
-              className="form-select"
-              {...register("priorityTwoIcon")}
-              id="choices"
-              value={selectedTwoOption}
-              onChange={handleTwoChange}
-              required
-            >
-              <MenuOptions />
-            </select>
-          </div>
-
-          <div>
-            <Input
-              as="textarea"
-              {...register("priorityTwoText")}
-              style={{ fontSize: "11px", height: "10rem" }}
-              className="mt-2"
-              label={"Edit Text:"}
-              defaultValue={priorityTwoText ? priorityTwoText : t("addWords")}
-            />
-          </div>
-        </Form>
-      </PriorityBlockAlt>
-
-      <PriorityBlockAlt>
-        <Form onSubmit={onSubmit}>
-          <div className="d-flex justify-content-between">
-            <PriorityTitle className={`align-self-center d-inline my-1`}>
-              {t("selectIconAndText")}
-              {t("priorityThree")}
-            </PriorityTitle>
-
-            <SubmitButton
-              type="submit"
-              className={`btn btn-primary d-inline m-1 w-auto`}
-            >
-              {t("submit")}
-            </SubmitButton>
-          </div>
-
-          <div className="mb-2">
-            {SVG_MAP[currentThreeOption]} {t("currentIcon")}
-          </div>
-
-          <div className="d-flex align-items-center justify-content-between">
-            <div className="me-3 text-nowrap">
-              {SVG_MAP[selectedThreeOption]} {t("selectedIcon")}
-            </div>
-
-            <select
-              className="form-select"
-              {...register("priorityThreeIcon")}
-              id="choices"
-              value={selectedThreeOption}
-              onChange={handleThreeChange}
-              required
-            >
-              <MenuOptions />
-            </select>
-          </div>
-
-          <div>
-            <Input
-              as="textarea"
-              {...register("priorityThreeText")}
-              style={{ fontSize: "11px", height: "10rem" }}
-              className="mt-2"
-              label={"Edit Text:"}
-              defaultValue={
-                priorityThreeText ? priorityThreeText : t("addWords")
-              }
-            />
-          </div>
-        </Form>
-      </PriorityBlockAlt>
-    </>
-  )
-}
-
-function ReadonlyPriorities({ legislatorData }: { legislatorData: any[] }) {
-  const { t } = useTranslation("legislators")
-
-  const priorityOneIcon: IconType =
-    legislatorData[0]?.priorityOneIcon || "commerce"
-  const priorityTwoIcon: IconType =
-    legislatorData[0]?.priorityTwoIcon || "commerce"
-  const priorityThreeIcon: IconType =
-    legislatorData[0]?.priorityThreeIcon || "commerce"
-
-  return (
-    <>
-      <PriorityBlock>
-        <PriorityTitle className={`my-1`}>{t("inTheirOwnWords")}</PriorityTitle>
-
-        <PriorityWords style={{ whiteSpace: "pre-wrap" }}>
-          <span>&ldquo;</span>
-
-          {/* if Data is either empty   *
-           * or has the default value:  *
-           *                            *
-           * return the empty message   *
-           *                            *
-           * otherwise return the Data */}
-
-          {!legislatorData[0]?.inTheirOwnWords ||
-          legislatorData[0]?.inTheirOwnWords === "Add your own words"
-            ? t("inTheirOwnWordsEmpty")
-            : legislatorData[0].inTheirOwnWords}
-
-          <span>&rdquo;</span>
-        </PriorityWords>
-      </PriorityBlock>
-
-      <PriorityTitleAlt>{t("keyPriorities")}</PriorityTitleAlt>
-
-      <Row>
-        <Col md="4">
-          {!legislatorData[0]?.priorityOneText ||
-          legislatorData[0]?.priorityOneText === "Add your own words" ? (
-            <></>
-          ) : (
-            <PriorityBlockAlt>
-              <IconBlock>{SVG_MAP[priorityOneIcon]}</IconBlock>
-              <PriorityTitleAlt2>{priorityOneIcon}</PriorityTitleAlt2>
-              <PriorityDesc>{legislatorData[0].priorityOneText}</PriorityDesc>
-            </PriorityBlockAlt>
-          )}
-        </Col>
-        <Col md="4">
-          {!legislatorData[0]?.priorityTwoText ||
-          legislatorData[0]?.priorityTwoText === "Add your own words" ? (
-            <></>
-          ) : (
-            <PriorityBlockAlt>
-              <IconBlock>{SVG_MAP[priorityTwoIcon]}</IconBlock>
-              <PriorityTitleAlt2>{priorityTwoIcon}</PriorityTitleAlt2>
-              <PriorityDesc>{legislatorData[0].priorityTwoText}</PriorityDesc>
-            </PriorityBlockAlt>
-          )}
-        </Col>
-        <Col md="4">
-          {!legislatorData[0]?.priorityThreeText ||
-          legislatorData[0]?.priorityThreeText === "Add your own words" ? (
-            <></>
-          ) : (
-            <PriorityBlockAlt>
-              <IconBlock>{SVG_MAP[priorityThreeIcon]}</IconBlock>
-              <PriorityTitleAlt2>{priorityThreeIcon}</PriorityTitleAlt2>
-              <PriorityDesc>{legislatorData[0].priorityThreeText}</PriorityDesc>
-            </PriorityBlockAlt>
-          )}
-        </Col>
-      </Row>
-    </>
+    <PrioritiesView
+      words={words}
+      priorities={priorities}
+      viewer={
+        pageOwner
+          ? "owner"
+          : claimed === undefined
+          ? "loading"
+          : claimed
+          ? "visitor"
+          : "unclaimed"
+      }
+      title={title}
+      onEdit={() => setEditing(true)}
+    />
   )
 }

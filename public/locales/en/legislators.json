@@ -1,15 +1,12 @@
 {
   "addBio": "Add your biography",
-  "addWords": "Add your own words",
   "billsSponsored": "Bills Sponsored",
   "biography": "Biography",
   "canSubmit": "can submit testimony on any bill or ballot question, just like any constituent. Their stance and reasoning are shown exactly as submitted — MAPLE does not edit or editorialize.",
   "contact": "Contact",
   "cosponsored": "Cosponsored",
-  "currentIcon": "Current Icon",
   "districtDetails": "District details are not available yet.",
   "editBio": "Edit your biography",
-  "editWords": "Edit `In Their Own Words`",
   "finance": {
     "breakdown": {
       "candidateFunds": "Candidate's own funds",
@@ -47,7 +44,6 @@
   },
   "fundsRaised": "Funds Raised",
   "inTheirOwnWords": "In their own words",
-  "inTheirOwnWordsEmpty": "Request your legislator to add their own words",
   "keyPriorities": "Key Priorities",
   "legislators": "Legislators",
   "loading": "Loading district...",
@@ -65,11 +61,6 @@
     "neutral": "Neutral",
     "oppose": "Oppose"
   },
-  "priorityOne": "Priority One",
-  "priorityTwo": "Priority Two",
-  "priorityThree": "Priority Three",
-  "selectedIcon": "Selected Icon",
-  "selectIconAndText": "Select an Icon and Text for ",
   "profiles": {
     "bills": "bills",
     "billsByTopic": "Bills By Topic",
@@ -108,8 +99,6 @@
     "testimony": "Testimony",
     "votes": "Votes"
   },
-  "termsServed": "Terms Served",
-  "textLimit": "text is too long; please use 250 characters or less",
   "upcomingHearings": "Upcoming Hearings",
   "viewAllHearings": "View all hearings",
   "viewAllTestimony": "View all testimony",
@@ -382,6 +371,40 @@
       "users": "Testimony from residents and organizations, shown exactly as submitted.",
       "legislatorTitle": "The legislator",
       "legislator": "{{title}}’s statement and testimony, shown as submitted. The office claimed this page through the official legislature email address."
+    }
+  },
+  "priorities": {
+    "loading": "Loading…",
+    "note": "Written by {{title}}’s office and shown as submitted. MAPLE doesn’t edit or fact-check it.",
+    "unclaimed": "{{title}} has not claimed this page yet",
+    "unclaimedDetail": "Priorities are written by the legislator’s office. They appear here once the office claims this page.",
+    "empty": "{{title}} has not added priorities yet.",
+    "ownerEmptyTitle": "Add your priorities",
+    "ownerEmpty": "Tell visitors what you are working on: a short statement in your own words, and three to five priorities.",
+    "add": "Add priorities",
+    "edit": "Edit priorities",
+    "form": {
+      "words": "In your own words",
+      "wordsPlaceholder": "What you want constituents to know about your work",
+      "wordsHelp": "Optional. Up to {{max}} characters.",
+      "countHint": "Add three to five priorities. They appear on your page exactly as you write them.",
+      "priority": "Priority {{number}}",
+      "topic": "Topic icon",
+      "noTopic": "No topic icon",
+      "name": "Name",
+      "namePlaceholder": "For example: Lower housing costs",
+      "text": "What you are working on",
+      "textPlaceholder": "One or two sentences",
+      "textHelp": "Up to {{max}} characters.",
+      "nameRequired": "Add a name or choose a topic.",
+      "textRequired": "Add a sentence about this priority.",
+      "tooFew": "Add at least three priorities.",
+      "remove": "Remove",
+      "addAnother": "Add another priority",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "failed": "Your priorities could not be saved. Try again."
     }
   }
 }

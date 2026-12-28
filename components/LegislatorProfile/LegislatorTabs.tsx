@@ -10,6 +10,7 @@ import { BillsTab } from "./TabComponents/BillsTab"
 import { DistrictTab } from "./TabComponents/DistrictTab"
 import { ElectionsTab } from "./TabComponents/ElectionsTab"
 import { FinanceTab } from "./TabComponents/FinanceTab"
+import { shortTitle } from "./names"
 import { PrioritiesTab } from "./TabComponents/PrioritiesTab"
 import { TestimonyTab } from "./TabComponents/TestimonyTab"
 import { VotesTab } from "./TabComponents/VotesTab"
@@ -174,10 +175,10 @@ export function LegislatorTabs({
       eventKey: tabCategories.priorities,
       content: (
         <PrioritiesTab
-          court={court}
+          claimed={claimed}
           legislatorData={legislatorData}
           legislatorId={legislatorId}
-          memberCode={memberCode}
+          title={shortTitle({ Branch: member.Branch, Name: name })}
         />
       )
     },
