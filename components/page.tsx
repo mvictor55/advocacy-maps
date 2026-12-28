@@ -3,6 +3,7 @@ import { AppProps } from "next/app"
 import { ReactElement, ReactNode } from "react"
 import { Layout } from "./layout"
 import { HeadFromProps, PageHead, ShareMeta } from "./PageHead"
+import { LivePagePolish } from "./shared/LivePagePolish"
 
 export type ApplyLayout = (page: ReactElement) => ReactNode
 
@@ -37,6 +38,7 @@ export function applyLayout({ Component, pageProps }: AppPropsWithLayout) {
         head={Component.head}
         pageProps={pageProps}
       />
+      <LivePagePolish />
       <Layout>{page}</Layout>
     </>
   )

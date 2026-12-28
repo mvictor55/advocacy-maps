@@ -56,9 +56,9 @@ export const FeatureFlags = z.object({
    * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
   billCosigns: z.boolean().default(false),
   /** Small fixes to pages the live site shows today: plain words on the
-   * search pages' filter tags, the BETA tag's colours, the hearing page's
-   * title and bill numbers, and a page-not-found page with ways on. Off
-   * there until they are released. */
+   * search pages' filter tags, the BETA tag's colours and the grey of muted
+   * text, the hearing page's title and bill numbers, and a page-not-found
+   * page with ways on. Off there until they are released. */
   livePagePolish: z.boolean().default(false)
 })
 

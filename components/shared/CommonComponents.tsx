@@ -85,7 +85,10 @@ export const BetaTag = styled.span`
   display: inline-block;
   /* Orange, not the brand accent, which is gold (styles/bootstrap.scss). */
   background: var(--bs-orange);
-  color: #fff;
+  /* White on this orange is 2.4 to 1, under the 4.5 small text needs to be
+     read. Where the page sets the ink (LivePagePolish.tsx) it is MAPLE's
+     blue-black, 7.7 to 1; white where it does not. */
+  color: var(--maple-beta-tag-ink, #fff);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
