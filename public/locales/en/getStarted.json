@@ -4,6 +4,9 @@
   "progress": "Step {{current}} of {{total}}",
   "back": "Back",
   "continue": "Continue",
+  "loading": "Loading",
+  "loadFailed": "This part of the tour did not load. Check your connection and try again.",
+  "retry": "Try Again",
   "welcome": {
     "heading": "How It Works",
     "what": "Every two years the Massachusetts Legislature takes up thousands of bills. Some are about things you care about. This tour helps you find one, see who is weighing in, and tell your legislators what you think.",
@@ -19,13 +22,22 @@
       "Let MAPLE keep watch"
     ],
     "homeItem": "Say where you live (optional)",
+    "short": [
+      "Pick an issue you care about",
+      "See its bills and who is speaking up",
+      "Say what you think and sign up"
+    ],
+    "all": "See all {{count}} steps",
     "note": "MAPLE is free and nonpartisan. You won't need an account until step {{step}}.",
     "start": "Get Started",
     "skip": "Skip to creating an account"
   },
   "topic": {
     "heading": "What Do You Care About?",
-    "lead": "Pick an issue. Each one is a subject that a committee of the Legislature works on. You can also skip this and search every bill."
+    "lead": "Pick an issue. Each one is a subject that a committee of the Legislature works on. You can also skip this and search every bill.",
+    "continueNone": "Or continue without one to search every bill.",
+    "continueIssue": "Continue to see everything heard on {{issue}}.",
+    "continueGroup": "Continue with the group of bills you picked."
   },
   "home": {
     "heading": "Where Do You Live?",
@@ -117,7 +129,10 @@
   },
   "bill": {
     "heading": "See What's Happening",
+    "headingIssue": "See What's Happening on {{issue}}",
     "lead": "These are bills in the Legislature this session. Pick one to look at more closely.",
+    "everyBill": "This search covers every bill, not only {{issue}}.",
+    "issueBills": "See the bills heard on {{issue}}",
     "leadTopic": "These are bills about {{topic}} in the Legislature this session. Pick one to look at more closely.",
     "leadChosen": "Here is what this bill would do, where it stands, and who is weighing in.",
     "loading": "Loading the bill.",

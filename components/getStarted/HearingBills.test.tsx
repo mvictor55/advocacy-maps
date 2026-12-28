@@ -115,6 +115,23 @@ describe("HearingBills", () => {
     expect(watch).toHaveAttribute("target", "_blank")
   })
 
+  it("says it is loading the bills, and holds room for them, until they arrive", async () => {
+    const { container } = render(
+      <HearingBills
+        issue="technology"
+        hearing={5349}
+        onChoose={jest.fn()}
+        onBack={jest.fn()}
+      />
+    )
+    expect(screen.getByRole("status")).toHaveTextContent("group.loading")
+    expect(screen.getByText("group.loading")).toBeVisible()
+    expect(container.querySelectorAll(".ghost")).toHaveLength(3)
+    await screen.findByText("H.2: Bill H2")
+    expect(screen.queryByText("group.loading")).not.toBeInTheDocument()
+    expect(container.querySelectorAll(".ghost")).toHaveLength(0)
+  })
+
   it("lists the most co-sponsored first, a few at a time", async () => {
     const { onChoose } = group()
     await screen.findByText("H.2: Bill H2")
@@ -227,6 +244,34 @@ describe("HearingBills", () => {
     expect(getHearing).not.toHaveBeenCalled()
     expect(loadTranscripts).not.toHaveBeenCalled()
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
+  it("reads all of an issue that has had one hearing as that hearing", async () => {
+    jest.mocked(listIssueHearings).mockResolvedValue({
+      own: [HEARING],
+      also: []
+    })
+    group({ hearing: "all" })
+    // The committee and the day, not "at 1 hearings".
+    expect(
+      await screen.findByText(
+        /^group\.lead\(7,date\(date\),Joint Committee on Tests\)/
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^group\.leadAll/)).not.toBeInTheDocument()
+    expect(loadTranscripts).toHaveBeenCalledWith(5349)
+  })
+
+  it("sends all of an issue that has had no hearing to the search, as no failure", async () => {
+    jest.mocked(listIssueHearings).mockResolvedValue({ own: [], also: [] })
+    const onSearch = jest.fn()
+    const { onBack } = group({ hearing: "all", onSearch })
+    expect(await screen.findByText("issue.none")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "issue.search" }))
+    expect(onSearch).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "group.change" }))
+    expect(onBack).toHaveBeenCalled()
   })
 
   it("says so for a hearing it cannot find, or one from another session", async () => {

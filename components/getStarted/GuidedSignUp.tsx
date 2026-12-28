@@ -1,5 +1,5 @@
 import { last } from "lodash"
-import dynamic from "next/dynamic"
+import dynamic, { DynamicOptionsLoadingProps } from "next/dynamic"
 import { useRouter } from "next/router"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useEffect, useId, useRef, useState } from "react"
@@ -14,10 +14,12 @@ import { formatBillId } from "components/formatting"
 import { useAppDispatch } from "components/hooks"
 import { TOPIC_KEYS, topicBillsHref } from "components/homepage/topicSubtopics"
 import type { TopicKey } from "components/homepage/TopicChips"
+import { fetchAhead } from "./ahead"
 import BillVoices from "./BillVoices"
 import type { Seats } from "./closeToHome"
 import FollowPicker from "./FollowPicker"
 import { isIssue, IssueKey, issueOf } from "./issues"
+import StepLoading, { Shape } from "./StepLoading"
 import type { LegislatorLookupResult } from "components/legislatorLookup"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
@@ -215,13 +217,18 @@ const SmallTitle = styled.h1`
 `
 
 const Card = styled.section`
+  /* The card's padding, named so the bar of Back and Continue can reach
+     the card's edges. */
+  --tour-pad-x: 1.5rem;
+  --tour-pad-y: 1.5rem;
   background: var(--maple-surface-base);
   border: 1px solid var(--maple-surface-border);
   border-radius: var(--maple-radius-xl);
-  padding: 1.5rem;
+  padding: var(--tour-pad-y) var(--tour-pad-x);
 
   @media (max-width: 36rem) {
-    padding: 1.25rem 1rem;
+    --tour-pad-x: 1rem;
+    --tour-pad-y: 1.25rem;
   }
 
   h2 {
@@ -284,6 +291,64 @@ const Actions = styled.div`
   align-items: center;
   gap: 0.75rem;
   margin-top: 1.5rem;
+
+  /* What Continue does, where that depends on what was chosen. */
+  .hint {
+    flex: 1 1 12rem;
+    font-size: 0.9375rem;
+    color: var(--maple-text-body);
+  }
+`
+
+/**
+ * Back and Continue. On a phone, where a step can run to several screens,
+ * they stay at the bottom of the screen while the step is scrolled, as a bar
+ * across the card with what Continue does above them. The bar is part of the
+ * card and comes to rest at its end, so it never covers the page's footer,
+ * and everything in the step can be scrolled clear of it. From the width
+ * where the navbar sticks to the top (48rem) they sit at the step's end.
+ */
+const Nav = styled(Actions)`
+  /* Not on a screen too short to spare the room, such as a phone on its
+     side. A list the person opens over it, of addresses or of legislators,
+     has a z-index and stays on top. */
+  @media (max-width: 47.9375rem) and (min-height: 30rem) {
+    position: sticky;
+    bottom: 0;
+    margin: 1.5rem calc(-1 * var(--tour-pad-x)) calc(-1 * var(--tour-pad-y));
+    padding: 0.75rem var(--tour-pad-x)
+      calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: var(--maple-surface-base);
+    border-top: 1px solid var(--maple-surface-border);
+    border-radius: 0 0 calc(var(--maple-radius-xl) - 1px)
+      calc(var(--maple-radius-xl) - 1px);
+    box-shadow: 0 -0.25rem 0.75rem rgba(15, 23, 42, 0.06);
+
+    .hint {
+      order: -1;
+      flex-basis: 100%;
+    }
+  }
+`
+
+/** Every step of the tour, folded away under its start. */
+const AllSteps = styled.details`
+  margin-top: 0.75rem;
+
+  summary {
+    padding: 0.5rem 0;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--maple-brand-primary);
+    outline-offset: 2px;
+  }
+  p {
+    margin: 0.25rem 0 1rem;
+    color: var(--maple-text-body);
+  }
 `
 
 const PlainList = styled.ol`
@@ -569,13 +634,24 @@ export function GuidedSignUpView({
   const index = steps.indexOf(step)
   const numbered = numberedSteps.indexOf(step)
   const go = (to: Step) => onChange({ step: to })
-  const next = () => go(steps[Math.min(index + 1, steps.length - 1)])
+  // Continue from the issues with one chosen and none of its parts is the
+  // same as choosing all of them ("Everything heard on Housing"): the bills
+  // that follow are that issue's, not the whole state's.
+  const wholeIssue = step === "topic" && issue !== null && !hearing
+  const next = () =>
+    onChange({
+      step: steps[Math.min(index + 1, steps.length - 1)],
+      ...(wholeIssue && { hearing: "all" as const })
+    })
   const back = () => go(steps[Math.max(index - 1, 0)])
 
   // A new step starts at its top, with its heading announced. Without this a
   // person who scrolled down to Continue lands partway down the next step,
   // or past its end. The page jumps there, as it does for a new page; left to
-  // the site's smooth scrolling, the new step would slide past first.
+  // the site's smooth scrolling, the new step would slide past first. The
+  // same goes for choosing an issue, whose hearings take the place of the
+  // list of issues: left where they tapped, a person lands partway down them.
+  const showing = step === "topic" ? `${step} ${issue ?? ""}` : step
   useEffect(() => {
     if (firstStep.current) {
       firstStep.current = false
@@ -583,7 +659,7 @@ export function GuidedSignUpView({
     }
     topRef.current?.scrollIntoView?.({ block: "start", behavior: "instant" })
     headingRef.current?.focus({ preventScroll: true })
-  }, [step])
+  }, [showing])
 
   // That holds for a step reached with the browser's Back or Forward too.
   // Left to itself the browser puts the page back where it was scrolled to
@@ -604,8 +680,9 @@ export function GuidedSignUpView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authenticated])
 
-  // The welcome's list, with the step that asks where a person lives where
-  // the tour has it.
+  // The welcome's three lines, and its list of every step, with the step
+  // that asks where a person lives where the tour has it.
+  const shortItems = t("welcome.short", { returnObjects: true }) as string[]
   const welcomeItems = [
     ...(t("welcome.items", { returnObjects: true }) as string[])
   ]
@@ -764,13 +841,25 @@ export function GuidedSignUpView({
     </h2>
   )
 
-  const nav = (
-    <Actions>
+  // Back and Continue, with a line beside them where what Continue does
+  // depends on what has been chosen.
+  const nav = (hint?: string | null) => (
+    <Nav>
       <Button variant="outline-secondary" onClick={back}>
         {t("back")}
       </Button>
-      <Button onClick={next}>{t("continue")}</Button>
-    </Actions>
+      <Button
+        onClick={next}
+        aria-describedby={hint ? `${fieldId}-hint` : undefined}
+      >
+        {t("continue")}
+      </Button>
+      {hint && (
+        <span className="hint" id={`${fieldId}-hint`}>
+          {hint}
+        </span>
+      )}
+    </Nav>
   )
 
   // The letter as it reads, with a button to copy it: under the form where
@@ -827,7 +916,6 @@ export function GuidedSignUpView({
           {step === "welcome" && (
             <>
               {heading(t("welcome.heading"))}
-              <p className="lead-text">{t("welcome.what")}</p>
               {/* A link from a session, or one a friend sent on, names a
                   topic or a bill: say so, so the person knows what they
                   were handed. */}
@@ -838,22 +926,35 @@ export function GuidedSignUpView({
                     : t("welcome.setTopic", { topic: issueName ?? topicName })}
                 </p>
               )}
-              <PlainList>
-                {welcomeItems.map((item, i) => (
+              {/* The tour in three lines, so its start is on a phone's
+                  first screen. Every step is under the fold-out below. */}
+              <PlainList as="ul">
+                {shortItems.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </PlainList>
-              <p className="note">
-                {t("welcome.note", {
-                  step: numberedSteps.indexOf("account") + 1
-                })}
-              </p>
               <Actions>
                 <Button onClick={next}>{t("welcome.start")}</Button>
                 <Button variant="link" onClick={() => go("account")}>
                   {t("welcome.skip")}
                 </Button>
               </Actions>
+              <p className="note">
+                {t("welcome.note", {
+                  step: numberedSteps.indexOf("account") + 1
+                })}
+              </p>
+              <AllSteps>
+                <summary>
+                  {t("welcome.all", { count: numberedSteps.length })}
+                </summary>
+                <p>{t("welcome.what")}</p>
+                <PlainList>
+                  {welcomeItems.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </PlainList>
+              </AllSteps>
             </>
           )}
 
@@ -863,7 +964,13 @@ export function GuidedSignUpView({
               {/* A chosen issue introduces its own parts. */}
               {!issue && <p className="lead-text">{t("topic.lead")}</p>}
               {issuePicker}
-              {nav}
+              {nav(
+                !issueName
+                  ? t("topic.continueNone")
+                  : hearing && hearing !== "all"
+                  ? t("topic.continueGroup")
+                  : t("topic.continueIssue", { issue: issueName })
+              )}
             </>
           )}
 
@@ -874,13 +981,19 @@ export function GuidedSignUpView({
               {homeLookup}
               <p className="note">{t("home.kept")}</p>
               <p className="note">{t("home.optional")}</p>
-              {nav}
+              {nav()}
             </>
           )}
 
           {step === "bill" && (
             <>
-              {heading(t("bill.heading"))}
+              {/* With bills of the chosen issue to pick from, the step says
+                  whose they are. */}
+              {heading(
+                issueName && hearing && !onBill
+                  ? t("bill.headingIssue", { issue: issueName })
+                  : t("bill.heading")
+              )}
               {/* A part of an issue introduces its own bills. */}
               {(onBill || !hearing) && (
                 <p className="lead-text">
@@ -1044,12 +1157,26 @@ export function GuidedSignUpView({
                   {legislatorBills && !hearing && (
                     <h3 className="subheading">{t("close.search")}</h3>
                   )}
+                  {/* The search is of every bill. A person who chose an
+                      issue is told so, and offered that issue's bills. */}
+                  {issueName && !hearing && (
+                    <p className="note mt-0 mb-3">
+                      {t("bill.everyBill", { issue: issueName })}{" "}
+                      <Button
+                        variant="link"
+                        className="p-0 align-baseline"
+                        onClick={() => onChange({ hearing: "all" })}
+                      >
+                        {t("bill.issueBills", { issue: issueName })}
+                      </Button>
+                    </p>
+                  )}
                   {hearing ? hearingBills : billPicker}
                   {townBills && <div className="mt-4">{townBills}</div>}
                   <p className="note">{t("bill.optional")}</p>
                 </>
               )}
-              {nav}
+              {nav()}
             </>
           )}
 
@@ -1103,7 +1230,7 @@ export function GuidedSignUpView({
                   {t("process.fullGuide")}
                 </Internal>
               </p>
-              {nav}
+              {nav()}
             </>
           )}
 
@@ -1192,7 +1319,7 @@ export function GuidedSignUpView({
                   {t("practice.tipsLink")}
                 </Internal>
               </p>
-              {nav}
+              {nav()}
             </>
           )}
 
@@ -1202,7 +1329,7 @@ export function GuidedSignUpView({
               {authenticated ? (
                 <>
                   <p className="lead-text">{t("account.signedIn")}</p>
-                  {nav}
+                  {nav()}
                 </>
               ) : (
                 <>
@@ -1316,7 +1443,7 @@ export function GuidedSignUpView({
                       )}
                     </>
                   )}
-                  {nav}
+                  {nav()}
                 </>
               ) : (
                 <>
@@ -1340,7 +1467,7 @@ export function GuidedSignUpView({
                   {followPicker}
                   <p className="note">{t("follow.where")}</p>
                   <p className="note">{t("follow.anyTime")}</p>
-                  {nav}
+                  {nav()}
                 </>
               ) : (
                 <>
@@ -1547,23 +1674,48 @@ const stanceOn = (bill: TourBill, memberId: string) =>
     ? ("cosponsor" as const)
     : ("none" as const)
 
-/** The bill search: its own chunk, loaded when the tour reaches the step. */
-const BillPicker = dynamic(() => import("./BillPicker"), { ssr: false })
+/** What stands in for a piece of a step while its own code arrives: a line
+ * that says it is loading and room for the piece, or, if the code does not
+ * arrive, a line that says so and a way to try again. */
+const holding = (shape: Shape) =>
+  function Holding({ error, retry }: DynamicOptionsLoadingProps) {
+    return <StepLoading shape={shape} error={error} retry={retry} />
+  }
+
+/** The bill search: its own chunk, loaded when the tour reaches the step,
+ * and asked for a step or two ahead (./ahead). */
+const BillPicker = dynamic(() => import("./BillPicker"), {
+  ssr: false,
+  loading: holding("list")
+})
 /** The issues, a hearing's bills and what was said at a hearing: their own
  * chunks too, since each asks the search server or reads a transcript. */
-const IssuePicker = dynamic(() => import("./IssuePicker"), { ssr: false })
-const HearingBills = dynamic(() => import("./HearingBills"), { ssr: false })
-const HearingVoices = dynamic(() => import("./HearingVoices"), { ssr: false })
+const IssuePicker = dynamic(() => import("./IssuePicker"), {
+  ssr: false,
+  loading: holding("list")
+})
+const HearingBills = dynamic(() => import("./HearingBills"), {
+  ssr: false,
+  loading: holding("list")
+})
+const HearingVoices = dynamic(() => import("./HearingVoices"), {
+  ssr: false,
+  loading: holding("line")
+})
 /** The address box, and the bills from a person's legislators and about
  * their town: their own chunks too, with the list of legislators and the
  * search. */
-const HomeLookup = dynamic(() => import("./HomeLookup"), { ssr: false })
+const HomeLookup = dynamic(() => import("./HomeLookup"), {
+  ssr: false,
+  loading: holding("box")
+})
 const LegislatorBills = dynamic(
   () => import("./LocalBills").then(m => m.LegislatorBills),
-  { ssr: false }
+  { ssr: false, loading: holding("line") }
 )
 const TownBills = dynamic(() => import("./LocalBills").then(m => m.TownBills), {
-  ssr: false
+  ssr: false,
+  loading: holding("line")
 })
 
 /** Two seats as the profile keeps them, or null where neither is known. */
@@ -1632,6 +1784,16 @@ export function GuidedSignUp() {
   }, [step])
   const afterTopic: Step =
     legislatorAddressLookup && !homeVisited ? "home" : "bill"
+
+  // The code of the next two steps is asked for while the person is still on
+  // this one, so a step does not open empty while its own code arrives. Two,
+  // since the step that asks where a person lives is often passed straight
+  // through, and a part of an issue can lead past it.
+  useEffect(() => {
+    const steps = stepsOf(legislatorAddressLookup)
+    const at = steps.indexOf(step)
+    return fetchAhead(steps.slice(at + 1, at + 3))
+  }, [step, legislatorAddressLookup])
 
   const profileHook = useProfile()
   const { profile } = profileHook
@@ -1773,6 +1935,7 @@ export function GuidedSignUp() {
             seats={seats}
             onChoose={id => change({ bill: id })}
             onBack={() => change({ step: "topic", hearing: null })}
+            onSearch={() => change({ hearing: null })}
           />
         ) : null
       }

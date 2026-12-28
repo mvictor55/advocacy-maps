@@ -66,6 +66,17 @@ it("says who the address found, and the town, with nothing in the box's own plac
   expect(screen.getByText("home.town(Newton)")).toBeInTheDocument()
 })
 
+it("says it is loading the list of legislators, and holds the box's room", () => {
+  jest
+    .mocked(useMemberSearch)
+    .mockReturnValue({ index: undefined, loading: true } as any)
+  const { container } = render(<HomeLookup found={null} onFound={jest.fn()} />)
+  expect(screen.getByRole("status")).toHaveTextContent("home.loading")
+  expect(screen.getByText("home.loading")).toBeVisible()
+  expect(container.querySelectorAll(".ghost")).toHaveLength(1)
+  expect(screen.queryByRole("button")).not.toBeInTheDocument()
+})
+
 it("lets the person go on when the list of legislators does not load", () => {
   jest
     .mocked(useMemberSearch)

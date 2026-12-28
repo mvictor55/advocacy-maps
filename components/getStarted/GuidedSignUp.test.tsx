@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { useRouter } from "next/router"
 import qs from "qs"
 import { useState } from "react"
@@ -27,6 +27,7 @@ import {
   Step,
   TourBill
 } from "./GuidedSignUp"
+import { fetchAhead } from "./ahead"
 import type { IssueKey } from "./issues"
 
 // The view takes the sign-up and the pickers as props; the pieces that reach
@@ -63,6 +64,15 @@ const mockFound = {
   }
 }
 jest.mock("next/router", () => ({ useRouter: jest.fn() }))
+// The next steps' code is asked for ahead of them; here only which steps.
+jest.mock("./ahead", () => ({ fetchAhead: jest.fn(() => () => {}) }))
+/** The stand-in each piece that loads on demand is given, in the order the
+ * tour declares them. Kept on a function, which is there before the tour's
+ * own file is read. */
+function mockPlaceholders(): [file: string, loading: unknown][] {
+  const kept = mockPlaceholders as { list?: [string, unknown][] }
+  return (kept.list ??= [])
+}
 jest.mock("components/db/bills", () => ({ getBill: jest.fn() }))
 jest.mock("components/db/profile", () => ({ useProfile: jest.fn() }))
 // What people have said about the bill is read from Firebase. On the page a
@@ -95,11 +105,13 @@ jest.mock("./FollowPicker", () => ({
 // hearing are their own chunks, with the search libraries. On the page a
 // stand-in takes the place of each, told apart by the file it would load:
 // the search chooses H100; the issues choose housing, hearing 5367 or the
-// search; a hearing's bills choose H200 or go back; and each shows what else
-// it was handed.
-jest.mock("next/dynamic", () => (load: () => unknown) => {
+// search; a hearing's bills choose H200, go back or leave for the search; and
+// each shows what else it was handed.
+jest.mock("next/dynamic", () => (load: () => unknown, options?: any) => {
   const { createElement } = jest.requireActual("react")
   const file = String(load)
+  // What each is to show while its code arrives, by the file it loads.
+  mockPlaceholders().push([file, options?.loading])
   const handed = (testid: string, props: object) =>
     createElement("div", { "data-testid": testid }, JSON.stringify(props))
   const button = (name: string, onClick: () => void) =>
@@ -115,13 +127,14 @@ jest.mock("next/dynamic", () => (load: () => unknown) => {
         button("stub.search", () => onSearch())
       )
   if (file.includes("HearingBills"))
-    return ({ onChoose, onBack, ...props }: any) =>
+    return ({ onChoose, onBack, onSearch, ...props }: any) =>
       createElement(
         "div",
         null,
         handed("hearing-bills", props),
         button("stub.heard", () => onChoose("H200")),
-        button("stub.groups", () => onBack())
+        button("stub.groups", () => onBack()),
+        button("stub.none", () => onSearch())
       )
   if (file.includes("HearingVoices"))
     return (props: object) => handed("hearing-voices", props)
@@ -147,9 +160,11 @@ jest.mock("next-i18next", () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       if (!opts) return key
       if (!opts.returnObjects) return `${key}(${Object.values(opts).join(",")})`
-      // The lists the view reads: the welcome's seven lines (eight with the
-      // step that asks where a person lives), the process's six stages, and
-      // what a person can do at each stage.
+      // The lists the view reads: the welcome's three short lines and its
+      // seven steps (eight with the step that asks where a person lives),
+      // the process's six stages, and what a person can do at each stage.
+      if (key === "welcome.short")
+        return Array.from({ length: 3 }, (_, i) => `${key}.${i}`)
       if (key === "welcome.items")
         return Array.from({ length: 7 }, (_, i) => `${key}.${i}`)
       if (key === "process.acts")
@@ -161,6 +176,10 @@ jest.mock("next-i18next", () => ({
     }
   })
 }))
+
+/** The fold-out on the welcome that lists every step. */
+const allSteps = () =>
+  screen.getByText(/^welcome\.all/).closest("details") as HTMLDetailsElement
 
 /** What the stand-ins for the bill search, the issues and a hearing's bills
  * are called: a button each. */
@@ -281,9 +300,33 @@ describe("GuidedSignUpView", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     expect(stepHeading("welcome.heading")).toBeInTheDocument()
     expect(screen.getByText("welcome.what")).toBeInTheDocument()
-    expect(screen.getAllByRole("listitem")).toHaveLength(7)
+    expect(within(allSteps()).getAllByRole("listitem")).toHaveLength(7)
     // The welcome is not a numbered step.
     expect(screen.queryByText(/^progress/)).not.toBeInTheDocument()
+  })
+
+  it("opens short: three lines and the start, with every step folded away below", () => {
+    render(view())
+    const steps = allSteps()
+    const lines = screen
+      .getAllByRole("listitem")
+      .filter(line => !steps.contains(line))
+    expect(lines.map(line => line.textContent)).toEqual([
+      "welcome.short.0",
+      "welcome.short.1",
+      "welcome.short.2"
+    ])
+    // The start comes straight after the three lines, ahead of the rest.
+    const start = screen.getByRole("button", { name: "welcome.start" })
+    const after = (earlier: Element, later: Element) =>
+      earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(after(lines[2], start)).toBeTruthy()
+    expect(after(start, screen.getByText("welcome.note(5)"))).toBeTruthy()
+    expect(after(start, steps)).toBeTruthy()
+    // Folded until asked for, and named for how many steps there are.
+    expect(steps).not.toHaveAttribute("open")
+    expect(within(steps).getByText("welcome.all(7)")).toBeInTheDocument()
+    expect(within(steps).getByText("welcome.what")).toBeInTheDocument()
   })
 
   it("says what a link was set to look at, for the person it was sent to", () => {
@@ -344,6 +387,27 @@ describe("GuidedSignUpView", () => {
     expect(stepHeading("bill.heading")).toHaveFocus()
   })
 
+  it("brings a person to the top of the step when they choose an issue", () => {
+    const scrollIntoView = jest.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    render(view({ step: "topic" }))
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    // The issue's hearings take the place of the list of issues, which on a
+    // phone the person had scrolled well down.
+    click(ISSUE)
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(stepHeading("topic.heading")).toHaveFocus()
+  })
+
+  it("keeps what Continue does with Back and Continue, in one bar", () => {
+    render(view({ step: "topic", issue: "housing" }))
+    const bar = screen.getByRole("button", { name: "continue" }).parentElement
+    expect(bar).toContainElement(screen.getByRole("button", { name: "back" }))
+    expect(bar).toContainElement(
+      screen.getByText("topic.continueIssue(issues.housing)")
+    )
+  })
+
   it("lets a person who knows the basics skip to the account", () => {
     render(view())
     click("welcome.skip")
@@ -361,7 +425,8 @@ describe("GuidedSignUpView", () => {
   it("goes from a part of an issue to its bills, in place of the search", () => {
     render(view({ step: "topic", issue: "housing" }))
     click(HEARING)
-    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    // The step says whose bills these are.
+    expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
     // The part introduces its own bills.
     expect(screen.queryByText("bill.lead")).not.toBeInTheDocument()
     expect(screen.queryByText(PICK)).not.toBeInTheDocument()
@@ -369,9 +434,48 @@ describe("GuidedSignUpView", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: /^H\.200/ })
     ).toBeInTheDocument()
+    // A bill has its own heading: it may have come from another list.
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
     // Another bill is chosen from the same part.
     click("bill.change")
     expect(screen.getByText(HEARD)).toBeInTheDocument()
+  })
+
+  it("takes Continue with only an issue chosen as all of that issue's bills, and names the issue over them", () => {
+    render(view({ step: "topic", issue: "housing" }))
+    // Continue says what it will do.
+    expect(
+      screen.getByRole("button", { name: "continue" })
+    ).toHaveAccessibleDescription("topic.continueIssue(issues.housing)")
+    click("continue")
+    expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
+    // The issue's bills, not the search of every bill in the state.
+    expect(screen.getByText(HEARD)).toBeInTheDocument()
+    expect(screen.queryByText(PICK)).not.toBeInTheDocument()
+    expect(screen.queryByText("bill.lead")).not.toBeInTheDocument()
+  })
+
+  it("leads to the search of every bill when no issue is chosen, and says so first", () => {
+    render(view({ step: "topic" }))
+    expect(screen.getByText("topic.continueNone")).toBeInTheDocument()
+    click("continue")
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    expect(screen.getByText(PICK)).toBeInTheDocument()
+    // With no issue there is none to go back to.
+    expect(screen.queryByText(/^bill\.everyBill/)).not.toBeInTheDocument()
+  })
+
+  it("says the search covers every bill when an issue was chosen, and offers the issue's own", () => {
+    render(view({ step: "bill", issue: "housing" }))
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    expect(screen.getByText(PICK)).toBeInTheDocument()
+    expect(
+      screen.getByText("bill.everyBill(issues.housing)")
+    ).toBeInTheDocument()
+    click("bill.issueBills(issues.housing)")
+    expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
+    expect(screen.getByText(HEARD)).toBeInTheDocument()
+    expect(screen.queryByText(PICK)).not.toBeInTheDocument()
   })
 
   it("lists the six stages from the Learn pages and marks the hearing", () => {
@@ -857,8 +961,9 @@ describe("GuidedSignUpView", () => {
 
     it("asks where a person lives between the issue and the bills", () => {
       render(view(on))
-      // Eight lines now, and the account at step six.
-      expect(screen.getAllByRole("listitem")).toHaveLength(8)
+      // Eight steps now, and the account at step six.
+      expect(within(allSteps()).getAllByRole("listitem")).toHaveLength(8)
+      expect(screen.getByText("welcome.all(8)")).toBeInTheDocument()
       expect(screen.getByText("welcome.homeItem")).toBeInTheDocument()
       expect(screen.getByText("welcome.note(6)")).toBeInTheDocument()
       click("welcome.start")
@@ -1269,6 +1374,57 @@ describe("GuidedSignUp", () => {
     )
   })
 
+  it("continues from an issue with none of its parts chosen to all of its bills", async () => {
+    // A bill the link named stays: Continue goes on with what is there.
+    const { push } = address({ step: "topic", issue: "housing", bill: "H100" })
+    render(<GuidedSignUp />)
+    // The bill loads.
+    await act(async () => {})
+    click("continue")
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "bill", issue: "housing", hearing: "all", bill: "H100" }
+      },
+      undefined,
+      quietly
+    )
+  })
+
+  it("continues with the part of an issue already chosen, as it is", () => {
+    const { push } = address({
+      step: "topic",
+      issue: "housing",
+      hearing: "5367"
+    })
+    render(<GuidedSignUp />)
+    expect(screen.getByText("topic.continueGroup")).toBeInTheDocument()
+    click("continue")
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "bill", issue: "housing", hearing: "5367" }
+      },
+      undefined,
+      quietly
+    )
+  })
+
+  it("leaves an issue with no bills to list for the search, in place", () => {
+    const { replace } = address({
+      step: "bill",
+      issue: "housing",
+      hearing: "all"
+    })
+    render(<GuidedSignUp />)
+    click("stub.none")
+    expect(replace).toHaveBeenCalledWith(
+      { pathname: "/get-started", query: { step: "bill", issue: "housing" } },
+      undefined,
+      quietly
+    )
+  })
+
   it("leaves the issues for the search, without a hearing", () => {
     const { push } = address({ step: "topic", issue: "taxes", hearing: "5367" })
     render(<GuidedSignUp />)
@@ -1580,6 +1736,12 @@ describe("GuidedSignUp", () => {
       senator: mockFound.senator.member
     }
 
+    it("asks for the address box's code from the step before it", () => {
+      address({})
+      render(<GuidedSignUp />)
+      expect(fetchAhead).toHaveBeenLastCalledWith(["topic", "home"])
+    })
+
     it("goes from a part of an issue to where the person lives, then to its bills", () => {
       const { push, go } = at({ step: "topic", issue: "housing" })
       click("stub.hearing")
@@ -1731,6 +1893,48 @@ describe("GuidedSignUp", () => {
         screen.queryByText(/^legislators\.homeDiffers/)
       ).not.toBeInTheDocument()
     })
+  })
+
+  it("gives every piece that loads on demand a stand-in that says it is loading", () => {
+    expect(
+      mockPlaceholders().map(([file]) => /\.\/(\w+)"/.exec(file)?.[1])
+    ).toEqual([
+      "BillPicker",
+      "IssuePicker",
+      "HearingBills",
+      "HearingVoices",
+      "HomeLookup",
+      "LocalBills",
+      "LocalBills"
+    ])
+    for (const [, loading] of mockPlaceholders()) {
+      const Holding = loading as () => JSX.Element
+      const { unmount } = render(<Holding />)
+      expect(screen.getByRole("status")).toHaveTextContent("loading")
+      unmount()
+    }
+  })
+
+  it("says so when a piece's code does not arrive, and offers to try again", () => {
+    const Holding = mockPlaceholders()[0][1] as (props: {
+      error: Error
+      retry: () => void
+    }) => JSX.Element
+    const retry = jest.fn()
+    render(<Holding error={new Error("offline")} retry={retry} />)
+    expect(screen.getByRole("alert")).toHaveTextContent("loadFailed")
+    click("retry")
+    expect(retry).toHaveBeenCalled()
+  })
+
+  it("asks for the next two steps' code while a person is still on a step", () => {
+    address({})
+    const { unmount } = render(<GuidedSignUp />)
+    expect(fetchAhead).toHaveBeenLastCalledWith(["topic", "bill"])
+    unmount()
+    address({ step: "topic" })
+    render(<GuidedSignUp />)
+    expect(fetchAhead).toHaveBeenLastCalledWith(["bill", "process"])
   })
 
   it("opens on the welcome for the step that asks where a person lives, with the lookup off", () => {

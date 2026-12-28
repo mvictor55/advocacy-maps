@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useState } from "react"
 import { useAsync } from "react-async-hook"
 import styled from "styled-components"
-import { Button, Spinner } from "components/bootstrap"
+import { Button } from "components/bootstrap"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import { isBlank } from "components/issues/hearingNames"
@@ -10,6 +10,7 @@ import { currentGeneralCourt } from "functions/src/shared"
 import { Choice, ChoiceList } from "./BillChoice"
 import { billIdsOf, bySize, listIssueHearings, TourHearing } from "./hearings"
 import { IssueKey, issueOf, issuesOn } from "./issues"
+import StepLoading from "./StepLoading"
 
 /** How many of a committee's hearings to list at first: its main ones. The
  * rest, mostly a few late bills each, are a tap away. */
@@ -218,9 +219,7 @@ export default function IssuePicker({
     <Parts>
       <h3>{name}</h3>
       {hearings.loading ? (
-        <Spinner animation="border" size="sm" role="status">
-          <span className="visually-hidden">{t("issue.loading")}</span>
-        </Spinner>
+        <StepLoading label={t("issue.loading")} />
       ) : hearings.error ? (
         <p role="alert">{t("issue.failed")}</p>
       ) : own.length + also.length === 0 ? (
