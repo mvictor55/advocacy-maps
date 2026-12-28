@@ -1,3 +1,5 @@
+import { subIssueOf } from "./subIssues"
+
 /**
  * What a reader follows that stands for many bills: a proposal (a thread), a
  * hearing, or a sub-issue. MAPLE sends updates by bill number, so following
@@ -82,10 +84,13 @@ export function groupThrough(
   return null
 }
 
-/** The name a reader knows a group by. */
+/** The name a reader knows a group by. A hearing goes by the plain name the
+ * list of sub-issues has for it, as on its own page, and otherwise by the
+ * committee's title. */
 export const groupName = (group: GroupRecord) =>
   group.threadLookup?.title ??
   group.subIssueLookup?.name ??
+  (group.hearingLookup && subIssueOf(group.hearingLookup.hearingId)?.name) ??
   group.hearingLookup?.name ??
   ""
 

@@ -150,7 +150,8 @@ describe("planNumbers", () => {
     const { news } = planNumbers(hearing, [bill("H40")], new Set())!
     expect(news).toMatchObject({
       group: "hearing",
-      header: "Home Insurance",
+      // The plain name of hearing 5372, in the case the list writes it.
+      header: "Home insurance",
       path: "/issues/194/insurance/5372",
       billCount: 1
     })

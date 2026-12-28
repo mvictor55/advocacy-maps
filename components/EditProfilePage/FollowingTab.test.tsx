@@ -57,7 +57,8 @@ const FOLLOWED = [
       court: 194,
       issueId: "housing",
       hearingId: 5372,
-      name: "Matters concerning zoning",
+      // The committee's title. Its plain name is "Home insurance".
+      name: "Property lines, misc",
       startsAt: Date.UTC(2025, 8, 17, 16)
     }
   },
@@ -107,11 +108,14 @@ describe("FollowingTab", () => {
   it("lists sub-issues, hearings and proposals, and only the bills followed on their own", () => {
     render(<FollowingTab />)
     const link = (name: string) => screen.getByRole("link", { name })
-    expect(link("Zoning")).toHaveAttribute("href", "/issues/194/housing/5372")
-    expect(link("Home insurance")).toHaveAttribute(
-      "href",
-      "/issues/195/insurance/5372"
-    )
+    // A followed hearing goes by its plain name, not the committee's title.
+    expect(
+      screen
+        .getAllByRole("link", { name: "Home insurance" })
+        .map(a => a.getAttribute("href"))
+        .sort()
+    ).toEqual(["/issues/194/housing/5372", "/issues/195/insurance/5372"])
+    expect(screen.queryByText(/misc/)).not.toBeInTheDocument()
     expect(link("Primary care for you")).toHaveAttribute(
       "href",
       "/issues/194/health-costs/5162/S3"

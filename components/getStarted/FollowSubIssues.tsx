@@ -3,7 +3,11 @@ import { useAsync } from "react-async-hook"
 import styled from "styled-components"
 import { useAuth } from "components/auth"
 import { Spinner } from "components/bootstrap"
-import { namesSubject, shortName } from "components/issues/hearingNames"
+import {
+  namesOfHearing,
+  namesSubject,
+  plainName
+} from "components/issues/hearingNames"
 import { Internal } from "components/links"
 import { BaseFollowButton } from "components/shared/FollowButton"
 import {
@@ -28,15 +32,17 @@ export const SUB_ISSUES_OFFERED = 5
 /**
  * The hearings of an issue the tour offers to follow: the one a person
  * picked first, then those that heard the most bills. Only hearings whose
- * name says what they were about are offered, since "Late Files" is nothing
- * to choose by.
+ * name says what they were about are offered, MAPLE's plain name or the
+ * committee's own, since "Late Files" is nothing to choose by.
  */
 export function hearingsToOffer(
   hearings: TourHearing[],
   chosen: number | null,
   limit = SUB_ISSUES_OFFERED
 ): TourHearing[] {
-  const named = bySize(hearings.filter(h => namesSubject(h.label, h.committee)))
+  const named = bySize(
+    hearings.filter(h => plainName(h.id) || namesSubject(h.label, h.committee))
+  )
   const first = named.filter(h => h.id === chosen)
   return [...first, ...named.filter(h => h.id !== chosen)].slice(0, limit)
 }
@@ -86,6 +92,8 @@ const Section = styled.section`
 type Offer = {
   key: string
   name: string
+  /** The committee's own title for a hearing, where it says something else. */
+  title?: string | null
   /** How many bills it holds now; null where the tour has not counted. */
   billCount: number | null
   href: string
@@ -134,9 +142,11 @@ async function loadOffers(
       startsAt: h.startsAt,
       billIds: h.billIds
     }
+    const { name, title } = namesOfHearing(h)
     return {
       key: `hearing-${h.id}`,
-      name: shortName(h.label),
+      name: name ?? h.label,
+      title,
       billCount: h.billIds.length,
       href: `/issues/${court}/${issue}/${h.id}`,
       topicName: hearingTopicName(ref),
@@ -194,6 +204,7 @@ export default function FollowSubIssues({
                   >
                     {offer.name}
                   </Internal>
+                  {offer.title && <span className="facts">{offer.title}</span>}
                   <span className="facts">
                     {offer.billCount === null
                       ? t("follow.subIssueFacts")

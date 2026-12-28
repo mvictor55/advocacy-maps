@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useId, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
 import { Button, Form } from "components/bootstrap"
-import { isBlank } from "components/issues/hearingNames"
+import { namesOfHearing } from "components/issues/hearingNames"
 import { Internal } from "components/links"
 import { currentGeneralCourt } from "functions/src/shared"
 import { BillChoice, ChoiceList } from "./BillChoice"
@@ -163,6 +163,7 @@ export default function HearingBills({
     )
   }
 
+  const names = single && namesOfHearing(single)
   const list = new Intl.ListFormat(i18n.language, { type: "conjunction" })
   const lead = single
     ? t(single.startsAt > Date.now() ? "group.leadUpcoming" : "group.lead", {
@@ -177,9 +178,8 @@ export default function HearingBills({
       })
   return (
     <div>
-      {single?.label && !isBlank(single.label) && (
-        <h3 className="subheading mt-0">{single.label}</h3>
-      )}
+      {names?.name && <h3 className="subheading mt-0">{names.name}</h3>}
+      {names?.title && <p className="note">{names.title}</p>}
       <p className="lead-text">
         {lead}
         {group.result.about.length > 0 &&

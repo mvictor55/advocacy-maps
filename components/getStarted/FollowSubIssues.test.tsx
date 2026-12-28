@@ -94,6 +94,21 @@ describe("FollowSubIssues", () => {
     ).toHaveAttribute("href", "/issues/194/housing")
   })
 
+  it("goes by a hearing's plain name, and gives the committee's title after it", async () => {
+    // 5291's plain name is in functions/src/shared/subIssues.ts.
+    listIssueHearings.mockResolvedValue({
+      own: [hearing(5291, "Late Files", 2)],
+      also: []
+    })
+    render(<FollowSubIssues issue="housing" court={194} chosen={null} />)
+    expect(
+      await screen.findByRole("link", {
+        name: "Land use, zoning and permitting"
+      })
+    ).toBeInTheDocument()
+    expect(screen.getByText("Late Files")).toBeInTheDocument()
+  })
+
   it("follows a hearing with the record its own page makes", async () => {
     render(<FollowSubIssues issue="housing" court={194} chosen={null} />)
     await screen.findByRole("link", { name: "Rent and evictions" })

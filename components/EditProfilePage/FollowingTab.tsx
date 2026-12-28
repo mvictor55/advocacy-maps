@@ -6,7 +6,7 @@ import { Internal, maple } from "components/links"
 import { conferenceName, isShown } from "components/conference/types"
 import { getConference } from "components/db/conferences"
 import { hearingHref, threadHref } from "components/issues/catalog"
-import { shortName } from "components/issues/hearingNames"
+import { namesOfHearing } from "components/issues/hearingNames"
 import { sessionYears } from "components/issues/session"
 import { shortTitle } from "components/issues/shortTitle"
 import {
@@ -298,8 +298,8 @@ function FollowedSubIssueCard(subIssue: {
   )
 }
 
-/** A followed hearing: what one hearing heard, under the committee's name
- * for it. Unfollowing it here takes away the bills it added. */
+/** A followed hearing: what one hearing heard, under the name its own page
+ * goes by (namesOfHearing). Unfollowing it here takes away the bills it added. */
 function FollowedHearingCard(hearing: {
   court: number
   issueId: string
@@ -321,7 +321,8 @@ function FollowedHearingCard(hearing: {
         <Internal
           href={hearingHref(hearing.court, hearing.issueId, hearing.hearingId)}
         >
-          {shortName(hearing.name)}
+          {namesOfHearing({ id: hearing.hearingId, label: hearing.name })
+            .name ?? hearing.name}
         </Internal>
       }
       title={DateTime.fromMillis(hearing.startsAt, { zone: timeZone })

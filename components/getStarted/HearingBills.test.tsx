@@ -101,9 +101,12 @@ describe("HearingBills", () => {
     expect(
       await screen.findByRole("heading", {
         level: 3,
-        name: "Bills concerning tests"
+        // Its plain name (functions/src/shared/subIssues.ts) first, then the
+        // committee's own title.
+        name: "Artificial intelligence"
       })
     ).toBeInTheDocument()
+    expect(screen.getByText("Bills concerning tests")).toBeInTheDocument()
     expect(listBills).toHaveBeenCalledWith(194, HEARING.billIds)
     expect(
       screen.getByText(
