@@ -95,8 +95,8 @@ jest.mock("./FollowPicker", () => ({
 // hearing are their own chunks, with the search libraries. On the page a
 // stand-in takes the place of each, told apart by the file it would load:
 // the search chooses H100; the issues choose housing, hearing 5367 or the
-// search; a hearing's bills choose H200 or go back; and each shows what else
-// it was handed.
+// search; a hearing's bills choose H200, go back or leave for the search; and
+// each shows what else it was handed.
 jest.mock("next/dynamic", () => (load: () => unknown) => {
   const { createElement } = jest.requireActual("react")
   const file = String(load)
@@ -115,13 +115,14 @@ jest.mock("next/dynamic", () => (load: () => unknown) => {
         button("stub.search", () => onSearch())
       )
   if (file.includes("HearingBills"))
-    return ({ onChoose, onBack, ...props }: any) =>
+    return ({ onChoose, onBack, onSearch, ...props }: any) =>
       createElement(
         "div",
         null,
         handed("hearing-bills", props),
         button("stub.heard", () => onChoose("H200")),
-        button("stub.groups", () => onBack())
+        button("stub.groups", () => onBack()),
+        button("stub.none", () => onSearch())
       )
   if (file.includes("HearingVoices"))
     return (props: object) => handed("hearing-voices", props)
@@ -361,7 +362,8 @@ describe("GuidedSignUpView", () => {
   it("goes from a part of an issue to its bills, in place of the search", () => {
     render(view({ step: "topic", issue: "housing" }))
     click(HEARING)
-    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    // The step says whose bills these are.
+    expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
     // The part introduces its own bills.
     expect(screen.queryByText("bill.lead")).not.toBeInTheDocument()
     expect(screen.queryByText(PICK)).not.toBeInTheDocument()
@@ -369,9 +371,48 @@ describe("GuidedSignUpView", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: /^H\.200/ })
     ).toBeInTheDocument()
+    // A bill has its own heading: it may have come from another list.
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
     // Another bill is chosen from the same part.
     click("bill.change")
     expect(screen.getByText(HEARD)).toBeInTheDocument()
+  })
+
+  it("takes Continue with only an issue chosen as all of that issue's bills, and names the issue over them", () => {
+    render(view({ step: "topic", issue: "housing" }))
+    // Continue says what it will do.
+    expect(
+      screen.getByRole("button", { name: "continue" })
+    ).toHaveAccessibleDescription("topic.continueIssue(issues.housing)")
+    click("continue")
+    expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
+    // The issue's bills, not the search of every bill in the state.
+    expect(screen.getByText(HEARD)).toBeInTheDocument()
+    expect(screen.queryByText(PICK)).not.toBeInTheDocument()
+    expect(screen.queryByText("bill.lead")).not.toBeInTheDocument()
+  })
+
+  it("leads to the search of every bill when no issue is chosen, and says so first", () => {
+    render(view({ step: "topic" }))
+    expect(screen.getByText("topic.continueNone")).toBeInTheDocument()
+    click("continue")
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    expect(screen.getByText(PICK)).toBeInTheDocument()
+    // With no issue there is none to go back to.
+    expect(screen.queryByText(/^bill\.everyBill/)).not.toBeInTheDocument()
+  })
+
+  it("says the search covers every bill when an issue was chosen, and offers the issue's own", () => {
+    render(view({ step: "bill", issue: "housing" }))
+    expect(stepHeading("bill.heading")).toBeInTheDocument()
+    expect(screen.getByText(PICK)).toBeInTheDocument()
+    expect(
+      screen.getByText("bill.everyBill(issues.housing)")
+    ).toBeInTheDocument()
+    click("bill.issueBills(issues.housing)")
+    expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
+    expect(screen.getByText(HEARD)).toBeInTheDocument()
+    expect(screen.queryByText(PICK)).not.toBeInTheDocument()
   })
 
   it("lists the six stages from the Learn pages and marks the hearing", () => {
@@ -1264,6 +1305,57 @@ describe("GuidedSignUp", () => {
         pathname: "/get-started",
         query: { step: "bill", issue: "taxes", hearing: "5367" }
       },
+      undefined,
+      quietly
+    )
+  })
+
+  it("continues from an issue with none of its parts chosen to all of its bills", async () => {
+    // A bill the link named stays: Continue goes on with what is there.
+    const { push } = address({ step: "topic", issue: "housing", bill: "H100" })
+    render(<GuidedSignUp />)
+    // The bill loads.
+    await act(async () => {})
+    click("continue")
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "bill", issue: "housing", hearing: "all", bill: "H100" }
+      },
+      undefined,
+      quietly
+    )
+  })
+
+  it("continues with the part of an issue already chosen, as it is", () => {
+    const { push } = address({
+      step: "topic",
+      issue: "housing",
+      hearing: "5367"
+    })
+    render(<GuidedSignUp />)
+    expect(screen.getByText("topic.continueGroup")).toBeInTheDocument()
+    click("continue")
+    expect(push).toHaveBeenCalledWith(
+      {
+        pathname: "/get-started",
+        query: { step: "bill", issue: "housing", hearing: "5367" }
+      },
+      undefined,
+      quietly
+    )
+  })
+
+  it("leaves an issue with no bills to list for the search, in place", () => {
+    const { replace } = address({
+      step: "bill",
+      issue: "housing",
+      hearing: "all"
+    })
+    render(<GuidedSignUp />)
+    click("stub.none")
+    expect(replace).toHaveBeenCalledWith(
+      { pathname: "/get-started", query: { step: "bill", issue: "housing" } },
       undefined,
       quietly
     )

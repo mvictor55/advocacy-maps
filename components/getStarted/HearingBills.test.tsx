@@ -229,6 +229,34 @@ describe("HearingBills", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
 
+  it("reads all of an issue that has had one hearing as that hearing", async () => {
+    jest.mocked(listIssueHearings).mockResolvedValue({
+      own: [HEARING],
+      also: []
+    })
+    group({ hearing: "all" })
+    // The committee and the day, not "at 1 hearings".
+    expect(
+      await screen.findByText(
+        /^group\.lead\(7,date\(date\),Joint Committee on Tests\)/
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^group\.leadAll/)).not.toBeInTheDocument()
+    expect(loadTranscripts).toHaveBeenCalledWith(5349)
+  })
+
+  it("sends all of an issue that has had no hearing to the search, as no failure", async () => {
+    jest.mocked(listIssueHearings).mockResolvedValue({ own: [], also: [] })
+    const onSearch = jest.fn()
+    const { onBack } = group({ hearing: "all", onSearch })
+    expect(await screen.findByText("issue.none")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "issue.search" }))
+    expect(onSearch).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "group.change" }))
+    expect(onBack).toHaveBeenCalled()
+  })
+
   it("says so for a hearing it cannot find, or one from another session", async () => {
     jest.mocked(getHearing).mockResolvedValue(null)
     const { onBack } = group()

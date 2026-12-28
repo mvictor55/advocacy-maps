@@ -284,6 +284,13 @@ const Actions = styled.div`
   align-items: center;
   gap: 0.75rem;
   margin-top: 1.5rem;
+
+  /* What Continue does, where that depends on what was chosen. */
+  .hint {
+    flex: 1 1 12rem;
+    font-size: 0.9375rem;
+    color: var(--maple-text-body);
+  }
 `
 
 const PlainList = styled.ol`
@@ -569,7 +576,15 @@ export function GuidedSignUpView({
   const index = steps.indexOf(step)
   const numbered = numberedSteps.indexOf(step)
   const go = (to: Step) => onChange({ step: to })
-  const next = () => go(steps[Math.min(index + 1, steps.length - 1)])
+  // Continue from the issues with one chosen and none of its parts is the
+  // same as choosing all of them ("Everything heard on Housing"): the bills
+  // that follow are that issue's, not the whole state's.
+  const wholeIssue = step === "topic" && issue !== null && !hearing
+  const next = () =>
+    onChange({
+      step: steps[Math.min(index + 1, steps.length - 1)],
+      ...(wholeIssue && { hearing: "all" as const })
+    })
   const back = () => go(steps[Math.max(index - 1, 0)])
 
   // A new step starts at its top, with its heading announced. Without this a
@@ -764,12 +779,24 @@ export function GuidedSignUpView({
     </h2>
   )
 
-  const nav = (
+  // Back and Continue, with a line beside them where what Continue does
+  // depends on what has been chosen.
+  const nav = (hint?: string | null) => (
     <Actions>
       <Button variant="outline-secondary" onClick={back}>
         {t("back")}
       </Button>
-      <Button onClick={next}>{t("continue")}</Button>
+      <Button
+        onClick={next}
+        aria-describedby={hint ? `${fieldId}-hint` : undefined}
+      >
+        {t("continue")}
+      </Button>
+      {hint && (
+        <span className="hint" id={`${fieldId}-hint`}>
+          {hint}
+        </span>
+      )}
     </Actions>
   )
 
@@ -863,7 +890,13 @@ export function GuidedSignUpView({
               {/* A chosen issue introduces its own parts. */}
               {!issue && <p className="lead-text">{t("topic.lead")}</p>}
               {issuePicker}
-              {nav}
+              {nav(
+                !issueName
+                  ? t("topic.continueNone")
+                  : hearing && hearing !== "all"
+                  ? t("topic.continueGroup")
+                  : t("topic.continueIssue", { issue: issueName })
+              )}
             </>
           )}
 
@@ -874,13 +907,19 @@ export function GuidedSignUpView({
               {homeLookup}
               <p className="note">{t("home.kept")}</p>
               <p className="note">{t("home.optional")}</p>
-              {nav}
+              {nav()}
             </>
           )}
 
           {step === "bill" && (
             <>
-              {heading(t("bill.heading"))}
+              {/* With bills of the chosen issue to pick from, the step says
+                  whose they are. */}
+              {heading(
+                issueName && hearing && !onBill
+                  ? t("bill.headingIssue", { issue: issueName })
+                  : t("bill.heading")
+              )}
               {/* A part of an issue introduces its own bills. */}
               {(onBill || !hearing) && (
                 <p className="lead-text">
@@ -1044,12 +1083,26 @@ export function GuidedSignUpView({
                   {legislatorBills && !hearing && (
                     <h3 className="subheading">{t("close.search")}</h3>
                   )}
+                  {/* The search is of every bill. A person who chose an
+                      issue is told so, and offered that issue's bills. */}
+                  {issueName && !hearing && (
+                    <p className="note mt-0 mb-3">
+                      {t("bill.everyBill", { issue: issueName })}{" "}
+                      <Button
+                        variant="link"
+                        className="p-0 align-baseline"
+                        onClick={() => onChange({ hearing: "all" })}
+                      >
+                        {t("bill.issueBills", { issue: issueName })}
+                      </Button>
+                    </p>
+                  )}
                   {hearing ? hearingBills : billPicker}
                   {townBills && <div className="mt-4">{townBills}</div>}
                   <p className="note">{t("bill.optional")}</p>
                 </>
               )}
-              {nav}
+              {nav()}
             </>
           )}
 
@@ -1103,7 +1156,7 @@ export function GuidedSignUpView({
                   {t("process.fullGuide")}
                 </Internal>
               </p>
-              {nav}
+              {nav()}
             </>
           )}
 
@@ -1192,7 +1245,7 @@ export function GuidedSignUpView({
                   {t("practice.tipsLink")}
                 </Internal>
               </p>
-              {nav}
+              {nav()}
             </>
           )}
 
@@ -1202,7 +1255,7 @@ export function GuidedSignUpView({
               {authenticated ? (
                 <>
                   <p className="lead-text">{t("account.signedIn")}</p>
-                  {nav}
+                  {nav()}
                 </>
               ) : (
                 <>
@@ -1316,7 +1369,7 @@ export function GuidedSignUpView({
                       )}
                     </>
                   )}
-                  {nav}
+                  {nav()}
                 </>
               ) : (
                 <>
@@ -1340,7 +1393,7 @@ export function GuidedSignUpView({
                   {followPicker}
                   <p className="note">{t("follow.where")}</p>
                   <p className="note">{t("follow.anyTime")}</p>
-                  {nav}
+                  {nav()}
                 </>
               ) : (
                 <>
@@ -1773,6 +1826,7 @@ export function GuidedSignUp() {
             seats={seats}
             onChoose={id => change({ bill: id })}
             onBack={() => change({ step: "topic", hearing: null })}
+            onSearch={() => change({ hearing: null })}
           />
         ) : null
       }

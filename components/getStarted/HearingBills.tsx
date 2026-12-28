@@ -45,7 +45,8 @@ export default function HearingBills({
   hearing,
   seats,
   onChoose,
-  onBack
+  onBack,
+  onSearch
 }: {
   issue: IssueKey | null
   /** A hearing's number, or "all" for every bill heard on the issue. */
@@ -57,6 +58,8 @@ export default function HearingBills({
   onChoose: (id: string) => void
   /** Goes back to the issue's parts. */
   onBack: () => void
+  /** Leaves for the bill search, where an issue has no bills to list yet. */
+  onSearch?: () => void
 }) {
   const { t, i18n } = useTranslation("getStarted")
   const { t: tCommon } = useTranslation("common")
@@ -84,10 +87,9 @@ export default function HearingBills({
     return { hearings, bills, about }
   }, [issue, hearing])
 
+  // One hearing: the one chosen, or all of an issue that has had only one.
   const single =
-    hearing !== "all" && group.result?.hearings.length === 1
-      ? group.result.hearings[0]
-      : null
+    group.result?.hearings.length === 1 ? group.result.hearings[0] : null
   // The transcript is long and not needed to list the bills, so it loads
   // beside them. Without one, or if it does not load, the bills are listed
   // without their counts.
@@ -140,13 +142,30 @@ export default function HearingBills({
         <span className="visually-hidden">{t("group.loading")}</span>
       </Spinner>
     )
-  if (group.error || !group.result || group.result.hearings.length === 0)
+  if (group.error || !group.result || group.result.hearings.length === 0) {
+    // All of an issue whose committees have held no hearing yet this session
+    // is nothing to list, which is not a failure: the search has its bills.
+    const none = !group.error && hearing === "all"
     return (
       <>
-        <p role="alert">{t(group.error ? "group.failed" : "group.missing")}</p>
+        {none ? (
+          <p>{t("issue.none")}</p>
+        ) : (
+          <p role="alert">
+            {t(group.error ? "group.failed" : "group.missing")}
+          </p>
+        )}
+        {none && onSearch && (
+          <p className="note">
+            <Button variant="link" className="p-0" onClick={onSearch}>
+              {t("issue.search")}
+            </Button>
+          </p>
+        )}
         {back}
       </>
     )
+  }
 
   const list = new Intl.ListFormat(i18n.language, { type: "conjunction" })
   const lead = single
