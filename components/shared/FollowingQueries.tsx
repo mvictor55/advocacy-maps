@@ -10,8 +10,20 @@ import {
   where,
   writeBatch
 } from "firebase/firestore"
+import {
+  billTopicName,
+  GROUP_TYPES,
+  GroupRecord,
+  HearingLookup,
+  SubIssueLookup,
+  subIssueTopicName,
+  ThreadLookup
+} from "../../functions/src/shared"
 import { BallotQuestion, Bill } from "../db"
 import { firestore } from "../firebase"
+
+export { billTopicName }
+export type { GroupRecord }
 
 function getTopicRef(uid: string | undefined, topicName: string) {
   return doc(
@@ -20,8 +32,6 @@ function getTopicRef(uid: string | undefined, topicName: string) {
   )
 }
 
-export const billTopicName = (court: number, billId: string) =>
-  `bill-${court}-${billId}`
 export const profileTopicName = (profileId: string) => `testimony-${profileId}`
 export const ballotQuestionTopicName = (court: number, id: string) =>
   `ballot-question-${court}-${id}`
@@ -136,21 +146,22 @@ export const followsTopic = async (
 
 /**
  * Following many bills as one thing: a thread (one proposal across the bill
- * numbers it has had) or a sub-issue (everything one hearing heard).
+ * numbers it has had), a hearing (everything it heard) or a sub-issue (the
+ * bills placed under it, functions/src/shared/subIssues.ts).
  *
- * MAPLE sends updates by bill number, so following either follows each of its
+ * MAPLE sends updates by bill number, so following one follows each of its
  * numbers as a bill, and keeps a record of its own saying what was followed
  * and which numbers it added. A number the reader already followed is left as
  * theirs: unfollowing takes away only the numbers the record added. A number
  * two records hold, as a proposal's and its hearing's do, stays while either
  * is followed: it passes to the other when the one that added it goes.
  *
- * When a thread has moved to a new number, catchUp adds it; the page calls
- * that for a follower who opens it. Nothing adds the number while the
- * follower is away: that takes a job on the server, which does not exist yet.
+ * When a group gains a number, catchUp adds it; the page calls that for a
+ * follower who opens it. While the follower is away, a sub-issue's new bills
+ * are added by a job on the server (functions/src/subIssues); nothing does
+ * that yet for the numbers a proposal or a hearing's bills move to.
  */
-const GROUP_TYPES = ["thread", "hearing"] as const
-export type GroupType = (typeof GROUP_TYPES)[number]
+export type GroupType = GroupRecord["type"]
 
 type Group = {
   type: GroupType
@@ -159,17 +170,6 @@ type Group = {
   /** What the profile's list needs to show and link it. */
   lookup: Record<string, unknown>
   billIds: string[]
-}
-
-/** A group's record, as it is stored. */
-export type GroupRecord = {
-  type: GroupType
-  topicName: string
-  uid: string
-  billIds: string[]
-  added: string[]
-  threadLookup?: Omit<ThreadRef, "billIds">
-  hearingLookup?: Omit<HearingRef, "billIds">
 }
 
 const recordOf = (uid: string, group: Group, added: string[]) => ({
@@ -258,19 +258,9 @@ const catchUpGroup = async (uid: string, group: Group): Promise<string[]> => {
   return gained
 }
 
-/** A thread (components/issues/threads.ts), as following it needs it. */
-export type ThreadRef = {
-  court: number
-  issueId: string
-  hearingId: number
-  /** The thread's first bill heard: with the hearing, its address. */
-  billId: string
-  /** The title of the bill that carries it, for the list of what a reader
-   * follows. */
-  title: string
-  /** Every bill number the thread has now. */
-  billIds: string[]
-}
+/** A thread (components/issues/threads.ts), as following it needs it, with
+ * every bill number it has now. */
+export type ThreadRef = ThreadLookup & { billIds: string[] }
 
 export const threadTopicName = (
   thread: Pick<ThreadRef, "court" | "hearingId" | "billId">
@@ -307,18 +297,9 @@ export const catchUpThread = async (
   thread: ThreadRef
 ) => (uid ? catchUpGroup(uid, threadGroup(thread)) : [])
 
-/** A sub-issue: a hearing and what it heard. */
-export type HearingRef = {
-  court: number
-  issueId: string
-  hearingId: number
-  /** The committee's name for what it covered, and the day, for the list of
-   * what a reader follows. */
-  name: string
-  startsAt: number
-  /** Every bill number its proposals have now. */
-  billIds: string[]
-}
+/** A hearing, with every bill number its proposals have now. In the 194th
+ * session these are the sub-issues. */
+export type HearingRef = HearingLookup & { billIds: string[] }
 
 /** One hearing can sit under two issues; it is one thing to follow. */
 export const hearingTopicName = (
@@ -355,6 +336,41 @@ export const catchUpHearing = async (
   uid: string | undefined,
   hearing: HearingRef
 ) => (uid ? catchUpGroup(uid, hearingGroup(hearing)) : [])
+
+/** A sub-issue from the 195th session on, with every bill number its
+ * proposals have now: none, early in a session. */
+export type SubIssueRef = SubIssueLookup & { billIds: string[] }
+
+const subIssueGroup = ({ billIds, ...lookup }: SubIssueRef): Group => ({
+  type: "subIssue",
+  topicName: subIssueTopicName(lookup.court, lookup.subIssueId),
+  court: lookup.court,
+  lookup,
+  billIds
+})
+
+export const followSubIssue = async (
+  uid: string | undefined,
+  subIssue: SubIssueRef
+) => {
+  if (uid) await addToGroup(uid, subIssueGroup(subIssue), subIssue.billIds)
+}
+
+export const unfollowSubIssue = async (
+  uid: string | undefined,
+  subIssue: Pick<SubIssueRef, "court" | "subIssueId">
+) => {
+  if (uid)
+    await unfollowGroup(uid, {
+      topicName: subIssueTopicName(subIssue.court, subIssue.subIssueId),
+      court: subIssue.court
+    })
+}
+
+export const catchUpSubIssue = async (
+  uid: string | undefined,
+  subIssue: SubIssueRef
+) => (uid ? catchUpGroup(uid, subIssueGroup(subIssue)) : [])
 
 /** Calls back with the groups a reader follows, now and as they change. */
 export const watchGroups = (

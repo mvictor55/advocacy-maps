@@ -1,10 +1,21 @@
 import type { TopicKey } from "components/homepage/TopicChips"
+import {
+  PRIOR_COURT,
+  subIssueOf,
+  usesSubIssues
+} from "../../functions/src/shared"
 import { maple } from "../links"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
+import {
+  placeProposals,
+  subIssueMenu,
+  SubIssueMenuRead,
+  subIssuesUnder
+} from "./subIssues"
 import { listTestimony, rollUp, TestimonyView } from "./testimony"
 import { laterNumbers, lineageRefs, ThreadBill } from "./threads"
 
@@ -272,6 +283,8 @@ export type IssueOutlineRead = {
   proposals: Proposal[] | null
   /** Null where no proposal has testimony, or it could not be read. */
   voices: IssueVoices | null
+  /** Its sub-issues; null in a session whose sub-issues are its hearings. */
+  subIssues: SubIssueMenuRead | null
 }
 
 /** The testimony on some proposals, by proposal. */
@@ -299,14 +312,9 @@ export async function readVoices(
   return { count: latest.reduce((n, v) => n + v.count, 0), latest }
 }
 
-/** One issue of the catalog with its proposals: those its hearings heard, and
- * those its committees have and no hearing has heard. Null where the key is
- * no issue's. */
-export async function loadIssueOutline(
-  court: number,
-  key: string
-): Promise<IssueOutlineRead | null> {
-  if (!isIssue(key)) return null
+/** An issue with its proposals: those its hearings heard, and those its
+ * committees have and no hearing has heard. */
+async function readIssue(court: number, key: IssueKey) {
   const [hearings, inCommittee] = await Promise.all([
     listCourtHearings(court),
     // An issue whose waiting bills can't be read still lists what was heard.
@@ -332,16 +340,102 @@ export async function loadIssueOutline(
   )
   const issue = placeHearings(court, held, bills)
     .topics.flatMap(t => t.issues)
-    .find(i => i.key === key)
-  if (!issue) return null
+    .find(i => i.key === key)!
   const proposals = bills
     ? listProposals(held, bills, { inCommittee: [...inCommittee.keys()] })
     : null
+  // Sorting that can't be done leaves every proposal in the full list.
+  const placed =
+    usesSubIssues(court) && proposals && bills
+      ? await placeProposals(
+          court,
+          key,
+          proposals,
+          bills,
+          listCourtHearings
+        ).catch(() => new Map<string, number>())
+      : new Map<string, number>()
+  return { issue, proposals, placed }
+}
+
+/** An issue's page. Null where the key is no issue's. */
+export async function loadIssueOutline(
+  court: number,
+  key: string
+): Promise<IssueOutlineRead | null> {
+  if (!isIssue(key)) return null
+  const { issue, proposals, placed } = await readIssue(court, key)
   return {
     issue,
     proposals,
-    voices: proposals ? await readVoices(court, proposals) : null
+    voices: proposals ? await readVoices(court, proposals) : null,
+    subIssues: usesSubIssues(court)
+      ? subIssueMenu(key, proposals ?? [], placed)
+      : null
   }
+}
+
+/** A sub-issue's page, in a session whose sub-issues are a standing list. */
+export type SubIssuePageProps = {
+  court: number
+  issueKey: IssueKey
+  id: number
+  name: string
+  /** Null where the bills could not be read. */
+  proposals: Proposal[] | null
+  voices: IssueVoices | null
+  menu: SubIssueMenuRead
+  /** The hearings its proposals have been heard at, the earliest first. */
+  hearings: CatalogHearing[]
+  /** The hearings of last session it was drawn from: what came before. */
+  before: { court: number; hearings: CatalogHearing[] }
+}
+
+/** Null where the issue has no sub-issue of that number. */
+export async function loadSubIssuePage(
+  court: number,
+  key: string,
+  id: number
+): Promise<SubIssuePageProps | null> {
+  if (!usesSubIssues(court) || !isIssue(key)) return null
+  const subIssue = subIssuesUnder(key).find(s => s.id === id)
+  if (!subIssue) return null
+  const [{ issue, proposals, placed }, prior] = await Promise.all([
+    readIssue(court, key),
+    listCourtHearings(PRIOR_COURT).catch(() => [])
+  ])
+  const own = proposals?.filter(p => placed.get(p.billId) === id) ?? null
+  const heard = new Set(own?.flatMap(p => p.hearings))
+  return {
+    court,
+    issueKey: key,
+    id,
+    name: subIssue.name,
+    proposals: own,
+    voices: own ? await readVoices(court, own) : null,
+    menu: subIssueMenu(key, proposals ?? [], placed),
+    hearings: issue.hearings.filter(h => heard.has(h.id)),
+    before: {
+      court: PRIOR_COURT,
+      hearings: prior
+        .filter(h => h.billIds.length > 0 && subIssue.from.includes(h.id))
+        .sort((a, b) => a.startsAt - b.startsAt)
+        .map(listed)
+    }
+  }
+}
+
+/**
+ * Where an address under an issue that is no page of its own should lead, in
+ * a session whose sub-issues are a standing list: a sub-issue asked for under
+ * another issue, or by another of the hearings it was drawn from, to its one
+ * page; one MAPLE has closed, to its issue. Null for no issue of ours.
+ */
+export function subIssueMoved(court: number, key: string, id: number) {
+  if (!usesSubIssues(court)) return null
+  const found = subIssueOf(id)
+  if (found) return `/issues/${court}/${found.issue}/${found.id}`
+  return isIssue(key) ? issueHref(court, key) : null
 }
 
 /** The hearings with bills under an issue, for the menu beside its pages;

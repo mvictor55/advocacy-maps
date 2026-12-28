@@ -89,7 +89,8 @@ const BILL_ID = /^[A-Za-z0-9]+$/
  * MAPLE has no copy of is left out. */
 export async function readHistories(
   court: number,
-  ids: string[]
+  ids: string[],
+  fieldPaths: string[] = FIELDS
 ): Promise<Map<string, ThreadBill>> {
   const { url, path } = database()
   const batches = chunk(
@@ -107,7 +108,7 @@ export async function readHistories(
             documents: batch.map(
               id => `${path}/generalCourts/${court}/bills/${id}`
             ),
-            mask: { fieldPaths: FIELDS }
+            mask: { fieldPaths }
           })
         })
         if (!res.ok) throw Error(`Reading bill histories: ${res.status}`)
@@ -122,6 +123,11 @@ export async function readHistories(
   }
   return bills
 }
+
+/** The bills of a session by id, with their titles alone: for many bills of
+ * which nothing else is asked. */
+export const readTitles = (court: number, ids: string[]) =>
+  readHistories(court, ids, ["id", "content.Title"])
 
 /** More bills than a committee is sent in a session; a guard, not a limit. */
 const MAX_IN_COMMITTEE = 2000

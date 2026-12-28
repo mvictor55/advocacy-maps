@@ -1,4 +1,5 @@
 import type { TopicKey } from "components/homepage/TopicChips"
+import { ISSUE_COMMITTEES } from "../../functions/src/shared/subIssues"
 
 /**
  * An issue a person can choose in the guided sign-up, and where its bills
@@ -41,87 +42,130 @@ export const ISSUES = [
   {
     key: "housing",
     topic: "housing",
-    committees: ["J28"],
+    committees: ISSUE_COMMITTEES.housing,
     also: [5366, 5291, 5297, 5282, 5372, 5598, 5597]
   },
   {
     key: "transportation",
     topic: "housing",
-    committees: ["J27"],
+    committees: ISSUE_COMMITTEES.transportation,
     also: [5175, 5427, 5187, 5436, 5416]
   },
-  { key: "arts", topic: "housing", committees: ["J30"] },
+  { key: "arts", topic: "housing", committees: ISSUE_COMMITTEES.arts },
   // Healthcare & Human Services
   {
     key: "public-health",
     topic: "health",
-    committees: ["J16"],
+    committees: ISSUE_COMMITTEES["public-health"],
     also: [5299, 5147, 5357, 5478, 5165]
   },
   {
     key: "health-costs",
     topic: "health",
-    committees: ["J24"],
+    committees: ISSUE_COMMITTEES["health-costs"],
     also: [5146, 5213, 5283, 5402, 5392, 5374, 5417, 5439]
   },
   {
     key: "mental-health",
     topic: "health",
-    committees: ["J18"],
+    committees: ISSUE_COMMITTEES["mental-health"],
     also: [5352]
   },
-  { key: "older-adults", topic: "health", committees: ["J44", "J46"] },
-  { key: "veterans", topic: "health", committees: ["J31"] },
+  {
+    key: "older-adults",
+    topic: "health",
+    committees: ISSUE_COMMITTEES["older-adults"]
+  },
+  { key: "veterans", topic: "health", committees: ISSUE_COMMITTEES.veterans },
   // Education, Youth & Families
-  { key: "schools", topic: "education", committees: ["J14"] },
-  { key: "colleges", topic: "education", committees: ["J29"] },
+  { key: "schools", topic: "education", committees: ISSUE_COMMITTEES.schools },
+  {
+    key: "colleges",
+    topic: "education",
+    committees: ISSUE_COMMITTEES.colleges
+  },
   {
     key: "families",
     topic: "education",
-    committees: ["J13"],
+    committees: ISSUE_COMMITTEES.families,
     also: [5369]
   },
   // Climate, Energy & Environment
-  { key: "energy", topic: "climate", committees: ["J37"], also: [5344] },
+  {
+    key: "energy",
+    topic: "climate",
+    committees: ISSUE_COMMITTEES.energy,
+    also: [5344]
+  },
   {
     key: "environment",
     topic: "climate",
-    committees: ["J21"],
+    committees: ISSUE_COMMITTEES.environment,
     also: [5262, 5601]
   },
-  { key: "farming", topic: "climate", committees: ["J45", "J38"] },
+  { key: "farming", topic: "climate", committees: ISSUE_COMMITTEES.farming },
   // Government, Rights & Safety
   {
     key: "elections",
     topic: "democracy",
-    committees: ["J15"],
+    committees: ISSUE_COMMITTEES.elections,
     also: [5603, 5632]
   },
-  { key: "courts", topic: "democracy", committees: ["J19"] },
-  { key: "public-safety", topic: "democracy", committees: ["J22"] },
+  { key: "courts", topic: "democracy", committees: ISSUE_COMMITTEES.courts },
+  {
+    key: "public-safety",
+    topic: "democracy",
+    committees: ISSUE_COMMITTEES["public-safety"]
+  },
   {
     key: "state-government",
     topic: "democracy",
-    committees: ["J25"],
+    committees: ISSUE_COMMITTEES["state-government"],
     also: [5590]
   },
-  { key: "local-government", topic: "democracy", committees: ["J10"] },
-  { key: "public-employees", topic: "democracy", committees: ["J23"] },
-  { key: "emergencies", topic: "democracy", committees: ["J52"] },
+  {
+    key: "local-government",
+    topic: "democracy",
+    committees: ISSUE_COMMITTEES["local-government"]
+  },
+  {
+    key: "public-employees",
+    topic: "democracy",
+    committees: ISSUE_COMMITTEES["public-employees"]
+  },
+  {
+    key: "emergencies",
+    topic: "democracy",
+    committees: ISSUE_COMMITTEES.emergencies
+  },
   // Work, Money, Business & Tech
-  { key: "jobs", topic: "work", committees: ["J43"] },
-  { key: "taxes", topic: "work", committees: ["J26"], also: [5631] },
+  { key: "jobs", topic: "work", committees: ISSUE_COMMITTEES.jobs },
+  {
+    key: "taxes",
+    topic: "work",
+    committees: ISSUE_COMMITTEES.taxes,
+    also: [5631]
+  },
   {
     key: "technology",
     topic: "work",
-    committees: ["J33"],
+    committees: ISSUE_COMMITTEES.technology,
     also: [5281, 5395]
   },
-  { key: "economy", topic: "work", committees: ["J12"] },
-  { key: "consumers", topic: "work", committees: ["J17"] },
-  { key: "insurance", topic: "work", committees: ["J11"] },
-  { key: "cannabis", topic: "work", committees: ["J50"], also: [5602] },
-  { key: "small-business", topic: "work", committees: ["J47"] }
+  { key: "economy", topic: "work", committees: ISSUE_COMMITTEES.economy },
+  { key: "consumers", topic: "work", committees: ISSUE_COMMITTEES.consumers },
+  { key: "insurance", topic: "work", committees: ISSUE_COMMITTEES.insurance },
+  {
+    key: "cannabis",
+    topic: "work",
+    committees: ISSUE_COMMITTEES.cannabis,
+    also: [5602]
+  },
+  {
+    key: "small-business",
+    topic: "work",
+    committees: ISSUE_COMMITTEES["small-business"]
+  }
 ] as const satisfies readonly Issue[]
 
 export type IssueKey = (typeof ISSUES)[number]["key"]

@@ -9,6 +9,7 @@ import { foldMark } from "./foldMark"
 import { isBlank, namesSubject, shortName } from "./hearingNames"
 import { formatDate } from "./IssueDetails"
 import { sessionOver } from "./session"
+import { usesSubIssues } from "../../functions/src/shared"
 
 /** Where an issue's pages set the menu beside the list rather than over
  * it. */
@@ -78,7 +79,7 @@ export const Nav = styled.nav`
   }
 `
 
-const Label = styled.h2`
+export const Label = styled.h2`
   margin: 0.75rem 0.75rem 0.25rem;
   font-family: var(--maple-font-body);
   font-size: 0.8125rem;
@@ -136,7 +137,7 @@ export const Items = styled.div`
 `
 
 /** That a hearing, and not the issue, is what a reader follows. */
-const Hint = styled.p`
+export const Hint = styled.p`
   margin: 0;
   padding: 0 0.75rem 0.375rem;
   font-size: 0.8125rem;
@@ -245,9 +246,9 @@ export function HearingMenu({
         {named.length > 0 && (
           <>
             <Label>{t("menu.title")}</Label>
-            {current === undefined && !sessionOver(court) && (
-              <Hint>{t("menu.follow")}</Hint>
-            )}
+            {current === undefined &&
+              !sessionOver(court) &&
+              !usesSubIssues(court) && <Hint>{t("menu.follow")}</Hint>}
             <ul>{named.map(item)}</ul>
           </>
         )}

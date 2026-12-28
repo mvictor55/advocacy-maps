@@ -6,11 +6,12 @@ import {
   NewsfeedBallotQuestionCardBody,
   NewsfeedBillCardBody,
   NewsfeedConferenceTestimonyCardBody,
+  NewsfeedSubIssueCardBody,
   NewsfeedTestimonyCardBody
 } from "./NewsfeedCardBody"
 import NewsfeedCardTitle from "./NewsfeedCardTitle"
 import { maple } from "components/links"
-import { CosignOf } from "../Newsfeed/NotificationProps"
+import { CosignOf, SubIssueNews } from "../Newsfeed/NotificationProps"
 
 const Container = styled.div`
   max-width: 700px;
@@ -35,6 +36,8 @@ export const NewsfeedCard = (props: {
   isUserMatch?: boolean
   position?: string
   subheader?: string
+  /** Set on news of a sub-issue the reader follows. */
+  subIssue?: SubIssueNews
   testimonyId?: string
   timestamp: Timestamp
   type: string
@@ -56,6 +59,7 @@ export const NewsfeedCard = (props: {
       court={props.court}
       followedThrough={props.followedThrough}
       header={props.header}
+      subIssue={props.subIssue}
       isBallotQuestionMatch={props.isBallotQuestionMatch}
       isBillMatch={props.isBillMatch}
       isConferenceMatch={props.isConferenceMatch}
@@ -76,7 +80,15 @@ export const NewsfeedCard = (props: {
     />
   )
 
-  if (props.type == `testimony` && conferenceHref) {
+  if (props.subIssue) {
+    body = (
+      <NewsfeedSubIssueCardBody
+        court={Number(props.court)}
+        news={props.subIssue}
+        timestamp={formattedTimestamp}
+      />
+    )
+  } else if (props.type == `testimony` && conferenceHref) {
     body = (
       <NewsfeedConferenceTestimonyCardBody
         billText={props.header}

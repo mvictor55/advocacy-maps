@@ -2,27 +2,43 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import {
+  loadSubIssuePage,
+  subIssueMoved,
+  SubIssuePageProps
+} from "components/issues/catalog"
 import { HearingThreads } from "components/issues/HearingThreads"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import {
   HearingPageProps,
   loadHearingPage
 } from "components/issues/loadHearing"
+import { SubIssuePage } from "components/issues/SubIssuePage"
 import { createPage } from "../../../../components/page"
 
 const Query = z.object({
   court: z.coerce.number(),
   id: z.string(),
+  /** A hearing's number or, from the 195th session on, a sub-issue's: that
+   * of a hearing of the 194th, so no hearing of its own session has it. */
   hearing: z.coerce.number().int().positive()
 })
 
-export default createPage<HearingPageProps>({
+type Props =
+  | ({ view: "hearing" } & HearingPageProps)
+  | ({ view: "subIssue" } & SubIssuePageProps)
+
+export default createPage<Props>({
   titleI18nKey: "titles.issue",
   head: ({ name }) => (name ? { title: name } : {}),
   Page: props => (
     <>
       <IssueBetaBanner />
-      <HearingThreads {...props} />
+      {props.view === "subIssue" ? (
+        <SubIssuePage {...props} />
+      ) : (
+        <HearingThreads {...props} />
+      )}
     </>
   )
 })
@@ -42,8 +58,15 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const query = Query.safeParse(ctx.query)
   if (!query.success) return { notFound: true }
 
+  const { court, id, hearing } = query.data
+  const load = async (): Promise<Props | null> => {
+    const subIssue = await loadSubIssuePage(court, id, hearing)
+    if (subIssue) return { view: "subIssue", ...subIssue }
+    const page = await loadHearingPage(court, id, hearing)
+    return page && { view: "hearing", ...page }
+  }
   const [page, translations] = await Promise.all([
-    loadHearingPage(query.data.court, query.data.id, query.data.hearing),
+    load(),
     serverSideTranslations(locale, [
       "auth",
       "common",
@@ -52,7 +75,12 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "issues"
     ])
   ])
-  if (!page) return { notFound: true }
+  if (!page) {
+    const moved = subIssueMoved(court, id, hearing)
+    return moved
+      ? { redirect: { destination: moved, permanent: false } }
+      : { notFound: true }
+  }
 
   return { props: { ...page, ...translations } }
 }

@@ -179,7 +179,17 @@
     "or": " or ",
     "through": " through {{name}}",
     "viewFullTestimony": "View Full Testimony",
-    "viewConferenceInput": "View on the Conference Page"
+    "viewConferenceInput": "View on the Conference Page",
+    "sub_issue": {
+      "carried": "A new session has begun, and you still follow this sub-issue. New bills will show here as committees get them.",
+      "added_one": "{{count}} bill was added to this sub-issue. You now follow it too.",
+      "added_other": "{{count}} bills were added to this sub-issue. You now follow them too.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "closed": "MAPLE has closed this sub-issue. You no longer follow it.",
+      "closed_empty": "MAPLE has closed this sub-issue, because it had no bills this session. You no longer follow it.",
+      "issue": "See the rest of the issue"
+    }
   },
   "notInCommittee": "Bill not currently in committee",
   "noResults": "No Results",
@@ -232,7 +242,7 @@
       "client": "Client Profile",
       "clients": "Clients",
       "firm": "Lobbyist Profile",
-      "firms": "Lobbyists"     
+      "firms": "Lobbyists"
     },
     "newsletter": "Newsletter",
     "our_team": "Our Team",

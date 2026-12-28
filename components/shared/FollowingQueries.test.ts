@@ -1,12 +1,16 @@
 import {
   catchUpHearing,
+  catchUpSubIssue,
   catchUpThread,
   followHearing,
+  followSubIssue,
   followThread,
   HearingRef,
+  SubIssueRef,
   ThreadRef,
   threadTopicName,
   unfollowHearing,
+  unfollowSubIssue,
   unfollowThread
 } from "./FollowingQueries"
 
@@ -196,5 +200,39 @@ describe("following a sub-issue", () => {
       "H1393",
       "S3141"
     ])
+  })
+})
+
+describe("following a sub-issue", () => {
+  const roofs: SubIssueRef = {
+    court: 195,
+    issueId: "insurance",
+    subIssueId: 5372,
+    name: "Home insurance",
+    billIds: []
+  }
+
+  it("can be followed with no bills, and gains them as they come", async () => {
+    await followSubIssue("u1", roofs)
+    expect(Object.keys(store)).toEqual(["sub-issue-195-5372"])
+    expect(store["sub-issue-195-5372"]).toEqual({
+      type: "subIssue",
+      topicName: "sub-issue-195-5372",
+      uid: "u1",
+      subIssueLookup: {
+        court: 195,
+        issueId: "insurance",
+        subIssueId: 5372,
+        name: "Home insurance"
+      },
+      billIds: [],
+      added: []
+    })
+    expect(await catchUpSubIssue("u1", { ...roofs, billIds: ["H1"] })).toEqual([
+      "H1"
+    ])
+    expect(store).toHaveProperty("bill-195-H1")
+    await unfollowSubIssue("u1", roofs)
+    expect(store).toEqual({})
   })
 })

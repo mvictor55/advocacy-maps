@@ -42,8 +42,8 @@ const bill = (billId: string) => ({
   topicName: `bill-194-${billId}`,
   billLookup: { court: 194, billId }
 })
-/** What the reader follows: a sub-issue that brought two bills, a proposal
- * that brought one, and a bill of their own. */
+/** What the reader follows: a hearing that brought two bills, a proposal that
+ * brought one, a sub-issue with none yet, and a bill of their own. */
 const FOLLOWED = [
   bill("H1"),
   bill("H2"),
@@ -59,6 +59,17 @@ const FOLLOWED = [
       hearingId: 5372,
       name: "Matters concerning zoning",
       startsAt: Date.UTC(2025, 8, 17, 16)
+    }
+  },
+  {
+    type: "subIssue",
+    billIds: [],
+    added: [],
+    subIssueLookup: {
+      court: 195,
+      issueId: "insurance",
+      subIssueId: 5372,
+      name: "Home insurance"
     }
   },
   {
@@ -93,10 +104,14 @@ jest.mock("firebase/firestore", () => ({
 }))
 
 describe("FollowingTab", () => {
-  it("lists sub-issues and proposals, and only the bills followed on their own", () => {
+  it("lists sub-issues, hearings and proposals, and only the bills followed on their own", () => {
     render(<FollowingTab />)
     const link = (name: string) => screen.getByRole("link", { name })
     expect(link("Zoning")).toHaveAttribute("href", "/issues/194/housing/5372")
+    expect(link("Home insurance")).toHaveAttribute(
+      "href",
+      "/issues/195/insurance/5372"
+    )
     expect(link("Primary care for you")).toHaveAttribute(
       "href",
       "/issues/194/health-costs/5162/S3"
@@ -106,7 +121,7 @@ describe("FollowingTab", () => {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument()
     expect(screen.getByText('follow.through {"count":3}')).toBeInTheDocument()
     expect(within(document.body).getAllByText("follow.unfollow")).toHaveLength(
-      2
+      3
     )
   })
 })

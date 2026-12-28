@@ -24,6 +24,24 @@ import {
   useFollowedGroups
 } from "components/shared/useFollowedGroups"
 
+const subIssueNews = ({
+  type,
+  change,
+  issueId,
+  subIssueId,
+  bills,
+  billCount
+}: NotificationProps) =>
+  type === "subIssue" && change && issueId && subIssueId
+    ? {
+        change,
+        issueId,
+        subIssueId,
+        bills: bills ?? [],
+        billCount: billCount ?? 0
+      }
+    : undefined
+
 export default function Newsfeed() {
   const { t } = useTranslation("common")
 
@@ -52,7 +70,8 @@ export default function Newsfeed() {
   const filteredResults = useMemo(() => {
     return allResults.filter(result => {
       if (isShowingOrgs && result.type === "testimony") return true
-      if (isShowingBills && result.type === "bill") return true
+      if (isShowingBills && ["bill", "subIssue"].includes(result.type))
+        return true
       if (isShowingBallotQuestions && result.type == "ballotQuestion")
         return true
       return false
@@ -266,6 +285,7 @@ export default function Newsfeed() {
                       .map((element: NotificationProps) => (
                         <div className="pb-4" key={element.id}>
                           <NewsfeedCard
+                            subIssue={subIssueNews(element)}
                             authorUid={element.authorUid}
                             billId={element.billId}
                             bodyText={element.bodyText}

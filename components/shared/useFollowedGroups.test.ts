@@ -33,7 +33,27 @@ const thread = {
   }
 } as unknown as GroupRecord
 
+const subIssue = {
+  type: "subIssue",
+  topicName: "sub-issue-195-7",
+  uid: "u1",
+  billIds: ["H1"],
+  added: ["H1"],
+  subIssueLookup: {
+    court: 195,
+    issueId: "housing",
+    subIssueId: 7,
+    name: "Zoning"
+  }
+} as GroupRecord
+
 describe("the groups a reader follows", () => {
+  it("keeps one session's bills from another's of the same number", () => {
+    const both = [hearing, subIssue]
+    expect(followedThrough(both, 195, "H1")).toBe("Zoning")
+    expect(followedThrough(both, 194, "H1")).toBe("Zoning & Chapter 40B")
+  })
+
   it("tells the bills that came with one from the reader's own", () => {
     expect([...billsThrough([hearing, thread])]).toEqual([
       "bill-194-H1",

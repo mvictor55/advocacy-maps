@@ -11,7 +11,11 @@ import {
 } from "../conference/styles"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
-import { currentGeneralCourt } from "../../functions/src/shared"
+import {
+  currentGeneralCourt,
+  SUB_ISSUES,
+  usesSubIssues
+} from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
 import { Internal, maple } from "../links"
@@ -44,6 +48,8 @@ import type { ProposalSearch } from "./searchProposals"
 import { SessionNote, SessionSwitch } from "./SessionNote"
 import { catalogHref, sessionOver, sessionYears } from "./session"
 import { shortTitle } from "./shortTitle"
+import { SubIssueMenu } from "./SubIssueMenu"
+import { SubIssueMenuRead, subIssueHref, subIssuesUnder } from "./subIssues"
 import { Trail } from "./Trail"
 
 const SearchForm = styled.form`
@@ -412,6 +418,25 @@ function HearingList({
   )
 }
 
+/** The sub-issues of a session whose sub-issues are a standing list. */
+const SubIssueList = ({
+  court,
+  issueKey
+}: {
+  court: number
+  issueKey: string
+}) => (
+  <Hearings>
+    {subIssuesUnder(issueKey).map(subIssue => (
+      <li key={subIssue.id}>
+        <DottedInternal href={subIssueHref(court, subIssue)}>
+          {subIssue.name}
+        </DottedInternal>
+      </li>
+    ))}
+  </Hearings>
+)
+
 /** A topic and its issues. On a phone the topic is a button that opens
  * them, open already where the address names it (Trail.tsx). */
 function TopicIssues({
@@ -575,6 +600,8 @@ export function IssueCatalog({
 }) {
   const { t } = useTranslation("issues")
   const { court } = catalog
+  /** Whether the session's sub-issues are MAPLE's list, not its hearings. */
+  const sorted = usesSubIssues(court)
   const issues = catalog.topics.flatMap(topic => topic.issues)
   return (
     <PageColumn>
@@ -640,21 +667,31 @@ export function IssueCatalog({
         </Line>
         <Fold>
           <summary>
-            {t("catalog.all_show", { count: catalog.subIssueCount })}
+            {sorted
+              ? t("catalog.all_sub_issues", { count: SUB_ISSUES.length })
+              : t("catalog.all_show", { count: catalog.subIssueCount })}
           </summary>
           {issues.map(issue => (
             <Fold key={issue.key}>
               <summary>
                 {t(`catalog.issues.${issue.key}`)}
                 <span>
-                  {t("catalog.hearings", { count: issue.hearings.length })}
+                  {sorted
+                    ? t("catalog.sub_issues", {
+                        count: subIssuesUnder(issue.key).length
+                      })
+                    : t("catalog.hearings", { count: issue.hearings.length })}
                 </span>
               </summary>
-              <HearingList
-                court={court}
-                issueKey={issue.key}
-                hearings={issue.hearings}
-              />
+              {sorted ? (
+                <SubIssueList court={court} issueKey={issue.key} />
+              ) : (
+                <HearingList
+                  court={court}
+                  issueKey={issue.key}
+                  hearings={issue.hearings}
+                />
+              )}
             </Fold>
           ))}
         </Fold>
@@ -672,7 +709,7 @@ export function IssueCatalog({
         <About>
           <summary>{t("catalog.about.summary")}</summary>
           <p>{t("catalog.about.issues")}</p>
-          <p>{t("catalog.about.hearings")}</p>
+          <p>{t(sorted ? "made.sub_issues" : "catalog.about.hearings")}</p>
           <p>{t("catalog.about.proposals")}</p>
           <p>{t("catalog.about.limits")}</p>
         </About>
@@ -699,18 +736,21 @@ const Named = styled.div`
 
 /**
  * An issue's page: everything proposed under it this session, as one list to
- * search and filter, with its hearings beside it to narrow the list by, and
- * under it the testimony on MAPLE across all of it. A hearing's own page
+ * search and filter, with its sub-issues beside it to narrow the list by (its
+ * hearings, in a session that goes by those), and under it the testimony on MAPLE across all of it. A hearing's own page
  * (HearingThreads.tsx) is the same page, narrowed.
  */
 export function IssueOutline({
   court,
   issue,
   proposals,
-  voices
+  voices,
+  subIssues
 }: {
   court: number
   issue: CatalogIssue
+  /** Null in a session whose sub-issues are its hearings. */
+  subIssues: SubIssueMenuRead | null
   /** Null where the bills' histories could not be read. */
   proposals: Proposal[] | null
   /** Null where there is no testimony, or it could not be read. */
@@ -733,7 +773,7 @@ export function IssueOutline({
       {voices && (
         <IssueVoices court={court} issueKey={issue.key} voices={voices} />
       )}
-      <HowMade />
+      <HowMade sorted={subIssues !== null} />
     </div>
   )
   return (
@@ -759,7 +799,12 @@ export function IssueOutline({
           hrefOf={other => issueHref(other, issue.key)}
         />
       </Head>
-      {issue.hearings.length > 0 ? (
+      {subIssues ? (
+        <Beside>
+          <SubIssueMenu court={court} issueKey={issue.key} menu={subIssues} />
+          {body}
+        </Beside>
+      ) : issue.hearings.length > 0 ? (
         <Beside>
           <HearingMenu
             court={court}

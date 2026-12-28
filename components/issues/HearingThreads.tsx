@@ -8,6 +8,7 @@ import {
   PageColumn,
   Title
 } from "../conference/styles"
+import { usesSubIssues } from "../../functions/src/shared"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
@@ -33,6 +34,7 @@ import type { HearingPageProps, ThreadView } from "./loadHearing"
 import { ProposalList } from "./ProposalList"
 import { SessionNote } from "./SessionNote"
 import { sessionOver } from "./session"
+import { goesOnAs, subIssueHref } from "./subIssues"
 import { shortTitle } from "./shortTitle"
 import type { TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
@@ -266,6 +268,8 @@ export function HearingThreads({
   const { t, i18n } = useTranslation("issues")
   const titleOf = useHearingName()
   const over = sessionOver(issue.court)
+  // Where the hearing's subject goes on, once sub-issues are a standing list.
+  const next = goesOnAs(issue.court + 1, hearing.eventId)
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const date = hearing.startsAt
     ? formatDate(
@@ -327,11 +331,18 @@ export function HearingThreads({
         </div>
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
-          {t(over ? "hearing.your.over" : "hearing.your.body")}
-          {proposals.length > 0 && (
+          {over
+            ? t("hearing.your.over")
+            : usesSubIssues(issue.court)
+            ? t("hearing.your.open")
+            : t("hearing.your.body")}
+          {proposals.length > 0 && !usesSubIssues(issue.court) && (
             <FollowHearing
               ended={over}
               heardCount={billCount}
+              also={
+                next ? t("hearing.goes_on", { name: next.name }) : undefined
+              }
               hearing={{
                 court: issue.court,
                 issueId: issue.id,
@@ -344,7 +355,10 @@ export function HearingThreads({
           )}
         </Testify>
       </Top>
-      <SessionNote court={issue.court} />
+      <SessionNote
+        court={issue.court}
+        hrefOf={next ? other => subIssueHref(other, next) : undefined}
+      />
       {menu.length > 0 ? (
         <Beside>
           <HearingMenu

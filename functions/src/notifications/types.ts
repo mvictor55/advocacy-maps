@@ -110,6 +110,29 @@ export interface BallotQuestionUpdateNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
+/** News of a sub-issue the reader follows (functions/src/subIssues): it goes
+ * on in a new session, it has new bills, or MAPLE has closed it. */
+export interface SubIssueNotificationFields {
+  uid: string
+  notification: {
+    type: "subIssue"
+    change: "carried" | "added" | "closed"
+    /** The sub-issue's name. */
+    header: string
+    bodyText: string
+    court: string
+    issueId: string
+    subIssueId: number
+    /** The first few bills added, and how many there were; on one that is
+     * closed, how many it had. */
+    bills: { id: string; title: string }[]
+    billCount: number
+    timestamp: FirebaseFirestore.Timestamp
+    delivered: boolean
+  }
+  createdAt: FirebaseFirestore.Timestamp
+}
+
 export interface Profile {
   email?: string
   notificationFrequency?: Frequency

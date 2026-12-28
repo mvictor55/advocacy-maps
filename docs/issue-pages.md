@@ -353,6 +353,40 @@ Added after the first pass:
 Still left out: a comparison that understands amendments as such rather than
 as two texts.
 
+### Sub-issues from the 195th session on
+
+In the 194th session a sub-issue is a hearing. Committees hold none for the
+first weeks of a session, and group and name them differently each time: of the
+230 named hearings of the 194th, 19 kept a name from the 193rd. So from the
+195th on, the sub-issues are MAPLE's own list
+(`functions/src/shared/subIssues.ts`): 189 of them, drawn from the 194th's
+hearings, with the parts of one subject joined (six hearings called "Health
+insurance" are one).
+
+- **The address is the same.** A sub-issue's number is that of the first hearing
+  it was drawn from, so `/issues/194/insurance/5372` is the hearing and
+  `/issues/195/insurance/5372` is what it goes on as. Any other address of one
+  leads to its one page (`subIssueMoved` in `catalog.ts`).
+- **Placing bills** (`placeBills`). A bill goes under a sub-issue when its title
+  is that of a bill heard there last session, or when someone places it by hand
+  (`PLACED_BY_HAND`). The rest stay in the issue's full list, and the menu says
+  how many. Tried on the 193rd's 5,431 bills in these committees, it placed 55%,
+  and put at least one under 180 of the 189. Guessing from the words of a title
+  was right half the time, so nothing is placed that way: followers would be
+  sent bills on something else.
+- **Adding one:** add an entry, with a number no other has.
+- **Closing one:** delete its entry. Its followers are told in their newsfeed and
+  email by the next morning, and its page leads to its issue. Nothing closes by
+  itself; the menu says "No bills yet" of an empty one.
+- **Another issue's:** where an issue lists a hearing another committee held, the
+  menu links the sub-issue under "See also". It has one page, so it is one thing
+  to follow.
+- **The next session after:** add the 195th's hearings to each entry's `from`,
+  and move `PRIOR_COURT` on. Until someone does, the 196th's bills are placed by
+  the 194th's titles.
+
+The names were drafted with AI from the committees' own, and need review.
+
 ### Following
 
 People can follow a bill, a thread or a sub-issue. They cannot follow a whole
@@ -364,17 +398,22 @@ as a bill, and keeps a record of what was followed with the numbers it added.
 Unfollowing takes away only those. A number that a followed proposal and its
 followed hearing both hold stays until neither is followed.
 
+- A sub-issue can be followed before it has a bill.
+- Each morning a job (`functions/src/subIssues`) adds the bills placed under a
+  sub-issue to what its followers follow, and tells them. In a new session it
+  moves each follower of a hearing to the sub-issue drawn from it, once.
 - A follower who opens the page after it has gained a number is brought up to
-  date and told which were added. Nothing adds a number while the follower is
-  away: that takes a job on the server that reads a bill's new lineage lines.
-- The profile's Following tab lists hearings and proposals first. The bills
-  that came with them are counted under "Bills I Follow", not listed: a hearing
-  can hold fifty (`useFollowedGroups.ts`).
-- The newsfeed says which hearing or proposal brought a bill there.
-- The email digest reports new testimony only. A bill that moves shows in the
-  newsfeed and in no email, so the notes under the buttons say "newsfeed".
-- A sub-issue is a hearing, so early in a session there is none to follow, and
-  a follow does not carry over to the next session's hearings.
+  date there too. Nothing else adds the numbers a proposal or a hearing's bills
+  move to while the follower is away.
+- The profile's Following tab lists sub-issues, hearings and proposals first.
+  The bills that came with them are counted under "Bills I Follow", not listed:
+  a hearing can hold fifty (`useFollowedGroups.ts`).
+- The newsfeed says what brought a bill there.
+- The email digest says which bills moved, under what the reader follows them
+  through, with the bills that took the same step together
+  (`functions/src/notifications/moves.ts`), beside the new testimony.
+- The job and the digest run on MAPLE's servers, so they start when this is
+  merged and deployed. A preview has the pages and the buttons only.
 
 ### Study orders, and the bills the issues don't hold
 

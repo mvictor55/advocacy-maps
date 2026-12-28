@@ -1,7 +1,16 @@
 import { Timestamp } from "firebase/firestore"
-import type { CosignOf } from "functions/src/notifications/types"
+import type {
+  CosignOf,
+  SubIssueNotificationFields
+} from "functions/src/notifications/types"
 
 export type { CosignOf }
+
+/** What a notice about a followed sub-issue says beside its name. */
+export type SubIssueNews = Pick<
+  SubIssueNotificationFields["notification"],
+  "change" | "issueId" | "subIssueId" | "bills" | "billCount"
+>
 
 export type NotificationProps = {
   authorUid: string // Testimony author
@@ -31,6 +40,6 @@ export type NotificationProps = {
   conferenceName?: string | null
   isConferenceMatch?: boolean // is subscribed to the conference
   cosignOf?: CosignOf | null // set when the testimony cosigns another
-}
+} & Partial<SubIssueNews> // set on news of a followed sub-issue
 
 export type Notifications = NotificationProps[]

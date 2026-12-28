@@ -48,6 +48,63 @@ beforeAll(() => {
 })
 
 describe("NewsfeedCard", () => {
+  it("tells of a followed sub-issue's new bills, and links it and them", () => {
+    render(
+      <NewsfeedCard
+        bodyText=""
+        court="195"
+        header="Home insurance"
+        subIssue={{
+          change: "added",
+          issueId: "insurance",
+          subIssueId: 5372,
+          bills: [{ id: "H1234", title: "An Act relative to old roofs" }],
+          billCount: 3
+        }}
+        timestamp={Timestamp.fromDate(new Date("2027-03-01"))}
+        type="subIssue"
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: "Home insurance" })
+    ).toHaveAttribute("href", "/issues/195/insurance/5372")
+    expect(screen.getByRole("link", { name: "H.1234" })).toHaveAttribute(
+      "href",
+      "/bills/195/H1234"
+    )
+    expect(screen.getByText("Old roofs")).toBeInTheDocument()
+    expect(screen.getByText("newsfeed.sub_issue.added")).toBeInTheDocument()
+    expect(screen.getByText("newsfeed.sub_issue.more")).toBeInTheDocument()
+  })
+
+  it("tells of a closed sub-issue without a link to its page", () => {
+    render(
+      <NewsfeedCard
+        bodyText=""
+        court="195"
+        header="Lighthouses"
+        subIssue={{
+          change: "closed",
+          issueId: "housing",
+          subIssueId: 1,
+          bills: [],
+          billCount: 0
+        }}
+        timestamp={Timestamp.fromDate(new Date("2027-03-01"))}
+        type="subIssue"
+      />
+    )
+    expect(
+      screen.queryByRole("link", { name: "Lighthouses" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText("newsfeed.sub_issue.closed_empty")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "newsfeed.sub_issue.issue" })
+    ).toHaveAttribute("href", "/issues/195/housing")
+  })
+
   it("renders ballot-question updates with the follow reason and destination link", () => {
     render(
       <NewsfeedCard

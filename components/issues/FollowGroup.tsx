@@ -37,8 +37,8 @@ const Note = styled.p`
 `
 
 /**
- * Follows many bills as one: a thread or a sub-issue, by each of its bill
- * numbers, since MAPLE sends updates by bill number
+ * Follows many bills as one: a thread, a hearing or a sub-issue, by each of
+ * its bill numbers, since MAPLE sends updates by bill number
  * (shared/FollowingQueries.tsx). A follower who opens the page after it has
  * gained a number is brought up to date, and told which were added. A visitor
  * who isn't signed in is sent to sign in, as the site's other follow buttons
@@ -51,6 +51,7 @@ export function FollowGroup({
   billIds,
   count = billIds.length,
   ended = false,
+  also,
   follow,
   unfollow,
   catchUp
@@ -62,6 +63,8 @@ export function FollowGroup({
   /** How many bills the note says, where that is not every number. */
   count?: number
   ended?: boolean
+  /** A sentence more on what following it brings. */
+  also?: string
   follow: (uid: string | undefined) => Promise<void>
   unfollow: (uid: string | undefined) => Promise<void>
   catchUp: (uid: string) => Promise<string[]>
@@ -101,7 +104,12 @@ export function FollowGroup({
       >
         {t(following ? `${words}.following` : `${words}.follow`)}
       </Button>
-      {!ended && <Note>{t(`${words}.note`, { count })}</Note>}
+      {!ended && (
+        <Note>
+          {count > 0 ? t(`${words}.note`, { count }) : t(`${words}.none`)}
+          {also && ` ${also}`}
+        </Note>
+      )}
       {gained.length > 0 && (
         <Note role="status">
           {t(`${words}.gained`, {
