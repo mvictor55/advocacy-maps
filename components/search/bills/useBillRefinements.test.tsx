@@ -2,12 +2,13 @@ import "@testing-library/jest-dom"
 import { render } from "@testing-library/react"
 import { TopicsFromAddress, useBillRefinements } from "./useBillRefinements"
 
-const baseFlags = { issuePages: false, issuesEverywhere: false }
-// Tests that turn a flag on set it here; it is put back after each test.
-const mockFlags: Record<string, boolean> = { ...baseFlags }
-jest.mock("components/featureFlags", () => ({
-  useFlags: () => mockFlags
+// The sessions the filter by issue covers: none while its flag is off
+// (IssueFilterContext.tsx).
+let mockPlaced: number[] = []
+jest.mock("./IssueFilterContext", () => ({
+  useIssueFilter: () => ({ placed: mockPlaced, parts: null })
 }))
+jest.mock("./IssueFilter", () => ({ SubjectFilters: () => null }))
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key })
@@ -18,6 +19,7 @@ const mockUseRefinements = jest.fn(
   (_props: {
     hierarchicalMenuProps?: { attributes: string[] }
     refinementProps: { attribute: string }[]
+    leadingFilters?: unknown
   }) => ({ options: null, show: null })
 )
 jest.mock("../useRefinements", () => ({
@@ -55,42 +57,36 @@ const asked = () =>
 
 describe("the Topics filter in bill search", () => {
   afterEach(() => {
-    Object.assign(mockFlags, baseFlags)
+    mockPlaced = []
     mockUseRefinements.mockClear()
     mockTopicsFilter.mockClear()
   })
 
-  it("is in the filter panel, as it was, unless the issues stand in for the topic tags", () => {
-    for (const flags of [
-      baseFlags,
-      { issuePages: true, issuesEverywhere: false },
-      { issuePages: false, issuesEverywhere: true }
-    ]) {
-      Object.assign(mockFlags, flags)
-      const { container, unmount } = render(
-        <>
-          <Panel />
-          <TopicsFromAddress />
-        </>
-      )
-      expect(asked().hierarchicalMenuProps).toEqual(topics)
-      expect(asked().refinementProps.map(p => p.attribute)).toEqual(others)
-      // The panel's own filter reads the address; no second one is added.
-      expect(mockTopicsFilter).not.toHaveBeenCalled()
-      expect(container).toBeEmptyDOMElement()
-      unmount()
-    }
+  it("is in the filter panel, as it was, until there is a filter by issue", () => {
+    const { container } = render(
+      <>
+        <Panel />
+        <TopicsFromAddress />
+      </>
+    )
+    expect(asked().hierarchicalMenuProps).toEqual(topics)
+    expect(asked().refinementProps.map(p => p.attribute)).toEqual(others)
+    expect(asked().leadingFilters).toBeFalsy()
+    // The panel's own filter reads the address; no second one is added.
+    expect(mockTopicsFilter).not.toHaveBeenCalled()
+    expect(container).toBeEmptyDOMElement()
   })
 
-  it("is left out of the panel where the issues stand in, and the other filters stay", () => {
-    Object.assign(mockFlags, { issuePages: true, issuesEverywhere: true })
+  it("makes way for the filter by issue, and the other filters stay", () => {
+    mockPlaced = [194]
     render(<Panel />)
     expect(asked().hierarchicalMenuProps).toBeUndefined()
+    expect(asked().leadingFilters).toBeTruthy()
     expect(asked().refinementProps.map(p => p.attribute)).toEqual(others)
   })
 
-  it("still reads a topic chosen in the address where it is left out, and draws nothing", () => {
-    Object.assign(mockFlags, { issuePages: true, issuesEverywhere: true })
+  it("still reads a topic chosen in the address then, and draws nothing", () => {
+    mockPlaced = [194]
     const { container } = render(<TopicsFromAddress />)
     expect(mockTopicsFilter).toHaveBeenCalledWith(topics)
     expect(container).toBeEmptyDOMElement()

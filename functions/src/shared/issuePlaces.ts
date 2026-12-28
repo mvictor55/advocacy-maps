@@ -55,7 +55,7 @@ export function readIssueValue(value: string): IssueValue | null {
  *
  * Nothing at all for a bill whose places have not been worked out. That is
  * how the bill search tells which sessions the issue filter covers
- * (components/search/bills/usePlacedSessions.ts): one it has values for. No
+ * (components/search/bills/issueIndex.ts): one it has values for. No
  * session is named here or there, so an earlier one joins once its bills are
  * placed.
  */

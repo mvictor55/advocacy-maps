@@ -33,7 +33,7 @@ export const CollapsibleRefinements = (props: UseCurrentRefinementsProps) => {
       <ul className="ais-CurrentRefinements-list">
         {items.map(item => (
           <RefinementGroup
-            key={[item.indexName, item.attribute].join("/")}
+            key={[item.indexName, item.attribute, item.label].join("/")}
             item={item}
           />
         ))}
@@ -120,7 +120,7 @@ const RefinementGroup = ({ item }: { item: Item }) => {
       )}
       {visible.map(refinement => (
         <span
-          key={refinement.label}
+          key={`${refinement.value}/${refinement.label}`}
           className="ais-CurrentRefinements-category"
         >
           <span className="ais-CurrentRefinements-categoryLabel">

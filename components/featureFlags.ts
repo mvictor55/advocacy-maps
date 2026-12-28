@@ -83,6 +83,12 @@ export const FeatureFlags = z.object({
    * text, the hearing page's title and bill numbers, and a page-not-found
    * page with ways on. Off there until they are released. */
   livePagePolish: z.boolean().default(false),
+  /** Filter the bill search by topic, issue and part of an issue, in place of
+   * the older topic tags, for the sessions whose bills have been placed among
+   * the issues. The search index has to hold their places first
+   * (docs/issue-pages.md, "The issue filter in bill search"); until it does
+   * the search keeps the Topics filter, on or off. */
+  issueFilter: z.boolean().default(false),
   /** Legislature Wrapped: a recap of the laws a session made */
   legislatureWrapped: z.boolean().default(false)
 })
@@ -125,6 +131,7 @@ const defaults: Record<Env, FeatureFlags> = {
     plainHearingMenuLabel: true,
     issueNeeds: true,
     livePagePolish: true,
+    issueFilter: false,
     formLetterGroups: true,
     legislatureWrapped: true
   },
@@ -156,6 +163,7 @@ const defaults: Record<Env, FeatureFlags> = {
     plainHearingMenuLabel: false,
     issueNeeds: false,
     livePagePolish: false,
+    issueFilter: false,
     formLetterGroups: false,
     legislatureWrapped: false
   },
@@ -187,6 +195,7 @@ const defaults: Record<Env, FeatureFlags> = {
     plainHearingMenuLabel: false,
     issueNeeds: false,
     livePagePolish: false,
+    issueFilter: false,
     formLetterGroups: false,
     legislatureWrapped: true
   }

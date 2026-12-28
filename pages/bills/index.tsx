@@ -5,6 +5,7 @@ import styled from "styled-components"
 import { createPage } from "components/page"
 import { BillSearch } from "components/search"
 import { createGetStaticTranslationProps } from "components/translations"
+import { flags } from "components/featureFlags"
 
 export default createPage({
   titleI18nKey: "navigation.browseBills",
@@ -32,5 +33,9 @@ export const getStaticProps = createGetStaticTranslationProps([
   "search",
   "common",
   "footer",
-  "testimony"
+  "testimony",
+  // The names of the issues and their topics, for the filter by issue. Loaded
+  // where the issue pages are on too, so that the filter can be tried there
+  // from the address before its own flag is on.
+  ...(flags().issueFilter || flags().issuePages ? ["issues", "homepage"] : [])
 ])

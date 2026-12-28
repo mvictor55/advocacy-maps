@@ -21,6 +21,11 @@ import { CollapsibleRefinements } from "../CollapsibleRefinements"
 import { SearchErrorBoundary } from "../SearchErrorBoundary"
 import { BillHit } from "./BillHit"
 import { TopicsFromAddress, useBillRefinements } from "./useBillRefinements"
+import {
+  IssueFilterProvider,
+  IssuesFromAddress,
+  useIssueTags
+} from "./IssueFilterContext"
 import { SortBy, SortByWithConfigurationItem } from "../SortBy"
 import { getServerConfig, VirtualFilters } from "../common"
 import { billsDefaultSort, billsSearchParams } from "../searchParams"
@@ -74,30 +79,33 @@ export const BillSearch = () => {
   const items = useBillSort()
   return (
     <SearchErrorBoundary>
-      <InstantSearch
-        indexName={billsDefaultIndex}
-        initialUiState={{
-          [billsDefaultIndex]: {
-            refinementList: { court: [String(currentGeneralCourt)] }
-          }
-        }}
-        searchClient={searchClient}
-        routing={{
-          router: createInstantSearchRouterNext({
-            singletonRouter,
-            routerOptions: {
-              cleanUrlOnDispose: false,
-              createURL: args => searchStateToUrl(args),
-              parseURL: args => pathToSearchState(args)
+      <IssueFilterProvider waiting={<Loading />}>
+        <InstantSearch
+          indexName={billsDefaultIndex}
+          initialUiState={{
+            [billsDefaultIndex]: {
+              refinementList: { court: [String(currentGeneralCourt)] }
             }
-          })
-        }}
-        future={{ preserveSharedStateOnUnmount: true }}
-      >
-        <VirtualFilters type="bill" />
-        <TopicsFromAddress />
-        <Layout items={items} />
-      </InstantSearch>
+          }}
+          searchClient={searchClient}
+          routing={{
+            router: createInstantSearchRouterNext({
+              singletonRouter,
+              routerOptions: {
+                cleanUrlOnDispose: false,
+                createURL: args => searchStateToUrl(args),
+                parseURL: args => pathToSearchState(args)
+              }
+            })
+          }}
+          future={{ preserveSharedStateOnUnmount: true }}
+        >
+          <VirtualFilters type="bill" />
+          <TopicsFromAddress />
+          <IssuesFromAddress />
+          <Layout items={items} />
+        </InstantSearch>
+      </IssueFilterProvider>
     </SearchErrorBoundary>
   )
 }
@@ -144,6 +152,12 @@ const StyledLoadingContainer = styled(Container)`
   align-items: center;
 `
 
+const Loading = () => (
+  <StyledLoadingContainer>
+    <Spinner animation="border" className="mx-auto" />
+  </StyledLoadingContainer>
+)
+
 const Results = ({
   status,
   t
@@ -154,11 +168,7 @@ const Results = ({
   const [isLoadingBillDetails, setIsLoadingBillDetails] = useState(false)
 
   if (isLoadingBillDetails) {
-    return (
-      <StyledLoadingContainer>
-        <Spinner animation="border" className="mx-auto" />
-      </StyledLoadingContainer>
-    )
+    return <Loading />
   } else if (status === "empty") {
     return (
       <NoResults>
@@ -182,7 +192,7 @@ const Layout: FC<
 > = ({ items }) => {
   const refinements = useBillRefinements()
   const status = useSearchStatus()
-  const tagLabels = useTagLabels(extractLastSegmentOfRefinements)
+  const tagLabels = useTagLabels(useIssueTags(extractLastSegmentOfRefinements))
 
   const { t } = useTranslation("search")
 
