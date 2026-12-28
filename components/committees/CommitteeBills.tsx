@@ -75,7 +75,7 @@ const found = (bills: ListedBill[], text: string) =>
 
 function BillRow({
   court,
-  bill: [id, title, stands, testimony, latest],
+  bill: [id, title, stands, testimony, latest, cosigns = 0],
   over
 }: {
   court: number
@@ -83,6 +83,13 @@ function BillRow({
   over: boolean
 }) {
   const { t } = useTranslation(["committees", "billStatus"])
+  const said =
+    testimony === 0 && cosigns > 0
+      ? t("bills.cosigns", { count: cosigns })
+      : testimony === 0 && over
+      ? t("bills.testimony_none_over")
+      : t("bills.testimony", { count: testimony }) +
+        (cosigns > 0 ? t("bills.and_cosigns", { count: cosigns }) : "")
   return (
     <Row>
       <div>
@@ -92,9 +99,7 @@ function BillRow({
         <Meta>
           {formatBillId(id)}
           {" · "}
-          {testimony === 0 && over
-            ? t("bills.testimony_none_over")
-            : t("bills.testimony", { count: testimony })}
+          {said}
         </Meta>
       </div>
       <Status>

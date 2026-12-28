@@ -243,6 +243,23 @@ describe("CommitteePage", () => {
     expect(rows()).toHaveLength(3)
   })
 
+  it("counts co-signs apart from testimony, and either as something said", () => {
+    const row = (id: string, testimony: number, cosigns?: number) =>
+      [
+        id,
+        `Pond ${id}`,
+        "advanced",
+        testimony,
+        "2026-03-18",
+        ...(cosigns ? [cosigns] : [])
+      ] as ListedBill
+    show({ before: [row("H1", 3, 7), row("H2", 1, 1), row("H3", 0, 2)] })
+    const rows = part("Bills").getAllByRole("listitem")
+    expect(rows[0]).toHaveTextContent("3 testimonies on MAPLE, 7 co-signs")
+    expect(rows[1]).toHaveTextContent("1 testimony on MAPLE, 1 co-sign")
+    expect(rows[2]).toHaveTextContent("H.3 · 2 co-signs on MAPLE")
+  })
+
   it("searches by word or number, and says where else it matches", () => {
     show()
     const bills = part("Bills")

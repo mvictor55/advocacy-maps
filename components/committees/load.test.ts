@@ -130,6 +130,14 @@ describe("a committee's bills", () => {
     ])
   })
 
+  it("counts co-signs apart from testimony, where there are any", () => {
+    const counted = { ...bill("H1"), testimonyCount: 3, cosignCount: 7 }
+    const none = { ...bill("H2"), testimonyCount: 3, cosignCount: 0 }
+    const [first, second] = toListed([counted, none])
+    expect(first).toEqual(["H1", "H1", "filed", 3, "", 7])
+    expect(second).toEqual(["H2", "H2", "filed", 3, ""])
+  })
+
   it("cuts a title that lists all a bill does at a whole word", () => {
     const long = bill("H1")
     long.content!.Title = `An Act making ${"many appropriations, ".repeat(30)}`

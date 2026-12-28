@@ -201,6 +201,8 @@ export type BillRecord = {
   id: string
   history?: BillHistory
   testimonyCount?: number
+  /** Counted apart from testimony; missing where nobody has co-signed. */
+  cosignCount?: number
   currentCommittee?: { id?: string } | null
   content?: {
     Title?: string
@@ -212,6 +214,7 @@ export type BillRecord = {
 const BILL_FIELDS = [
   "history",
   "testimonyCount",
+  "cosignCount",
   "currentCommittee.id",
   "content.Title",
   "content.LegislationTypeName"
@@ -289,7 +292,9 @@ export type ListedBill = [
   /** How many people have testified on MAPLE. */
   testimony: number,
   /** The day of its latest action, "2026-03-18"; "" where it has none. */
-  latest: string
+  latest: string,
+  /** How many have put their name to someone's testimony, where any have. */
+  cosigns?: number
 ]
 
 /** A title this long is one that lists all a bill does. */
@@ -316,7 +321,8 @@ export const toListed = (bills: BillRecord[]): ListedBill[] =>
           history: bill.history ?? []
         }),
         bill.testimonyCount ?? 0,
-        latestOf(bill)
+        latestOf(bill),
+        ...((bill.cosignCount ? [bill.cosignCount] : []) as [number?])
       ]
     )
     .sort(
