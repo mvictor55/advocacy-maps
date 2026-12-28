@@ -6,6 +6,7 @@ import {
   unfollowHearing
 } from "../shared/FollowingQueries"
 import { FollowGroup } from "./FollowGroup"
+import { namesOfHearing } from "./hearingNames"
 
 /** Follows a hearing, the sub-issue of a session that goes by those: every
  * bill it heard, and the numbers those moved to. This is the widest thing a
@@ -25,7 +26,11 @@ export const FollowHearing = ({
 }) => (
   <FollowGroup
     words="hearing.follow"
-    name={hearing.name}
+    // As its page heads it: by its plain name, where it has one.
+    name={
+      namesOfHearing({ id: hearing.hearingId, label: hearing.name }).name ??
+      hearing.name
+    }
     topicName={hearingTopicName(hearing)}
     billIds={hearing.billIds}
     count={heardCount}
