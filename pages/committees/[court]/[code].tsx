@@ -5,7 +5,6 @@ import { CommitteePage } from "components/committees/CommitteePage"
 import { committeeHead } from "components/committees/head"
 import { CommitteePageProps, loadCommittee } from "components/committees/load"
 import { committeeSessions } from "components/committees/pages"
-import { onlyWords } from "components/committees/words"
 import { flags } from "components/featureFlags"
 import { committeeURL } from "components/links"
 import { createPage } from "components/page"
@@ -58,14 +57,5 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     return {
       redirect: { destination: committeeURL(code, court), permanent: false }
     }
-  return {
-    props: {
-      ...committee,
-      ...onlyWords(translations, {
-        billPage: "votes",
-        committeeWork: code,
-        issues: "catalog.issues"
-      })
-    }
-  }
+  return { props: { ...committee, ...translations } }
 }
