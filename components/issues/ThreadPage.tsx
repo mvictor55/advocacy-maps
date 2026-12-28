@@ -43,9 +43,10 @@ import { LineagePicture } from "./LineagePicture"
 import type { ThreadPageProps } from "./loadThread"
 import { Method, SectionMenu, Why } from "./parts"
 import type { NamedMember, ThreadReport } from "./reports"
-import { sessionYears } from "./session"
+import { SessionNote } from "./SessionNote"
+import { sessionOver, sessionYears } from "./session"
 import { shortTitle } from "./shortTitle"
-import { endOf, standingOf, statusKey } from "./standing"
+import { endOf, standingOf, statusWords } from "./standing"
 import { StandingTrack } from "./StandingMark"
 import { Term } from "./Term"
 import { ThreadLobbying } from "./ThreadLobbying"
@@ -569,6 +570,9 @@ export function ThreadPage({
     : null
   const end = endOf(thread)
   const standing = standingOf(thread.stage, end)
+  // What did not become law ends with its session.
+  const over = sessionOver(issue.court)
+  const dead = over && standing !== "law"
   const lastDay = journey.reduce(
     (last, step) => (step.date && step.date > last ? step.date : last),
     ""
@@ -621,11 +625,9 @@ export function ThreadPage({
             <DottedInternal href={maple.bill(carriedBy)}>{now}</DottedInternal>
             {carriedBy.title && `, ${carriedBy.title}`}
           </Line>
-          <StandingTrack stage={thread.stage} end={end} />
+          <StandingTrack stage={thread.stage} end={end} over={over} />
           <Standing>
-            <strong>
-              {t(`hearing.status.${statusKey(thread.stage, end)}`)}
-            </strong>
+            <strong>{t(statusWords(thread.stage, end, over))}</strong>
             {latest && ` · ${t("thread.latest", { date: latest })}`}
           </Standing>
           <Line>
@@ -641,12 +643,14 @@ export function ThreadPage({
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
           {t(
-            standing === "law" || standing === "aside"
+            dead
+              ? "thread.your_over"
+              : standing === "law" || standing === "aside"
               ? `thread.your_${standing}`
               : "thread.your",
-            { bill: now }
+            { bill: now, session: sessionYears(issue.court) }
           )}
-          {standing !== "law" && (
+          {standing !== "law" && !dead && (
             <div>
               <Primary href={testifyHref(carriedBy)}>
                 {t("hearing.write", { bill: now })}
@@ -654,6 +658,7 @@ export function ThreadPage({
             </div>
           )}
           <FollowThread
+            ended={dead}
             thread={{
               court: issue.court,
               issueId: issue.id,
@@ -665,6 +670,7 @@ export function ThreadPage({
           />
         </Testify>
       </Top>
+      <SessionNote court={issue.court} />
       {conference && <ConferenceCallout conference={conference} of="thread" />}
       <Beside className={conference ? "mt-4" : undefined}>
         <SectionMenu parts={parts} />
@@ -880,9 +886,7 @@ export function ThreadPage({
                         ? shortTitle(other.title)
                         : formatBillId(other.billId)}
                     </DottedInternal>
-                    <span>
-                      {t(`hearing.status.${statusKey(other.stage, other.end)}`)}
-                    </span>
+                    <span>{t(statusWords(other.stage, other.end, over))}</span>
                   </li>
                 ))}
               </Others>

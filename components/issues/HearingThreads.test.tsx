@@ -78,6 +78,13 @@ const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
   ...over
 })
 
+// The session runs until January 5, 2027; the pages change when it is over.
+const during = Date.parse("2026-10-01T12:00:00-04:00")
+const after = Date.parse("2027-02-22T12:00:00-05:00")
+const clock = jest.spyOn(Date, "now")
+beforeEach(() => clock.mockReturnValue(during))
+afterAll(() => clock.mockRestore())
+
 describe("HearingThreads", () => {
   it("names the hearing and links to each level above it", () => {
     render(<HearingThreads {...page()} />)
@@ -90,6 +97,17 @@ describe("HearingThreads", () => {
     expect(
       trail.getAllByRole("link").map(link => link.getAttribute("href"))
     ).toEqual(["/issues", "/issues#topic-climate", "/issues/194/environment"])
+  })
+
+  it("says when its session is over, and asks for no testimony then", () => {
+    const { unmount } = render(<HearingThreads {...page()} />)
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    expect(screen.getByText("hearing.your.body")).toBeInTheDocument()
+    unmount()
+    clock.mockReturnValue(after)
+    render(<HearingThreads {...page()} />)
+    expect(screen.getByRole("note")).toHaveTextContent("session.ended_more")
+    expect(screen.getByText("hearing.your.over")).toBeInTheDocument()
   })
 
   it("uses a written issue's name as written", () => {

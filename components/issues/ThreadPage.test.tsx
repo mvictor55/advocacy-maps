@@ -166,6 +166,13 @@ const page = (over: Partial<ThreadPageProps> = {}): ThreadPageProps => ({
   ...over
 })
 
+// The session runs until January 5, 2027; the pages change when it is over.
+const during = Date.parse("2026-10-01T12:00:00-04:00")
+const after = Date.parse("2027-02-22T12:00:00-05:00")
+const clock = jest.spyOn(Date, "now")
+beforeEach(() => clock.mockReturnValue(during))
+afterAll(() => clock.mockRestore())
+
 describe("ThreadPage", () => {
   it("is named for the bill that carries it, and says how far it got", () => {
     render(<ThreadPage {...page()} />)
@@ -220,6 +227,19 @@ describe("ThreadPage", () => {
     render(<ThreadPage {...page({ thread: aside })} />)
     expect(screen.getByText("hearing.status.study")).toBeInTheDocument()
     expect(screen.getByText(/thread\.your_aside/)).toBeInTheDocument()
+  })
+
+  it("asks for no testimony once the session is over, and says why", () => {
+    clock.mockReturnValue(after)
+    render(<ThreadPage {...page()} />)
+    expect(screen.getByRole("note")).toHaveTextContent("session.ended")
+    expect(screen.getByText(/thread\.your_over/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole("link", { name: /hearing\.write/ })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /thread\.follow/ })
+    ).not.toBeInTheDocument()
   })
 
   it("sends testimony to the bill that carries the thread now", () => {

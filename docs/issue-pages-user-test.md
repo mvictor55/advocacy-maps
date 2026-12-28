@@ -1,65 +1,88 @@
-# Testing the thread page with five people
+# Testing the issue pages with five people
 
-The thread page's picture of a proposal moving from bill number to bill
-number has only been looked at by the people who built it. This is a script
-for putting it in front of three to five people, about 20 minutes each. It
-has not been run yet.
+A script for the five sessions the MAPLE 3.0 plan holds from January 4 to 15,
+2027, about 25 minutes each. It has not been run yet. It asks what the plan
+needs answered by January 15:
+
+| Question                                              | Tasks |
+| ----------------------------------------------------- | ----- |
+| Can people find a bill by issue without help?         | 1, 2  |
+| Can people find their topic in the 29 issues?         | 2     |
+| Is last session's work useful on the pages at launch? | 3     |
+| What do people expect to follow?                      | 6     |
+| Do "proposal" and "hearing" mean anything to them?    | all   |
 
 ## Who
 
-Five people who did not work on the pages, one from each group if possible:
+Five people who don't know MAPLE well, one from each group if possible:
 
-- someone who has testified on MAPLE or to a committee
+- someone who has testified to a committee
 - an advocate who tracks bills for an organization
 - a legislative staffer
-- a teacher or student who uses MAPLE in a civics class
+- a teacher or student in a civics class
 - someone who has never followed a bill
 
 ## Setup
 
 - Their own phone or laptop, not yours. At least two of the five on a phone.
-- The preview address of the branch; issue pages are on there by default.
+- The preview address of the branch, opened at the homepage. Issue pages are
+  on there by default.
 - One person reads the script; a second takes notes if you have one.
 - Ask them to think aloud. Do not explain the page or the vocabulary.
+- Before they start, ask: "Name something the state government does, or should
+  do, that you care about." Write down their words. That is their topic.
+- The session these pages cover ends on January 5, 2027. After that they say
+  so, and the "Write testimony" button is gone. Use task 7 only before then.
 
 ## Tasks
 
-Start each person at the bill page for S.3141, as if they had searched for
-"primary care".
+Start each person at MAPLE's homepage.
 
-1. "What is this bill, and is it the same bill people testified on last
-   year?" Watch for: do they find "See the whole proposal", and do they take it?
-2. On the thread page, before they scroll: "Where does this proposal stand
-   right now?" Watch for: do they read the status line, the dots, or neither?
-3. "Find the picture under 'How it moved'. Tell me the story it shows."
-   Watch for: do they read the rows as bill numbers, the arrows as moves, the
-   ringed dot as "now"? What do they make of the days not being evenly spaced?
-   Do they notice the dashed line is the hearing?
-4. "What changed between S.867 and S.3116?" Watch for: do they find the text
-   section, open the comparison, and understand underlined and struck words?
-5. "Did anyone vote against it?" Watch for: committee votes against floor
-   votes, and whether "reserved their rights" means anything to them.
-6. "What did people say at the hearing?" Watch for: do they read the draft
-   label on the synthesis, and do they try a "Heard at" link?
-7. "You want to hear when something happens to this proposal. What do you
-   do?" Watch for: do they find Follow, and what do they expect it to do?
-8. "You have something to say about it. Where does your testimony go?"
+1. "Find out what the Legislature did about [their topic] in the last two
+   years." Watch for: do they open Issues in the menu, Bills, or something
+   else? What do they type, and in which box?
+2. If they searched: "Now find the same thing without typing." Watch for:
+   which of the six topics and 29 issues they open first, how many they open
+   before the right one, and any topic they can't place at all.
+3. On the issue's page: "What is this a list of? Is any of it still going?"
+   Watch for: do they say which session it is, and do they notice the note
+   that it is over? Do they expect new bills here?
+4. "Which of these got the furthest?" Watch for: the row of counts, the bars,
+   or reading down the list. Do they notice "Statewide" and "One city or town"?
+5. "Open one. Where does it stand, and did anyone vote against it?" Watch for:
+   the status line, the steps, the votes. Do they see that several bill
+   numbers are one proposal?
+6. "You want to hear when something happens on this. What do you do?" Watch
+   for: do they follow the proposal, or go back up looking to follow the whole
+   issue? Ask what they expect to get, and how often.
+7. Before January 6 only: "You have something to say about it. Where does your
+   testimony go?"
+8. Show the two phone layouts of the bill page, tabs (A) and one long page
+   (B), in a different order each time. "Find the votes on each." Then: "Which
+   would you rather have?"
+
+If there is time, open the primary care proposal
+(`/issues/194/health-costs/5162/S867`) and ask: "Tell me the story of the
+picture under 'How it moved'." Watch for: rows read as bill numbers, arrows as
+moves, the ringed dot as now.
 
 ## What to write down
 
 For each task: done without help, done with a nudge, or not done; the words
-they used for "proposal", "hearing" and the picture; anything they read
-wrongly with confidence, which matters more than anything they could not
-find.
+they used for "proposal", "hearing" and "issue"; anything they read wrongly
+with confidence, which matters more than anything they could not find.
 
-After the tasks, ask: "What would you call this page?" and "What is missing?"
+After the tasks, ask: "What would you call these?" and "What is missing?"
 
 ## What would change the design
 
+- Two of five don't find Issues in the menu: it needs another way in from the
+  homepage.
+- Two of five can't place their topic: the 29 issues, or the line under each,
+  need rewording. Their own words are the first draft.
+- Two of five think a session that is over is still going: the note moves up
+  or the lists say it on every row.
+- Three of five look for a way to follow the issue: that button comes before
+  digests or alerts.
 - Two of five cannot tell the story of the picture: the picture changes.
-- Two of five read the uneven spacing as a mistake: go back to a true
-  calendar scale with a zoomed panel for the busy stretch.
-- Two of five do not take the link from the bill page: the link moves up.
-- Anyone reads the synthesis as a count of public opinion: the label is not
-  doing its work.
 - Nobody uses the word "proposal": find the word they do use.

@@ -8,7 +8,7 @@ import {
   ProposalSearch,
   searchProposals
 } from "components/issues/searchProposals"
-import { currentGeneralCourt } from "functions/src/shared"
+import { issueSessions } from "components/issues/session"
 import { createPage } from "../../components/page"
 
 export default createPage<{
@@ -34,12 +34,20 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     "public, s-maxage=300, stale-while-revalidate=600"
   )
   const locale = ctx.locale ?? ctx.defaultLocale ?? "en"
-  const asked = Array.isArray(ctx.query.q) ? ctx.query.q[0] : ctx.query.q
-  const q = asked?.trim()
+  const one = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value[0] : value
+  const q = one(ctx.query.q)?.trim()
+  // The newest session, or an earlier one by name (?session=194).
+  const session = one(ctx.query.session)
+  const court =
+    session === undefined
+      ? issueSessions[0]
+      : issueSessions.find(c => String(c) === session)
+  if (court === undefined) return { notFound: true }
   const [catalog, search, translations] = await Promise.all([
     // Results come first, so a search does not wait on the session's counts.
-    loadCatalog(currentGeneralCourt, { counts: !q }),
-    q ? searchProposals(currentGeneralCourt, q) : null,
+    loadCatalog(court, { counts: !q }),
+    q ? searchProposals(court, q) : null,
     serverSideTranslations(locale, [
       "auth",
       "common",

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import styled from "styled-components"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
-import { threadHref } from "./catalog"
+import { proposalHref } from "./catalog"
 import {
   countStandings,
   matchedAs,
@@ -12,6 +12,7 @@ import {
   Proposal,
   standingOfProposal
 } from "./proposals"
+import { sessionOver } from "./session"
 import { shortTitle } from "./shortTitle"
 import { Standing, STANDINGS } from "./standing"
 import { StandingMark } from "./StandingMark"
@@ -284,10 +285,13 @@ const Empty = styled.p`
 export function ProposalRow({
   proposal,
   href,
+  over = false,
   found = ""
 }: {
   proposal: Proposal
   href: string
+  /** Whether its session is over. */
+  over?: boolean
   /** The words searched for, to say why a proposal is among the results. */
   found?: string
 }) {
@@ -325,28 +329,32 @@ export function ProposalRow({
           </Meta>
         )}
       </div>
-      <StandingMark stage={proposal.stage} end={proposal.end} />
+      <StandingMark stage={proposal.stage} end={proposal.end} over={over} />
     </Row>
   )
 }
 
 export function ProposalRows({
+  court,
   proposals,
   hrefOf,
   found,
   label
 }: {
+  court: number
   proposals: Proposal[]
   hrefOf: (proposal: Proposal) => string
   found?: string
   label: string
 }) {
+  const over = sessionOver(court)
   return (
     <Rows aria-label={label}>
       {proposals.map(proposal => (
         <ProposalRow
           key={`${proposal.hearingId}-${proposal.id}`}
           proposal={proposal}
+          over={over}
           href={hrefOf(proposal)}
           found={found}
         />
@@ -439,7 +447,15 @@ export function ProposalList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen])
 
-  const hrefOf = (p: Proposal) => threadHref(court, issueKey, p.hearingId, p.id)
+  const hrefOf = (p: Proposal) => proposalHref(court, issueKey, p)
+  const over = sessionOver(court)
+  /** A session that is over has left "no decision yet" behind. */
+  const wordsFor = (kind: "standing" | "means", standing: Standing) =>
+    t(
+      over && (kind === "means" || standing === "waiting")
+        ? `list.${kind}_over.${standing}`
+        : `list.${kind}.${standing}`
+    )
   const tools = proposals.length >= TOOLS_FROM
 
   return (
@@ -495,14 +511,14 @@ export function ProposalList({
                 }
               >
                 <strong>{counts[standing]}</strong>
-                <span>{t(`list.standing.${standing}`)}</span>
+                <span>{wordsFor("standing", standing)}</span>
               </Choice>
             ))}
           </Standings>
           {(at || find) && (
             <Showing role="status">
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}
-              {at && t(`list.means.${at}`)}{" "}
+              {at && wordsFor("means", at)}{" "}
               <TextButton
                 type="button"
                 onClick={() => choose({ at: null, find: "" })}
@@ -515,6 +531,7 @@ export function ProposalList({
       )}
       {list.length > 0 ? (
         <ProposalRows
+          court={court}
           proposals={list.slice(0, shown)}
           hrefOf={hrefOf}
           found={find}

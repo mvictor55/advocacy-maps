@@ -18,6 +18,8 @@ import { hearingHref } from "./catalog"
 import { splitTerms, TextPart } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
 import { Outcome, OUTCOMES, progressRank } from "./outcome"
+import { SessionNote } from "./SessionNote"
+import { sessionOver } from "./session"
 import { Term } from "./Term"
 import type {
   BillGroup,
@@ -383,7 +385,10 @@ export function ConferenceCallout({
   of?: "hearing" | "thread"
 }) {
   const { t } = useTranslation("issues")
-  const key = isSitting(conference) ? "sitting" : "closed"
+  const key =
+    isSitting(conference) && !sessionOver(conference.court)
+      ? "sitting"
+      : "closed"
   return (
     <Callout>
       <strong>
@@ -531,6 +536,7 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
         <Eyebrow>{t("eyebrow", { court: issue.court })}</Eyebrow>
         <Title>{issue.name}</Title>
         <Lead>{issue.description}</Lead>
+        <SessionNote court={issue.court} />
         {bills.length > 0 && (
           <Glance aria-label={t("glance.label")}>
             <li>{t("bill_count", { count: bills.length })}</li>

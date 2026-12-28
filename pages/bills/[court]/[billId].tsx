@@ -62,7 +62,9 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "lobbying",
       "testimony",
       "profile",
-      "conferences"
+      "conferences",
+      // The name of the bill's issue (components/issues/PartOfThread.tsx).
+      ...(flags().issuePages ? ["issues"] : [])
     ])
   ])
   if (!bill) return { notFound: true }

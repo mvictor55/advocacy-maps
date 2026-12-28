@@ -98,6 +98,12 @@ const long = (outcomes: (Outcome | null)[]) => {
   return subIssue({ groups, billCount: groups.length, testimonyCount: 0 })
 }
 
+// The session runs until January 5, 2027; the pages change when it is over.
+const during = Date.parse("2026-10-01T12:00:00-04:00")
+const clock = jest.spyOn(Date, "now")
+beforeEach(() => clock.mockReturnValue(during))
+afterAll(() => clock.mockRestore())
+
 describe("IssueDetails", () => {
   it("is the issue's name as the one h1, with a section per sub-issue", () => {
     render(

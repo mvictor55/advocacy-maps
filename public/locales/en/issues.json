@@ -139,9 +139,10 @@
     "eyebrow": "{{session}} session",
     "title": "Issues at the State House",
     "lead": "Find what you care about, see what was proposed this session and where it stands, and have your say.",
+    "lead_over": "Find what you care about, and see what was proposed that session and what became of it.",
     "pick_title": "Browse by issue",
-    "issue_lead": "{{hint}}. Everything the Legislature held a hearing on, {{session}}.",
-    "no_hearings": "MAPLE has no hearings with bills on record for this issue this session.",
+    "issue_lead": "{{hint}}. Everything heard by a committee or waiting for a hearing, {{session}}.",
+    "no_proposals": "No bills on this issue are with a committee yet this session.",
     "unnamed": "A hearing the committee gave no title",
     "issues": {
       "housing": "Housing",
@@ -216,10 +217,10 @@
     "unplaced_lead": "These hearings had bills on their agendas, but the committee that held them is not assigned to an issue.",
     "about": {
       "summary": "How this list was made",
-      "issues": "An issue is what one committee of the Legislature, or two, works on. MAPLE wrote the issue names and the line under each, which is drawn from the names of its hearings, and chose which committee belongs to which issue. A few hearings held by other committees are listed under an issue because their own titles name it.",
+      "issues": "An issue is what one committee of the Legislature, or two, works on. Its name and the line under it were drafted with AI from the names of the committees and their hearings, and MAPLE has not finished reviewing them. A few hearings held by other committees are listed under an issue because their own titles name it.",
       "hearings": "The hearings, their names and their bills are the Legislature's. MAPLE did not write or choose them.",
       "proposals": "A proposal is one idea followed across every bill number the Legislature's record gives it: a redraft, a substitute, a House bill and its Senate companion.",
-      "limits": "This is a draft for review. A bill that never had a hearing is not under any issue. A hearing can cover several unrelated subjects, and hearings MAPLE has not recorded are missing."
+      "limits": "This is a draft for review. A bill is under an issue once a committee has it. A hearing can cover several unrelated subjects, and hearings MAPLE has not recorded are missing."
     }
   },
   "hearing": {
@@ -234,7 +235,7 @@
     "why_title": "{{from}} and {{to}} were filed under the same title.",
     "why_lineage": "{{from}}: “{{action}}”",
     "status": {
-      "filed": "Hearing not yet held",
+      "filed": "No hearing yet",
       "hearing": "Heard, no decision yet",
       "reported": "Advanced by a committee",
       "passedOne": "Passed one chamber",
@@ -244,9 +245,14 @@
       "study": "Sent to study",
       "adverse": "Committee recommended against"
     },
+    "status_over": {
+      "filed": "No hearing held",
+      "hearing": "Heard, never decided"
+    },
     "your": {
       "title": "Have your say",
-      "body": "Open a proposal to read what it would do, write testimony on it, or follow it for updates."
+      "body": "Open a proposal to read what it would do, write testimony on it, or follow it for updates.",
+      "over": "This session is over. Open a proposal to see what became of it."
     },
     "write": "Write testimony on {{bill}}",
     "testimony": {
@@ -292,6 +298,7 @@
     "to_be_heard_one": "On the agenda as {{bills}} for {{date}}.",
     "to_be_heard_other": "On the agenda as {{bills}} for {{date}}.",
     "your": "Your testimony goes on {{bill}}, the bill that carries this proposal now.",
+    "your_over": "The {{session}} session is over, so this proposal can no longer move. If the idea is filed again, it will have a new bill number and need new testimony.",
     "nav": {
       "summary": "What it would do",
       "path": "How it moved",
@@ -524,12 +531,12 @@
     "found_zero": "No proposals found for “{{q}}”",
     "found_one": "{{count}} proposal for “{{q}}”",
     "found_other": "{{count}} proposals for “{{q}}”",
-    "mentions_one": "{{count}} more has “{{q}}” in its summary",
-    "mentions_other": "{{count}} more have “{{q}}” in their summaries",
-    "mentions_label": "Proposals whose summaries match",
+    "mentions_one": "{{count}} more has “{{q}}” only in its AI summary",
+    "mentions_other": "{{count}} more have “{{q}}” only in their AI summaries",
+    "mentions_label": "Proposals whose AI summaries match",
     "failed": "The search could not be made just now. Please try again.",
     "issues": "Issues that cover this:",
-    "unheard": "These bills match too, but had no hearing under any issue:",
+    "unheard": "These bills match too, but are under no issue:",
     "more": "More bills match than are shown here.",
     "all_bills": "Search all bills for “{{q}}”"
   },
@@ -560,14 +567,24 @@
       "waiting": "No decision yet",
       "aside": "Set aside"
     },
+    "standing_over": {
+      "waiting": "Never decided"
+    },
     "showing_one": "{{count}} proposal.",
     "showing_other": "{{count}} proposals.",
     "means": {
       "law": "The Governor signed it, or it is now a chapter of the Acts.",
       "passed": "The House, the Senate or both voted for it. It is not law yet.",
       "advanced": "A committee sent it on, or put a new draft in its place. It still needs votes in the House and Senate.",
-      "waiting": "A committee has it, and no decision is on record.",
+      "waiting": "A committee has it, and no decision is on record. Some have not had a hearing yet.",
       "aside": "A committee sent it to study or recommended against it. Bills set aside rarely come back in the same session."
+    },
+    "means_over": {
+      "law": "The Governor signed it, or it is now a chapter of the Acts.",
+      "passed": "The House, the Senate or both voted for it, and no signing is on record.",
+      "advanced": "A committee sent it on, or put a new draft in its place. It got no further before the session ended.",
+      "waiting": "No committee decision was on record when the session ended.",
+      "aside": "A committee sent it to study or recommended against it."
     },
     "clear": "Clear",
     "combines_one": "combines {{count}} bill",
@@ -590,7 +607,8 @@
     "standing": "Where a proposal stands is read from the wording of the Legislature's actions on its bills. Only settled wordings are read, so a proposal can be further along than shown.",
     "local": "A proposal is about one city or town where the Legislature lists it under one, or its title names a city, town or county.",
     "hearings": "The hearings and their names are the committees' own. Hearings whose names give no subject, such as “Late Files”, are folded under the rest.",
-    "limits": "This is a pilot. A bill that never had a hearing is not here, and hearings MAPLE has not recorded are missing."
+    "unheard": "A bill whose committee has not heard it yet is listed under the issue that committee works on. It opens the bill's own page, and gets a page like the others once it is heard.",
+    "limits": "This is a pilot. Hearings MAPLE has not recorded are missing."
   },
   "track": {
     "hearing": "Heard",
@@ -598,5 +616,22 @@
     "passedOne": "Passed one chamber",
     "passedBoth": "Passed both",
     "law": "Law"
+  },
+  "session": {
+    "label": "Session",
+    "ended": "The {{session}} session ended {{date}}.",
+    "ended_more": "Bills do not carry over. Anything that had not passed by then has to be filed again to be considered.",
+    "see": "See the {{session}} session"
+  },
+  "voices": {
+    "count_one": "{{count}} piece of testimony",
+    "count_other": "{{count}} pieces of testimony",
+    "across_one": "on {{count}} of these proposals. The latest:",
+    "across_other": "across {{count}} of these proposals. The latest on each:",
+    "more_here_one": "And {{count}} more on this proposal.",
+    "more_here_other": "And {{count}} more on this proposal.",
+    "rest_one": "{{count}} more proposal with testimony",
+    "rest_other": "{{count}} more proposals with testimony",
+    "rest_label": "More proposals with testimony"
   }
 }

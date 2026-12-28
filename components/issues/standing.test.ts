@@ -1,4 +1,4 @@
-import { endIn, endOf, standingOf, statusKey } from "./standing"
+import { endIn, endOf, standingOf, statusKey, statusWords } from "./standing"
 
 describe("standingOf", () => {
   it("groups the steps a proposal can reach", () => {
@@ -31,6 +31,18 @@ describe("endIn", () => {
     expect(endIn("Bill reported adversely by committee")).toBe("adverse")
     expect(endIn("Bill reported favorably by committee")).toBeNull()
     expect(endIn(null)).toBeNull()
+  })
+})
+
+describe("statusWords", () => {
+  it("says what a session's end made of a proposal still waiting", () => {
+    expect(statusWords("hearing", null, false)).toBe("hearing.status.hearing")
+    expect(statusWords("hearing", null, true)).toBe(
+      "hearing.status_over.hearing"
+    )
+    expect(statusWords("filed", null, true)).toBe("hearing.status_over.filed")
+    expect(statusWords("reported", "study", true)).toBe("hearing.status.study")
+    expect(statusWords("law", null, true)).toBe("hearing.status.law")
   })
 })
 

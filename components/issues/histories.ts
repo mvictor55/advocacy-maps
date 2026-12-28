@@ -12,7 +12,14 @@ import { ThreadBill, unknownRefs } from "./threads"
  * SDK, it answers without a sign-in wherever the bills are public.
  */
 
-const FIELDS = ["id", "content.Title", "history", "testimonyCount", "city"]
+const FIELDS = [
+  "id",
+  "content.Title",
+  "history",
+  "testimonyCount",
+  "city",
+  "currentCommittee.id"
+]
 
 /** Bills to a request, and requests in flight at once. */
 const BATCH = 200
@@ -70,7 +77,8 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     lastDate: field(history[history.length - 1], "Date") ?? null,
     branches: history.map(entry => field(entry, "Branch") ?? ""),
     testimony: Number(doc.fields?.testimonyCount?.integerValue ?? 0),
-    city: doc.fields?.city?.stringValue ?? null
+    city: doc.fields?.city?.stringValue ?? null,
+    committee: field(doc.fields?.currentCommittee, "id") ?? null
   }
 }
 
@@ -115,6 +123,54 @@ export async function readHistories(
   return bills
 }
 
+/** More bills than a committee is sent in a session; a guard, not a limit. */
+const MAX_IN_COMMITTEE = 2000
+
+/**
+ * The bills some committees have before them now, each with its title and
+ * history. The Legislature sends a bill to a committee within weeks of its
+ * filing and the hearing can be a year off, so early in a session this is
+ * nearly every bill there is.
+ */
+export async function readInCommittee(
+  court: number,
+  committees: readonly string[]
+): Promise<Map<string, ThreadBill>> {
+  if (committees.length === 0) return new Map()
+  const { url } = database()
+  const res = await fetch(`${url}/generalCourts/${court}:runQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "bills" }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "currentCommittee.id" },
+            op: "IN",
+            value: {
+              arrayValue: {
+                values: committees.map(code => ({ stringValue: code }))
+              }
+            }
+          }
+        },
+        select: { fields: FIELDS.map(fieldPath => ({ fieldPath })) },
+        limit: MAX_IN_COMMITTEE
+      }
+    })
+  })
+  if (!res.ok) throw Error(`Reading bills in committee: ${res.status}`)
+  const answers = (await res.json()) as { document?: RestDocument }[]
+  return new Map(
+    answers.flatMap(({ document }) => {
+      if (!document) return []
+      const bill = toThreadBill(document)
+      return [[bill.id, bill] as const]
+    })
+  )
+}
+
 /**
  * The heard bills and the bills their lineage leads to, read a step at a
  * time (threads.ts). A bill MAPLE has no copy of is skipped; whatever names
@@ -122,10 +178,15 @@ export async function readHistories(
  */
 export async function readWithLater(
   court: number,
-  heard: string[]
+  heard: string[],
+  /** Bills already read, whose lineage is to be followed too. */
+  read: Map<string, ThreadBill> = new Map()
 ): Promise<Map<string, ThreadBill>> {
-  const known = await readHistories(court, heard)
-  const tried = new Set(heard)
+  const known = new Map(read)
+  const unread = heard.filter(id => !read.has(id))
+  for (const [id, bill] of await readHistories(court, unread))
+    known.set(id, bill)
+  const tried = new Set([...heard, ...read.keys()])
   for (let step = 0; step < MAX_STEPS; step++) {
     const next = unknownRefs(known).filter(id => !tried.has(id))
     if (next.length === 0) break

@@ -81,7 +81,7 @@ const list = () =>
   listProposals(
     [at(2, 2000, ["H5", "S7"]), at(1, 1000, ["H1", "H3", "H4", "H99"])],
     bills,
-    3000
+    { now: 3000 }
   )
 
 describe("listProposals", () => {
@@ -125,8 +125,55 @@ describe("listProposals", () => {
   })
 
   it("does not say a hearing still to come was held", () => {
-    const [p] = listProposals([at(1, 5000, ["H4"])], bills, 3000)
+    const [p] = listProposals([at(1, 5000, ["H4"])], bills, { now: 3000 })
     expect(p.stage).toBe("filed")
+  })
+
+  describe("with bills no hearing here heard", () => {
+    const waiting = [
+      record("H200", "An Act about otters", [
+        ["House", "Referred to the committee on Ponds"]
+      ]),
+      // Its Senate companion, and a companion of one that was heard.
+      record("S200", "An Act about otters", [
+        ["Senate", "Referred to the committee on Ponds"]
+      ]),
+      record("S4", "An Act about herons", [
+        ["Senate", "Referred to the committee on Ponds"]
+      ]),
+      record("H201", "An Act about newts", [
+        ["Joint", "Hearing scheduled for 01/02/2026 from 01:00 PM in A-1"]
+      ])
+    ]
+    const all = listProposals(
+      [at(1, 1000, ["H4"])],
+      new Map([...bills, ...waiting.map(b => [b.id, b] as const)]),
+      {
+        now: Date.parse("2026-06-01"),
+        inCommittee: ["H4", ...waiting.map(b => b.id)]
+      }
+    )
+
+    it("lists them after what was heard, with no hearing of their own", () => {
+      expect(all.map(p => [p.billId, p.hearingId, p.stage, p.numbers])).toEqual(
+        expect.arrayContaining([
+          ["H4", 1, "hearing", ["H4", "S4"]],
+          ["H201", null, "hearing", ["H201"]]
+        ])
+      )
+      expect(all).toHaveLength(3)
+    })
+
+    it("joins companions, and says no hearing was held", () => {
+      const otters = all.find(p => p.title === "An Act about otters")!
+      expect(otters).toMatchObject({
+        hearingId: null,
+        hearings: [],
+        stage: "filed",
+        heardCount: 2
+      })
+      expect([...otters.numbers].sort()).toEqual(["H200", "S200"])
+    })
   })
 
   it("counts the proposals at each standing", () => {

@@ -53,6 +53,15 @@ export function standingOf(stage: Stage, end: End | null): Standing {
 export const statusKey = (stage: Stage, end: End | null): Stage | End =>
   end && standingOf(stage, end) === "aside" ? end : stage
 
+/** The same for a page's session: a step a proposal was still waiting at
+ * when the session ended has words of its own. */
+export const statusWords = (stage: Stage, end: End | null, over: boolean) => {
+  const key = statusKey(stage, end)
+  return over && (key === "filed" || key === "hearing")
+    ? `hearing.status_over.${key}`
+    : `hearing.status.${key}`
+}
+
 /** How a thread was set aside: by the latest action on the bill that carries
  * it or, where that says nothing, on every bill heard. The lists read it the
  * same way from the bills' histories (proposals.ts). */

@@ -48,6 +48,13 @@ const show = (proposals: Proposal[]) =>
 const rows = () =>
   within(screen.getByRole("list", { name: "list.label" })).getAllByRole("link")
 
+// The session runs until January 5, 2027; the pages change when it is over.
+const during = Date.parse("2026-10-01T12:00:00-04:00")
+const after = Date.parse("2027-02-22T12:00:00-05:00")
+const clock = jest.spyOn(Date, "now")
+beforeEach(() => clock.mockReturnValue(during))
+afterAll(() => clock.mockRestore())
+
 describe("ProposalList", () => {
   beforeEach(() => {
     query = {}
@@ -113,6 +120,20 @@ describe("ProposalList", () => {
     show([...many(12), proposal(50, { stage: "law" })])
     expect(screen.getByRole("searchbox")).toHaveValue("pond")
     expect(rows().map(a => a.textContent)).toEqual(["Pond 50"])
+  })
+
+  it("opens a proposal no committee has heard on its bill's page", () => {
+    show([proposal(7, { hearingId: null, hearings: [], stage: "filed" })])
+    expect(rows()[0]).toHaveAttribute("href", "/bills/194/H7")
+    expect(screen.getByText("hearing.status.filed")).toBeInTheDocument()
+  })
+
+  it("says what is left undecided when the session ends never was decided", () => {
+    clock.mockReturnValue(after)
+    show([...many(12), proposal(50, { stage: "law" })])
+    expect(screen.getAllByText("hearing.status_over.hearing")).toHaveLength(12)
+    fireEvent.click(screen.getByRole("button", { name: /over\.waiting/ }))
+    expect(screen.getByText(/list\.means_over\.waiting/)).toBeInTheDocument()
   })
 
   it("shows a long list a part at a time", () => {

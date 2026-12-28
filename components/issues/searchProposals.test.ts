@@ -69,6 +69,20 @@ describe("proposalsFound", () => {
     ])
   })
 
+  it("puts a bill no hearing heard under the issue of its committee", () => {
+    const hits = proposalsFound(
+      ["H7", "H8"],
+      [],
+      new Map([
+        ["H7", { ...bill("H7"), committee: "J28" }],
+        ["H8", { ...bill("H8"), committee: "H34" }]
+      ])
+    )
+    expect(
+      hits.map(hit => [hit.proposal.id, hit.proposal.hearingId, hit.issueKey])
+    ).toEqual([["H7", null, "housing"]])
+  })
+
   it("leaves out a hearing no issue holds", () => {
     expect(proposalsFound(["H2"], [hearing(1, "X99", ["H2"])], bills)).toEqual(
       []

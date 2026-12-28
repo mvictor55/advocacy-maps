@@ -36,6 +36,9 @@ export type ThreadBill = {
   /** The city or town the Legislature lists the bill under, for a bill about
    * one place; none for any other bill, or where it was not read. */
   city?: string | null
+  /** The code of the committee that has the bill now, where read and where
+   * one does. */
+  committee?: string | null
 }
 
 /** Why two bills are in one thread. A lineage link quotes the action that

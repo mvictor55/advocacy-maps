@@ -48,9 +48,16 @@ const Note = styled.p`
  * bill number (shared/FollowingQueries.tsx). A follower who opens the page
  * after the thread has moved is brought up to date, and told which numbers
  * were added. A visitor who isn't signed in is sent to sign in, as the
- * site's other follow buttons do.
+ * site's other follow buttons do. A proposal that ended with its session has
+ * no more updates to send, so only a follower sees the button, to unfollow.
  */
-export function FollowThread({ thread }: { thread: ThreadRef }) {
+export function FollowThread({
+  thread,
+  ended = false
+}: {
+  thread: ThreadRef
+  ended?: boolean
+}) {
   const { t } = useTranslation("issues")
   const uid = useAuth().user?.uid
   const { following, loaded, toggle } = useFollowTopic(
@@ -75,6 +82,7 @@ export function FollowThread({ thread }: { thread: ThreadRef }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, following, numbers])
 
+  if (ended && !following) return null
   return (
     <div>
       <Button
@@ -85,7 +93,9 @@ export function FollowThread({ thread }: { thread: ThreadRef }) {
       >
         {t(following ? "thread.follow.following" : "thread.follow.follow")}
       </Button>
-      <Note>{t("thread.follow.note", { count: thread.billIds.length })}</Note>
+      {!ended && (
+        <Note>{t("thread.follow.note", { count: thread.billIds.length })}</Note>
+      )}
       {gained.length > 0 && (
         <Note role="status">
           {t("thread.follow.gained", {

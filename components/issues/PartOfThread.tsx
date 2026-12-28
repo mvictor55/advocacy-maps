@@ -5,6 +5,8 @@ import styled from "styled-components"
 import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
+import { isIssue } from "../getStarted/issues"
+import { issueHref, issueOfCommittee } from "./catalog"
 import { ThreadPointer, threadOfBill } from "./threadOfBill"
 
 const Card = styled.p`
@@ -32,15 +34,17 @@ async function committeeOf(eventId: number) {
 }
 
 /**
- * On a bill's page: the thread the bill is part of, where it has one. The
- * bill number a reader lands on is often one of several the proposal has
- * had; the thread's page follows it across all of them.
+ * On a bill's page: the way back up to its issue and the thread it is part
+ * of. The bill number a reader lands on is often one of several the proposal
+ * has had; the thread's page follows it across all of them. A bill no
+ * committee has heard has no thread yet, and shows the issue of the committee
+ * that has it.
  *
- * Read in the browser after the page has loaded, so the bill's page waits
- * on nothing. A bill with no thread shows nothing.
+ * The thread is read in the browser after the page has loaded, so the bill's
+ * page waits on nothing. A bill with neither shows nothing.
  */
 export function PartOfThread({ bill }: { bill: Bill }) {
-  const { t } = useTranslation("common")
+  const { t } = useTranslation(["common", "issues"])
   const [thread, setThread] = useState<ThreadPointer | null>(null)
   useEffect(() => {
     let current = true
@@ -56,11 +60,21 @@ export function PartOfThread({ bill }: { bill: Bill }) {
       current = false
     }
   }, [bill])
-  if (!thread) return null
+  const issue = thread?.issueKey ?? issueOfCommittee(bill.currentCommittee?.id)
+  if (!issue || !isIssue(issue)) return null
   return (
     <Card>
-      {t("bill.thread.lead")}{" "}
-      <Internal href={thread.href}>{t("bill.thread.link")}</Internal>
+      {t("bill.thread.issue")}{" "}
+      <Internal href={issueHref(bill.court, issue)}>
+        {t(`catalog.issues.${issue}`, { ns: "issues" })}
+      </Internal>
+      {thread && (
+        <>
+          <br />
+          {t("bill.thread.lead")}{" "}
+          <Internal href={thread.href}>{t("bill.thread.link")}</Internal>
+        </>
+      )}
     </Card>
   )
 }

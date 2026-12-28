@@ -11,6 +11,7 @@ import {
 } from "../conference/styles"
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
+import { currentGeneralCourt } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
 import { Internal, maple } from "../links"
@@ -20,11 +21,13 @@ import {
   CatalogIssue,
   hearingHref,
   issueHref,
-  threadHref
+  IssueVoices as Voices,
+  proposalHref
 } from "./catalog"
 import { foldMark } from "./foldMark"
 import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
 import { HowFar } from "./HowFar"
+import { HowMade } from "./HowMade"
 import {
   About,
   formatDate,
@@ -34,10 +37,12 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
+import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { ProposalSearch } from "./searchProposals"
-import { sessionYears } from "./session"
+import { SessionNote, SessionSwitch } from "./SessionNote"
+import { catalogHref, sessionOver, sessionYears } from "./session"
 import { shortTitle } from "./shortTitle"
 import { Trail } from "./Trail"
 
@@ -485,12 +490,7 @@ function SearchResults({
     hits.map(hit => [hit.proposal, hit.issueKey] as const)
   )
   const hrefOf = (proposal: Proposal) =>
-    threadHref(
-      court,
-      issueOf.get(proposal) as IssueKey,
-      proposal.hearingId,
-      proposal.id
-    )
+    proposalHref(court, issueOf.get(proposal) as IssueKey, proposal)
   // The bills page keeps its search in its address in these names.
   const billsHref = `/bills?${new URLSearchParams({
     "bills[query]": q,
@@ -515,6 +515,7 @@ function SearchResults({
       )}
       {byName.length > 0 && (
         <ProposalRows
+          court={court}
           proposals={byName.map(hit => hit.proposal)}
           hrefOf={hrefOf}
           found={q}
@@ -527,6 +528,7 @@ function SearchResults({
             {t("search.mentions", { count: mentions.length, q })}
           </summary>
           <ProposalRows
+            court={court}
             proposals={mentions.map(hit => hit.proposal)}
             hrefOf={hrefOf}
             label={t("search.mentions_label")}
@@ -581,8 +583,15 @@ export function IssueCatalog({
           {t("catalog.eyebrow", { session: sessionYears(court) })}
         </Eyebrow>
         <Title>{t("catalog.title")}</Title>
-        <Lead>{t("catalog.lead")}</Lead>
+        <Lead>
+          {t(sessionOver(court) ? "catalog.lead_over" : "catalog.lead")}
+        </Lead>
+        <SessionSwitch court={court} hrefOf={other => catalogHref(other)} />
+        <SessionNote court={court} />
         <SearchForm action="/issues" method="get" role="search">
+          {court !== currentGeneralCourt && (
+            <input type="hidden" name="session" value={court} />
+          )}
           <input
             type="search"
             name="q"
@@ -599,9 +608,7 @@ export function IssueCatalog({
           {EXAMPLES.map(example => (
             <DottedInternal
               key={example}
-              href={`/issues?q=${encodeURIComponent(
-                t(`search.examples.${example}`)
-              )}`}
+              href={catalogHref(court, { q: t(`search.examples.${example}`) })}
             >
               {t(`search.examples.${example}`)}
             </DottedInternal>
@@ -619,7 +626,7 @@ export function IssueCatalog({
           ))}
         </Topics>
       </section>
-      {catalog.progress && (
+      {catalog.progress && catalog.billCount > 0 && (
         <HowFar progress={catalog.progress} scope="session" />
       )}
       <Section aria-labelledby="other-title">
@@ -690,35 +697,24 @@ const Named = styled.div`
   }
 `
 
-/** The method, at the foot of the page, for a reader who wants it. */
-export function HowMade() {
-  const { t } = useTranslation("issues")
-  return (
-    <About className="mt-4">
-      <summary>{t("made.summary")}</summary>
-      <p>{t("made.proposal")}</p>
-      <p>{t("made.standing")}</p>
-      <p>{t("made.local")}</p>
-      <p>{t("made.hearings")}</p>
-      <p>{t("made.limits")}</p>
-    </About>
-  )
-}
-
 /**
  * An issue's page: everything proposed under it this session, as one list to
- * search and filter, with its hearings beside it to narrow the list by. A
- * hearing's own page (HearingThreads.tsx) is the same page, narrowed.
+ * search and filter, with its hearings beside it to narrow the list by, and
+ * under it the testimony on MAPLE across all of it. A hearing's own page
+ * (HearingThreads.tsx) is the same page, narrowed.
  */
 export function IssueOutline({
   court,
   issue,
-  proposals
+  proposals,
+  voices
 }: {
   court: number
   issue: CatalogIssue
   /** Null where the bills' histories could not be read. */
   proposals: Proposal[] | null
+  /** Null where there is no testimony, or it could not be read. */
+  voices: Voices | null
 }) {
   const { t } = useTranslation("issues")
   return (
@@ -735,6 +731,14 @@ export function IssueOutline({
             session: sessionYears(court)
           })}
         </Lead>
+        <SessionSwitch
+          court={court}
+          hrefOf={other => issueHref(other, issue.key)}
+        />
+        <SessionNote
+          court={court}
+          hrefOf={other => issueHref(other, issue.key)}
+        />
       </Head>
       <Beside>
         <HearingMenu
@@ -746,13 +750,16 @@ export function IssueOutline({
           {proposals === null ? (
             <Line>{t("list.unread")}</Line>
           ) : proposals.length === 0 ? (
-            <Line>{t("catalog.no_hearings")}</Line>
+            <Line>{t("catalog.no_proposals")}</Line>
           ) : (
             <ProposalList
               court={court}
               issueKey={issue.key}
               proposals={proposals}
             />
+          )}
+          {voices && (
+            <IssueVoices court={court} issueKey={issue.key} voices={voices} />
           )}
           <HowMade />
         </div>

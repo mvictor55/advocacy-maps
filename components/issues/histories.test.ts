@@ -1,4 +1,9 @@
-import { readHistories, readWithLater, toThreadBill } from "./histories"
+import {
+  readHistories,
+  readInCommittee,
+  readWithLater,
+  toThreadBill
+} from "./histories"
 
 const text = (stringValue: string) => ({ stringValue })
 
@@ -77,7 +82,8 @@ describe("toThreadBill", () => {
       lastDate: "2025-06-01",
       branches: ["House", "House"],
       testimony: 0,
-      city: null
+      city: null,
+      committee: null
     })
   })
 
@@ -89,7 +95,8 @@ describe("toThreadBill", () => {
       lastDate: null,
       branches: [],
       testimony: 0,
-      city: null
+      city: null,
+      committee: null
     })
   })
 
@@ -118,7 +125,14 @@ describe("readHistories", () => {
         expect.stringMatching(/\/generalCourts\/194\/bills\/H1$/)
       ]),
       mask: {
-        fieldPaths: ["id", "content.Title", "history", "testimonyCount", "city"]
+        fieldPaths: [
+          "id",
+          "content.Title",
+          "history",
+          "testimonyCount",
+          "city",
+          "currentCommittee.id"
+        ]
       }
     })
   })
@@ -140,7 +154,38 @@ describe("readHistories", () => {
   })
 })
 
+describe("readInCommittee", () => {
+  it("asks for the bills the committees have now, and for no bill's text", async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [{ document: store.get("H2") }, { readTime: "" }]
+    } as any)
+    const bills = await readInCommittee(194, ["J44", "J46"])
+    expect([...bills.keys()]).toEqual(["H2"])
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toMatch(/\/generalCourts\/194:runQuery$/)
+    const { structuredQuery } = JSON.parse(init.body)
+    expect(structuredQuery.where.fieldFilter).toMatchObject({
+      field: { fieldPath: "currentCommittee.id" },
+      op: "IN",
+      value: {
+        arrayValue: { values: [{ stringValue: "J44" }, { stringValue: "J46" }] }
+      }
+    })
+    expect(structuredQuery.select.fields).toContainEqual({
+      fieldPath: "history"
+    })
+  })
+})
+
 describe("readWithLater", () => {
+  it("does not read again what it is given, and follows it too", async () => {
+    const read = new Map([["H1", toThreadBill(store.get("H1")!)]])
+    const bills = await readWithLater(194, ["H2"], read)
+    expect([...bills.keys()].sort()).toEqual(["H1", "H2", "H4", "H5"])
+    expect(asked()).toEqual([["H2"], ["H4"], ["H5"]])
+  })
+
   it("follows lineage to the bills it leads to, and not to study orders", async () => {
     const bills = await readWithLater(194, ["H1", "H2"])
     expect([...bills.keys()]).toEqual(["H1", "H2", "H4", "H5"])

@@ -132,6 +132,27 @@ export const NavbarLinkBills: React.FC<
   )
 }
 
+export const NavbarLinkIssues: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+  }>
+> = ({ handleClick, other }) => {
+  const isMobile = useNavbarIsMobile()
+  const { t } = useTranslation(["common", "auth"])
+  return (
+    <Nav.Item onClick={handleClick}>
+      <NavLink
+        className={isMobile ? "navLink-primary" : DESKTOP_NAV_ITEM_CLASS}
+        href="/issues"
+        {...other}
+      >
+        {t("navigation.issues")}
+      </NavLink>
+    </Nav.Item>
+  )
+}
+
 export const NavbarLinkLobbying: React.FC<
   React.PropsWithChildren<{
     handleClick?: any

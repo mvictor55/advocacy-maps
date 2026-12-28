@@ -13,9 +13,10 @@ import { deriveThreads, ThreadBill } from "./threads"
  * "thread" stays the word in the code and the addresses.
  */
 export type Proposal = {
-  /** Its page's address: its first bill heard, and the hearing. */
+  /** Its page's address: its first bill heard, and the hearing. One no
+   * committee has heard yet has no hearing, and so no page but its bill's. */
   id: string
-  hearingId: number
+  hearingId: number | null
   /** The bill that carries it now, and the name the list shows. */
   billId: string
   title: string
@@ -24,9 +25,11 @@ export type Proposal = {
   heardAs: { id: string; title: string }[]
   /** Every bill number it has had, for searching by number. */
   numbers: string[]
-  /** How many of its bills were heard at the hearings listed. */
+  /** How many of its bills the list holds: those heard at the hearings
+   * listed or, where none was, those a committee has. */
   heardCount: number
-  /** The hearings it was heard at, the earliest first. */
+  /** The hearings it was heard at, the earliest first; none where it is
+   * still to be heard. */
   hearings: number[]
   stage: Stage
   /** How it was set aside, where its latest action did that. */
@@ -56,19 +59,37 @@ const PLACE =
 export const isLocal = (bill: Pick<ThreadBill, "title" | "city">) =>
   Boolean(bill.city) || PLACE.test(bill.title)
 
-const sameWords = (a: string, b: string) =>
-  shortTitle(a).toLowerCase().replace(/\W+/g, " ").trim() ===
-  shortTitle(b).toLowerCase().replace(/\W+/g, " ").trim()
+const wording = (title: string) =>
+  shortTitle(title).toLowerCase().replace(/\W+/g, " ").trim()
+
+const sameWords = (a: string, b: string) => wording(a) === wording(b)
+
+/** Whether a bill's history has a hearing whose day has come. Some hearings
+ * are on a bill's record and not on MAPLE's list of hearings. */
+export const wasHeard = (actions: string[], now = Date.now()) =>
+  actions.some(action => {
+    const day =
+      /^hearing (?:re)?scheduled (?:for|to) (\d+)\/(\d+)\/(\d{4})/i.exec(action)
+    return day !== null && Date.UTC(+day[3], +day[1] - 1, +day[2]) < now
+  })
 
 /**
  * The proposals some hearings heard. One heard at two hearings, or drawn
  * from bills at several, is listed once, under the earliest. The furthest
  * along come first and, among those level, the one acted on most recently.
+ *
+ * `inCommittee` holds the bills an issue's committees have before them. Those
+ * no hearing here heard are listed too: in a new session that is every bill
+ * until the hearings begin. One that shares its title with a proposal that
+ * was heard is a number of that proposal.
  */
 export function listProposals(
   hearings: IndexedHearing[],
   bills: Map<string, ThreadBill>,
-  now = Date.now()
+  {
+    now = Date.now(),
+    inCommittee = []
+  }: { now?: number; inCommittee?: string[] } = {}
 ): Proposal[] {
   const history = (id: string) => {
     const bill = bills.get(id)
@@ -130,6 +151,48 @@ export function listProposals(
       })
     }
   }
+
+  const listedAs = new Map<string, string>()
+  const byTitle = new Map<string, string>()
+  for (const [carrier, { numbers }] of byCarrier)
+    for (const id of numbers) {
+      listedAs.set(id, carrier)
+      const title = wording(billAt(id).title)
+      if (title) byTitle.set(title, carrier)
+    }
+  const unheard = inCommittee.filter(id => !listedAs.has(id))
+  for (const thread of deriveThreads(unheard.map(billAt), others)) {
+    const numbers = [...thread.heard, ...thread.later]
+    const same =
+      numbers.map(id => listedAs.get(id)).find(Boolean) ??
+      byTitle.get(wording(billAt(thread.carriedBy).title))
+    const listed = same === undefined ? undefined : byCarrier.get(same)
+    if (listed) {
+      listed.numbers = Array.from(new Set([...listed.numbers, ...numbers]))
+      continue
+    }
+    const carrier = billAt(thread.carriedBy)
+    byCarrier.set(thread.carriedBy, {
+      id: thread.heard[0],
+      hearingId: null,
+      billId: thread.carriedBy,
+      title: carrier.title,
+      heardAs: [],
+      numbers,
+      heardCount: 0,
+      hearings: [],
+      stage: stageOf(
+        numbers.map(history),
+        thread.heard.some(id => wasHeard(billAt(id).actions, now))
+      ),
+      end: endOfBill(thread.carriedBy),
+      local: isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
+      last: carrier.lastDate ?? "",
+      testimony: 0,
+      heard: new Set(thread.heard)
+    })
+  }
+
   return [...byCarrier.values()]
     .map(({ heard, ...proposal }): Proposal => {
       const seen: string[] = []

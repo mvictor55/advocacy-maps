@@ -3,6 +3,7 @@ import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
 import type { TopicKey } from "../homepage/TopicChips"
 import { hearingHref, issueHref } from "./catalog"
+import { catalogHref } from "./session"
 
 const Nav = styled.nav`
   margin: 1rem 0 0.25rem;
@@ -62,7 +63,8 @@ const Steps = styled.ol`
 `
 
 /** The catalog's address for a topic's issues (IssueCatalog.tsx). */
-export const topicHref = (topic: TopicKey) => `/issues#topic-${topic}`
+export const topicHref = (court: number, topic: TopicKey) =>
+  catalogHref(court, { hash: `topic-${topic}` })
 
 /**
  * Where a page sits in the hierarchy: the levels above it, each a link. All
@@ -90,11 +92,13 @@ export function Trail({
     <Nav aria-label={t("trail.label")}>
       <Steps>
         <li>
-          <DottedInternal href="/issues">{t("trail.issues")}</DottedInternal>
+          <DottedInternal href={catalogHref(court)}>
+            {t("trail.issues")}
+          </DottedInternal>
         </li>
         {topic && (
           <li>
-            <DottedInternal href={topicHref(topic)}>
+            <DottedInternal href={topicHref(court, topic)}>
               {tHome(`topics.${topic}`)}
             </DottedInternal>
           </li>

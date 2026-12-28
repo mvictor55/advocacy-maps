@@ -70,6 +70,7 @@
     "view_bill": "View Bill Text",
     "view_full_summary": "View Full Summary",
     "thread": {
+      "issue": "Issue:",
       "lead": "A proposal often changes bill number as it moves through the Legislature. This bill is one number of a proposal MAPLE follows from its hearing.",
       "link": "See the whole proposal: where it stands, votes and testimony"
     }
@@ -134,6 +135,7 @@
     "hearing": "Hearing",
     "hearings": "Hearings",
     "home": "Home",
+    "issues": "Issues",
     "learnAboutTestimony": "Learn About Testimony",
     "legislativeProcess": "The MA Legislative Process",
     "legislator": "Legislator",

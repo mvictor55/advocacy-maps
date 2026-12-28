@@ -18,6 +18,7 @@ import {
   NavbarLinkAiTools,
   NavbarLinkEffective,
   NavbarLinkHearings,
+  NavbarLinkIssues,
   NavbarLinkLobbying,
   NavbarLinkProcess,
   NavbarLinkWhyUse,
@@ -110,6 +111,9 @@ const MobileNav: React.FC<{
   const SiteLinks = () => {
     return (
       <Nav className="my-4">
+        {flags().issuePages ? (
+          <NavbarLinkIssues handleClick={closeNav} />
+        ) : null}
         <NavbarLinkBills handleClick={closeNav} />
         {flags().ballotQuestions ? (
           <NavbarLinkBallotQuestions handleClick={closeNav} />
@@ -333,10 +337,15 @@ const DesktopNav: React.FC<{
         </div>
 
         <div className={`desktop-navbar-items align-items-center d-flex gap-2`}>
-          {/* Bills, then the rest on the bar while there's room for them, in
-              the bar's order (Conference Committees next to Bills):
+          {/* Issues (while on) and Bills, then the rest on the bar while
+              there's room for them, in the bar's order (Conference Committees next to Bills):
               Conference Committees and Lobbying go into Browse More first,
               then Hearings and Testimony (folded, above). */}
+          {flags().issuePages ? (
+            <div className={`align-self-center`}>
+              <NavbarLinkIssues />
+            </div>
+          ) : null}
           <div className={`align-self-center`}>
             <NavbarLinkBills />
           </div>

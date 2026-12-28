@@ -1,10 +1,12 @@
 import type { TopicKey } from "components/homepage/TopicChips"
+import { maple } from "../links"
 import { hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
-import { readWithLater } from "./histories"
+import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
-import { laterNumbers, ThreadBill } from "./threads"
+import { listTestimony, rollUp, TestimonyView } from "./testimony"
+import { laterNumbers, lineageRefs, ThreadBill } from "./threads"
 
 /**
  * The catalog: every committee hearing of a session that had bills on its
@@ -105,6 +107,13 @@ export const toIndexed = (record: HearingRecord): IndexedHearing => ({
   label: hearingLabel(record.agendaTopics ?? [], record.description),
   billIds: Array.from(new Set(record.billNumbers ?? []))
 })
+
+/** The issue whose committee has a bill now; null where none of theirs does. */
+export const issueOfCommittee = (code: string | null | undefined) =>
+  (code &&
+    ISSUES.find(issue => (issue.committees as readonly string[]).includes(code))
+      ?.key) ||
+  null
 
 /** Whether an issue holds a hearing: its own committee held it, or the
  * issue lists it among the hearings other committees held on it. */
@@ -245,30 +254,94 @@ export async function loadCatalogIssue(
   )
 }
 
+/** The testimony on MAPLE across an issue's proposals: how much there is, and
+ * the latest of it. */
+export type IssueVoices = {
+  /** Each text counted once for each author, however many of a proposal's
+   * bills it was filed on. */
+  count: number
+  /** The proposals with any, the most lately testified on first. */
+  latest: { proposal: Proposal; count: number; entry: TestimonyView }[]
+}
+
 /** An issue of the catalog as its own page shows it. */
 export type IssueOutlineRead = {
   issue: CatalogIssue
-  /** The proposals its hearings heard (proposals.ts); null where the bills'
-   * histories could not be read. */
+  /** The proposals its hearings heard and those its committees have still to
+   * hear (proposals.ts); null where the bills' histories could not be read. */
   proposals: Proposal[] | null
+  /** Null where no proposal has testimony, or it could not be read. */
+  voices: IssueVoices | null
 }
 
-/** One issue of the catalog with the proposals its hearings heard. Null where
- * the key is no issue's. */
+/** The testimony on some proposals, by proposal. */
+export async function readVoices(
+  court: number,
+  proposals: Proposal[]
+): Promise<IssueVoices | null> {
+  const spoken = proposals.filter(p => p.testimony > 0)
+  if (spoken.length === 0) return null
+  const filed = await listTestimony(
+    court,
+    spoken.flatMap(p => p.numbers)
+  ).catch(() => [])
+  const latest = spoken
+    .flatMap(proposal => {
+      const entries = rollUp(
+        filed.filter(t => proposal.numbers.includes(t.billId))
+      )
+      return entries.length > 0
+        ? [{ proposal, count: entries.length, entry: entries[0] }]
+        : []
+    })
+    .sort((a, b) => b.entry.publishedAt - a.entry.publishedAt)
+  if (latest.length === 0) return null
+  return { count: latest.reduce((n, v) => n + v.count, 0), latest }
+}
+
+/** One issue of the catalog with its proposals: those its hearings heard, and
+ * those its committees have and no hearing has heard. Null where the key is
+ * no issue's. */
 export async function loadIssueOutline(
   court: number,
   key: string
 ): Promise<IssueOutlineRead | null> {
   if (!isIssue(key)) return null
-  const held = (await listCourtHearings(court)).filter(
+  const [hearings, inCommittee] = await Promise.all([
+    listCourtHearings(court),
+    // An issue whose waiting bills can't be read still lists what was heard.
+    readInCommittee(court, issueOf(key).committees).catch(
+      () => new Map<string, ThreadBill>()
+    )
+  ])
+  const held = hearings.filter(
     h => h.billIds.length > 0 && issueHolds(issueOf(key), h)
   )
-  const bills = await historiesFor(court, held)
+  // A committee can have a bill another committee heard first and sent on, or
+  // a redraft of one. Those are the other issue's.
+  const here = new Set(heardAt(held))
+  const elsewhere = new Set(heardAt(hearings).filter(id => !here.has(id)))
+  for (const [id, bill] of inCommittee)
+    if (
+      elsewhere.has(id) ||
+      bill.actions.flatMap(lineageRefs).some(ref => elsewhere.has(ref))
+    )
+      inCommittee.delete(id)
+  const bills = await readWithLater(court, heardAt(held), inCommittee).catch(
+    () => undefined
+  )
   const issue = placeHearings(court, held, bills)
     .topics.flatMap(t => t.issues)
     .find(i => i.key === key)
   if (!issue) return null
-  return { issue, proposals: bills ? listProposals(held, bills) : null }
+  const proposals = bills
+    ? listProposals(held, bills, { inCommittee: [...inCommittee.keys()] })
+    : null
+  return {
+    issue,
+    proposals,
+    voices: proposals ? await readVoices(court, proposals) : null
+  }
 }
 
 /** The hearings with bills under an issue, for the menu beside its pages;
@@ -298,6 +371,17 @@ export const threadHref = (
   hearingId: number,
   billId: string
 ) => `${hearingHref(court, key, hearingId)}/${billId}`
+
+/** Where a listed proposal opens: its page or, until a committee has heard
+ * it, the page of the bill that carries it. */
+export const proposalHref = (
+  court: number,
+  key: string,
+  proposal: Pick<Proposal, "id" | "hearingId" | "billId">
+) =>
+  proposal.hearingId === null
+    ? maple.bill({ court, id: proposal.billId })
+    : threadHref(court, key, proposal.hearingId, proposal.id)
 
 /** The comparison of two of a thread's bill texts. */
 export const compareHref = (

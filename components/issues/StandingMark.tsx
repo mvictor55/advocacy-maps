@@ -1,7 +1,7 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import type { Stage } from "./stage"
-import { End, standingOf, statusKey } from "./standing"
+import { End, standingOf, statusWords } from "./standing"
 
 /**
  * How far a proposal got, drawn as five steps and said in words. The lists
@@ -23,8 +23,8 @@ const REACHED: Record<Stage, number> = {
   law: 5
 }
 
-/** The steps, each a bar. A proposal set aside keeps the steps it took, in
- * gray: it is not on its way any more. */
+/** The steps, each a bar. A proposal set aside, or left when its session
+ * ended, keeps the steps it took, in gray: it is not on its way any more. */
 const Bars = styled.span`
   display: grid;
   grid-template-columns: repeat(${TRACK.length}, minmax(0, 1fr));
@@ -57,13 +57,24 @@ const Words = styled.span`
   }
 `
 
-type Standing = { stage: Stage; end: End | null }
+type Standing = {
+  stage: Stage
+  end: End | null
+  /** Whether its session is over (session.ts): what is not law by then is
+   * not on its way any more. */
+  over?: boolean
+}
+
+const hasEnded = ({ stage, end, over }: Standing) => {
+  const standing = standingOf(stage, end)
+  return standing === "aside" || (Boolean(over) && standing !== "law")
+}
 
 /** A proposal's standing in a list. The words say what the bars show, so the
  * bars are hidden from a screen reader. */
-export function StandingMark({ stage, end }: Standing) {
+export function StandingMark({ stage, end, over = false }: Standing) {
   const { t } = useTranslation("issues")
-  const ended = standingOf(stage, end) === "aside"
+  const ended = hasEnded({ stage, end, over })
   return (
     <span>
       <Bars aria-hidden="true" data-ended={ended}>
@@ -71,9 +82,7 @@ export function StandingMark({ stage, end }: Standing) {
           <i key={step} data-on={i < REACHED[stage]} />
         ))}
       </Bars>
-      <Words data-ended={ended}>
-        {t(`hearing.status.${statusKey(stage, end)}`)}
-      </Words>
+      <Words data-ended={ended}>{t(statusWords(stage, end, over))}</Words>
     </span>
   )
 }
@@ -108,9 +117,9 @@ const Large = styled(Bars)`
 `
 
 /** A proposal's standing at the head of its page, each step named. */
-export function StandingTrack({ stage, end }: Standing) {
+export function StandingTrack({ stage, end, over = false }: Standing) {
   const { t } = useTranslation("issues")
-  const ended = standingOf(stage, end) === "aside"
+  const ended = hasEnded({ stage, end, over })
   return (
     <Large aria-hidden="true" data-ended={ended}>
       {TRACK.map((step, i) => {

@@ -16,7 +16,7 @@ import { threadHref } from "./catalog"
 import { splitTerms } from "./glossary"
 import { Beside, HearingMenu, MENU_BESIDE, useHearingName } from "./HearingMenu"
 import { HearingSearch } from "./HearingSearch"
-import { HowMade } from "./IssueCatalog"
+import { HowMade } from "./HowMade"
 import {
   BillLine,
   Bills,
@@ -30,6 +30,8 @@ import {
 } from "./IssueDetails"
 import type { HearingPageProps, ThreadView } from "./loadHearing"
 import { ProposalList } from "./ProposalList"
+import { SessionNote } from "./SessionNote"
+import { sessionOver } from "./session"
 import { shortTitle } from "./shortTitle"
 import type { TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
@@ -323,9 +325,12 @@ export function HearingThreads({
         </div>
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
-          {t("hearing.your.body")}
+          {t(
+            sessionOver(issue.court) ? "hearing.your.over" : "hearing.your.body"
+          )}
         </Testify>
       </Top>
+      <SessionNote court={issue.court} />
       {menu.length > 0 ? (
         <Beside>
           <HearingMenu

@@ -1,6 +1,11 @@
 import { query } from "../getStarted/hearings"
 import { ISSUES, IssueKey } from "../getStarted/issues"
-import { IndexedHearing, issueHolds, toIndexed } from "./catalog"
+import {
+  IndexedHearing,
+  issueHolds,
+  issueOfCommittee,
+  toIndexed
+} from "./catalog"
 import type { HearingRecord } from "./catalog"
 import { readWithLater } from "./histories"
 import { listProposals, Proposal } from "./proposals"
@@ -11,10 +16,11 @@ import { listProposals, Proposal } from "./proposals"
  * The words are looked for in the bill search the rest of the site uses, by
  * bill number and title, and then in MAPLE's summaries. A summary is written
  * by AI and mentions much that a bill is not about, so what only a summary
- * matches is kept apart. Each bill found is then followed
- * to the proposal it is part of, under whatever number that proposal has now
- * (threads.ts), and to the hearing and the issue it was heard under. A bill
- * that never had a hearing is part of no proposal, so it is listed apart.
+ * matches is kept apart. Each bill found is then followed to the proposal it
+ * is part of, under whatever number that proposal has now (threads.ts), and
+ * to the hearing and the issue it was heard under. A bill no committee has
+ * heard is under the issue of the committee that has it; one no issue's
+ * committee has is listed apart.
  */
 export type ProposalHit = {
   proposal: Proposal
@@ -27,8 +33,8 @@ export type ProposalSearch = {
   /** The words searched for. */
   q: string
   hits: ProposalHit[]
-  /** Bills whose number or title matches and that were not heard at any
-   * hearing an issue holds. */
+  /** Bills whose number or title matches and that no issue holds, by a
+   * hearing or by the committee that has them. */
   bills: { id: string; title: string }[]
   /** Whether more bills match than were read. */
   more: boolean
@@ -41,8 +47,8 @@ export type ProposalSearch = {
 const NAMED = 80
 const MENTIONED = 40
 
-/** How many bills with no hearing are listed. */
-const UNHEARD = 8
+/** How many bills under no issue are listed. */
+const UNPLACED = 8
 
 type Found = { number: string; title: string }
 
@@ -76,17 +82,30 @@ export function proposalsFound(
   const issueOfHearing = new Map(placed.map(p => [p.hearing.id, p.issueKey]))
   const best = (p: Proposal) =>
     Math.min(...p.numbers.map(id => at.get(id) ?? Infinity))
+  const issueWaiting = (id: string) =>
+    issueOfCommittee(bills.get(id)?.committee)
   return listProposals(
     placed.map(p => p.hearing),
-    bills
+    bills,
+    { inCommittee: found.filter(issueWaiting) }
   )
     .filter(p => best(p) < Infinity)
     .sort((a, b) => best(a) - best(b))
-    .map(proposal => ({
-      proposal,
-      issueKey: issueOfHearing.get(proposal.hearingId)!,
-      named: proposal.numbers.some(id => named.has(id))
-    }))
+    .flatMap(proposal => {
+      const issueKey =
+        proposal.hearingId === null
+          ? issueWaiting(proposal.id)
+          : issueOfHearing.get(proposal.hearingId)
+      return issueKey
+        ? [
+            {
+              proposal,
+              issueKey,
+              named: proposal.numbers.some(id => named.has(id))
+            }
+          ]
+        : []
+    })
 }
 
 export async function searchProposals(
@@ -158,7 +177,7 @@ export async function searchProposals(
       hits,
       bills: byTitle
         .filter(bill => !placed.has(bill.number))
-        .slice(0, UNHEARD)
+        .slice(0, UNPLACED)
         .map(bill => ({ id: bill.number, title: bill.title.trim() })),
       more: titles.found > byTitle.length,
       failed: false
