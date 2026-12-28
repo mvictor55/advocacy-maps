@@ -18,15 +18,27 @@ jest.mock("next/router", () => ({
   useRouter: () => routerState
 }))
 
+const baseFlags = {
+  notifications: true,
+  billTracker: false,
+  lobbyingTable: false,
+  hearingsAndTranscriptions: true,
+  billPageV2: true,
+  billVotes: false,
+  issuePages: false,
+  legislatorBrief: false
+}
+// Tests that turn a flag on set it here; it is put back after each test.
+const mockFlags: Record<string, boolean> = { ...baseFlags }
 jest.mock("components/featureFlags", () => ({
-  useFlags: () => ({
-    notifications: true,
-    billTracker: false,
-    lobbyingTable: false,
-    hearingsAndTranscriptions: true,
-    billPageV2: true,
-    billVotes: false
-  })
+  useFlags: () => mockFlags
+}))
+
+// The trail reads the bill's thread from the database in the browser.
+jest.mock("components/issues/PartOfThread", () => ({
+  PartOfThread: ({ bill }: { bill: { id: string } }) => (
+    <p data-testid="part-of-thread">{bill.id}</p>
+  )
 }))
 
 // Committee names come from the committee documents; none in tests.
@@ -225,6 +237,10 @@ function renderPage(bill: Bill, tab?: string) {
 }
 
 describe("BillPageV2", () => {
+  afterEach(() => {
+    Object.assign(mockFlags, baseFlags)
+  })
+
   it("shows the header, tiles and tabs for a heard bill", () => {
     renderPage(heard)
     expect(
@@ -585,6 +601,28 @@ describe("BillPageV2", () => {
       "content",
       "billPage:head.description"
     )
+  })
+
+  it("shows the trail to the bill's issue and proposal where issue pages are on", () => {
+    renderPage(heard)
+    expect(screen.queryByTestId("part-of-thread")).not.toBeInTheDocument()
+
+    mockFlags.issuePages = true
+    renderPage(heard)
+    expect(screen.getByTestId("part-of-thread")).toHaveTextContent("H78")
+  })
+
+  it("links to the research brief where the brief is on", () => {
+    renderPage(heard)
+    expect(
+      screen.queryByRole("link", { name: "bill.brief_link" })
+    ).not.toBeInTheDocument()
+
+    mockFlags.legislatorBrief = true
+    renderPage(heard)
+    expect(
+      screen.getByRole("link", { name: "bill.brief_link" })
+    ).toHaveAttribute("href", "/brief/194/H78")
   })
 
   it("opens the tab named in the URL", () => {

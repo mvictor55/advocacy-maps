@@ -1,10 +1,12 @@
 import BillTrackerConnectedView from "components/bill/BillTracker"
 import { useAuth } from "components/auth"
 import { Container } from "components/bootstrap"
+import { BriefLink } from "components/brief/BriefLink"
 import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
+import { PartOfThread } from "components/issues/PartOfThread"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { TestimonyFormPanel } from "components/publish"
 import { PageBanner } from "components/shared/PageBanner"
@@ -42,14 +44,14 @@ const Page = styled(Container)`
 
 /**
  * On phones the testimony panel comes right after the stat tiles, then the
- * tabs, then the tracker. On wider screens the panel and the tracker form
- * the sidebar beside the tabs.
+ * tabs, then the research brief and the tracker. On wider screens the panel,
+ * the brief and the tracker form the sidebar beside the tabs.
  */
 const Layout = styled.div`
   display: grid;
   gap: 0 var(--maple-space-xl);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "form" "main" "tracker";
+  grid-template-areas: "form" "main" "brief" "tracker";
   margin-top: var(--maple-space-sm);
 
   > * {
@@ -58,8 +60,8 @@ const Layout = styled.div`
 
   @media (min-width: 768px) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: "main form" "main tracker";
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "main form" "main brief" "main tracker";
     align-items: start;
   }
 `
@@ -186,6 +188,9 @@ function BillPageBody({
           draft={draft}
           hearings={hearings}
         />
+        {/* The way back up to the bill's issue and the proposal it is one
+            number of, as on the page this one replaces. */}
+        {flags.issuePages && <PartOfThread bill={bill} />}
         <StatTiles
           testimony={{
             total: bill.testimonyCount ?? 0,
@@ -219,6 +224,11 @@ function BillPageBody({
             {tab === "lobbying" && <LobbyingTab bill={bill} />}
             {tab === "text" && <TextTab bill={bill} />}
           </div>
+          {flags.legislatorBrief && (
+            <div style={{ gridArea: "brief" }}>
+              <BriefLink court={bill.court} billId={bill.id} className="mt-4" />
+            </div>
+          )}
           {flags.billTracker && (
             <div style={{ gridArea: "tracker" }}>
               <BillTrackerConnectedView bill={bill} />
