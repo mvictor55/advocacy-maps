@@ -11,6 +11,7 @@ import {
   JOURNEY_STEPS,
   LEGISLATOR_STEPS,
   NAMED_STATUS_WORDS,
+  PETITION_STATES,
   PROGRESS_STEPS,
   readStep,
   STATUS_WORDS,
@@ -71,8 +72,7 @@ describe("the one set of words for where a bill stands", () => {
 describe("the emails' copy of the wording", () => {
   it("says what the site says", () => {
     expect(STATUS_WORDS).toEqual(site.stage)
-    expect(NAMED_STATUS_WORDS.passedBy).toBe(site.named.passedBy)
-    expect(NAMED_STATUS_WORDS.continuesAs).toBe(site.named.continuesAs)
+    expect(site.named).toMatchObject(NAMED_STATUS_WORDS)
   })
 })
 
@@ -85,6 +85,7 @@ describe("what each page's own states are called", () => {
     ISSUE_OUTCOMES,
     JOURNEY_STEPS,
     LEGISLATOR_STEPS,
+    PETITION_STATES,
     PROGRESS_STEPS
   }
 
@@ -102,7 +103,8 @@ describe("what each page's own states are called", () => {
       passedFirst: "passedOne",
       passedSecond: "passedBoth",
       toGovernor: "toGovernor",
-      law: "law"
+      law: "law",
+      toVoters: "toVoters"
     })
   })
 
@@ -116,7 +118,22 @@ describe("what each page's own states are called", () => {
       adverseReport: "adverse",
       vetoed: "vetoed",
       returnedWithAmendment: "sentBack",
-      inConference: "conference"
+      inConference: "conference",
+      sentToVoters: "toVoters",
+      rejectedByVoters: "rejected",
+      notOnBallot: "notOnBallot",
+      noResult: "noResult"
+    })
+  })
+
+  it("where an initiative petition stands", () => {
+    expect(PETITION_STATES).toEqual({
+      before: "inCommittee",
+      toVoters: "toVoters",
+      approved: "law",
+      rejected: "rejected",
+      notOnBallot: "notOnBallot",
+      noResult: "noResult"
     })
   })
 
@@ -225,6 +242,27 @@ describe("readStep, for one line of a bill's history", () => {
     )
     // No chamber on the line, no vote to name.
     expect(said("Passed to be engrossed", "")).toBeNull()
+  })
+
+  it.each([
+    "Approved by people at state election, Chapter 282 of the Acts of 2026",
+    "Approved by the people at the state election"
+  ])("counts a law the voters approved: %s", action => {
+    expect(said(action, "Joint")).toBe("Became law")
+  })
+
+  it("does not call an initiative petition's end what isn't one", () => {
+    const petition = (action: string) => {
+      const read = readStep(action, "House", true)
+      return read && stepWords(read)
+    }
+    expect(petition("Placed on file")).toBe(
+      "Not enacted by the Legislature; can still go to the voters"
+    )
+    expect(petition("No further action taken")).toBeNull()
+    expect(petition("Referred to the committee on Housing")).toBe(
+      "In committee"
+    )
   })
 
   it("leaves a line that is no step in the Legislature's words", () => {

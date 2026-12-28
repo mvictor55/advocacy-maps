@@ -73,9 +73,21 @@ What triggers the feature?
 | OOS-3 | Functional     | No private notes for orgs                                             | N/A    |
 | OOS-4 | Infrastructure | No ATProto scope whatsoever                                           | N/A    |
 
+## 9. Edits of Cosigned Testimony on a Bill
+
+These apply to testimony on a bill, behind the same switch as its cosigns. Conference cosigns are unchanged.
+
+- **What is recorded.** A cosign keeps the version it signs (`cosignOfVersion`). The testimony page shows any version at `/testimony/<id>/<version>`.
+- **An edit that keeps the position** keeps its cosigns. Each cosign says "Edited since they co-signed", linked to the version that was signed.
+- **An edit that changes sides** does not. The testimony records the first version that takes its new position (`cosignsFromVersion`), its tally starts at zero, and the cosigns from before are counted by what they signed (`earlierCosigns`): "300 people co-signed an earlier version that supported this bill". Those cosigns keep their own position, and still count that way in the bill's figures. Changing back does not bring them back.
+- **Who is told.** `functions/src/notifications/tellCosignersOfEdits.ts` gives each cosigner one notice for each edit, in their notifications and in their next email digest if they get one. An edit that keeps the position tells the people whose cosigns count toward it. A change of sides tells everyone who ever cosigned it.
+- **Cosigning the new version.** A cosigner can sign the testimony as it now reads. That is an edit of their cosign, so the edit limit applies and the earlier version is archived. The server refuses a cosign of a version that was edited after the cosigner read it (`cosignParentEdited`).
+- **What the author sees.** Before publishing an edit, how many people have cosigned, that they will be told, and, for a change of sides, that the count starts again.
+
 ## Change Log
 
 | Version | Date       | Change                                                                                                                                                                                                                                                    |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0.1     | 2026-10-22 | Initial draft                                                                                                                                                                                                                                             |
 | 0.2     | 2026-12-28 | OOS-1 lifted behind a switch for MAPLE 3.0: testimony on a bill can be cosigned where `BILL_COSIGNS` is "on" for Cloud Functions and the website's `billCosigns` flag is on. Both are off in production. Ballot question testimony still takes no cosign. |
+| 0.3     | 2026-12-28 | Withdrawing a cosign on a bill was built and taken out again: a cosigner edits their note, or asks a moderator to remove the cosign. Section 9 added: what happens to cosigns on a bill when the testimony is edited.                                     |

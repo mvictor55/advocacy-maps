@@ -80,6 +80,8 @@ const selectTestimonyDetails = createAppSelector(({ testimonyDetail }) => {
     conference,
     author,
     publishedId: testimony.id,
+    /** The testimony as it now stands, with the tally of its cosigns. */
+    testimony,
     version: revision.version,
     currentVersion: testimony.version,
     isCurrentVersion: revision.version === testimony.version,

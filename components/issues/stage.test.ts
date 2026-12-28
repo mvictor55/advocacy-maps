@@ -52,6 +52,12 @@ describe("stageOf", () => {
         [a("House", "Signed by the Governor, Chapter 12 of the Acts of 2026")]
       ])
     ).toBe("law")
+    // By the voters, whether or not the line gives the chapter.
+    for (const action of [
+      "Approved by people at state election, Chapter 282 of the Acts of 2026",
+      "Approved by the people at the state election"
+    ])
+      expect(stageOf([[a("Joint", action)]])).toBe("law")
   })
 
   it("takes a thread as far as its furthest bill", () => {

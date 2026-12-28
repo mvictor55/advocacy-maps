@@ -45,6 +45,7 @@ type BaseTestimony = {
   conferenceId?: string | null
   cosignOfId?: string | null
   cosignOfAuthorUid?: string | null
+  cosignOfVersion?: number | null
 }
 
 type DraftTestimony = BaseTestimony & {
@@ -58,6 +59,8 @@ type Testimony = BaseTestimony & {
   publishedAt: Timestamp
   firstPublishedAt?: Timestamp
   cosignCount?: number
+  cosignsFromVersion?: number
+  earlierCosigns?: { position: string; version: number; count: number }[]
 }
 
 const refs = {
@@ -624,6 +627,153 @@ describe("publishTestimony", () => {
         { interval: 100, timeout: 30_000 }
       )
     }, 60_000)
+
+    describe("of testimony its author then edits", () => {
+      let cosignDraftId: string, cosignId: string
+
+      // User 2 cosigns the first version, against the bill.
+      beforeEach(async () => {
+        cosignDraftId = (await createBillCosignDraft(uid2, billId, cosignOf()))
+          .draftId
+        cosignId = (await publishTestimony({ draftId: cosignDraftId })).data
+          .publicationId
+      })
+
+      const edit = async (change: Partial<DraftTestimony>) => {
+        await signInUser1()
+        await updateDoc(refs.draftTestimony(uid, draftId), {
+          editReason: "Said it better",
+          ...change
+        })
+        await publishTestimony({ draftId })
+      }
+      const parent = () => getPublication(uid, parentId)
+      /** Triggers write these, and the emulator runs them one at a time. */
+      const eventually = (check: () => Promise<void>) =>
+        waitFor(check, { interval: 200, timeout: 40_000 })
+      const notices = async () => {
+        const feed = await testDb
+          .collection(`users/${uid2}/userNotificationFeed`)
+          .where("notification.testimonyId", "==", parentId)
+          .where("notification.type", "==", "cosignedEdit")
+          .get()
+        return feed.docs.map(doc => doc.data().notification)
+      }
+
+      it("Records which version was signed", async () => {
+        expect((await getPublication(uid2, cosignId)).cosignOfVersion).toBe(1)
+      })
+
+      it("Keeps the cosign and tells the cosigner once, where its position stays", async () => {
+        await eventually(async () =>
+          expect(await parent()).toMatchObject({ cosignCount: 1 })
+        )
+        await edit({ content: "The same view, in better words." })
+
+        expect(await parent()).toMatchObject({ version: 2, cosignCount: 1 })
+        expect((await parent()).cosignsFromVersion).toBeUndefined()
+        expect((await getPublication(uid2, cosignId)).cosignOfVersion).toBe(1)
+        await eventually(async () =>
+          expect(await notices()).toMatchObject([
+            {
+              billId,
+              authorUid: uid,
+              version: 2,
+              signedVersion: 1,
+              position: "oppose",
+              signedPosition: "oppose",
+              carriesOver: true
+            }
+          ])
+        )
+      }, 90_000)
+
+      it("Starts the tally at zero where the author changes sides, until they sign again", async () => {
+        await eventually(async () =>
+          expect(await parent()).toMatchObject({ cosignCount: 1 })
+        )
+        await edit({ position: "endorse" })
+
+        // The old tally is gone the moment the new version is published.
+        expect((await parent()).cosignsFromVersion).toBe(2)
+        expect((await parent()).cosignCount ?? 0).toBe(0)
+        await eventually(async () =>
+          expect(await parent()).toMatchObject({
+            cosignCount: 0,
+            earlierCosigns: [{ position: "oppose", version: 1, count: 1 }]
+          })
+        )
+        await eventually(async () =>
+          expect(await notices()).toMatchObject([
+            {
+              position: "endorse",
+              signedPosition: "oppose",
+              carriesOver: false
+            }
+          ])
+        )
+        // The cosign still opposes the bill, as it did when it was signed.
+        expect(await getPublication(uid2, cosignId)).toMatchObject({
+          position: "oppose",
+          cosignOfVersion: 1
+        })
+        expect(await getBill(billId)).toMatchObject({
+          endorseCount: 1,
+          opposeCount: 0,
+          cosignCount: 1,
+          cosignOpposeCount: 1
+        })
+
+        // A change to the note alone does not sign the new version.
+        await signInUser2()
+        await updateDoc(refs.draftTestimony(uid2, cosignDraftId), {
+          content: "I signed the first one.",
+          cosignOfVersion: 1,
+          editReason: "Added a note"
+        })
+        await publishTestimony({ draftId: cosignDraftId })
+        expect(await getPublication(uid2, cosignId)).toMatchObject({
+          version: 2,
+          position: "oppose",
+          cosignOfVersion: 1
+        })
+
+        // Signing the new version takes its position, and counts again.
+        await updateDoc(refs.draftTestimony(uid2, cosignDraftId), {
+          cosignOfVersion: 2,
+          editReason: "Co-signed version 2"
+        })
+        await publishTestimony({ draftId: cosignDraftId })
+        expect(await getPublication(uid2, cosignId)).toMatchObject({
+          version: 3,
+          position: "endorse",
+          cosignOfVersion: 2
+        })
+        expect(await getBill(billId)).toMatchObject({
+          cosignCount: 1,
+          cosignOpposeCount: 0,
+          cosignEndorseCount: 1
+        })
+        await eventually(async () => {
+          const { cosignCount, earlierCosigns } = await parent()
+          expect(cosignCount).toBe(1)
+          expect(earlierCosigns).toBeUndefined()
+        })
+      }, 150_000)
+
+      it("Refuses a cosign of a version that has been edited since it was read", async () => {
+        await edit({ position: "endorse" })
+        const uid4 = (await signInUser4()).uid
+        const { draftId: staleDraftId } = await createBillCosignDraft(
+          uid4,
+          billId,
+          { ...cosignOf(), cosignOfVersion: 1 }
+        )
+        await expect(
+          publishTestimony({ draftId: staleDraftId })
+        ).rejects.toMatchObject({ details: { refusal: "cosignParentEdited" } })
+      })
+    })
 
     it("Refuses a cosign of your own testimony", async () => {
       await signInUser1()
@@ -2041,7 +2191,11 @@ async function createCosignDraft(
 async function createBillCosignDraft(
   uid: string,
   billId: string,
-  cosignOf: { cosignOfId: string; cosignOfAuthorUid: string },
+  cosignOf: {
+    cosignOfId: string
+    cosignOfAuthorUid: string
+    cosignOfVersion?: number
+  },
   content = ""
 ) {
   const { draftId } = await createDraft(uid, billId)

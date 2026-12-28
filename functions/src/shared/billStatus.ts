@@ -1,3 +1,5 @@
+import { approvedByVoters } from "./initiativePetition"
+
 /**
  * The one set of words for where a bill stands.
  *
@@ -38,7 +40,12 @@ export const BILL_STATES = [
   "study",
   "adverse",
   "onFile",
-  "sessionEnded"
+  "sessionEnded",
+  // An initiative petition's own (initiativePetition.ts).
+  "toVoters",
+  "rejected",
+  "notOnBallot",
+  "noResult"
 ] as const
 export type BillState = (typeof BILL_STATES)[number]
 
@@ -55,6 +62,8 @@ export const BILL_GROUPS = [
   "passed",
   "advanced",
   "waiting",
+  // An initiative petition whose result MAPLE does not have.
+  "petition",
   "aside"
 ] as const
 export type BillGroup = (typeof BILL_GROUPS)[number]
@@ -81,7 +90,10 @@ export const BILL_PAGE_STEPS = {
   passedFirst: "passedOne", // Passed the House, Passed the Senate
   passedSecond: "passedBoth", // Passed the Senate, Passed the House
   toGovernor: "toGovernor", // Sent to the Governor
-  law: "law" // Signed into law
+  law: "law", // Signed into law
+  // An initiative petition's own. The step is the vote; how it came out is
+  // said by its status.
+  toVoters: "toVoters"
 } as const
 
 /** What "Where it stands" says is true of the bill now. */
@@ -94,7 +106,11 @@ export const BILL_PAGE_STATES = {
   adverseReport: "adverse", // Reported “ought not to pass”
   vetoed: "vetoed", // Vetoed by the Governor
   returnedWithAmendment: "sentBack", // Returned by the Governor with an amendment
-  inConference: "conference" // In conference committee since Jul 29, 2026
+  inConference: "conference", // In conference committee since Jul 29, 2026
+  sentToVoters: "toVoters",
+  rejectedByVoters: "rejected",
+  notOnBallot: "notOnBallot",
+  noResult: "noResult"
 } as const
 
 /**
@@ -144,6 +160,18 @@ export const ISSUE_OUTCOMES = {
   continued: "continued", // Continued in another bill
   study: "study", // Sent to study
   adverse: "adverse" // Committee recommended against
+} as const
+
+/** Where an initiative petition stands, on the issue pages
+ * (components/issues/standing.ts). They name one still before the Legislature
+ * by the step it reached, as they do any bill. */
+export const PETITION_STATES = {
+  before: "inCommittee",
+  toVoters: "toVoters",
+  approved: "law",
+  rejected: "rejected",
+  notOnBallot: "notOnBallot",
+  noResult: "noResult"
 } as const
 
 /** The steps of a proposal's record that are steps of the one set
@@ -204,6 +232,8 @@ export type StepRead = {
   chamber?: Chamber
   /** For a bill that continues under another number: that number. */
   bill?: string
+  /** For a bill placed on file: whether it is an initiative petition. */
+  petition?: boolean
 }
 
 /**
@@ -211,13 +241,21 @@ export type StepRead = {
  * the pages read it. Only wordings whose meaning is settled are read: a line
  * of any other kind (a hearing notice, a reading, an amendment) is null, and
  * is shown in the Legislature's words alone.
+ *
+ * `petition` is whether the bill is an initiative petition. Placing one on
+ * file ends the Legislature's part and not the petition, which can go on to
+ * the voters (initiativePetition.ts).
  */
-export function readStep(action: string, branch = ""): StepRead | null {
+export function readStep(
+  action: string,
+  branch = "",
+  petition = false
+): StepRead | null {
   const text = action
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-  if (LAW.test(text)) return { key: "law" }
+  if (LAW.test(text) || approvedByVoters(text)) return { key: "law" }
   if (VETOED.test(text)) return { key: "vetoed" }
   if (SENT_BACK.test(text)) return { key: "sentBack" }
   if (TO_GOVERNOR.test(text)) return { key: "toGovernor" }
@@ -236,6 +274,8 @@ export function readStep(action: string, branch = ""): StepRead | null {
       bill: (moved[1] ?? moved[2] ?? moved[3] ?? moved[4]).toUpperCase()
     }
   if (ADVERSE.test(text)) return { key: "adverse" }
+  if (petition && SESSION_ENDED.test(text)) return null
+  if (petition && ON_FILE.test(text)) return { key: "onFile", petition }
   if (ON_FILE.test(text)) return { key: "onFile" }
   if (SESSION_ENDED.test(text)) return { key: "sessionEnded" }
   if (ADVANCED.test(text)) return { key: "advanced" }
@@ -272,20 +312,26 @@ export const STATUS_WORDS: Record<BillStatusKey, string> = {
   study: "Sent to study",
   adverse: "A committee recommended against it",
   onFile: "Placed on file",
-  sessionEnded: "Died when the session ended"
+  sessionEnded: "Died when the session ended",
+  toVoters: "Sent to the voters",
+  rejected: "Rejected by voters",
+  notOnBallot: "Did not go on the ballot",
+  noResult: "Initiative petition: MAPLE doesn't have the result"
 }
 
-/** billStatus.json, "named.passedBy" and "named.continuesAs". */
+/** billStatus.json, the same names under "named". */
 export const NAMED_STATUS_WORDS = {
   passedBy: "Passed the {{chamber}}",
-  continuesAs: "Continues as {{bill}}"
+  continuesAs: "Continues as {{bill}}",
+  petitionOnFile: "Not enacted by the Legislature; can still go to the voters"
 }
 
 /** H4746 as the site writes it: H.4746. */
 const dotted = (bill: string) => bill.replace(/^(\D+)(\d+)$/, "$1.$2")
 
 /** A step in the one set of words, for an email. */
-export function stepWords({ key, chamber, bill }: StepRead): string {
+export function stepWords({ key, chamber, bill, petition }: StepRead): string {
+  if (key === "onFile" && petition) return NAMED_STATUS_WORDS.petitionOnFile
   if (key === "passedOne" && chamber)
     return NAMED_STATUS_WORDS.passedBy.replace("{{chamber}}", chamber)
   if (key === "continued" && bill)

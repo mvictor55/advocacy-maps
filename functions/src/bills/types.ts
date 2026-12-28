@@ -338,6 +338,12 @@ export const Bill = withDefaults(
     currentCommittee: Optional(CurrentCommittee),
     city: Optional(String),
     topics: Optional(Array(BillTopic)),
+    /** The bill's issues and parts of them, worked out once a day
+     * (../billIssues): empty for a bill under no issue, and missing from one
+     * not looked at yet. */
+    issuePlaces: Optional(
+      Array(Record({ issue: String, part: Nullable(Number) }))
+    ),
     summary: Optional(String)
   }),
   {

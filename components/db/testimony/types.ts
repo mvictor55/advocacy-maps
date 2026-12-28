@@ -51,7 +51,9 @@ export const BaseTestimony = R({
   /** Set when the testimony cosigns another: the cosigned publication's id
    * and its author, which together locate it. */
   cosignOfId: Maybe(String),
-  cosignOfAuthorUid: Maybe(String)
+  cosignOfAuthorUid: Maybe(String),
+  /** On a cosign of testimony on a bill, the version of it that was signed. */
+  cosignOfVersion: Maybe(Number)
 })
 export type BaseTestimony = Static<typeof BaseTestimony>
 
@@ -88,7 +90,16 @@ export const Testimony = BaseTestimony.extend({
   cosignCount: Optional(Number),
   cosignSenateDistrictCount: Optional(Number),
   cosignHouseDistrictCount: Optional(Number),
-  lastCosignedAt: Optional(InstanceOf(Timestamp))
+  lastCosignedAt: Optional(InstanceOf(Timestamp)),
+  /** Set where the author has changed the testimony's position since it was
+   * first published: the first version that takes the position it has now.
+   * The tally counts cosigns from that version on. */
+  cosignsFromVersion: Optional(Number),
+  /** The cosigns from before then, by the position they signed, each with the
+   * latest version signed. */
+  earlierCosigns: Optional(
+    Array(R({ position: Position, version: Number, count: Number }))
+  )
 }).withConstraint(oneTarget)
 
 export type WorkingDraft = Partial<DraftTestimony>

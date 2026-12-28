@@ -6,8 +6,11 @@ import { CatalogHearing, issueHolds, listIssueMenu } from "./catalog"
 import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
 import { listProposals, Proposal } from "./proposals"
+import type { Petition } from "../../functions/src/shared"
 import { billView, HearingDoc, transcriptsOf } from "./load"
+import { addBallotRecords, petitionOf } from "./petition"
 import { Stage, StageAction, stageOf } from "./stage"
+import { asPetition } from "./standing"
 import {
   listTestimony,
   rollUp,
@@ -36,6 +39,9 @@ export type ThreadView = {
   links: ThreadLink[]
   /** The furthest stage any of the thread's bills reached (stage.ts). */
   stage: Stage
+  /** Where it stands with the voters, for an initiative petition
+   * (petition.ts); null for any other. */
+  petition?: Petition | null
   /** Testimony on MAPLE filed on any of the thread's bill numbers, each
    * text once (testimony.ts); empty where the list could not be read. */
   testimony: TestimonyView[]
@@ -213,6 +219,8 @@ export async function readAgenda(
   const followed = [...later].map(([id, bill]) =>
     threadBill(id, bill.content?.Title?.trim() ?? "", bill)
   )
+  await addBallotRecords(court, [...heard, ...followed])
+  const bills = new Map([...heard, ...followed].map(b => [b.id, b]))
   const threads = deriveThreads(heard, followed)
 
   const historyOf = (id: string): StageAction[] =>
@@ -225,13 +233,16 @@ export async function readAgenda(
 
   const threadView = (thread: Thread, filed: TestimonyRecord[]): ThreadView => {
     const ids = [...thread.heard, ...thread.later]
+    const petition = petitionOf(bills.get(thread.carriedBy))
     return {
       id: thread.heard[0],
       carriedBy: view(thread.carriedBy),
       heard: thread.heard.map(view),
       later: thread.later.map(view),
       links: thread.links,
-      stage: stageOf(ids.map(historyOf), held),
+      stage: asPetition(petition, stageOf(ids.map(historyOf), held), null)
+        .stage,
+      petition,
       testimony: rollUp(filed.filter(t => ids.includes(t.billId))),
       testimonyCount: ids.reduce(
         (n, id) => n + (view(id).counts?.total ?? 0),
@@ -272,7 +283,7 @@ export async function readAgenda(
           billIds: entries.map(e => e.id)
         }
       ],
-      new Map([...heard, ...followed].map(b => [b.id, b]))
+      bills
     ),
     view,
     billOf,

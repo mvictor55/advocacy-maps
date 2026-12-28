@@ -65,6 +65,16 @@
   "remove_tag": "Remove {{label}}",
   "show_fewer_tags": "Show less",
   "show_more_tags": "+ {{count}} more",
+  "issue_filter": {
+    "title": "Issues",
+    "covers": "For bills of {{sessions}}. For other sessions, use Topics below.",
+    "topics": "Topics",
+    "topics_cover": "For bills of any session.",
+    "none": "No issue yet",
+    "under": "What is under {{name}}",
+    "part_dated": "{{name}} ({{date}})",
+    "part_number": "Hearing {{number}}"
+  },
   "tag_labels": {
     "court": "Session",
     "currentCommittee": "Committee",
@@ -80,6 +90,8 @@
     "year": "Year",
     "chairNames": "Chair",
     "topic": "Topic",
+    "issue": "Issue",
+    "part": "Part",
     "hasVideo_yes": "Has video",
     "hasVideo_no": "No video"
   }

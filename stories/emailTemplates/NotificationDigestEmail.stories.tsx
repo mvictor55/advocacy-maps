@@ -3,6 +3,7 @@ import digestEmail from "functions/src/email/digestEmail.handlebars"
 import { EmailTemplateRenderer } from "./EmailTemplateRenderer"
 import {
   BillChangeDigest,
+  CosignedEditDigest,
   BillDigest,
   BillResult,
   ConferenceDigest,
@@ -282,6 +283,35 @@ const billChanges: BillChangeDigest[] = [
   }))
 ]
 
+const cosignedEdits: CosignedEditDigest[] = [
+  {
+    testimonyId: "testimony-1",
+    authorName: "Jordan Example",
+    billId: "H9005",
+    billCourt: "194",
+    billName: "An Act to expand the use of career and academic plans",
+    signedVersion: 1,
+    kept: true,
+    changed: false,
+    returned: false,
+    was: "supported the bill",
+    now: "supports the bill"
+  },
+  {
+    testimonyId: "testimony-2",
+    authorName: "Example Housing Coalition",
+    billId: "S9006",
+    billCourt: "194",
+    billName: "An Act relative to voter registration",
+    signedVersion: 2,
+    kept: false,
+    changed: true,
+    returned: false,
+    was: "supported the bill",
+    now: "opposes the bill"
+  }
+]
+
 const generateTestData = (
   frequency: Exclude<Frequency, "None">,
   numBills: number,
@@ -311,7 +341,9 @@ const generateTestData = (
     subIssues: [],
     newNumbers: [],
     billChanges: [],
-    numMoreBillChanges: 0
+    numMoreBillChanges: 0,
+    cosignedEdits: [],
+    numMoreCosignedEdits: 0
   }
 }
 
@@ -353,6 +385,12 @@ export const BillsYouTestifiedOn: Story = createDigestStory({
   ...generateTestData("Weekly", 0, 0),
   billChanges,
   numMoreBillChanges: 2
+})
+
+export const TestimonyYouCosigned: Story = createDigestStory({
+  ...generateTestData("Weekly", 0, 0),
+  cosignedEdits,
+  numMoreCosignedEdits: 1
 })
 
 export const OnlyUsers: Story = createDigestStory(

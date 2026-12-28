@@ -42,21 +42,27 @@ jest.mock("components/publish/redux", () => ({
   testimonyChangedElsewhere: () => ({ type: "publish/changedElsewhere" })
 }))
 
+let mockParent: Record<string, unknown> = {}
 jest.mock("./loadCosignParent", () => ({
-  loadCosignParent: jest.fn(async () => ({ fullName: "Rosa Quill" }))
+  loadCosignParent: jest.fn(async () => mockParent)
 }))
 
 // The modal is tested on its own; here it shows what it was opened for.
 jest.mock("./CosignModal", () => ({
   CosignModal: ({
     target,
+    note,
     onPosted
   }: {
-    target: { id: string; name?: string }
+    target: { id: string; name?: string; version: number; position: string }
+    note?: boolean
     onPosted?: () => void
   }) => (
     <div role="dialog">
       {`modal for ${target.id}`}
+      {note
+        ? " to edit the note"
+        : ` to sign version ${target.version}: ${target.position}`}
       <button onClick={onPosted}>{"file it"}</button>
     </div>
   )
@@ -83,6 +89,7 @@ beforeEach(() => {
   mockQuery = {}
   mockAuth = { user: { uid: "reader" } }
   mockPublish = {}
+  mockParent = { fullName: "Rosa Quill", version: 1, position: "endorse" }
   mockDispatch.mockClear()
   mockPush.mockClear()
   forgetAsked()
@@ -175,6 +182,41 @@ describe("the Cosign button", () => {
     render(<CosignActions testimony={theirs} isOwn={false} />)
     expect(cosignButton()).toBeNull()
     expect(screen.getByText("cosign.yours")).toBeInTheDocument()
+  })
+
+  it("offers the new version to a reader who cosigned an earlier one", () => {
+    on()
+    mockPublish = {
+      bill: { id: "H1234", court: 194 },
+      publication: {
+        id: "t-mine",
+        cosignOfId: "t-rosa",
+        cosignOfVersion: 1
+      }
+    }
+    const edited = { ...theirs, version: 2 }
+    const { rerender } = render(
+      <CosignActions testimony={edited} isOwn={false} />
+    )
+    expect(screen.getByText("cosign.yoursEdited")).toBeInTheDocument()
+    expect(cosignButton()).toBeNull()
+
+    // Theirs does not count once the author has changed sides.
+    rerender(
+      <CosignActions
+        testimony={{ ...edited, position: "oppose", cosignsFromVersion: 2 }}
+        isOwn={false}
+      />
+    )
+    expect(screen.getByText("cosign.yoursEarlier")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "cosign.again" }))
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "modal for t-rosa to sign version 2: oppose"
+    )
+
+    fireEvent.click(screen.getByText("file it"))
+    expect(screen.getByText("cosign.yours")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "cosign.again" })).toBeNull()
   })
 
   it("sends a signed-out visitor to sign in", () => {
@@ -306,6 +348,30 @@ describe("the cosign tally", () => {
   })
 })
 
+describe("the tally of testimony whose author changed sides", () => {
+  it("counts the earlier cosigns by what they signed, linked to that version", () => {
+    render(
+      <CosignActions
+        testimony={{
+          ...theirs,
+          position: "oppose",
+          version: 3,
+          cosignCount: 0,
+          cosignsFromVersion: 3,
+          earlierCosigns: [{ position: "endorse", version: 2, count: 300 }]
+        }}
+        isOwn={false}
+      />
+    )
+    expect(screen.queryByTestId("cosign-tally")).toBeNull()
+    expect(
+      screen.getByRole("link", {
+        name: 'cosign.tallyEarlier.endorse {"count":300}'
+      })
+    ).toHaveAttribute("href", "/testimony/t-rosa/2")
+  })
+})
+
 describe("the reader's own cosign", () => {
   const mine = {
     ...theirs,
@@ -321,7 +387,19 @@ describe("the reader's own cosign", () => {
     // The name of whose testimony it cosigns is read once.
     await act(async () => {})
     fireEvent.click(screen.getByRole("button", { name: "cosign.editNote" }))
-    expect(screen.getByRole("dialog")).toHaveTextContent("modal for t-rosa")
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "modal for t-rosa to edit the note"
+    )
+    expect(screen.queryByRole("button", { name: "cosign.again" })).toBeNull()
+  })
+
+  it("offers to sign the version there is now, once it was edited", async () => {
+    mockParent = { fullName: "Rosa Quill", version: 4, position: "oppose" }
+    render(<CosignActions testimony={{ ...mine, cosignOfVersion: 2 }} isOwn />)
+    fireEvent.click(await screen.findByRole("button", { name: "cosign.again" }))
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "modal for t-rosa to sign version 4: oppose"
+    )
   })
 
   it("offers nothing on someone else's cosign", () => {

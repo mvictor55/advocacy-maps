@@ -1,10 +1,12 @@
+import type { BallotRecord } from "../../functions/src/shared"
 import type { IndexedHearing } from "./catalog"
 import {
   countStandings,
   isLocal,
   listProposals,
   matchedAs,
-  matches
+  matches,
+  standingOfProposal
 } from "./proposals"
 
 const at = (
@@ -188,6 +190,7 @@ describe("listProposals", () => {
       passed: 1,
       advanced: 0,
       waiting: 2,
+      petition: 0,
       aside: 1
     })
   })
@@ -264,5 +267,84 @@ describe("matches", () => {
     expect(matches(ponds(), "the")).toBe(false)
     expect(matches(ponds(), "a")).toBe(true)
     expect(matchedAs(ponds(), "the")).toBeNull()
+  })
+})
+
+describe("initiative petitions in a list", () => {
+  const REFERRED =
+    "Referred to the Special Joint Committee on Initiative Petitions"
+  const now = Date.UTC(2026, 11, 28)
+  const petition = (
+    id: string,
+    lines: [string, string][] = [],
+    ballotStatus?: BallotRecord["ballotStatus"]
+  ) => ({
+    ...record(id, `A Law about ${id}`, [
+      ["House", REFERRED],
+      ["House", "Placed on file"],
+      ...lines
+    ]),
+    ballot: ballotStatus && {
+      id,
+      electionYear: 2026,
+      ballotStatus,
+      ballotQuestionNumber: null
+    }
+  })
+  const petitions = [
+    petition("H51", [
+      [
+        "Joint",
+        "Approved by people at state election, Chapter 282 of the Acts of 2026"
+      ]
+    ]),
+    petition("H52", [], "accepted"),
+    petition("H53", [], "rejected"),
+    petition("H54", [], "failedToAppear"),
+    // Its election is over and its record was never brought up to date.
+    petition("H55", [], "expectedOnBallot"),
+    petition("H56"),
+    // Not a petition: placed on file still sets a bill aside.
+    record("H57", "An Act about ponds", [
+      ["House", "Referred to the committee on Ponds"],
+      ["House", "Placed on file"]
+    ])
+  ]
+  const listed = listProposals(
+    [
+      at(
+        1,
+        Date.UTC(2026, 2, 16),
+        petitions.map(b => b.id)
+      )
+    ],
+    new Map(petitions.map(b => [b.id, b])),
+    { now }
+  )
+
+  it("tells each by how the vote came out", () => {
+    expect(
+      Object.fromEntries(listed.map(p => [p.id, standingOfProposal(p)]))
+    ).toEqual({
+      H51: "law",
+      H52: "law",
+      H53: "aside",
+      H54: "aside",
+      H55: "petition",
+      H56: "petition",
+      H57: "aside"
+    })
+    expect(listed.find(p => p.id === "H57")?.end).toBe("onFile")
+  })
+
+  it("counts none without a result as law, dead or waiting on a committee", () => {
+    expect(countStandings(listed)).toEqual({
+      law: 2,
+      passed: 0,
+      advanced: 0,
+      waiting: 0,
+      petition: 2,
+      aside: 3
+    })
   })
 })

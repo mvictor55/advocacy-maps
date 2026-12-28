@@ -36,6 +36,7 @@ export function useBillCosignsFlag(): boolean {
 /** What the reader is told when a cosign cannot be filed. */
 export type CosignProblem =
   | "parentGone"
+  | "parentEdited"
   | "alreadyTestified"
   | "alreadyCosigned"
   | "editLimit"
@@ -47,6 +48,8 @@ export function problemOf(error: unknown): CosignProblem {
     ?.details?.refusal
   return refusal === "cosignParentGone"
     ? "parentGone"
+    : refusal === "cosignParentEdited"
+    ? "parentEdited"
     : refusal === "oneInputPerTarget"
     ? "alreadyTestified"
     : refusal === "editLimit"

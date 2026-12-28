@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom"
 import { fireEvent, render, screen, within } from "@testing-library/react"
+import type { PetitionStanding } from "../../functions/src/shared"
 import { journeyOf } from "./journey"
 import { lineageChartOf } from "./lineageChart"
 import type { ThreadView } from "./loadHearing"
@@ -181,6 +182,86 @@ const after = Date.parse("2027-02-22T12:00:00-05:00")
 const clock = jest.spyOn(Date, "now")
 beforeEach(() => clock.mockReturnValue(during))
 afterAll(() => clock.mockRestore())
+
+describe("ThreadPage, for an initiative petition", () => {
+  const petition = (
+    standing: PetitionStanding,
+    over: Partial<ThreadView> = {}
+  ): Partial<ThreadPageProps> => ({
+    thread: {
+      ...thread,
+      later: [],
+      links: [],
+      stage: "hearing",
+      petition: { standing, question: null, year: null },
+      ...over
+    },
+    journey: [],
+    chart: null
+  })
+  const track = () =>
+    ["heard", "advanced", "passedOne", "passedBoth", "toVoters", "law"].filter(
+      step =>
+        screen
+          .queryAllByText(`billStatus:stage.${step}`)
+          .some(el => el.hasAttribute("data-on"))
+    )
+
+  it("draws the petition's own steps, and no vote it never had", () => {
+    render(
+      <ThreadPage
+        {...page(
+          petition("approved", {
+            stage: "law",
+            petition: { standing: "approved", question: 4, year: 2026 }
+          })
+        )}
+      />
+    )
+    expect(track()).toEqual(["heard", "toVoters", "law"])
+    expect(
+      screen.getByText(
+        /billStatus:petition\.question \{"number":4,"year":2026\}/
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/thread\.your_petition\.approved/)
+    ).toBeInTheDocument()
+  })
+
+  it("says MAPLE has no result, and asks for no testimony, where it has none", () => {
+    // Its session's end is not the petition's.
+    for (const now of [during, after]) {
+      clock.mockReturnValue(now)
+      const { unmount } = render(<ThreadPage {...page(petition("noResult"))} />)
+      expect(screen.getByText("billStatus:stage.noResult")).toBeInTheDocument()
+      expect(
+        screen.getByText("billStatus:petition.unknown")
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(/thread\.your_petition\.noResult/)
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/hearing\.write/)).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it("still takes testimony before the vote", () => {
+    render(
+      <ThreadPage
+        {...page(
+          petition("toVoters", {
+            petition: { standing: "toVoters", question: null, year: 2026 }
+          })
+        )}
+      />
+    )
+    expect(screen.getByText(/hearing\.write/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/thread\.your_petition\.toVoters.*"year":2026/)
+    ).toBeInTheDocument()
+  })
+})
 
 describe("ThreadPage", () => {
   it("is named for the bill that carries it, and says how far it got", () => {

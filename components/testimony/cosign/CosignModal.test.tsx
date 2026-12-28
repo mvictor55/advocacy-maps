@@ -36,6 +36,7 @@ const target: CosignTarget = {
   authorUid: "rosa",
   name: "Rosa Quill",
   position: "oppose",
+  version: 3,
   court: 194,
   billId: "H1234"
 }
@@ -51,8 +52,13 @@ const newEdit = (over: Partial<Edit> = {}): Edit => ({
 
 const onHide = jest.fn()
 const onPosted = jest.fn()
-const modal = () => (
-  <CosignModal target={target} onHide={onHide} onPosted={onPosted} />
+const modal = (note = false) => (
+  <CosignModal
+    target={target}
+    note={note}
+    onHide={onHide}
+    onPosted={onPosted}
+  />
 )
 const note = () => screen.getByLabelText(/cosign.modal.noteLabel/)
 const submit = () => screen.getByRole("button", { name: "cosign.modal.submit" })
@@ -106,6 +112,8 @@ describe("CosignModal", () => {
       content: "I agree with this.",
       cosignOfId: "t-rosa",
       cosignOfAuthorUid: "rosa",
+      // The version they have in front of them.
+      cosignOfVersion: 3,
       editReason: undefined
     })
     expect(publishTestimony.execute).not.toHaveBeenCalled()
@@ -117,7 +125,8 @@ describe("CosignModal", () => {
         position: "oppose",
         content: "I agree with this.",
         cosignOfId: "t-rosa",
-        cosignOfAuthorUid: "rosa"
+        cosignOfAuthorUid: "rosa",
+        cosignOfVersion: 3
       }
     }
     await act(async () => rerender(modal()))
@@ -185,6 +194,20 @@ describe("CosignModal", () => {
     )
   })
 
+  it("asks for another look where the author edited it meanwhile", () => {
+    const edited = Object.assign(new Error("edited"), {
+      details: { refusal: "cosignParentEdited" }
+    })
+    mockEdit = newEdit({
+      error: edited,
+      publishTestimony: { execute: jest.fn(), loading: false, error: edited }
+    })
+    render(modal())
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "cosign.modal.errors.parentEdited"
+    )
+  })
+
   it("words the server's one-input refusal and any other failure", () => {
     const once = Object.assign(new Error("once"), {
       details: { refusal: "oneInputPerTarget" }
@@ -235,14 +258,15 @@ describe("CosignModal", () => {
           position: "endorse",
           content: "I agree.",
           cosignOfId: "t-rosa",
-          cosignOfAuthorUid: "rosa"
+          cosignOfAuthorUid: "rosa",
+          cosignOfVersion: 2
         }
       })
     const save = () => screen.getByRole("button", { name: "cosign.modal.save" })
 
     it("starts from the note, and saves only once it changed with a reason", () => {
       mockEdit = filed()
-      render(modal())
+      render(modal(true))
       expect(note()).toHaveValue("I agree.")
       expect(screen.queryByText("cosign.modal.rule")).toBeNull()
       expect(save()).toBeDisabled()
@@ -257,7 +281,7 @@ describe("CosignModal", () => {
 
     it("changes the note alone: the same testimony, the position it was filed with", () => {
       mockEdit = filed()
-      render(modal())
+      render(modal(true))
       fireEvent.change(note(), { target: { value: "I agree, strongly." } })
       fireEvent.change(screen.getByLabelText("cosign.modal.reasonLabel"), {
         target: { value: "Said more" }
@@ -269,8 +293,42 @@ describe("CosignModal", () => {
         content: "I agree, strongly.",
         cosignOfId: "t-rosa",
         cosignOfAuthorUid: "rosa",
+        // Nor does it sign the version the author has published since.
+        cosignOfVersion: 2,
         editReason: "Said more"
       })
+    })
+
+    it("signs the testimony again as it now reads, with the position it has now", () => {
+      mockEdit = filed()
+      render(modal())
+      expect(screen.getByText("cosign.modal.again.title")).toBeInTheDocument()
+      expect(screen.getByText("cosign.modal.again.rule")).toBeInTheDocument()
+      expect(
+        screen.getByText("cosign.modal.position.oppose")
+      ).toBeInTheDocument()
+      // The reason is written for them: there is nothing to explain.
+      expect(screen.queryByLabelText("cosign.modal.reasonLabel")).toBeNull()
+      expect(note()).toHaveValue("I agree.")
+      fireEvent.click(submit())
+      expect(mockEdit.saveDraft.execute).toHaveBeenCalledWith({
+        position: "oppose",
+        content: "I agree.",
+        cosignOfId: "t-rosa",
+        cosignOfAuthorUid: "rosa",
+        cosignOfVersion: 3,
+        editReason: 'cosign.modal.again.reason {"version":3}'
+      })
+    })
+
+    it("only edits the note where theirs is of this version", () => {
+      const now = filed()
+      mockEdit = {
+        ...now,
+        publication: { ...now.publication, cosignOfVersion: 3 }
+      }
+      render(modal())
+      expect(screen.getByText("cosign.modal.editTitle")).toBeInTheDocument()
     })
   })
 })

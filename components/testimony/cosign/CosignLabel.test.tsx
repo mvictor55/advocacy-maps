@@ -10,13 +10,27 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+let mockUid: string | undefined
+jest.mock("components/auth", () => ({
+  useAuth: () => ({ user: mockUid ? { uid: mockUid } : null })
+}))
+
 jest.mock("./loadCosignParent", () => ({ loadCosignParent: jest.fn() }))
 const load = loadCosignParent as jest.Mock
 
-const cosign = { cosignOfId: "t-rosa", cosignOfAuthorUid: "rosa" }
+const cosign = {
+  authorUid: "ben",
+  cosignOfId: "t-rosa",
+  cosignOfAuthorUid: "rosa",
+  cosignOfVersion: 2
+}
+const edited = () => screen.queryByTestId("cosign-edited")
 
 describe("CosignLabel", () => {
-  beforeEach(() => load.mockReset())
+  beforeEach(() => {
+    load.mockReset()
+    mockUid = undefined
+  })
 
   it("shows nothing, and reads nothing, on testimony that is not a cosign", () => {
     const { container } = render(<CosignLabel testimony={{}} />)
@@ -39,5 +53,35 @@ describe("CosignLabel", () => {
     render(<CosignLabel testimony={cosign} />)
     expect(await screen.findByText("cosign.labelGone")).toBeInTheDocument()
     expect(screen.queryByRole("link")).toBeNull()
+  })
+
+  it("says nothing of an edit where they signed the version there is", async () => {
+    load.mockResolvedValue({ fullName: "Rosa Quill", version: 2 })
+    render(<CosignLabel testimony={cosign} />)
+    await screen.findByRole("link")
+    expect(edited()).toBeNull()
+  })
+
+  it("says it was edited since they signed, linked to the version they signed", async () => {
+    load.mockResolvedValue({ fullName: "Rosa Quill", version: 4 })
+    render(<CosignLabel testimony={cosign} />)
+    expect(
+      await screen.findByRole("link", { name: "cosign.edited.they" })
+    ).toHaveAttribute("href", "/testimony/t-rosa/2")
+    expect(edited()).not.toHaveTextContent("changedSides")
+  })
+
+  it("says so where its author has changed sides, and speaks to the cosigner", async () => {
+    mockUid = "ben"
+    load.mockResolvedValue({
+      fullName: "Rosa Quill",
+      version: 4,
+      cosignsFromVersion: 3
+    })
+    render(<CosignLabel testimony={cosign} />)
+    expect(
+      await screen.findByRole("link", { name: "cosign.edited.you" })
+    ).toBeInTheDocument()
+    expect(edited()).toHaveTextContent("cosign.changedSides.you")
   })
 })

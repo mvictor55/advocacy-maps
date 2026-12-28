@@ -48,7 +48,11 @@ const BaseTestimony = R({
    * and its author, which together locate it. A cosign takes its parent's
    * position when first published and keeps it. */
   cosignOfId: Maybe(RtString),
-  cosignOfAuthorUid: Maybe(RtString)
+  cosignOfAuthorUid: Maybe(RtString),
+  /** On a cosign of testimony on a bill, the version it signs. An edit to the
+   * cosign's note keeps it; signing again moves it to the version then
+   * current, and takes that version's position. */
+  cosignOfVersion: Maybe(Number)
 })
 
 export type Testimony = Static<typeof Testimony>
@@ -76,7 +80,16 @@ export const Testimony = withDefaults(
     cosignCount: Optional(Number),
     cosignSenateDistrictCount: Optional(Number),
     cosignHouseDistrictCount: Optional(Number),
-    lastCosignedAt: Optional(InstanceOf(Timestamp))
+    lastCosignedAt: Optional(InstanceOf(Timestamp)),
+    /** On testimony on a bill whose author has changed its position, the
+     * version that first took the position it has now. Cosigns of the versions
+     * before are not cosigns of this one. */
+    cosignsFromVersion: Optional(Number),
+    /** Those earlier cosigns, by the position they signed, with the last
+     * version of it that was signed. See cosignTally. */
+    earlierCosigns: Optional(
+      Array(R({ position: Position, version: Number, count: Number }))
+    )
   }),
   {
     authorRole: "user",
@@ -133,6 +146,7 @@ export type RefusalDetails = {
   refusal:
     | "conferenceClosed"
     | "cosignParentGone"
+    | "cosignParentEdited"
     | "oneInputPerTarget"
     | "editLimit"
 }

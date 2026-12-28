@@ -177,6 +177,8 @@ An issue's page and a hearing's page show the same list with the same tools
   read from the furthest step a thread reached (`stage.ts`) and from the latest
   action on the bill that carries it (`outcome.ts`). A proposal one committee
   reported and another sent to study is set aside; one a chamber passed is not.
+  A sixth count shows only in a list that needs it: an initiative petition the
+  Legislature is done with and whose result is not known (below).
 - **Statewide, or one city or town.** Home rule petitions pass far more often
   than statewide bills, so mixed together they fill the top of the list. A
   bill is local where the Legislature lists it under a city or town (the
@@ -558,6 +560,162 @@ covers and how to turn it on.
 The switch does not change the newsfeed on the site, which already lists the
 bills that moved, or the follow buttons, which are behind the `issuePages`
 flag.
+
+### Initiative petitions
+
+A law proposed by voters is told by its record: the bill was referred to the
+Special Joint Committee on Initiative Petitions, or its record says the voters
+approved it (`functions/src/shared/initiativePetition.ts`). Placing one on file
+ends the Legislature's part and not the petition, so it is not read as the
+petition's end. What became of it is read, in this order, from:
+
+1. the bill's own record, which gains a line when voters approve a petition
+   ("Approved by people at state election, Chapter 282 of the Acts of 2026")
+   and none when they reject it;
+2. MAPLE's record of the ballot question (`ballotQuestions` in the database,
+   loaded by hand from `ballotQuestions/`), by its `ballotStatus`. "Expected on
+   the ballot" is no result once that election is over.
+
+Approved is counted with "Became law"; rejected, and not on the ballot, with
+"Set aside". One with no result on either record is in a group of its own,
+since the record says neither that it became law nor that it ended. The bill
+pages read the same, and a petition has its own steps there and here: heard,
+sent to the voters, decided.
+
+### The issue filter in bill search
+
+Behind the `issueFilter` flag, off everywhere. The bill search (`/bills`) can be
+narrowed to a topic, an issue, a part of an issue, or "No issue yet", in place
+of the older Topics filter.
+
+- **Where a bill is** follows the rules its own page uses
+  (`functions/src/shared/threadOfBill.ts`): the hearing that heard it, or that
+  heard the bill it came from, and otherwise the committee that has it. A part
+  is a hearing in the 194th session, and a sub-issue of the standing list from
+  the 195th on. A bill with an issue and no hearing yet is under the issue
+  alone. A bill whose hearing two issues list, or that two hearings heard, is
+  under each, as those pages list it.
+- **It is stored on the bill** as `issuePlaces`, by a daily job
+  (`functions/src/billIssues`) at 6:43 AM. An empty list is a bill that was
+  looked at and is under no issue; no field at all is a bill not looked at.
+- **The search index has keys, not words** (`issues`, a list such as
+  `housing/transportation/5187`; `functions/src/shared/issuePlaces.ts`). The
+  names come from the website, so changing one does not rebuild the index.
+  Moving an issue to another topic does, by itself.
+- **Which sessions it covers is read from the index**: those with any bill
+  placed. With only such sessions chosen the page has Issues; with only others,
+  Topics; with some of each, or none chosen, both, each saying which it is for.
+  Until the index has the field the page keeps Topics, flag on or off.
+- **A chosen issue goes** when only sessions it does not cover are left, since
+  it could match nothing. An older link with a topic in it still works.
+
+The job is behind a server setting, `BILL_ISSUES` (`billIssuesEnabled` in
+`functions/src/environment.ts`), set in the same files as `ISSUE_UPDATES`
+above: `on` in development and the emulators, `off` in production. Off, it
+reads and writes nothing.
+
+#### Turning it on
+
+Do development first, and production once it looks right there. The times are
+estimates, but for the index's size (about 49,000 bills). The commands need the
+project's service account file: add `--creds <path>` to each `firebase-admin`
+one.
+
+In development:
+
+1. **Merge to `main`.** The functions deploy, and the bill index starts to
+   rebuild by itself with the new field. The old one answers searches
+   meanwhile, so nothing on the site changes. Allow up to an hour. It has
+   finished when this says `bills: done`:
+
+   ```
+   yarn firebase-admin run-script searchUpgradeStatus --env dev
+   ```
+
+   Wait for it: a bill written while the index is being built can be left out
+   of date in it.
+
+2. **Place the bills.** Either wait for the next morning's job, or run it now:
+
+   ```
+   yarn firebase-admin run-script fillBillIssues --env dev
+   yarn firebase-admin run-script fillBillIssues --env dev --write
+   ```
+
+   The first writes nothing and says how many bills it would write; the second
+   writes them, in a minute or two. On December 28, 2026 the 194th session had
+   9,072 bills: 8,638 under an issue, 14 of them under no part of it, and 434
+   under none. Numbers far from these mean something is wrong. Run the first
+   again after: it should say 0.
+
+3. **Give the index ten minutes** to take the changes, a bill at a time.
+4. **Look before switching it on**: `/bills?issueFilter=enabled` on the
+   development site. The filter list starts with Issues, "No issue yet" has the
+   number from step 2, and Housing opens to its hearings. If it still says
+   Topics, the index has no places: go back to step 1.
+5. **Switch it on**: in `components/featureFlags.ts`, set `issueFilter: true`
+   under `development`, and merge.
+
+In production:
+
+1. In `functions/.env.digital-testimony-prod`, change `BILL_ISSUES=off` to
+   `BILL_ISSUES=on`, and release (merge `main` to `prod`). The index rebuilds
+   with the first release that has this code, whether or not the setting is
+   on; wait for it as above, with `--env prod`.
+2. Wait for the next morning, when the job places the bills. Its log
+   (`updateBillIssues`, in the Google Cloud console) has a line such as "8638
+   of 9072 bills of the 194th session are under an issue". Production's
+   database lacks some hearings (Known gaps, below): fill those first, or more
+   bills will be under their issue with no part, or under none.
+3. In `components/featureFlags.ts`, set `issueFilter: true` under
+   `production`, and release. Look at `/bills`. Do not try it from the address
+   on the live site before that: the page loads the issues' names only where
+   the flag or the issue pages are on.
+
+To take it off, set the flag back to `false` and release. The Topics filter
+returns at once, and the stored places do no harm.
+
+#### Earlier sessions
+
+The website needs no change for one: it is offered the day its bills are
+placed. Placing it takes work on the server, whose job starts at the 194th
+(`FIRST_PLACED` in `functions/src/billIssues/updateBillIssues.ts`). Counted in
+the development database on December 28, 2026:
+
+|                                                       | 2025–2026 (194) | 2023–2024 (193) | 2021–2022 (192) |
+| ----------------------------------------------------- | --------------- | --------------- | --------------- |
+| Bills                                                 | 9,072           | 8,184           | 8,644           |
+| Bills with a hearing on their record                  | 7,558           | 0               | 0               |
+| Hearings MAPLE has, with bills on the agenda          | 359             | 341             | 111             |
+| Bills on those agendas                                | 7,333           | 5,444           | 297             |
+| Bills whose history has a hearing MAPLE does not have | 2               | 1,358           | 6,634           |
+| Under an issue by today's rules, as they are          | 8,638           | 107             | 160             |
+| Under an issue with the two steps below               |                 | 7,820           | 8,105           |
+| Under a part, with the hearings MAPLE has             | 8,624           | 6,279           | 426             |
+
+- **For the issues**, two steps in code. Read a bill's hearings from the
+  agendas, since these sessions' records name none. And where a bill has no
+  hearing, use the first joint committee its history sends it to, since the
+  committee on its record is mostly gone once a session ends. That leaves 364
+  bills of the 193rd and 539 of the 192nd under none: budgets, orders and
+  extensions of time among them.
+- **The committees** kept their codes. Two that had bills in these sessions
+  are in no issue: Bonding (J32; 5 bills in the 193rd, 2 in the 192nd) and
+  Covid-19 and Emergency Preparedness (J35; 36 in the 192nd). A person decides
+  where they go. In the 192nd, agriculture was part of the environment
+  committee, so Farming would have almost nothing.
+- **For the parts**, fetch the hearings MAPLE lacks. The Legislature's service
+  still gives them by number: of a sample asked for, those from 2021 and June
+  2023 came back with their agendas and bills. The 193rd is missing mostly
+  June 2023; the 192nd everything before March 11, 2022.
+- **Then the names.** 231 of the 193rd's 328 hearings under an issue have a
+  subject in the committee's own title and can show it; 97 are "Late Files",
+  "Hearing 3" and the like. For the 192nd it is 37 of 106 now, and unknown for
+  the hearings still to fetch. Plain names like the 194th's are written by a
+  person.
+- **And a person reads** each session's hearings for those one committee held
+  on another's issue (the `also` lists in `functions/src/shared/issues.ts`: 37
+  for the 194th).
 
 ### Study orders, and the bills the issues don't hold
 

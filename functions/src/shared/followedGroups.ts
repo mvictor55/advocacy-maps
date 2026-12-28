@@ -94,11 +94,24 @@ export const groupName = (group: GroupRecord) =>
   group.hearingLookup?.name ??
   ""
 
+/** A thread's page on the site: under its hearing, by a bill heard there. */
+export const threadPath = (
+  court: number,
+  issueId: string,
+  hearingId: number,
+  billId: string
+) => `/issues/${court}/${issueId}/${hearingId}/${billId}`
+
 /** A group's page on the site. */
 export function groupPath(group: GroupRecord) {
   const { threadLookup: thread, subIssueLookup, hearingLookup } = group
   if (thread)
-    return `/issues/${thread.court}/${thread.issueId}/${thread.hearingId}/${thread.billId}`
+    return threadPath(
+      thread.court,
+      thread.issueId,
+      thread.hearingId,
+      thread.billId
+    )
   if (subIssueLookup)
     return `/issues/${subIssueLookup.court}/${subIssueLookup.issueId}/${subIssueLookup.subIssueId}`
   return hearingLookup

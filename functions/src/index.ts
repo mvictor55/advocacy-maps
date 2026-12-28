@@ -61,6 +61,7 @@ export {
   populateTestimonySubmissionNotificationEvents,
   cleanupNotifications,
   deliverNotifications,
+  tellCosignersOfEdits,
   updateUserNotificationFrequency
 } from "./notifications"
 
@@ -72,6 +73,7 @@ export {
   getFollowersV2
 } from "./subscriptions"
 export { updateSubIssueFollowers } from "./subIssues"
+export { updateBillIssues } from "./billIssues"
 export {
   compileConferenceUpdates,
   recordConferenceInput

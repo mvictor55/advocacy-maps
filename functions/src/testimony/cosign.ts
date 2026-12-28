@@ -43,6 +43,15 @@ export const cosignRefusal = (uid: string | undefined, parent: Parent) =>
     ? "You cannot cosign your own testimony"
     : uncosignable(parent)
 
+/** Whether a cosign is of the testimony as it now stands. It is unless the
+ * author has changed its position since the version that was signed. */
+export const carriesOver = (
+  cosign: { cosignOfVersion?: number | null },
+  { cosignsFromVersion }: { cosignsFromVersion?: number }
+) =>
+  cosignsFromVersion === undefined ||
+  (cosign.cosignOfVersion ?? 0) >= cosignsFromVersion
+
 /** Why testimony on this kind of target takes no cosign, if it takes none.
  * Conference testimony always takes one. Bill testimony does only where bill
  * cosigns are switched on (`billCosignsEnabled`), and ballot question

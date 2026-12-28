@@ -8,6 +8,7 @@ import { oneLineActionText } from "components/bill/v2/actionText"
 import { todayInMassachusetts } from "components/bill/v2/dates"
 import { isBillOrResolve, isOrder } from "components/bill/v2/documentKind"
 import { Bill } from "components/db"
+import { BILL_PAGE_STATES, BillStatusKey } from "functions/src/shared"
 
 /**
  * The six steps of a bill's tracker on a legislator's profile, read by rule
@@ -43,6 +44,10 @@ export type BillStage = {
   /** The Legislature's name for a document that is not a bill, a resolve or
    * an order ("Amendment"): it takes none of the steps either. */
   recordedAs?: string
+  /** Where an initiative petition stands. It goes to the voters, so it takes
+   * none of the steps either. No legislator sponsors one, so none is expected
+   * here, and the record of its ballot question is not read for it. */
+  petition?: BillStatusKey
   latestAction?: { date: string | null; text: string }
 }
 
@@ -94,6 +99,13 @@ export function billStage(
     // A bill read without its type is taken for a bill, as before.
     recordedAs:
       type && !isOrder(type) && !isBillOrResolve(type) ? type : undefined,
+    petition: stands.petition
+      ? stands.status
+        ? BILL_PAGE_STATES[stands.status.key]
+        : has("heard")
+        ? "heard"
+        : "inCommittee"
+      : undefined,
     latestAction: last
       ? { date: last.Date, text: oneLineActionText(last.Action) }
       : undefined

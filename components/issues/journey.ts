@@ -1,6 +1,6 @@
 import { isRollCall, parseRollCallLine } from "../bill/rollCalls"
 import { oneLineActionText } from "../bill/v2/actionText"
-import { CONFERENCE, ENGROSSED, LAW, REPORTED } from "./stage"
+import { becameLaw, CONFERENCE, ENGROSSED, REPORTED } from "./stage"
 import { lineageRefs, studyOrderRefs } from "./threads"
 
 /**
@@ -40,7 +40,8 @@ export const JOURNEY_KINDS = [
   "law",
   "study",
   "adverse",
-  "onFile"
+  "onFile",
+  "notEnacted"
 ] as const
 export type JourneyKind = (typeof JOURNEY_KINDS)[number]
 
@@ -77,10 +78,15 @@ const chamber = (branch: string) => {
 
 /** The kind of step a line is, if it is one. A vote is read before a move:
  * a bill "amended by substitution of a new text and passed to be engrossed"
- * is a chamber passing it. */
-export function kindOf(action: string, branch: string): JourneyKind | null {
+ * is a chamber passing it. An initiative petition placed on file is one the
+ * Legislature did not enact, which can still go to the voters. */
+export function kindOf(
+  action: string,
+  branch: string,
+  petition = false
+): JourneyKind | null {
   const text = oneLineActionText(action)
-  if (LAW.test(text)) return "law"
+  if (becameLaw(text)) return "law"
   if (SENT_BACK.test(text)) return "sentBack"
   if (CONFERENCE_REPORT.test(text)) return "conferenceReport"
   if (CONFERENCE.test(text)) return "conference"
@@ -89,7 +95,7 @@ export function kindOf(action: string, branch: string): JourneyKind | null {
   if (STUDY.test(text)) return "study"
   if (lineageRefs(text).length > 0) return "moved"
   if (ADVERSE.test(text)) return "adverse"
-  if (ON_FILE.test(text)) return "onFile"
+  if (ON_FILE.test(text)) return petition ? "notEnacted" : "onFile"
   if (REPORTED.test(text)) return "reported"
   return null
 }
@@ -101,7 +107,8 @@ const pair = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
 
 /**
  * The journey of a thread's bills. `bills` are the thread's, in its order,
- * each with its history as recorded; `hearing` is the hearing the thread is
+ * each with its history as recorded and whether it is an initiative petition;
+ * `hearing` is the hearing the thread is
  * from, the day it was held and the bills it heard.
  *
  * Bills that took the same action on the same day share a step. A move is
@@ -110,7 +117,7 @@ const pair = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
  * left out.
  */
 export function journeyOf(
-  bills: { id: string; history: DatedAction[] }[],
+  bills: { id: string; history: DatedAction[]; petition?: boolean }[],
   hearing: { date: string | null; heard: string[] }
 ): JourneyStep[] {
   type Found = JourneyStep & { order: number }
@@ -131,7 +138,7 @@ export function journeyOf(
   let order = 0
   for (const bill of bills) {
     for (const line of bill.history) {
-      const kind = kindOf(line.action, line.branch)
+      const kind = kindOf(line.action, line.branch, bill.petition)
       if (!kind) continue
       const text = oneLineActionText(line.action)
       const names = (

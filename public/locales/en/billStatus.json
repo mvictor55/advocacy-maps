@@ -16,7 +16,11 @@
     "study": "Sent to study",
     "adverse": "A committee recommended against it",
     "onFile": "Placed on file",
-    "sessionEnded": "Died when the session ended"
+    "sessionEnded": "Died when the session ended",
+    "toVoters": "Sent to the voters",
+    "rejected": "Rejected by voters",
+    "notOnBallot": "Did not go on the ballot",
+    "noResult": "Initiative petition: MAPLE doesn't have the result"
   },
   "named": {
     "committee": "{{stage}} ({{committee}})",
@@ -27,7 +31,8 @@
     "sentBackAmended": "$t(billStatus:stage.sentBack) with an amendment",
     "wentToConference": "Went to a conference committee",
     "recordedAs": "Recorded as “{{type}}”",
-    "inPart": "in part"
+    "inPart": "in part",
+    "petitionOnFile": "Not enacted by the Legislature; can still go to the voters"
   },
   "waiting": {
     "inCommittee": "$t(billStatus:stage.inCommittee), no hearing yet",
@@ -42,6 +47,7 @@
     "passed": "Passed a chamber",
     "advanced": "$t(billStatus:stage.advanced)",
     "waiting": "No decision yet",
+    "petition": "Petition, result not known",
     "aside": "Set aside"
   },
   "group_over": {
@@ -49,6 +55,15 @@
   },
   "order": {
     "adopted": "Adopted"
+  },
+  "petition": {
+    "approved": "Approved by voters",
+    "approvedOn": "Approved by voters on {{date}}",
+    "undecided": "Approved or rejected by voters",
+    "lawByVoters": "$t(billStatus:stage.law), approved by voters",
+    "question": "Question {{number}}, November {{year}}",
+    "ballot": "On the November {{year}} ballot",
+    "unknown": "This was a law proposed by voters. When the Legislature doesn't enact one, it can go on the ballot at the next state election. MAPLE doesn't know whether this one did, or how the vote came out."
   },
   "chamber": {
     "House": "House",

@@ -619,6 +619,40 @@ describe("buildDigestData — bills that moved", () => {
     expect(result.numBillsWithNewTestimony).toBe(0)
   })
 
+  it("says what a vote made of an initiative petition, and not that filing it away ended it", async () => {
+    const onFile = "Placed on file"
+    setup(
+      [
+        { ...move("H1", onFile, "2025-02-25"), isPetition: true },
+        move("H2", onFile, "2025-02-26"),
+        {
+          ...move(
+            "H10",
+            "Approved by people at state election, Chapter 282 of the Acts of 2026",
+            "2025-02-27"
+          ),
+          subheader: "Joint",
+          isPetition: true
+        }
+      ],
+      [homeInsurance]
+    )
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    // The two placed on file are two steps: they do not mean the same.
+    expect(
+      result.moves[0].steps.map(({ words, bills }) => [
+        bills.map(b => b.billId),
+        words
+      ])
+    ).toEqual([
+      [["H10"], "Became law"],
+      [["H2"], "Placed on file"],
+      [["H1"], "Not enacted by the Legislature; can still go to the voters"]
+    ])
+  })
+
   it("gives a bill that moved twice its latest step", async () => {
     setup(
       [
@@ -1187,6 +1221,37 @@ describe("CONFERENCE_STANCES", () => {
           const batch = await deliver(reported)
           expect(batch.create).not.toHaveBeenCalled()
           expect(batch.update).toHaveBeenCalledTimes(1)
+        }
+      )
+
+      // And of one whose only news is of testimony they cosigned, under the
+      // switch for cosigns on bills.
+      it.each([
+        [undefined, 0],
+        ["off", 0],
+        ["on", 1]
+      ])(
+        "is told of an edit of testimony they cosigned while BILL_COSIGNS is %s: %d email",
+        async (value, emails) => {
+          const original = process.env.BILL_COSIGNS
+          delete process.env.ISSUE_UPDATES
+          if (value) process.env.BILL_COSIGNS = value
+          else delete process.env.BILL_COSIGNS
+          try {
+            const batch = await deliver({
+              type: "cosignedEdit",
+              testimonyId: "t1",
+              version: 3,
+              position: "oppose",
+              signedVersion: 2,
+              signedPosition: "endorse",
+              carriesOver: false
+            })
+            expect(batch.create).toHaveBeenCalledTimes(emails)
+          } finally {
+            if (original === undefined) delete process.env.BILL_COSIGNS
+            else process.env.BILL_COSIGNS = original
+          }
         }
       )
 

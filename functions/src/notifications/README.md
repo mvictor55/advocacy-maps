@@ -73,8 +73,13 @@ The following cloud functions are involved in the notification process:
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.
 
 6. **alertTestifiersOfBillChanges**:
+
    - Runs when a bill is written. Tells each person with published testimony on the bill when a committee changes it, with one notification in their `userNotificationFeed` (type `billChange`), which `deliverNotifications` reports in their next digest under "Bills You Testified On".
    - Does nothing unless `BILL_CHANGE_ALERTS=on` is set for the project. See [Alerts for people who testified](#alerts-for-people-who-testified) below.
+
+7. **tellCosignersOfEdits**:
+   - Runs when published testimony is written. Gives each person who cosigned testimony on a bill one notification in their `userNotificationFeed` (type `cosignedEdit`) when its author publishes an edit, which `deliverNotifications` reports in their next digest under "Testimony You Co-Signed". Written under `cosignedEdit-<testimony>-<version>`, so an edit is told once.
+   - Does nothing unless `BILL_COSIGNS=on` is set for the project. See section 9 of `docs/cosign-feature-spec.md`.
 
 ### Alerts for people who testified
 
