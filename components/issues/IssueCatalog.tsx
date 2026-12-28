@@ -25,7 +25,14 @@ import {
   proposalHref
 } from "./catalog"
 import { foldMark } from "./foldMark"
-import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
+import {
+  Beside,
+  FollowAPart,
+  HearingMenu,
+  hearingsToFollow,
+  useHearingName,
+  useMenuOpen
+} from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
 import { HowFar } from "./HowFar"
 import { HowMade } from "./HowMade"
@@ -795,6 +802,11 @@ export function IssueOutline({
   voices: Voices | null
 }) {
   const { t } = useTranslation("issues")
+  const menu = useMenuOpen()
+  // What the menu itself says once it is open (its Hint).
+  const partsToFollow = subIssues
+    ? !sessionOver(court) && subIssues.entries.length > 0
+    : hearingsToFollow(court, issue.hearings)
   const body = (
     <div>
       {proposals === null ? (
@@ -828,6 +840,9 @@ export function IssueOutline({
             session: sessionYears(court)
           })}
         </Lead>
+        {partsToFollow && (
+          <FollowAPart menu={menu}>{t("menu.follow_part")}</FollowAPart>
+        )}
         <SessionSwitch
           court={court}
           hrefOf={other => issueHref(other, issue.key)}
@@ -840,7 +855,12 @@ export function IssueOutline({
       </Head>
       {subIssues ? (
         <Beside>
-          <SubIssueMenu court={court} issueKey={issue.key} menu={subIssues} />
+          <SubIssueMenu
+            court={court}
+            issueKey={issue.key}
+            menu={subIssues}
+            opened={menu}
+          />
           {body}
         </Beside>
       ) : issue.hearings.length > 0 ? (
@@ -849,6 +869,7 @@ export function IssueOutline({
             court={court}
             issueKey={issue.key}
             hearings={issue.hearings}
+            menu={menu}
           />
           {body}
         </Beside>

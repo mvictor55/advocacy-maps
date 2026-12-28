@@ -566,7 +566,8 @@
     "title": "By hearing",
     "rest_one": "{{count}} hearing with no subject named",
     "rest_other": "{{count}} hearings with no subject named",
-    "follow": "Open one to follow its bills."
+    "follow": "Open one to follow its bills.",
+    "follow_part": "Follow one part of this issue"
   },
   "list": {
     "label": "Proposals",
