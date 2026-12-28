@@ -10,7 +10,10 @@ An issue page gathers the bills on one subject, such as
   that touch it. `/issues/194/community-health` does this.
 
 The pages sit behind the `issuePages` feature flag, on in development and off
-in production.
+in production. The needs sit behind a flag of their own, `issueNeeds`, set the
+same way. Where it is off, `/issues/194/community-health` lists the two hearings
+that `/issues/194/access-to-care` holds where it is on, `access-to-care` is not
+found, and bills don't name their sponsor.
 
 ## How a page is built
 

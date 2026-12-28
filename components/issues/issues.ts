@@ -1,4 +1,24 @@
+import { flags } from "../featureFlags"
 import type { IssueConfig } from "./types"
+
+/** Where and how residents get care: the pilot's two hearings. */
+const careLine =
+  "Bills that shape where and how Massachusetts residents get care: primary care, community health centers, the health care workforce, MassHealth and the Health Safety Net."
+
+const careHearings: IssueConfig["subIssues"] = [
+  {
+    id: "primary-care-workforce-medical-debt",
+    // Joint Committee on Health Care Financing, May 12, 2025.
+    hearingId: "hearing-5162",
+    // S867, heard here, was redrafted as S3116 and passed as S3141.
+    conferenceIds: ["primary-care"]
+  },
+  {
+    id: "masshealth-health-equity-health-safety-net",
+    // Joint Committee on Health Care Financing, July 15, 2025.
+    hearingId: "hearing-5267"
+  }
+]
 
 /**
  * The issue pages, written by hand. This is a pilot of two ideas
@@ -141,25 +161,25 @@ export const issues: IssueConfig[] = [
     id: "access-to-care",
     court: 194,
     name: "Access to Care",
-    description:
-      "Bills that shape where and how Massachusetts residents get care: primary care, community health centers, the health care workforce, MassHealth and the Health Safety Net.",
+    description: careLine,
     partOf: "community-health",
-    subIssues: [
-      {
-        id: "primary-care-workforce-medical-debt",
-        // Joint Committee on Health Care Financing, May 12, 2025.
-        hearingId: "hearing-5162",
-        // S867, heard here, was redrafted as S3116 and passed as S3141.
-        conferenceIds: ["primary-care"]
-      },
-      {
-        id: "masshealth-health-equity-health-safety-net",
-        // Joint Committee on Health Care Financing, July 15, 2025.
-        hearingId: "hearing-5267"
-      }
-    ]
+    subIssues: careHearings
+  }
+]
+
+/** The same where the needs are not shown (issueNeeds): Community Health as
+ * it was before them, the two hearings Access to Care holds. */
+export const issuesWithoutNeeds: IssueConfig[] = [
+  {
+    id: "community-health",
+    court: 194,
+    name: "Community Health",
+    description: careLine,
+    subIssues: careHearings
   }
 ]
 
 export const findIssue = (court: number, id: string) =>
-  issues.find(i => i.court === court && i.id === id)
+  (flags().issueNeeds ? issues : issuesWithoutNeeds).find(
+    i => i.court === court && i.id === id
+  )

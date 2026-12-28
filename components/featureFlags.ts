@@ -68,7 +68,11 @@ export const FeatureFlags = z.object({
   /** A proposed plainer label for the button that opens an issue's menu of
    * hearings on a phone: "Parts of this issue" for "Narrow by hearing".
    * Needs issuePages. */
-  plainHearingMenuLabel: z.boolean().default(false)
+  plainHearingMenuLabel: z.boolean().default(false),
+  /** The Community Health page opens with what communities say they need,
+   * counted from published assessments, and its hearings move to a page of
+   * their own, Access to Care (docs/issue-pages.md). Needs issuePages. */
+  issueNeeds: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -106,7 +110,8 @@ const defaults: Record<Env, FeatureFlags> = {
     districtProfile: true,
     billCosigns: true,
     signInResume: true,
-    plainHearingMenuLabel: true
+    plainHearingMenuLabel: true,
+    issueNeeds: true
   },
   production: {
     testimonyDiffing: false,
@@ -133,7 +138,8 @@ const defaults: Record<Env, FeatureFlags> = {
     districtProfile: false,
     billCosigns: false,
     signInResume: false,
-    plainHearingMenuLabel: false
+    plainHearingMenuLabel: false,
+    issueNeeds: false
   },
   test: {
     testimonyDiffing: false,
@@ -160,7 +166,8 @@ const defaults: Record<Env, FeatureFlags> = {
     districtProfile: false,
     billCosigns: false,
     signInResume: false,
-    plainHearingMenuLabel: false
+    plainHearingMenuLabel: false,
+    issueNeeds: false
   }
 }
 

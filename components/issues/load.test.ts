@@ -7,7 +7,11 @@ import { loadIssuePage } from "./load"
 jest.mock("../db/bills", () => ({ getBill: jest.fn() }))
 jest.mock("../db/common", () => ({ loadDoc: jest.fn() }))
 jest.mock("../db/conferences", () => ({ getConference: jest.fn() }))
-const mockFlags = { conferences: true, closedConferences: true }
+const mockFlags = {
+  conferences: true,
+  closedConferences: true,
+  issueNeeds: true
+}
 jest.mock("../featureFlags", () => ({ flags: () => mockFlags }))
 jest.mock("./issues", () => {
   const issues = [
@@ -274,6 +278,13 @@ describe("a sub-issue of bills chosen by hand", () => {
     const [s20, h40] = weeds.groups.map(g => g.bills[0])
     expect(s20.sponsor).toBe("Ada Reed")
     expect(h40).toMatchObject({ sponsor: null, outcome: "study" })
+  })
+
+  it("names no sponsor where the needs are off", async () => {
+    mockFlags.issueNeeds = false
+    const [weeds] = (await loadIssuePage(194, "weeds"))!.subIssues
+    expect(weeds.groups.map(g => g.bills[0].sponsor)).toEqual([null, null])
+    mockFlags.issueNeeds = true
   })
 
   it("shows an action without its markup, and a decision over a later hearing notice", async () => {

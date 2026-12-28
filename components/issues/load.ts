@@ -62,7 +62,9 @@ export const billView = (
   const action = last ? plainAction(last.Action) : ""
   return {
     ...entry,
-    sponsor: bill?.content?.PrimarySponsor?.Name?.trim() || null,
+    sponsor:
+      (flags().issueNeeds && bill?.content?.PrimarySponsor?.Name?.trim()) ||
+      null,
     counts: bill
       ? {
           total: bill.testimonyCount ?? 0,
