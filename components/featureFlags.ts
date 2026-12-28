@@ -36,7 +36,7 @@ export const FeatureFlags = z.object({
    * jump to each section, in place of tabs. Wider screens keep the tabs */
   billPageJumpLinks: z.boolean().default(false),
   /** How each legislator voted on a roll call, read from the votes
-   * collection. Off everywhere until the votes backend is deployed. */
+   * collection, which the dev project holds. Off in production. */
   billVotes: z.boolean().default(false),
   /** The redesigned legislator profile: section nav, bills with a stage
    * tracker, votes, committees and hearings, campaign finance */
@@ -71,7 +71,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: true,
     billPageV2: true,
     billPageJumpLinks: true,
-    billVotes: false,
+    billVotes: true,
     legislatorProfileV2: true,
     issuePages: true
   },
