@@ -6,8 +6,14 @@ export type GeneralCourt = {
 }
 
 export const generalCourts: Record<number, GeneralCourt | undefined> = {
+  195: {
+    Name: "195th (Current)",
+    Number: 195,
+    FirstYear: 2027,
+    SecondYear: 2028
+  },
   194: {
-    Name: "194th (Current)",
+    Name: "194th (2025 - 2026)",
     Number: 194,
     FirstYear: 2025,
     SecondYear: 2026
