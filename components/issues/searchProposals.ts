@@ -9,18 +9,26 @@ import { listProposals, Proposal } from "./proposals"
  * A search across every issue: the proposals whose bills match some words.
  *
  * The words are looked for in the bill search the rest of the site uses, by
- * bill number, title and MAPLE's summary. Each bill found is then followed
+ * bill number and title, and then in MAPLE's summaries. A summary is written
+ * by AI and mentions much that a bill is not about, so what only a summary
+ * matches is kept apart. Each bill found is then followed
  * to the proposal it is part of, under whatever number that proposal has now
  * (threads.ts), and to the hearing and the issue it was heard under. A bill
  * that never had a hearing is part of no proposal, so it is listed apart.
  */
-export type ProposalHit = { proposal: Proposal; issueKey: IssueKey }
+export type ProposalHit = {
+  proposal: Proposal
+  issueKey: IssueKey
+  /** Whether a number or a title matched, and not a summary alone. */
+  named: boolean
+}
 
 export type ProposalSearch = {
   /** The words searched for. */
   q: string
   hits: ProposalHit[]
-  /** Bills that match and were not heard at any hearing an issue holds. */
+  /** Bills whose number or title matches and that were not heard at any
+   * hearing an issue holds. */
   bills: { id: string; title: string }[]
   /** Whether more bills match than were read. */
   more: boolean
@@ -28,8 +36,10 @@ export type ProposalSearch = {
   failed: boolean
 }
 
-/** How many matching bills are followed to their proposals. */
-const BILLS = 80
+/** How many matching bills are followed to their proposals: by number or
+ * title, and by summary. */
+const NAMED = 80
+const MENTIONED = 40
 
 /** How many bills with no hearing are listed. */
 const UNHEARD = 8
@@ -44,7 +54,9 @@ type Found = { number: string; title: string }
 export function proposalsFound(
   found: string[],
   heard: IndexedHearing[],
-  bills: Parameters<typeof listProposals>[1]
+  bills: Parameters<typeof listProposals>[1],
+  /** Of those found, the bills whose number or title matched. */
+  named = new Set(found)
 ): ProposalHit[] {
   const at = new Map(found.map((id, i) => [id, i]))
   const placed = heard.flatMap(hearing => {
@@ -72,7 +84,8 @@ export function proposalsFound(
     .sort((a, b) => best(a) - best(b))
     .map(proposal => ({
       proposal,
-      issueKey: issueOfHearing.get(proposal.hearingId)!
+      issueKey: issueOfHearing.get(proposal.hearingId)!,
+      named: proposal.numbers.some(id => named.has(id))
     }))
 }
 
@@ -84,20 +97,40 @@ export async function searchProposals(
   const none = { q, hits: [], bills: [], more: false, failed: false }
   if (!q) return none
   try {
-    const [result] = await query<Found>([
+    const search = {
+      collection: "bills",
+      q,
+      filter_by: `court:=${court}`,
+      include_fields: "number,title",
+      // Every word is looked for; none is dropped to find more.
+      drop_tokens_threshold: 0
+    }
+    const [titles, summaries] = await query<Found>([
       {
-        collection: "bills",
-        q,
-        query_by: "numberVariants,title,summary",
-        query_by_weights: "8,4,1",
-        filter_by: `court:=${court}`,
-        per_page: BILLS,
-        include_fields: "number,title",
-        // Every word is looked for; none is dropped to find more.
-        drop_tokens_threshold: 0
+        ...search,
+        query_by: "numberVariants,title",
+        query_by_weights: "8,4",
+        // "rent" is not a misspelling of "sent".
+        min_len_1typo: 6,
+        per_page: NAMED
+      },
+      {
+        ...search,
+        query_by: "summary",
+        // The words themselves, not words that start or are spelled like them.
+        prefix: false,
+        num_typos: 0,
+        per_page: MENTIONED
       }
     ])
-    const found = (result.hits ?? []).map(hit => hit.document)
+    const byTitle = (titles.hits ?? []).map(hit => hit.document)
+    const named = new Set(byTitle.map(bill => bill.number))
+    const found = [
+      ...byTitle,
+      ...(summaries.hits ?? [])
+        .map(hit => hit.document)
+        .filter(bill => !named.has(bill.number))
+    ]
     if (found.length === 0) return none
     const ids = found.map(bill => bill.number)
     const known = await readWithLater(court, ids)
@@ -116,17 +149,18 @@ export async function searchProposals(
     const hits = proposalsFound(
       ids,
       (hearings.hits ?? []).map(hit => toIndexed(hit.document)),
-      known
+      known,
+      named
     )
     const placed = new Set(hits.flatMap(hit => hit.proposal.numbers))
     return {
       q,
       hits,
-      bills: found
+      bills: byTitle
         .filter(bill => !placed.has(bill.number))
         .slice(0, UNHEARD)
         .map(bill => ({ id: bill.number, title: bill.title.trim() })),
-      more: result.found > found.length,
+      more: titles.found > byTitle.length,
       failed: false
     }
   } catch {

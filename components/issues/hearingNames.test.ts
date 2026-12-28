@@ -1,4 +1,4 @@
-import { isBlank, namesSubject } from "./hearingNames"
+import { isBlank, namesSubject, shortName } from "./hearingNames"
 
 describe("namesSubject", () => {
   // Names the committees gave hearings in the 2025-2026 session.
@@ -43,6 +43,18 @@ describe("namesSubject", () => {
     )
     expect(namesSubject("Public Safety and Homeland", committee)).toBe(false)
     expect(namesSubject("Public Safety and Firearms", committee)).toBe(true)
+  })
+})
+
+describe("shortName", () => {
+  it("drops the stock words a hearing's name opens with", () => {
+    expect(shortName("Matters concerning public construction")).toBe(
+      "Public construction"
+    )
+    expect(shortName("Bills concerning artificial intelligence")).toBe(
+      "Artificial intelligence"
+    )
+    expect(shortName("Zoning & Chapter 40B")).toBe("Zoning & Chapter 40B")
   })
 })
 

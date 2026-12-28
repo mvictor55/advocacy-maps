@@ -42,6 +42,17 @@ export function namesSubject(label: string, committee?: string | null) {
   return !own.every(word => held.has(word) || PROCEDURAL.has(word))
 }
 
+/** A hearing's name for a menu, where room is short: "Matters concerning
+ * public construction" is "Public construction". The hearing's own page gives
+ * the name whole. */
+export const shortName = (label: string) => {
+  const rest = label.replace(
+    /^(?:bills|matters|legislation)\s+(?:concerning|regarding|relating to|related to)\s+/i,
+    ""
+  )
+  return rest.charAt(0).toUpperCase() + rest.slice(1)
+}
+
 /** A name that is no name at all: "Bill No" and "Bills" are the headings of
  * an agenda's list, left where its topic should be. The page gives the
  * hearing's date instead. */

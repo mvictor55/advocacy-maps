@@ -56,6 +56,19 @@ describe("proposalsFound", () => {
     expect(hits.map(hit => hit.proposal.id)).toEqual(["H2", "H1"])
   })
 
+  it("tells what a title matched from what only a summary did", () => {
+    const hits = proposalsFound(
+      ["H2", "H3"],
+      [hearing(1, "J28", ["H2", "H3"])],
+      bills,
+      new Set(["H2"])
+    )
+    expect(hits.map(hit => [hit.proposal.id, hit.named])).toEqual([
+      ["H2", true],
+      ["H3", false]
+    ])
+  })
+
   it("leaves out a hearing no issue holds", () => {
     expect(proposalsFound(["H2"], [hearing(1, "X99", ["H2"])], bills)).toEqual(
       []

@@ -94,6 +94,11 @@ const Scope = styled.div`
   }
 `
 
+/** The tools, clear of the list under them. */
+const Over = styled.div`
+  margin-bottom: 1rem;
+`
+
 /** Where the proposals stand, as a row of counts that are also the filter:
  * the same five in the same order on every page. */
 const Standings = styled.div`
@@ -152,7 +157,7 @@ const Choice = styled.button`
 
 /** What the list below is showing, and what the chosen standing means. */
 const Showing = styled.p`
-  margin: 1rem 0 0;
+  margin: 0.875rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--maple-text-body);
@@ -180,7 +185,7 @@ const TextButton = styled.button`
 
 const Rows = styled.ul`
   list-style: none;
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 0;
   background: var(--maple-surface-base);
   border: 1px solid var(--maple-surface-border);
@@ -267,7 +272,7 @@ const More = styled.button`
 `
 
 const Empty = styled.p`
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 1.5rem 1.25rem;
   color: var(--maple-text-body);
   background: var(--maple-surface-base);
@@ -440,7 +445,7 @@ export function ProposalList({
   return (
     <div>
       {tools && (
-        <>
+        <Over>
           <Tools role="search" aria-label={t("list.search_label")}>
             <Search
               type="search"
@@ -506,7 +511,7 @@ export function ProposalList({
               </TextButton>
             </Showing>
           )}
-        </>
+        </Over>
       )}
       {list.length > 0 ? (
         <ProposalRows

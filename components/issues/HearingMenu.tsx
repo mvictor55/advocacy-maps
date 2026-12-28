@@ -6,7 +6,7 @@ import { timeZone } from "../db/events"
 import { Internal } from "../links"
 import { CatalogHearing, hearingHref, issueHref } from "./catalog"
 import { foldMark } from "./foldMark"
-import { isBlank, namesSubject } from "./hearingNames"
+import { isBlank, namesSubject, shortName } from "./hearingNames"
 import { formatDate } from "./IssueDetails"
 
 /** Where an issue's pages set the menu beside the list rather than over
@@ -64,7 +64,7 @@ export const Nav = styled.nav`
   /* A name can run to several lines; the date tells two alike apart. */
   a b {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-weight: inherit;
@@ -201,7 +201,7 @@ export function HearingMenu({
           href={hearingHref(court, issueKey, hearing.id)}
           aria-current={hearing.id === current ? "page" : undefined}
         >
-          <b>{nameOf(hearing.label, hearing.startsAt)}</b>
+          <b>{shortName(nameOf(hearing.label, hearing.startsAt))}</b>
           <span>
             {[date, t("bill_count", { count: hearing.billCount })]
               .filter(Boolean)

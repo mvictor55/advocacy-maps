@@ -145,8 +145,11 @@ has no title, or only a heading such as "Bill No", goes by its date.
 ### Searching every issue
 
 `/issues?q=rent` (`searchProposals.ts`) looks in the site's own bill search, by
-number, title and summary, then follows each bill found to its thread, its
-hearing and its issue. At most eighty matching bills are followed. A matching
+number and title, then in MAPLE's summaries, and follows each bill found to its
+thread, its hearing and its issue. The summaries are written by AI and mention
+much that a bill is not about, so what only a summary matches is folded under
+what the titles match. At most eighty bills are followed by title and forty by
+summary. A matching
 bill that had no hearing is part of no proposal, so it is listed apart, and the
 results link to the same search on the bills page.
 

@@ -249,6 +249,10 @@ const Card = styled(Internal)`
 
 const Results = styled.section`
   margin: 0 0 2.5rem;
+
+  ul[aria-label] {
+    margin-top: 1rem;
+  }
 `
 
 const Chips = styled.p`
@@ -270,6 +274,21 @@ const Chips = styled.p`
     border: 1px solid var(--maple-brand-primary);
     border-radius: var(--maple-radius-pill);
     text-decoration: none;
+  }
+`
+
+/** What only MAPLE's summaries match, under what the titles match. */
+const Mentions = styled.details`
+  margin-top: 0.75rem;
+
+  summary {
+    ${foldMark}
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
   }
 `
 
@@ -452,6 +471,8 @@ function SearchResults({
 }) {
   const { t } = useTranslation("issues")
   const { q, hits, bills, more, failed } = search
+  const byName = hits.filter(hit => hit.named)
+  const mentions = hits.filter(hit => !hit.named)
   const words = q.toLowerCase().split(/\W+/).filter(Boolean)
   // An issue whose name or line has the words is an answer in itself.
   const named = issues.filter(({ key }) => {
@@ -463,6 +484,13 @@ function SearchResults({
   const issueOf = new Map(
     hits.map(hit => [hit.proposal, hit.issueKey] as const)
   )
+  const hrefOf = (proposal: Proposal) =>
+    threadHref(
+      court,
+      issueOf.get(proposal) as IssueKey,
+      proposal.hearingId,
+      proposal.id
+    )
   // The bills page keeps its search in its address in these names.
   const billsHref = `/bills?${new URLSearchParams({
     "bills[query]": q,
@@ -473,7 +501,7 @@ function SearchResults({
       <Heading id="results-title">
         {failed
           ? t("search.failed")
-          : t("search.found", { count: hits.length, q })}
+          : t("search.found", { count: byName.length, q })}
       </Heading>
       {named.length > 0 && (
         <Chips>
@@ -485,20 +513,25 @@ function SearchResults({
           ))}
         </Chips>
       )}
-      {hits.length > 0 && (
+      {byName.length > 0 && (
         <ProposalRows
-          proposals={hits.map(hit => hit.proposal)}
-          hrefOf={(proposal: Proposal) =>
-            threadHref(
-              court,
-              issueOf.get(proposal) as IssueKey,
-              proposal.hearingId,
-              proposal.id
-            )
-          }
+          proposals={byName.map(hit => hit.proposal)}
+          hrefOf={hrefOf}
           found={q}
           label={t("list.label")}
         />
+      )}
+      {mentions.length > 0 && (
+        <Mentions open={byName.length === 0}>
+          <summary>
+            {t("search.mentions", { count: mentions.length, q })}
+          </summary>
+          <ProposalRows
+            proposals={mentions.map(hit => hit.proposal)}
+            hrefOf={hrefOf}
+            label={t("search.mentions_label")}
+          />
+        </Mentions>
       )}
       {bills.length > 0 && (
         <>
