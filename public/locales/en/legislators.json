@@ -289,5 +289,24 @@
       "legislatorTitle": "The legislator",
       "legislator": "{{title}}’s statement and testimony, shown as submitted. The office claimed this page through the official legislature email address."
     }
+  },
+  "tools": {
+    "title": "Tools for your office",
+    "onlyYou": "Only you see this, while signed in to the account that claimed this page.",
+    "beta": "Beta",
+    "askMaple": {
+      "title": "Ask MAPLE",
+      "body": "Ask about bills, testimony, hearings and lobbying on MAPLE. Answers name their sources.",
+      "open": "Open Ask MAPLE"
+    },
+    "brief": {
+      "title": "Research brief",
+      "body": "A one-page brief on any bill: what it does, the laws it names, testimony, hearings and lobbying, with sources.",
+      "billNumber": "Bill number",
+      "placeholder": "For example H.1234",
+      "open": "Open the brief",
+      "invalid": "Enter a bill number such as H.1234 or S.56.",
+      "yourBills": "Your recent bills:"
+    }
   }
 }

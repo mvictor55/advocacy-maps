@@ -33,6 +33,7 @@ import {
   NavbarLinkSupport,
   NavbarLinkTeam,
   NavbarLinkTestimony,
+  NavbarLinkLegislatorPage,
   NavbarLinkViewProfile
 } from "./NavbarComponents"
 
@@ -86,6 +87,7 @@ const MobileNav: React.FC<{
     return (
       <Nav className="my-4 d-flex align-items-start">
         <NavbarLinkViewProfile handleClick={closeNav} />
+        <NavbarLinkLegislatorPage handleClick={closeNav} />
         <NavbarLinkEditProfile
           handleClick={() => {
             closeNav()
@@ -467,6 +469,7 @@ const DesktopNav: React.FC<{
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
                   <NavbarLinkViewProfile dropdown />
+                  <NavbarLinkLegislatorPage dropdown />
                   <NavbarLinkEditProfile
                     dropdown
                     tab={"navigation.editProfile"}

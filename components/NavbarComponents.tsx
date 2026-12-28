@@ -6,6 +6,8 @@ import { useMediaQuery } from "usehooks-ts"
 import { useAuth } from "./auth"
 import { Nav, NavDropdown } from "./bootstrap"
 import { useProfile } from "./db"
+import { flags } from "./featureFlags"
+import { currentGeneralCourt } from "functions/src/shared"
 import { NavLink } from "./Navlink"
 import { maple, Wrap } from "./links"
 import { BetaTag } from "./shared/CommonComponents"
@@ -631,6 +633,49 @@ export const NavbarLinkViewProfile: React.FC<
       {...other}
     >
       {t("navigation.viewProfile")}
+    </NavLink>
+  )
+}
+
+/**
+ * For an account with the legislator role: the page it has claimed, where
+ * its statement, priorities and tools are. Nothing for anyone else.
+ */
+export const NavbarLinkLegislatorPage: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+    dropdown?: boolean
+  }>
+> = ({ handleClick, other, dropdown = false }) => {
+  const { profile } = useProfile()
+  const isMobile = useNavbarIsMobile()
+  const { t } = useTranslation(["common", "auth"])
+
+  if (
+    !flags().legislators ||
+    profile?.role !== "legislator" ||
+    !profile.memberId
+  )
+    return null
+  const href = `/legislators/${currentGeneralCourt}/${profile.memberId}`
+
+  if (dropdown && !isMobile) {
+    return (
+      <NavbarDropdownLink href={href} handleClick={handleClick} other={other}>
+        {t("navigation.legislatorPage")}
+      </NavbarDropdownLink>
+    )
+  }
+
+  return (
+    <NavLink
+      className={isMobile ? "navLink-primary" : ""}
+      handleClick={handleClick}
+      href={href}
+      {...other}
+    >
+      {t("navigation.legislatorPage")}
     </NavLink>
   )
 }

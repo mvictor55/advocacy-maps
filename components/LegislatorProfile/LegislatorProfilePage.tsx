@@ -22,11 +22,13 @@ import {
   Twitter
 } from "./LegislatorComponents"
 import { LegislatorSidebar } from "./LegislatorSidebar"
+import { LegislatorTools } from "./LegislatorTools"
 import { LegislatorTabs } from "./LegislatorTabs"
 import { shortTitle } from "./names"
 import { Chip } from "./ProfileUi"
 
 import { useAuth } from "components/auth"
+import { useFlags } from "components/featureFlags"
 import { Col, Container, Row, Spinner } from "components/bootstrap"
 import { useDistrict, useMember } from "components/db"
 import { useMembersFinance } from "components/db/membersFinance"
@@ -120,6 +122,7 @@ export function LegislatorProfilePage({
   const { finance } = useMembersFinance(court, memberCode)
   const { t } = useTranslation("legislators")
   const { t: tCommon } = useTranslation("common")
+  const { askMaple, legislatorBrief } = useFlags()
 
   // The account that manages this page, if the legislator's office has
   // claimed it (./claim.ts). The tabs and sidebar take it in the shape the
@@ -365,6 +368,17 @@ export function LegislatorProfilePage({
 
         <ClaimPrompt claim={claim} memberCode={memberCode} title={title} />
       </HeaderBlock>
+
+      {/* The legislator, on their own claimed page: the way in to Ask MAPLE
+          and the research brief. */}
+      {claim && user?.uid === claim.uid && (
+        <LegislatorTools
+          court={court}
+          sponsoredBills={member.SponsoredBills}
+          askMaple={askMaple}
+          brief={legislatorBrief}
+        />
+      )}
 
       <div className="d-flex flex-wrap gap-2 justify-content-between mt-2">
         <StatBlock>
