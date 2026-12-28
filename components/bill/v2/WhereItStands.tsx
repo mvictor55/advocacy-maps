@@ -281,7 +281,7 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
     case "sentToStudy":
       return (
         <>
-          <Term id="studyOrder" recorded={recorded}>
+          <Term id="studyOrder" recorded={recorded} step={words}>
             {words}
           </Term>
           {bill && <> · {bill}</>}
@@ -289,7 +289,7 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
       )
     case "placedOnFile":
       return (
-        <Term id="placedOnFile" recorded={recorded}>
+        <Term id="placedOnFile" recorded={recorded} step={words}>
           {words}
         </Term>
       )
@@ -297,7 +297,7 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
       return <RawLine action={recorded}>{t(sentBackAmended)}</RawLine>
     case "inConference":
       return (
-        <Term id="conferenceCommittee" recorded={recorded}>
+        <Term id="conferenceCommittee" recorded={recorded} step={words}>
           {conferenceSince(t, formatHistoryDate(status.date))}
         </Term>
       )
@@ -451,7 +451,7 @@ export function WhereItStandsPanel({
     const name = (
       <>
         {term ? (
-          <Term id={term} recorded={m.action}>
+          <Term id={term} recorded={m.action} step={stepName(m)}>
             {stepName(m)}
           </Term>
         ) : (

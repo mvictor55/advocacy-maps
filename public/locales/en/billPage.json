@@ -221,11 +221,13 @@
     "learnMore": "About the legislative process",
     "studyOrder": {
       "term": "study order",
-      "definition": "A committee's recommendation that a bill be studied instead of advancing. The study rarely happens; in practice the bill goes no further this session and must be refiled to be considered again."
+      "definition": "A committee's recommendation that a bill be studied instead of advancing. The study rarely happens; in practice the bill goes no further this session and must be refiled to be considered again.",
+      "step": "The Legislature calls this a study order: a committee recommends that a bill be studied instead of advancing. The study rarely happens; in practice the bill goes no further this session and must be refiled to be considered again."
     },
     "reportedFavorably": {
       "term": "reported favorably",
-      "definition": "The committee recommended that the bill “ought to pass”, sending it on to the next step. A favorable report is a recommendation, not a vote by the full House or Senate."
+      "definition": "The committee recommended that the bill “ought to pass”, sending it on to the next step. A favorable report is a recommendation, not a vote by the full House or Senate.",
+      "step": "The Legislature calls this being reported favorably. $t(billPage:terms.reportedFavorably.definition)"
     },
     "reservedRight": {
       "term": "reserved their rights",
@@ -233,7 +235,8 @@
     },
     "engrossed": {
       "term": "engrossed",
-      "definition": "“Passed to be engrossed” means one branch (House or Senate) approved the bill's text after its third reading. Both branches must engross the same text, and then each votes to enact it, before the bill goes to the Governor."
+      "definition": "“Passed to be engrossed” means one branch (House or Senate) approved the bill's text after its third reading. Both branches must engross the same text, and then each votes to enact it, before the bill goes to the Governor.",
+      "step": "The Legislature calls this being passed to be engrossed: one branch (House or Senate) approved the bill's text after its third reading. Both branches must engross the same text, and then each votes to enact it, before the bill goes to the Governor."
     },
     "newDraft": {
       "term": "new draft",
@@ -245,11 +248,13 @@
     },
     "placedOnFile": {
       "term": "placed on file",
-      "definition": "Set aside without further action. A document placed on file is not expected to advance."
+      "definition": "Set aside without further action. A document placed on file is not expected to advance.",
+      "step": "$t(billPage:terms.placedOnFile.definition)"
     },
     "conferenceCommittee": {
       "term": "conference committee",
-      "definition": "Usually three members from each branch, appointed to work out one version of a bill when the House and Senate passed different versions. Its report must be accepted by both branches."
+      "definition": "Usually three members from each branch, appointed to work out one version of a bill when the House and Senate passed different versions. Its report must be accepted by both branches.",
+      "step": "$t(billPage:terms.conferenceCommittee.definition)"
     },
     "rollCall": {
       "term": "roll call",
@@ -269,7 +274,8 @@
     },
     "enacted": {
       "term": "enacted",
-      "definition": "The final vote by which each branch approves the exact text of a bill before it goes to the Governor. In Massachusetts, “enacted” is a legislative step; a bill becomes law when the Governor signs it, lets it take effect without signing, or both branches override a veto."
+      "definition": "The final vote by which each branch approves the exact text of a bill before it goes to the Governor. In Massachusetts, “enacted” is a legislative step; a bill becomes law when the Governor signs it, lets it take effect without signing, or both branches override a veto.",
+      "step": "Before this step, each branch takes a final vote on the bill's exact text, which the Legislature calls enacting it. In Massachusetts, “enacted” is a legislative step; a bill becomes law when the Governor signs it, lets it take effect without signing, or both branches override a veto."
     }
   },
   "votes": {

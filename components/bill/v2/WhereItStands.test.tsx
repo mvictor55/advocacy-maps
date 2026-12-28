@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { Bill } from "components/db"
 import type { BallotRecord } from "functions/src/shared"
 import { BallotRecordProvider } from "./ballotRecord"
@@ -212,5 +212,94 @@ describe("Where an initiative petition stands", () => {
     )
     expect(summary()).toBe("Placed on file")
     expect(steps()).toContain("Sent to the Governor")
+  })
+})
+
+describe("the note a step opens", () => {
+  const ON = "2025-06-02T00:00:00"
+  const panel = (lines: [action: string, branch: string][]) => {
+    const history = lines.map(([action, branch]) => line(action, branch, ON))
+    return render(
+      <WhereItStandsPanel
+        bill={petition(history)}
+        hasHearing={false}
+        now={new Date("2025-07-01T12:00:00Z")}
+      />
+    )
+  }
+  const REFERRED: [string, string] = [
+    "Referred to the committee on Housing",
+    "House"
+  ]
+  const REPORTED: [string, string] = [
+    "Bill reported favorably by committee and referred to the committee on House Ways and Means",
+    "House"
+  ]
+  /** Opens the note of the step or status named, and reads it. */
+  const open = (name: string | RegExp) => {
+    fireEvent.focus(screen.getByRole("button", { name }))
+    return {
+      title: screen.getByRole("tooltip").querySelector("h3")?.textContent,
+      text: screen.getByRole("tooltip").textContent
+    }
+  }
+
+  it("is titled with the step's own words, and says the Legislature's in the text", () => {
+    panel([REFERRED, REPORTED])
+    const { title, text } = open("Advanced by a committee")
+    expect(title).toBe("Advanced by a committee")
+    expect(text).toContain(
+      "The Legislature calls this being reported favorably. The committee recommended that the bill"
+    )
+    // And its line of the record, as before.
+    expect(text).toContain(REPORTED[0])
+  })
+
+  it.each([
+    [
+      "Passed the House",
+      "The Legislature calls this being passed to be engrossed",
+      [["Passed to be engrossed", "House"]]
+    ],
+    [
+      "Sent to the Governor",
+      "which the Legislature calls enacting it",
+      [
+        ["Passed to be engrossed", "House"],
+        ["Passed to be engrossed", "Senate"],
+        ["Enacted", "House"],
+        ["Enacted and laid before the Governor", "Senate"]
+      ]
+    ],
+    [
+      "Sent to study",
+      "The Legislature calls this a study order",
+      [["Accompanied a study order, see H5100", "House"]]
+    ],
+    [
+      "Placed on file",
+      "Set aside without further action",
+      [["Placed on file", "House"]]
+    ]
+  ] as [string, string, [string, string][]][])(
+    "matches for %s",
+    (step, words, lines) => {
+      panel([REFERRED, REPORTED, ...lines])
+      const { title, text } = open(step)
+      expect(title).toBe(step)
+      expect(text).toContain(words)
+    }
+  )
+
+  it("matches for a conference committee, whose status adds the day", () => {
+    panel([
+      REFERRED,
+      REPORTED,
+      ["Passed to be engrossed", "House"],
+      ["Passed to be engrossed", "Senate"],
+      ["Committee of conference appointed (Smith-Jones-Lee)", "House"]
+    ])
+    const { title } = open(/^In a conference committee/)
+    expect(title).toBe("In a conference committee")
   })
 })

@@ -54,14 +54,20 @@ const Word = styled.button`
  * popover's text; a term the Learn page covers also links there. `recorded`
  * is the Legislature's own wording, where the term stands in for a line of
  * its record: one popover holds both, as two would cover each other.
+ *
+ * `step` is for a term that explains a step or a status under "Where it
+ * stands", which is named in plain words: those words are the title, and the
+ * text says what the Legislature calls it (`terms.<key>.step`).
  */
 export function Term({
   id,
   recorded,
+  step,
   children
 }: {
   id: TermKey
   recorded?: string
+  step?: string
   children: ReactNode
 }) {
   const { t } = useTranslation("billPage")
@@ -73,10 +79,10 @@ export function Term({
       overlay={
         <Popover id={popoverId}>
           <Popover.Header as="h3" className="fs-6">
-            {t(`terms.${id}.term`)}
+            {step ?? t(`terms.${id}.term`)}
           </Popover.Header>
           <Popover.Body>
-            {t(`terms.${id}.definition`)}
+            {t(`terms.${id}.${step ? "step" : "definition"}`)}
             {TERMS_ON_LEARN_PAGE.has(id) && (
               <>
                 {" "}
