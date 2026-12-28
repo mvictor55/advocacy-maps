@@ -1,0 +1,30 @@
+[
+  "/",
+  "/bills",
+  "/bills/194/H2347",
+  "/hearings",
+  "/testimony",
+  "/conferences",
+  "/ballotQuestions",
+  { "path": "/lobbying", "waitFor": "Key Figures" },
+  "/lobbying/bills",
+  {
+    "path": "/lobbying/bills/194/H2347",
+    "waitFor": "Organizations Lobbying on"
+  },
+  { "path": "/lobbying/bills/194/H1", "waitFor": "Organizations Lobbying on" },
+  "/lobbying/clients",
+  "/lobbying/clients/ASSOCIATED%20INDUSTRIES%20OF%20MASSACHUSETTS",
+  "/lobbying/firms",
+  "/learn/testimony",
+  "/learn/legislative-process",
+  "/learn/ai-tools",
+  "/why-use-maple/for-individuals",
+  "/about/mission-and-goals",
+  "/about/our-team",
+  "/about/support-maple",
+  "/about/in-the-news",
+  "/about/faq-page",
+  "/policies/privacy",
+  "/writing-effective-testimony"
+]
