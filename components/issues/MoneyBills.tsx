@@ -12,6 +12,7 @@ import { maple } from "../links"
 import { shortTitle } from "./shortTitle"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import { MoneyBill, MoneyGroup, MoneyPageProps, OMNIBUS } from "./moneyBills"
+import { statusWords } from "./standing"
 import { Trail } from "./Trail"
 
 const Group = styled.details`
@@ -81,7 +82,7 @@ function Row({
       <span>
         {[
           named && bill.title ? number : null,
-          t(`hearing.status.${bill.stage}`),
+          t(statusWords(bill.stage, null, false)),
           bill.tookIn ? t("money.took_in", { count: bill.tookIn }) : null
         ]
           .filter(Boolean)

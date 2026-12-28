@@ -4,6 +4,11 @@ import { DateTime } from "luxon"
  * is always shown in Massachusetts time so a date can't shift by a day. */
 export const LEGISLATURE_ZONE = "America/New_York"
 
+/** "2025-09-16" for today in Massachusetts, for comparing history dates. */
+export function todayInMassachusetts(now = new Date()): string {
+  return now.toLocaleDateString("en-CA", { timeZone: LEGISLATURE_ZONE })
+}
+
 /**
  * The Legislature writes history dates as "2025-11-17T00:00:00" with no time
  * zone. Read the calendar date from the text, so the server and the browser

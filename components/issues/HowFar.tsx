@@ -1,5 +1,7 @@
+import { PROGRESS_STEPS } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
+import { stageWords } from "../bill/statusWords"
 import { Section, SectionTitle } from "./IssueDetails"
 import { Method } from "./parts"
 import type { Progress } from "./progress"
@@ -91,7 +93,7 @@ export function HowFar({
     const of = t("progress.share", { share: percent.format(share(count)) })
     return (
       <Row key={step} title={step === "heard" ? undefined : of}>
-        <span>{t(`progress.steps.${step}`)}</span>
+        <span>{t(stageWords(PROGRESS_STEPS[step]))}</span>
         <Track>
           <Bar $share={share(count)} $quiet={quiet} aria-hidden />
           <Figure>{number.format(count)}</Figure>

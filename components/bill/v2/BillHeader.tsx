@@ -25,7 +25,7 @@ import { DraftOrigin } from "./newDraft"
 import { BillHearing, heardWith } from "./useBillHearings"
 import LearnBreadcrumb from "components/learn/LearnBreadcrumb"
 import { SectionLink } from "./SectionLink"
-import { useStandsSummary } from "./WhereItStands"
+import { hearingOnRecord, useStandsSummary } from "./WhereItStands"
 
 /** The Legislature's `Type` for a sponsor that is a committee, and for a
  * public or special request (MemberReference, components/db/bills.ts). */
@@ -201,7 +201,10 @@ export function BillHeader({
     : 0
 
   const latest = last(bill.history)
-  const summary = useStandsSummary(bill)
+  const summary = useStandsSummary(
+    bill,
+    hearingOnRecord(bill, hearings).hearingIso
+  )
   const primary = bill.content.PrimarySponsor
   const sponsorIsMember =
     !!primary &&

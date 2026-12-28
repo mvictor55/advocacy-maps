@@ -1,3 +1,9 @@
+import { BILL_GROUPS, ISSUE_STAGES } from "functions/src/shared"
+import {
+  wentToConferenceWords,
+  stageWords,
+  waitingWords
+} from "../bill/statusWords"
 import { Outcome, readAction } from "./outcome"
 import { Stage, STAGES } from "./stage"
 
@@ -14,26 +20,27 @@ import { Stage, STAGES } from "./stage"
  * - passed: at least one chamber passed it.
  * - advanced: a committee reported it, and nothing since has set it aside.
  * - waiting: no committee decision is on record.
- * - aside: sent to study, or a committee recommended against it.
+ * - aside: sent to study, a committee recommended against it, or it was
+ *   placed on file.
  */
-export const STANDINGS = [
-  "law",
-  "passed",
-  "advanced",
-  "waiting",
-  "aside"
-] as const
+export const STANDINGS = BILL_GROUPS
 export type Standing = (typeof STANDINGS)[number]
 
 /** How a proposal was set aside, where it was. */
-export type End = "study" | "adverse"
+export const ENDS = ["study", "adverse", "onFile"] as const
+export type End = (typeof ENDS)[number]
+
+/** A bill placed on file is done for the session, as its own page says. */
+const ON_FILE = /^placed on file/i
 
 const rank = (stage: Stage) => STAGES.indexOf(stage)
 
 /** How a bill's latest action set it aside, or null where it did not. */
 export const endIn = (latestAction: string | null | undefined): End | null => {
-  const { outcome } = readAction(latestAction ?? "")
-  return outcome === "study" || outcome === "adverse" ? outcome : null
+  const action = (latestAction ?? "").trim()
+  const { outcome } = readAction(action)
+  if (outcome === "study" || outcome === "adverse") return outcome
+  return ON_FILE.test(action) ? "onFile" : null
 }
 
 /**
@@ -48,32 +55,53 @@ export function standingOf(stage: Stage, end: End | null): Standing {
   return stage === "reported" ? "advanced" : "waiting"
 }
 
-/** The words for a proposal's standing: how it was set aside, or the step it
- * reached. A key under "hearing.status" in issues.json. */
+/** What names a proposal's standing: how it was set aside, or the step it
+ * reached. */
 export const statusKey = (stage: Stage, end: End | null): Stage | End =>
   end && standingOf(stage, end) === "aside" ? end : stage
 
-/** The same for a page's session: a step a proposal was still waiting at
- * when the session ended has words of its own. */
+/**
+ * The words for a proposal's standing, from the one set every page uses
+ * (components/bill/statusWords.ts), as a translation key. A step a proposal
+ * is still waiting at says what it is waiting for, and has words of its own
+ * once the page's session is over. These pages read that a conference
+ * committee was named and not whether it has reported since (stage.ts), so
+ * they say a proposal went to one, which stays true.
+ */
 export const statusWords = (stage: Stage, end: End | null, over: boolean) => {
   const key = statusKey(stage, end)
-  return over && (key === "filed" || key === "hearing")
-    ? `hearing.status_over.${key}`
-    : `hearing.status.${key}`
+  if (key === "study" || key === "adverse" || key === "onFile")
+    return stageWords(key)
+  if (key === "filed" || key === "hearing")
+    return waitingWords(ISSUE_STAGES[key], over)
+  if (key === "conference") return wentToConferenceWords
+  return stageWords(ISSUE_STAGES[key])
 }
 
 /** How a thread was set aside: by the latest action on the bill that carries
  * it or, where that says nothing, on every bill heard. The lists read it the
  * same way from the bills' histories (proposals.ts). */
 export function endOf(thread: {
-  carriedBy: { outcome: Outcome | null }
-  heard: { outcome: Outcome | null }[]
+  carriedBy: EndedBill
+  heard: EndedBill[]
 }): End | null {
-  for (const end of ["study", "adverse"] as const)
+  for (const end of ENDS)
     if (
-      thread.carriedBy.outcome === end ||
-      thread.heard.every(bill => bill.outcome === end)
+      endOfBill(thread.carriedBy) === end ||
+      thread.heard.every(bill => endOfBill(bill) === end)
     )
       return end
   return null
 }
+
+/** A bill with what its latest action says of it (outcome.ts), and the
+ * action itself where the page has it. */
+type EndedBill = {
+  outcome: Outcome | null
+  latestAction?: { action: string } | null
+}
+
+const endOfBill = ({ outcome, latestAction }: EndedBill): End | null =>
+  outcome === "study" || outcome === "adverse"
+    ? outcome
+    : endIn(latestAction?.action)

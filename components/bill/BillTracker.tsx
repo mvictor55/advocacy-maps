@@ -6,22 +6,33 @@ import { Row } from "react-bootstrap"
 import { CardHead } from "./SponsorsAndCommittees"
 import { useTranslation } from "next-i18next"
 
+/** Words for the stages other than the tracker's own, where a page has
+ * them: the redesigned bill page names every step in one set of words. */
+type StageName = (stage: Stage) => string
+
 export default function BillTrackerConnectedView({
   bill,
-  className
-}: BillProps & { className?: string }) {
+  className,
+  stageName
+}: BillProps & { className?: string; stageName?: StageName }) {
   const { result } = useBillTracker(bill.id, bill.court)
   return result ? (
-    <BillTrackerView tracker={result} className={className} />
+    <BillTrackerView
+      tracker={result}
+      className={className}
+      stageName={stageName}
+    />
   ) : null
 }
 
 export const BillTrackerView = ({
   tracker,
-  className
+  className,
+  stageName
 }: {
   tracker: BillTracker
   className?: string
+  stageName?: StageName
 }): JSX.Element => {
   const { t } = useTranslation("common")
   const currentStage =
@@ -30,7 +41,12 @@ export const BillTrackerView = ({
   const body = (
     <Row className="p-5">
       {Object.values(Stage).map(s => (
-        <StyledBillStageStrip key={s} stage={s} currentStage={currentStage} />
+        <StyledBillStageStrip
+          key={s}
+          stage={s}
+          currentStage={currentStage}
+          name={stageName?.(s)}
+        />
       ))}
     </Row>
   )
@@ -52,12 +68,15 @@ export const BillStageStrip = ({
   stage,
   currentStage,
   info,
-  className
+  className,
+  name
 }: {
   stage: Stage
   currentStage: Stage
   info?: string
   className?: string
+  /** What to call the stage, in place of its own name. */
+  name?: string
 }) => {
   const statuses = Object.values(Stage)
 
@@ -78,7 +97,7 @@ export const BillStageStrip = ({
         {stage !== Stage.signed && <div className="track-line"></div>}
       </div>
       <div className="stage-description">
-        <div className="stage-title">{stage}</div>
+        <div className="stage-title">{name ?? stage}</div>
         <div className="info">{info}</div>
       </div>
     </div>

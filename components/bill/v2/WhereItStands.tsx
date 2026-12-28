@@ -1,5 +1,17 @@
 import { absenceSentences } from "components/bill/absence"
 import {
+  adoptedWords,
+  atCommittee,
+  conferenceSince,
+  continuesAs,
+  inPartWords,
+  passedBy,
+  recordedAs,
+  secondCommittee,
+  sentBackAmended,
+  stageWords
+} from "components/bill/statusWords"
+import {
   floorBranch,
   Milestone,
   Status,
@@ -9,16 +21,29 @@ import {
 } from "components/bill/whereItStands"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
 import { Bill } from "components/db"
+import { useBillTracker } from "components/db/useBillStatus"
+import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import Link from "next/link"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useMemo, useState } from "react"
 import styled from "styled-components"
-import { formatHistoryDate } from "./dates"
+import {
+  BILL_PAGE_STATES,
+  BILL_PAGE_STEPS,
+  BILL_TRACKER_STAGES
+} from "functions/src/shared"
+import {
+  formatHistoryDate,
+  hearingIsoDate,
+  todayInMassachusetts
+} from "./dates"
 import { documentKind } from "./documentKind"
+import { hearingDatesFromHistory } from "./hearingHistory"
 import { PanelSection, SourceNote } from "./SourceNote"
 import { Term, TermKey } from "./Term"
+import { BillHearing } from "./useBillHearings"
 import { useBillUrlState } from "./useBillUrlState"
 
 const Steps = styled.ol`
@@ -183,54 +208,55 @@ function RawLine({
 /** The status label with its term, where it has one. */
 function StatusLabel({ status, court }: { status: Status; court: number }) {
   const { t } = useTranslation("billPage")
+  const words = t(stageWords(BILL_PAGE_STATES[status.key]))
+  const number = status.billId ? formatBillId(status.billId) : ""
   const bill = status.billId ? (
     <Internal href={maple.bill({ court, id: status.billId })}>
-      {formatBillId(status.billId)}
+      {number}
     </Internal>
   ) : null
   switch (status.key) {
     case "law":
       return (
         <>
-          {t("stands.status.law")}
+          {words}
           {status.chapter && `, ${status.chapter}`}
-          {status.inPart && ` (${t("stands.status.inPart")})`}
+          {status.inPart && ` (${t(inPartWords)})`}
         </>
       )
-    case "supersededBy":
+    case "supersededBy": {
+      // "Continues as H.4746", the number a link.
+      const [before, after = ""] = continuesAs(t, number).split(number)
       return (
         <>
-          {t("stands.status.supersededBy")} {bill}{" "}
+          {before}
+          {bill}
+          {after}{" "}
           <small>
             (<Term id="newDraft">{t("terms.newDraft.term")}</Term>)
           </small>
         </>
       )
+    }
     case "sentToStudy":
       return (
         <>
-          <Term id="studyOrder">{t("stands.status.sentToStudy")}</Term>
+          <Term id="studyOrder">{words}</Term>
           {bill && <> · {bill}</>}
         </>
       )
-    case "deadAtDissolution":
-      return <>{t("stands.status.deadAtDissolution", { court })}</>
     case "placedOnFile":
-      return <Term id="placedOnFile">{t("stands.status.placedOnFile")}</Term>
-    case "adverseReport":
-      return <>{t("stands.status.adverseReport")}</>
-    case "vetoed":
-      return <>{t("stands.status.vetoed")}</>
+      return <Term id="placedOnFile">{words}</Term>
     case "returnedWithAmendment":
-      return <>{t("stands.status.returnedWithAmendment")}</>
+      return <>{t(sentBackAmended)}</>
     case "inConference":
       return (
         <Term id="conferenceCommittee">
-          {t("stands.status.inConference", {
-            date: formatHistoryDate(status.date)
-          })}
+          {conferenceSince(t, formatHistoryDate(status.date))}
         </Term>
       )
+    default:
+      return <>{words}</>
   }
 }
 
@@ -238,6 +264,21 @@ function StatusLabel({ status, court }: { status: Status; court: number }) {
  * House Rule 27 sets its reporting deadline from the 194th on. */
 export function filedByHouseMember(bill: Bill): boolean {
   return bill.id.startsWith("H") && bill.content?.PrimarySponsor?.Type === 1
+}
+
+/** What the page knows of the bill's hearing: whether one is on record (a
+ * hearing document, one still loading, or a notice in the history), and its
+ * day as "YYYY-MM-DD", from the hearing document or else the latest notice. */
+export function hearingOnRecord(bill: Bill, hearings?: BillHearing[]) {
+  const noticed = hearingDatesFromHistory(bill.history)
+  const documents = hearings
+    ? hearings.length > 0
+    : (bill.hearingIds?.length ?? 0) > 0
+  return {
+    hasHearing: documents || noticed.length > 0,
+    hearingIso:
+      hearingIsoDate(hearings?.find(h => h.date)?.date) ?? noticed.slice(-1)[0]
+  }
 }
 
 const DEAD: ReadonlySet<Status["key"]> = new Set([
@@ -287,9 +328,11 @@ export function WhereItStandsPanel({
   const { t } = useTranslation("billPage")
   const { hrefForTab } = useBillUrlState()
   const [showFolded, setShowFolded] = useState(false)
+  const today = todayInMassachusetts(now)
   const stands: Stands = useMemo(
-    () => whereItStands(bill.history, bill.id),
-    [bill.history, bill.id]
+    () =>
+      whereItStands(bill.history, bill.id, { today, hearingDate: hearingIso }),
+    [bill.history, bill.id, today, hearingIso]
   )
   const kind = documentKind(bill)
   if (kind === "other") return null
@@ -306,20 +349,24 @@ export function WhereItStandsPanel({
   })
   const dead = stands.status ? DEAD.has(stands.status.key) : false
 
-  const stepName = (m: Milestone) => {
-    switch (m.key) {
-      case "passedFirst":
-      case "passedSecond":
-        return t("stands.steps.passed", {
-          branch: floorBranch(m.key, stands.origin)
-        })
-      default:
-        return t(`stands.steps.${m.key}`)
-    }
-  }
+  // Each chamber's vote is a step of its own here, named by the chamber.
+  const stepName = (m: Milestone) =>
+    m.key === "passedFirst" || m.key === "passedSecond"
+      ? passedBy(t, floorBranch(m.key, stands.origin))
+      : t(stageWords(BILL_PAGE_STEPS[m.key]))
+
+  // The second committee is told under the step the bill had reached when
+  // it was sent there.
+  const second = stands.secondCommittee
+  const sentFrom = second
+    ? stands.milestones
+        .filter(m => m.reached && (m.historyIndex ?? -1) <= second.historyIndex)
+        .pop()?.key
+    : undefined
 
   const noteFor = (m: Milestone): ReactNode => {
-    if (m.key === "inCommittee" && m.reached) {
+    if (m.key === "heard" && !m.reached) {
+      // A hearing still to come, or none on record.
       if (hearingDate) return t("stands.notes.hearing", { date: hearingDate })
       if (absence.hearing) return t(`stands.notes.${absence.hearing}`)
     }
@@ -327,6 +374,12 @@ export function WhereItStandsPanel({
       return t(`stands.notes.${absence.committee}`)
     if (m.key === "passedFirst" && !m.reached && absence.floor)
       return t(`stands.notes.${absence.floor}`)
+    if (second && m.key === sentFrom)
+      return (
+        <RawLine action={second.action}>
+          {secondCommittee(t, second.committee)}
+        </RawLine>
+      )
     return null
   }
 
@@ -412,6 +465,7 @@ export function WhereItStandsPanel({
           )}
         </StatusLine>
       )}
+      <CheckedByPerson bill={bill} />
       <SourceNote>
         {t("stands.source")}{" "}
         <Internal href="/learn/legislative-process">
@@ -419,6 +473,33 @@ export function WhereItStandsPanel({
         </Internal>
       </SourceNote>
     </PanelSection>
+  )
+}
+
+/**
+ * The stage a person checked by hand, where the bill's tracker record has
+ * one. The Bill Tracker shows that stage in place of its own reading; where
+ * "Where it stands" is the one tracker on the page (the `oneBillTracker`
+ * flag), it is said here, so it is not lost.
+ */
+function CheckedByPerson({ bill }: { bill: Bill }) {
+  const flags = useFlags()
+  // Only where the Bill Tracker would have shown it, and is not shown.
+  if (!flags.oneBillTracker || !flags.billTracker) return null
+  return <CheckedStage bill={bill} />
+}
+
+function CheckedStage({ bill }: { bill: Bill }) {
+  const { t } = useTranslation("billPage")
+  const { result } = useBillTracker(bill.id, bill.court)
+  const stage = result?.label?.status
+  if (!stage) return null
+  return (
+    <SourceNote>
+      {t("stands.checkedByPerson", {
+        stage: t(stageWords(BILL_TRACKER_STAGES[stage]))
+      })}
+    </SourceNote>
   )
 }
 
@@ -433,7 +514,7 @@ function OrderPanel({ bill }: { bill: Bill }) {
           className={adopted ? "done" : "done current"}
           aria-current={adopted ? undefined : "step"}
         >
-          <span className="name">{t("stands.steps.filed")}</span>
+          <span className="name">{t(stageWords("filed"))}</span>
         </li>
         <li
           className={adopted ? "done current" : ""}
@@ -441,7 +522,7 @@ function OrderPanel({ bill }: { bill: Bill }) {
         >
           <span className="name">
             <RawLine action={adopted?.action}>
-              {t("stands.steps.adopted")}
+              {t(adoptedWords)}
               {adopted?.date && (
                 <span className="date">{formatHistoryDate(adopted.date)}</span>
               )}
@@ -452,58 +533,66 @@ function OrderPanel({ bill }: { bill: Bill }) {
           )}
         </li>
       </Steps>
+      <CheckedByPerson bill={bill} />
       <SourceNote>{t("stands.orderSource")}</SourceNote>
     </PanelSection>
   )
 }
 
-/** For the header: the one-line status or furthest step. */
-export function useStandsSummary(bill: Bill): {
+/** For the header: the one-line status or furthest step. `hearingIso` is
+ * the day of the bill's hearing (hearingOnRecord), so the header and the
+ * steps agree on whether it has been heard. */
+export function useStandsSummary(
+  bill: Bill,
+  hearingIso?: string
+): {
   text: string
   action?: string
 } {
   const { t } = useTranslation("billPage")
   const stands = useMemo(
-    () => whereItStands(bill.history, bill.id),
-    [bill.history, bill.id]
+    () => whereItStands(bill.history, bill.id, { hearingDate: hearingIso }),
+    [bill.history, bill.id, hearingIso]
   )
   const kind = documentKind(bill)
   if (kind === "order") {
     const { adopted } = whereAnOrderStands(bill.history)
     return adopted
-      ? { text: t("stands.steps.adopted"), action: adopted.action }
-      : { text: t("stands.steps.filed") }
+      ? { text: t(adoptedWords), action: adopted.action }
+      : { text: t(stageWords("filed")) }
   }
   if (kind === "other") {
     return {
-      text: t("stands.otherDocument", {
-        type: bill.content.LegislationTypeName
-      })
+      text: recordedAs(t, bill.content.LegislationTypeName)
     }
   }
   if (stands.status) {
     const s = stands.status
-    const bill_ = s.billId ? formatBillId(s.billId) : ""
+    const words = t(stageWords(BILL_PAGE_STATES[s.key]))
     const text =
       s.key === "law"
-        ? [t("stands.status.law"), s.chapter].filter(Boolean).join(", ")
-        : s.key === "supersededBy"
-        ? `${t("stands.status.supersededBy")} ${bill_}`
-        : s.key === "deadAtDissolution"
-        ? t("stands.status.deadAtDissolution", { court: bill.court })
+        ? [words, s.chapter].filter(Boolean).join(", ")
+        : s.key === "supersededBy" && s.billId
+        ? continuesAs(t, formatBillId(s.billId))
         : s.key === "inConference"
-        ? t("stands.status.inConference", { date: formatHistoryDate(s.date) })
-        : t(`stands.status.${s.key}`)
+        ? conferenceSince(t, formatHistoryDate(s.date))
+        : s.key === "returnedWithAmendment"
+        ? t(sentBackAmended)
+        : words
     return { text, action: s.action }
   }
   const furthest = stands.milestones.find(m => m.key === stands.furthest)
+  const committee = stands.milestones.find(
+    m => m.key === "inCommittee"
+  )?.committee
+  const step = BILL_PAGE_STEPS[stands.furthest]
+  // One chamber's vote is named by the chamber; the second's means both
+  // have passed it.
   const text =
-    furthest?.key === "passedFirst" || furthest?.key === "passedSecond"
-      ? t("stands.steps.passed", {
-          branch: floorBranch(furthest.key, stands.origin)
-        })
-      : furthest?.key === "inCommittee" && furthest.committee
-      ? t("stands.inCommitteeNamed", { committee: furthest.committee })
-      : t(`stands.steps.${stands.furthest}`)
+    furthest?.key === "passedFirst"
+      ? passedBy(t, floorBranch(furthest.key, stands.origin))
+      : (step === "inCommittee" || step === "heard") && committee
+      ? atCommittee(t, step, committee)
+      : t(stageWords(step))
   return { text, action: furthest?.action }
 }

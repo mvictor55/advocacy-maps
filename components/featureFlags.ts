@@ -35,6 +35,11 @@ export const FeatureFlags = z.object({
   /** On phones, the redesigned bill page as one long page with links that
    * jump to each section, in place of tabs. Wider screens keep the tabs */
   billPageJumpLinks: z.boolean().default(false),
+  /** One tracker on the redesigned bill page: "Where it stands" alone, in
+   * place of it and the Bill Tracker side by side. It is then also beside
+   * the tabs other than the Overview, where the Bill Tracker was. A
+   * document "Where it stands" has no steps for keeps the Bill Tracker. */
+  oneBillTracker: z.boolean().default(false),
   /** How each legislator voted on a roll call, read from the votes
    * collection, which the dev project holds. Off in production. */
   billVotes: z.boolean().default(false),
@@ -88,6 +93,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: true,
     billPageV2: true,
     billPageJumpLinks: true,
+    oneBillTracker: true,
     billVotes: true,
     issuePages: true,
     issuesEverywhere: true,
@@ -113,6 +119,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billPageJumpLinks: false,
+    oneBillTracker: false,
     billVotes: false,
     issuePages: false,
     issuesEverywhere: false,
@@ -138,6 +145,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatorBrief: false,
     billPageV2: false,
     billPageJumpLinks: false,
+    oneBillTracker: false,
     billVotes: false,
     issuePages: true,
     issuesEverywhere: false,

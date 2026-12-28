@@ -1,7 +1,9 @@
+import { BillStatusKey, JOURNEY_STEPS } from "functions/src/shared"
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { useState } from "react"
 import styled from "styled-components"
+import { passedBy, stageWords } from "../bill/statusWords"
 import {
   DottedInternal,
   Eyebrow,
@@ -269,6 +271,11 @@ const BY_CHAMBER = new Set([
   "conferenceReport"
 ])
 
+/** The kinds that are steps of the one set of words for where a bill
+ * stands (functions/src/shared/billStatus.ts). */
+const SHARED_STEPS: Partial<Record<JourneyStep["kind"], BillStatusKey>> =
+  JOURNEY_STEPS
+
 const billList = (ids: string[]) => ids.map(formatBillId).join(", ")
 
 function Step({
@@ -289,8 +296,15 @@ function Step({
   const date = step.date
     ? formatDate(DateTime.fromISO(step.date), i18n.language, DateTime.DATE_MED)
     : null
+  // A step of the one set every page uses is said in its words; the rest
+  // are events on the way, in this page's own.
+  const shared = SHARED_STEPS[step.kind]
   const kind =
-    BY_CHAMBER.has(step.kind) && step.branch
+    step.kind === "passed" && step.branch
+      ? passedBy(t, step.branch)
+      : shared
+      ? t(stageWords(shared))
+      : BY_CHAMBER.has(step.kind) && step.branch
       ? t(`thread.kind.${step.kind}`, {
           chamber: t(`thread.chamber.${step.branch}`)
         })

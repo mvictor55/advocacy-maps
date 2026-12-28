@@ -116,7 +116,7 @@ describe("an issue's page as its session ends", () => {
     render(outline)
     expect(screen.queryByRole("note")).not.toBeInTheDocument()
     expect(screen.getByText("menu.follow")).toBeInTheDocument()
-    expect(screen.getByText("hearing.status.hearing")).toBeInTheDocument()
+    expect(screen.getByText("billStatus:waiting.heard")).toBeInTheDocument()
   })
 
   it("says the session is over from January 6, 2027, and offers nothing to follow", () => {
@@ -127,7 +127,9 @@ describe("an issue's page as its session ends", () => {
     expect(note).toHaveTextContent("session.ended_more")
     expect(screen.queryByText("menu.follow")).not.toBeInTheDocument()
     // What was still waiting is worded as what it came to.
-    expect(screen.getByText("hearing.status_over.hearing")).toBeInTheDocument()
-    expect(screen.queryByText("hearing.status.hearing")).not.toBeInTheDocument()
+    expect(screen.getByText("billStatus:over.heard")).toBeInTheDocument()
+    expect(
+      screen.queryByText("billStatus:waiting.heard")
+    ).not.toBeInTheDocument()
   })
 })

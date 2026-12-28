@@ -191,28 +191,7 @@
     "title": "Where it stands",
     "source": "Read from the Legislature's record of actions on this bill; hover a step for the Legislature's own wording.",
     "recordedAs": "Recorded as:",
-    "inCommitteeNamed": "In committee ({{committee}})",
-    "steps": {
-      "filed": "Filed",
-      "inCommittee": "In committee",
-      "reportedOut": "Reported out of committee",
-      "passed": "Passed the {{branch}}",
-      "toGovernor": "Sent to the Governor",
-      "law": "Signed into law",
-      "adopted": "Adopted"
-    },
-    "status": {
-      "law": "Signed into law",
-      "inPart": "in part",
-      "supersededBy": "Continues as",
-      "sentToStudy": "Sent to study (presumed dead)",
-      "deadAtDissolution": "Died when the {{court}}th General Court ended",
-      "placedOnFile": "Placed on file",
-      "adverseReport": "Reported “ought not to pass”",
-      "vetoed": "Vetoed by the Governor",
-      "returnedWithAmendment": "Returned by the Governor with an amendment",
-      "inConference": "In conference committee since {{date}}"
-    },
+    "checkedByPerson": "Checked by a person: {{stage}}",
     "notes": {
       "hearing": "Hearing {{date}}",
       "noHearingYet": "No hearing scheduled yet.",
@@ -224,7 +203,6 @@
       "orderNotAdopted": "Not adopted so far."
     },
     "orderSource": "An order is adopted by one branch and does not go to the Governor. Read from the Legislature's record.",
-    "otherDocument": "Recorded as “{{type}}”",
     "remaining": "Not yet: {{steps}}",
     "tally": "{{yeas}}–{{nays}}, roll call {{number}}"
   },

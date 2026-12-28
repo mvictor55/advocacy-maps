@@ -548,6 +548,7 @@ describe("buildDigestData — bills that moved", () => {
           {
             branch: "House",
             action: study,
+            words: "Sent to study",
             bills: ["H1", "H2", "H10"].map(billId => ({
               billId,
               billCourt: "194",

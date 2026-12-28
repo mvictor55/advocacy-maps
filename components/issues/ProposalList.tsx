@@ -2,6 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import { useEffect, useMemo, useState } from "react"
 import styled from "styled-components"
+import { groupWords } from "../bill/statusWords"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
 import { proposalHref } from "./catalog"
@@ -449,13 +450,9 @@ export function ProposalList({
 
   const hrefOf = (p: Proposal) => proposalHref(court, issueKey, p)
   const over = sessionOver(court)
-  /** A session that is over has left "no decision yet" behind. */
-  const wordsFor = (kind: "standing" | "means", standing: Standing) =>
-    t(
-      over && (kind === "means" || standing === "waiting")
-        ? `list.${kind}_over.${standing}`
-        : `list.${kind}.${standing}`
-    )
+  /** What a group means; a session that is over has left "yet" behind. */
+  const meaningOf = (standing: Standing) =>
+    t(over ? `list.means_over.${standing}` : `list.means.${standing}`)
   const tools = proposals.length >= TOOLS_FROM
   // Early in a session nothing has moved, and a row of zeros says little.
   const spread =
@@ -515,7 +512,7 @@ export function ProposalList({
                   }
                 >
                   <strong>{counts[standing]}</strong>
-                  <span>{wordsFor("standing", standing)}</span>
+                  <span>{t(groupWords(standing, over))}</span>
                 </Choice>
               ))}
             </Standings>
@@ -523,7 +520,7 @@ export function ProposalList({
           {(at || find) && (
             <Showing role="status">
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}
-              {at && wordsFor("means", at)}{" "}
+              {at && meaningOf(at)}{" "}
               <TextButton
                 type="button"
                 onClick={() => choose({ at: null, find: "" })}

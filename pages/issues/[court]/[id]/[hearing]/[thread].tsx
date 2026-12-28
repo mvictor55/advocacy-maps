@@ -47,6 +47,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     loadThreadPage(court, id, hearing, thread),
     serverSideTranslations(locale, [
       "auth",
+      // The words for where a bill stands (components/bill/statusWords.ts).
+      "billStatus",
       "common",
       "footer",
       "homepage",

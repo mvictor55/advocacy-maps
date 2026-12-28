@@ -14,11 +14,10 @@ import { StanceBar } from "./StanceBar"
 import { applyTestimonyFilters, groupLetters } from "./testimonyFilters"
 import { useAllBillTestimony } from "./useAllBillTestimony"
 import { useBillUrlState } from "./useBillUrlState"
-import { formatHearingDate, formatHistoryDate, hearingIsoDate } from "./dates"
+import { formatHearingDate, formatHistoryDate } from "./dates"
 import { BillHearing, heardWith } from "./useBillHearings"
 import { hasSummary, SummaryPanel } from "./TextTab"
-import { WhereItStandsPanel } from "./WhereItStands"
-import { hearingDatesFromHistory } from "./hearingHistory"
+import { hearingOnRecord, WhereItStandsPanel } from "./WhereItStands"
 
 /** How many letters the Overview shows before "See all". */
 const OVERVIEW_LETTERS = 3
@@ -54,6 +53,7 @@ export function OverviewTab({
   const hasHearings = hearings
     ? hearings.length > 0
     : (bill.hearingIds?.length ?? 0) > 0
+  const { hasHearing, hearingIso } = hearingOnRecord(bill, hearings)
   const { user } = useAuth()
   const { testimony } = useAllBillTestimony(
     bill.court,
@@ -76,12 +76,6 @@ export function OverviewTab({
         : [],
     [testimony, user?.uid]
   )
-
-  // The hearing's calendar date: from the hearing document, else from the
-  // latest notice in the history.
-  const hearingIso =
-    hearingIsoDate(hearings?.find(h => h.date)?.date) ??
-    hearingDatesFromHistory(bill.history).slice(-1)[0]
 
   return (
     <>
@@ -124,9 +118,7 @@ export function OverviewTab({
 
       <WhereItStandsPanel
         bill={bill}
-        hasHearing={
-          hasHearings || hearingDatesFromHistory(bill.history).length > 0
-        }
+        hasHearing={hasHearing}
         hearingDate={hearingIso ? formatHistoryDate(hearingIso) : undefined}
         hearingIso={hearingIso}
       />

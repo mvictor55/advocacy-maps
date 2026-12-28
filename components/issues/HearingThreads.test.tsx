@@ -182,7 +182,7 @@ describe("HearingThreads", () => {
       "href",
       "/issues/194/environment/1/H10"
     )
-    expect(list.getByText("hearing.status.reported")).toBeInTheDocument()
+    expect(list.getByText("billStatus:stage.advanced")).toBeInTheDocument()
     expect(list.getByText(/list\.combines \{"count":2\}/)).toBeInTheDocument()
   })
 

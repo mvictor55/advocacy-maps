@@ -1,6 +1,12 @@
-import { whereItStands, Branch, StatusKey } from "components/bill/whereItStands"
-import { hearingDatesFromHistory } from "components/bill/v2/hearingHistory"
+import {
+  whereAnOrderStands,
+  whereItStands,
+  Branch,
+  StatusKey
+} from "components/bill/whereItStands"
 import { oneLineActionText } from "components/bill/v2/actionText"
+import { todayInMassachusetts } from "components/bill/v2/dates"
+import { isBillOrResolve, isOrder } from "components/bill/v2/documentKind"
 import { Bill } from "components/db"
 
 /**
@@ -32,27 +38,34 @@ export type BillStage = {
   continuedAs?: string
   /** For `sentToStudy`: the study order's number, when the line names it. */
   studyOrder?: string
+  /** An order, which one branch adopts: it takes none of the six steps. */
+  order?: { adopted: boolean }
+  /** The Legislature's name for a document that is not a bill, a resolve or
+   * an order ("Amendment"): it takes none of the steps either. */
+  recordedAs?: string
   latestAction?: { date: string | null; text: string }
 }
 
-/** "2025-09-16" for today in Massachusetts, for comparing history dates. */
-export function todayIso(now = new Date()): string {
-  return now.toLocaleDateString("en-CA", { timeZone: "America/New_York" })
+/** A bill as the tracker reads it. With its type, an order is told apart. */
+export type StagedBill = Pick<Bill, "id" | "history"> & {
+  content?: Pick<Bill["content"], "LegislationTypeName">
 }
 
+/** "2025-09-16" for today in Massachusetts, for comparing history dates. */
+export const todayIso = todayInMassachusetts
+
 export function billStage(
-  bill: Pick<Bill, "id" | "history">,
+  bill: StagedBill,
   today: string = todayIso()
 ): BillStage {
   const history = bill.history ?? []
-  const stands = whereItStands(history, bill.id)
+  const stands = whereItStands(history, bill.id, { today })
   const has = (k: string) =>
     stands.milestones.some(m => m.key === k && m.reached)
-  const heard = hearingDatesFromHistory(history).some(d => d <= today)
 
   const reached: boolean[] = [
     has("inCommittee"),
-    heard,
+    has("heard"),
     has("reportedOut"),
     has("passedFirst"),
     has("passedSecond"),
@@ -64,6 +77,7 @@ export function billStage(
   })
 
   const last = history[history.length - 1]
+  const type = bill.content?.LegislationTypeName
   const other: Branch = stands.origin === "House" ? "Senate" : "House"
   return {
     step,
@@ -74,6 +88,12 @@ export function billStage(
       stands.status?.key === "supersededBy" ? stands.status.billId : undefined,
     studyOrder:
       stands.status?.key === "sentToStudy" ? stands.status.billId : undefined,
+    order: isOrder(type)
+      ? { adopted: Boolean(whereAnOrderStands(history).adopted) }
+      : undefined,
+    // A bill read without its type is taken for a bill, as before.
+    recordedAs:
+      type && !isOrder(type) && !isBillOrResolve(type) ? type : undefined,
     latestAction: last
       ? { date: last.Date, text: oneLineActionText(last.Action) }
       : undefined

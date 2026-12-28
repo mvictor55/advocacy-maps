@@ -1,7 +1,12 @@
 import { BillHistory } from "components/db"
 import { isRollCall, parseRollCallLine, RollCall } from "./rollCalls"
 import { oneLineActionText } from "./v2/actionText"
+import { todayInMassachusetts } from "./v2/dates"
 import { isChamberCommittee } from "./v2/documentKind"
+import {
+  hearingDatesFromHistory,
+  hearingsFromHistory
+} from "./v2/hearingHistory"
 
 /**
  * "Where it stands": the milestones a bill's text has reached and what is
@@ -16,6 +21,7 @@ export type Branch = "House" | "Senate"
 export const MILESTONES = [
   "filed",
   "inCommittee",
+  "heard",
   "reportedOut",
   "passedFirst",
   "passedSecond",
@@ -74,6 +80,24 @@ export type WhereItStands = {
   /** The furthest milestone reached. */
   furthest: MilestoneKey
   status?: Status
+  /** The committee of one branch (House Ways and Means, say) the bill was
+   * first sent to after a joint committee had it: its second committee. */
+  secondCommittee?: {
+    committee: string
+    date: string | null
+    action: string
+    historyIndex: number
+  }
+}
+
+/** When the record is read, and what the page knows beside the history. */
+export type ReadAt = {
+  /** "2026-03-18": a hearing counts as held once its day has come. */
+  today?: string
+  /** The day of the bill's hearing from its hearing document, as
+   * "YYYY-MM-DD", where the page has one. The history's notices are read
+   * as well. */
+  hearingDate?: string
 }
 
 const ADOPTED = /^adopted|read and adopted|order adopted|^report accepted/i
@@ -93,6 +117,10 @@ const clean = (action: string) => oneLineActionText(action)
 
 const REFERRAL =
   /(?:referred|discharged) to the (?:special joint )?committee on\s+(.+?)(?:,|$)/i
+/** The committees of one branch whose names have a comma, where REFERRAL
+ * stops. */
+const NAMED_WITH_COMMA =
+  /(?:house|senate) steering, policy and scheduling|rules of the two branches, acting concurrently/i
 const REPORTED_OUT =
   /reported favorably|committee recommended ought to pass|^reported from the committee on|^new draft of|committee reported that the matter be placed/i
 const ENGROSSED = /passed to be engrossed|and engrossed\b/i
@@ -118,7 +146,8 @@ const RETURN_RESOLVED =
 
 export function whereItStands(
   history: BillHistory,
-  billId: string
+  billId: string,
+  { today = todayInMassachusetts(), hearingDate }: ReadAt = {}
 ): WhereItStands {
   const lines = history.map((h, i) => ({
     text: clean(h.Action),
@@ -162,6 +191,26 @@ export function whereItStands(
   }
   reached.set("filed", { key: "filed", reached: true })
 
+  // Heard once the day of a hearing has come: the latest such day among the
+  // notices still standing in the history and the hearing document's.
+  const held = [...hearingDatesFromHistory(history), hearingDate]
+    .filter((day): day is string => !!day && day <= today)
+    .sort()
+    .pop()
+  if (held) {
+    const notice = hearingsFromHistory(history)
+      .reverse()
+      .find(n => n.date === held)
+    reached.set("heard", {
+      key: "heard",
+      reached: true,
+      date: held,
+      action: notice?.action,
+      historyIndex: notice?.historyIndex
+    })
+  }
+
+  let secondCommittee: WhereItStands["secondCommittee"]
   const enactedBy = new Set<string>()
   let status: Status | undefined
   const setStatus = (s: Status) => {
@@ -173,9 +222,27 @@ export function whereItStands(
   for (const l of lines) {
     const t = l.text
     const referral = REFERRAL.exec(t)
-    if (referral && !isChamberCommittee(referral[1]))
+    if (referral && !isChamberCommittee(referral[1])) {
       set("inCommittee", l, { committee: referral[1].trim() })
+      secondCommittee = undefined
+    }
     if (REPORTED_OUT.test(t) && !ADVERSE.test(t)) set("reportedOut", l)
+    // A second committee follows a first: a bill sent straight to a
+    // committee of one branch, or held in Rules on its way in, has none.
+    // It is the first one the bill was sent to; the page's header names
+    // the committee that has the bill now.
+    if (
+      referral &&
+      !secondCommittee &&
+      isChamberCommittee(referral[1]) &&
+      (reached.has("inCommittee") || reached.has("reportedOut"))
+    )
+      secondCommittee = {
+        committee: (NAMED_WITH_COMMA.exec(t)?.[0] ?? referral[1]).trim(),
+        date: l.date,
+        action: t,
+        historyIndex: l.index
+      }
     if (ENGROSSED.test(t) && (l.branch === "House" || l.branch === "Senate")) {
       const key: MilestoneKey =
         l.branch === origin ? "passedFirst" : "passedSecond"
@@ -258,7 +325,7 @@ export function whereItStands(
   )
   const furthest =
     [...MILESTONES].reverse().find(k => reached.has(k)) ?? "filed"
-  return { origin, milestones, furthest, status }
+  return { origin, milestones, furthest, status, secondCommittee }
 }
 
 /** Which branch each floor milestone names, given the origin. */

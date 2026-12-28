@@ -189,7 +189,9 @@ describe("ThreadPage", () => {
     ).toBeInTheDocument()
     // Its title in full is under its name.
     expect(screen.getByText(new RegExp(TITLE))).toBeInTheDocument()
-    expect(screen.getByText("hearing.status.conference")).toBeInTheDocument()
+    expect(
+      screen.getByText("billStatus:named.wentToConference")
+    ).toBeInTheDocument()
     expect(
       screen.getByText(
         /thread\.heard \{"count":1,"bills":"S\.867","date":"May 12, 2025"\}/
@@ -233,7 +235,7 @@ describe("ThreadPage", () => {
       carriedBy: { ...thread.carriedBy, outcome: "study" as const }
     }
     render(<ThreadPage {...page({ thread: aside })} />)
-    expect(screen.getByText("hearing.status.study")).toBeInTheDocument()
+    expect(screen.getByText("billStatus:stage.study")).toBeInTheDocument()
     expect(screen.getByText(/thread\.your_aside/)).toBeInTheDocument()
   })
 
@@ -360,9 +362,11 @@ describe("ThreadPage", () => {
       screen.getByRole("checkbox", { name: "thread.path.wording" })
     )
     expect(steps.getAllByRole("listitem")).toHaveLength(12)
-    expect(steps.getByText("thread.kind.hearing_plain")).toBeInTheDocument()
+    expect(steps.getByText("billStatus:stage.heard")).toBeInTheDocument()
     expect(
-      steps.getByText('thread.kind.passed {"chamber":"thread.chamber.Senate"}')
+      steps.getByText(
+        'billStatus:named.passedBy {"chamber":"billStatus:chamber.Senate"}'
+      )
     ).toBeInTheDocument()
     expect(
       steps.getByText(/thread\.step\.tally \{"yeas":35,"nays":4\}/)

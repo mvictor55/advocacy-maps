@@ -32,17 +32,32 @@ describe("endIn", () => {
     expect(endIn("Bill reported favorably by committee")).toBeNull()
     expect(endIn(null)).toBeNull()
   })
+
+  it("reads a bill placed on file as set aside, as the bill's page does", () => {
+    expect(endIn("Placed on file")).toBe("onFile")
+    expect(standingOf("hearing", endIn("Placed on file"))).toBe("aside")
+    expect(statusWords("hearing", "onFile", false)).toBe(
+      "billStatus:stage.onFile"
+    )
+    // Only as the latest action, and not of something else placed on file.
+    expect(endIn("Report placed on file")).toBeNull()
+    // A vote counts for more: what a chamber passed is not set aside.
+    expect(standingOf("passedOne", "onFile")).toBe("passed")
+  })
 })
 
 describe("statusWords", () => {
   it("says what a session's end made of a proposal still waiting", () => {
-    expect(statusWords("hearing", null, false)).toBe("hearing.status.hearing")
-    expect(statusWords("hearing", null, true)).toBe(
-      "hearing.status_over.hearing"
+    expect(statusWords("hearing", null, false)).toBe("billStatus:waiting.heard")
+    expect(statusWords("hearing", null, true)).toBe("billStatus:over.heard")
+    expect(statusWords("filed", null, false)).toBe(
+      "billStatus:waiting.inCommittee"
     )
-    expect(statusWords("filed", null, true)).toBe("hearing.status_over.filed")
-    expect(statusWords("reported", "study", true)).toBe("hearing.status.study")
-    expect(statusWords("law", null, true)).toBe("hearing.status.law")
+    expect(statusWords("filed", null, true)).toBe("billStatus:over.inCommittee")
+    expect(statusWords("reported", "study", true)).toBe(
+      "billStatus:stage.study"
+    )
+    expect(statusWords("law", null, true)).toBe("billStatus:stage.law")
   })
 })
 
@@ -59,6 +74,20 @@ describe("endOf", () => {
     ).toBe("study")
     expect(
       endOf({ carriedBy: bill(null), heard: [bill("study"), bill(null)] })
+    ).toBeNull()
+  })
+
+  it("reads a bill placed on file from its latest action", () => {
+    const onFile = { outcome: null, latestAction: { action: "Placed on file" } }
+    expect(endOf({ carriedBy: onFile, heard: [bill(null)] })).toBe("onFile")
+    expect(endOf({ carriedBy: bill(null), heard: [onFile, onFile] })).toBe(
+      "onFile"
+    )
+    expect(endOf({ carriedBy: bill("advanced"), heard: [onFile] })).toBe(
+      "onFile"
+    )
+    expect(
+      endOf({ carriedBy: bill("advanced"), heard: [onFile, bill(null)] })
     ).toBeNull()
   })
 })

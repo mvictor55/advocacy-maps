@@ -7,10 +7,12 @@ import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
 import { PartOfThread } from "components/issues/PartOfThread"
+import { stageWords } from "components/bill/statusWords"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
 import { TestimonyFormPanel } from "components/publish"
 import { PageBanner } from "components/shared/PageBanner"
 import {
+  BILL_TRACKER_STAGES,
   currentBallotInitiativeCommittee,
   isCurrentCourt
 } from "functions/src/shared"
@@ -42,7 +44,13 @@ import {
   useBillUrlState
 } from "./useBillUrlState"
 import { usePhoneWidth } from "./usePhoneWidth"
-import { useStandsSummary } from "./WhereItStands"
+import {
+  hearingOnRecord,
+  useStandsSummary,
+  WhereItStandsPanel
+} from "./WhereItStands"
+import { documentKind } from "./documentKind"
+import { formatHistoryDate } from "./dates"
 import { formatBillId } from "components/formatting"
 import { courtOrdinal } from "components/lobbying/sessions"
 
@@ -135,7 +143,12 @@ function BillPageBody({
   const { t } = useTranslation(["common", "billPage"])
   const flags = useFlags()
   const isPendingUpgrade = useAuth().claims?.role === "pendingUpgrade"
-  const summary = useStandsSummary(bill)
+  const { hearings, loading: hearingsLoading } = useBillHearings(
+    bill.hearingIds,
+    bill.court
+  )
+  const { hasHearing, hearingIso } = hearingOnRecord(bill, hearings)
+  const summary = useStandsSummary(bill, hearingIso)
   // The shared layout sets a generic title first; this one, rendered later,
   // replaces it in the browser. Link-preview tags would need the layout to
   // render on the server, so they are not set here.
@@ -158,10 +171,6 @@ function BillPageBody({
     [bill.history]
   )
   const lobbying = useBillLobbying()
-  const { hearings, loading: hearingsLoading } = useBillHearings(
-    bill.hearingIds,
-    bill.court
-  )
   // Hearing documents when the bill has them (those from the bill's own
   // session, once loaded); otherwise the dates still standing in the
   // history's hearing notices (earlier sessions).
@@ -185,6 +194,9 @@ function BillPageBody({
   const layout: BillLayout =
     flags.billPageJumpLinks && phone ? "sections" : "tabs"
   const long = layout === "sections"
+  // One tracker (the `oneBillTracker` flag): "Where it stands" alone. A
+  // document it has no steps for, an amendment say, keeps the Bill Tracker.
+  const oneTracker = flags.oneBillTracker && documentKind(bill) !== "other"
 
   const tabs: TabSpec[] = [
     { key: "overview" },
@@ -306,11 +318,36 @@ function BillPageBody({
               <BriefLink court={bill.court} billId={bill.id} className="mt-4" />
             </div>
           )}
-          {flags.billTracker && (
-            <div style={{ gridArea: "tracker" }}>
-              <BillTrackerConnectedView bill={bill} className="mt-4" />
-            </div>
-          )}
+          {oneTracker
+            ? // "Where it stands" is the page's one tracker. The Overview has
+              // it; beside the other tabs it takes the Bill Tracker's place,
+              // so the steps stay in view on every tab as they were.
+              !long &&
+              tab !== "overview" && (
+                <div style={{ gridArea: "tracker" }} className="mt-4">
+                  <WhereItStandsPanel
+                    bill={bill}
+                    hasHearing={hasHearing}
+                    hearingDate={
+                      hearingIso ? formatHistoryDate(hearingIso) : undefined
+                    }
+                    hearingIso={hearingIso}
+                  />
+                </div>
+              )
+            : flags.billTracker && (
+                <div style={{ gridArea: "tracker" }}>
+                  {/* The tracker's own stages, in the words the rest of the
+                    page uses for where a bill stands. */}
+                  <BillTrackerConnectedView
+                    bill={bill}
+                    className="mt-4"
+                    stageName={stage =>
+                      t(stageWords(BILL_TRACKER_STAGES[stage]))
+                    }
+                  />
+                </div>
+              )}
         </Layout>
       </Page>
     </BillLayoutContext.Provider>

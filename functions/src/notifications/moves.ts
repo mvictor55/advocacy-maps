@@ -3,7 +3,9 @@ import {
   groupName,
   groupPath,
   groupThrough,
-  isCurrentCourt
+  isCurrentCourt,
+  readStep,
+  stepWords
 } from "../shared"
 import {
   BillChangeDigest,
@@ -65,9 +67,11 @@ function stepsOf(moves: BillMove[]): MovedStep[] {
     )
     .map(same => {
       const sorted = [...same].sort(inOrder)
+      const read = readStep(same[0].bodyText, same[0].subheader)
       return {
         branch: same[0].subheader,
         action: same[0].bodyText.trim(),
+        words: read && stepWords(read),
         bills: sorted.slice(0, BILLS_SHOWN).map(move => ({
           billId: move.billId,
           billCourt: move.court,

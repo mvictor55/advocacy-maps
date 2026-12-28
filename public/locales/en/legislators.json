@@ -281,25 +281,9 @@
     },
     "bills": {
       "latestAction": "Latest action, {{date}}: “{{action}}”",
-      "continuedAs": "Redrafted; continues as {{bill}}",
-      "stageNote": "“Where it stands” is read automatically from the bill’s history on malegislature.gov, and the latest action is quoted as written there. A bill that was redrafted under a new number may look stalled here while its new version moves ahead.",
-      "status": {
-        "sentToStudy": "Sent to study {{bill}}",
-        "adverseReport": "Reported adversely (ought not to pass)",
-        "placedOnFile": "Placed on file",
-        "vetoed": "Vetoed by the Governor",
-        "deadAtDissolution": "No further action taken this session",
-        "inConference": "In a conference committee"
-      }
+      "stageNote": "“Where it stands” is read automatically from the bill’s history on malegislature.gov, and the latest action is quoted as written there. A bill that was redrafted under a new number may look stalled here while its new version moves ahead."
     },
     "stage": {
-      "filed": "Filed",
-      "referred": "Referred to committee",
-      "heard": "Heard in committee",
-      "reported": "Reported by committee",
-      "passedFirst": "Passed the {{first}}",
-      "passedSecond": "Passed the {{second}}",
-      "law": "Signed into law",
       "aria": "Step {{step}} of {{total}}: {{label}}"
     },
     "votes": {
