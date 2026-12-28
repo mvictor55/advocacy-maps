@@ -11,9 +11,27 @@ export interface Notification {
   billName: string
 }
 
+/** What a committee did with a bill, by a line just added to its history
+ * (billChanges.ts, billNews.ts). */
+export type BillChangeNews = {
+  kind: BillChangeKind
+  /** The Legislature's line, as plain text, and who acted: "House",
+   * "Senate" or "Joint". */
+  action: string
+  branch: string
+  /** The number that carries the bill on, where it has a new one, and its
+   * title where MAPLE had it. */
+  newBillId: string | null
+  newBillTitle: string | null
+}
+
 export type BillHistoryUpdateNotification = Notification & {
   type: "bill"
   billHistory: BillHistory
+  /** What a committee did, among the lines just added; null where they say
+   * nothing of the kind. Read only where the switch for what followers are
+   * sent is on (environment.ts). */
+  change?: BillChangeNews | null
 }
 
 /** The testimony a cosign cosigns, as it read when the cosign was published,
@@ -81,6 +99,8 @@ export interface BillHistoryUpdateNotificationFields {
     /** Whether the bill is an initiative petition, whose record reads
      * differently (shared/initiativePetition.ts). */
     isPetition?: boolean
+    /** Set where the line says what a committee did with the bill. */
+    billChange?: Omit<BillChangeNews, "action" | "branch"> | null
     timestamp: FirebaseFirestore.Timestamp
     type: string
     isBillMatch: boolean
@@ -155,32 +175,6 @@ export interface NewNumbersNotificationFields {
     /** The first few numbers it moved to, and how many there were. */
     bills: { id: string; title: string }[]
     billCount: number
-    timestamp: FirebaseFirestore.Timestamp
-    delivered: boolean
-  }
-  createdAt: FirebaseFirestore.Timestamp
-}
-
-/** News for a person with published testimony on a bill
- * (alertTestifiersOfBillChanges.ts): a committee changed it. */
-export interface BillChangeNotificationFields {
-  uid: string
-  notification: {
-    type: "billChange"
-    /** What happened to the bill (billChanges.ts). */
-    billChange: BillChangeKind
-    /** The bill's title. */
-    header: string
-    billId: string
-    court: string
-    /** Who acted: "House", "Senate" or "Joint". */
-    subheader: string
-    /** The Legislature's line. */
-    bodyText: string
-    /** The number that carries the bill on, where it has a new one, and its
-     * title where MAPLE had it. */
-    newBillId: string | null
-    newBillTitle: string | null
     timestamp: FirebaseFirestore.Timestamp
     delivered: boolean
   }

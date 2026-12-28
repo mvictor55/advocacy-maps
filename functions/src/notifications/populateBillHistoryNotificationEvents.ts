@@ -6,7 +6,9 @@
 // Import necessary Firebase modules
 import { onDocumentWritten } from "firebase-functions/v2/firestore"
 import { getFirestore } from "firebase-admin/firestore"
+import { issueUpdatesEnabled } from "../environment"
 import { Timestamp } from "../firebase"
+import { changeOf } from "./billNews"
 import { BillHistoryUpdateNotification } from "./types"
 
 // Get a reference to the Firestore database
@@ -29,6 +31,9 @@ export const populateBillHistoryNotificationEvents = onDocumentWritten(
 
     const { court } = event.params
 
+    // What a committee did, where the added lines say (billNews.ts)
+    let change: BillHistoryUpdateNotification["change"] = null
+
     // Create a notification event
     const createNotificationEvent = async (
       data: FirebaseFirestore.DocumentData
@@ -39,6 +44,7 @@ export const populateBillHistoryNotificationEvents = onDocumentWritten(
         billId: data?.id,
         billName: data?.content.Title,
         billHistory: data?.history,
+        change,
         updateTime: Timestamp.now()
       }
 
@@ -75,6 +81,19 @@ export const populateBillHistoryNotificationEvents = onDocumentWritten(
       return
     }
 
+    if (issueUpdatesEnabled() && oldData && newData)
+      change = await changeOf(
+        court,
+        event.params.billId,
+        oldData,
+        newData,
+        new Date()
+      ).catch(error => {
+        // Unread, followers still get the line itself.
+        console.error(`Could not read the change to ${newData.id}`, error)
+        return null
+      })
+
     const notificationEventSnapshot = await db
       .collection("/notificationEvents")
       .where("type", "==", "bill")
@@ -98,6 +117,7 @@ export const populateBillHistoryNotificationEvents = onDocumentWritten(
           .doc(notificationEventId)
           .update({
             billHistory: newData?.history,
+            change,
             updateTime: Timestamp.now()
           })
       }

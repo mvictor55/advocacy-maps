@@ -7,9 +7,11 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore"
 import { getFirestore } from "firebase-admin/firestore"
 import { Timestamp } from "../firebase"
+import { plainAction } from "./billChanges"
 import {
   BallotQuestionUpdateNotification,
   BallotQuestionUpdateNotificationFields,
+  BillChangeNews,
   BillHistoryUpdateNotification,
   BillHistoryUpdateNotificationFields,
   TestimonySubmissionNotification,
@@ -20,6 +22,42 @@ import { isInitiativePetition } from "../shared"
 
 // Get a reference to the Firestore database
 const db = getFirestore()
+
+const changeFields = ({ kind, newBillId, newBillTitle }: BillChangeNews) => ({
+  kind,
+  newBillId,
+  newBillTitle
+})
+
+/**
+ * What the followers of a topic are told of an event: one notice, or for a
+ * bill, two where a committee's news is not the last of the lines added. The
+ * last line alone would leave it out.
+ */
+export const noticesOf = (
+  entity:
+    | BillHistoryUpdateNotification
+    | TestimonySubmissionNotification
+    | BallotQuestionUpdateNotification
+) => {
+  const notice = createNotificationFields(entity)
+  if (entity.type !== "bill" || !entity.change) return [notice]
+  const latest = notice as BillHistoryUpdateNotificationFields
+  if (latest.notification.billChange) return [notice]
+  const { action, branch } = entity.change
+  const news: BillHistoryUpdateNotificationFields = {
+    ...latest,
+    notification: {
+      ...latest.notification,
+      bodyText: action,
+      subheader: branch,
+      billChange: changeFields(entity.change),
+      // Just before the line that came after it.
+      timestamp: Timestamp.fromMillis(entity.updateTime.toMillis() - 1)
+    }
+  }
+  return [news, notice]
+}
 
 const createNotificationFields = (
   entity:
@@ -49,6 +87,10 @@ const createNotificationFields = (
           isPetition: isInitiativePetition(
             entity.billHistory.map(h => h.Action)
           ),
+          billChange:
+            entity.change?.action === plainAction(lastHistoryAction.Action)
+              ? changeFields(entity.change)
+              : null,
           timestamp: entity.updateTime,
           type: "bill",
           isBillMatch: false,
@@ -137,7 +179,7 @@ export const publishNotifications = onDocumentWritten(
         | TestimonySubmissionNotification
         | BallotQuestionUpdateNotification
     ) => {
-      const notificationFields = createNotificationFields(topic)
+      const notices = noticesOf(topic)
 
       const topicNames =
         topic.type === "bill"
@@ -165,7 +207,7 @@ export const publishNotifications = onDocumentWritten(
         .where("topicName", "in", topicNames)
         .get()
 
-      const users: { [uid: string]: any } = {}
+      const users: { [uid: string]: any[] } = {}
 
       // Iterate through the topicNameSnapshots and set the notifications
       topicNameSnapshot.forEach(subscription => {
@@ -174,49 +216,49 @@ export const publishNotifications = onDocumentWritten(
         // Initialize user notification fields if they don't exist
         const initializeUserNotification = (uid: string) => {
           if (!users[uid]) {
-            users[uid] = cloneDeep(notificationFields)
-            users[uid].uid = uid
+            users[uid] = cloneDeep(notices).map(notice => ({ ...notice, uid }))
           }
+        }
+        const match = (how: string) => {
+          initializeUserNotification(uid)
+          for (const { notification } of users[uid]) notification[how] = true
         }
 
         // If the topic is a testimony and the user is not the author of the testimony
         if (topic.type === "testimony" && topic.userId !== uid) {
-          initializeUserNotification(uid)
           if (type === "testimony") {
-            users[uid].notification.isUserMatch = true
+            match("isUserMatch")
           } else if (type === "ballotQuestion") {
-            users[uid].notification.isBallotQuestionMatch = true
+            match("isBallotQuestionMatch")
           } else if (type === "conference") {
-            users[uid].notification.isConferenceMatch = true
+            match("isConferenceMatch")
           } else {
-            users[uid].notification.isBillMatch = true
+            match("isBillMatch")
           }
         }
 
         // If the topic is a bill
-        if (topic.type === "bill") {
-          initializeUserNotification(uid)
-          users[uid].notification["isBillMatch"] = true
-        }
+        if (topic.type === "bill") match("isBillMatch")
 
-        if (topic.type === "ballotQuestion") {
-          initializeUserNotification(uid)
-          users[uid].notification.isBallotQuestionMatch = true
-        }
+        if (topic.type === "ballotQuestion") match("isBallotQuestionMatch")
       })
 
       // Iterate through users and set the notifications
-      Object.values(users).forEach(user => {
-        const { uid } = user
-        console.log(
-          `Pushing notifications to users/${uid}/userNotificationFeed`
-        )
-        // Get a reference to the new notification document
-        const docRef = db.collection(`users/${uid}/userNotificationFeed`).doc()
+      Object.values(users)
+        .flat()
+        .forEach(user => {
+          const { uid } = user
+          console.log(
+            `Pushing notifications to users/${uid}/userNotificationFeed`
+          )
+          // Get a reference to the new notification document
+          const docRef = db
+            .collection(`users/${uid}/userNotificationFeed`)
+            .doc()
 
-        // Add the write operation to the batch
-        batch.set(docRef, user)
-      })
+          // Add the write operation to the batch
+          batch.set(docRef, user)
+        })
     }
 
     await handleNotifications(topic)

@@ -61,6 +61,9 @@ export type MovedStep = {
   /** The step in the words the site uses for where a bill stands
    * (shared/billStatus.ts); null where the line is not such a step. */
   words: string | null
+  /** The number that carries its bills on, for a step that gave them a new
+   * one, and its title where MAPLE had it. */
+  newBill: { billId: string; billCourt: string; billName: string | null } | null
   bills: { billId: string; billCourt: string; billName: string }[]
   moreBills: number
 }
@@ -92,22 +95,6 @@ export type NewNumbersDigest = {
   moreBills: number
   /** How many numbers there were, shown or not. */
   billCount: number
-}
-/** A bill the reader testified on that a committee changed
- * (billChanges.ts). One of newNumber, favorable, adverse and study is set. */
-export type BillChangeDigest = {
-  billId: string
-  billCourt: string
-  billName: string
-  /** The Legislature's line. */
-  action: string
-  /** The number that carries the bill on. */
-  newNumber: { billId: string; billName: string | null } | null
-  favorable: boolean
-  adverse: boolean
-  study: boolean
-  /** Whether testimony can still be given in the bill's session. */
-  open: boolean
 }
 /** Testimony the reader cosigned whose author has edited it
  * (cosignedEditDigest.ts). One of kept, changed and returned is set. */
@@ -149,9 +136,6 @@ export type NotificationEmailDigest = {
   numMoreMoves: number
   subIssues: SubIssueNewsDigest[]
   newNumbers: NewNumbersDigest[]
-  billChanges: BillChangeDigest[] // cap of 6
-  /** The changes past the cap. */
-  numMoreBillChanges: number
   cosignedEdits: CosignedEditDigest[] // cap of 6
   /** The testimony past the cap. */
   numMoreCosignedEdits: number

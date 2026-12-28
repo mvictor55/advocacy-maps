@@ -72,36 +72,27 @@ The following cloud functions are involved in the notification process:
    - Then (`updateProposalFollowers.ts`) follows, for the followers of a proposal or a hearing, the new bill numbers it moved to, and tells them once.
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.
 
-6. **alertTestifiersOfBillChanges**:
-
-   - Runs when a bill is written. Tells each person with published testimony on the bill when a committee changes it, with one notification in their `userNotificationFeed` (type `billChange`), which `deliverNotifications` reports in their next digest under "Bills You Testified On".
-   - Does nothing unless `BILL_CHANGE_ALERTS=on` is set for the project. See [Alerts for people who testified](#alerts-for-people-who-testified) below.
-
-7. **tellCosignersOfEdits**:
+6. **tellCosignersOfEdits**:
    - Runs when published testimony is written. Gives each person who cosigned testimony on a bill one notification in their `userNotificationFeed` (type `cosignedEdit`) when its author publishes an edit, which `deliverNotifications` reports in their next digest under "Testimony You Co-Signed". Written under `cosignedEdit-<testimony>-<version>`, so an edit is told once.
    - Does nothing unless `BILL_COSIGNS=on` is set for the project. See section 9 of `docs/cosign-feature-spec.md`.
 
-### Alerts for people who testified
+### What a committee did with a bill
 
-A person who published testimony on a bill is told when a committee changes it. The change is read from the lines the Legislature adds to the bill's history (`billChanges.ts`), with the readings the issue pages use (`functions/src/shared/lineage.ts` and `outcome.ts`):
+A bill's followers are told when a committee changes it. The change is read from the lines the Legislature adds to the bill's history (`billChanges.ts`, `billNews.ts`), with the readings the issue pages use (`functions/src/shared/lineage.ts` and `outcome.ts`):
 
-| Change      | What the history says                                                                                                                                                       |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `newNumber` | The bill is carried on by another number: "Accompanied a new draft, see H4746", "Accompanied S857", "New draft substituted, see S3116", "Reprinted, as amended, see S2619". |
-| `favorable` | "Bill reported favorably by committee…", "Committee recommended ought to pass…".                                                                                            |
-| `adverse`   | "Bill reported adversely by committee", "Committee recommended ought NOT to pass…".                                                                                         |
-| `study`     | "Accompanied a study order, see H4678", as the bill's latest line. Also a bill sent on to a number that MAPLE has as a study order.                                         |
+| Change      | What the history says                                                                                                                                                       | In the email                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `newNumber` | The bill is carried on by another number: "Accompanied a new draft, see H4746", "Accompanied S857", "New draft substituted, see S3116", "Reprinted, as amended, see S2619". | "Continues as H.4746", which opens it |
+| `favorable` | "Bill reported favorably by committee…", "Committee recommended ought to pass…".                                                                                            | "Advanced by a committee"             |
+| `adverse`   | "Bill reported adversely by committee", "Committee recommended ought NOT to pass…".                                                                                         | "A committee recommended against it"  |
+| `study`     | "Accompanied a study order, see H4678", as the bill's latest line. Also a bill sent on to a number that MAPLE has as a study order.                                         | "Sent to study"                       |
 
-Any other line is no change. Where one write adds several, the alert is for the first kind in the table's order.
+- **Where it goes.** On the `bill` notification each follower already gets, as `billChange`. The site's card then says it in a sentence, and links to the new number; the digest puts it under "What Moved".
+- **When other lines come with it.** The notification quotes the last line added. Where the committee's line is not the last, followers get one notification for each, so the news is not lost behind a formality. The digest likewise gives a bill's latest step and what a committee did with it before that.
+- **Nothing old.** Only lines added to a history MAPLE already had are read, and none dated more than 30 days ago.
+- **The switch** is `ISSUE_UPDATES` (`issueUpdatesEnabled` in `functions/src/environment.ts`). Off, a follower gets the last line alone, as before.
 
-- **Who is told.** Everyone with published testimony on the bill itself (a cosign counts; testimony on a ballot question or a committee of conference does not), once each. Someone who follows the bill is left out, because they get its news as a follower.
-- **Once.** Each alert is written under the name `billChange-<court>-<bill>-<change>`, where the change is the new number or the kind of report and its day, so a second write of the same news creates nothing.
-- **Nothing from before the switch was on.** Only lines added to a history that MAPLE already had are read. A bill read for the first time, a history that comes back after a day it could not be read (it is written empty that day), a line that was only reworded, and a line dated more than 30 days ago all tell nobody anything.
-- **Notification settings.** The alert shows in the person's notifications on the site. Email goes only through the digest, so someone with emails off gets none, and everyone else gets it at their own frequency.
-
-The switch is `BILL_CHANGE_ALERTS` (`billChangeAlertsEnabled` in `functions/src/environment.ts`), set per project in `functions/.env.<project>`: `on` for development and the local emulators, `off` for production. With any value but `on` the function reads and writes nothing and the digest does not ask for these notifications.
-
-**To turn it on:** change `BILL_CHANGE_ALERTS=off` to `BILL_CHANGE_ALERTS=on` in `functions/.env.digital-testimony-prod`, and merge that. It takes effect with the next production release. Turn `ISSUE_UPDATES` on at the same time or before: it is what sends a bill's news by email to the people who follow the bill, who are left out of these alerts.
+People who testify on a bill follow its proposal by a box on the last step of testifying (`components/publish/FollowOnTestify.tsx`, the website's `followOnTestify` flag), so this is how they hear of it too. They have no separate alert.
 
 ### Database Collections
 

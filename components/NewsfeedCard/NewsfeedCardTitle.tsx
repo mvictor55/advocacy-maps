@@ -90,11 +90,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           subIssue={subIssue}
           type={type}
         />
-        {isNewsfeed &&
-        !subIssue &&
-        !newNumbers &&
-        !cosignedEdit &&
-        type !== "billChange" ? (
+        {isNewsfeed && !subIssue && !newNumbers && !cosignedEdit ? (
           <CardTitleFollowing
             billId={billId}
             conferenceName={conferenceName}
@@ -132,7 +128,6 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
         </div>
       )
     case "bill":
-    case "billChange":
     case "subIssue":
     case "newNumbers":
       return (
@@ -242,20 +237,6 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
             </CardBootstrap.Title>
           )}
         </>
-      )
-    // A bill the reader testified on, by its number and its title.
-    case "billChange":
-      return (
-        <CardBootstrap.Title
-          className={`align-items-start fs-6 lh-sm mb-1 text-secondary`}
-        >
-          {billId && (
-            <Internal href={`/bills/${court}/${billId}`}>
-              <strong>{formatBillId(billId)}</strong>
-            </Internal>
-          )}{" "}
-          {shortTitle(header ?? "")}
-        </CardBootstrap.Title>
       )
     default:
       return (

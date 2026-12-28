@@ -1,7 +1,6 @@
 import * as fs from "fs"
 import * as path from "path"
 import {
-  billChangeAlertsEnabled,
   billIssuesEnabled,
   issueUpdatesEnabled,
   transcriptSegmentsEnabled
@@ -40,37 +39,6 @@ describe("issueUpdatesEnabled", () => {
     // turn it on, and this line changes with it.
     expect(deployedWith("digital-testimony-prod", "ISSUE_UPDATES")).toBe("off")
     expect(deployedWith("digital-testimony-dev", "ISSUE_UPDATES")).toBe("on")
-  })
-})
-
-describe("billChangeAlertsEnabled", () => {
-  const original = process.env.BILL_CHANGE_ALERTS
-  afterEach(() => {
-    if (original === undefined) delete process.env.BILL_CHANGE_ALERTS
-    else process.env.BILL_CHANGE_ALERTS = original
-  })
-
-  it("is off unless the project says on", () => {
-    delete process.env.BILL_CHANGE_ALERTS
-    expect(billChangeAlertsEnabled()).toBe(false)
-    for (const value of ["", "off", "true", "1", "ON", " on"]) {
-      process.env.BILL_CHANGE_ALERTS = value
-      expect(billChangeAlertsEnabled()).toBe(false)
-    }
-    process.env.BILL_CHANGE_ALERTS = "on"
-    expect(billChangeAlertsEnabled()).toBe(true)
-  })
-
-  it("is set for each project that is deployed", () => {
-    // Production stays off until launch: the notifications README says how
-    // to turn it on, and this line changes with it.
-    expect(deployedWith("digital-testimony-prod", "BILL_CHANGE_ALERTS")).toBe(
-      "off"
-    )
-    expect(deployedWith("digital-testimony-dev", "BILL_CHANGE_ALERTS")).toBe(
-      "on"
-    )
-    expect(deployedWith("demo-dtp", "BILL_CHANGE_ALERTS")).toBe("on")
   })
 })
 

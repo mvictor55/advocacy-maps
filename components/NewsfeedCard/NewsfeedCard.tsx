@@ -30,8 +30,8 @@ export const NewsfeedCard = (props: {
   authorUid?: string
   ballotQuestionId?: string
   ballotStatus?: string
-  /** Set on news of a bill the reader testified on. */
-  billChange?: BillChangeNews
+  /** Set where a committee did something with the bill. */
+  billChange?: BillChangeNews | null
   billId?: string
   bodyText: string
   conferenceId?: string | null
@@ -111,6 +111,7 @@ export const NewsfeedCard = (props: {
     body = (
       <NewsfeedBillChangeCardBody
         billId={props.billId ?? ""}
+        billText={props.header}
         court={Number(props.court)}
         news={props.billChange}
         text={props.bodyText}

@@ -1,7 +1,6 @@
 import ballotQuestion from "./ballotQuestions/ballotQuestion.handlebars"
 import ballotQuestions from "./ballotQuestions/ballotQuestions.handlebars"
 import bill from "./bills/bill.handlebars"
-import billChanges from "./moves/billChanges.handlebars"
 import bills from "./bills/bills.handlebars"
 import conference from "./conferences/conference.handlebars"
 import conferenceItem from "./users/conferenceItem.handlebars"
@@ -22,7 +21,6 @@ export const partials = {
   ballotQuestion,
   ballotQuestions,
   bill,
-  billChanges,
   bills,
   conference,
   conferenceItem,

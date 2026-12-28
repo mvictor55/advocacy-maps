@@ -552,13 +552,12 @@ with the next production release, which deploys the functions with that file.
 From the next morning, everyone who follows a bill and gets digests is told
 which of their bills moved. To stop it again, change it back and release.
 
-A second setting, `BILL_CHANGE_ALERTS`, is for the alerts to people who
-testified on a bill that a committee then changed. It is set in the same files
-with the same values, and `functions/src/notifications/README.md` says what it
-covers and how to turn it on.
+With the switch on, a bill's followers are also told in plain words what a
+committee did with it, in their notifications on the site and in the digest:
+`functions/src/notifications/README.md` says what is read.
 
-The switch does not change the newsfeed on the site, which already lists the
-bills that moved, or the follow buttons, which are behind the `issuePages`
+The switch changes nothing else in the newsfeed on the site, which already
+lists the bills that moved, or the follow buttons, which are behind the `issuePages`
 flag.
 
 ### Initiative petitions

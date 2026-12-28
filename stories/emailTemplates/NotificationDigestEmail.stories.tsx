@@ -2,7 +2,6 @@ import { Meta, StoryObj } from "@storybook/react"
 import digestEmail from "functions/src/email/digestEmail.handlebars"
 import { EmailTemplateRenderer } from "./EmailTemplateRenderer"
 import {
-  BillChangeDigest,
   CosignedEditDigest,
   BillDigest,
   BillResult,
@@ -192,6 +191,7 @@ const moves: MovesDigest[] = [
         branch: "House",
         action: "Accompanied a study order, see H9999",
         words: "Sent to study",
+        newBill: null,
         bills: bills.slice(0, 3).map(movedBill),
         moreBills: 11
       },
@@ -200,6 +200,7 @@ const moves: MovesDigest[] = [
         action:
           "Bill reported favorably by committee and referred to the committee on House Ways and Means",
         words: "Advanced by a committee",
+        newBill: null,
         bills: bills.slice(3, 4).map(movedBill),
         moreBills: 0
       }
@@ -209,12 +210,25 @@ const moves: MovesDigest[] = [
   {
     name: null,
     url: null,
-    billCount: 1,
+    billCount: 2,
     steps: [
+      {
+        branch: "House",
+        action: "Accompanied a new draft, see H9001",
+        words: "Continues as H.9001",
+        newBill: {
+          billId: "H9001",
+          billCourt: "194",
+          billName: "An Act relative to career and academic plans"
+        },
+        bills: bills.slice(4, 5).map(movedBill),
+        moreBills: 0
+      },
       {
         branch: "Senate",
         action: "Passed to be engrossed",
         words: "Passed the Senate",
+        newBill: null,
         bills: bills.slice(4).map(movedBill),
         moreBills: 0
       }
@@ -248,39 +262,6 @@ const newNumbers: NewNumbersDigest[] = [
     moreBills: 2,
     billCount: 5
   }
-]
-
-const billChanges: BillChangeDigest[] = [
-  {
-    billId: "H9005",
-    billCourt: "194",
-    billName: "An Act to expand the use of career and academic plans",
-    action: "Accompanied a new draft, see H9001",
-    newNumber: {
-      billId: "H9001",
-      billName: "An Act relative to career and academic plans"
-    },
-    favorable: false,
-    adverse: false,
-    study: false,
-    open: true
-  },
-  ...(["favorable", "adverse", "study"] as const).map((kind, i) => ({
-    billId: `S900${6 + i}`,
-    billCourt: "194",
-    billName: "An Act relative to voter registration",
-    action: {
-      favorable:
-        "Bill reported favorably by committee and referred to the committee on Senate Ways and Means",
-      adverse: "Committee recommended ought NOT to pass",
-      study: "Accompanied a study order, see S9010"
-    }[kind],
-    newNumber: null,
-    favorable: kind === "favorable",
-    adverse: kind === "adverse",
-    study: kind === "study",
-    open: true
-  }))
 ]
 
 const cosignedEdits: CosignedEditDigest[] = [
@@ -340,8 +321,6 @@ const generateTestData = (
     numMoreMoves: 0,
     subIssues: [],
     newNumbers: [],
-    billChanges: [],
-    numMoreBillChanges: 0,
     cosignedEdits: [],
     numMoreCosignedEdits: 0
   }
@@ -376,15 +355,9 @@ export const OnlyConferences: Story = createDigestStory(
 export const BillsThatMoved: Story = createDigestStory({
   ...generateTestData("Weekly", 0, 0),
   moves,
-  numBillsMoved: 16,
+  numBillsMoved: 17,
   subIssues: subIssueNews,
   newNumbers
-})
-
-export const BillsYouTestifiedOn: Story = createDigestStory({
-  ...generateTestData("Weekly", 0, 0),
-  billChanges,
-  numMoreBillChanges: 2
 })
 
 export const TestimonyYouCosigned: Story = createDigestStory({
