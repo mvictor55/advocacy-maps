@@ -619,6 +619,40 @@ describe("buildDigestData — bills that moved", () => {
     expect(result.numBillsWithNewTestimony).toBe(0)
   })
 
+  it("says what a vote made of an initiative petition, and not that filing it away ended it", async () => {
+    const onFile = "Placed on file"
+    setup(
+      [
+        { ...move("H1", onFile, "2025-02-25"), isPetition: true },
+        move("H2", onFile, "2025-02-26"),
+        {
+          ...move(
+            "H10",
+            "Approved by people at state election, Chapter 282 of the Acts of 2026",
+            "2025-02-27"
+          ),
+          subheader: "Joint",
+          isPetition: true
+        }
+      ],
+      [homeInsurance]
+    )
+
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+
+    // The two placed on file are two steps: they do not mean the same.
+    expect(
+      result.moves[0].steps.map(({ words, bills }) => [
+        bills.map(b => b.billId),
+        words
+      ])
+    ).toEqual([
+      [["H10"], "Became law"],
+      [["H2"], "Placed on file"],
+      [["H1"], "Not enacted by the Legislature; can still go to the voters"]
+    ])
+  })
+
   it("gives a bill that moved twice its latest step", async () => {
     setup(
       [
