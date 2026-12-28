@@ -45,6 +45,9 @@ export type ConferenceDigest = {
 export type MovedStep = {
   branch: string
   action: string
+  /** The step in the words the site uses for where a bill stands
+   * (shared/billStatus.ts); null where the line is not such a step. */
+  words: string | null
   bills: { billId: string; billCourt: string; billName: string }[]
   moreBills: number
 }

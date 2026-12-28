@@ -45,10 +45,18 @@ export function isChamberCommittee(name: string): boolean {
   return CHAMBER_COMMITTEE.test(name.trim())
 }
 
+/** An Order or Extension Order, by the Legislature's name for the type. */
+export const isOrder = (legislationType: string | undefined) =>
+  /^(extension )?order$/i.test(legislationType ?? "")
+
+/** A Bill or a Resolve, which take the steps from committee to law. */
+export const isBillOrResolve = (legislationType: string | undefined) =>
+  /^(bill|resolve)$/i.test(legislationType ?? "")
+
 export function documentKind(bill: Bill): DocumentKind {
   const type = bill.content?.LegislationTypeName ?? ""
-  if (/^(extension )?order$/i.test(type)) return "order"
-  if (!/^(bill|resolve)$/i.test(type)) return "other"
+  if (isOrder(type)) return "order"
+  if (!isBillOrResolve(type)) return "other"
   if (draftOrigin(bill.history)) return "committeeDocument"
 
   const first = bill.history[0]

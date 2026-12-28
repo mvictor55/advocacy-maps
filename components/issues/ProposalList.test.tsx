@@ -73,7 +73,9 @@ describe("ProposalList", () => {
 
   it("narrows a long list by where the proposals stand", () => {
     show([...many(12), proposal(50, { stage: "law" })])
-    fireEvent.click(screen.getByRole("button", { name: /standing\.law/ }))
+    fireEvent.click(
+      screen.getByRole("button", { name: /billStatus:group\.law/ })
+    )
     expect(rows().map(a => a.textContent)).toEqual(["Pond 50"])
     expect(screen.getByText(/list\.means\.law/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "list.clear" }))
@@ -90,7 +92,9 @@ describe("ProposalList", () => {
 
   it("offers no standing that nothing is at", () => {
     show([...many(12), proposal(50, { stage: "reported" })])
-    expect(screen.getByRole("button", { name: /standing\.law/ })).toBeDisabled()
+    expect(
+      screen.getByRole("button", { name: /billStatus:group\.law/ })
+    ).toBeDisabled()
   })
 
   it("opens on statewide proposals, and keeps the local ones a tap away", () => {
@@ -133,13 +137,15 @@ describe("ProposalList", () => {
   it("opens a proposal no committee has heard on its bill's page", () => {
     show([proposal(7, { hearingId: null, hearings: [], stage: "filed" })])
     expect(rows()[0]).toHaveAttribute("href", "/bills/194/H7")
-    expect(screen.getByText("hearing.status.filed")).toBeInTheDocument()
+    expect(
+      screen.getByText("billStatus:waiting.inCommittee")
+    ).toBeInTheDocument()
   })
 
   it("says what is left undecided when the session ends never was decided", () => {
     clock.mockReturnValue(after)
     show([...many(12), proposal(50, { stage: "law" })])
-    expect(screen.getAllByText("hearing.status_over.hearing")).toHaveLength(12)
+    expect(screen.getAllByText("billStatus:over.heard")).toHaveLength(12)
     fireEvent.click(screen.getByRole("button", { name: /over\.waiting/ }))
     expect(screen.getByText(/list\.means_over\.waiting/)).toBeInTheDocument()
   })

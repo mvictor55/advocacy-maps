@@ -41,6 +41,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       ...query.data,
       ...(await serverSideTranslations(locale, [
         "auth",
+        // The words for where a bill stands (components/bill/statusWords.ts).
+        "billStatus",
         "common",
         "footer",
         // The names of the issues and of the topics they are under.

@@ -209,7 +209,7 @@ describe("IssueDetails", () => {
       .getByRole("heading", { name: "An Act about pond safety" })
       .closest("li")!
     expect(
-      within(item).getByRole("button", { name: "outcome.advanced.label" })
+      within(item).getByRole("button", { name: "billStatus:stage.advanced" })
     ).toBeInTheDocument()
     const s20 = within(item).getByRole("link", { name: "S.20" }).closest("li")!
     expect(s20).toHaveTextContent(
@@ -227,7 +227,7 @@ describe("IssueDetails", () => {
       .closest("li")!
 
     fireEvent.click(
-      within(item).getByRole("button", { name: "outcome.advanced.label" })
+      within(item).getByRole("button", { name: "billStatus:stage.advanced" })
     )
     const standing = await screen.findByRole("tooltip")
     expect(standing).toHaveTextContent("outcome.advanced.meaning")

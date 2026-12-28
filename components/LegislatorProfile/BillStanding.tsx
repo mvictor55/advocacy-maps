@@ -1,10 +1,17 @@
 import { useTranslation } from "next-i18next"
 import { useMemo } from "react"
 import styled from "styled-components"
+import {
+  adoptedWords,
+  continuesAs,
+  passedBy,
+  recordedAs,
+  stageWords
+} from "components/bill/statusWords"
 import { formatHistoryDate } from "components/bill/v2/dates"
-import { Bill } from "components/db"
 import { formatBillId } from "components/formatting"
-import { billStage, BillStage, STEPS } from "./data/billStage"
+import { BILL_PAGE_STATES, LEGISLATOR_STEPS } from "functions/src/shared"
+import { billStage, BillStage, StagedBill, STEPS } from "./data/billStage"
 
 /** What the history says about a bill now, shown under its tracker. */
 const STATUS_LINES = [
@@ -14,7 +21,10 @@ const STATUS_LINES = [
   "vetoed",
   "deadAtDissolution",
   "inConference"
-]
+] as const
+type StatusLine = (typeof STATUS_LINES)[number]
+const isStatusLine = (status: string | undefined): status is StatusLine =>
+  STATUS_LINES.includes(status as StatusLine)
 
 const Tracker = styled.div`
   display: grid;
@@ -52,13 +62,15 @@ const Standing = styled.div`
 /** Six steps from committee to law, filled as far as the bill has got. */
 export function StageTracker({ stage }: { stage: BillStage }) {
   const { t } = useTranslation("legislators")
+  const step = STEPS[stage.step]
+  // One chamber's vote is named by the chamber; the second's means both
+  // have passed it.
   const label =
-    stage.step < 0
-      ? t("record.stage.filed")
-      : t(`record.stage.${STEPS[stage.step]}`, {
-          first: stage.origin,
-          second: stage.other
-        })
+    step === undefined
+      ? t(stageWords("filed"))
+      : step === "passedFirst"
+      ? passedBy(t, stage.origin)
+      : t(stageWords(LEGISLATOR_STEPS[step]))
   return (
     <>
       <Tracker
@@ -82,25 +94,35 @@ export function StageTracker({ stage }: { stage: BillStage }) {
  * Where a bill stands: the tracker, what the history says became of it, and
  * its latest action quoted as the Legislature wrote it.
  */
-export function BillStanding({ bill }: { bill: Pick<Bill, "id" | "history"> }) {
+export function BillStanding({ bill }: { bill: StagedBill }) {
   const { t } = useTranslation("legislators")
   const stage = useMemo(() => billStage(bill), [bill])
   return (
     <Standing>
-      <StageTracker stage={stage} />
+      {stage.order ? (
+        // An order is filed and then adopted, as its own page says.
+        <div className="stage">
+          {t(stage.order.adopted ? adoptedWords : stageWords("filed"))}
+        </div>
+      ) : stage.recordedAs ? (
+        // Not a bill: an amendment, say. Its own page says the same.
+        <div className="stage">{recordedAs(t, stage.recordedAs)}</div>
+      ) : (
+        <StageTracker stage={stage} />
+      )}
       {stage.continuedAs ? (
         <div className="line">
-          {t("record.bills.continuedAs", {
-            bill: formatBillId(stage.continuedAs)
-          })}
+          {continuesAs(t, formatBillId(stage.continuedAs))}
         </div>
       ) : (
-        stage.status &&
-        STATUS_LINES.includes(stage.status) && (
+        isStatusLine(stage.status) && (
           <div className="line" style={{ fontWeight: 700 }}>
-            {t(`record.bills.status.${stage.status}`, {
-              bill: stage.studyOrder ? formatBillId(stage.studyOrder) : ""
-            })}
+            {[
+              t(stageWords(BILL_PAGE_STATES[stage.status])),
+              stage.studyOrder && formatBillId(stage.studyOrder)
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         )
       )}

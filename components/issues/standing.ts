@@ -1,3 +1,9 @@
+import { BILL_GROUPS, ISSUE_STAGES } from "functions/src/shared"
+import {
+  wentToConferenceWords,
+  stageWords,
+  waitingWords
+} from "../bill/statusWords"
 import { Outcome, readAction } from "./outcome"
 import { Stage, STAGES } from "./stage"
 
@@ -16,13 +22,7 @@ import { Stage, STAGES } from "./stage"
  * - waiting: no committee decision is on record.
  * - aside: sent to study, or a committee recommended against it.
  */
-export const STANDINGS = [
-  "law",
-  "passed",
-  "advanced",
-  "waiting",
-  "aside"
-] as const
+export const STANDINGS = BILL_GROUPS
 export type Standing = (typeof STANDINGS)[number]
 
 /** How a proposal was set aside, where it was. */
@@ -48,18 +48,26 @@ export function standingOf(stage: Stage, end: End | null): Standing {
   return stage === "reported" ? "advanced" : "waiting"
 }
 
-/** The words for a proposal's standing: how it was set aside, or the step it
- * reached. A key under "hearing.status" in issues.json. */
+/** What names a proposal's standing: how it was set aside, or the step it
+ * reached. */
 export const statusKey = (stage: Stage, end: End | null): Stage | End =>
   end && standingOf(stage, end) === "aside" ? end : stage
 
-/** The same for a page's session: a step a proposal was still waiting at
- * when the session ended has words of its own. */
+/**
+ * The words for a proposal's standing, from the one set every page uses
+ * (components/bill/statusWords.ts), as a translation key. A step a proposal
+ * is still waiting at says what it is waiting for, and has words of its own
+ * once the page's session is over. These pages read that a conference
+ * committee was named and not whether it has reported since (stage.ts), so
+ * they say a proposal went to one, which stays true.
+ */
 export const statusWords = (stage: Stage, end: End | null, over: boolean) => {
   const key = statusKey(stage, end)
-  return over && (key === "filed" || key === "hearing")
-    ? `hearing.status_over.${key}`
-    : `hearing.status.${key}`
+  if (key === "study" || key === "adverse") return stageWords(key)
+  if (key === "filed" || key === "hearing")
+    return waitingWords(ISSUE_STAGES[key], over)
+  if (key === "conference") return wentToConferenceWords
+  return stageWords(ISSUE_STAGES[key])
 }
 
 /** How a thread was set aside: by the latest action on the bill that carries

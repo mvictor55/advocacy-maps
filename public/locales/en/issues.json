@@ -33,31 +33,26 @@
   "show_fewer": "Show fewer bills",
   "outcome": {
     "advanced": {
-      "label": "Advanced by a committee",
       "count_one": "{{count}} advanced by a committee",
       "count_other": "{{count}} advanced by a committee",
       "meaning": "A committee reported the bill favorably or recommended that it ought to pass, and sent it on."
     },
     "continued": {
-      "label": "Continued in another bill",
-      "count_one": "{{count}} continued in another bill",
-      "count_other": "{{count}} continued in another bill",
+      "count_one": "{{count}} continues in another bill",
+      "count_other": "{{count}} continue in another bill",
       "meaning": "The bill was folded into another bill, or replaced by a new draft with a new number. That bill carries it forward."
     },
     "pending": {
-      "label": "No committee decision recorded",
-      "count_one": "{{count}} with no committee decision recorded",
-      "count_other": "{{count}} with no committee decision recorded",
+      "count_one": "{{count}} with no decision yet",
+      "count_other": "{{count}} with no decision yet",
       "meaning": "The latest action is a scheduled hearing or more time for the committee to report. No recommendation is on record."
     },
     "study": {
-      "label": "Sent to study",
       "count_one": "{{count}} sent to study",
       "count_other": "{{count}} sent to study",
       "meaning": "The committee placed the bill in a study order. Bills sent to study rarely advance in the same session."
     },
     "adverse": {
-      "label": "Committee recommended against",
       "count_one": "{{count}} a committee recommended against",
       "count_other": "{{count}} a committee recommended against",
       "meaning": "A committee reported the bill adversely or recommended that it ought not to pass."
@@ -238,21 +233,6 @@
     "why": "Why these are grouped",
     "why_title": "{{from}} and {{to}} were filed under the same title.",
     "why_lineage": "{{from}}: “{{action}}”",
-    "status": {
-      "filed": "No hearing yet",
-      "hearing": "Heard, no decision yet",
-      "reported": "Advanced by a committee",
-      "passedOne": "Passed one chamber",
-      "passedBoth": "Passed both chambers",
-      "conference": "Went to a conference committee",
-      "law": "Became law",
-      "study": "Sent to study",
-      "adverse": "Committee recommended against"
-    },
-    "status_over": {
-      "filed": "No hearing held",
-      "hearing": "Heard, never decided"
-    },
     "your": {
       "title": "Have your say",
       "body": "Open a proposal to read what it would do and write testimony on it. Or follow everything heard here.",
@@ -293,14 +273,6 @@
     },
     "lead": "Of the bills committees heard, how many got at least as far as each step. A bill counts for a step where any bill number its history leads to reached it.",
     "steps_label": "Steps of the process, with the number of bills that reached each",
-    "steps": {
-      "heard": "Heard by a committee",
-      "reported": "Advanced by a committee",
-      "passedOne": "Passed one chamber",
-      "passedBoth": "Passed both chambers",
-      "law": "Became law",
-      "study": "Sent to study"
-    },
     "share": "{{share}} of the bills heard",
     "study_label": "Bills set aside",
     "note": "Sending a bill to study is how a committee sets it aside. The counts are read from the wording of the Legislature's actions on each bill. Only settled wordings are counted, so a bill can be further along than shown."
@@ -362,22 +334,13 @@
       "Senate": "Senate"
     },
     "kind": {
-      "hearing_plain": "Heard by the committee",
-      "reported_plain": "Advanced by a committee",
       "moved_plain": "Moved between bill numbers",
-      "passed": "Passed by the {{chamber}}",
-      "passed_plain": "Passed by a chamber",
       "enacted": "Final vote in the {{chamber}}",
       "enacted_plain": "Final vote",
       "conference": "The {{chamber}} named its members of a conference committee",
       "conference_plain": "Conference committee named",
       "conferenceReport": "The {{chamber}} accepted the conference committee's report",
-      "conferenceReport_plain": "Conference committee's report accepted",
-      "sentBack_plain": "Sent back by the Governor",
-      "law_plain": "Became law",
-      "study_plain": "Sent to study",
-      "adverse_plain": "A committee recommended against it",
-      "onFile_plain": "Placed on file"
+      "conferenceReport_plain": "Conference committee's report accepted"
     },
     "votes": {
       "title": "Votes",
@@ -576,15 +539,7 @@
     },
     "standing_label": "Where they stand",
     "standing": {
-      "all": "All proposals",
-      "law": "Became law",
-      "passed": "Passed a chamber",
-      "advanced": "Advanced by committee",
-      "waiting": "No decision yet",
-      "aside": "Set aside"
-    },
-    "standing_over": {
-      "waiting": "Never decided"
+      "all": "All proposals"
     },
     "showing_one": "{{count}} proposal.",
     "showing_other": "{{count}} proposals.",
@@ -626,13 +581,6 @@
     "unheard": "A bill whose committee has not heard it yet is listed under the issue that committee works on. It opens the bill's own page, and gets a page like the others once it is heard.",
     "limits": "This is a pilot. Hearings MAPLE has not recorded are missing.",
     "sub_issues": "The sub-issues are MAPLE's own list, drawn from what committees heard in the 2025–2026 session. Their names were drafted with AI, and MAPLE has not finished reviewing them. A new bill goes under one when it has the same title as a bill heard there last session, or when MAPLE places it by hand. The rest are in the full list, not sorted."
-  },
-  "track": {
-    "hearing": "Heard",
-    "reported": "Out of committee",
-    "passedOne": "Passed one chamber",
-    "passedBoth": "Passed both",
-    "law": "Law"
   },
   "session": {
     "label": "Session",

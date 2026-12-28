@@ -72,8 +72,9 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "conferences",
       // The name of the bill's issue (components/issues/PartOfThread.tsx).
       ...(flags().issuePages ? ["issues"] : []),
-      // The breadcrumb's label (components/learn/LearnBreadcrumb.tsx).
-      ...(flags().billPageV2 ? ["learn"] : [])
+      // The breadcrumb's label (components/learn/LearnBreadcrumb.tsx), and
+      // the words for where a bill stands (components/bill/statusWords.ts).
+      ...(flags().billPageV2 ? ["learn", "billStatus"] : [])
     ])
   ])
   if (!bill) return { notFound: true }

@@ -69,6 +69,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     load(),
     serverSideTranslations(locale, [
       "auth",
+      // The words for where a bill stands (components/bill/statusWords.ts).
+      "billStatus",
       "common",
       "footer",
       "homepage",

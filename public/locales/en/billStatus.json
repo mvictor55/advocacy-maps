@@ -1,0 +1,57 @@
+{
+  "stage": {
+    "filed": "Filed",
+    "inCommittee": "In committee",
+    "heard": "Heard in committee",
+    "advanced": "Advanced by a committee",
+    "passedOne": "Passed one chamber",
+    "passedBoth": "Passed both chambers",
+    "toGovernor": "Sent to the Governor",
+    "law": "Became law",
+    "secondCommittee": "Second committee",
+    "conference": "In a conference committee",
+    "sentBack": "Sent back by the Governor",
+    "vetoed": "Vetoed by the Governor",
+    "continued": "Continues in another bill",
+    "study": "Sent to study",
+    "adverse": "A committee recommended against it",
+    "onFile": "Placed on file",
+    "sessionEnded": "Died when the session ended"
+  },
+  "named": {
+    "committee": "{{stage}} ({{committee}})",
+    "passedBy": "Passed the {{chamber}}",
+    "continuesAs": "Continues as {{bill}}",
+    "secondCommittee": "$t(billStatus:stage.secondCommittee): {{committee}}",
+    "conferenceSince": "$t(billStatus:stage.conference) since {{date}}",
+    "sentBackAmended": "$t(billStatus:stage.sentBack) with an amendment",
+    "wentToConference": "Went to a conference committee",
+    "recordedAs": "Recorded as “{{type}}”",
+    "inPart": "in part"
+  },
+  "waiting": {
+    "inCommittee": "$t(billStatus:stage.inCommittee), no hearing yet",
+    "heard": "$t(billStatus:stage.heard), no decision yet"
+  },
+  "over": {
+    "inCommittee": "$t(billStatus:stage.inCommittee), no hearing held",
+    "heard": "$t(billStatus:stage.heard), never decided"
+  },
+  "group": {
+    "law": "$t(billStatus:stage.law)",
+    "passed": "Passed a chamber",
+    "advanced": "$t(billStatus:stage.advanced)",
+    "waiting": "No decision yet",
+    "aside": "Set aside"
+  },
+  "group_over": {
+    "waiting": "Never decided"
+  },
+  "order": {
+    "adopted": "Adopted"
+  },
+  "chamber": {
+    "House": "House",
+    "Senate": "Senate"
+  }
+}

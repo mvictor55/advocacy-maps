@@ -52,6 +52,7 @@ describe("digest email, bills that moved", () => {
           {
             branch: "House",
             action: "Accompanied a study order, see H9000",
+            words: "Sent to study",
             bills: [
               { billId: "H1", billCourt: "194", billName: "An Act on roofs" }
             ],
@@ -68,6 +69,7 @@ describe("digest email, bills that moved", () => {
           {
             branch: "Senate",
             action: "Passed to be engrossed",
+            words: "Passed the Senate",
             bills: [
               { billId: "S5", billCourt: "194", billName: "An Act on ponds" }
             ],
@@ -87,10 +89,29 @@ describe("digest email, bills that moved", () => {
     expect(html).toContain('href="https://mapletestimony.org/bills/194/H1"')
     const words = text(html)
     expect(words).toContain("Home Insurance 5 bills moved")
+    // The step in the site's words, then the Legislature's own.
     expect(words).toContain(
-      "House: Accompanied a study order, see H9000 H1 An Act on roofs and 4 more 1 more step in your newsfeed"
+      "Sent to study House: Accompanied a study order, see H9000 H1 An Act on roofs and 4 more 1 more step in your newsfeed"
     )
-    expect(words).toContain("Bills you follow 1 bill moved")
+    expect(words).toContain(
+      "Bills you follow 1 bill moved Passed the Senate Senate: Passed to be engrossed"
+    )
+  })
+
+  it("gives a line that is no step in the Legislature's words alone", () => {
+    const [group] = moved.moves
+    const words = text(
+      render({
+        ...moved,
+        moves: [
+          {
+            ...group,
+            steps: [{ ...group.steps[0], action: "Read second", words: null }]
+          }
+        ]
+      })
+    )
+    expect(words).toContain("5 bills moved House: Read second H1")
   })
 
   it("does not say there is no news of bills when some moved", () => {

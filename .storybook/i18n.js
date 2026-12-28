@@ -10,7 +10,9 @@ i18n
       whitelist: ["en"],
       lng: ["en"],
       fallbackLng: "en",
-      ns: ["common"],
+      // billStatus: the words for where a bill stands, which components
+      // read beside their own namespace (components/bill/statusWords.ts).
+      ns: ["common", "billStatus"],
       defaultNS: "common",
       debug: true
     },

@@ -286,16 +286,16 @@ describe("BillPageV2", () => {
     ).toBeInTheDocument()
     // The header leads with the plain-language status and keeps the
     // Legislature's latest action beside it.
-    expect(
-      screen.getByText("stands.status.supersededBy H.4746")
-    ).toBeInTheDocument()
+    // It is said in the header and again under the steps of Where it stands.
+    expect(screen.getAllByText("billStatus:named.continuesAs")).toHaveLength(2)
     expect(
       screen.getByText(/Accompanied a new draft, see H4746/)
     ).toBeInTheDocument()
-    // Where it stands: the frozen bill continues as H.4746.
+    // Where it stands: heard in committee, and the frozen bill continues as
+    // H.4746. The steps are named in the one set of words every page uses.
     expect(screen.getByText("stands.title")).toBeInTheDocument()
     expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent(
-      "stands.steps.inCommittee"
+      "billStatus:stage.heard"
     )
     // The steps not reached fold into one line at phone width.
     expect(screen.getByText(/stands.remaining/)).toBeInTheDocument()
@@ -314,6 +314,32 @@ describe("BillPageV2", () => {
     // Overview: the stance bar with the bill document's counts.
     expect(screen.getAllByRole("img", { name: "stance.label" })).toHaveLength(2)
     expect(screen.getByText("tiles.testimony:4")).toBeInTheDocument()
+  })
+
+  it("names the Bill Tracker's stages in the words of Where it stands", async () => {
+    mockFlags.billTracker = true
+    mockDocs["/billTracker/194-H4746"] = {
+      id: "H4746",
+      court: 194,
+      prediction: { status: "First Chamber" }
+    }
+    const { container } = renderPage(newDraft)
+    await screen.findByText("bill.bill_tracker")
+    expect(
+      [...container.querySelectorAll(".stage-title")].map(e => e.textContent)
+    ).toEqual([
+      "billStatus:stage.filed",
+      "billStatus:stage.inCommittee",
+      "billStatus:stage.secondCommittee",
+      "billStatus:stage.advanced",
+      "billStatus:stage.passedOne",
+      "billStatus:stage.law"
+    ])
+    // The same step, in the same words, as the header and Where it stands.
+    expect(
+      screen.getAllByText("billStatus:stage.advanced").length
+    ).toBeGreaterThanOrEqual(3)
+    expect(screen.queryByText("First Chamber")).not.toBeInTheDocument()
   })
 
   it("lists the hearing with its date, committee and the bills heard with it", () => {

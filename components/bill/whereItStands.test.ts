@@ -170,6 +170,7 @@ describe("whereItStands", () => {
     expect(s.milestones.filter(m => m.reached).map(m => m.key)).toEqual([
       "filed",
       "inCommittee",
+      "heard",
       "reportedOut",
       "passedFirst",
       "passedSecond",
@@ -196,7 +197,8 @@ describe("whereItStands", () => {
 
   it("reads a study order only when it is the last action (H1001)", () => {
     const s = whereItStands(STUDY_H1001, "H1001")
-    expect(s.furthest).toBe("inCommittee")
+    // Its hearing was held before the committee sent it to study.
+    expect(s.furthest).toBe("heard")
     expect(s.status).toMatchObject({ key: "sentToStudy", billId: "H5149" })
     // The bill came back: a later action means it is not in study.
     const revived = whereItStands(
@@ -215,7 +217,7 @@ describe("whereItStands", () => {
   it("follows the new-draft pointer on the frozen bill (H78)", () => {
     const s = whereItStands(NEW_DRAFT_H78, "H78")
     expect(s.status).toMatchObject({ key: "supersededBy", billId: "H4746" })
-    expect(s.furthest).toBe("inCommittee")
+    expect(s.furthest).toBe("heard")
   })
 
   it("reads the dissolution stamp and an adverse report", () => {
@@ -226,13 +228,67 @@ describe("whereItStands", () => {
     const adverse = whereItStands(ADVERSE_H1722, "H1722")
     expect(adverse.status?.key).toBe("adverseReport")
     // "ought NOT to pass" is not a favorable report.
-    expect(adverse.furthest).toBe("inCommittee")
+    expect(adverse.furthest).toBe("heard")
     expect(
       whereItStands(
         [h("Placed on file", "House", "2025-03-12T00:00:00")],
         "H11"
       ).status?.key
     ).toBe("placedOnFile")
+  })
+
+  it("counts a hearing as held from its day on", () => {
+    const heard = (today: string, hearingDate?: string) =>
+      whereItStands(NEW_DRAFT_H78.slice(0, 2), "H78", { today, hearingDate })
+    // The notice in the history is for May 21, 2025.
+    const before = heard("2025-05-20")
+    expect(before.furthest).toBe("inCommittee")
+    expect(before.milestones.find(m => m.key === "heard")?.reached).toBe(false)
+    const after = heard("2025-05-21")
+    expect(after.furthest).toBe("heard")
+    expect(after.milestones.find(m => m.key === "heard")).toMatchObject({
+      reached: true,
+      date: "2025-05-21",
+      action: "Hearing scheduled for 05/21/2025 from 10:00 AM-02:00 PM in A-2",
+      historyIndex: 1
+    })
+    // A hearing MAPLE has on record counts where the history has no notice.
+    const referred = NEW_DRAFT_H78.slice(0, 1)
+    expect(
+      whereItStands(referred, "H78", { today: "2025-06-01" }).furthest
+    ).toBe("inCommittee")
+    expect(
+      whereItStands(referred, "H78", {
+        today: "2025-06-01",
+        hearingDate: "2025-05-21"
+      }).furthest
+    ).toBe("heard")
+  })
+
+  it("names the committee of one branch a bill was sent on to", () => {
+    // Out of its joint committee, into House Steering, Policy and Scheduling.
+    expect(whereItStands(LAW_H2268, "H2268").secondCommittee).toMatchObject({
+      committee: "House Steering, Policy and Scheduling",
+      date: "2025-07-10T00:00:00",
+      historyIndex: 3
+    })
+    // Still in its joint committee: no second committee.
+    expect(whereItStands(STUDY_H1001, "H1001").secondCommittee).toBeUndefined()
+    // The budget starts in House Ways and Means: that is its first.
+    expect(
+      whereItStands(CONFERENCE_H4001, "H4001").secondCommittee
+    ).toBeUndefined()
+    // The first one it was sent to is named, not each one after it.
+    const onward = whereItStands(
+      [
+        ...LAW_H2268.slice(0, 4),
+        h("Referred to the committee on House Ways and Means", "House")
+      ],
+      "H2268"
+    )
+    expect(onward.secondCommittee?.committee).toBe(
+      "House Steering, Policy and Scheduling"
+    )
   })
 
   it("reads a conference committee, cleared when its report is accepted (H4001)", () => {

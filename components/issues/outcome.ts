@@ -1,3 +1,6 @@
+import { ISSUE_OUTCOMES } from "functions/src/shared"
+import { groupWords, stageWords } from "../bill/statusWords"
+
 /**
  * Where a bill stands, read from the wording of its latest action in the
  * legislature's history of it. Only wordings whose meaning is settled are
@@ -21,6 +24,15 @@ export const OUTCOMES = [
   "adverse"
 ] as const
 export type Outcome = (typeof OUTCOMES)[number]
+
+/** The words for an outcome, from the one set every page uses, as a
+ * translation key. A bill with no committee decision is named as the lists
+ * name its group: "No decision yet", and "Never decided" once its session
+ * is over. */
+export const outcomeWords = (outcome: Outcome, over = false) =>
+  outcome === "pending"
+    ? groupWords("waiting", over)
+    : stageWords(ISSUE_OUTCOMES[outcome])
 
 export type ActionReading = {
   outcome: Outcome | null

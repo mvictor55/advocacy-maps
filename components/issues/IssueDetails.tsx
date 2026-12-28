@@ -17,7 +17,7 @@ import { maple } from "../links"
 import { hearingHref } from "./catalog"
 import { splitTerms, TextPart } from "./glossary"
 import { HearingSearch } from "./HearingSearch"
-import { Outcome, OUTCOMES, progressRank } from "./outcome"
+import { Outcome, OUTCOMES, outcomeWords, progressRank } from "./outcome"
 import { SessionNote } from "./SessionNote"
 import { catalogHref, sessionOver } from "./session"
 import { Term } from "./Term"
@@ -284,6 +284,9 @@ export function BillLine({
 }) {
   const { t, i18n } = useTranslation("issues")
   const { counts, latestAction, outcome, continuedIn } = bill
+  const standing = outcome
+    ? t(outcomeWords(outcome, sessionOver(bill.court)))
+    : ""
   const actionDate = latestAction?.date
     ? formatDate(
         DateTime.fromISO(latestAction.date, { zone: timeZone }),
@@ -299,11 +302,11 @@ export function BillLine({
       {outcome && (
         <Term
           id={`${bill.id}-standing`}
-          name={t(`outcome.${outcome}.label`)}
+          name={standing}
           definition={t(`outcome.${outcome}.meaning`)}
           as={Tag}
         >
-          {t(`outcome.${outcome}.label`)}
+          {standing}
         </Term>
       )}
       {continuedIn && (
@@ -561,7 +564,7 @@ export function IssueDetails({ issue, subIssues }: IssuePageProps) {
           <dl>
             {OUTCOMES.map(o => (
               <div key={o}>
-                <dt>{t(`outcome.${o}.label`)}</dt>
+                <dt>{t(outcomeWords(o, sessionOver(issue.court)))}</dt>
                 <dd>{t(`outcome.${o}.meaning`)}</dd>
               </div>
             ))}

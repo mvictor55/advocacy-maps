@@ -188,6 +188,7 @@ const moves: MovesDigest[] = [
       {
         branch: "House",
         action: "Accompanied a study order, see H9999",
+        words: "Sent to study",
         bills: bills.slice(0, 3).map(movedBill),
         moreBills: 11
       },
@@ -195,6 +196,7 @@ const moves: MovesDigest[] = [
         branch: "House",
         action:
           "Bill reported favorably by committee and referred to the committee on House Ways and Means",
+        words: "Advanced by a committee",
         bills: bills.slice(3, 4).map(movedBill),
         moreBills: 0
       }
@@ -209,6 +211,7 @@ const moves: MovesDigest[] = [
       {
         branch: "Senate",
         action: "Passed to be engrossed",
+        words: "Passed the Senate",
         bills: bills.slice(4).map(movedBill),
         moreBills: 0
       }

@@ -1,5 +1,7 @@
+import { ISSUE_STAGES } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
+import { stageWords } from "../bill/statusWords"
 import type { Stage } from "./stage"
 import { End, standingOf, statusWords } from "./standing"
 
@@ -127,7 +129,7 @@ export function StandingTrack({ stage, end, over = false }: Standing) {
         return (
           <span key={step} data-on={on}>
             <i data-on={on} />
-            {t(`track.${step}`)}
+            {t(stageWords(ISSUE_STAGES[step]))}
           </span>
         )
       })}

@@ -29,11 +29,11 @@ describe("HowFar", () => {
       screen.getByRole("list", { name: "progress.steps_label" })
     ).getAllByRole("listitem")
     expect(steps.map(step => step.textContent)).toEqual([
-      "progress.steps.heard6,464",
-      'progress.steps.reported1,616progress.share {"share":"25%"}',
-      'progress.steps.passedOne323progress.share {"share":"5%"}',
-      'progress.steps.passedBoth0progress.share {"share":"0%"}',
-      'progress.steps.law0progress.share {"share":"0%"}'
+      "billStatus:stage.heard6,464",
+      'billStatus:stage.advanced1,616progress.share {"share":"25%"}',
+      'billStatus:stage.passedOne323progress.share {"share":"5%"}',
+      'billStatus:stage.passedBoth0progress.share {"share":"0%"}',
+      'billStatus:stage.law0progress.share {"share":"0%"}'
     ])
   })
 
@@ -43,7 +43,7 @@ describe("HowFar", () => {
       screen.getByRole("list", { name: "progress.study_label" })
     )
     expect(aside.getByRole("listitem")).toHaveTextContent(
-      'progress.steps.study2,800progress.share {"share":"43.3%"}'
+      'billStatus:stage.study2,800progress.share {"share":"43.3%"}'
     )
   })
 
