@@ -562,6 +562,8 @@
     "label": "Hearings on this issue",
     "toggle_one": "Narrow by hearing ({{count}})",
     "toggle_other": "Narrow by hearing ({{count}})",
+    "toggle_plain_one": "Parts of this issue ({{count}})",
+    "toggle_plain_other": "Parts of this issue ({{count}})",
     "all": "All proposals",
     "title": "By hearing",
     "rest_one": "{{count}} hearing with no subject named",

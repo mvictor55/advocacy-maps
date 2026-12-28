@@ -54,7 +54,11 @@ export const FeatureFlags = z.object({
   districtProfile: z.boolean().default(false),
   /** Cosign someone's testimony on a bill. Cloud Functions accept one only
    * where `BILL_COSIGNS` is "on" (functions/src/environment.ts). */
-  billCosigns: z.boolean().default(false)
+  billCosigns: z.boolean().default(false),
+  /** A proposed plainer label for the button that opens an issue's menu of
+   * hearings on a phone: "Parts of this issue" for "Narrow by hearing".
+   * Needs issuePages. */
+  plainHearingMenuLabel: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -89,7 +93,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: true,
     legislatorAddressLookup: true,
     districtProfile: true,
-    billCosigns: true
+    billCosigns: true,
+    plainHearingMenuLabel: true
   },
   production: {
     testimonyDiffing: false,
@@ -113,7 +118,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: false,
     legislatorAddressLookup: false,
     districtProfile: false,
-    billCosigns: false
+    billCosigns: false,
+    plainHearingMenuLabel: false
   },
   test: {
     testimonyDiffing: false,
@@ -137,7 +143,8 @@ const defaults: Record<Env, FeatureFlags> = {
     guidedSignUp: false,
     legislatorAddressLookup: false,
     districtProfile: false,
-    billCosigns: false
+    billCosigns: false,
+    plainHearingMenuLabel: false
   }
 }
 

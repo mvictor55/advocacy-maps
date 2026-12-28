@@ -3,6 +3,7 @@ import { useTranslation } from "next-i18next"
 import { ReactNode, RefObject, useRef, useState } from "react"
 import styled from "styled-components"
 import { timeZone } from "../db/events"
+import { useFlags } from "../featureFlags"
 import { Internal } from "../links"
 import { CatalogHearing, hearingHref, issueHref } from "./catalog"
 import { foldMark } from "./foldMark"
@@ -303,6 +304,7 @@ export function HearingMenu({
 }) {
   const { t, i18n } = useTranslation("issues")
   const nameOf = useHearingName()
+  const { plainHearingMenuLabel } = useFlags()
   const own = useMenuOpen()
   const { open, setOpen, toggle } = menu ?? own
   if (hearings.length === 0) return null
@@ -341,7 +343,9 @@ export function HearingMenu({
         aria-controls="hearing-menu"
         onClick={() => setOpen(!open)}
       >
-        {t("menu.toggle", { count: hearings.length })}
+        {t(plainHearingMenuLabel ? "menu.toggle_plain" : "menu.toggle", {
+          count: hearings.length
+        })}
       </Toggle>
       <Items id="hearing-menu" data-open={open}>
         <ul>

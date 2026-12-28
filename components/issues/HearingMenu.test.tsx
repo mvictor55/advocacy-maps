@@ -11,6 +11,13 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// What the address asks for: a flag is turned on by naming it there.
+const mockQuery: Record<string, string> = {}
+jest.mock("next/router", () => ({ useRouter: () => ({ query: mockQuery }) }))
+afterEach(() => {
+  delete mockQuery.plainHearingMenuLabel
+})
+
 // The session runs until January 5, 2027.
 const clock = jest.spyOn(Date, "now")
 beforeEach(() => clock.mockReturnValue(Date.parse("2026-10-01T12:00:00-04:00")))
@@ -107,5 +114,21 @@ describe("HearingMenu", () => {
     expect(screen.getByText('menu.rest {"count":2}')).toBeInTheDocument()
     const [, , rest] = lists()
     expect(rest.join(" ")).not.toContain("Affordable housing")
+  })
+
+  it("calls its button on a phone by the plainer label only where that is turned on", () => {
+    const { unmount } = show()
+    expect(
+      screen.getByRole("button", { name: 'menu.toggle {"count":6}' })
+    ).toBeInTheDocument()
+    unmount()
+    mockQuery.plainHearingMenuLabel = "enabled"
+    show()
+    expect(
+      screen.getByRole("button", { name: 'menu.toggle_plain {"count":6}' })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: 'menu.toggle {"count":6}' })
+    ).not.toBeInTheDocument()
   })
 })
