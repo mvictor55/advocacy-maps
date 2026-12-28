@@ -20,6 +20,7 @@ _This report is updated as the work goes. Items not yet listed as done are still
 | A13  | Fixed                                       | Each vote gives a plain name for what was decided ("Final passage"), the bill's number and title, and the record's own wording underneath.                                                                                                                                                                                                                       |
 | A16  | Fixed                                       | Home page: the six topics are in one order everywhere; on a phone "Browse by issue" is on the first screen; "Latest Features" names Issues; the typo is fixed.                                                                                                                                                                                                   |
 | B1   | Brought in                                  | Hearing transcript search for Ask MAPLE (pull request #2433, both commits kept). Ask MAPLE can look up hearings and find what was said at them. The part that saves new data has a new server switch, `TRANSCRIPT_SEGMENTS`, off for the live site.                                                                                                              |
+| B2   | Brought in                                  | The scraper that reads legislative districts no longer mistakes headings at the foot of the page for districts. Merged as it was.                                                                                                                                                                                                                                |
 
 ## 2. How each fix was confirmed
 
@@ -33,6 +34,7 @@ _This report is updated as the work goes. Items not yet listed as done are still
 - **A13.** On my copy: the Votes tab at 375 and 1280 pixels, and Recent activity at 375. Tests check 25 of the Clerk's real wordings against their plain names, and that every kind of question has a name.
 - **A16.** On my copy: the home page at 375 and 1280 pixels, and the Issues page's topic order at 375. Tests cover the order and that the topics come before the training line.
 - **B1.** Three files needed joining by hand (the chat window's progress lines, a read-me file and the list of database indexes); both sides' work is kept in each. Checked with tests only: the site's five checks, all 58 of the research server's tests, and the 17 tests in the one Ask MAPLE test file this work changes. The rest of Ask MAPLE's tests run on GitHub. Nobody has asked Ask MAPLE a real question about a transcript.
+- **B2.** No conflicts. Its own tests and the five checks pass. The scraper was not run against the real page.
 
 ## 3. Questions I would have asked you
 
