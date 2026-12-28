@@ -689,6 +689,8 @@ describe("BillPageV2", () => {
       renderPage({ ...heard, summary: "What the bill would do." })
       expect(screen.getAllByText("What the bill would do.")).toHaveLength(1)
       expect(screen.getAllByText("text.summaryTitle")).toHaveLength(1)
+      // The last section is then the bill text alone.
+      expect(screen.queryByText("text.noSummary")).not.toBeInTheDocument()
     })
 
     it("lands on the section a tab link names", () => {
@@ -723,6 +725,17 @@ describe("BillPageV2", () => {
     expect(
       screen.queryByRole("navigation", { name: "tabs.jumpAriaLabel" })
     ).not.toBeInTheDocument()
+  })
+
+  it("opens the Overview with the summary, where the bill has one", () => {
+    const first = renderPage(heard)
+    expect(screen.queryByText("text.summaryTitle")).not.toBeInTheDocument()
+    first.unmount()
+
+    renderPage({ ...heard, summary: "What the bill would do." })
+    const panels = screen.getAllByRole("heading", { level: 2 })
+    expect(panels[0]).toHaveTextContent("text.summaryTitle")
+    expect(screen.getByText("What the bill would do.")).toBeInTheDocument()
   })
 
   it("opens the tab a link to a section of the long page names", () => {

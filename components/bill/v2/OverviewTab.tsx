@@ -28,10 +28,10 @@ const OVERVIEW_LETTERS_PHONE = 2
 const OVERVIEW_PAGE = 100
 
 /**
- * The page's first section: the testimony at a glance, where the bill
- * stands, a few letters and the hearing. On the long page (phones) the
- * Testimony and Hearing sections follow it directly, so their previews are
- * left out and the summary leads instead.
+ * The page's first section: the summary, as the page this one replaces
+ * opens with it, then the testimony at a glance, where the bill stands, a
+ * few letters and the hearing. On the long page (phones) the Testimony and
+ * Hearing sections follow it directly, so their previews are left out.
  */
 export function OverviewTab({
   bill,
@@ -85,7 +85,7 @@ export function OverviewTab({
 
   return (
     <>
-      {long && hasSummary(bill) && <SummaryPanel bill={bill} />}
+      {hasSummary(bill) && <SummaryPanel bill={bill} />}
 
       <PanelSection title={t("billPage:stance.title")}>
         {total > 0 ? (
