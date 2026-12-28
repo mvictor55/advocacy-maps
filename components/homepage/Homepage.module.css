@@ -1361,6 +1361,40 @@
   white-space: normal;
 }
 
+/* The topics show once: in the copy on a phone, where the panel is a screen
+   further down, and in the panel on wider screens. */
+.heroTopicsInCopy {
+  display: none;
+}
+
+@media (max-width: 900.98px) {
+  .heroTopicsInCopy {
+    display: block;
+    margin: 0 0 1.75rem;
+    text-align: left;
+  }
+
+  .heroTopicsInCopy .heroTopicsLabel {
+    margin-bottom: 1rem;
+  }
+
+  .heroTopicsInCopy .topicChip {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .heroTopicsInPanel {
+    display: none;
+  }
+
+  /* The tiles lead the panel there, so they need no rule above them. */
+  .heroTopics .heroFeaturesUnderTopics {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
 .heroTopicsLabel {
   color: var(--hero-heading-ink);
   font-size: 1.3rem;

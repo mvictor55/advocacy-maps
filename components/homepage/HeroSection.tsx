@@ -45,6 +45,15 @@ export default function HeroSection() {
             <div className={styles.heroCopy}>
               <h1 className={styles.heroTitle}>{t("hero.title")}</h1>
               <p className={styles.heroBody}>{t("hero.body")}</p>
+              {/* On a phone the panel is a screen further down, so the
+                  topics come here, ahead of the training and newsletter
+                  lines (Homepage.module.css shows one of the two). */}
+              {topicsFirst && (
+                <div className={styles.heroTopicsInCopy}>
+                  <p className={styles.heroTopicsLabel}>{t("topicsByIssue")}</p>
+                  <TopicChips />
+                </div>
+              )}
               <p className={styles.heroBody}>
                 {t("hero.body2a")}{" "}
                 <a
@@ -89,8 +98,10 @@ export default function HeroSection() {
               under the six topics where those open the issues. */}
           {topicsFirst ? (
             <div className={styles.heroTopics}>
-              <p className={styles.heroTopicsLabel}>{t("topicsByIssue")}</p>
-              <TopicChips />
+              <div className={styles.heroTopicsInPanel}>
+                <p className={styles.heroTopicsLabel}>{t("topicsByIssue")}</p>
+                <TopicChips />
+              </div>
               <NewFeaturesCard className={styles.heroFeaturesUnderTopics} />
             </div>
           ) : (

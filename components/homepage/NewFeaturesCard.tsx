@@ -21,6 +21,11 @@ export default function NewFeaturesCard({ className }: { className?: string }) {
 
   const features = [
     {
+      key: "issues",
+      enabled: flags().issuePages,
+      href: "/issues"
+    },
+    {
       key: "conferences",
       enabled: flags().conferences,
       href: maple.conferences()

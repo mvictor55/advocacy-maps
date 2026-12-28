@@ -32,18 +32,28 @@ describe("HeroSection", () => {
   it("leads the panel with the six topics, each opening its issues", () => {
     render(<HeroSection />)
 
-    expect(screen.getByText("topicsByIssue")).toBeInTheDocument()
-    const topics = screen
+    // The topics are there twice, and the stylesheet shows one: above the
+    // training line on a phone, in the panel on a wider screen.
+    expect(screen.getAllByText("topicsByIssue")).toHaveLength(2)
+    const links = screen
       .getAllByRole("link")
       .filter(a => a.getAttribute("href")?.startsWith("/issues#topic-"))
-    expect(topics.map(a => a.getAttribute("href"))).toEqual([
+    const order = [
       "/issues#topic-education",
       "/issues#topic-health",
       "/issues#topic-climate",
       "/issues#topic-democracy",
       "/issues#topic-housing",
       "/issues#topic-work"
-    ])
+    ]
+    expect(links.map(a => a.getAttribute("href"))).toEqual([...order, ...order])
+    // On a phone they come before the training and newsletter lines.
+    const calendar = screen.getByText("hero.calendar")
+    expect(
+      links[5].compareDocumentPosition(calendar) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    const topics = links.slice(6)
     expect(within(topics[4]).getByText("topics.housing")).toBeInTheDocument()
     // The newer parts of the site keep their place, under the topics.
     expect(screen.getByText("newFeatures.title")).toBeInTheDocument()

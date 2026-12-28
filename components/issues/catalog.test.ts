@@ -82,7 +82,7 @@ describe("placeHearings", () => {
   })
 
   it("counts a topic's bills once, whichever of its issues heard them", () => {
-    expect(catalog.topics.map(t => t.billCount)).toEqual([5, 0, 0, 0, 0, 1])
+    expect(catalog.topics.map(t => t.billCount)).toEqual([0, 0, 0, 0, 5, 1])
   })
 
   it("sets apart the hearings no issue holds", () => {
@@ -98,13 +98,13 @@ describe("placeHearings", () => {
     expect(listings).toBeGreaterThan(catalog.subIssueCount)
   })
 
-  it("keeps every topic and issue, in the tour's order", () => {
+  it("keeps every topic and issue, the topics in the home page's order", () => {
     expect(catalog.topics.map(t => t.key)).toEqual([
-      "housing",
-      "health",
       "education",
+      "health",
       "climate",
       "democracy",
+      "housing",
       "work"
     ])
     expect(catalog.topics.flatMap(t => t.issues)).toHaveLength(29)

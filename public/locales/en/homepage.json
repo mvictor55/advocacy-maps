@@ -1,7 +1,7 @@
 {
   "About_MAPLE": "About MAPLE",
   "didYouKnow": {
-    "deadline": "Testimony can be generally be submitted up until the hearing date.",
+    "deadline": "Testimony can generally be submitted up until the hearing date.",
     "legislators": "Legislators value personal stories and information regarding their constituents.",
     "submit": "Anyone can submit testimony to the MA legislature.",
     "title": "Did You Know?"
@@ -49,6 +49,10 @@
     "conferences": {
       "body": "Committees resolving the House and Senate versions of a bill",
       "name": "Conference Committees"
+    },
+    "issues": {
+      "body": "Bills by subject, with the hearings that took them up. Follow the part you care about",
+      "name": "Issues"
     },
     "lobbying": {
       "body": "Who's lobbying on Massachusetts bills and on whose behalf",

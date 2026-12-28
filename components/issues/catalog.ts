@@ -1,4 +1,5 @@
 import type { TopicKey } from "components/homepage/TopicChips"
+import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import {
   PRIOR_COURT,
   subIssueOf,
@@ -179,7 +180,8 @@ export function placeHearings(
       progress: progress ? progress(heardAt(held)) : null
     }
   })
-  const topics = Array.from(new Set(ISSUES.map(i => i.topic)))
+  // The six topics in the home page's order, so the two pages agree.
+  const topics = TOPIC_KEYS.filter(key => ISSUES.some(i => i.topic === key))
   const unplaced = withBills.filter(
     h => !ISSUES.some(issue => issueHolds(issue, h))
   )
