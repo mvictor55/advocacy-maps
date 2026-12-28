@@ -4,7 +4,7 @@
 
 **Where things stand:** Parts 1 to 5 are done and pushed. Every piece is behind a switch that is off on the live site. What I could not test, and what still needs a person, is listed in sections 3 and 6.
 
-_Last updated: after co-signing on bill testimony, the last piece of Part 5._
+_Last updated: at the end of the night. The last code change passed every one of GitHub's checks._
 
 ## How to read the preview
 
@@ -110,6 +110,7 @@ The whole page is behind the existing `legislators` switch, which is off on the 
 - New automated tests (29 added): who counts as having claimed a page (legislator role yes; pending, ordinary, organization and admin accounts no; a legislator account for a different page no); the Priorities view in each empty state and with three and five priorities; the form (starts at three, stops at five, one save, error messages); how priorities are stored and read back; the Testimony tab locked and unlocked; Elections hidden; sign-up opening on the right legislator; the stage tracker in Recent Bills; the tools panel.
 - In a browser, at desktop and phone widths, on Rep. Madaro's page (`/legislators/194/ACM1`) against MAPLE's development data: the header, and the Priorities, Bills and Votes tabs. Nothing runs off the side of a phone screen. The Recent Bills and Committee tables used to run off the side on a phone; they now stack.
 - The Priorities view, the form and the tools panel, each state, on a scratch page with invented data (see "couldn't test" for why).
+- **Floor roll calls on the Votes tab**, on the preview at phone width at the end of the night: 281 roll calls for Rep. Madaro, each with its tally and a link to the official roll call. Earlier in the night this tab said the records weren't available. The page was asking the database for them in an order it has no index for; I changed the request to match the index the project already defines, and it works against the development data.
 
 ### Part 3: the new bill page
 
@@ -211,7 +212,9 @@ Built by a second session working alongside me, in three commits (server, websit
 
 **Tested:** the five checks on the merged code: 1,297 website tests and 370 Cloud Functions tests, all passing. About 50 new tests: the rule with the server switch on and off, the search filter, the button shown or hidden by rule and by switch, the form's states, the tally, the labels, and the testimony form never saving over a co-sign. In a browser, signed out, on H.4746 at desktop and phone widths: Cosign shows under both testimonies and opens the sign-in box; with the switch off no button shows. I looked again at phone width after merging.
 
-**Not tested:** filing a co-sign for real (it needs a signed-in account), and the integration tests, which only GitHub can run (result below).
+The integration tests, which only GitHub can run, pass there after one fix to a test (see "GitHub's checks on later pushes").
+
+**Not tested:** filing a co-sign for real in a browser. It needs a signed-in account.
 
 ### Part 5, piece 4: "About This District"
 
@@ -238,14 +241,22 @@ It found nothing wrong on the pages this branch adds or rebuilds.
 
 ### GitHub's checks on later pushes
 
-Every push after the first two has passed all of GitHub's checks that have finished, including the Integration Tests that failed in the first hour of Monday.
+The latest push passes every one of GitHub's checks: code quality, the Ask MAPLE chat service, the MCP server, and the Integration Tests (169 tests, all passing), which include the new co-sign tests.
+
+Along the way:
+
+- Every push from the third up to the co-sign merge passed, including the Integration Tests that failed in the first hour of Monday.
+- **The co-sign merge failed the Integration Tests on GitHub, and I fixed it.** One new co-sign test left a stray draft behind for a test account, and an older test that checks that account's list of drafts then failed. Nothing was wrong with the feature. I changed the new test to use a different test account; the next run passed. Three pushes in between (the merge and two report updates) show a red X on GitHub for that reason.
+
+### The preview itself
+
+Everything above was looked at on my own copy of the site, which reads the same development data. At the end I also opened the preview link, to check that the real build works: the homepage with its six topics, the bill page (H.4746) with its trail and the Cosign link, and an issue page, at desktop and phone widths. I also opened Rep. Madaro's legislator page there: the top of the page at desktop width, and the Votes tab at phone width. All were right. The preview's host turned some of my automated visits away as a robot, so I did not get through every page at both widths there.
 
 ## 3. What I couldn't test or see
 
 - A real legislator sign-up, the daily follower job and the digest emails. The preview's server only updates when code merges to main, so these are covered by automated tests only.
 - Following while signed in. I have no MAPLE account to sign in with.
 - **A claimed legislator page with real data.** No legislator account exists on MAPLE's development server, so I could not see a real claimed page. The claimed states (the Claimed marker, the legislator's statement and priorities, the unlocked Testimony tab, the edit form saving, the tools panel) are covered by automated tests, and I looked at the Priorities and tools pieces with invented data.
-- **Floor roll calls on the legislator's Votes tab.** The development data does have roll calls (the bill page shows them). The legislator page reads them a different way, across every roll call at once, and that needs a database index that is defined in the code but not yet set up on the development server. Until it is, the tab says "Roll call records for this legislator aren't available yet". The index is set up automatically when this code merges to main. I changed the page's request so it matches that index exactly (it asked in a slightly different order, which would have needed a second index). The list and tallies are covered by tests only.
 - **Co-signing, signed in.** Filing a co-sign, the count appearing, and editing a note are covered by tests only. There is also no way to withdraw a co-sign from the page except the existing "Report" request, the same as bill testimony today.
 - **The email switch and the daily job, for real.** Nothing was deployed and no email was sent. That the server picks up the settings file when it is released is how the project's other settings already work; it was not exercised.
 - **The switch-over to the new session with real bills.** There are no 2027-2028 bills anywhere yet.
@@ -259,7 +270,7 @@ Every push after the first two has passed all of GitHub's checks that have finis
 - Anything behind a sign-in: the profile and its Following tab, the newsfeed, the testimony form, a legislator's own claimed page, the admin pages.
 - The legislator sign-up form past its first screen.
 - Ask MAPLE and the research brief.
-- The hearings list, Browse Testimony and the conference pages were loaded and measured by the audit script at both widths, with nothing flagged, but I did not look at them myself. They are unchanged from main except for the small fixes.
+- The hearings list and Browse Testimony were loaded and measured by the audit script at both widths, with nothing flagged, but I did not look at them myself. They are unchanged from main except for the small fixes.
 - Real phones and Safari. Phone widths were checked in Chrome only.
 
 ## 4. Legislator page: what I kept, improved and replaced
@@ -348,6 +359,7 @@ Waiting on you (I did none of these):
 - Adding the 2027-2028 session to the code (ticket #2363, assigned to Mephistic).
 - **Building the district figures** for "About This District": `scripts/firebase-admin/buildDistrictProfiles.ts`, run against the development data first. Until then the panel shows nothing (see `docs/district-profiles.md`).
 - **A fix for three tests on main** that fail in the first hour of every Monday (the weekly conference email tests). I left it as a suggested task rather than changing main's tests on this branch.
+- **A fix for the homepage being 4 pixels too wide on a phone**, which is on main already. Also left as a suggested task.
 
 Still needs a person:
 
