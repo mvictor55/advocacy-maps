@@ -17,9 +17,8 @@ import { oneLineActionText, plainActionText } from "./actionText"
 import { formatHearingDate, formatHistoryDate } from "./dates"
 import { DraftOrigin } from "./newDraft"
 import { BillHearing, heardWith } from "./useBillHearings"
-import { useBillUrlState } from "./useBillUrlState"
+import { SectionLink } from "./SectionLink"
 import { useStandsSummary } from "./WhereItStands"
-import Link from "next/link"
 
 const Crumb = styled.div`
   font-size: 0.85rem;
@@ -190,7 +189,6 @@ export function BillHeader({
   const { t } = useTranslation(["billPage", "common"])
   const flags = useFlags()
   const { user } = useAuth()
-  const { hrefForTab } = useBillUrlState()
   const latestHearing = hearings?.find(h => h.date)
   const heardWithCount = hearings
     ? new Set(
@@ -301,18 +299,18 @@ export function BillHeader({
             <span>
               {t("billPage:header.hearing")}:{" "}
               <b>
-                <Link href={hrefForTab("hearing")} shallow scroll={false}>
+                <SectionLink tab="hearing">
                   {formatHearingDate(latestHearing.date)}
-                </Link>
+                </SectionLink>
               </b>
             </span>
           )
         )}
         {heardWithCount > 0 && (
           <span>
-            <Link href={hrefForTab("hearing")} shallow scroll={false}>
+            <SectionLink tab="hearing">
               {t("billPage:header.heardWith", { count: heardWithCount })}
-            </Link>
+            </SectionLink>
           </span>
         )}
         {!isBallotMeasure && cosponsors.length > 0 && (

@@ -31,6 +31,8 @@
   },
   "tabs": {
     "ariaLabel": "Bill page sections",
+    "jumpAriaLabel": "Jump to a section of this page",
+    "billText": "Bill text",
     "overview": "Overview",
     "testimony": "Testimony",
     "hearing": "Hearing",

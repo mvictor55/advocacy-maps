@@ -128,7 +128,7 @@ export function TestimonyTab({
   // A filtered link lands on the list itself.
   useEffect(() => {
     if (filtered && testimony && listRef.current)
-      listRef.current.scrollIntoView?.({ block: "start" })
+      listRef.current.scrollIntoView?.({ block: "start", behavior: "instant" })
     // Only when the list first appears for a filtered link.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [testimony !== undefined])
@@ -256,7 +256,8 @@ export function TestimonyTab({
             </Muted>
           )}
 
-          <div ref={listRef}>
+          {/* Lands clear of the long page's strip of jump links. */}
+          <div ref={listRef} style={{ scrollMarginTop: "3.5rem" }}>
             {loading && <Muted>{t("billPage:testimony.loading")}</Muted>}
             {error && <Muted>{t("billPage:testimony.loadError")}</Muted>}
             {testimony && list.length === 0 && (

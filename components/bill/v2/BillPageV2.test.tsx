@@ -26,12 +26,18 @@ const baseFlags = {
   billPageV2: true,
   billVotes: false,
   issuePages: false,
-  legislatorBrief: false
+  legislatorBrief: false,
+  billPageJumpLinks: false
 }
 // Tests that turn a flag on set it here; it is put back after each test.
 const mockFlags: Record<string, boolean> = { ...baseFlags }
 jest.mock("components/featureFlags", () => ({
   useFlags: () => mockFlags
+}))
+
+// The AI disclaimer's text is markup in the translation file.
+jest.mock("components/bill/SmartDisclaimer", () => ({
+  SmartDisclaimer: () => null
 }))
 
 // The trail reads the bill's thread from the database in the browser.
@@ -113,10 +119,12 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+// A phone-width window, for the tests that set it.
+let mockPhone = false
 Object.defineProperty(window, "matchMedia", {
   writable: true,
-  value: jest.fn().mockImplementation(query => ({
-    matches: false,
+  value: jest.fn().mockImplementation((query: string) => ({
+    matches: mockPhone && query === "(max-width: 767.98px)",
     media: query,
     onchange: null,
     addListener: jest.fn(),
@@ -239,6 +247,8 @@ function renderPage(bill: Bill, tab?: string) {
 describe("BillPageV2", () => {
   afterEach(() => {
     Object.assign(mockFlags, baseFlags)
+    mockPhone = false
+    window.location.hash = ""
   })
 
   it("shows the header, tiles and tabs for a heard bill", () => {
@@ -623,6 +633,107 @@ describe("BillPageV2", () => {
     expect(
       screen.getByRole("link", { name: "bill.brief_link" })
     ).toHaveAttribute("href", "/brief/194/H78")
+  })
+
+  describe("on a phone, where jump links are on", () => {
+    beforeEach(() => {
+      mockFlags.billPageJumpLinks = true
+      mockPhone = true
+    })
+
+    it("lays every section down one page, with links that jump to each", () => {
+      const { container } = renderPage(heard)
+      const nav = screen.getByRole("navigation", { name: "tabs.jumpAriaLabel" })
+      const links = within(nav).getAllByRole("link")
+      expect(links.map(a => a.getAttribute("href"))).toEqual([
+        "#section-overview",
+        "#section-testimony",
+        "#section-hearing",
+        "#section-history",
+        "#section-text"
+      ])
+      // Every section is open, so none is marked as the current one, and
+      // the last is the bill text alone: the summary leads the Overview.
+      for (const a of links) expect(a).not.toHaveAttribute("aria-current")
+      expect(links[4]).toHaveTextContent("tabs.billText")
+      expect(
+        screen.queryByRole("navigation", { name: "tabs.ariaLabel" })
+      ).not.toBeInTheDocument()
+
+      expect(
+        [...container.querySelectorAll('[id^="section-"]')].map(s => s.id)
+      ).toEqual([
+        "section-overview",
+        "section-testimony",
+        "section-hearing",
+        "section-history",
+        "section-text"
+      ])
+      // One of each section's own content, all at once.
+      expect(screen.getByText("stands.title")).toBeInTheDocument()
+      expect(screen.getByText("billPage:testimony.title")).toBeInTheDocument()
+      expect(screen.getByText("billPage:hearing.title")).toBeInTheDocument()
+      expect(screen.getByText("votes.rollCallsTitle")).toBeInTheDocument()
+      expect(screen.getByText(heard.content.DocumentText!)).toBeInTheDocument()
+      // The Overview's previews of the sections right below it are left out.
+      expect(
+        screen.queryByText("billPage:overview.hearingTitle")
+      ).not.toBeInTheDocument()
+      // The tiles jump down the page too.
+      expect(
+        screen.getByText("tiles.testimony:4").closest("a")
+      ).toHaveAttribute("href", "#section-testimony")
+    })
+
+    it("leads with the summary, once", () => {
+      renderPage({ ...heard, summary: "What the bill would do." })
+      expect(screen.getAllByText("What the bill would do.")).toHaveLength(1)
+      expect(screen.getAllByText("text.summaryTitle")).toHaveLength(1)
+    })
+
+    it("lands on the section a tab link names", () => {
+      const scrolled: string[] = []
+      const scrollIntoView = Element.prototype.scrollIntoView
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this.id)
+      }
+      try {
+        renderPage(heard, "history")
+      } finally {
+        Element.prototype.scrollIntoView = scrollIntoView
+      }
+      expect(scrolled).toContain("section-history")
+    })
+  })
+
+  it("keeps the tabs on a phone where jump links are off, and on wider screens where they are on", () => {
+    mockPhone = true
+    const phone = renderPage(heard)
+    expect(
+      screen.getByRole("navigation", { name: "tabs.ariaLabel" })
+    ).toBeInTheDocument()
+    phone.unmount()
+
+    mockPhone = false
+    mockFlags.billPageJumpLinks = true
+    renderPage(heard)
+    expect(
+      screen.getByRole("navigation", { name: "tabs.ariaLabel" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("navigation", { name: "tabs.jumpAriaLabel" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("opens the tab a link to a section of the long page names", () => {
+    window.location.hash = "#section-history"
+    routerState.push.mockClear()
+    renderPage(heard)
+    expect(routerState.push).toHaveBeenCalledWith(
+      "/bills/194/H78?tab=history",
+      undefined,
+      { shallow: true, scroll: false }
+    )
   })
 
   it("opens the tab named in the URL", () => {

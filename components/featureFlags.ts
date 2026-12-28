@@ -32,6 +32,9 @@ export const FeatureFlags = z.object({
   legislatorBrief: z.boolean().default(false),
   /** The redesigned bill detail page (header, stat tiles and tabs) */
   billPageV2: z.boolean().default(false),
+  /** On phones, the redesigned bill page as one long page with links that
+   * jump to each section, in place of tabs. Wider screens keep the tabs */
+  billPageJumpLinks: z.boolean().default(false),
   /** How each legislator voted on a roll call, read from the votes
    * collection. Off everywhere until the votes backend is deployed. */
   billVotes: z.boolean().default(false),
@@ -67,6 +70,7 @@ const defaults: Record<Env, FeatureFlags> = {
     askMaple: true,
     legislatorBrief: true,
     billPageV2: true,
+    billPageJumpLinks: true,
     billVotes: false,
     legislatorProfileV2: true,
     issuePages: true
@@ -86,6 +90,7 @@ const defaults: Record<Env, FeatureFlags> = {
     askMaple: true,
     legislatorBrief: false,
     billPageV2: false,
+    billPageJumpLinks: false,
     billVotes: false,
     legislatorProfileV2: false,
     issuePages: false
@@ -105,6 +110,7 @@ const defaults: Record<Env, FeatureFlags> = {
     askMaple: true,
     legislatorBrief: false,
     billPageV2: false,
+    billPageJumpLinks: false,
     billVotes: false,
     legislatorProfileV2: false,
     issuePages: true
