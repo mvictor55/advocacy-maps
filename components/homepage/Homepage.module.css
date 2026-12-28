@@ -1346,6 +1346,21 @@
   z-index: 1;
 }
 
+/* The new features, under the topics in the same panel (HeroSection): set
+   off by a hairline, with no panel of their own. */
+.heroFeaturesUnderTopics {
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+}
+
+/* In the panel a topic's name wraps where its column is narrow, rather than
+   running under the next column. */
+.heroTopics .topicChip {
+  min-width: 0;
+  white-space: normal;
+}
+
 .heroTopicsLabel {
   color: var(--hero-heading-ink);
   font-size: 1.3rem;

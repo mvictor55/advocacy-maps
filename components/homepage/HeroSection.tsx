@@ -3,8 +3,10 @@ import Image from "react-bootstrap/Image"
 
 import styles from "./Homepage.module.css"
 import NewFeaturesCard from "./NewFeaturesCard"
+import TopicChips from "./TopicChips"
 
 import { NEWSLETTER_SIGNUP_URL, TRAINING_CALENDAR_URL } from "components/common"
+import { useFlags } from "components/featureFlags"
 import { Internal } from "components/links"
 
 /**
@@ -14,6 +16,10 @@ import { Internal } from "components/links"
  */
 export default function HeroSection() {
   const { t } = useTranslation("homepage")
+  const { issuePages, issuesEverywhere } = useFlags()
+  // Where the issues stand in for the older topic tags, the six topics lead
+  // the panel, each opening its issues.
+  const topicsFirst = issuePages && issuesEverywhere
 
   return (
     <section className={`${styles.heroSection} ${styles.heroStatehouse}`}>
@@ -79,9 +85,17 @@ export default function HeroSection() {
           {/* The statehouse, behind the topics panel (the grid places it). */}
           <span className={styles.statehouseColumn} aria-hidden="true" />
 
-          {/* The panel: the newer parts of the site, each a link to its page.
-              The topics (TopicChips) are to come back here. */}
-          <NewFeaturesCard className={styles.heroTopics} />
+          {/* The panel: the newer parts of the site, each a link to its page,
+              under the six topics where those open the issues. */}
+          {topicsFirst ? (
+            <div className={styles.heroTopics}>
+              <p className={styles.heroTopicsLabel}>{t("topicsByIssue")}</p>
+              <TopicChips />
+              <NewFeaturesCard className={styles.heroFeaturesUnderTopics} />
+            </div>
+          ) : (
+            <NewFeaturesCard className={styles.heroTopics} />
+          )}
         </div>
       </div>
     </section>

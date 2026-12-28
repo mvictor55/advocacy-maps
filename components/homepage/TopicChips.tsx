@@ -9,7 +9,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { useTranslation } from "next-i18next"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
-import { FeatureFlags, flags } from "components/featureFlags"
+import { FeatureFlags, flags, useFlags } from "components/featureFlags"
 import { Internal } from "components/links"
 import { currentGeneralCourt } from "functions/src/shared"
 import styles from "./Homepage.module.css"
@@ -70,6 +70,8 @@ export default function TopicChips({
   variant?: "list" | "circles"
 }) {
   const { t } = useTranslation("homepage")
+  // Read for this visit, so a flag switched in the address counts.
+  const { issuePages, issuesEverywhere } = useFlags()
   const circlesOnly = variant === "circles"
 
   return (
@@ -83,7 +85,7 @@ export default function TopicChips({
           <Internal
             className={styles.topicChip}
             key={key}
-            href={topicHref(key)}
+            href={topicHref(key, { issuePages, issuesEverywhere })}
           >
             <span
               className={styles.topicChipDisc}
