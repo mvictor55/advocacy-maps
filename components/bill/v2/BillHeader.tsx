@@ -4,7 +4,7 @@ import { dateInFuture } from "components/db/events"
 import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
 import {
-  committeeURL,
+  CommitteeLink,
   External,
   Internal,
   LegislatorLink,
@@ -287,9 +287,9 @@ export function BillHeader({
                 outside the Legislature has neither. */}
             {primary.Type === SPONSOR_COMMITTEE ? (
               <b>
-                <External href={committeeURL(primary.Id)}>
+                <CommitteeLink court={bill.court} code={primary.Id}>
                   {primary.Name}
-                </External>
+                </CommitteeLink>
               </b>
             ) : SPONSOR_REQUESTS.includes(primary.Type) ? (
               <b>{primary.Name}</b>
@@ -318,9 +318,9 @@ export function BillHeader({
           <span>
             {t("billPage:header.committee")}:{" "}
             <b>
-              <External href={committeeURL(committee.id)}>
+              <CommitteeLink court={bill.court} code={committee.id}>
                 {committee.name}
-              </External>
+              </CommitteeLink>
             </b>
           </span>
         )}

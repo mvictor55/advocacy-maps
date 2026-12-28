@@ -8,7 +8,11 @@ import {
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { DateTime } from "luxon"
-import { HearingSummary } from "components/LegislatorProfile/data/committees"
+import { CommitteeName } from "components/LegislatorProfile/CommitteeName"
+import {
+  HearingSummary,
+  MemberCommittee
+} from "components/LegislatorProfile/data/committees"
 import { useProfileRecord } from "components/LegislatorProfile/data/ProfileRecord"
 import { TabBlock } from "components/LegislatorProfile/LegislatorComponents"
 import {
@@ -88,13 +92,15 @@ export function useAgendaLine() {
 }
 
 export function HearingList({
+  court,
   hearings,
-  names,
+  committees,
   possessive,
   past
 }: {
+  court: number
   hearings: HearingSummary[]
-  names: Map<string, string>
+  committees: MemberCommittee[]
   possessive: string
   past?: boolean
 }) {
@@ -102,31 +108,40 @@ export function HearingList({
   const agenda = useAgendaLine()
   return (
     <Rows>
-      {hearings.map(h => (
-        <HearingItem key={h.eventId}>
-          <HearingDate iso={h.date} />
-          <div style={{ minWidth: 0 }}>
-            <div className="committee">
-              {names.get(h.committeeCode) ?? h.committeeCode}
+      {hearings.map(h => {
+        const committee = committees.find(c => c.code === h.committeeCode)
+        return (
+          <HearingItem key={h.eventId}>
+            <HearingDate iso={h.date} />
+            <div style={{ minWidth: 0 }}>
+              <div className="committee">
+                <CommitteeName
+                  court={court}
+                  code={h.committeeCode}
+                  hasBills={committee?.hasBills ?? false}
+                >
+                  {committee?.name ?? h.committeeCode}
+                </CommitteeName>
+              </div>
+              <div className="meta">
+                {[
+                  formatHearingDate(h.date),
+                  formatHearingTime(h.date),
+                  h.location
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+              <div className="agenda">{agenda(h, possessive)}</div>
+              <Internal href={maple.hearing({ eventId: h.eventId })}>
+                {past && h.hasVideo
+                  ? t("record.hearings.videoLink")
+                  : t("record.hearings.agendaLink")}
+              </Internal>
             </div>
-            <div className="meta">
-              {[
-                formatHearingDate(h.date),
-                formatHearingTime(h.date),
-                h.location
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </div>
-            <div className="agenda">{agenda(h, possessive)}</div>
-            <Internal href={maple.hearing({ eventId: h.eventId })}>
-              {past && h.hasVideo
-                ? t("record.hearings.videoLink")
-                : t("record.hearings.agendaLink")}
-            </Internal>
-          </div>
-        </HearingItem>
-      ))}
+          </HearingItem>
+        )
+      })}
     </Rows>
   )
 }
@@ -136,7 +151,13 @@ export function HearingList({
  * the recent ones, each linked to its hearing page. Shows nothing outside a
  * legislator's page, where the hearings haven't been read.
  */
-export function CommitteeHearings({ possessive }: { possessive: string }) {
+export function CommitteeHearings({
+  court,
+  possessive
+}: {
+  court: number
+  possessive: string
+}) {
   const { t } = useTranslation("legislators")
   const record = useProfileRecord()
   if (!record) return null
@@ -144,7 +165,6 @@ export function CommitteeHearings({ possessive }: { possessive: string }) {
     record.committees.status === "ready" ? record.committees.value : []
   if (record.committees.status === "ready" && committees.length === 0)
     return null
-  const names = new Map(committees.map(c => [c.code, c.name]))
   const h = record.hearings.status === "ready" ? record.hearings.value : null
 
   return (
@@ -158,7 +178,8 @@ export function CommitteeHearings({ possessive }: { possessive: string }) {
         ) : h.upcoming.length ? (
           <HearingList
             hearings={h.upcoming}
-            names={names}
+            court={court}
+            committees={committees}
             possessive={possessive}
           />
         ) : (
@@ -174,7 +195,8 @@ export function CommitteeHearings({ possessive }: { possessive: string }) {
         ) : h.past.length ? (
           <HearingList
             hearings={h.past.slice(0, 8)}
-            names={names}
+            court={court}
+            committees={committees}
             possessive={possessive}
             past
           />

@@ -8,6 +8,8 @@ export type MemberCommittee = {
   code: string
   name: string
   role: CommitteeRole
+  /** Whether its record lists any bills, before it or reported out. */
+  hasBills: boolean
 }
 
 export type CommitteeDoc = {
@@ -15,8 +17,17 @@ export type CommitteeDoc = {
     FullName?: string
     HouseChairperson?: { MemberCode?: string } | null
     SenateChairperson?: { MemberCode?: string } | null
+    DocumentsBeforeCommittee?: string[]
+    ReportedOutDocuments?: string[]
   }
 }
+
+/** Whether a committee's record lists any bills. */
+export const committeeHasBills = (doc: CommitteeDoc | undefined) =>
+  Boolean(
+    doc?.content?.DocumentsBeforeCommittee?.length ||
+      doc?.content?.ReportedOutDocuments?.length
+  )
 
 export function committeeRole(
   doc: CommitteeDoc | undefined,

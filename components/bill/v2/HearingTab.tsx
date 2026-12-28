@@ -3,7 +3,7 @@ import { Bill } from "components/db"
 import { dateInFuture } from "components/db/events"
 import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
-import { committeeURL, External, Internal, maple } from "components/links"
+import { CommitteeLink, External, Internal, maple } from "components/links"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
 import { fromUnixTime } from "date-fns"
 import { useTranslation } from "next-i18next"
@@ -149,9 +149,9 @@ export function HearingDocumentList({
             {h.committeeName && (
               <div>
                 {h.committeeCode ? (
-                  <External href={committeeURL(h.committeeCode)}>
+                  <CommitteeLink court={bill.court} code={h.committeeCode}>
                     {h.committeeName}
-                  </External>
+                  </CommitteeLink>
                 ) : (
                   h.committeeName
                 )}

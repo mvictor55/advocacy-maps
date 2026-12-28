@@ -16,10 +16,12 @@ import { supportedGeneralCourts } from "functions/src/shared/constants"
 import { formatHearingDate } from "components/bill/v2/dates"
 import { Internal, maple } from "components/links"
 import {
+  committeeHasBills,
   committeeRole,
   CommitteeRole
 } from "components/LegislatorProfile/data/committeeRole"
 import { useProfileRecord } from "components/LegislatorProfile/data/ProfileRecord"
+import { CommitteeName } from "components/LegislatorProfile/CommitteeName"
 import { tapTarget } from "components/LegislatorProfile/ProfileUi"
 
 const HearingLink = styled(Internal)`
@@ -27,10 +29,12 @@ const HearingLink = styled(Internal)`
 `
 
 interface CommitteeRow {
+  court: number
   code: string
   name: string
   role: CommitteeRole
   since: string
+  hasBills: boolean
 }
 
 const getRoleBadgeStyle = (role: CommitteeRole): CSSProperties =>
@@ -83,6 +87,8 @@ export const CommitteePositions = ({
 
           let role: CommitteeRole = "member"
 
+          let hasBills = false
+
           let courtDate = "Unknown"
 
           if (committeeSnap.exists()) {
@@ -94,6 +100,8 @@ export const CommitteePositions = ({
               data.content?.FullName || data.content?.ShortName || code
 
             role = committeeRole(data, memberCode)
+
+            hasBills = committeeHasBills(data)
           }
 
           let sinceCourtNum = member.GeneralCourtNumber
@@ -144,10 +152,12 @@ export const CommitteePositions = ({
           }
 
           return {
+            court: courtNum,
             code,
             name: shortName,
             role,
-            since: courtDate
+            since: courtDate,
+            hasBills
           }
         })
 
@@ -210,7 +220,13 @@ export const CommitteePositions = ({
                 return (
                   <tr key={committee.code}>
                     <StyledSubsectionTableColumnData>
-                      {committee.name}
+                      <CommitteeName
+                        court={committee.court}
+                        code={committee.code}
+                        hasBills={committee.hasBills}
+                      >
+                        {committee.name}
+                      </CommitteeName>
                     </StyledSubsectionTableColumnData>
 
                     <StyledSubsectionTableColumnData

@@ -38,6 +38,7 @@ const baseFlags = {
   legislatorBrief: false,
   billPageJumpLinks: false,
   legislators: false,
+  committeePages: false,
   formLetterGroups: false
 }
 // Tests that turn a flag on set it here; it is put back after each test.
@@ -501,6 +502,18 @@ describe("BillPageV2", () => {
     expect(
       screen.getByRole("link", { name: "billPage:header.heardWith:2" })
     ).toHaveAttribute("href", "/bills/194/H78?tab=hearing")
+  })
+
+  it("links committees to MAPLE's pages for them where those are on", () => {
+    mockFlags.committeePages = true
+    renderPage(heard, "hearing")
+    const committeeLinks = screen.getAllByRole("link", {
+      name: /Joint Committee on Advanced/
+    })
+    expect(committeeLinks).toHaveLength(2)
+    committeeLinks.forEach(a =>
+      expect(a).toHaveAttribute("href", "/committees/194/J33")
+    )
   })
 
   it("falls back to the bill history for a session without hearing documents", () => {

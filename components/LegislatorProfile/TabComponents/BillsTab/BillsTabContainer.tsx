@@ -43,6 +43,7 @@ export function BillsTabContainer({
       <CommitteePositions member={member} />
       {member?.Name && (
         <CommitteeHearings
+          court={court}
           possessive={t("record.common.possessive", {
             title: shortTitle(member)
           })}

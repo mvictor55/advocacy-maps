@@ -4,6 +4,12 @@ import { doc, getDoc, getFirestore } from "firebase/firestore"
 import { MemberContent } from "components/db"
 import { CommitteePositions } from "./CommitteePositions"
 
+let mockFlags = { committeePages: false }
+jest.mock("components/featureFlags", () => ({
+  flags: () => mockFlags,
+  useFlags: () => mockFlags
+}))
+
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key })
 }))
@@ -22,6 +28,7 @@ const makeSnapshot = (data: Record<string, unknown>) => ({
 describe("CommitteePositions", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockFlags = { committeePages: false }
   })
 
   it("shows the start date of the member's continuous committee history", async () => {
@@ -76,5 +83,48 @@ describe("CommitteePositions", () => {
       "generalCourts/192/members/ABC123"
     )
     expect(doc).toHaveBeenCalledWith({ type: "db" }, "generalCourts/193")
+    // A name is a link only where committees have pages.
+    expect(screen.queryByRole("link", { name: /Example/ })).toBeNull()
+  })
+
+  it("links each committee where committees have pages", async () => {
+    mockFlags = { committeePages: true }
+    const bills: Record<string, string[]> = { J12: ["H1"], J39: [] }
+    ;(getDoc as jest.Mock).mockImplementation(
+      async ({ path }: { path: string }) => {
+        const code = path.match(/^generalCourts\/194\/committees\/(\w+)/)?.[1]
+        return code
+          ? makeSnapshot({
+              content: {
+                FullName: `Committee ${code}`,
+                DocumentsBeforeCommittee: bills[code]
+              }
+            })
+          : { exists: () => false }
+      }
+    )
+    render(
+      <CommitteePositions
+        member={
+          {
+            GeneralCourtNumber: 194,
+            MemberCode: "ABC123",
+            Committees: Object.keys(bills).map(CommitteeCode => ({
+              CommitteeCode,
+              GeneralCourtNumber: 194
+            }))
+          } as MemberContent
+        }
+      />
+    )
+    expect(
+      (await screen.findByRole("link", { name: "Committee J12" })).getAttribute(
+        "href"
+      )
+    ).toBe("/committees/194/J12")
+    // One with no bills has no page here.
+    expect(
+      screen.getByRole("link", { name: "Committee J39" }).getAttribute("href")
+    ).toBe("https://malegislature.gov/Committees/Detail/J39")
   })
 })

@@ -7,6 +7,7 @@ import { formatHistoryDate } from "components/bill/v2/dates"
 import { Bill, MemberContent } from "components/db"
 import { formatBillId } from "components/formatting"
 import { External, Internal, maple } from "components/links"
+import { CommitteeName } from "../CommitteeName"
 import { MemberCommittee } from "../data/committees"
 import { loadBills } from "../data/loadBills"
 import { memberBillIds } from "../data/memberBills"
@@ -380,7 +381,7 @@ function CommitteeVotes({
       lead.result ? memberCommitteeVotes(lead.result, member.MemberCode) : [],
     [lead.result, member.MemberCode]
   )
-  const names = new Map((committees ?? []).map(c => [c.code, c.name]))
+  const held = new Map((committees ?? []).map(c => [c.code, c]))
   const count = (k: string) => votes.filter(v => v.response === k).length
 
   if (lead.loading) return <Empty>{t("record.common.loading")}</Empty>
@@ -419,14 +420,19 @@ function CommitteeVotes({
                 </div>
                 <div>
                   <div className="meta">
-                    {[
-                      formatHistoryDate(v.date),
-                      v.committeeCode
-                        ? names.get(v.committeeCode) ?? v.committeeCode
-                        : null
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {formatHistoryDate(v.date)}
+                    {v.committeeCode && (
+                      <>
+                        {v.date && " · "}
+                        <CommitteeName
+                          court={court}
+                          code={v.committeeCode}
+                          hasBills={held.get(v.committeeCode)?.hasBills ?? true}
+                        >
+                          {held.get(v.committeeCode)?.name ?? v.committeeCode}
+                        </CommitteeName>
+                      </>
+                    )}
                   </div>
                   <h3>{v.action}</h3>
                   <div>

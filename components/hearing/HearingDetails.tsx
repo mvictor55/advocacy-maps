@@ -5,7 +5,7 @@ import styled from "styled-components"
 import { ButtonGroup } from "react-bootstrap"
 import { Col, Container, Image, Row, Button } from "../bootstrap"
 import * as links from "../links"
-import { committeeURL, External } from "../links"
+import { CommitteeLink } from "../links"
 import { Back } from "../shared/CommonComponents"
 import { HearingIssueLink } from "./HearingIssueLink"
 import { HearingSidebar } from "./HearingSidebar"
@@ -116,10 +116,13 @@ export const HearingDetails = ({
     hearingId,
     videos
   },
-  conference
+  conference,
+  committeeHasPage = false
 }: {
   hearingData: HearingData
   conference?: ConferenceSummary | null
+  /** Whether MAPLE has a page for the committee, as the server read it. */
+  committeeHasPage?: boolean
 }) => {
   const { t } = useTranslation(["common", "hearing"])
 
@@ -255,9 +258,13 @@ export const HearingDetails = ({
         ) : committee ? (
           <h1>
             {committeeCode ? (
-              <External href={committeeURL(committeeCode)}>
+              <CommitteeLink
+                court={Number(generalCourtNumber)}
+                code={committeeCode}
+                known={committeeHasPage}
+              >
                 {committee}
-              </External>
+              </CommitteeLink>
             ) : (
               committee
             )}
@@ -272,9 +279,13 @@ export const HearingDetails = ({
         {topic && committee ? (
           <p className="committee">
             {committeeCode ? (
-              <External href={committeeURL(committeeCode)}>
+              <CommitteeLink
+                court={Number(generalCourtNumber)}
+                code={committeeCode}
+                known={committeeHasPage}
+              >
                 {committee}
-              </External>
+              </CommitteeLink>
             ) : (
               committee
             )}

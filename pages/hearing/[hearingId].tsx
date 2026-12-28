@@ -1,6 +1,7 @@
 import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
+import { committeeHasPage } from "components/committees/load"
 import { ConferenceSummary } from "components/conference/types"
 import { loadConferenceForHearing } from "components/conference/load"
 import { flags } from "components/featureFlags"
@@ -17,12 +18,21 @@ export default createPage<{
   /** Whether `livePagePolish` is on for this visit: the title then names
    * the committee and the day. */
   polish: boolean
+  /** Whether its committee has a page here: not every one does
+   * (components/committees/pages.ts). */
+  committeePage: boolean
 }>({
   titleI18nKey: "navigation.hearing",
   head: ({ hearingData, polish }, t) =>
     polish ? hearingHead(hearingData, t) : {},
-  Page: ({ hearingData, conference }) => {
-    return <HearingDetails hearingData={hearingData} conference={conference} />
+  Page: ({ hearingData, conference, committeePage }) => {
+    return (
+      <HearingDetails
+        hearingData={hearingData}
+        conference={conference}
+        committeeHasPage={committeePage}
+      />
+    )
   }
 })
 
@@ -45,13 +55,19 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const hearingData = await fetchHearingData(hearingId)
   if (!hearingData) return { notFound: true }
 
-  const [conference, translations] = await Promise.all([
+  const { committeeCode, generalCourtNumber } = hearingData
+  const [conference, committeePage, translations] = await Promise.all([
     flags().conferences
       ? loadConferenceForHearing(
           hearingData.generalCourtNumber,
           hearingData.hearingId
         ).catch(() => null)
       : null,
+    flags().committeePages && committeeCode && generalCourtNumber
+      ? committeeHasPage(Number(generalCourtNumber), committeeCode).catch(
+          () => false
+        )
+      : false,
     serverSideTranslations(locale, [
       "auth",
       "common",
@@ -75,6 +91,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       hearingData: hearingData,
       conference,
       polish,
+      committeePage,
       ...translations
     }
   }

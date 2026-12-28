@@ -8,6 +8,7 @@ import * as links from "../links"
 
 import { useLegislatorClaim } from "./claim"
 import { ClaimMarker, ClaimPrompt } from "./ClaimStatus"
+import { CommitteeName } from "./CommitteeName"
 import { ProfileRecordProvider } from "./data/ProfileRecord"
 import { useLoadProfileRecord } from "./data/useLoadProfileRecord"
 import { DataSources } from "./DataSources"
@@ -274,7 +275,14 @@ export function LegislatorProfilePage({
             )}
             {chairs.map(c => (
               <RoleChip key={c.code} $tone="blue">
-                {t(`committeeRole.${c.role}`)}, {c.name}
+                {t(`committeeRole.${c.role}`)},{" "}
+                <CommitteeName
+                  court={court}
+                  code={c.code}
+                  hasBills={c.hasBills}
+                >
+                  {c.name}
+                </CommitteeName>
               </RoleChip>
             ))}
             <ClaimMarker claim={claim} title={title} />

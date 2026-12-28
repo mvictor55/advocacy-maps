@@ -2,7 +2,7 @@ import { fromUnixTime } from "date-fns"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { Card, Container } from "../bootstrap"
-import { External } from "../links"
+import { CommitteeLink, External } from "../links"
 import { LabeledIcon } from "../shared"
 import { FC } from "../types"
 import { Cosponsors } from "./Cosponsors"
@@ -56,11 +56,9 @@ export const Committees: FC<React.PropsWithChildren<BillProps>> = ({
               // mainText="Committee"
               mainText=""
               subText={
-                <External
-                  href={`https://malegislature.gov/Committees/Detail/${current.id}`}
-                >
+                <CommitteeLink court={bill.court} code={current.id}>
                   {current.name}
-                </External>
+                </CommitteeLink>
               }
             />
           </div>

@@ -10,7 +10,12 @@ import {
 import { loadDoc } from "components/db/common"
 import { firestore } from "components/firebase"
 
-import { CommitteeDoc, committeeRole, MemberCommittee } from "./committeeRole"
+import {
+  CommitteeDoc,
+  committeeHasBills,
+  committeeRole,
+  MemberCommittee
+} from "./committeeRole"
 
 export { committeeRole }
 export type { CommitteeRole, MemberCommittee } from "./committeeRole"
@@ -35,7 +40,8 @@ export async function loadMemberCommittees(
     .map((code, i) => ({
       code,
       name: docs[i]?.content?.FullName ?? code,
-      role: committeeRole(docs[i], memberCode)
+      role: committeeRole(docs[i], memberCode),
+      hasBills: committeeHasBills(docs[i])
     }))
     .sort((a, b) => rank[a.role] - rank[b.role])
 }

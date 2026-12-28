@@ -10,7 +10,7 @@ import { whereItStands } from "components/bill/whereItStands"
 import { OverlayTrigger, Tooltip } from "components/bootstrap"
 import { Bill } from "components/db"
 import { loadDoc } from "components/db/common"
-import { committeeURL, External, LegislatorLink } from "components/links"
+import { CommitteeLink, LegislatorLink } from "components/links"
 import type { CommitteeRecommendation } from "components/hearing/hearing"
 import { useTranslation } from "next-i18next"
 import { Fragment, useMemo } from "react"
@@ -209,9 +209,9 @@ function ReportRow({
       {name && (
         <div className="committee">
           {report.committeeCode ? (
-            <External href={committeeURL(report.committeeCode)}>
+            <CommitteeLink court={court} code={report.committeeCode}>
               {name}
-            </External>
+            </CommitteeLink>
           ) : (
             name
           )}
