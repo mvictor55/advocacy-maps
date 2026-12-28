@@ -101,7 +101,10 @@
     "showFewer": "Show fewer"
   },
   "history": {
-    "title": "Bill history"
+    "title": "Bill history",
+    "latest": "The latest {{shown}} of {{count}} actions.",
+    "showAll": "Show all {{count}}",
+    "showLatest": "Show only the latest {{shown}}"
   },
   "lobbying": {
     "title": "Lobbying on this bill",

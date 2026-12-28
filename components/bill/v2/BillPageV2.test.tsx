@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { Bill, Testimony } from "components/db"
 import { Timestamp } from "firebase/firestore"
 import { Provider } from "react-redux"
@@ -700,6 +700,26 @@ describe("BillPageV2", () => {
       expect(screen.getAllByText("text.summaryTitle")).toHaveLength(1)
       // The last section is then the bill text alone.
       expect(screen.queryByText("text.noSummary")).not.toBeInTheDocument()
+    })
+
+    it("opens a long history at its latest actions, with the rest one tap away", () => {
+      const history = Array.from({ length: 12 }, (_, i) => ({
+        Date: `2025-03-${String(i + 1).padStart(2, "0")}T00:00:00`,
+        Branch: "House",
+        Action: `Action number ${i + 1}`
+      }))
+      renderPage({ ...heard, history })
+      expect(screen.queryByText("Action number 2")).not.toBeInTheDocument()
+      expect(screen.getByText("Action number 3")).toBeInTheDocument()
+      expect(screen.getByText("Action number 12")).toBeInTheDocument()
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "history.showAll:12" })
+      )
+      expect(screen.getByText("Action number 1")).toBeInTheDocument()
+      expect(
+        screen.getByRole("button", { name: "history.showLatest:12" })
+      ).toHaveAttribute("aria-expanded", "true")
     })
 
     it("lands on the section a tab link names", () => {
