@@ -351,6 +351,15 @@ describe("a committee's hearings", () => {
     expect(upcoming[0].name).toBeNull()
   })
 
+  it("writes a subject that is a bill's number as the site writes them", () => {
+    const { past } = toHearings(
+      "H34",
+      [hearing(1, -1, { agendaTopics: ["H5681"] })],
+      now
+    )
+    expect(past[0].name).toBe("H.5681")
+  })
+
   it("can be none", () => {
     expect(toHearings("H34", [], now)).toEqual({ upcoming: [], past: [] })
   })

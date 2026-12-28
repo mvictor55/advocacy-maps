@@ -3,6 +3,7 @@ import type { BillHistory } from "../db/bills"
 import { oneLineActionText } from "../bill/v2/actionText"
 import { committeeReports } from "../bill/committeeVotes"
 import type { CommitteeRecommendation } from "../hearing/hearing"
+import { formatBillId } from "../formatting"
 import { query } from "../getStarted/hearings"
 import { HearingRecord, issueOfCommittee, toIndexed } from "../issues/catalog"
 import { namesOfHearing } from "../issues/hearingNames"
@@ -435,6 +436,8 @@ const HELD_TOGETHER: Record<string, string> = { H34: "J39", S30: "J39" }
 /** More hearings than a committee holds in a session. */
 const MAX_HEARINGS = 250
 
+const BILL_NUMBER = /^[HS]\d+$/
+
 export function toHearings(
   code: string,
   records: HearingRecord[],
@@ -442,10 +445,12 @@ export function toHearings(
 ): Hearings {
   const all = records.map(record => {
     const { id, startsAt, label, billIds, committeeCode } = toIndexed(record)
+    const { name } = namesOfHearing({ id, label })
     return {
       id,
       startsAt,
-      name: namesOfHearing({ id, label }).name,
+      // Some notices give the bill's number alone as the subject.
+      name: name && BILL_NUMBER.test(name) ? formatBillId(name) : name,
       billCount: billIds.length,
       joint: committeeCode !== code
     }
