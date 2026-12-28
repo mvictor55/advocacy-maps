@@ -7,6 +7,7 @@ import {
   subIssueMoved,
   SubIssuePageProps
 } from "components/issues/catalog"
+import { subIssueHead } from "components/issues/head"
 import { HearingThreads } from "components/issues/HearingThreads"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import {
@@ -30,7 +31,25 @@ type Props =
 
 export default createPage<Props>({
   titleI18nKey: "titles.issue",
-  head: ({ name }) => (name ? { title: name } : {}),
+  head: (props, t) =>
+    props.name
+      ? subIssueHead(
+          props.view === "subIssue"
+            ? {
+                court: props.court,
+                name: props.name,
+                issue: t(`issues:catalog.issues.${props.issueKey}`)
+              }
+            : {
+                court: props.issue.court,
+                name: props.name,
+                issue:
+                  props.issue.name ??
+                  t(`issues:catalog.issues.${props.issue.id}`)
+              },
+          t
+        )
+      : {},
   Page: props => (
     <>
       <IssueBetaBanner />
