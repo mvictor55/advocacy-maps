@@ -108,6 +108,42 @@ describe("ActivityTable", () => {
     ])
   })
 
+  it("as a preview, lists the first rows in the table's order, without page controls", async () => {
+    const filings = [
+      { ...filing, clientName: "Gamma Org", clientNameNorm: "gamma org" },
+      { ...filing, clientName: "Beta Org", clientNameNorm: "beta org" },
+      { ...filing, clientName: "Alpha Org", clientNameNorm: "alpha org" },
+      { ...filing, clientName: "Gamma Org", clientNameNorm: "gamma org" }
+    ]
+    const data = groupActivity(filings, "client", {}, {})
+    const labels = () =>
+      screen
+        .getAllByRole("button", { name: /showFilers/ })
+        .map(b => b.getAttribute("aria-label"))
+
+    // Two to a page: the table's own pages.
+    const paged = render(<ActivityTable by="client" data={data} pageSize={2} />)
+    expect(labels()).toHaveLength(2)
+    expect(screen.getByText(/1–2 of 3/)).toBeInTheDocument()
+    paged.unmount()
+
+    render(<ActivityTable by="client" data={data} pageSize={2} preview={2} />)
+    expect(labels()).toEqual([
+      "activity.showFilers(Alpha Org)",
+      "activity.showFilers(Beta Org)"
+    ])
+    expect(screen.queryByText(/of 3/)).not.toBeInTheDocument()
+
+    // Sorting still orders every row, and the preview is the first of them.
+    await userEvent.click(
+      screen.getByRole("button", { name: /fields.filings/ })
+    )
+    expect(labels()).toEqual([
+      "activity.showFilers(Gamma Org)",
+      "activity.showFilers(Alpha Org)"
+    ])
+  })
+
   it("toggles a row from a click anywhere on it, but not from its link", async () => {
     render(
       <ActivityTable

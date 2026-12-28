@@ -117,7 +117,9 @@
     "notCovered": "MAPLE's lobbying data doesn't cover the {{courtOrdinal}} General Court.",
     "loadError": "The lobbying disclosures couldn't be loaded. Try again later, or open the Lobbying Explorer.",
     "noneThrough": "No lobbying disclosure in MAPLE's data names this bill (data through {{year}}).",
-    "partial": "MAPLE's lobbying data for the {{courtOrdinal}} General Court is incomplete, and no disclosure in it names this bill."
+    "partial": "MAPLE's lobbying data for the {{courtOrdinal}} General Court is incomplete, and no disclosure in it names this bill.",
+    "showAll": "Show all {{count}} organizations",
+    "showFirst": "Show only the first {{shown}}"
   },
   "text": {
     "summaryTitle": "Summary",

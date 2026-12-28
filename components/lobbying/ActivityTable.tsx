@@ -72,7 +72,8 @@ export function ActivityTable({
   rowHref,
   pageSize = 25,
   itemLabel,
-  unboxed = false
+  unboxed = false,
+  preview
 }: {
   by: "client" | "bill"
   data: Activity
@@ -83,6 +84,9 @@ export function ActivityTable({
   // As the bills, clients and firms lists' tables (listTdStyle): no box
   // around it, and their rows' height. The bill page's table.
   unboxed?: boolean
+  // Only the first so many rows, in the table's order, with no page
+  // controls: the caller offers the way to the whole table.
+  preview?: number
 }) {
   const { t } = useTranslation("lobbying")
   const cell = unboxed
@@ -111,6 +115,8 @@ export function ActivityTable({
     rows,
     pageSize
   )
+
+  const shownRows = preview ? rows.slice(0, preview) : pageItems
 
   function handleSort(key: SortKey) {
     if (key === sortKey) {
@@ -217,7 +223,7 @@ export function ActivityTable({
             </tr>
           </thead>
           <tbody>
-            {pageItems.map((row, i) => {
+            {shownRows.map((row, i) => {
               const isOpen = open.has(row.key)
               // Row keys can hold spaces, which an id can't.
               const panelId = `${idPrefix}-${(page - 1) * pageSize + i}`
@@ -338,14 +344,16 @@ export function ActivityTable({
           </tbody>
         </table>
       </div>
-      <LobbyingPaginationBar
-        page={page}
-        totalPages={totalPages}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPage={setPage}
-        itemLabel={itemLabel}
-      />
+      {!preview && (
+        <LobbyingPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPage={setPage}
+          itemLabel={itemLabel}
+        />
+      )}
     </div>
   )
 }
