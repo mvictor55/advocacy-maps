@@ -13,6 +13,7 @@ import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { Internal, maple } from "../links"
 import { threadHref } from "./catalog"
+import { FollowHearing } from "./FollowHearing"
 import { splitTerms } from "./glossary"
 import { Beside, HearingMenu, MENU_BESIDE, useHearingName } from "./HearingMenu"
 import { HearingSearch } from "./HearingSearch"
@@ -264,6 +265,7 @@ export function HearingThreads({
 }: HearingPageProps) {
   const { t, i18n } = useTranslation("issues")
   const titleOf = useHearingName()
+  const over = sessionOver(issue.court)
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const date = hearing.startsAt
     ? formatDate(
@@ -325,8 +327,20 @@ export function HearingThreads({
         </div>
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
-          {t(
-            sessionOver(issue.court) ? "hearing.your.over" : "hearing.your.body"
+          {t(over ? "hearing.your.over" : "hearing.your.body")}
+          {proposals.length > 0 && (
+            <FollowHearing
+              ended={over}
+              heardCount={billCount}
+              hearing={{
+                court: issue.court,
+                issueId: issue.id,
+                hearingId: hearing.eventId,
+                name: titleOf(name, hearing.startsAt),
+                startsAt: hearing.startsAt,
+                billIds: Array.from(new Set(proposals.flatMap(p => p.numbers)))
+              }}
+            />
           )}
         </Testify>
       </Top>

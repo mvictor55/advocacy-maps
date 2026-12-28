@@ -177,6 +177,7 @@
     "follow": "You follow ",
     "notFollow": "You do not follow ",
     "or": " or ",
+    "through": " through {{name}}",
     "viewFullTestimony": "View Full Testimony",
     "viewConferenceInput": "View on the Conference Page"
   },

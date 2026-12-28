@@ -26,6 +26,8 @@ export const NewsfeedCard = (props: {
   conferenceName?: string | null
   cosignOf?: CosignOf | null
   court?: string
+  /** The proposal or sub-issue the reader follows the bill through. */
+  followedThrough?: string
   header: string
   isBallotQuestionMatch?: boolean
   isBillMatch?: boolean
@@ -52,6 +54,7 @@ export const NewsfeedCard = (props: {
       conferenceName={props.conferenceName}
       cosigned={!!props.cosignOf}
       court={props.court}
+      followedThrough={props.followedThrough}
       header={props.header}
       isBallotQuestionMatch={props.isBallotQuestionMatch}
       isBillMatch={props.isBillMatch}

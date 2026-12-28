@@ -1,8 +1,12 @@
 import {
+  catchUpHearing,
   catchUpThread,
+  followHearing,
   followThread,
+  HearingRef,
   ThreadRef,
   threadTopicName,
+  unfollowHearing,
   unfollowThread
 } from "./FollowingQueries"
 
@@ -24,6 +28,22 @@ jest.mock("firebase/firestore", () => ({
   ),
   deleteDoc: jest.fn(async (ref: { name: string }) => {
     delete store[ref.name]
+  }),
+  query: jest.fn(),
+  where: jest.fn(),
+  onSnapshot: jest.fn(),
+  getDocs: jest.fn(async () => ({
+    docs: Object.entries(store).map(([id, data]) => ({ id, data: () => data }))
+  })),
+  writeBatch: jest.fn(() => {
+    const writes: (() => void)[] = []
+    return {
+      set: (ref: { name: string }, data: Record<string, unknown>) =>
+        writes.push(() => (store[ref.name] = data)),
+      delete: (ref: { name: string }) =>
+        writes.push(() => delete store[ref.name]),
+      commit: async () => writes.forEach(write => write())
+    }
   })
 }))
 
@@ -94,5 +114,87 @@ describe("following a thread", () => {
     await followThread(undefined, thread)
     await unfollowThread(undefined, thread)
     expect(store).toEqual({})
+  })
+})
+
+describe("following a sub-issue", () => {
+  const hearing: HearingRef = {
+    court: 194,
+    issueId: "health-costs",
+    hearingId: 5162,
+    name: "Primary Care, Workforce, and Medical Debt",
+    startsAt: 1747068000000,
+    billIds: ["S867", "S3116", "H1393"]
+  }
+  const followed = () => Object.keys(store).sort()
+
+  it("follows every bill it heard, and records the hearing", async () => {
+    await followHearing("u1", hearing)
+    expect(followed()).toEqual([
+      "bill-194-H1393",
+      "bill-194-S3116",
+      "bill-194-S867",
+      "hearing-194-5162"
+    ])
+    expect(store["hearing-194-5162"]).toMatchObject({
+      type: "hearing",
+      hearingLookup: {
+        court: 194,
+        issueId: "health-costs",
+        hearingId: 5162,
+        name: "Primary Care, Workforce, and Medical Debt"
+      },
+      added: ["S867", "S3116", "H1393"]
+    })
+    await unfollowHearing("u1", hearing)
+    expect(followed()).toEqual([])
+  })
+
+  it("keeps a bill the reader followed on their own", async () => {
+    store["bill-194-H1393"] = { type: "bill" }
+    await followHearing("u1", hearing)
+    await unfollowHearing("u1", hearing)
+    expect(followed()).toEqual(["bill-194-H1393"])
+  })
+
+  it("keeps the hearing's bills when a proposal inside it is unfollowed", async () => {
+    await followThread("u1", thread)
+    await followHearing("u1", hearing)
+    expect(store["hearing-194-5162"].added).toEqual(["H1393"])
+
+    await unfollowThread("u1", thread)
+    expect(followed()).toEqual([
+      "bill-194-H1393",
+      "bill-194-S3116",
+      "bill-194-S867",
+      "hearing-194-5162"
+    ])
+    // They are the hearing's now, so they go when it does.
+    await unfollowHearing("u1", hearing)
+    expect(followed()).toEqual([])
+  })
+
+  it("keeps a proposal's bills when its hearing is unfollowed", async () => {
+    await followHearing("u1", hearing)
+    await followThread("u1", thread)
+    await unfollowHearing("u1", hearing)
+    expect(followed()).toEqual([
+      "bill-194-S3116",
+      "bill-194-S867",
+      "thread-194-5162-S867"
+    ])
+  })
+
+  it("adds the numbers its proposals moved to", async () => {
+    await followHearing("u1", hearing)
+    const moved = { ...hearing, billIds: [...hearing.billIds, "S3141"] }
+    expect(await catchUpHearing("u1", moved)).toEqual(["S3141"])
+    expect(store["bill-194-S3141"]).toMatchObject({ type: "bill" })
+    expect(store["hearing-194-5162"].added).toEqual([
+      "S867",
+      "S3116",
+      "H1393",
+      "S3141"
+    ])
   })
 })

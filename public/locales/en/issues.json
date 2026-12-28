@@ -251,8 +251,16 @@
     },
     "your": {
       "title": "Have your say",
-      "body": "Open a proposal to read what it would do, write testimony on it, or follow it for updates.",
+      "body": "Open a proposal to read what it would do and write testimony on it. Or follow everything heard here.",
       "over": "This session is over. Open a proposal to see what became of it."
+    },
+    "follow": {
+      "follow": "Follow this hearing",
+      "following": "Following",
+      "note_one": "When the bill heard here moves or gets testimony, it shows in your newsfeed.",
+      "note_other": "When any of the {{count}} bills heard here moves or gets testimony, it shows in your newsfeed.",
+      "gained_one": "A proposal heard here has moved to {{bills}} since you followed this hearing. You now follow that number too.",
+      "gained_other": "Proposals heard here have moved to {{bills}} since you followed this hearing. You now follow those numbers too."
     },
     "write": "Write testimony on {{bill}}",
     "testimony": {
@@ -430,8 +438,8 @@
     "follow": {
       "follow": "Follow this proposal",
       "following": "Following",
-      "note_one": "You'll get updates on its bill number.",
-      "note_other": "You'll get updates on all {{count}} of its bill numbers.",
+      "note_one": "When its bill moves or gets testimony, it shows in your newsfeed.",
+      "note_other": "When any of its {{count}} bill numbers moves or gets testimony, it shows in your newsfeed.",
       "gained_one": "This proposal has moved to {{bills}} since you followed it. You now follow that number too.",
       "gained_other": "This proposal has moved to {{bills}} since you followed it. You now follow those numbers too."
     },
@@ -548,7 +556,8 @@
     "all": "All proposals",
     "title": "By hearing",
     "rest_one": "{{count}} hearing with no subject named",
-    "rest_other": "{{count}} hearings with no subject named"
+    "rest_other": "{{count}} hearings with no subject named",
+    "follow": "Open one to follow its bills."
   },
   "list": {
     "label": "Proposals",

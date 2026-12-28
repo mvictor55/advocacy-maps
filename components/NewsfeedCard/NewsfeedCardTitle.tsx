@@ -15,6 +15,8 @@ interface NewsfeedCardTitleProps {
   /** The testimony cosigns another */
   cosigned?: boolean
   court?: string
+  /** The proposal or sub-issue the reader follows the bill through */
+  followedThrough?: string
   header?: string
   subheader?: string
   timestamp?: string
@@ -37,6 +39,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
     conferenceName,
     cosigned,
     court,
+    followedThrough,
     header,
     isBillMatch,
     isBallotQuestionMatch,
@@ -66,6 +69,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           <CardTitleFollowing
             billId={billId}
             conferenceName={conferenceName}
+            followedThrough={followedThrough}
             header={header}
             isConferenceMatch={isConferenceMatch}
             isBallotQuestionMatch={isBallotQuestionMatch}
@@ -198,6 +202,7 @@ const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
   const {
     billId,
     conferenceName,
+    followedThrough,
     header,
     isBallotQuestionMatch,
     isBillMatch,
@@ -207,6 +212,14 @@ const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
     type
   } = props
   const { t } = useTranslation("common")
+  const bill = billId && (
+    <>
+      <strong>{formatBillId(billId)}</strong>
+      {isBillMatch &&
+        followedThrough &&
+        t("newsfeed.through", { name: followedThrough })}
+    </>
+  )
 
   if (type == ``) {
     return <></>
@@ -239,7 +252,7 @@ const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
             ) : (
               <>{t("newsfeed.notFollow")}</>
             )}
-            {billId && <strong>{formatBillId(billId)}</strong>}
+            {bill}
           </CardBootstrap.Title>
         )}
       </>
@@ -265,7 +278,7 @@ const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
         className={`align-items-start fs-6 lh-sm mb-1 text-body-tertiary`}
       >
         {t("newsfeed.follow")}
-        {billId && <strong>{formatBillId(billId)}</strong>}
+        {bill}
         {t("newsfeed.and")}
         {subheader}
       </CardBootstrap.Title>
@@ -276,7 +289,7 @@ const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
         className={`align-items-start fs-6 lh-sm mb-1 text-body-tertiary`}
       >
         {t("newsfeed.follow")}
-        {billId && <strong>{formatBillId(billId)}</strong>}
+        {bill}
       </CardBootstrap.Title>
     )
   } else if (isBillMatch === false && isUserMatch === true) {

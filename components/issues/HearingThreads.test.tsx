@@ -79,6 +79,24 @@ const page = (over: Partial<HearingPageProps> = {}): HearingPageProps => ({
   ...over
 })
 
+// The follow button has its own tests; here it is a mark that it is there.
+jest.mock("./FollowHearing", () => ({
+  FollowHearing: ({
+    hearing,
+    heardCount,
+    ended
+  }: {
+    hearing: { name: string; billIds: string[] }
+    heardCount: number
+    ended: boolean
+  }) =>
+    ended ? null : (
+      <button type="button">
+        {`follow ${hearing.name}: ${heardCount}, ${hearing.billIds.join(" ")}`}
+      </button>
+    )
+}))
+
 // The session runs until January 5, 2027; the pages change when it is over.
 const during = Date.parse("2026-10-01T12:00:00-04:00")
 const after = Date.parse("2027-02-22T12:00:00-05:00")
@@ -113,6 +131,14 @@ describe("HearingThreads", () => {
     render(<HearingThreads {...page()} />)
     expect(screen.getByRole("note")).toHaveTextContent("session.ended_more")
     expect(screen.getByText("hearing.your.over")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^follow/ })).toBeNull()
+  })
+
+  it("offers to follow all it heard, under every number that has now", () => {
+    render(<HearingThreads {...page()} />)
+    expect(
+      screen.getByRole("button", { name: /^follow Ponds and docks: 3, / })
+    ).toBeInTheDocument()
   })
 
   it("uses a written issue's name as written", () => {

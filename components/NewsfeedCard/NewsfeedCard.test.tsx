@@ -87,6 +87,24 @@ describe("NewsfeedCard", () => {
     userRole: "user"
   }
 
+  it("says what a bill is followed through, where it was not followed itself", () => {
+    const bill = {
+      ...testimony,
+      type: "bill",
+      isBillMatch: true,
+      isUserMatch: false
+    }
+    const { unmount } = render(<NewsfeedCard {...bill} />)
+    const reason = () =>
+      screen
+        .getByText("newsfeed.follow", { exact: false })
+        .closest(".card-title")!
+    expect(reason()).not.toHaveTextContent("newsfeed.through")
+    unmount()
+    render(<NewsfeedCard {...bill} followedThrough="Zoning & Chapter 40B" />)
+    expect(reason()).toHaveTextContent("S.2581newsfeed.through")
+  })
+
   it("leads conference testimony to its conference with the stance in words", () => {
     render(
       <NewsfeedCard

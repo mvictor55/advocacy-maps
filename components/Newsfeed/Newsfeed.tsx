@@ -17,6 +17,12 @@ import ProfileSettingsModal from "components/EditProfilePage/ProfileSettingsModa
 import LoginPage from "components/Login/Login"
 import { NewsfeedCard } from "components/NewsfeedCard/NewsfeedCard"
 import { ProfileButtons } from "components/ProfilePage/ProfileButtons"
+import { shortName } from "components/issues/hearingNames"
+import { shortTitle } from "components/issues/shortTitle"
+import {
+  followedThrough,
+  useFollowedGroups
+} from "components/shared/useFollowedGroups"
 
 export default function Newsfeed() {
   const { t } = useTranslation("common")
@@ -25,6 +31,15 @@ export default function Newsfeed() {
   const uid = user?.uid
   const result = useProfile()
   const isUser = user?.uid !== undefined
+  const groups = useFollowedGroups(flags().issuePages)
+  /** The proposal or sub-issue that brought a bill here, by name. */
+  const throughOf = (element: NotificationProps) => {
+    const name =
+      element.isBillMatch && element.billId
+        ? followedThrough(groups, Number(element.court), element.billId)
+        : null
+    return name ? shortName(shortTitle(name)) : undefined
+  }
 
   const [isShowingOrgs, setIsShowingOrgs] = useState<boolean>(true)
   const [isShowingBills, setIsShowingBills] = useState<boolean>(true)
@@ -258,6 +273,7 @@ export default function Newsfeed() {
                             conferenceName={element.conferenceName}
                             cosignOf={element.cosignOf}
                             court={element.court}
+                            followedThrough={throughOf(element)}
                             header={element.header}
                             isBillMatch={element.isBillMatch}
                             isConferenceMatch={element.isConferenceMatch}

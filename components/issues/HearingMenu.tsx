@@ -8,6 +8,7 @@ import { CatalogHearing, hearingHref, issueHref } from "./catalog"
 import { foldMark } from "./foldMark"
 import { isBlank, namesSubject, shortName } from "./hearingNames"
 import { formatDate } from "./IssueDetails"
+import { sessionOver } from "./session"
 
 /** Where an issue's pages set the menu beside the list rather than over
  * it. */
@@ -134,6 +135,15 @@ export const Items = styled.div`
   }
 `
 
+/** That a hearing, and not the issue, is what a reader follows. */
+const Hint = styled.p`
+  margin: 0;
+  padding: 0 0.75rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--maple-text-muted);
+`
+
 const Fold = styled.details`
   summary {
     ${foldMark}
@@ -235,6 +245,9 @@ export function HearingMenu({
         {named.length > 0 && (
           <>
             <Label>{t("menu.title")}</Label>
+            {current === undefined && !sessionOver(court) && (
+              <Hint>{t("menu.follow")}</Hint>
+            )}
             <ul>{named.map(item)}</ul>
           </>
         )}

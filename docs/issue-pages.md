@@ -345,22 +345,36 @@ Added after the first pass:
 - **Lobbying** (`ThreadLobbying.tsx`): the disclosures that name each of the
   thread's bill numbers, counted with their positions and linked to the
   Lobbying Explorer. Read in the browser, behind the `lobbyingTable` flag.
-- **Follow this thread** (`FollowThread.tsx`,
-  `shared/FollowingQueries.tsx`). MAPLE sends updates by bill number, so
-  following a thread follows each of its numbers as a bill, and keeps a
-  record of the thread with the numbers it added. Unfollowing takes away
-  only those. A follower who opens the page after the thread has moved is
-  brought up to date and told which numbers were added. Nothing adds a new
-  number while the follower is away: that takes a job on the server that
-  reads a bill's new lineage lines and extends its followers' threads. The
-  profile's Following tab lists followed threads.
+- **Follow this thread** (`FollowThread.tsx`). See "Following" below.
 - **A bill's page links to its thread** (`threadOfBill.ts`,
   `PartOfThread.tsx`), where the issue pages flag is on. A later number is
   followed back through the bills its record names to one that was heard.
 
-Still left out: following an issue (there is no update MAPLE could send for
-one yet), and a comparison that understands amendments as such rather than
+Still left out: a comparison that understands amendments as such rather than
 as two texts.
+
+### Following
+
+People can follow a bill, a thread or a sub-issue. They cannot follow a whole
+issue: that was decided on December 27, 2026.
+
+MAPLE sends updates by bill number, so following a thread or a sub-issue
+(`FollowGroup.tsx`, `shared/FollowingQueries.tsx`) follows each of its numbers
+as a bill, and keeps a record of what was followed with the numbers it added.
+Unfollowing takes away only those. A number that a followed proposal and its
+followed hearing both hold stays until neither is followed.
+
+- A follower who opens the page after it has gained a number is brought up to
+  date and told which were added. Nothing adds a number while the follower is
+  away: that takes a job on the server that reads a bill's new lineage lines.
+- The profile's Following tab lists hearings and proposals first. The bills
+  that came with them are counted under "Bills I Follow", not listed: a hearing
+  can hold fifty (`useFollowedGroups.ts`).
+- The newsfeed says which hearing or proposal brought a bill there.
+- The email digest reports new testimony only. A bill that moves shows in the
+  newsfeed and in no email, so the notes under the buttons say "newsfeed".
+- A sub-issue is a hearing, so early in a session there is none to follow, and
+  a follow does not carry over to the next session's hearings.
 
 ### Study orders, and the bills the issues don't hold
 
@@ -374,11 +388,6 @@ as two texts.
   a bond bill under another title is found only if it took in ten bills.
 
 ### Known gaps
-
-- Nothing follows a whole issue yet. Following a proposal follows each of its
-  bills, which the site's notifications already cover. Following an issue needs
-  a job that matches each update to its bill's issue, and should wait for the
-  decision on what people can follow.
 
 - A database can lack hearings the hourly scraper missed. The development
   database's were filled on December 27, 2026; production's have not been. The

@@ -9,7 +9,7 @@ needs answered by January 15:
 | Can people find a bill by issue without help?         | 1, 2  |
 | Can people find their topic in the 29 issues?         | 2     |
 | Is last session's work useful on the pages at launch? | 3     |
-| What do people expect to follow?                      | 6     |
+| Do people find how to follow a sub-issue?             | 6     |
 | Do "proposal" and "hearing" mean anything to them?    | all   |
 
 ## Who
@@ -52,9 +52,12 @@ Start each person at MAPLE's homepage.
 5. "Open one. Where does it stand, and did anyone vote against it?" Watch for:
    the status line, the steps, the votes. Do they see that several bill
    numbers are one proposal?
-6. "You want to hear when something happens on this. What do you do?" Watch
-   for: do they follow the proposal, or go back up looking to follow the whole
-   issue? Ask what they expect to get, and how often.
+6. "You want to hear when something happens on this, and on bills like it.
+   What do you do?" Watch for: do they follow the proposal, or find the
+   hearing it belongs to and follow that? Do they look for a button on the
+   issue's page, where there is none? Ask what they expect to get, how often,
+   and whether by email. (Before January 6 only: the buttons go when the
+   session ends.)
 7. Before January 6 only: "You have something to say about it. Where does your
    testimony go?"
 8. Show the two phone layouts of the bill page, tabs (A) and one long page
@@ -82,7 +85,7 @@ After the tasks, ask: "What would you call these?" and "What is missing?"
   need rewording. Their own words are the first draft.
 - Two of five think a session that is over is still going: the note moves up
   or the lists say it on every row.
-- Three of five look for a way to follow the issue: that button comes before
-  digests or alerts.
+- Three of five look for the follow button on the issue's page: the page
+  points to the hearings more plainly.
 - Two of five cannot tell the story of the picture: the picture changes.
 - Nobody uses the word "proposal": find the word they do use.
