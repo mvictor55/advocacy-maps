@@ -14,7 +14,8 @@ import { SUB_ISSUE_LIST } from "./subIssueList"
  * into them one by one (sortedBills/). Before it the parts of an issue are its
  * hearings: what one committee heard on one day.
  *
- * The list, with how to add to it, is in subIssueList.ts.
+ * The list, with how to add to it, is in subIssueList.ts, and what each one
+ * covers in subIssueCovers.ts.
  */
 export type SubIssue = {
   /** Its number, in its address and its followers' records: that of the
@@ -23,9 +24,6 @@ export type SubIssue = {
   /** The issue it is under, by its key (ISSUE_COMMITTEES). */
   issue: IssueName
   name: string
-  /** What it covers, in a sentence: what its bills are sorted by, and what
-   * its page says under its name. */
-  covers: string
   /** Whether its bills can only be followed one by one. */
   apart?: true
 }
@@ -95,6 +93,9 @@ export const subIssuesOf = (issue: string) =>
 
 /** The sub-issue with a number. */
 export const subIssueOf = (id: number) => SUB_ISSUES.find(s => s.id === id)
+
+/** What each sub-issue covers, in a sentence, by its number. */
+export const coversOf = async () => (await import("./subIssueCovers")).default
 
 /** The sub-issue with a number, if a reader can follow it. */
 export const subIssueToFollow = (id: number) =>

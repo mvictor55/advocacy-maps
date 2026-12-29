@@ -56,7 +56,7 @@ describe("what a shared link to an issue page shows", () => {
     expect(catalogIssueHead({ court: 194, issueKey: "housing" }, t)).toEqual({
       title: "Housing",
       description:
-        "Housing, 2025–2026 session. Rent and evictions, zoning, condos, public housing. See what was proposed in the Massachusetts Legislature and where each proposal stands.",
+        "Housing, 2025–2026 session. Rent and evictions, zoning, affordable homes, shelter, public housing. See what was proposed in the Massachusetts Legislature and where each proposal stands.",
       image: LOGO
     })
   })

@@ -4,8 +4,7 @@ import { planFollower, planNumbers, recordFor } from "./plan"
 const roofs: SubIssue = {
   id: 7,
   issue: "housing",
-  name: "Roofs",
-  covers: "Roofs of every kind."
+  name: "Roofs"
 }
 const bill = (id: string) => ({ id, title: `An Act about ${id}` })
 const record: GroupRecord = {

@@ -1,6 +1,7 @@
 import { placeFromSearch } from "components/issues/placeFromSearch"
 import { readHomes } from "components/issues/sortedInto"
 import {
+  coversOf,
   goesBySubIssues,
   sortedByNumber,
   subIssueOf,
@@ -79,20 +80,21 @@ export async function loadParts(
   court: number
 ): Promise<TourPart[]> {
   const { billIds: heard } = await listIssueBills(issue, court)
-  const [placed, sorted] = await Promise.all([
+  const [placed, sorted, covers] = await Promise.all([
     placeFromSearch(court, issue, heard),
-    sortedByNumber(court)
+    sortedByNumber(court),
+    coversOf()
   ])
   const numbersOf = new Map<number, string[]>()
   for (const [id, place] of sorted.places)
     if (place.issue === issue)
       numbersOf.set(place.part, [...(numbersOf.get(place.part) ?? []), id])
-  return subIssuesOf(issue).map(({ id, name, covers, apart }) => {
+  return subIssuesOf(issue).map(({ id, name, apart }) => {
     const billIds = heard.filter(bill => placed.get(bill) === id)
     return {
       id,
       name,
-      covers,
+      covers: covers[id],
       apart,
       billIds,
       numbers: Array.from(new Set([...billIds, ...(numbersOf.get(id) ?? [])]))

@@ -2,6 +2,7 @@ import { OTHER_PART, titleKey } from "./sortedBills"
 import { readLists } from "./sortedBills/lists"
 import {
   coversMany,
+  coversOf,
   goesBySubIssues,
   homeOf,
   ISSUE_COMMITTEES,
@@ -21,10 +22,15 @@ describe("the standing list", () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it("has parts for every issue, each named and described", () => {
+  it("has parts for every issue, each named and described", async () => {
     for (const issue of Object.keys(ISSUE_COMMITTEES))
       expect(subIssuesOf(issue).length).toBeGreaterThan(1)
-    expect(SUB_ISSUES.filter(s => !s.name || !s.covers)).toEqual([])
+    expect(SUB_ISSUES.filter(s => !s.name)).toEqual([])
+    const covers = await coversOf()
+    expect(Object.keys(covers).map(Number).sort()).toEqual(
+      SUB_ISSUES.map(s => s.id).sort()
+    )
+    expect(Object.values(covers).filter(text => !text)).toEqual([])
   })
 
   it("names no two alike under one issue", () => {

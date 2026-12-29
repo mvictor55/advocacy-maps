@@ -1,6 +1,7 @@
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import {
+  coversOf,
   goesBySubIssues,
   issueHolds,
   issueOfCommittee,
@@ -513,7 +514,7 @@ export async function loadSubIssuePage(
     issueKey: key,
     part,
     name: subIssue?.name ?? null,
-    covers: subIssue?.covers ?? null,
+    covers: subIssue ? (await coversOf())[subIssue.id] : null,
     proposals: own,
     voices: own ? await readVoices(court, own) : null,
     menu: subIssues!,

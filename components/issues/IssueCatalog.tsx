@@ -239,7 +239,7 @@ const Cards = styled.ul`
   }
 `
 
-/** An issue to open: its name, and in a line what its hearings covered. */
+/** An issue to open: its name, and in a line what it covers. */
 const Card = styled(Internal)`
   display: block;
   height: 100%;

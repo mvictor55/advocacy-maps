@@ -110,6 +110,7 @@ export function IssueParts({
   const partName = usePartName()
   const parts = listParts(menu)
   if (parts.length === 0) return null
+  const elsewhere = count - parts.reduce((sum, { count }) => sum + count, 0)
   return (
     <Parts aria-labelledby="parts-title">
       <Head>
@@ -121,6 +122,9 @@ export function IssueParts({
         )}
       </Head>
       {!sessionOver(court) && <Small>{t("sub_issue.menu.follow")}</Small>}
+      {elsewhere > 0 && (
+        <Small>{t("sub_issue.menu.elsewhere", { count: elsewhere })}</Small>
+      )}
       <ul>
         {parts.map(({ part, name, count }) => (
           <li key={String(part)}>
