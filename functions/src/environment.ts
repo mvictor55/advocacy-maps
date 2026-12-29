@@ -20,6 +20,17 @@ export const isProduction = () =>
 export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
 
 /**
+ * Whether followers of a proposal are told when a person has confirmed that
+ * it is in a bigger bill, and when that bill ends
+ * (subIssues/tellBiggerBillFollowers.ts). It needs `ISSUE_UPDATES` too. The
+ * website's switch for the same pages is `biggerBills`. Set per project in
+ * `functions/.env.<project>` as `BIGGER_BILLS`; anything but "on" and the job
+ * reads and writes nothing.
+ */
+export const biggerBillsEnabled = () =>
+  issueUpdatesEnabled() && process.env.BIGGER_BILLS === "on"
+
+/**
  * Whether the daily job works out each bill's issues and parts of them and
  * stores them on the bill, for the bill search's issue filter
  * (billIssues/updateBillIssues.ts). The website's feature flags do not reach

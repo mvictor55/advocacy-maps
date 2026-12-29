@@ -69,6 +69,9 @@ export type BiggerBill = {
   /** The text both branches agreed to and sent to the Governor; null until
    * there is one. */
   final: string | null
+  /** The day the final text was compared, "2027-01-08", from which followers
+   * are told what became of their proposal. */
+  compared: string | null
   matches: BiggerMatch[]
   /** Pairs a person might expect here that the comparison did not match, with
    * why, for the review page. They share its numbers. */

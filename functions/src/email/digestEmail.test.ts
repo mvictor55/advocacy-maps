@@ -1,3 +1,4 @@
+import { biggerBillSays } from "../notifications/moves"
 import * as fs from "fs"
 import * as handlebars from "handlebars"
 import * as path from "path"
@@ -34,6 +35,7 @@ const empty: NotificationEmailDigest = {
   numMoreMoves: 0,
   subIssues: [],
   newNumbers: [],
+  biggerBills: [],
   cosignedEdits: [],
   numMoreCosignedEdits: 0,
   cosignsOfYours: []
@@ -392,5 +394,42 @@ describe("digest email, conferences", () => {
     )
     expect(html).toContain("New Input")
     expect(html).not.toContain("New Inputs")
+  })
+})
+
+describe("digest email, proposals in a bigger bill", () => {
+  const digest = (
+    change: "confirmed" | "law" | "inPart" | "died",
+    result: "same" | "leftOut" | null
+  ) => ({
+    // prettier-ignore
+    ...empty,
+    biggerBills: [
+      {
+        name: "An Act to build homes",
+        url: "https://mapletestimony.org/issues/194/housing/1/H1#bigger",
+        says: biggerBillSays({
+          change,
+          result,
+          biggerBill: "economic development bill"
+        }),
+        bills: [{ billId: "H100", billCourt: "194" }]
+      }
+    ]
+  })
+
+  it("says a person has checked it, and how the bill ended", () => {
+    const read = (...news: Parameters<typeof digest>) =>
+      text(render(digest(...news)))
+    expect(read("confirmed", null)).toContain(
+      "An Act to build homes, a proposal you follow. A person has checked that this proposal is also in the economic development bill. Read H100"
+    )
+    expect(read("law", "leftOut")).toContain(
+      "The economic development bill became law. This proposal was left out of the final version."
+    )
+    expect(read("inPart", "same")).toContain("checked whether it was vetoed") // prettier-ignore
+    // The one thing in it, so it doesn't say there is no news of bills.
+    expect(read("confirmed", null)).not.toContain("Bills No updates")
+    expect(text(render(empty))).not.toContain("In a Bigger Bill")
   })
 })

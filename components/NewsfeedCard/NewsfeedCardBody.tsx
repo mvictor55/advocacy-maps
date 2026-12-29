@@ -13,6 +13,7 @@ import {
   BillChangeNews,
   CosignedEditNews,
   CosignOf,
+  BiggerBillNews,
   NewNumbersNews,
   SubIssueNews
 } from "../Newsfeed/NotificationProps"
@@ -138,6 +139,40 @@ export const NewsfeedNewNumbersCardBody = ({
           </li>
         ))}
         {more > 0 && <li>{t("newsfeed.new_numbers.more", { count: more })}</li>}
+      </ul>
+      <span className="text-body-secondary small">{timestamp}</span>
+    </CardBootstrap.Body>
+  )
+}
+
+/** News of a proposal the reader follows that is in a bigger bill: that a
+ * person has confirmed it, or how that bill ended. Its name is the card's
+ * title. The email says the same (functions/src/notifications/moves.ts). */
+export const NewsfeedBiggerBillCardBody = ({
+  court,
+  news: { change, result, biggerBill, bills },
+  timestamp
+}: {
+  court: number
+  news: BiggerBillNews
+  timestamp?: string
+}) => {
+  const { t } = useTranslation("common")
+  return (
+    <CardBootstrap.Body className="p-2">
+      <CardBootstrap.Text className="mb-2">
+        {t(`newsfeed.bigger_bill.${change}${result ? `_${result}` : ""}`, {
+          name: biggerBill
+        })}
+      </CardBootstrap.Text>
+      <ul className="list-unstyled mb-2">
+        {bills.map(({ id }) => (
+          <li key={id}>
+            <Internal href={`/bills/${court}/${id}`}>
+              {t("newsfeed.bigger_bill.read", { bill: formatBillId(id) })}
+            </Internal>
+          </li>
+        ))}
       </ul>
       <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>

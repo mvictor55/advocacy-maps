@@ -20,6 +20,7 @@ import {
 import { BATCH, followersOf } from "./followers"
 import { PlacedBill, planFollower, recordFor } from "./plan"
 import { readWithLater } from "./readBills"
+import { tellBiggerBillFollowers } from "./tellBiggerBillFollowers"
 import { updateProposalFollowers } from "./updateProposalFollowers"
 
 /**
@@ -37,7 +38,8 @@ import { updateProposalFollowers } from "./updateProposalFollowers"
  * under no sub-issue, and nobody follows it through this.
  *
  * The followers of proposals and of hearings are brought up to date straight
- * after, by the same schedule (updateProposalFollowers.ts).
+ * after, by the same schedule (updateProposalFollowers.ts), and then told of
+ * bigger bills their proposals are in (tellBiggerBillFollowers.ts).
  *
  * It runs only where the server-side switch is on (environment.ts). Off, it
  * reads and writes nothing.
@@ -246,14 +248,19 @@ export const updateSubIssueFollowers = onSchedule(
   },
   async () => {
     // Sub-issues first: the second leaves out what the first has told. One's
-    // trouble does not cost the other's followers their update.
+    // trouble does not cost the others' followers their update.
     let failed: unknown
     try {
       await updateFollowers()
     } catch (error) {
       failed = error
     }
-    await updateProposalFollowers()
+    try {
+      await updateProposalFollowers()
+    } catch (error) {
+      failed ??= error
+    }
+    await tellBiggerBillFollowers()
     if (failed) throw failed
   }
 )

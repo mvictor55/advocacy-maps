@@ -6,7 +6,12 @@ import { useEffect, useMemo, useState } from "react"
 import { Frequency, useAuth } from "../auth"
 import { Col, Row, Spinner } from "../bootstrap"
 import { Position, Profile, useProfile, usePublicProfile } from "../db"
-import { NotificationProps, Notifications } from "./NotificationProps"
+import {
+  BiggerBillNews,
+  NotificationProps,
+  Notifications,
+  SubIssueNews
+} from "./NotificationProps"
 import notificationQuery from "./notification-query"
 import {
   Header,
@@ -34,7 +39,7 @@ const subIssueNews = ({
 }: NotificationProps) =>
   type === "subIssue" && change && issueId && subIssueId
     ? {
-        change,
+        change: change as SubIssueNews["change"],
         issueId,
         subIssueId,
         bills: bills ?? [],
@@ -51,6 +56,24 @@ const newNumbersNews = ({
 }: NotificationProps) =>
   type === "newNumbers" && group && path
     ? { group, path, bills: bills ?? [], billCount: billCount ?? 0 }
+    : undefined
+
+const biggerBillNews = ({
+  type,
+  change,
+  result,
+  biggerBill,
+  path,
+  bills
+}: NotificationProps) =>
+  type === "biggerBill" && change && biggerBill && path
+    ? {
+        change: change as BiggerBillNews["change"],
+        result: result ?? null,
+        biggerBill,
+        path,
+        bills: bills ?? []
+      }
     : undefined
 
 const cosignedEditNews = ({
@@ -102,7 +125,7 @@ export default function Newsfeed() {
         return true
       if (
         isShowingBills &&
-        ["bill", "subIssue", "newNumbers"].includes(result.type)
+        ["bill", "subIssue", "newNumbers", "biggerBill"].includes(result.type)
       )
         return true
       if (isShowingBallotQuestions && result.type == "ballotQuestion")
@@ -320,6 +343,7 @@ export default function Newsfeed() {
                           <NewsfeedCard
                             subIssue={subIssueNews(element)}
                             newNumbers={newNumbersNews(element)}
+                            biggerBill={biggerBillNews(element)}
                             billChange={element.billChange}
                             cosignedEdit={cosignedEditNews(element)}
                             authorUid={element.authorUid}

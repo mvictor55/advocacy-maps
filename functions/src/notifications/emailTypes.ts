@@ -102,6 +102,15 @@ export type NewNumbersDigest = {
   /** How many numbers there were, shown or not. */
   billCount: number
 }
+/** A proposal the reader follows that is in a bigger bill, or was when that
+ * bill ended. */
+export type BiggerBillNewsDigest = {
+  name: string
+  url: string
+  /** What there is to tell of it, as whole sentences. */
+  says: string
+  bills: { billId: string; billCourt: string }[]
+}
 /** Testimony the reader cosigned whose author has edited it
  * (cosignedEditDigest.ts). One of kept, changed and returned is set. */
 export type CosignedEditDigest = {
@@ -153,6 +162,7 @@ export type NotificationEmailDigest = {
   numMoreMoves: number
   subIssues: SubIssueNewsDigest[]
   newNumbers: NewNumbersDigest[]
+  biggerBills: BiggerBillNewsDigest[]
   cosignedEdits: CosignedEditDigest[] // cap of 6
   /** The testimony past the cap. */
   numMoreCosignedEdits: number

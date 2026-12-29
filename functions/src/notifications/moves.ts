@@ -8,12 +8,14 @@ import {
   stepWords
 } from "../shared"
 import {
+  BiggerBillNewsDigest,
   MovedStep,
   MovesDigest,
   NewNumbersDigest,
   SubIssueNewsDigest
 } from "./emailTypes"
 import {
+  BiggerBillNotificationFields,
   BillHistoryUpdateNotificationFields,
   NewNumbersNotificationFields,
   SubIssueNotificationFields
@@ -187,3 +189,47 @@ export const digestNewNumbers = (
         billCount
       }
     })
+
+type BiggerBillNews = BiggerBillNotificationFields["notification"]
+
+/** The site's sentences (common.json, newsfeed.bigger_bill), for the email. */
+export const biggerBillSays = ({
+  change,
+  result,
+  biggerBill: name
+}: Pick<BiggerBillNews, "change" | "result" | "biggerBill">): string => {
+  switch (change) {
+    case "confirmed":
+      return `A person has checked that this proposal is also in the ${name}.`
+    case "died":
+      return `The session ended before the ${name} became law, so this proposal did not become law in it.`
+    case "law":
+      return result === "leftOut"
+        ? `The ${name} became law. This proposal was left out of the final version.`
+        : `The ${name} became law. This proposal is in the final version${
+            result === "changed" ? ", with changes or only in part" : ""
+          }.`
+    case "inPart":
+      return result === "leftOut"
+        ? `The Governor signed the ${name} and vetoed parts of it. This proposal was left out of the final version before that.`
+        : `The Governor signed the ${name} and vetoed parts of it. This proposal was in the final version${
+            result === "changed" ? ", with changes or only in part" : ""
+          }. MAPLE hasn't checked whether it was vetoed.`
+  }
+}
+
+/** News of followed proposals inside bigger bills, the latest first. */
+export const digestBiggerBills = (
+  notifications: BiggerBillNews[]
+): BiggerBillNewsDigest[] =>
+  [...notifications]
+    .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
+    .map(news => ({
+      name: news.header,
+      url: SITE + news.path,
+      says: biggerBillSays(news),
+      bills: news.bills.map(({ id }) => ({
+        billId: id,
+        billCourt: news.court
+      }))
+    }))

@@ -22,6 +22,7 @@ export const economicDevelopment194: BiggerBill = {
     }
   ],
   final: null,
+  compared: null,
   matches: [
     {
       number: 1,

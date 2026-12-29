@@ -209,6 +209,7 @@ const generateTestData = (
     numMoreMoves: 0,
     subIssues: [],
     newNumbers: [],
+    biggerBills: [],
     cosignedEdits: [],
     numMoreCosignedEdits: 0,
     cosignsOfYours: []

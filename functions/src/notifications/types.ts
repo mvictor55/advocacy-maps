@@ -190,6 +190,37 @@ export interface NewNumbersNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
+/** News of a proposal the reader follows that a person has confirmed is in a
+ * bigger bill (subIssues/tellBiggerBillFollowers.ts): that it is, and later
+ * how that bill ended. */
+export interface BiggerBillNotificationFields {
+  uid: string
+  notification: {
+    type: "biggerBill"
+    /** What there is to tell. All but the first are how the bill ended:
+     * `inPart` where the Governor vetoed parts of it, `died` where its session
+     * ended first. */
+    change: "confirmed" | "law" | "inPart" | "died"
+    /** What became of the proposal in the final text; null for "confirmed"
+     * and "died". */
+    result: "same" | "changed" | "leftOut" | null
+    /** The proposal's name. */
+    header: string
+    bodyText: string
+    court: string
+    /** Its page on the site. */
+    path: string
+    /** What readers call the bigger bill, after "the". */
+    biggerBill: string
+    /** Its versions with a match, or the number that became law. */
+    bills: { id: string; title: string }[]
+    billCount: number
+    timestamp: FirebaseFirestore.Timestamp
+    delivered: boolean
+  }
+  createdAt: FirebaseFirestore.Timestamp
+}
+
 /** News for a person who cosigned testimony on a bill
  * (tellCosignersOfEdits.ts): its author has published an edit. */
 export interface CosignedEditNotificationFields {

@@ -226,6 +226,17 @@
       "closed_empty": "MAPLE has closed this part of the issue, because it had no bills this session. You no longer follow it.",
       "issue": "See the rest of the issue"
     },
+    "bigger_bill": {
+      "confirmed": "A person has checked that this proposal is also in the {{name}}.",
+      "died": "The session ended before the {{name}} became law, so this proposal did not become law in it.",
+      "law_same": "The {{name}} became law. This proposal is in the final version.",
+      "law_changed": "The {{name}} became law. This proposal is in the final version, with changes or only in part.",
+      "law_leftOut": "The {{name}} became law. This proposal was left out of the final version.",
+      "inPart_same": "The Governor signed the {{name}} and vetoed parts of it. This proposal was in the final version. MAPLE hasn't checked whether it was vetoed.",
+      "inPart_changed": "The Governor signed the {{name}} and vetoed parts of it. This proposal was in the final version, with changes or only in part. MAPLE hasn't checked whether it was vetoed.",
+      "inPart_leftOut": "The Governor signed the {{name}} and vetoed parts of it. This proposal was left out of the final version before that.",
+      "read": "Read {{bill}}"
+    },
     "new_numbers": {
       "proposal_one": "This proposal has moved to a new bill number. You now follow that number too.",
       "proposal_other": "This proposal has moved to {{count}} new bill numbers. You now follow those numbers too.",

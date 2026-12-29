@@ -1,6 +1,7 @@
 import { DateTime } from "luxon"
 import {
   generalCourts,
+  nextSessionDay,
   supportedGeneralCourts
 } from "../../functions/src/shared"
 import { timeZone } from "../db/events"
@@ -19,17 +20,10 @@ const FIRST = 194
 /** The sessions with issue pages, the newest first. */
 export const issueSessions = supportedGeneralCourts.filter(c => c >= FIRST)
 
-/** The start of the day the next session begins, which is when this one is
- * over: the first Wednesday of January after its second year (Constitution
- * of the Commonwealth, Amendments, Article X). */
+/** The start of the day the next session begins, in Massachusetts. */
 const nextBegins = (court: number) => {
-  const years = generalCourts[court]
-  if (!years) return null
-  const newYear = DateTime.fromObject(
-    { year: years.SecondYear + 1, month: 1, day: 1 },
-    { zone: timeZone }
-  )
-  return newYear.plus({ days: (3 - newYear.weekday + 7) % 7 })
+  const day = nextSessionDay(court)
+  return day === null ? null : DateTime.fromISO(day, { zone: timeZone })
 }
 
 /** The last day of a session. */

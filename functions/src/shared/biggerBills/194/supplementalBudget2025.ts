@@ -23,6 +23,7 @@ export const supplementalBudget2025: BiggerBill = {
     }
   ],
   final: "H4761",
+  compared: "2026-12-29",
   matches: [
     {
       number: 23,

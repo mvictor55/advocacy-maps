@@ -135,6 +135,35 @@ describe("NewsfeedCard", () => {
     expect(screen.getByText("newsfeed.new_numbers.more")).toBeInTheDocument()
   })
 
+  it("tells of a followed proposal in a bigger bill, and links both", () => {
+    render(
+      <NewsfeedCard
+        bodyText=""
+        court="194"
+        header="An Act to build homes"
+        biggerBill={{
+          change: "law",
+          result: "leftOut",
+          biggerBill: "economic development bill",
+          path: "/issues/194/housing/5474/H1#bigger",
+          bills: [{ id: "H100", title: "" }]
+        }}
+        timestamp={Timestamp.fromDate(new Date("2027-01-08"))}
+        type="biggerBill"
+      />
+    )
+    expect(screen.getByRole("link", { name: "Build homes" })).toHaveAttribute(
+      "href",
+      "/issues/194/housing/5474/H1#bigger"
+    )
+    expect(
+      screen.getByText("newsfeed.bigger_bill.law_leftOut")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "newsfeed.bigger_bill.read" })
+    ).toHaveAttribute("href", "/bills/194/H100")
+  })
+
   it("tells of a followed hearing's, under the hearing's name", () => {
     render(
       <NewsfeedCard

@@ -31,6 +31,8 @@ interface NewsfeedCardTitleProps {
   /** Set on news of a proposal or hearing the reader follows, whose name is
    * `header` */
   newNumbers?: NewNumbersNews
+  /** Set on news of a followed proposal inside a bigger bill: its page */
+  proposalHref?: string
   /** The stance of testimony on a bill, which the headline is worded by */
   position?: string
   subheader?: string
@@ -68,6 +70,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
     isUserMatch,
     newNumbers,
     position,
+    proposalHref,
     subheader,
     subIssue,
     type,
@@ -89,6 +92,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           header={header}
           isAuthorMatch={isAuthorMatch}
           newNumbers={newNumbers}
+          proposalHref={proposalHref}
           position={position}
           subheader={subheader}
           subIssue={subIssue}
@@ -97,6 +101,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
         {isNewsfeed &&
         !subIssue &&
         !newNumbers &&
+        !proposalHref &&
         !cosignedEdit &&
         !isAuthorMatch ? (
           <CardTitleFollowing
@@ -138,6 +143,7 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
     case "bill":
     case "subIssue":
     case "newNumbers":
+    case "biggerBill":
       return (
         <div className="justify-content-middle d-flex flex-column align-items-center">
           <img
@@ -177,6 +183,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
     isAuthorMatch,
     newNumbers,
     position,
+    proposalHref,
     subheader,
     subIssue,
     type
@@ -257,7 +264,13 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
           {/* A proposal goes by its bill's title, a hearing by its name, each
               as the profile's Following tab shortens it. A closed sub-issue
               has no page. */}
-          {newNumbers ? (
+          {proposalHref ? (
+            // A plain link: the proposal's page may have moved since, and only
+            // the browser keeps the place on the page when it is sent on.
+            <a href={proposalHref}>
+              <strong>{shortTitle(header ?? "")}</strong>
+            </a>
+          ) : newNumbers ? (
             <Internal href={newNumbers.path}>
               <strong>
                 {newNumbers.group === "thread"
