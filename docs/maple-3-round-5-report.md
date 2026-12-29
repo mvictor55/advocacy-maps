@@ -24,8 +24,9 @@ pages it still works the old way: only an author who follows the bill hears.
 at least ten sections, and words that tell the State Treasurer to sell bonds. If it
 also changes ten or more chapters of state law, it is marked "covers many
 subjects". That finds both economic development bills (H.5576, S.3228) and both
-environmental ones (H.5518, S.3064). The page states the rule. It opens about half
-a second slower than before (4.5 seconds against 3.9), the first time only.
+environmental ones (H.5518, S.3064). The page states the rule. Reading
+the bills' text adds a bit under a second when the page is put together, about four
+seconds in all. Most visitors get a saved copy, which opens at once.
 
 **An issue's page.** Its parts are open at the top, each with its number of
 proposals, on a phone and on a computer. The second menu for the same thing is
@@ -147,8 +148,9 @@ written to change a law but the program could not tell which. 12 bills have no t
   side. I looked closely at the five largest: Public employees, Courts,
   Transportation, Environment and Housing.
 - **Speed.** I built the site as it was before this round and compared all 29 pages.
-  About half opened a little faster and half a little slower, by a tenth of a
-  second at most, which is how much the same page varies from one try to the next.
+  13 opened faster, 15 slower and one the same. The biggest slowdown was Consumer
+  protection, which went from 0.77 to 0.88 seconds. I timed each page only twice, so
+  differences that small may be chance.
   The largest, Courts, opens in 1.0 seconds, as before. A page is up to 8 KB larger,
   out of about 800, because it lists its parts and the bills from other committees.
 - **Signed in,** on a sealed test copy: following and unfollowing a part, the two
@@ -160,8 +162,8 @@ the preview yourself.
 
 ## What I could not do
 
-- **28 proposals join bills that are really about different things,** because the
-  Legislature's own record names them together. Each is sorted by its first bill and
+- **About 20 proposals join bills that are really about different things,** because
+  the Legislature's own record names them together. Each is sorted by its first bill and
   marked as doubtful where that matters. S.3092 and H.1038 are examples.
 - **A few of MAPLE's bill summaries are wrong.** H.3859, H.3863 and S.395 have a
   summary that belongs to another bill or misleads. H.553 has no text. I sorted

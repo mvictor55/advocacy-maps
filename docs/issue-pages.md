@@ -881,7 +881,7 @@ the development database on December 28, 2026:
   each other.
 - A thread's page reads its hearing's whole agenda to find its thread, as the
   hearing's page does. Stored threads would make that one read.
-- 28 proposals join bills that are really about different things, because the
+- About 20 proposals join bills that are really about different things, because the
   Legislature's record names them together. Each is sorted by its first bill.
 - A new session's bills are placed only by title until somebody sorts the rest.
 - The picture's direction for a tie two records make between them is a rule
