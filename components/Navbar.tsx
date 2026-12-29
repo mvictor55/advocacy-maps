@@ -29,6 +29,7 @@ import {
   NavbarLinkGoals,
   NavbarLinkInTheNews,
   NavbarLinkLogo,
+  NavbarLinkMyOffice,
   NavbarMobileContext,
   NavbarLinkNewsfeed,
   NavbarLinkSignOut,
@@ -90,6 +91,7 @@ const MobileNav: React.FC<{
       <Nav className="my-4 d-flex align-items-start">
         <NavbarLinkViewProfile handleClick={closeNav} />
         <NavbarLinkLegislatorPage handleClick={closeNav} />
+        <NavbarLinkMyOffice handleClick={closeNav} />
         <NavbarLinkEditProfile
           handleClick={() => {
             closeNav()
@@ -495,6 +497,7 @@ const DesktopNav: React.FC<{
                 <Dropdown.Menu>
                   <NavbarLinkViewProfile dropdown />
                   <NavbarLinkLegislatorPage dropdown />
+                  <NavbarLinkMyOffice dropdown />
                   <NavbarLinkEditProfile
                     dropdown
                     tab={"navigation.editProfile"}

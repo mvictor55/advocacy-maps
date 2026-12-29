@@ -97,7 +97,11 @@ export const FeatureFlags = z.object({
   legislatureWrapped: z.boolean().default(false),
   /** A page for each committee that has bills, a list of them at
    * /committees, and committee names that open them (docs/committee-pages.md). */
-  committeePages: z.boolean().default(false)
+  committeePages: z.boolean().default(false),
+  /** My office: a page of tools for a legislator's approved account, in place
+   * of "Tools for your office" on the page it claimed (docs/my-office.md).
+   * Its tabs also need askMaple and legislatorBrief. */
+  myOffice: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -142,7 +146,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issueFilter: false,
     formLetterGroups: true,
     legislatureWrapped: true,
-    committeePages: true
+    committeePages: true,
+    myOffice: true
   },
   production: {
     testimonyDiffing: false,
@@ -176,7 +181,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issueFilter: false,
     formLetterGroups: false,
     legislatureWrapped: false,
-    committeePages: false
+    committeePages: false,
+    myOffice: false
   },
   test: {
     testimonyDiffing: false,
@@ -210,7 +216,8 @@ const defaults: Record<Env, FeatureFlags> = {
     issueFilter: false,
     formLetterGroups: false,
     legislatureWrapped: true,
-    committeePages: false
+    committeePages: false,
+    myOffice: false
   }
 }
 

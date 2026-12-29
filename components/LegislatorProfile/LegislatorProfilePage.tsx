@@ -23,7 +23,7 @@ import {
   Twitter
 } from "./LegislatorComponents"
 import { LegislatorSidebar } from "./LegislatorSidebar"
-import { LegislatorTools } from "./LegislatorTools"
+import { LegislatorTools, MyOfficeLink } from "./LegislatorTools"
 import { LegislatorTabs } from "./LegislatorTabs"
 import { shortTitle } from "./names"
 import { Chip, tapTarget } from "./ProfileUi"
@@ -176,6 +176,7 @@ export function LegislatorProfilePage({
   const {
     askMaple,
     legislatorBrief,
+    myOffice,
     issuePages,
     issuesEverywhere,
     legislators,
@@ -453,16 +454,20 @@ export function LegislatorProfilePage({
         <ClaimPrompt claim={claim} memberCode={memberCode} title={title} />
       </HeaderBlock>
 
-      {/* The legislator, on their own claimed page: the way in to Ask MAPLE
-          and the research brief. */}
-      {claim && user?.uid === claim.uid && (
-        <LegislatorTools
-          court={court}
-          sponsoredBills={member.SponsoredBills}
-          askMaple={askMaple}
-          brief={legislatorBrief}
-        />
-      )}
+      {/* The legislator, on their own claimed page: the way in to My office,
+          or, where that is off, to Ask MAPLE and the research brief. */}
+      {claim &&
+        user?.uid === claim.uid &&
+        (myOffice ? (
+          <MyOfficeLink />
+        ) : (
+          <LegislatorTools
+            court={court}
+            sponsoredBills={member.SponsoredBills}
+            askMaple={askMaple}
+            brief={legislatorBrief}
+          />
+        ))}
 
       <div className="d-flex flex-wrap gap-2 justify-content-between mt-2">
         <StatBlock>

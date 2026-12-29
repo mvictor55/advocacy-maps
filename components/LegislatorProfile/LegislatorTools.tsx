@@ -174,3 +174,22 @@ export function LegislatorTools({
     </Panel>
   )
 }
+
+/** The way in to My office (components/myOffice), on the page it is for. */
+export function MyOfficeLink() {
+  const { t } = useTranslation("legislators")
+  return (
+    <Panel
+      aria-labelledby="my-office"
+      className="d-flex flex-wrap align-items-center gap-2"
+    >
+      <div className="flex-grow-1">
+        <h2 id="my-office">{t("office.title")}</h2>
+        <p className="only-you mb-0">{t("office.body")}</p>
+      </div>
+      <Link href="/my-office" className="btn btn-sm btn-primary">
+        {t("office.open")}
+      </Link>
+    </Panel>
+  )
+}

@@ -747,6 +747,45 @@ export const NavbarLinkLegislatorPage: React.FC<
   )
 }
 
+/** For a legislator's approved account: the way to My office. */
+export const NavbarLinkMyOffice: React.FC<
+  React.PropsWithChildren<{
+    handleClick?: any
+    other?: any
+    dropdown?: boolean
+  }>
+> = ({ handleClick, other, dropdown = false }) => {
+  const { profile } = useProfile()
+  const isMobile = useNavbarIsMobile()
+  const { t } = useTranslation(["common", "auth"])
+
+  if (!flags().myOffice || profile?.role !== "legislator" || !profile.memberId)
+    return null
+
+  if (dropdown && !isMobile) {
+    return (
+      <NavbarDropdownLink
+        href="/my-office"
+        handleClick={handleClick}
+        other={other}
+      >
+        {t("navigation.myOffice")}
+      </NavbarDropdownLink>
+    )
+  }
+
+  return (
+    <NavLink
+      className={isMobile ? "navLink-primary" : ""}
+      handleClick={handleClick}
+      href="/my-office"
+      {...other}
+    >
+      {t("navigation.myOffice")}
+    </NavLink>
+  )
+}
+
 export const NavbarLinkWhyUse: React.FC<
   React.PropsWithChildren<{
     handleClick?: any

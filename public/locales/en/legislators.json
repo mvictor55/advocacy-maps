@@ -425,5 +425,10 @@
       "loading": "Loading the list of legislators…",
       "failed": "MAPLE could not load the list of legislators. Try again in a moment."
     }
+  },
+  "office": {
+    "title": "My office",
+    "body": "Research a bill and ask MAPLE questions, on a page only your account can open.",
+    "open": "Open my office"
   }
 }

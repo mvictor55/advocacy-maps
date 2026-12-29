@@ -1,0 +1,48 @@
+{
+  "title": "{{title}}’s office",
+  "onlyYou": "Only your account can open this page.",
+  "publicPage": "See your public page",
+  "tabsLabel": "Parts of your office",
+  "tabs": {
+    "research": "Research",
+    "ask-maple": "Ask MAPLE"
+  },
+  "loading": "Opening your office",
+  "failed": "Your office couldn’t be opened just now.",
+  "retry": "Try again",
+  "closed": {
+    "title": "My office",
+    "who": "This page is for legislators and their staff. It opens only for a MAPLE account that a legislator’s office has approved.",
+    "pending": "Your request is waiting for the office’s answer. This page opens once they approve it.",
+    "howTitle": "How to claim a legislator’s page",
+    "how": [
+      "Find the legislator’s page on MAPLE.",
+      "Choose “Claim this page” and sign up with a State House email address.",
+      "The legislator’s office confirms the request by email."
+    ],
+    "otherAccount": "You’re signed in to another kind of account. Log out first, then claim the page.",
+    "find": "Find a legislator’s page",
+    "logIn": "Log in",
+    "already": "Already approved?"
+  },
+  "research": {
+    "title": "Brief me on a bill",
+    "help": "A brief has what the bill does, the laws it names, its hearings, the testimony on MAPLE and lobbying reports, with links to each. The parts AI wrote are marked.",
+    "label": "Bill number or words",
+    "example": "For example H.1234 or rent",
+    "yours": "Your recent bills",
+    "results": "Bills found",
+    "yourBill": "You filed this",
+    "searching": "Searching",
+    "none": "MAPLE found no bill from the {{years}} session for “{{words}}”.",
+    "failed": "The search didn’t work just now. Try again in a moment.",
+    "filedBy": "Filed by {{name}}",
+    "back": "Choose another bill",
+    "followUp": "Ask a follow-up",
+    "billPage": "See the bill’s page"
+  },
+  "ask": {
+    "note": "AI writes these answers from MAPLE’s records and names its sources. No person checks them.",
+    "about": "About {{bill}}: "
+  }
+}
