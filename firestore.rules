@@ -89,6 +89,12 @@ service cloud.firestore {
     match /legislatorMail/{id} {
       allow read: if request.auth != null && resource.data.uid == request.auth.uid;
     }
+    // Emails MAPLE sends for the author of testimony on a bill, written by
+    // functions only. Only the author can read whether theirs was sent.
+    match /testimonyEmails/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
     match /users/{uid} {
       allow read, write: if request.auth.token.get("role", "user") == "admin"
       match /draftTestimony/{id} {

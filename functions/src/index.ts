@@ -78,6 +78,7 @@ export {
   recordConferenceInput
 } from "./conferenceUpdates"
 export { mailConferenceLetters } from "./conferenceLetters"
+export { approveTestimonyEmails, sendTestimonyEmails } from "./testimonyEmails"
 export { scrapeElections } from "./legislators"
 
 export { transcriptionV2 } from "./webhooks"

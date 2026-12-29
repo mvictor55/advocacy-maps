@@ -57,3 +57,14 @@ export const billCosignsEnabled = () => process.env.BILL_COSIGNS === "on"
  */
 export const transcriptSegmentsEnabled = () =>
   process.env.TRANSCRIPT_SEGMENTS === "on"
+
+/**
+ * Whether MAPLE sends testimony on a bill by email for its author: to their
+ * own legislators, and to the committee where its hearing notice gives an
+ * address (testimonyEmails/, docs/testimony-emails.md). The website's switch
+ * for the same is `testimonyEmails`. Set per project in
+ * `functions/.env.<project>` as `TESTIMONY_EMAILS`; anything but "on" and
+ * nothing is taken or sent.
+ */
+export const testimonyEmailsEnabled = () =>
+  process.env.TESTIMONY_EMAILS === "on"

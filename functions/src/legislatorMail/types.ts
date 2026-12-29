@@ -4,6 +4,7 @@ import {
   InstanceOf,
   Literal as L,
   Number,
+  Optional,
   Record,
   Static,
   String,
@@ -39,6 +40,22 @@ export const LetterRecord = Record({
   updated: Boolean
 })
 
+/** Testimony on a bill, mailed for its author to their rep and senator or to
+ * the committee (testimonyEmails/). `memberCodes` is empty for a committee. */
+export type TestimonyEmailRecord = Static<typeof TestimonyEmailRecord>
+export const TestimonyEmailRecord = Record({
+  kind: L("testimony"),
+  ...Sent,
+  to: Union(L("legislators"), L("committee")),
+  billId: String,
+  uid: String,
+  testimonyId: String,
+  version: Number,
+  updated: Boolean,
+  /** See TestimonyEmail: a place for the April pilot, written by nothing. */
+  campaignId: Optional(String)
+})
+
 /** One conference's weekly update to its conferees. */
 export type ConferenceUpdateRecord = Static<typeof ConferenceUpdateRecord>
 export const ConferenceUpdateRecord = Record({
@@ -57,7 +74,11 @@ export const ConferenceUpdateRecord = Record({
  * document that sends it, under the same id.
  * Firestore: /legislatorMail/{emails document id} */
 export type LegislatorMail = Static<typeof LegislatorMail>
-export const LegislatorMail = Union(LetterRecord, ConferenceUpdateRecord)
+export const LegislatorMail = Union(
+  LetterRecord,
+  ConferenceUpdateRecord,
+  TestimonyEmailRecord
+)
 
 /** An email to legislators as the send-email extension takes it, before its
  * recipients are resolved: the subject is the one they see. */
