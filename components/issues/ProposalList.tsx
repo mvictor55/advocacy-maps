@@ -542,9 +542,15 @@ export function ProposalList({
   // Statewide bills first: most readers came for those.
   const place: Place | null = mixed ? chosen.place ?? "state" : null
 
+  // Those that hold something of what the list is narrowed to.
   const choices = useMemo(
-    () => (record ? heardByChoices(issueKey, proposals, record) : []),
-    [record, issueKey, proposals]
+    () =>
+      (record ? heardByChoices(issueKey, proposals, record) : []).filter(
+        ({ value, has }) =>
+          value === chosen.heard ||
+          about.some(p => (!place || p.local === (place === "local")) && has(p))
+      ),
+    [record, issueKey, proposals, about, place, chosen.heard]
   )
   const heard = choices.find(({ value }) => value === chosen.heard)
   const named = useMemo(

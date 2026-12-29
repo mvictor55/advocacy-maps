@@ -1,4 +1,4 @@
-import { IssueKey, issueOfCommittee } from "./issues"
+import { IssueKey, ISSUES, issueOfCommittee } from "./issues"
 
 /**
  * The official record and MAPLE's sorting, told apart.
@@ -12,9 +12,9 @@ import { IssueKey, issueOfCommittee } from "./issues"
  * and Policy, or Bills in the Third Reading, are no issue's.
  */
 
-/** The issues whose pages show the record. To switch another on, add its key
- * here: nothing else needs changing. */
-export const RECORD_ISSUES: readonly IssueKey[] = ["housing", "taxes"]
+/** The issues whose pages show the record: every one. To switch one off, leave
+ * its key out here: nothing else needs changing. */
+export const RECORD_ISSUES: readonly IssueKey[] = ISSUES.map(({ key }) => key)
 
 export const showsRecord = (issue: string) =>
   (RECORD_ISSUES as readonly string[]).includes(issue)

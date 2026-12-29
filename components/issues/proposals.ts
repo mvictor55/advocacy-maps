@@ -323,6 +323,27 @@ export function listProposals(
     })
   }
 
+  // What joined a proposal above can have brought a number another has: a new
+  // draft of two bills that neither one's own record names, or one that two
+  // hearings' bills went into. A number is one proposal's, so those are one,
+  // under the earlier hearing and, among those of one day, the fuller.
+  const holds = new Map<string, Listed>()
+  const byDay = [...byCarrier].sort(
+    ([, a], [, b]) =>
+      (startOf(a) || Infinity) - (startOf(b) || Infinity) ||
+      b.numbers.length - a.numbers.length
+  )
+  for (const [carrier, part] of byDay) {
+    const wholes = new Set(part.numbers.flatMap(id => holds.get(id) ?? []))
+    const [whole, ...rest] = wholes
+    if (whole) {
+      for (const other of [part, ...rest]) merge(whole, other)
+      byCarrier.delete(carrier)
+      byCarrier.forEach((l, id) => rest.includes(l) && byCarrier.delete(id))
+    }
+    for (const id of (whole ?? part).numbers) holds.set(id, whole ?? part)
+  }
+
   return [...byCarrier.values()]
     .map(({ heard, held, ...listed }): Proposal => {
       // Read from all its numbers, however they came together.

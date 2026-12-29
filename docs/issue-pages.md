@@ -289,8 +289,8 @@ numbers agree.
 
 An issue's number of proposals can be larger than its parts' together. The rest
 are proposals its committee heard that are sorted under another issue. The page
-says how many, and the list marks each. In Housing and Taxes they are a group of
-their own ("The record sets the issue", below).
+says how many, and the list marks each. They are a group of their own ("The record
+sets the issue", below).
 
 ### Searching every issue
 
@@ -549,9 +549,9 @@ record. MAPLE's sorting adds the part, and the pages always say which is which.
   title, and its own committee sets its issue. One with no such bill is "Not
   sorted yet" under its committee's issue, with its record.
 
-Housing and Taxes show all of this beside each proposal. **To switch another
-issue on, add its key to `RECORD_ISSUES`** in
-`functions/src/shared/issueRecord.ts`. Nothing else changes. Those pages have:
+Every issue shows all of this beside each proposal. **To switch one off, leave its
+key out of `RECORD_ISSUES`** in `functions/src/shared/issueRecord.ts`. Nothing else
+changes. The pages have:
 
 - **On each row** (`RecordLines.tsx`): every committee that heard it, the day,
   and the committee's own topic or, before a hearing, the committee it was sent
@@ -560,7 +560,8 @@ issue on, add its key to `RECORD_ISSUES`** in
   2", is left out. Then where MAPLE sorted it, said to be MAPLE's.
 - **A filter by who heard it** (`heardByChoices` in `record.ts`): the issue's own
   committee, any other with ten or more, then "Other committees" and, where there
-  are any, "Not heard yet".
+  are any, "Not heard yet". A choice that would show nothing is left out, and so is the
+  filter where only one is left.
 - **Two groups at the top** (`IssueParts.tsx`): "Mainly about taxes" has the
   issue's parts. "Also in another issue" has what its committee heard that is
   mainly about something else. Each of those narrows the list below
@@ -576,7 +577,7 @@ issue's committee heard a proposal, that issue's page lists it, so its row says
 `withPlaces`). In 2025-2026 that is 1,420 places. One no committee has heard goes by
 the committee it was sent to. MAPLE chose 38 more, each with a person's yes
 (`CHOSEN` in `issueRecord.ts`, [also-in.md](also-in.md)). Those say "MAPLE's choice"
-everywhere, and Housing and Taxes count them in a group of their own, "Added by
+everywhere, and the other issue's page counts them in a group of its own, "Added by
 MAPLE" (`?mainly=maple`). A proposal has at
 most three places (`placesOf`), an issue's total counts it once, and only the part
 it is sorted into can be followed, so nobody hears of one update twice.

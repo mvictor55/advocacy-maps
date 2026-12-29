@@ -307,7 +307,12 @@ export function IssueParts({
               {t("record.added_see", { count: menu.chosen })}
             </Internal>
           </Head>
-          <Small>{t("record.added_lead", { issue: issueName })}</Small>
+          <Small>
+            {t("record.added_lead", {
+              issue: issueName,
+              count: menu.chosen
+            })}
+          </Small>
         </Group>
       )}
     </Parts>

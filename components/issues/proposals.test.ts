@@ -348,3 +348,50 @@ describe("initiative petitions in a list", () => {
     })
   })
 })
+
+describe("a bill number two listings share", () => {
+  it("makes them one, where only the new draft names both bills", () => {
+    // S1611 and S1612 in 2026: neither one's record says it was redrafted.
+    const all = [
+      record("S1", "An Act on burials", [["Senate", "Referred"]]),
+      record("S2", "An Act on cremation", [["Senate", "Referred"]]),
+      record("S9", "An Act on burials", [
+        ["Senate", "New draft of S1 and S2"],
+        ["Senate", "Bill reported favorably by committee"]
+      ])
+    ]
+    const listed = listProposals(
+      [at(1, 1000, ["S1", "S2"])],
+      new Map(all.map(b => [b.id, b])),
+      { now: 3000, inCommittee: ["S9"] }
+    )
+    expect(listed).toHaveLength(1)
+    expect(listed[0]).toMatchObject({ id: "S1", billId: "S9", heardCount: 2 })
+    expect([...listed[0].numbers].sort()).toEqual(["S1", "S2", "S9"])
+  })
+
+  it("makes them one, where two hearings' bills went into one draft", () => {
+    // Its Senate companion got further than the draft the other is in.
+    const all = [
+      record("H1", "An Act on data", [["House", "Accompanied a new draft, see H9"]]), // prettier-ignore
+      record("S1", "An Act on data", [
+        ["Senate", "Bill reported favorably by committee"],
+        ["Senate", "Passed to be engrossed"]
+      ]),
+      record("H2", "An Act on privacy", [["House", "Accompanied a new draft, see H9"]]), // prettier-ignore
+      record("H9", "An Act on privacy", [
+        ["House", "New draft of H1 and H2"],
+        ["House", "Bill reported favorably by committee"]
+      ])
+    ]
+    const listed = listProposals(
+      [at(1, 1000, ["H2"]), at(2, 500, ["S1", "H1"])],
+      new Map(all.map(b => [b.id, b])),
+      { now: 3000 }
+    )
+    expect(listed).toHaveLength(1)
+    expect(listed[0].hearings).toEqual([2, 1])
+    expect(listed[0].id).toBe("S1")
+    expect([...listed[0].numbers].sort()).toEqual(["H1", "H2", "H9", "S1"])
+  })
+})

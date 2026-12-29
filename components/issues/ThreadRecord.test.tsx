@@ -1,3 +1,4 @@
+import type { IssueKey } from "../getStarted/issues"
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
 import { hasRecord, ThreadRecord, ThreadRecordRead } from "./ThreadRecord"
@@ -120,6 +121,7 @@ describe("the places on MAPLE", () => {
 
 it("shows the boxes where any issue a proposal is in shows the record", () => {
   expect(hasRecord(record, "energy", 1)).toBe(true)
-  expect(hasRecord({ hearings: [], chosen: [] }, "energy", 1)).toBe(false)
+  const none = { hearings: [], chosen: [] }
+  expect(hasRecord(none, "no-issue" as IssueKey, 1)).toBe(false)
   expect(hasRecord({ hearings: [], chosen: [] }, "housing", 1)).toBe(true)
 })

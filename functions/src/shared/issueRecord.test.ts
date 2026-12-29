@@ -15,11 +15,12 @@ import { ISSUES, isIssue } from "./issues"
 import { sortedByNumber } from "./index"
 
 describe("the issues that show the record", () => {
-  it("are Housing and Taxes, and each is an issue", () => {
-    expect(RECORD_ISSUES).toEqual(["housing", "taxes"])
+  it("are all of them", () => {
+    expect(RECORD_ISSUES).toHaveLength(27)
+    expect(RECORD_ISSUES).toEqual(ISSUES.map(({ key }) => key))
     expect(RECORD_ISSUES.every(isIssue)).toBe(true)
-    expect(showsRecord("housing")).toBe(true)
-    expect(showsRecord("energy")).toBe(false)
+    expect(ISSUES.every(({ key }) => showsRecord(key))).toBe(true)
+    expect(showsRecord("ballot")).toBe(false)
   })
 })
 
