@@ -49,6 +49,30 @@ export function namesSubject(label: string, committee?: string | null) {
   return !own.every(word => held.has(word) || PROCEDURAL.has(word))
 }
 
+/** Of the words above, those that do say what kind of bill was heard, though
+ * not what any was about. */
+const KINDS = new Set(
+  "home rule rules local locals individual individuals honorary designations".split(
+    " "
+  )
+)
+
+/**
+ * The committee's own topic for a hearing, to quote as the record's; null
+ * where it says nothing, like "Bill No", "Hearing 2" or "Late Files", or only
+ * the committee's own name. Never a name MAPLE drafted (plainName).
+ */
+export const officialTopic = (
+  label: string | null | undefined,
+  committee?: string | null
+): string | null => {
+  const topic = (label ?? "").trim()
+  if (!topic || isBlank(topic)) return null
+  const says =
+    namesSubject(topic, committee) || words(topic).some(w => KINDS.has(w))
+  return says ? wholeWords(topic) : null
+}
+
 /** A hearing's name for a menu, where room is short: "Matters concerning
  * public construction" is "Public construction". The hearing's own page gives
  * the name whole. */

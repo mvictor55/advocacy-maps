@@ -3,6 +3,7 @@ import type { PartId } from "./address"
 import type { IndexedHearing } from "./catalog"
 import { sameMeaning, withoutSmallWords } from "./searchWords"
 import { petitionOf } from "./petition"
+import type { SentTo } from "./record"
 import { shortTitle } from "./shortTitle"
 import { Stage, stageOf, STAGES } from "./stage"
 import {
@@ -46,6 +47,11 @@ export type Proposal = {
   /** The hearings it was heard at, the earliest first; none where it is
    * still to be heard. */
   hearings: number[]
+  /** Every hearing it was at, whichever committee held it, and the committee
+   * it was sent to where it has had none (record.ts); only in an issue whose
+   * pages show the record. */
+  heardBy?: number[]
+  sentTo?: SentTo | null
   stage: Stage
   /** How it was set aside, where its latest action did that; for an
    * initiative petition, where it stands with the voters. */

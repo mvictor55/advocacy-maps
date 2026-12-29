@@ -1,5 +1,7 @@
 import {
+  CHECKED_PLACES,
   conferenceName,
+  coversOf,
   goesBySubIssues,
   homeOf,
   homeOfAny,
@@ -13,7 +15,7 @@ import { listConferences } from "../db/conferences"
 import { getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
 import { flags } from "../featureFlags"
-import { getHearing } from "../getStarted/hearings"
+import { getHearing, listHearingsWith } from "../getStarted/hearings"
 import { isIssue, IssueKey } from "../getStarted/issues"
 import type { CommitteeRecommendation } from "../hearing/hearing"
 import { PartId, proposalHref, readPart, threadHref } from "./address"
@@ -30,10 +32,12 @@ import {
 import { petitionOf } from "./petition"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
 import type { Proposal } from "./proposals"
+import { recordHearing, sentTo } from "./record"
 import type { Stage } from "./stage"
 import { End, endOf } from "./standing"
 import { SynthesisRecord, synthesisFor } from "./synthesis"
 import { compareTexts, TextComparison } from "./textChanges"
+import { hasRecord, ThreadRecordRead } from "./ThreadRecord"
 import type { IssueConference, IssueHearing } from "./types"
 import { ThreadVote, votesOf } from "./votes"
 
@@ -66,7 +70,10 @@ export type ThreadPageProps = {
   /** The part of the issue it is under, where the issue goes by sub-issues:
    * no name for the bills that fit none and those not sorted yet, which go
    * by the site's words. Null where its part is the hearing. */
-  part: { id: PartId; name: string | null } | null
+  part: { id: PartId; name: string | null; covers?: string | null } | null
+  /** What the Legislature's record says of it, where an issue it is in shows
+   * the record (functions/src/shared/issueRecord.ts); null for any other. */
+  record?: ThreadRecordRead | null
   /** Whether another committee heard it and it was sorted under the issue, so
    * that the hearing is no part of the issue. */
   outside: boolean
@@ -336,13 +343,18 @@ export async function loadThreadAt(
     as: at.as
   })
   if (!page || "moved" in page) return null
+  const shown = page.record && hasRecord(page.record, issueId, at.part)
   return {
     ...page,
     outside: false,
     part: {
       id: at.part,
-      name: (at.part && subIssueOf(at.part)?.name) || null
+      name: (at.part && subIssueOf(at.part)?.name) || null,
+      ...(shown && {
+        covers: (at.part && (await coversOf())[at.part]) || null
+      })
     },
+    record: shown ? page.record : null,
     // Bills that fit no part, those that cover many subjects and those not
     // sorted have nothing in common.
     neighbors:
@@ -402,10 +414,15 @@ export async function loadThreadPage(
         | undefined
     )?.CommitteeRecommendations
   }))
-  const [filed, conference, names] = await Promise.all([
+  const [filed, conference, names, hearings] = await Promise.all([
     testimonyOn(court, read, [thread]),
     conferenceOn(court, ids),
-    namesFor(court, codesIn(recommended))
+    namesFor(court, codesIn(recommended)),
+    // Whichever committees heard any of its bills. A page is shown without
+    // them where the search can't be reached.
+    goesBySubIssues(court)
+      ? listHearingsWith(court, ids).catch(() => null)
+      : null
   ])
 
   const histories = ids.map(id => ({
@@ -448,6 +465,29 @@ export async function loadThreadPage(
   })
 
   const view = read.threadView(thread, filed ?? [])
+  const numbers = Array.from(new Set([thread.carriedBy, ...ids]))
+  const latest = view.carriedBy.latestAction
+  const record: ThreadRecordRead | null = hearings && {
+    hearings: hearings.flatMap(hearing => {
+      const told = recordHearing(hearing)
+      return told ? [{ id: hearing.id, ...told }] : []
+    }),
+    sentTo:
+      hearings.length > 0
+        ? null
+        : sentTo(
+            histories.map(({ history }) => ({
+              actions: history.map(h => h.Action),
+              dates: history.map(h => h.Date ?? null)
+            }))
+          ),
+    bills: numbers.map(id => ({
+      id,
+      sponsor: read.billOf(id)?.content?.PrimarySponsor?.Name?.trim() || null
+    })),
+    latest: latest && { date: latest.date, action: latest.action },
+    checked: ids.some(id => CHECKED_PLACES.has(`${court}-${id}`))
+  }
   const neighbors = read.threads
     .filter(t => t !== thread)
     .map(t => read.threadView(t, []))
@@ -474,6 +514,7 @@ export async function loadThreadPage(
     hearing: read.hearing,
     hearingName: read.name,
     part: null,
+    record,
     outside: read.outside,
     held: read.held,
     thread: view,

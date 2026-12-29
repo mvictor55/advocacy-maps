@@ -239,6 +239,23 @@ describe("updateFollowers", () => {
       expect(followed()).toEqual([rent.id])
     })
 
+    it("tells one who follows parts of both its issues of it once", async () => {
+      // A housing proposal the Revenue committee heard is in Housing and in
+      // Taxes, and is sorted into one part of one of them.
+      filed(rent)
+      follow(194, RENT)
+      follow(194, 5234, "taxes")
+      await updateFollowers(194)
+      expect(followed()).toEqual([rent.id])
+      expect(feed("u1")).toMatchObject([
+        { change: "added", subIssueId: RENT, bills: [{ id: rent.id }] }
+      ])
+      // From then on each of its updates goes to the one record of the bill.
+      await updateFollowers(194)
+      expect(followed()).toEqual([rent.id])
+      expect(feed("u1")).toHaveLength(1)
+    })
+
     it("keeps the followers of a part that was moved, with its bills", async () => {
       // Followed as one of Insurance and banking's, and of an issue closed.
       const [moved, joined] = [5402, 5383].map(

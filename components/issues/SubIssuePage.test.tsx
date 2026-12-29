@@ -64,7 +64,8 @@ const page: SubIssuePageProps = {
     unsorted: 4,
     related: [{ id: 5458, issue: "taxes", name: "Property taxes" }]
   },
-  hearings: []
+  hearings: [],
+  record: null
 }
 
 describe("SubIssuePage", () => {

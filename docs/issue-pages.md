@@ -210,6 +210,11 @@ heard. House and Senate companions are joined by title, as threads are. Such a
 proposal has no thread page yet, so its row opens the bill's page; once a
 committee hears it, it becomes a proposal like the rest.
 
+`currentCommittee` comes from the Legislature's own list of what each committee
+has. That list left out 15 bills of the 2025–2026 session that were sent to a
+committee and never heard, so a bill missing there is on no issue's page until it
+is heard or sorted.
+
 A bill that another committee heard first and sent on, or a redraft of one, is
 left to the issue it was heard under. The search and the link on a bill's page
 place an unheard bill the same way.
@@ -278,7 +283,8 @@ numbers agree.
 
 An issue's number of proposals can be larger than its parts' together. The rest
 are proposals its committee heard that are sorted under another issue. The page
-says how many, and the list marks each.
+says how many, and the list marks each. In Housing and Taxes they are a group of
+their own ("The record sets the issue", below).
 
 ### Searching every issue
 
@@ -509,22 +515,56 @@ morning. Old links to it lead to its new place.
 - **`194/proposals.txt`** is what the tests check against: which bill numbers were
   one proposal on December 29, 2026.
 
-#### A bill belongs to its subject, not its committee
+#### The record sets the issue, and MAPLE adds the part
 
-Of the 5,842 proposals sorted, 1,417 were heard only by another issue's
-committee. Each has one home all the same (`placeOf` in `subIssues.ts`), and its
-page and what followers of a part are told go by that. The search filter finds
-it under each issue that lists it.
+The committee a bill was sent to sets its issue. That is the Legislature's
+record. MAPLE's sorting adds the part, and the pages always say which is which.
 
-- **The committee's issue still lists it**, marked "Sorted under Housing", with a
-  link to its one page. It counts toward Housing's parts only. Its hearing's own
-  page marks it too.
+- **A proposal stays on its committee's issue page**, also when its part is in
+  another issue. Then it is on both pages: 1,417 of the 5,842 sorted proposals
+  were heard only by another issue's committee.
+- **Committees that take every subject don't count**: Ways and Means, Rules,
+  Steering and the like are no issue's in `ISSUE_COMMITTEES`.
+- **Its page has one address**, under the part (`placeOf` in `subIssues.ts`).
+  What followers of a part are told goes by that too. The search filter finds it
+  under each issue that lists it.
 - **`also` and `seeAlso`** (`functions/src/shared/issues.ts`). `also` is hearings
   no issue's committee held that are wholly on the issue: for Housing, the two on
   ballot questions. `seeAlso` is parts of other issues on a neighboring subject,
   which the issue's page links to.
-- **In a later session** a bill goes by last session's bill of the same title,
-  its issue as well as its part.
+- **In a later session** a bill takes the part of last session's bill of the same
+  title, and its own committee sets its issue. One with no such bill is "Not
+  sorted yet" under its committee's issue, with its record.
+
+Housing and Taxes show all of this beside each proposal. **To switch another
+issue on, add its key to `RECORD_ISSUES`** in
+`functions/src/shared/issueRecord.ts`. Nothing else changes. Those pages have:
+
+- **On each row** (`RecordLines.tsx`): every committee that heard it, the day,
+  and the committee's own topic or, before a hearing, the committee it was sent
+  to. The topic is the agenda's (`officialTopic` in `hearingNames.ts`), never one
+  of the names MAPLE drafted. One that says nothing, like "Bill No" or "Hearing
+  2", is left out. Then where MAPLE sorted it, said to be MAPLE's.
+- **A filter by who heard it** (`heardByChoices` in `record.ts`): the issue's own
+  committee, any other with ten or more, then "Other committees" and, where there
+  are any, "Not heard yet".
+- **Two groups at the top** (`IssueParts.tsx`): "Mainly about taxes" has the
+  issue's parts. "Also in another issue" has what its committee heard that is
+  mainly about something else. Each of those narrows the list below
+  (`?mainly=housing&part=5240`).
+- **Two boxes on a proposal's page** (`ThreadRecord.tsx`): "From the Legislature"
+  holds nothing AI wrote or picked. "Where to find it on MAPLE" gives each place,
+  why, and whose word it is. A proposal's page has them where any issue it is in
+  is switched on.
+
+**Second places** are what "Also in" names. Each kind needs a person's yes and a
+line in `SECOND_PLACES`. The one so far: housing proposals the Revenue committee
+heard are also in Taxes. The rest wait in [also-in.md](also-in.md). A proposal has
+at most three places (`placesOf`), an issue's total counts it once, and only the
+part it is sorted into can be followed, so nobody hears of one update twice.
+
+**A person's check** of where a proposal is goes in `CHECKED_PLACES`, by bill
+number. Its page then says a person checked it. None has been checked.
 
 #### Bills that cover many subjects
 

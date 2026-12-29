@@ -2,6 +2,7 @@ import "@testing-library/jest-dom"
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { ProposalList } from "./ProposalList"
 import type { Proposal } from "./proposals"
+import type { RecordHearings } from "./record"
 
 const replace = jest.fn()
 let query: Record<string, string> = {}
@@ -171,5 +172,120 @@ describe("ProposalList", () => {
     expect(rows()).toHaveLength(25)
     fireEvent.click(screen.getByRole("button", { name: /list\.more/ }))
     expect(rows()).toHaveLength(30)
+  })
+})
+
+describe("ProposalList, in an issue that shows the record", () => {
+  beforeEach(() => {
+    query = {}
+    replace.mockClear()
+  })
+  const day = Date.UTC(2025, 8, 15, 14)
+  const record: RecordHearings = {
+    1: {
+      startsAt: day,
+      committee: "Revenue Committee",
+      code: "J26",
+      topic: "Housing"
+    },
+    2: {
+      startsAt: day,
+      committee: "Judiciary Committee",
+      code: "J19",
+      topic: null
+    }
+  }
+  // Two of Taxes' own, one about housing and one about energy that the
+  // Revenue committee heard, and one nobody has heard or sorted.
+  const taxes = [
+    proposal(1, { heardBy: [1, 2], under: { issue: "taxes", part: 5458 } }),
+    proposal(2, { heardBy: [2], under: { issue: "taxes", part: 5458 } }),
+    proposal(3, { heardBy: [1], under: { issue: "housing", part: 5240 } }),
+    proposal(4, { heardBy: [1], under: { issue: "energy", part: 5445 } }),
+    proposal(5, {
+      heardBy: [],
+      sentTo: { committee: "Revenue Committee", date: "2025-02-27T10:00:00" },
+      under: { issue: "taxes", part: null }
+    }),
+    ...Array.from({ length: 6 }, (_, i) =>
+      proposal(10 + i, {
+        heardBy: [1],
+        under: { issue: "taxes", part: 5458 }
+      })
+    )
+  ]
+  const list = (over = {}) =>
+    render(
+      <ProposalList
+        court={194}
+        issueKey="taxes"
+        proposals={taxes}
+        record={record}
+        {...over}
+      />
+    )
+  const row = (name: string) =>
+    screen.getByRole("link", { name }).closest("li")!
+
+  it("gives every committee that heard one, and its own topic where it says something", () => {
+    list()
+    const first = row("Pond 1")
+    expect(first).toHaveTextContent(
+      'record.heard {"committee":"Revenue Committee","date":"Sept. 15, 2025"} record.topic {"topic":"Housing"}'
+    )
+    expect(first).toHaveTextContent(
+      'record.heard {"committee":"Judiciary Committee","date":"Sept. 15, 2025"}'
+    )
+    expect(within(first).getAllByText(/record\.topic/)).toHaveLength(1)
+    expect(row("Pond 5")).toHaveTextContent(
+      'record.sent {"committee":"Revenue Committee","date":"Feb. 27, 2025"}'
+    )
+    expect(row("Pond 5")).toHaveTextContent("sub_issue.unsorted.name")
+  })
+
+  it("names an approved second place, with a link, and no other", () => {
+    list()
+    const other = within(row("Pond 3")).getByRole("link", {
+      name: "catalog.issues.housing"
+    })
+    expect(other).toHaveAttribute("href", "/issues/194/housing/5240")
+    expect(row("Pond 3")).toHaveTextContent("record.also_in")
+    expect(row("Pond 4")).toHaveTextContent(/record\.sorted_in .*energy/)
+    expect(row("Pond 4")).not.toHaveTextContent("record.also_in")
+  })
+
+  it("names the second place from the first one's page too", () => {
+    list({ issueKey: "housing", inPart: true, proposals: [taxes[2]] })
+    expect(
+      within(row("Pond 3")).getByRole("link", { name: "catalog.issues.taxes" })
+    ).toHaveAttribute("href", "/issues/194/taxes")
+    // The page is the part's, which its rows need not name.
+    expect(row("Pond 3")).not.toHaveTextContent("record.sorted")
+  })
+
+  it("narrows by who heard them", () => {
+    list()
+    const pick = screen.getByRole("combobox", { name: "record.filter.label" })
+    expect(
+      within(pick)
+        .getAllByRole("option")
+        .map(o => o.getAttribute("value"))
+    ).toEqual(["", "J26", "other", "none"])
+    fireEvent.change(pick, { target: { value: "other" } })
+    expect(rows().map(a => a.textContent)).toEqual(["Pond 1", "Pond 2"])
+    fireEvent.change(pick, { target: { value: "none" } })
+    expect(rows().map(a => a.textContent)).toEqual(["Pond 5"])
+  })
+
+  it("opens on what is mainly about another issue, from the address", () => {
+    query = { mainly: "housing" }
+    list()
+    expect(screen.getByRole("link", { name: "Pond 3" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Pond 1" })).toBeNull()
+    expect(screen.getByRole("status")).toHaveTextContent(
+      'record.showing {"issue":"catalog.issues.housing"}'
+    )
+    fireEvent.click(screen.getByRole("button", { name: "list.clear" }))
+    expect(screen.getByRole("link", { name: "Pond 1" })).toBeInTheDocument()
   })
 })

@@ -95,6 +95,56 @@ describe("the sub-issues of a new session", () => {
   })
 })
 
+describe("a new session's bill sent to a committee", () => {
+  beforeEach(() => {
+    ;(query as jest.Mock).mockResolvedValue([{ found: 0, hits: [] }])
+    ;(readInCommittee as jest.Mock).mockImplementation(
+      async (_court: number, committees: string[]) =>
+        new Map(
+          committees.includes("J26")
+            ? [
+                [
+                  "H1",
+                  {
+                    id: "H1",
+                    title: "An Act relative to something new",
+                    actions: [
+                      "Referred to the committee on Revenue",
+                      "Senate concurred"
+                    ],
+                    dates: ["2027-02-16T10:00:00", "2027-02-16T10:00:00"]
+                  }
+                ]
+              ]
+            : []
+        )
+    )
+  })
+
+  it("is under the committee's issue, not sorted yet, with its record", async () => {
+    const page = (await loadIssueOutline(195, "taxes"))!
+    expect(page.proposals).toMatchObject([
+      {
+        billId: "H1",
+        under: { issue: "taxes", part: null },
+        heardBy: [],
+        sentTo: { committee: "Revenue Committee", date: "2027-02-16T10:00:00" }
+      }
+    ])
+    expect(page.subIssues!.unsorted).toBe(1)
+    expect(page.record).toEqual({})
+    // It is on no other issue's page.
+    expect((await loadIssueOutline(195, "housing"))!.proposals).toEqual([])
+  })
+
+  it("has a page of what is not sorted yet, with the same record", async () => {
+    const page = (await loadSubIssuePage(195, "taxes", null))!
+    expect(page.proposals).toMatchObject([
+      { billId: "H1", sentTo: { committee: "Revenue Committee" } }
+    ])
+  })
+})
+
 describe("an issue's bills, sorted one by one", () => {
   // Hearings of the 194th: two of Housing's own, the petitions', whose
   // committee no issue has, and the revenue committee's on housing taxes,

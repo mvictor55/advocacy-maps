@@ -15,13 +15,15 @@ type LinkProps = PropsWithChildren<
     /** Leave the scroll where it is on navigating, for a page that lands
      * itself. */
     scroll?: boolean
+    /** Change only the address, for a page that reads it itself. */
+    shallow?: boolean
   }
 >
 
 export const Internal = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, className, scroll, ...rest }: LinkProps, ref) => {
+  ({ href, children, className, scroll, shallow, ...rest }: LinkProps, ref) => {
     return (
-      <Link href={href} scroll={scroll} legacyBehavior>
+      <Link href={href} scroll={scroll} shallow={shallow} legacyBehavior>
         <a ref={ref} className={className} {...rest}>
           {children}
         </a>

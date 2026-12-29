@@ -91,6 +91,7 @@ describe("toThreadBill", () => {
         "Accompanied a new draft, see H4"
       ],
       lastDate: "2025-06-01",
+      dates: ["2025-02-01", "2025-06-01"],
       branches: ["House", "House"],
       testimony: 0,
       cosigns: 0,
@@ -105,6 +106,7 @@ describe("toThreadBill", () => {
       title: "",
       actions: [],
       lastDate: null,
+      dates: [],
       branches: [],
       testimony: 0,
       cosigns: 0,

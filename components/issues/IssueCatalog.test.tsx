@@ -201,6 +201,52 @@ describe("the parts of an issue", () => {
   })
 })
 
+describe("the parts of an issue that shows the record", () => {
+  it("are apart from what its committee heard that is mainly about others", () => {
+    clock.mockReturnValue(lastMinute)
+    render(
+      <IssueOutline
+        court={194}
+        issue={housing}
+        proposals={[proposal]}
+        voices={null}
+        record={{}}
+        subIssues={{
+          entries: [{ id: 5458, issue: "taxes", name: "Property", count: 1 }],
+          other: 0,
+          unsorted: 0,
+          related: [],
+          elsewhere: [
+            {
+              issue: "housing",
+              count: 3,
+              parts: [{ part: 5240, name: "Affordable homes", count: 3 }]
+            },
+            { issue: "energy", count: 2, parts: [] },
+            { issue: null, count: 1, parts: [] }
+          ]
+        }}
+      />
+    )
+    const card = within(screen.getByRole("region", { name: /record\.mainly/ }))
+    expect(card.getByText("record.from.maple")).toBeInTheDocument()
+    const others = within(
+      card.getByRole("group", { name: /record\.elsewhere/ })
+    )
+    expect(others.getByText("record.from.record")).toBeInTheDocument()
+    expect(
+      others
+        .getAllByRole("link", { hidden: true })
+        .map(a => a.getAttribute("href"))
+    ).toEqual([
+      "/issues/194/housing?mainly=housing#proposals",
+      "/issues/194/housing?mainly=housing&part=5240#proposals",
+      "/issues/194/housing?mainly=energy#proposals",
+      "/issues/194/housing?mainly=many#proposals"
+    ])
+  })
+})
+
 describe("a search across the issues", () => {
   beforeEach(() => clock.mockReturnValue(lastMinute))
 

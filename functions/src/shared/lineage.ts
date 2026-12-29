@@ -23,6 +23,8 @@ export type ThreadBill = {
   actions: string[]
   /** The date of its latest action, to tell which bill is furthest along. */
   lastDate?: string | null
+  /** The date of each action, where the reader has them. */
+  dates?: (string | null)[]
   /** The branch that took each action ("House", "Senate", "Joint"), where
    * the reader has them: what tells one chamber's vote from the other's
    * (stage.ts). */

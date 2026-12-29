@@ -223,11 +223,11 @@
     "unplaced_lead": "These hearings had bills on their agendas, but the committee that held them is not assigned to an issue.",
     "about": {
       "summary": "How this list was made",
-      "issues": "The issues follow the subjects the Legislature's committees work on. A bill is under the issue it is about, whichever committee heard it. An issue's page also lists the bills its own committee heard that are sorted elsewhere, and says where. The issues' names and the line under each were drafted with AI, and MAPLE has not finished reviewing them.",
+      "issues": "The committee a bill was sent to sets its issue, and the issues follow the subjects those committees work on. Committees that take bills on every subject, such as Ways and Means, don't count. The issues' names and the line under each were drafted with AI, and MAPLE has not finished reviewing them.",
       "hearings": "The hearings, their names and their bills are the Legislature's. MAPLE did not write or choose them.",
       "proposals": "A proposal is one idea followed across every bill number the Legislature's record gives it: a redraft, a substitute, a House bill and its Senate companion.",
-      "limits": "This is a draft for review. A bill is listed once a committee has it. Bills on many subjects at once, such as budgets, are in no part of an issue. Hearings MAPLE has not recorded are missing.",
-      "parts": "The parts of each issue are MAPLE's own. AI drafted their names and sorted the bills into them by reading what each would do. MAPLE has not finished reviewing either."
+      "limits": "This is a draft for review. A bill is listed once it is sent to a committee. Bills on many subjects at once, such as budgets, are in no part of an issue. Hearings MAPLE has not recorded are missing.",
+      "parts": "The parts of each issue are MAPLE's own. AI drafted their names and sorted the bills into them by reading what each would do. A bill's part can be in another issue than its committee's, and then it is on both issues' pages. MAPLE has not finished reviewing the names or the sorting."
     },
     "all_parts_one": "The {{count, number}} part of the issues",
     "all_parts_other": "All {{count, number}} parts of the issues",
@@ -612,9 +612,12 @@
     "standing": "Where a proposal stands is read from the wording of the Legislature's actions on its bills. Only settled wordings are read, so a proposal can be further along than shown.",
     "local": "A proposal is about one city or town where the Legislature lists it under one, or its title names a city, town or county.",
     "hearings": "The hearings and their names are the committees' own. Hearings whose names give no subject, such as “Late Files”, are folded under the rest.",
-    "unheard": "A bill whose committee has not heard it yet is listed under the issue that committee works on. It opens the bill's own page, and gets a page like the others once it is heard.",
+    "unheard": "A bill is listed once it is sent to a committee. Until a committee hears it, it opens the bill's own page. After that it gets a page like the others.",
     "limits": "This is a pilot. Hearings MAPLE has not recorded are missing.",
-    "sorted": "Each proposal is sorted by what it would do, read from its text or MAPLE's summary of it, and goes in one part of one issue under every bill number it has. It is in this issue if that is its main subject, even where another committee heard it. One this issue's committee heard that is mainly about something else is listed here too, marked with the issue it is sorted under. A hearing often takes up several subjects, so bills heard together can be in different parts. One that fits no part is under “Other”. Budget, bond and other bills that cover many subjects are in no part, and are marked. A new bill goes where a bill of the same title went last session, and is marked as not sorted until it has a place."
+    "committee": "The committee a bill was sent to sets its issue. That is the Legislature's record, not MAPLE's choice, and a proposal always stays on that issue's page. Ways and Means, Rules and other committees that take bills on every subject don't count.",
+    "sorted": "On top of that, MAPLE sorts each proposal into one part of one issue, under every bill number it has. AI drafted this sorting by reading what each bill would do, from its text or MAPLE's summary of it. A part can be in another issue than the committee's, and then the proposal is on both issues' pages. One that fits no part is under “Other”. Budget, bond and other bills that cover many subjects are in no part, and are marked.",
+    "unsorted": "A new bill goes in the part that a bill of the same title had last session. Any other is marked “Not sorted yet” until it has one.",
+    "record": "Beside each proposal, who heard it and “their topic” are the Legislature's own words. “Sorted by MAPLE” is MAPLE's work. “Also in” names a second issue, where people would look for the proposal too. A person at MAPLE approves each kind of second place. A proposal has at most three places, and an issue's total counts it once."
   },
   "session": {
     "label": "Session",
@@ -699,5 +702,60 @@
   "sorted": {
     "note": "This is a draft. MAPLE sorted these bills by subject, and AI helped draft the names and the sorting.",
     "write": "If a bill is in the wrong place, write to"
+  },
+  "record": {
+    "heard": "Heard by the {{committee}}, {{date}}.",
+    "to_be_heard": "Hearing set by the {{committee}} for {{date}}.",
+    "topic": "Their topic: “{{topic}}”.",
+    "sent": "Sent to the {{committee}}, {{date}}. No hearing is on record.",
+    "sent_undated": "Sent to the {{committee}}. No hearing is on record.",
+    "sorted": "Sorted by MAPLE: {{part}}",
+    "sorted_in": "Sorted by MAPLE: {{issue}}, {{part}}",
+    "also_in": "Also in",
+    "from": {
+      "record": "From the official record",
+      "maple": "Sorted by MAPLE"
+    },
+    "mainly": "Mainly about {{issue}}",
+    "mainly_lead": "MAPLE sorts these by what they would do, whichever committee heard them.",
+    "elsewhere": "Also in another issue",
+    "elsewhere_lead": "The Legislature sent these to the committee that works on {{issue}}, so they stay on this page. MAPLE sorts them as mainly about something else.",
+    "showing": "Mainly about {{issue}}.",
+    "showing_part": "Mainly about {{issue}}: {{part}}.",
+    "filter": {
+      "label": "Heard by",
+      "any": "Any committee",
+      "other": "Other committees",
+      "none": "Not heard yet",
+      "choice": "{{name}} ({{count}})"
+    },
+    "box": {
+      "title": "From the Legislature",
+      "lead": "The official record. Nothing here comes from AI.",
+      "committee": "Committee",
+      "hearing": "See the hearing's official page",
+      "no_hearing": "MAPLE has no hearing on record for this.",
+      "bills": "Bill numbers and who filed them",
+      "sponsor": ", filed by {{sponsor}}",
+      "more_one": "See {{count}} more bill number",
+      "more_other": "See {{count}} more bill numbers",
+      "latest": "Latest action"
+    },
+    "places": {
+      "title": "Where to find it on MAPLE",
+      "part": "{{issue}}: {{part}}",
+      "unchecked": "AI drafted MAPLE's sorting, and no person has checked this one yet.",
+      "checked": "AI drafted MAPLE's sorting, and a person has checked this one.",
+      "report": "Report a wrong place"
+    },
+    "why": {
+      "heard": "The {{committee}} heard it, {{date}}. A committee works on one subject, and that sets the issue.",
+      "sorted": "MAPLE put it here for what it would do.",
+      "sorted_covers": "MAPLE put it here for what it would do. This part covers: {{covers}}",
+      "other": "MAPLE put it here because it fits none of the issue's other parts.",
+      "many": "It covers many subjects, so MAPLE put it in no part.",
+      "unsorted": "MAPLE has not sorted it yet."
+    },
+    "report_subject": "Wrong place on MAPLE: {{bill}}"
   }
 }

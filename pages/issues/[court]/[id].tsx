@@ -45,6 +45,7 @@ export default createPage<Props>({
           proposals={props.proposals}
           voices={props.voices}
           subIssues={props.subIssues}
+          record={props.record}
         />
       )}
     </>

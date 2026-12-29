@@ -18,7 +18,9 @@ export const foldMark = css`
     border-width: 0 2px 2px 0;
     transform: rotate(-45deg);
   }
-  details[open] > &::before {
+  /* Written from the summary, since the rules that use this are nested in the
+     details' own. */
+  &:is(details[open] > *)::before {
     transform: rotate(45deg);
   }
 `

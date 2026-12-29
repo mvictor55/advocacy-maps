@@ -80,7 +80,8 @@ export function SubIssuePage({
   proposals,
   voices,
   menu,
-  hearings
+  hearings,
+  record
 }: SubIssuePageProps) {
   const { t } = useTranslation("issues")
   const title = usePartName()(issueKey, part, name)
@@ -179,6 +180,8 @@ export function SubIssuePage({
                 court={court}
                 issueKey={issueKey}
                 proposals={proposals}
+                record={record}
+                inPart
               />
             )
           )}

@@ -44,6 +44,8 @@ import { IssueParts, PROPOSALS } from "./IssueParts"
 import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
 import type { Proposal } from "./proposals"
+import type { RecordHearings } from "./record"
+import { RecordLine } from "./RecordLines"
 import type { ProposalSearch } from "./searchProposals"
 import { hasWords, searchesFor } from "./searchWords"
 import { SessionNote, SessionSwitch } from "./SessionNote"
@@ -779,11 +781,13 @@ const UNSORTED_SHOWN = 5
 function Unsorted({
   court,
   issueKey,
-  proposals
+  proposals,
+  record
 }: {
   court: number
   issueKey: IssueKey
   proposals: Proposal[]
+  record?: RecordHearings | null
 }) {
   const { t } = useTranslation("issues")
   return (
@@ -805,6 +809,11 @@ function Unsorted({
           court={court}
           proposals={proposals.slice(0, UNSORTED_SHOWN)}
           hrefOf={proposal => proposalHref(court, issueKey, proposal)}
+          factsOf={
+            record
+              ? proposal => <RecordLine proposal={proposal} hearings={record} />
+              : undefined
+          }
           label={t("sub_issue.unsorted.name")}
         />
       </div>
@@ -843,12 +852,16 @@ export function IssueOutline({
   issue,
   proposals,
   voices,
-  subIssues
+  subIssues,
+  record
 }: {
   court: number
   issue: CatalogIssue
   /** Null where the issue goes by its hearings. */
   subIssues: SubIssueMenuRead | null
+  /** The hearings the proposals were at; null where the issue's pages don't
+   * show the record. */
+  record?: RecordHearings | null
   /** Null where the bills' histories could not be read. */
   proposals: Proposal[] | null
   /** Null where there is no testimony, or it could not be read. */
@@ -869,10 +882,16 @@ export function IssueOutline({
           court={court}
           issueKey={issue.key}
           proposals={proposals}
+          record={record}
         />
       )}
       {unsorted.length > 0 && (
-        <Unsorted court={court} issueKey={issue.key} proposals={unsorted} />
+        <Unsorted
+          court={court}
+          issueKey={issue.key}
+          proposals={unsorted}
+          record={record}
+        />
       )}
       {voices && (
         <IssueVoices court={court} issueKey={issue.key} voices={voices} />

@@ -6,6 +6,7 @@ import {
   issueHolds,
   issueOfCommittee,
   MANY_SUBJECTS,
+  showsRecord,
   SUB_ISSUES,
   subIssueOf,
   subIssuesOf
@@ -17,6 +18,7 @@ import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
 import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
+import { RecordHearings, withRecord } from "./record"
 import { Homes, readHomes } from "./sortedInto"
 import { sortProposals, subIssueMenu, SubIssueMenuRead } from "./subIssues"
 import {
@@ -54,9 +56,10 @@ export {
  * which hearings exist, what they are called and what they heard is read from
  * the hearings search index.
  *
- * A bill someone sorted belongs to the issue it is about, whichever committee
- * heard it (sortedInto.ts). That issue has it, and so has its committee's,
- * which marks it as sorted under the other.
+ * The committee a bill was sent to sets its issue, and the bill stays there.
+ * MAPLE sorts each bill into a sub-issue as well (sortedInto.ts), and where
+ * that is another issue's, that issue has the bill too, whichever committee
+ * heard it. The committee's issue marks it as mainly about the other.
  *
  * Beside the bills heard, the catalog counts the bill numbers they moved to:
  * the redrafts, substitutes and other numbers the heard bills' histories lead
@@ -335,6 +338,9 @@ export type IssueOutlineRead = {
   voices: IssueVoices | null
   /** Its sub-issues; null where the issue goes by its hearings. */
   subIssues: SubIssueMenuRead | null
+  /** The hearings its proposals were at, for the record beside each
+   * (record.ts); null in an issue whose pages don't show it. */
+  record: RecordHearings | null
 }
 
 /** The testimony on some proposals, by proposal. */
@@ -426,7 +432,7 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
       })
     : null
   if (!goesBySubIssues(court))
-    return { issue, proposals: listed, subIssues: null }
+    return { issue, proposals: listed, subIssues: null, record: null }
   // Sorting that can't be done leaves every proposal in the full list, and
   // says nothing of which are sorted.
   const placed =
@@ -438,10 +444,16 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
           id => bills.get(id)?.title ?? ""
         ).catch(() => null)
       : null
+  const shown = placed ?? listed
+  const told =
+    shown && bills && showsRecord(key)
+      ? withRecord(shown, hearings, bills)
+      : null
   return {
     issue,
-    proposals: placed ?? listed,
-    subIssues: subIssueMenu(key, placed)
+    proposals: told?.proposals ?? shown,
+    subIssues: subIssueMenu(key, placed),
+    record: told?.hearings ?? null
   }
 }
 
@@ -451,12 +463,13 @@ export async function loadIssueOutline(
   key: string
 ): Promise<IssueOutlineRead | null> {
   if (!isIssue(key)) return null
-  const { issue, proposals, subIssues } = await readIssue(court, key)
+  const { issue, proposals, subIssues, record } = await readIssue(court, key)
   return {
     issue,
     proposals,
     voices: proposals ? await readVoices(court, proposals) : null,
-    subIssues
+    subIssues,
+    record
   }
 }
 
@@ -477,6 +490,8 @@ export type SubIssuePageProps = {
   /** The hearings its proposals have been heard at, or will be: the next one
    * first, and those held after it, the latest first. */
   hearings: CatalogHearing[]
+  /** The hearings its proposals were at, as an issue's page has them. */
+  record: RecordHearings | null
 }
 
 /** Hearings with the next one first: those to come in the order they come,
@@ -502,13 +517,14 @@ export async function loadSubIssuePage(
   if (!isIssue(key) || !goesBySubIssues(court)) return null
   const subIssue = subIssuesOf(key).find(s => s.id === part)
   if (!subIssue && part) return null
-  const { issue, proposals, subIssues } = await readIssue(court, key)
+  const { issue, proposals, subIssues, record } = await readIssue(court, key)
   const own =
     proposals?.filter(
       ({ under }) => under?.issue === key && under.part === part
     ) ?? null
   if (!subIssue && !own?.length) return null
   const heard = new Set(own?.flatMap(p => p.hearings))
+  const at = new Set(own?.flatMap(p => p.heardBy ?? []))
   return {
     court,
     issueKey: key,
@@ -518,7 +534,12 @@ export async function loadSubIssuePage(
     proposals: own,
     voices: own ? await readVoices(court, own) : null,
     menu: subIssues!,
-    hearings: nextFirst(issue.hearings.filter(h => heard.has(h.id)))
+    hearings: nextFirst(issue.hearings.filter(h => heard.has(h.id))),
+    record:
+      record &&
+      Object.fromEntries(
+        Object.entries(record).filter(([id]) => at.has(Number(id)))
+      )
   }
 }
 

@@ -58,6 +58,7 @@ import { endOf, standingOf, statusWords } from "./standing"
 import { StandingTrack } from "./StandingMark"
 import { Term } from "./Term"
 import { ThreadLobbying } from "./ThreadLobbying"
+import { ThreadRecord } from "./ThreadRecord"
 import { ThreadSynthesis } from "./ThreadSynthesis"
 import { foldLetters, sendersOf } from "./testimony"
 import { Trail } from "./Trail"
@@ -564,6 +565,7 @@ export function ThreadPage({
   hearing,
   hearingName,
   part,
+  record,
   outside,
   held,
   thread,
@@ -747,6 +749,16 @@ export function ThreadPage({
         </Testify>
       </Top>
       {conference && <ConferenceCallout conference={conference} of="thread" />}
+      {record && part && isIssue(issue.id) && (
+        <ThreadRecord
+          court={issue.court}
+          issue={issue.id}
+          part={part}
+          billId={thread.id}
+          name={nameOf(thread)}
+          record={record}
+        />
+      )}
       <Beside className={conference ? "mt-4" : undefined}>
         <SectionMenu parts={parts} />
         <div>

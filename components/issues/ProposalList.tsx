@@ -1,12 +1,15 @@
 import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
-import { useEffect, useMemo, useState } from "react"
+import { ReactNode, useEffect, useMemo, useState } from "react"
 import styled from "styled-components"
-import { MANY_SUBJECTS } from "../../functions/src/shared"
+import { isIssue, MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
 import { groupWords } from "../bill/statusWords"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
+import { partSegment, readPart } from "./address"
 import { proposalHref } from "./catalog"
+import { RecordLine, SortedLine } from "./RecordLines"
+import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
 import {
   countStandings,
   matchedAs,
@@ -18,6 +21,7 @@ import { sessionOver } from "./session"
 import { shortTitle } from "./shortTitle"
 import { Standing, STANDINGS } from "./standing"
 import { StandingMark } from "./StandingMark"
+import { usePartName } from "./usePartName"
 
 /** A list this short is read, not searched: it has no tools over it. */
 const TOOLS_FROM = 9
@@ -94,6 +98,33 @@ export const Scope = styled.div`
   span {
     font-weight: 400;
     color: var(--maple-text-muted);
+  }
+`
+
+/** A list to choose from, its name before it. */
+const Pick = styled.label`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin: -0.25rem 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--maple-text-body);
+
+  select {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    color: var(--maple-text-strong);
+    background: var(--maple-surface-base);
+    border: 1px solid var(--maple-text-muted);
+    border-radius: var(--maple-radius-md);
+  }
+  select:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: 1px;
   }
 `
 
@@ -295,7 +326,8 @@ export function ProposalRow({
   over = false,
   found = "",
   issue,
-  sortedUnder
+  sortedUnder,
+  facts
 }: {
   proposal: Proposal
   href: string
@@ -307,6 +339,9 @@ export function ProposalRow({
   issue?: string
   /** Where it is sorted, for one the list's own issue leaves to another. */
   sortedUnder?: string
+  /** The record and MAPLE's sorting, in an issue whose pages show both: in
+   * place of the plain line on where it is sorted. */
+  facts?: ReactNode
 }) {
   const { t } = useTranslation("issues")
   const as = matchedAs(proposal, found)
@@ -345,7 +380,7 @@ export function ProposalRow({
         {sortedUnder && (
           <Meta>{t("list.sorted_under", { issue: sortedUnder })}</Meta>
         )}
-        {proposal.under?.part === MANY_SUBJECTS && (
+        {!facts && proposal.under?.part === MANY_SUBJECTS && (
           <Meta>{t("sub_issue.many.name")}</Meta>
         )}
         {as && (
@@ -356,6 +391,7 @@ export function ProposalRow({
             })}
           </Meta>
         )}
+        {facts}
       </div>
       <StandingMark stage={proposal.stage} end={proposal.end} over={over} />
     </Row>
@@ -368,6 +404,7 @@ export function ProposalRows({
   hrefOf,
   issueOf,
   sortedUnder,
+  factsOf,
   found,
   label
 }: {
@@ -379,6 +416,8 @@ export function ProposalRows({
   /** The name of the issue a proposal is sorted under, where that is not the
    * list's own. */
   sortedUnder?: (proposal: Proposal) => string | undefined
+  /** The record and MAPLE's sorting of each, where the page shows them. */
+  factsOf?: (proposal: Proposal) => ReactNode
   found?: string
   label: string
 }) {
@@ -394,6 +433,7 @@ export function ProposalRows({
           found={found}
           issue={issueOf?.(proposal)}
           sortedUnder={sortedUnder?.(proposal)}
+          facts={factsOf?.(proposal)}
         />
       ))}
     </Rows>
@@ -401,7 +441,34 @@ export function ProposalRows({
 }
 
 type Place = "state" | "local"
-type Chosen = { find: string; at: Standing | null; place: Place | null }
+type Chosen = {
+  find: string
+  at: Standing | null
+  place: Place | null
+  /** Who heard it (heardByChoices), in an issue that shows the record. */
+  heard: string
+  /** The issue it is mainly about, of those the list's own issue has from
+   * another, or MANY; and the part there. */
+  mainly: string
+  part: string
+}
+
+/** In the address, for bills that cover many subjects. */
+export const MANY = "many"
+
+/** The issue's page narrowed to what is mainly about another. */
+export const mainlyQuery = (issue: string | null, part?: string) =>
+  `?mainly=${issue ?? MANY}${part ? `&part=${part}` : ""}`
+
+/** Whether a proposal is among those an address asks for that way. */
+const isMainly = ({ under }: Proposal, mainly: string, part: string) =>
+  !mainly ||
+  (under !== undefined &&
+    (mainly === MANY
+      ? under.part === MANY_SUBJECTS
+      : under.issue === mainly &&
+        under.part !== MANY_SUBJECTS &&
+        (!part || partSegment(under.part) === part)))
 
 const one = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? ""
@@ -420,13 +487,20 @@ const isStanding = (value: string): value is Standing =>
 export function ProposalList({
   court,
   issueKey,
-  proposals
+  proposals,
+  record = null,
+  inPart = false
 }: {
   court: number
   issueKey: string
   proposals: Proposal[]
+  /** The hearings they were at, in an issue whose pages show the record. */
+  record?: RecordHearings | null
+  /** Whether the list is one part's, which its rows then need not name. */
+  inPart?: boolean
 }) {
   const { t } = useTranslation("issues")
+  const partName = usePartName()
   const router = useRouter()
   const asked = router.query
   const [chosen, setChosen] = useState<Chosen>(() => {
@@ -435,22 +509,36 @@ export function ProposalList({
     return {
       find: one(asked.find),
       at: isStanding(at) ? at : null,
-      place: place === "local" || place === "state" ? place : null
+      place: place === "local" || place === "state" ? place : null,
+      heard: record ? one(asked.heard) : "",
+      mainly: record ? one(asked.mainly) : "",
+      part: record ? one(asked.part) : ""
     }
   })
   const [shown, setShown] = useState(STEP)
-  const { find, at } = chosen
+  const { find, at, mainly, part } = chosen
 
-  const localCount = proposals.filter(p => p.local).length
-  const mixed = localCount > 0 && localCount < proposals.length
+  const about = useMemo(
+    () => proposals.filter(p => isMainly(p, mainly, part)),
+    [proposals, mainly, part]
+  )
+  const localCount = about.filter(p => p.local).length
+  const mixed = localCount > 0 && localCount < about.length
   // Statewide bills first: most readers came for those.
   const place: Place | null = mixed ? chosen.place ?? "state" : null
 
-  const found = useMemo(
-    () => proposals.filter(p => matches(p, find)),
-    [proposals, find]
+  const choices = useMemo(
+    () => (record ? heardByChoices(issueKey, proposals, record) : []),
+    [record, issueKey, proposals]
   )
-  const placed = found.filter(p => !place || p.local === (place === "local"))
+  const heard = choices.find(({ value }) => value === chosen.heard)
+  const named = useMemo(
+    () => about.filter(p => matches(p, find)),
+    [about, find]
+  )
+  const found = heard ? named.filter(heard.has) : named
+  const inPlace = (p: Proposal) => !place || p.local === (place === "local")
+  const placed = found.filter(inPlace)
   const counts = countStandings(placed)
   const list = at ? placed.filter(p => standingOfProposal(p) === at) : placed
   const elsewhere = found.length - placed.length
@@ -460,15 +548,45 @@ export function ProposalList({
     setShown(STEP)
   }
 
+  // The parts over the list lead to it by its address (IssueParts.tsx), with
+  // the page already open.
+  const [askedMainly, askedPart] = [one(asked.mainly), one(asked.part)]
+  useEffect(() => {
+    if (!record || !router.isReady) return
+    if (askedMainly === mainly && askedPart === part) return
+    setChosen({
+      find: "",
+      at: null,
+      place: null,
+      heard: "",
+      mainly: askedMainly,
+      part: askedPart
+    })
+    setShown(STEP)
+    // Only the address changes what is chosen here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askedMainly, askedPart])
+
   // The address follows a moment after, so typing is not held up by it.
   useEffect(() => {
     if (!router.isReady) return
-    const { find: _f, at: _a, place: _p, ...rest } = router.query
+    const {
+      find: _f,
+      at: _a,
+      place: _p,
+      heard: _h,
+      mainly: _m,
+      part: _t,
+      ...rest
+    } = router.query
     const query = {
       ...rest,
       ...(chosen.find ? { find: chosen.find } : {}),
       ...(chosen.at ? { at: chosen.at } : {}),
-      ...(chosen.place === "local" ? { place: "local" } : {})
+      ...(chosen.place === "local" ? { place: "local" } : {}),
+      ...(chosen.heard ? { heard: chosen.heard } : {}),
+      ...(chosen.mainly ? { mainly: chosen.mainly } : {}),
+      ...(chosen.part ? { part: chosen.part } : {})
     }
     if (JSON.stringify(query) === JSON.stringify(router.query)) return
     const timer = setTimeout(
@@ -490,6 +608,10 @@ export function ProposalList({
   const meaningOf = (standing: Standing) =>
     t(over ? `list.means_over.${standing}` : `list.means.${standing}`)
   const tools = proposals.length >= TOOLS_FROM
+  const aboutIssue = isIssue(mainly)
+    ? t(`catalog.issues.${mainly}`)
+    : t("sub_issue.many.name")
+  const aboutPart = readPart(part)
   // Early in a session nothing has moved, and a row of zeros says little.
   const spread =
     at !== null || new Set(proposals.map(standingOfProposal)).size > 1
@@ -534,6 +656,38 @@ export function ProposalList({
               </Scope>
             )}
           </Tools>
+          {choices.length > 1 && (
+            <Pick>
+              {t("record.filter.label")}
+              <select
+                value={heard?.value ?? ""}
+                onChange={e => choose({ heard: e.target.value })}
+              >
+                <option value="">{t("record.filter.any")}</option>
+                {choices.map(({ value, name, has }) => {
+                  const count = named.filter(p => inPlace(p) && has(p)).length
+                  return (
+                    <option
+                      key={value}
+                      value={value}
+                      disabled={count === 0 && heard?.value !== value}
+                    >
+                      {t("record.filter.choice", {
+                        name:
+                          name ??
+                          t(
+                            value === NOT_HEARD
+                              ? "record.filter.none"
+                              : "record.filter.other"
+                          ),
+                        count
+                      })}
+                    </option>
+                  )
+                })}
+              </select>
+            </Pick>
+          )}
           {spread && (
             <Standings
               role="group"
@@ -564,13 +718,34 @@ export function ProposalList({
               ))}
             </Standings>
           )}
-          {(at || find) && (
+          {(at || find || heard || mainly) && (
             <Showing role="status">
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}
+              {mainly &&
+                (mainly !== MANY && part && aboutPart !== undefined
+                  ? t("record.showing_part", {
+                      issue: aboutIssue,
+                      part: partName(
+                        mainly,
+                        aboutPart,
+                        aboutPart ? subIssueOf(aboutPart)?.name : null
+                      )
+                    })
+                  : mainly === MANY
+                  ? `${aboutIssue}.`
+                  : t("record.showing", { issue: aboutIssue }))}{" "}
               {at && meaningOf(at)}{" "}
               <TextButton
                 type="button"
-                onClick={() => choose({ at: null, find: "" })}
+                onClick={() =>
+                  choose({
+                    at: null,
+                    find: "",
+                    heard: "",
+                    mainly: "",
+                    part: ""
+                  })
+                }
               >
                 {t("list.clear")}
               </TextButton>
@@ -583,8 +758,24 @@ export function ProposalList({
           court={court}
           proposals={list.slice(0, shown)}
           hrefOf={hrefOf}
+          factsOf={
+            record
+              ? proposal => (
+                  <>
+                    <RecordLine proposal={proposal} hearings={record} />
+                    <SortedLine
+                      court={court}
+                      issueKey={issueKey}
+                      proposal={proposal}
+                      hearings={record}
+                      named={!inPart}
+                    />
+                  </>
+                )
+              : undefined
+          }
           sortedUnder={({ under }) =>
-            under && under.issue !== issueKey
+            !record && under && under.issue !== issueKey
               ? t(`catalog.issues.${under.issue}`)
               : undefined
           }

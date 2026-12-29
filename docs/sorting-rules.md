@@ -9,7 +9,7 @@ where that helps. [issue-parts.md](issue-parts.md) says what each part covers.
 
 1. Read what the bill would DO, from its summary or text. Titles mislead ("civil rights", "fairness", names of people). Some summaries belong to a different bill: if title and summary disagree, look at the text.
 2. One home for the whole proposal, under all its numbers. If it does two things, go by its main change.
-3. Never sort by word matching or by which committee heard it. A bill any committee heard goes to the issue it fits.
+3. Never sort by word matching or by which committee heard it. A bill any committee heard goes to the issue it fits. This sorting sets only the bill's part. The committee it was sent to sets the issue whose page it always stays on, so a bill sorted under another issue is on both.
 4. Bills with the same title nearly always go together. Check they really are the same idea.
 5. A bill about ONE city or town with a real subject goes by that subject (its parking, its tax exemption, its liquor license, its land). Only if it is about how the town is run (charter, select board, whether an office is elected or appointed, its boards) does it go to “How one town is run”. One town's police or fire department, or one named employee, goes to “Bills about one employee or department”. Sick leave banks for a named person: “Bills about one employee or department”.
 6. A study or commission goes with the subject it studies. A tax rule: see Taxes below.

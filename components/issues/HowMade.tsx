@@ -1,5 +1,5 @@
 import { useTranslation } from "next-i18next"
-import { goesBySubIssues } from "../../functions/src/shared"
+import { goesBySubIssues, showsRecord } from "../../functions/src/shared"
 import { About } from "./IssueDetails"
 import { SortedNote } from "./SortedNote"
 
@@ -20,11 +20,20 @@ export function HowMade({
       {bySubject && <SortedNote />}
       <About className="mt-4">
         <summary>{t("made.summary")}</summary>
+        {bySubject ? (
+          <>
+            <p>{t("made.committee")}</p>
+            <p>{t("made.sorted")}</p>
+            {showsRecord(issueKey) && <p>{t("made.record")}</p>}
+          </>
+        ) : (
+          <p>{t("made.hearings")}</p>
+        )}
+        <p>{t("made.unheard")}</p>
+        {bySubject && <p>{t("made.unsorted")}</p>}
         <p>{t("made.proposal")}</p>
         <p>{t("made.standing")}</p>
         <p>{t("made.local")}</p>
-        <p>{t(bySubject ? "made.sorted" : "made.hearings")}</p>
-        <p>{t("made.unheard")}</p>
         <p>{t("made.limits")}</p>
       </About>
     </>

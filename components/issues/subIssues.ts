@@ -3,7 +3,9 @@ import {
   goesBySubIssues,
   MANY_SUBJECTS,
   OTHER_PART,
+  opensTo,
   placeOfAny,
+  showsRecord,
   subIssueOf,
   subIssuesOf
 } from "../../functions/src/shared"
@@ -37,6 +39,19 @@ export type SubIssueMenuRead = {
    * functions/src/shared/issues.ts), with no count: this page does not read
    * their bills. */
   related: { id: number; issue: IssueKey; name: string }[]
+  /** The proposals its committees heard that are mainly about something else,
+   * by what that is; only in an issue whose pages show the record. */
+  elsewhere?: ElsewhereEntry[]
+}
+
+/** Proposals in an issue's list that are mainly about another. */
+export type ElsewhereEntry = {
+  /** The other issue; null for bills that cover many subjects, which are in
+   * no issue's part. */
+  issue: IssueKey | null
+  count: number
+  /** The other issue's parts they are in, where this page opens to them. */
+  parts: { part: PartId; name?: string; count: number }[]
 }
 
 /** Where a proposal's page is: under the issue it was sorted into and its part
@@ -81,6 +96,46 @@ export const sortProposals = (
     }))
   )
 
+/** What an issue lists that is mainly about something else, the most first.
+ * Bills that cover many subjects are last, being about no one thing. */
+export function elsewhereIn(
+  key: IssueKey,
+  sorted: Proposal[]
+): ElsewhereEntry[] {
+  const groups = new Map<IssueKey | null, Proposal[]>()
+  for (const proposal of sorted) {
+    const { under } = proposal
+    if (!under) continue
+    const about = under.part === MANY_SUBJECTS ? null : under.issue
+    if (about === key) continue
+    groups.set(about, [...(groups.get(about) ?? []), proposal])
+  }
+  return [...groups]
+    .map(([issue, proposals]): ElsewhereEntry => {
+      const count = (part: PartId) =>
+        proposals.filter(({ under }) => under!.part === part).length
+      return {
+        issue,
+        count: proposals.length,
+        parts:
+          issue && opensTo(key, issue)
+            ? [
+                ...subIssuesOf(issue).map(({ id, name }) => ({
+                  part: id as PartId,
+                  name,
+                  count: count(id)
+                })),
+                { part: OTHER_PART, count: count(OTHER_PART) }
+              ].filter(part => part.count > 0)
+            : []
+      }
+    })
+    .sort(
+      (a, b) =>
+        Number(a.issue === null) - Number(b.issue === null) || b.count - a.count
+    )
+}
+
 /** An issue's parts, for the menu beside its pages. `sorted` is null where
  * its proposals could not be sorted. */
 export function subIssueMenu(
@@ -103,7 +158,10 @@ export function subIssueMenu(
     related: (issueOf(key).seeAlso ?? []).flatMap(part => {
       const found = subIssueOf(part)
       return found ? [{ id: part, issue: found.issue, name: found.name }] : []
-    })
+    }),
+    ...(showsRecord(key) && sorted
+      ? { elsewhere: elsewhereIn(key, sorted) }
+      : {})
   }
 }
 

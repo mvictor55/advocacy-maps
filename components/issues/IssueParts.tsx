@@ -2,10 +2,13 @@ import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { DottedInternal } from "../conference/styles"
 import { Internal } from "../links"
-import { partHref } from "./address"
+import { issueHref, partHref, partSegment } from "./address"
+import { foldMark } from "./foldMark"
+import { mainlyQuery } from "./ProposalList"
 import { sessionOver } from "./session"
-import { listParts, SubIssueMenuRead } from "./subIssues"
-import { usePartName } from "./usePartName"
+import { FromTag } from "./FromTag"
+import { ElsewhereEntry, listParts, SubIssueMenuRead } from "./subIssues"
+import { inSentence, usePartName } from "./usePartName"
 
 const Parts = styled.section`
   margin-bottom: 1.5rem;
@@ -54,6 +57,45 @@ const Parts = styled.section`
   }
 `
 
+/** One group of the card, clear of the one over it. */
+const Group = styled.div`
+  & + & {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--maple-surface-border);
+  }
+`
+
+/** Another issue's proposals, opening to that issue's parts. */
+const Opens = styled.details`
+  summary {
+    ${foldMark}
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--maple-focus-ring);
+    outline-offset: -2px;
+  }
+  summary span {
+    margin-left: auto;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--maple-text-muted);
+  }
+  > ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1rem;
+  }
+`
+
 const Head = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -62,6 +104,10 @@ const Head = styled.div`
   gap: 0.25rem 1.5rem;
 
   h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
     margin: 0;
     font-size: 1.125rem;
     font-weight: 700;
@@ -82,6 +128,74 @@ const Small = styled.p`
   line-height: 1.5;
   color: var(--maple-text-muted);
 `
+
+/** What the issue's committee heard that is mainly about other issues. Each
+ * narrows the list below; one with a second place here opens to its parts. */
+function Elsewhere({
+  court,
+  issueKey,
+  entries
+}: {
+  court: number
+  issueKey: string
+  entries: ElsewhereEntry[]
+}) {
+  const { t } = useTranslation("issues")
+  const partName = usePartName()
+  const link = (issue: string | null, part?: string) => ({
+    href: `${issueHref(court, issueKey)}${mainlyQuery(
+      issue,
+      part
+    )}#${PROPOSALS}`,
+    shallow: true
+  })
+  const many = (count: number) => <span>{t("sub_issue.count", { count })}</span>
+  const opened = entries.filter(({ parts }) => parts.length > 0)
+  const plain = entries.filter(({ parts }) => parts.length === 0)
+  return (
+    <>
+      {opened.map(({ issue, count, parts }) => (
+        <Opens key={issue}>
+          <summary>
+            {t(`catalog.issues.${issue}`)}
+            {many(count)}
+          </summary>
+          <ul>
+            <li>
+              <Internal {...link(issue)}>
+                <b>{t("sub_issue.menu.to_proposals", { count })}</b>
+              </Internal>
+            </li>
+            {parts.map(({ part, name, count }) => (
+              <li key={String(part)}>
+                <Internal {...link(issue, partSegment(part))}>
+                  <b>{partName(issue!, part, name)}</b>
+                  {many(count)}
+                </Internal>
+              </li>
+            ))}
+          </ul>
+        </Opens>
+      ))}
+      {plain.length > 0 && (
+        <ul>
+          {plain.map(({ issue, count }) => (
+            <li key={issue ?? "many"}>
+              <Internal {...link(issue)}>
+                <b>
+                  {issue
+                    ? t(`catalog.issues.${issue}`)
+                    : t("sub_issue.many.name")}
+                </b>
+                {many(count)}
+              </Internal>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
 
 /** Where the list of proposals is on an issue's page. */
 export const PROPOSALS = "proposals"
@@ -111,47 +225,70 @@ export function IssueParts({
   const parts = listParts(menu)
   if (parts.length === 0) return null
   const elsewhere = count - parts.reduce((sum, { count }) => sum + count, 0)
+  const issueName = inSentence(t(`catalog.issues.${issueKey}`))
+  // An issue whose pages show the record says what is by whom.
+  const byRecord = menu.elsewhere
   return (
     <Parts aria-labelledby="parts-title">
-      <Head>
-        <h2 id="parts-title">{t("sub_issue.menu.title")}</h2>
-        {count > 0 && (
-          <a href={`#${PROPOSALS}`}>
-            {t("sub_issue.menu.to_proposals", { count })}
-          </a>
+      <Group>
+        <Head>
+          <h2 id="parts-title">
+            {byRecord
+              ? t("record.mainly", { issue: issueName })
+              : t("sub_issue.menu.title")}
+            {byRecord && <FromTag by="maple" />}
+          </h2>
+          {count > 0 && (
+            <a href={`#${PROPOSALS}`}>
+              {t("sub_issue.menu.to_proposals", { count })}
+            </a>
+          )}
+        </Head>
+        {byRecord && <Small>{t("record.mainly_lead")}</Small>}
+        {!sessionOver(court) && <Small>{t("sub_issue.menu.follow")}</Small>}
+        {!byRecord && elsewhere > 0 && (
+          <Small>{t("sub_issue.menu.elsewhere", { count: elsewhere })}</Small>
         )}
-      </Head>
-      {!sessionOver(court) && <Small>{t("sub_issue.menu.follow")}</Small>}
-      {elsewhere > 0 && (
-        <Small>{t("sub_issue.menu.elsewhere", { count: elsewhere })}</Small>
-      )}
-      <ul>
-        {parts.map(({ part, name, count }) => (
-          <li key={String(part)}>
-            <Internal href={partHref(court, issueKey, part)}>
-              <b>{partName(issueKey, part, name)}</b>
-              <span>
-                {count > 0
-                  ? t("sub_issue.count", { count })
-                  : t("sub_issue.none")}
-              </span>
-            </Internal>
-          </li>
-        ))}
-      </ul>
-      {menu.related.length > 0 && (
-        <Small className="mt-3">
-          {t("sub_issue.menu.related")}:{" "}
-          {menu.related.map(({ id, issue, name }, i) => (
-            <span key={id}>
-              {i > 0 && ", "}
-              <DottedInternal href={partHref(court, issue, id)}>
-                {name}
-              </DottedInternal>{" "}
-              ({t(`catalog.issues.${issue}`)})
-            </span>
+        <ul>
+          {parts.map(({ part, name, count }) => (
+            <li key={String(part)}>
+              <Internal href={partHref(court, issueKey, part)}>
+                <b>{partName(issueKey, part, name)}</b>
+                <span>
+                  {count > 0
+                    ? t("sub_issue.count", { count })
+                    : t("sub_issue.none")}
+                </span>
+              </Internal>
+            </li>
           ))}
-        </Small>
+        </ul>
+        {menu.related.length > 0 && (
+          <Small className="mt-3">
+            {t("sub_issue.menu.related")}:{" "}
+            {menu.related.map(({ id, issue, name }, i) => (
+              <span key={id}>
+                {i > 0 && ", "}
+                <DottedInternal href={partHref(court, issue, id)}>
+                  {name}
+                </DottedInternal>{" "}
+                ({t(`catalog.issues.${issue}`)})
+              </span>
+            ))}
+          </Small>
+        )}
+      </Group>
+      {byRecord && byRecord.length > 0 && (
+        <Group role="group" aria-labelledby="elsewhere-title">
+          <Head>
+            <h2 id="elsewhere-title">
+              {t("record.elsewhere")}
+              <FromTag by="record" />
+            </h2>
+          </Head>
+          <Small>{t("record.elsewhere_lead", { issue: issueName })}</Small>
+          <Elsewhere court={court} issueKey={issueKey} entries={byRecord} />
+        </Group>
       )}
     </Parts>
   )

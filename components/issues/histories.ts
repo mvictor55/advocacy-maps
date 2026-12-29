@@ -79,6 +79,7 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     title: (field(doc.fields?.content, "Title") ?? "").trim(),
     actions: history.map(entry => field(entry, "Action") ?? ""),
     lastDate: field(history[history.length - 1], "Date") ?? null,
+    dates: history.map(entry => field(entry, "Date") ?? null),
     branches: history.map(entry => field(entry, "Branch") ?? ""),
     testimony: Number(doc.fields?.testimonyCount?.integerValue ?? 0),
     cosigns: Number(doc.fields?.cosignCount?.integerValue ?? 0),
