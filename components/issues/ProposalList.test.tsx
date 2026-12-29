@@ -243,22 +243,36 @@ describe("ProposalList, in an issue that shows the record", () => {
     expect(row("Pond 5")).toHaveTextContent("sub_issue.unsorted.name")
   })
 
-  it("names an approved second place, with a link, and no other", () => {
+  it("links the issue MAPLE sorted one into, where that is another", () => {
     list()
-    const other = within(row("Pond 3")).getByRole("link", {
-      name: "catalog.issues.housing"
-    })
-    expect(other).toHaveAttribute("href", "/issues/194/housing/5240")
-    expect(row("Pond 3")).toHaveTextContent("record.also_in")
-    expect(row("Pond 4")).toHaveTextContent(/record\.sorted_in .*energy/)
-    expect(row("Pond 4")).not.toHaveTextContent("record.also_in")
+    const other = (name: string) =>
+      within(row(name)).getByRole("link", { name: /catalog\.issues/ })
+    expect(other("Pond 3")).toHaveAttribute("href", "/issues/194/housing/5240")
+    expect(other("Pond 4")).toHaveTextContent("catalog.issues.energy")
+    // That is MAPLE's sorting, and not the record's.
+    expect(row("Pond 4")).not.toHaveTextContent("record.from.record")
   })
 
-  it("names the second place from the first one's page too", () => {
-    list({ issueKey: "housing", inPart: true, proposals: [taxes[2]] })
-    expect(
-      within(row("Pond 3")).getByRole("link", { name: "catalog.issues.taxes" })
-    ).toHaveAttribute("href", "/issues/194/taxes")
+  it("names the other issues the record puts one in, on any issue's page", () => {
+    const also: Proposal = { ...taxes[2], also: ["taxes"] }
+    const shown = () => {
+      expect(
+        within(row("Pond 3")).getByRole("link", {
+          name: "catalog.issues.taxes"
+        })
+      ).toHaveAttribute("href", "/issues/194/taxes")
+      expect(row("Pond 3")).toHaveTextContent("record.also_in")
+      expect(row("Pond 3")).toHaveTextContent("record.from.record")
+    }
+    const { unmount } = list({
+      issueKey: "housing",
+      record: null,
+      proposals: [also]
+    })
+    shown()
+    unmount()
+    list({ issueKey: "housing", inPart: true, proposals: [also] })
+    shown()
     // The page is the part's, which its rows need not name.
     expect(row("Pond 3")).not.toHaveTextContent("record.sorted")
   })

@@ -1,8 +1,10 @@
 import {
+  alsoIn,
   committeeInText,
   issueOfCommittee,
   sentToCommittee
 } from "../../functions/src/shared"
+import type { IssueKey } from "../getStarted/issues"
 import type { IndexedHearing } from "./catalog"
 import { officialTopic } from "./hearingNames"
 import type { Proposal } from "./proposals"
@@ -119,6 +121,26 @@ export function withRecord(
     }
   })
   return { proposals: told, hearings: used }
+}
+
+/** Proposals an issue lists, each with the other issues the record puts it in
+ * too (`also`). */
+export function withPlaces(
+  key: IssueKey,
+  proposals: Proposal[],
+  hearings: Pick<IndexedHearing, "billIds" | "committeeCode">[]
+): Proposal[] {
+  const heardBy = new Map<string, (string | null)[]>()
+  for (const { billIds, committeeCode } of hearings)
+    for (const id of billIds)
+      heardBy.set(id, [...(heardBy.get(id) ?? []), committeeCode])
+  return proposals.map(proposal => {
+    const also = alsoIn(
+      proposal.under?.issue ?? key,
+      proposal.numbers.flatMap(id => heardBy.get(id) ?? [])
+    ).filter(issue => issue !== key)
+    return also.length > 0 ? { ...proposal, also } : proposal
+  })
 }
 
 /** The codes of the committees that heard a proposal, each once. */

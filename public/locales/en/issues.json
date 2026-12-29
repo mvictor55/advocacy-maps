@@ -722,7 +722,6 @@
     "sent": "Sent to the {{committee}}, {{date}}. No hearing is on record.",
     "sent_undated": "Sent to the {{committee}}. No hearing is on record.",
     "sorted": "Sorted by MAPLE: {{part}}",
-    "sorted_in": "Sorted by MAPLE: {{issue}}, {{part}}",
     "also_in": "Also in",
     "from": {
       "record": "From the official record",

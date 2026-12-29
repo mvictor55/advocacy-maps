@@ -8,7 +8,7 @@ import { formatBillId } from "../formatting"
 import { Internal } from "../links"
 import { partSegment, readPart } from "./address"
 import { proposalHref } from "./catalog"
-import { RecordLine, SortedLine } from "./RecordLines"
+import { AlsoInLine, RecordLine, SortedLine } from "./RecordLines"
 import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
 import {
   countStandings,
@@ -321,6 +321,7 @@ export const Empty = styled.p`
 
 /** One proposal, as every list of them shows it. */
 export function ProposalRow({
+  court,
   proposal,
   href,
   over = false,
@@ -329,6 +330,7 @@ export function ProposalRow({
   sortedUnder,
   facts
 }: {
+  court: number
   proposal: Proposal
   href: string
   /** Whether its session is over. */
@@ -392,6 +394,9 @@ export function ProposalRow({
           </Meta>
         )}
         {facts}
+        {proposal.also && proposal.also.length > 0 && (
+          <AlsoInLine court={court} also={proposal.also} />
+        )}
       </div>
       <StandingMark stage={proposal.stage} end={proposal.end} over={over} />
     </Row>
@@ -426,6 +431,7 @@ export function ProposalRows({
     <Rows aria-label={label}>
       {proposals.map(proposal => (
         <ProposalRow
+          court={court}
           key={`${proposal.hearingId}-${proposal.id}`}
           proposal={proposal}
           over={over}
@@ -588,7 +594,13 @@ export function ProposalList({
       ...(chosen.mainly ? { mainly: chosen.mainly } : {}),
       ...(chosen.part ? { part: chosen.part } : {})
     }
-    if (JSON.stringify(query) === JSON.stringify(router.query)) return
+    // Alike in any order: writing the same address again would drop its "#".
+    const names = (q: object) => Object.keys(q).sort()
+    if (
+      JSON.stringify(query, names(query)) ===
+      JSON.stringify(router.query, names(router.query))
+    )
+      return
     const timer = setTimeout(
       () =>
         router.replace({ pathname: router.pathname, query }, undefined, {
@@ -767,7 +779,6 @@ export function ProposalList({
                       court={court}
                       issueKey={issueKey}
                       proposal={proposal}
-                      hearings={record}
                       named={!inPart}
                     />
                   </>

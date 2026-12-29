@@ -18,7 +18,7 @@ import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
 import { readInCommittee, readFiledAs, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
-import { RecordHearings, withRecord } from "./record"
+import { RecordHearings, withPlaces, withRecord } from "./record"
 import { Homes, readHomes } from "./sortedInto"
 import { sortProposals, subIssueMenu, SubIssueMenuRead } from "./subIssues"
 import {
@@ -478,7 +478,9 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
       : null
   return {
     issue,
-    proposals: told?.proposals ?? shown,
+    proposals: placed
+      ? withPlaces(key, told?.proposals ?? placed, hearings)
+      : told?.proposals ?? shown,
     subIssues: subIssueMenu(key, placed),
     record: told?.hearings ?? null
   }

@@ -1,7 +1,13 @@
 import type { IndexedHearing } from "./catalog"
 import type { Proposal } from "./proposals"
 import { officialTopic } from "./hearingNames"
-import { heardByChoices, recordDay, sentTo, withRecord } from "./record"
+import {
+  heardByChoices,
+  recordDay,
+  sentTo,
+  withPlaces,
+  withRecord
+} from "./record"
 
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../hearing/hearing", () => ({
@@ -194,4 +200,35 @@ it("writes a day as the record's lines do", () => {
   // Eight in the evening in Boston is the next day in London.
   expect(recordDay(Date.UTC(2025, 4, 2, 0))).toBe("May 1, 2025")
   expect(recordDay("2025-02-27T10:38:52.38")).toBe("Feb. 27, 2025")
+})
+
+describe("withPlaces", () => {
+  const hearings = [
+    hearing(1, "J26", "Joint Committee on Revenue", ["H1", "S2"]),
+    hearing(2, "J28", "Joint Committee on Housing", ["H1", "H3"]),
+    hearing(3, "J19", "Joint Committee on the Judiciary", ["S2"])
+  ]
+  const housing = { under: { issue: "housing", part: 5240 } } as const
+
+  it("has the other issues whose committees heard any of its bills", () => {
+    const [one, two, three] = withPlaces(
+      "housing",
+      [
+        proposal(1, housing),
+        proposal(2, { ...housing, numbers: ["H2", "S2"] }),
+        proposal(3, housing)
+      ],
+      hearings
+    )
+    expect(one.also).toEqual(["taxes"])
+    expect(two.also).toEqual(["taxes", "courts"])
+    expect(three).not.toHaveProperty("also")
+  })
+
+  it("leaves out the page's own issue", () => {
+    const at = { ...housing, numbers: ["S2"] }
+    expect(withPlaces("taxes", [proposal(2, at)], hearings)[0].also).toEqual([
+      "courts"
+    ])
+  })
 })

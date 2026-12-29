@@ -1,9 +1,14 @@
 # Second places to decide on: Housing and Taxes
 
-A proposal can be shown in a second issue as "Also in", with a link. Each kind
-needs Matt's yes. **Approved so far: housing proposals the Revenue committee heard
-are also in Taxes** (54 proposals). Nothing below is shown to readers as "Also
-in" yet.
+A proposal can be shown in a second issue as "Also in", with a link.
+
+**Groups 1 and 2 need no decision any more.** Where the Legislature sent a proposal
+to another issue's committee and that committee heard it, the proposal is on that
+issue's page already, and "Also in" now says so by itself, as from the official
+record. That is so in every issue, whatever is suggested below.
+
+**Groups 3 to 5 still need Matt's yes.** There MAPLE would be the one putting a
+proposal in a second issue. None of those is shown to readers.
 
 This lists 334 other candidates from the 2025–2026 session, with a
 suggestion for each: **207 yes and 127 no**. The suggestion is yes only
@@ -25,15 +30,14 @@ close call between them; and every other one whose title has a word like "rent",
 such as "creditable service" for a pension, is left out. The proposals sorted as
 covering many subjects are too.
 
-**To approve**: say which groups or bill numbers. A whole kind (all of a
-committee's) is one line in `SECOND_PLACES`
-(`functions/src/shared/issueRecord.ts`). Single proposals need a short list of
-bill numbers beside it, which is a small addition. A proposal never has more than
-three places.
+**To approve**: say which of groups 3 to 5, or which bill numbers. Those need a
+short list of bill numbers in `functions/src/shared/issueRecord.ts`, which is a
+small addition, and would be marked as MAPLE's sorting. A proposal never has more
+than three places.
 
 ## 1. Heard by the Revenue committee, and mainly about something else
 
-These are on the Taxes page now, under "Also in another issue", because the committee's record puts them there. A yes adds "Also in Taxes", with a link, to each one.
+These are on the Taxes page now, under "Also in another issue", because the committee's record puts them there. Each now says "Also in Taxes", with a link.
 
 ### Yes
 
@@ -201,7 +205,7 @@ These are on the Taxes page now, under "Also in another issue", because the comm
 
 ## 2. Housing proposals another committee heard
 
-These are on the Housing page, and on the page of the committee's own issue by the record. A yes adds "Also in" with a link. Where Housing and the Housing committee are the only places, there is nothing to decide.
+These are on the Housing page, and on the page of the committee's own issue by the record. Each now says "Also in" with a link. Where Housing and the Housing committee are the only places, there is nothing to decide.
 
 ### Yes
 

@@ -32,6 +32,9 @@ export type Proposal = {
    * under the issue of the list: in an issue that goes by sub-issues, one of
    * those (or none yet), and for a proposal another issue has, that issue. */
   under?: { issue: IssueKey; part: PartId }
+  /** The other issues whose committees heard it, whose pages the record puts
+   * it on too (withPlaces, record.ts). */
+  also?: IssueKey[]
   /** The bill that carries it now, and the name the list shows. */
   billId: string
   title: string

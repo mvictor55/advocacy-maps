@@ -63,6 +63,7 @@ import { ThreadRecord } from "./ThreadRecord"
 import { ThreadSynthesis } from "./ThreadSynthesis"
 import { foldLetters, sendersOf } from "./testimony"
 import { Trail } from "./Trail"
+import { useLanding } from "./useLanding"
 import { usePartName } from "./usePartName"
 import type { ThreadVote } from "./votes"
 
@@ -304,6 +305,7 @@ function Step({
   seen: Set<string>
 }) {
   const { t, i18n } = useTranslation("issues")
+  useLanding()
   const date = step.date
     ? formatDate(DateTime.fromISO(step.date), i18n.language, DateTime.DATE_MED)
     : null

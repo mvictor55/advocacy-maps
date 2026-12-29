@@ -46,6 +46,7 @@ import { ProposalList, ProposalRows } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { RecordHearings } from "./record"
 import { RecordLine } from "./RecordLines"
+import { useLanding } from "./useLanding"
 import type { ProposalSearch } from "./searchProposals"
 import { hasWords, searchesFor } from "./searchWords"
 import { SessionNote, SessionSwitch } from "./SessionNote"
@@ -146,6 +147,11 @@ const Topics = styled.div`
   @media ${UNFOLDED} {
     gap: 2rem;
   }
+`
+
+const Listed = styled.div`
+  /* Clear of a pinned navbar when reached from a link. */
+  scroll-margin-top: 5rem;
 `
 
 const TopicName = styled.h3`
@@ -868,11 +874,12 @@ export function IssueOutline({
   voices: Voices | null
 }) {
   const { t } = useTranslation("issues")
+  useLanding()
   const unsorted = (proposals ?? []).filter(
     ({ under }) => under?.issue === issue.key && under.part === null
   )
   const body = (
-    <div id={PROPOSALS}>
+    <Listed id={PROPOSALS}>
       {proposals === null ? (
         <Line>{t("list.unread")}</Line>
       ) : proposals.length === 0 ? (
@@ -897,7 +904,7 @@ export function IssueOutline({
         <IssueVoices court={court} issueKey={issue.key} voices={voices} />
       )}
       <HowMade court={court} issueKey={issue.key} />
-    </div>
+    </Listed>
   )
   return (
     <PageColumn>

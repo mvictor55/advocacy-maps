@@ -1,15 +1,12 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { alsoIn, MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
+import { subIssueOf } from "../../functions/src/shared"
 import { DottedInternal } from "../conference/styles"
+import type { IssueKey } from "../getStarted/issues"
 import { issueHref, partHref } from "./address"
+import { FromTag } from "./FromTag"
 import type { Proposal } from "./proposals"
-import {
-  committeesOf,
-  recordDay,
-  RecordHearing,
-  RecordHearings
-} from "./record"
+import { recordDay, RecordHearing, RecordHearings } from "./record"
 import { usePartName } from "./usePartName"
 
 const Fact = styled.p`
@@ -85,20 +82,57 @@ export function RecordLine({
   )
 }
 
+const IssueLinks = ({
+  links
+}: {
+  links: { issue: IssueKey; href: string }[]
+}) => {
+  const { t } = useTranslation("issues")
+  return (
+    <>
+      {t("record.also_in")}{" "}
+      {links.map(({ issue, href }, i) => (
+        <span key={issue}>
+          {i > 0 && ", "}
+          <DottedInternal href={href}>
+            {t(`catalog.issues.${issue}`)}
+          </DottedInternal>
+        </span>
+      ))}
+    </>
+  )
+}
+
+/** The other issues the record puts a proposal in, for its row in a list. */
+export function AlsoInLine({
+  court,
+  also
+}: {
+  court: number
+  also: IssueKey[]
+}) {
+  return (
+    <Sorting>
+      <IssueLinks
+        links={also.map(issue => ({ issue, href: issueHref(court, issue) }))}
+      />{" "}
+      <FromTag by="record" />
+    </Sorting>
+  )
+}
+
 /** Where MAPLE sorted a proposal, for its row in an issue's list, said to be
- * MAPLE's; and any second place it was approved for, with a link. In a part's
- * own list the part is left out, being the page's name. */
+ * MAPLE's, with a link where that is another issue. In a part's own list the
+ * part is left out, being the page's name. */
 export function SortedLine({
   court,
   issueKey,
   proposal,
-  hearings,
   named
 }: {
   court: number
   issueKey: string
   proposal: Proposal
-  hearings: RecordHearings
   /** Whether to name the part. */
   named: boolean
 }) {
@@ -111,44 +145,23 @@ export function SortedLine({
     under.part,
     under.part ? subIssueOf(under.part)?.name : null
   )
-  const second = alsoIn(under.issue, committeesOf(proposal, hearings))
-  // From the page of the second place, the other one is where it is sorted.
-  const others = second.includes(issueKey as never)
-    ? [under.issue, ...second.filter(key => key !== issueKey)]
-    : second
-  const place =
-    under.part === null
-      ? name
-      : under.part === MANY_SUBJECTS ||
-        under.issue === issueKey ||
-        others.includes(under.issue)
-      ? t("record.sorted", { part: name })
-      : t("record.sorted_in", {
-          part: name,
-          issue: t(`catalog.issues.${under.issue}`)
-        })
-  if (!named && others.length === 0) return null
+  const other = under.issue !== issueKey
+  if (!named && !other) return null
   return (
     <Sorting>
-      {named && place}
-      {others.length > 0 && (
+      {named &&
+        (under.part === null ? name : t("record.sorted", { part: name }))}
+      {other && (
         <>
           {named && ". "}
-          {t("record.also_in")}{" "}
-          {others.map((key, i) => (
-            <span key={key}>
-              {i > 0 && ", "}
-              <DottedInternal
-                href={
-                  key === under.issue
-                    ? partHref(court, key, under.part)
-                    : issueHref(court, key)
-                }
-              >
-                {t(`catalog.issues.${key}`)}
-              </DottedInternal>
-            </span>
-          ))}
+          <IssueLinks
+            links={[
+              {
+                issue: under.issue,
+                href: partHref(court, under.issue, under.part)
+              }
+            ]}
+          />
         </>
       )}
     </Sorting>

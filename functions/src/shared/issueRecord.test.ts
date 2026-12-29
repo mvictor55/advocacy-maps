@@ -6,11 +6,10 @@ import {
   opensTo,
   placesOf,
   RECORD_ISSUES,
-  SECOND_PLACES,
   sentToCommittee,
   showsRecord
 } from "./issueRecord"
-import { isIssue, issueOf } from "./issues"
+import { isIssue } from "./issues"
 
 describe("the issues that show the record", () => {
   it("are Housing and Taxes, and each is an issue", () => {
@@ -22,20 +21,19 @@ describe("the issues that show the record", () => {
 })
 
 describe("second places", () => {
-  it("are only those approved, each heard by the second issue's committee", () => {
-    expect(SECOND_PLACES).toEqual([
-      { about: "housing", heardBy: ["J26"], also: "taxes" }
-    ])
-    for (const { heardBy, also } of SECOND_PLACES)
-      for (const code of heardBy)
-        expect(issueOf(also).committees).toContain(code)
+  it("are the issues of the committees that heard a proposal", () => {
+    expect(alsoIn("housing", ["J26"])).toEqual(["taxes"])
+    expect(alsoIn("housing", ["J28", "J26", "J26"])).toEqual(["taxes"])
+    expect(alsoIn("energy", ["J26", "J19"])).toEqual(["taxes", "courts"])
   })
 
-  it("puts a housing proposal the Revenue committee heard in Taxes too", () => {
-    expect(alsoIn("housing", ["J26"])).toEqual(["taxes"])
-    expect(alsoIn("housing", ["J28", "J26"])).toEqual(["taxes"])
-    expect(alsoIn("housing", ["J19"])).toEqual([])
-    expect(alsoIn("energy", ["J26"])).toEqual([])
+  it("are none where only its own issue's committee heard it, or one that takes every subject", () => {
+    expect(alsoIn("housing", ["J28"])).toEqual([])
+    expect(alsoIn("housing", ["S30", null])).toEqual([])
+    expect(alsoIn("housing", [])).toEqual([])
+  })
+
+  it("open to their parts on the Taxes page, for Housing", () => {
     expect(opensTo("taxes", "housing")).toBe(true)
     expect(opensTo("taxes", "energy")).toBe(false)
     expect(opensTo("housing", "taxes")).toBe(false)

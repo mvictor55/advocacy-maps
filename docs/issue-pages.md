@@ -570,11 +570,16 @@ issue on, add its key to `RECORD_ISSUES`** in
   why, and whose word it is. A proposal's page has them where any issue it is in
   is switched on.
 
-**Second places** are what "Also in" names. Each kind needs a person's yes and a
-line in `SECOND_PLACES`. The one so far: housing proposals the Revenue committee
-heard are also in Taxes. The rest wait in [also-in.md](also-in.md). A proposal has
-at most three places (`placesOf`), an issue's total counts it once, and only the
-part it is sorted into can be followed, so nobody hears of one update twice.
+**Second places** are what "Also in" names, on every issue's lists. Where another
+issue's committee heard a proposal, that issue's page lists it, so its row says
+"Also in Taxes. From the official record" with no one having to say so (`alsoIn`,
+`withPlaces`). In 2025-2026 that is 1,420 places. No other second place is named:
+the ones a person must decide on wait in [also-in.md](also-in.md). A proposal has at
+most three places (`placesOf`), an issue's total counts it once, and only the part
+it is sorted into can be followed, so nobody hears of one update twice.
+
+**An address with a part of the page in it** (`/issues/194/taxes?mainly=housing#proposals`)
+lands there when opened directly too (`useLanding.ts`).
 
 **A person's check** of where a proposal is goes in `CHECKED_PLACES`, by bill
 number. Its page then says a person checked it. None has been checked.

@@ -19,44 +19,30 @@ export const RECORD_ISSUES: readonly IssueKey[] = ["housing", "taxes"]
 export const showsRecord = (issue: string) =>
   (RECORD_ISSUES as readonly string[]).includes(issue)
 
-/** A second place that was approved: proposals mainly about one issue that some
- * committees heard are also in another. */
-type SecondPlace = {
-  about: IssueKey
-  heardBy: readonly string[]
-  also: IssueKey
-}
-
-/** The second places the pages name. Each needs a person's yes first; those
- * still to be decided are in docs/also-in.md. */
-export const SECOND_PLACES: readonly SecondPlace[] = [
-  // Housing proposals the Revenue committee heard.
-  { about: "housing", heardBy: ["J26"], also: "taxes" }
-]
-
 /** The most places a proposal has. */
 export const MOST_PLACES = 3
 
-/** The issues a proposal is also in, beside the one it is mainly about, given
- * the codes of the committees that heard it. */
+/** The issues the record also puts a proposal in, beside the one it is mainly
+ * about, given the codes of the committees that heard it: those the committees
+ * work on, whose pages list it. No other second place is named; the ones still
+ * to be decided are in docs/also-in.md. */
 export const alsoIn = (
-  about: string,
+  about: IssueKey,
   heardBy: readonly (string | null)[]
 ): IssueKey[] =>
   Array.from(
     new Set(
-      SECOND_PLACES.filter(
-        place =>
-          place.about === about &&
-          place.heardBy.some(code => heardBy.includes(code))
-      ).map(place => place.also)
+      heardBy.flatMap(code => {
+        const issue = issueOfCommittee(code)
+        return issue && issue !== about ? [issue] : []
+      })
     )
   ).slice(0, MOST_PLACES - 1)
 
 /** Whether an issue's page opens another's proposals to that issue's parts:
- * where they have a second place there. */
+ * Taxes does Housing's, having many. */
 export const opensTo = (issue: string, about: string) =>
-  SECOND_PLACES.some(place => place.also === issue && place.about === about)
+  issue === "taxes" && about === "housing"
 
 /** The proposals whose place a person has checked, by any of their bill
  * numbers in a session ("194-H1234"). None has been. Add one only when
