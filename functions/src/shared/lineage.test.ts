@@ -1,4 +1,11 @@
-import { lineageReach, onwardLinks, ThreadBill, unknownRefs } from "./lineage"
+import {
+  lineageLinks,
+  lineageReach,
+  lineageRefs,
+  onwardLinks,
+  ThreadBill,
+  unknownRefs
+} from "./lineage"
 
 // The readings themselves are tested with the pages that show them
 // (components/issues/threads.test.ts). These are the links the daily job
@@ -23,6 +30,80 @@ describe("onwardLinks", () => {
     )
     expect(links.map(link => link.to)).toEqual(["H40", "S43", "S50"])
   })
+})
+
+it("follows the draft a chamber took over a slip in the one recommended", () => {
+  const recommended =
+    "Committee recommended ought to pass with an amendment, substituting therefor a bill with the same title, see H4360"
+  const links = (actions: string[]) =>
+    lineageLinks(bill("H3402", actions)).map(link => link.to)
+  expect(links([recommended, "New draft substituted, see H4363"])).toEqual([
+    "H4363"
+  ])
+  expect(links([recommended])).toEqual(["H4360"])
+})
+
+describe("a conference committee's report", () => {
+  const onward = (actions: string[]) =>
+    onwardLinks(bill("H1", actions)).map(link => link.to)
+
+  it("carries on the bill it settles", () => {
+    expect(onward(["Reported by H5350"])).toEqual(["H5350"])
+    expect(onward(["Reported S3315"])).toEqual(["S3315"])
+    // On the report, the line says where it came from.
+    expect(onward(["Reported on H4206"])).toEqual([])
+    expect(lineageRefs("Reported on H4206")).toEqual(["H4206"])
+  })
+
+  it("is not a committee's report on part of a bill", () => {
+    for (const action of [
+      "Reported, in part, by H4000",
+      "Reported on a part of H4928",
+      "Reported on the residue of H5368",
+      "Reported (on the residue) by S1935"
+    ]) {
+      expect(lineageRefs(action)).toEqual([])
+      expect(lineageLinks(bill("H1", [action]))).toEqual([])
+    }
+  })
+
+  it("is one of a budget, though its record says in part", () => {
+    expect(
+      onward([
+        "Committee of conference appointed - (Michlewitz-Ferrante-Smola)",
+        "Reported, in part, by H4240"
+      ])
+    ).toEqual(["H4240"])
+    const report = bill("H4240", [
+      "Reported from the committee of conference",
+      "Reported on a part of H4001"
+    ])
+    expect(lineageLinks(report).map(link => link.to)).toEqual(["H4001"])
+    expect(onwardLinks(report)).toEqual([])
+  })
+
+  it("is followed from its own record where the bill's is behind", () => {
+    const bills = new Map(
+      [
+        bill("S1", ["Accompanied a new draft, see S2581"]),
+        bill("S2581", ["New draft of S1", "Committee of conference appointed"]),
+        bill("S3315", ["Reported on S2581"])
+      ].map(b => [b.id, b])
+    )
+    expect(lineageReach(bills, onwardLinks)("S1")).toEqual([
+      "S1",
+      "S2581",
+      "S3315"
+    ])
+  })
+})
+
+it("reads a line that ends with a vote", () => {
+  expect(
+    lineageRefs(
+      "Amended by substitution of bill with the same title, see H5478 - 150 YEAS to 0 NAYS (See YEA and NAY No. 206)"
+    )
+  ).toEqual(["H5478"])
 })
 
 describe("lineage followed onward only", () => {

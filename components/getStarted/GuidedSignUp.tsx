@@ -155,6 +155,7 @@ export type Meaning =
   | { kind: "study" }
   | { kind: "newDraft"; bill: string }
   | { kind: "joined"; bill: string }
+  | { kind: "settled"; bill: string }
   | { kind: "law" }
 
 export const meaningOf = (action: string): Meaning | null => {
@@ -167,6 +168,12 @@ export const meaningOf = (action: string): Meaning | null => {
   const joined = /^\s*accompanied\s+([HS])\.?\s*(\d+)(?!\d)/i.exec(action)
   if (joined)
     return { kind: "joined", bill: `${joined[1].toUpperCase()}${joined[2]}` }
+  const settled = /^\s*reported\s+(?:by\s+)?([HS])\.?\s*(\d+)\s*$/i.exec(action)
+  if (settled)
+    return {
+      kind: "settled",
+      bill: `${settled[1].toUpperCase()}${settled[2]}`
+    }
   if (/signed by the governor|chapter \d+ of the acts/i.test(action))
     return { kind: "law" }
   return null
@@ -748,7 +755,7 @@ export function GuidedSignUpView({
       : null
   const meaningNote = meaning && (
     <p className="meaning">
-      {meaning.kind === "newDraft" || meaning.kind === "joined" ? (
+      {"bill" in meaning ? (
         <>
           {t(`bill.meaning.${meaning.kind}`, {
             bill: formatBillId(meaning.bill)

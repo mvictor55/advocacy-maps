@@ -53,6 +53,9 @@ describe("readChange", () => {
       "H4700"
     ],
     ["See H4012", "H4012"],
+    // A conference committee's report.
+    ["Reported by H5350", "H5350"],
+    ["Reported S3315", "S3315"],
     ["Accompanied a new draft, see <br> H4746", "H4746"]
   ])("reads a new number in %p", (action, newBillId) => {
     expect(read([action])).toMatchObject({ kind: "newNumber", newBillId })
@@ -103,9 +106,19 @@ describe("readChange", () => {
     // Part of a bill is not the bill.
     "Sections 1 to 3, inclusive, accompanied a study order, see H4678",
     "Reported on a part of H40",
+    "Reported, in part, by H4000",
+    "Reported on H4206",
     "For message, see H4500"
   ])("reads nothing in %p", action => {
     expect(read([action])).toBeNull()
+  })
+
+  it("reads the report on a budget that was in conference", () => {
+    const appointed = "Committee of conference appointed (Rodrigues-Lovely)"
+    expect(read([appointed, "Reported, in part, by H4240"])).toMatchObject({
+      kind: "newNumber",
+      newBillId: "H4240"
+    })
   })
 
   it("takes the most telling of one day's lines", () => {

@@ -99,9 +99,10 @@ export const statusKey = (stage: Stage, end: End | null): Stage | End =>
  * The words for a proposal's standing, from the one set every page uses
  * (components/bill/statusWords.ts), as a translation key. A step a proposal
  * is still waiting at says what it is waiting for, and has words of its own
- * once the page's session is over. These pages read that a conference
- * committee was named and not whether it has reported since (stage.ts), so
- * they say a proposal went to one, which stays true.
+ * once the page's session is over. A conference committee's report is a bill
+ * of its own (functions/src/shared/lineage.ts), and MAPLE's copy of the bill
+ * it settles can be behind, so these pages say a proposal went to one, which
+ * stays true.
  */
 export const statusWords = (stage: Stage, end: End | null, over: boolean) => {
   const key = statusKey(stage, end)

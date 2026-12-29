@@ -216,6 +216,7 @@ describe("each page's own states, in the one set of words", () => {
       "Passed one chamber",
       "Passed both chambers",
       "In a conference committee",
+      "Sent to the Governor",
       "Became law"
     ])
   })
@@ -229,8 +230,9 @@ describe("each page's own states, in the one set of words", () => {
       "Advanced by a committee",
       "Passed one chamber",
       "Passed both chambers",
-      // These pages do not read whether the committee has reported since.
+      // True still where MAPLE's record is behind the committee's report.
       "Went to a conference committee",
+      "Sent to the Governor",
       "Became law"
     ])
     expect(now(true).slice(0, 2)).toEqual([

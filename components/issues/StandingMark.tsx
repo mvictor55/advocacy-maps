@@ -29,6 +29,7 @@ const REACHED: Record<Stage, number> = {
   passedOne: 3,
   passedBoth: 4,
   conference: 4,
+  toGovernor: 4,
   law: 5
 }
 
@@ -48,7 +49,8 @@ const PETITION_REACHED: Record<PetitionStanding, number> = {
 /** The steps to draw and how many are taken. */
 const trackOf = ({ stage, end }: Standing) =>
   // One a chamber did pass takes the steps of any bill.
-  isPetition(end) && !["passedOne", "passedBoth", "conference"].includes(stage)
+  isPetition(end) &&
+  !["passedOne", "passedBoth", "conference", "toGovernor"].includes(stage)
     ? {
         track: PETITION_TRACK,
         reached: stage === "filed" ? 0 : PETITION_REACHED[end]

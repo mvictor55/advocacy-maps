@@ -1,9 +1,9 @@
 import { loadDoc } from "../db/common"
 import type { ThreadRef } from "../shared/FollowingQueries"
 import { agendaBills } from "./grouping"
-import { readWithLater } from "./histories"
+import { readTitled, readWithLater } from "./histories"
 import type { HearingDoc } from "./load"
-import { listProposals, Proposal } from "./proposals"
+import { listProposals, Proposal, wasHeard } from "./proposals"
 import { Stage, stageOf, STAGES } from "./stage"
 import type { ThreadBill } from "./threads"
 
@@ -13,8 +13,9 @@ import type { ThreadBill } from "./threads"
  * what they follow, and the last step of testifying.
  *
  * It is worked out as the proposal's own page works it out (threads.ts, from
- * everything its hearing heard), so the two agree on the bill that carries
- * the proposal now and how far it got.
+ * everything its hearing heard and the bills under its title that no hearing
+ * did), so the two agree on the bill that carries the proposal now and how far
+ * it got.
  */
 export type ProposalNow = Pick<
   Proposal,
@@ -76,20 +77,34 @@ export async function readProposalNow(
   const billIds = agendaBills(doc?.content?.HearingAgendas).map(b => b.id)
   if (billIds.length === 0) return null
   const bills = await readWithLater(court, billIds)
-  const proposal = listProposals(
-    [
-      {
-        id: hearingId,
-        startsAt: doc?.startsAt?.toMillis() ?? 0,
-        committee: null,
-        committeeCode: null,
-        label: "",
-        billIds
-      }
-    ],
-    bills
-  ).find(p => p.numbers.includes(asked))
+  const find = (inCommittee: string[] = []) =>
+    listProposals(
+      [
+        {
+          id: hearingId,
+          startsAt: doc?.startsAt?.toMillis() ?? 0,
+          committee: null,
+          committeeCode: null,
+          label: "",
+          billIds
+        }
+      ],
+      bills,
+      { inCommittee }
+    ).find(p => p.numbers.includes(asked))
+  let proposal = find()
   if (!proposal) return null
+  // One that can't be asked for leaves what the hearing's bills say.
+  const titled = await readTitled(court, proposal.title).catch(
+    () => new Map<string, ThreadBill>()
+  )
+  const unheard = [...titled.values()].filter(
+    bill => !bills.has(bill.id) && !wasHeard(bill.actions)
+  )
+  if (unheard.length > 0) {
+    unheard.forEach(bill => bills.set(bill.id, bill))
+    proposal = find(unheard.map(bill => bill.id)) ?? proposal
+  }
   const { id, billId, title, numbers, stage, end, last } = proposal
   return {
     court,

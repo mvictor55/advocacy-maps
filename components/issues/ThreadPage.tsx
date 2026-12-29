@@ -705,7 +705,9 @@ export function ThreadPage({
               ? `thread.your_petition.${petition.standing}`
               : dead
               ? // The Governor can sign a bill for some days after the end.
-                thread.stage === "passedBoth" || thread.stage === "conference"
+                ["passedBoth", "conference", "toGovernor"].includes(
+                  thread.stage
+                )
                 ? "thread.your_over_passed"
                 : "thread.your_over"
               : standing === "law" || standing === "aside"

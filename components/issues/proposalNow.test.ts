@@ -17,8 +17,12 @@ const bill = (
 })
 
 let mockBills: ThreadBill[] = []
+/** The bills a search by title finds. */
+let mockTitled: ThreadBill[] = []
+const mockById = (bills: ThreadBill[]) => new Map(bills.map(b => [b.id, b]))
 jest.mock("./histories", () => ({
-  readWithLater: async () => new Map(mockBills.map(b => [b.id, b]))
+  readWithLater: async () => mockById(mockBills),
+  readTitled: async () => mockById(mockTitled)
 }))
 
 let mockHearing: unknown
@@ -46,6 +50,7 @@ const at = (asked: string) => readProposalNow(194, 501, asked)
 
 describe("where a bill's proposal is now", () => {
   beforeEach(() => {
+    mockTitled = []
     mockHearing = agenda("H1", "S7")
     // H1 was redrafted as H90, which the House passed as H91.
     mockBills = [
@@ -132,6 +137,19 @@ describe("where a bill's proposal is now", () => {
       )
     ]
     expect((await at("H1"))?.moved).toBe(false)
+  })
+
+  it("has a bill of its title that no hearing heard, as its issue's list does", async () => {
+    const title = "An Act relative to pond safety"
+    mockTitled = [
+      bill("S99", `${title}.`, [
+        line("Signed by the Governor, Chapter 9 of the Acts of 2026")
+      ])
+    ]
+    expect(await at("H1")).toMatchObject({ billId: "S99", stage: "law" })
+    // One with a hearing of its own is a proposal of its own.
+    mockTitled[0].actions.unshift("Hearing scheduled for 04/09/2025 from 1:00")
+    expect(await at("H1")).toMatchObject({ billId: "H91", stage: "passedOne" })
   })
 
   it("never sends a reader to a number MAPLE has no copy of", async () => {

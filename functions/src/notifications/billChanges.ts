@@ -10,7 +10,8 @@ import { onwardLinks, readAction, studyOrders, ThreadBill } from "../shared"
  * - newNumber: the bill is carried on by another bill number: a new draft,
  *   a substitute, the bill it was folded into ("Accompanied a new draft, see
  *   H4746", "Accompanied S43", "New draft substituted, see S3116",
- *   "Reprinted, as amended, see S2619").
+ *   "Reprinted, as amended, see S2619"), or its conference committee's
+ *   report ("Reported by H5350").
  * - study: the bill was placed in a study order ("Accompanied a study order,
  *   see H4678"), and nothing has happened to it since.
  * - adverse: a committee reported it adversely or recommended that it ought
@@ -72,16 +73,24 @@ export function addedLines(before: BillHistory, after: BillHistory): Line[] {
   return after.filter(line => !had.has(sameLine(line)))
 }
 
+/** The numbers one line sends a bill on to. The line is read with those
+ * before it: only on a bill that was in conference is "Reported, in part, by
+ * H4240" the committee's report (shared/lineage.ts). */
+const sentOnBy = (bill: ThreadBill, action: string) => [
+  ...new Set(
+    onwardLinks({
+      ...bill,
+      actions: [...bill.actions.map(plainAction), action]
+    }).flatMap(link =>
+      link.kind === "lineage" && link.action === action ? [link.to] : []
+    )
+  )
+]
+
 /** The bill numbers the added lines send the bill on to, study orders and
  * all: the bills to read before the change is read. */
 export const numbersNamed = (bill: ThreadBill, added: Line[]): string[] => [
-  ...new Set(
-    added.flatMap(line =>
-      onwardLinks({ ...bill, actions: [plainAction(line.Action)] }).map(
-        link => link.to
-      )
-    )
-  )
+  ...new Set(added.flatMap(line => sentOnBy(bill, plainAction(line.Action))))
 ]
 
 /**
@@ -122,9 +131,7 @@ export function readChange(
   function readLine(
     action: string
   ): Pick<BillChange, "kind" | "newBillId"> | null {
-    const sentTo = onwardLinks({ ...bill, actions: [action] }).map(
-      link => link.to
-    )
+    const sentTo = sentOnBy(bill, action)
     const numbers = sentTo.filter(id => !orders.has(id))
     if (numbers.length > 0) return { kind: "newNumber", newBillId: numbers[0] }
     // Sent on to a study order under its number alone.

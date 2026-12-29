@@ -472,6 +472,14 @@ describe("whereItStands", () => {
     expect(done.status).toBeUndefined()
   })
 
+  it("leads from a bill in conference to its committee's report", () => {
+    const s = whereItStands(
+      [...CONFERENCE_H4001, h("Reported by H5350", "House")],
+      "H4001"
+    )
+    expect(s.status).toMatchObject({ key: "supersededBy", billId: "H5350" })
+  })
+
   it("attaches the roll call cited on a milestone's line", () => {
     const s = whereItStands(
       [

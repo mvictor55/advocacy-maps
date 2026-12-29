@@ -13,6 +13,7 @@ import { approvedByVoters } from "../../functions/src/shared"
  * - passedOne / passedBoth: the House, the Senate or both passed one to be
  *   engrossed.
  * - conference: a committee of conference was appointed.
+ * - toGovernor: both chambers enacted one, and it went to the Governor.
  * - law: the Governor signed one, the voters approved one, or it became a
  *   chapter of the Acts.
  */
@@ -23,6 +24,7 @@ export const STAGES = [
   "passedOne",
   "passedBoth",
   "conference",
+  "toGovernor",
   "law"
 ] as const
 export type Stage = (typeof STAGES)[number]
@@ -34,7 +36,8 @@ export const REPORTED =
   /reported favorably|ought to pass|^reported from the committee|accompanied a new draft|new draft substituted/i
 export const ENGROSSED = /passed to be engrossed/i
 export const CONFERENCE = /committee of conference appointed/i
-const LAW = /signed by the governor|chapter \d+ of the acts/i
+const TO_GOVERNOR = /laid before the governor/i
+const LAW = /signed by the governor|chapter \d+ of the (?:acts|resolves)/i
 export const becameLaw = (action: string) =>
   LAW.test(action) || approvedByVoters(action)
 
@@ -46,6 +49,7 @@ export function stageOf(histories: StageAction[][], heard = true): Stage {
   const actions = histories.flat()
   const some = (pattern: RegExp) => actions.some(a => pattern.test(a.action))
   if (actions.some(a => becameLaw(a.action))) return "law"
+  if (some(TO_GOVERNOR)) return "toGovernor"
   if (some(CONFERENCE)) return "conference"
   const chambers = new Set(
     actions

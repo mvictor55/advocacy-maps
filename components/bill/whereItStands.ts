@@ -168,7 +168,7 @@ const SIGNED =
 const CHAPTER = /chapter\s*(\d+)\s*of the (acts|resolves) of (\d{4})/i
 const STUDY = /accompanied a study order(?:.*?see ([HS]\d+))?/i
 const NEW_DRAFT_POINTER =
-  /accompanied a new draft,?\s*see ([HS]\d+)|new draft substituted[^,]*,?\s*see ([HS]\d+)|amended by substitution of (?:a )?bill[^,]*,?\s*(?:see )?([HS]\d+)|published as amended,?\s*see ([HS]\d+)/i
+  /accompanied a new draft,?\s*see ([HS]\d+)|new draft substituted[^,]*,?\s*see ([HS]\d+)|amended by substitution of (?:a )?bill[^,]*,?\s*(?:see )?([HS]\d+)|published as amended,?\s*see ([HS]\d+)|^reported (?:by )?([HS]\d+)$/i
 const ADVERSE = /ought not to pass/i
 const PLACED_ON_FILE = /^placed on file/i
 const NFA = /^no further action taken/i
@@ -304,12 +304,7 @@ export function whereItStands(
         key: "supersededBy",
         action: t,
         date: l.date,
-        billId: (
-          pointer[1] ??
-          pointer[2] ??
-          pointer[3] ??
-          pointer[4]
-        ).toUpperCase()
+        billId: (pointer.slice(1).find(Boolean) as string).toUpperCase()
       })
     if (NFA.test(t) && status?.key !== "law")
       setStatus({ key: "deadAtDissolution", action: t, date: l.date })

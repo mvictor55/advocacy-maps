@@ -60,6 +60,17 @@ describe("stageOf", () => {
       expect(stageOf([[a("Joint", action)]])).toBe("law")
   })
 
+  it("reads a bill both chambers enacted as sent to the Governor", () => {
+    const conference = a("House", "Committee of conference appointed")
+    const laid = a("Senate", "Enacted and laid before the Governor")
+    expect(stageOf([[conference], [laid]])).toBe("toGovernor")
+    expect(
+      stageOf([
+        [laid, a("Executive", "Signed by the Governor, Chapter 9 of the Acts")]
+      ])
+    ).toBe("law")
+  })
+
   it("takes a thread as far as its furthest bill", () => {
     expect(
       stageOf([

@@ -260,6 +260,9 @@ S3189 5128 An Act authorizing the Massachusetts Department of Fish and Game to c
 S3236 5128 An Act authorizing the Massachusetts Department of Fish and Game to convey easements over certain parcels of land
 S3248 5128 An Act relative to a certain parcel of land in the city of Lowell
 S3254 5128 An Act relative to the Pilgrim Memorial Park in Plymouth
+H3402 5128 An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley
+H4363 5128 An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley
+S2724 5128 An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley
 
 # Holidays and awareness days
 H3288 5208 An Act designating the month of October as adopt a shelter dog month

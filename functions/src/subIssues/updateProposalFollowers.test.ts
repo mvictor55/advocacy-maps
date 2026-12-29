@@ -238,6 +238,23 @@ describe("updateProposalFollowers", () => {
     ])
   })
 
+  it("follows a proposal out of its conference committee", async () => {
+    file(194, "H40", "An Act to insure roofs of any age", [
+      "New draft of H1",
+      "Committee of conference appointed - (Donahue-Gonzalez-Soter)",
+      "Reported by H5350"
+    ])
+    file(194, "H5350", "An Act to insure every roof", ["Reported on H40"])
+    followProposal("u1")
+    await updateProposalFollowers(194)
+
+    // Followed as a bill, so they hear what becomes of it.
+    expect(mockStore.get(`${subs("u1")}/bill-194-H5350`)).toBeDefined()
+    expect(feed("u1")).toMatchObject([
+      { type: "newNumbers", bills: [{ id: "H40" }, { id: "H5350" }] }
+    ])
+  })
+
   it("leaves out the bills a new draft took in, and a bill folded into theirs", async () => {
     file(194, "H1", roofs, [
       "Accompanied by S36",

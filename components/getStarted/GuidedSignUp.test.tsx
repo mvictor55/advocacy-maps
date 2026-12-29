@@ -2023,6 +2023,10 @@ describe("meaningOf", () => {
       kind: "joined",
       bill: "S2608"
     })
+    expect(meaningOf("Reported by H5350")).toEqual({
+      kind: "settled",
+      bill: "H5350"
+    })
     expect(
       meaningOf("Signed by the Governor, Chapter 2 of the Acts of 2025")
     ).toEqual({ kind: "law" })

@@ -1,5 +1,6 @@
 import {
   followLineage,
+  reportsOn,
   sendsOn,
   ThreadBill,
   ThreadLink
@@ -15,7 +16,8 @@ import { groupByTitle } from "./grouping"
  * - lineage: an action in a bill's history that names another bill as its
  *   new draft, its substitute, the bill it accompanied or the text it
  *   became ("Accompanied a new draft, see H4746", "Accompanied S43", "New
- *   draft of S29, S33 and S45", "Reprinted, as amended, see S2619");
+ *   draft of S29, S33 and S45", "Reprinted, as amended, see S2619"), or as
+ *   the report of its conference committee ("Reported by H5350");
  * - title: two bills on the agenda filed under the same title, most often a
  *   House bill and its Senate companion (grouping.ts).
  *
@@ -120,6 +122,9 @@ export function deriveThreads(
         )
         .map(l => l.from)
     )
+    // A conference committee's report carries the bill it settles.
+    for (const link of thread.links)
+      if (link.kind === "lineage" && reportsOn(link.action)) sentOn.add(link.to)
     const ends = members.filter(id => !sentOn.has(id))
     const date = (id: string) => bills.get(id)?.lastDate ?? ""
     // The latest date wins; among equals, the bill the record reached last.

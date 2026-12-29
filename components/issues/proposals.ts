@@ -4,7 +4,7 @@ import type { IndexedHearing } from "./catalog"
 import { sameMeaning, withoutSmallWords } from "./searchWords"
 import { petitionOf } from "./petition"
 import { shortTitle } from "./shortTitle"
-import { Stage, stageOf } from "./stage"
+import { Stage, stageOf, STAGES } from "./stage"
 import {
   asPetition,
   End,
@@ -100,6 +100,10 @@ export const wasHeard = (actions: string[], now = Date.now()) =>
  * no hearing here heard are listed too: in a new session that is every bill
  * until the hearings begin. One that shares its title with a proposal that
  * was heard is a number of that proposal.
+ *
+ * However its numbers came together, a proposal is as far along as the
+ * furthest of them, and one of them that got further than the bill that
+ * carried it carries it now.
  */
 export function listProposals(
   hearings: IndexedHearing[],
@@ -124,8 +128,14 @@ export function listProposals(
   const billAt = (id: string): ThreadBill =>
     bills.get(id) ?? { id, title: "", actions: [] }
   const others = [...bills.values()]
+  const furthest = (numbers: string[]) =>
+    STAGES.indexOf(stageOf(numbers.map(history)))
+  const joined = (numbers: string[], more: string[]) =>
+    Array.from(new Set([...numbers, ...more]))
 
-  const byCarrier = new Map<string, Proposal & { heard: Set<string> }>()
+  // Where each stands is read at the end, from all its numbers.
+  type Listed = Omit<Proposal, "stage"> & { heard: Set<string>; held: boolean }
+  const byCarrier = new Map<string, Listed>()
   for (const hearing of [...hearings].sort(
     (a, b) => a.startsAt - b.startsAt || a.id - b.id
   )) {
@@ -136,9 +146,10 @@ export function listProposals(
         if (!listed.hearings.includes(hearing.id))
           listed.hearings.push(hearing.id)
         thread.heard.forEach(id => listed.heard.add(id))
-        listed.numbers = Array.from(
-          new Set([...listed.numbers, ...thread.heard, ...thread.later])
-        )
+        listed.numbers = joined(listed.numbers, [
+          ...thread.heard,
+          ...thread.later
+        ])
         continue
       }
       const numbers = [...thread.heard, ...thread.later]
@@ -157,11 +168,10 @@ export function listProposals(
         numbers,
         heardCount: 0,
         hearings: [hearing.id],
-        ...asPetition(
-          petitionOf(carrier, now),
-          stageOf(numbers.map(history), hearing.startsAt < now),
-          endOfBill(thread.carriedBy) ?? (ends.size === 1 ? [...ends][0] : null)
-        ),
+        end:
+          endOfBill(thread.carriedBy) ??
+          (ends.size === 1 ? [...ends][0] : null),
+        held: hearing.startsAt < now,
         local:
           isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
         last: carrier.lastDate ?? "",
@@ -170,6 +180,37 @@ export function listProposals(
         heard: new Set(thread.heard)
       })
     }
+  }
+
+  // Bills heard apart from the rest of their proposal make one of their own
+  // above. Where the record leads from one to the bill that carries another,
+  // or another has its every number, and the other got further or has the
+  // same title, the two are one.
+  const reached = new Map(
+    [...byCarrier.keys()].map(id => [id, furthest([id])] as const)
+  )
+  for (const [carrier, part] of [...byCarrier]) {
+    const further = (other: string) =>
+      reached.get(other)! - reached.get(carrier)!
+    const whole = [...byCarrier].find(
+      ([id, other]) =>
+        id !== carrier &&
+        (part.numbers.includes(id) ||
+          part.numbers.every(n => other.numbers.includes(n))) &&
+        (further(id) > 0 ||
+          (further(id) === 0 &&
+            sameWords(other.title, part.title) &&
+            other.numbers.length >= part.numbers.length))
+    )?.[1]
+    if (!whole) continue
+    byCarrier.delete(carrier)
+    whole.numbers = joined(whole.numbers, part.numbers)
+    part.heard.forEach(id => whole.heard.add(id))
+    whole.held ||= part.held
+    whole.hearings = hearings
+      .filter(h => [...whole.hearings, ...part.hearings].includes(h.id))
+      .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
+      .map(h => h.id)
   }
 
   const listedAs = new Map<string, string>()
@@ -187,11 +228,17 @@ export function listProposals(
       numbers.map(id => listedAs.get(id)).find(Boolean) ??
       byTitle.get(wording(billAt(thread.carriedBy).title))
     const listed = same === undefined ? undefined : byCarrier.get(same)
+    const carrier = billAt(thread.carriedBy)
     if (listed) {
-      listed.numbers = Array.from(new Set([...listed.numbers, ...numbers]))
+      if (furthest(numbers) > furthest(listed.numbers)) {
+        listed.billId = carrier.id
+        listed.title = carrier.title || listed.title
+        listed.end = endOfBill(carrier.id)
+        listed.last = carrier.lastDate ?? ""
+      }
+      listed.numbers = joined(listed.numbers, numbers)
       continue
     }
-    const carrier = billAt(thread.carriedBy)
     byCarrier.set(thread.carriedBy, {
       id: thread.heard[0],
       hearingId: null,
@@ -201,14 +248,8 @@ export function listProposals(
       numbers,
       heardCount: 0,
       hearings: [],
-      ...asPetition(
-        petitionOf(carrier, now),
-        stageOf(
-          numbers.map(history),
-          thread.heard.some(id => wasHeard(billAt(id).actions, now))
-        ),
-        endOfBill(thread.carriedBy)
-      ),
+      end: endOfBill(thread.carriedBy),
+      held: thread.heard.some(id => wasHeard(billAt(id).actions, now)),
       local: isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
       last: carrier.lastDate ?? "",
       testimony: 0,
@@ -218,7 +259,7 @@ export function listProposals(
   }
 
   return [...byCarrier.values()]
-    .map(({ heard, ...proposal }): Proposal => {
+    .map(({ heard, held, ...proposal }): Proposal => {
       const seen: string[] = []
       const heardAs = [...heard].flatMap(id => {
         const { title } = billAt(id)
@@ -229,6 +270,11 @@ export function listProposals(
       })
       return {
         ...proposal,
+        ...asPetition(
+          petitionOf(billAt(proposal.billId), now),
+          stageOf(proposal.numbers.map(history), held),
+          proposal.end
+        ),
         heardAs,
         heardCount: heard.size,
         testimony: proposal.numbers.reduce(

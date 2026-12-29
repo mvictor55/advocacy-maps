@@ -5,7 +5,10 @@ import type { BallotRecord } from "./initiativePetition"
  * number to another. An action in a bill's history names another bill as its
  * new draft, its substitute, the bill it accompanied or the text it became
  * ("Accompanied a new draft, see H4746", "Accompanied S43", "New draft of
- * S29, S33 and S45", "Reprinted, as amended, see S2619").
+ * S29, S33 and S45", "Reprinted, as amended, see S2619"). A conference
+ * committee's report is a bill of its own too, and the one that becomes law
+ * ("Reported by H5350" on the bill it settles, "Reported on H4206" on the
+ * report).
  *
  * The issue pages join bills into threads by it (components/issues/
  * threads.ts), and the daily job follows it for the followers of proposals
@@ -55,6 +58,11 @@ export type ThreadLink =
 const NOT_LINEAGE =
   /study order|for (the )?(majority|minority) report|for message|reported on (a part|the residue) of|hearing|roll call|yea and nay/i
 
+/** The vote at the end of a line that says something else first: "Amended by
+ * substitution of bill with the same title, see H5478 - 150 YEAS to 0 NAYS
+ * (See YEA and NAY No. 206)". */
+const VOTE_AT_END = /\s*-+\s*(?:see roll call|\d+ yeas to)\b.*$/i
+
 /** The wordings that pass a policy from one bill number to another. */
 const LINEAGE = [
   /^accompanied (by )?[HS]\.?\s?\d/i,
@@ -64,8 +72,28 @@ const LINEAGE = [
   /consolidated with/i,
   /^also based on/i,
   /text of/i,
-  /^see [HS]\.?\s?\d+$/i
+  /^see [HS]\.?\s?\d+$/i,
+  // A whole bill reported by a conference committee. A committee that reports
+  // on part of one ("Reported, in part, by H4000") is another matter.
+  /^reported (by |on )?[HS]\.?\s?\d+\.?$/i
 ]
+
+/** On a conference committee's report, the bill it settles. */
+const REPORT_ON = /^reported on [HS]\.?\s?\d+\.?$/i
+
+/** On a bill that went to conference, the committee's report. */
+const REPORTED_BY = /^reported (?:by )?[HS]\.?\s?\d+\.?$/i
+
+/** A budget's conference committee reports it "in part", though nothing is
+ * left of it to report: "Reported, in part, by H4240" on the bill, "Reported
+ * on a part of H4001" on the report. A joint committee says the same of a
+ * part that really is one, so these count only on a bill that was in
+ * conference (conferenceLine). */
+const PART_REPORTED_BY = /^reported,? \(?in part\)?,? by [HS]\.?\s?\d+\.?$/i
+const PART_REPORT_ON = /^reported on a part of [HS]\.?\s?\d+\.?$/i
+const WENT_TO_CONFERENCE = /committee of conference appointed/i
+const FROM_CONFERENCE =
+  /^reported (?:\(in part\) )?from (?:the|a) committee of conference/i
 
 const BILL_NUMBER = /\b([HS])\.?\s?(\d+)\b/g
 
@@ -74,24 +102,62 @@ const BILL_NUMBER = /\b([HS])\.?\s?(\d+)\b/g
  * action that names none, or that names a bill for another reason.
  */
 export function lineageRefs(action: string): string[] {
-  const text = action.trim()
+  const text = action.trim().replace(VOTE_AT_END, "")
   if (NOT_LINEAGE.test(text) || !LINEAGE.some(l => l.test(text))) return []
-  return Array.from(
+  return numbersIn(text)
+}
+
+const numbersIn = (text: string) =>
+  Array.from(
     new Set(Array.from(text.matchAll(BILL_NUMBER), m => `${m[1]}${m[2]}`))
+  )
+
+/** Whether a line of a bill's history is about a conference committee's report
+ * on "a part" of a budget: the line at `at`, and those before it. */
+const conferenceLine = (actions: string[], at: number) => {
+  const text = actions[at].trim()
+  const said = PART_REPORTED_BY.test(text)
+    ? WENT_TO_CONFERENCE
+    : PART_REPORT_ON.test(text)
+    ? FROM_CONFERENCE
+    : null
+  return (
+    said !== null && actions.slice(0, at).some(line => said.test(line.trim()))
   )
 }
 
-/** Whether a lineage action sends its bill on to the bills it names ("see
- * S2608", "Accompanied S43") rather than naming where it came from ("New
- * draft of S29", "Accompanied by S36"). */
-export const sendsOn = (action: string) =>
-  /\bsee\b/i.test(action) || /^accompanied [HS]\.?\s?\d/i.test(action.trim())
+/** Whether a line on a conference committee's report names the bill it
+ * settles, which the report then carries on. */
+export const reportsOn = (action: string) =>
+  REPORT_ON.test(action.trim()) || PART_REPORT_ON.test(action.trim())
 
-/** Every lineage link a bill's actions make, in the order it took them. */
+/** Whether a lineage action sends its bill on to the bills it names ("see
+ * S2608", "Accompanied S43", "Reported by H5350") rather than naming where it
+ * came from ("New draft of S29", "Accompanied by S36", "Reported on H4206"). */
+export const sendsOn = (action: string) =>
+  /\bsee\b/i.test(action) ||
+  /^accompanied [HS]\.?\s?\d/i.test(action.trim()) ||
+  REPORTED_BY.test(action.trim()) ||
+  PART_REPORTED_BY.test(action.trim())
+
+/** A committee's recommendation of a new draft, and the line that says which
+ * draft the chamber then took. */
+const RECOMMENDED = /^(?:committee )?recommended\b.*\bsubstituting\b.*\bsee\b/i
+const SUBSTITUTED = /^new draft substituted\b.*\bsee\b/i
+
+/** Every lineage link a bill's actions make, in the order it took them.
+ * Where the draft a committee recommended and the one the chamber took have
+ * different numbers, the record's first number is a slip, and the bill went
+ * to the second. */
 export function lineageLinks(bill: ThreadBill): ThreadLink[] {
-  return bill.actions.flatMap(action =>
-    lineageRefs(action)
-      .filter(to => to !== bill.id)
+  const taken = new Set(
+    bill.actions.filter(a => SUBSTITUTED.test(a.trim())).flatMap(lineageRefs)
+  )
+  const slip = (action: string, to: string) =>
+    taken.size > 0 && !taken.has(to) && RECOMMENDED.test(action.trim())
+  return bill.actions.flatMap((action, i) =>
+    (conferenceLine(bill.actions, i) ? numbersIn(action) : lineageRefs(action))
+      .filter(to => to !== bill.id && !slip(action, to))
       .map(
         (to): ThreadLink => ({
           kind: "lineage",
@@ -109,6 +175,23 @@ export const onwardLinks = (bill: ThreadBill): ThreadLink[] =>
   lineageLinks(bill).filter(
     link => link.kind === "lineage" && sendsOn(link.action)
   )
+
+/**
+ * The conference reports among the bills at hand, by the bill each settles.
+ * That bill's own record can be weeks behind its report's, so the report is
+ * followed from its end of the link as well.
+ */
+function reportsAmong(bills: Iterable<ThreadBill>): Map<string, string[]> {
+  const reports = new Map<string, string[]>()
+  for (const bill of bills) {
+    // Few bills of a session are reports, and this is asked of all of them.
+    if (!bill.actions.some(reportsOn)) continue
+    for (const link of lineageLinks(bill))
+      if (link.kind === "lineage" && reportsOn(link.action))
+        reports.set(link.to, [...(reports.get(link.to) ?? []), bill.id])
+  }
+  return reports
+}
 
 /** A study order as its own record titles it: "Study Order", or an order
  * "authorizing the joint committee on … to make an investigation and study".
@@ -170,20 +253,25 @@ export function unknownRefs(
  * that it reaches. */
 export function followLineage(heard: string[], bills: Map<string, ThreadBill>) {
   const orders = studyOrders(bills.values())
+  const reports = reportsAmong(bills.values())
   const links: ThreadLink[] = []
   const reached = new Set(heard)
   const queue = [...heard]
+  const reach = (id: string) => {
+    if (reached.has(id)) return
+    reached.add(id)
+    queue.push(id)
+  }
   for (let next = 0; next < queue.length; next++) {
     const bill = bills.get(queue[next])
     if (!bill || orders.has(bill.id)) continue
     for (const link of lineageLinks(bill)) {
       if (orders.has(link.to)) continue
       links.push(link)
-      if (!reached.has(link.to)) {
-        reached.add(link.to)
-        queue.push(link.to)
-      }
+      reach(link.to)
     }
+    // The report's own record has the link.
+    reports.get(bill.id)?.forEach(reach)
   }
   return { links, reached }
 }
@@ -200,6 +288,7 @@ export function lineageReach(
   linksOf = lineageLinks
 ) {
   const orders = studyOrders(bills.values())
+  const reports = reportsAmong(bills.values())
   const next = new Map<string, string[]>()
   const nextOf = (id: string) => {
     let to = next.get(id)
@@ -207,9 +296,10 @@ export function lineageReach(
       const bill = bills.get(id)
       to =
         bill && !orders.has(id)
-          ? linksOf(bill)
-              .map(link => link.to)
-              .filter(id => !orders.has(id))
+          ? [
+              ...linksOf(bill).map(link => link.to),
+              ...(reports.get(id) ?? [])
+            ].filter(id => !orders.has(id))
           : []
       next.set(id, to)
     }

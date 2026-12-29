@@ -135,9 +135,10 @@ export const ISSUE_STAGES = {
   reported: "advanced", // Out of committee; Advanced by a committee
   passedOne: "passedOne", // Passed one chamber
   passedBoth: "passedBoth", // Passed both; Passed both chambers
-  // Went to a conference committee: said so still, as these pages do not
-  // read whether the committee has since reported.
+  // Went to a conference committee: said so, as MAPLE's copy of the record
+  // can be behind the committee's report.
   conference: "conference",
+  toGovernor: "toGovernor", // Sent to the Governor
   law: "law" // Law; Became law
 } as const
 
@@ -214,7 +215,7 @@ const CONFERENCE =
 const ENGROSSED = /passed to be engrossed|and engrossed\b/i
 const STUDY = /accompanied a study order/i
 const NEW_NUMBER =
-  /accompanied a new draft,?\s*see ([HS]\d+)|new draft substituted[^,]*,?\s*see ([HS]\d+)|amended by substitution of (?:a )?bill[^,]*,?\s*(?:see )?([HS]\d+)|published as amended,?\s*see ([HS]\d+)/i
+  /accompanied a new draft,?\s*see ([HS]\d+)|new draft substituted[^,]*,?\s*see ([HS]\d+)|amended by substitution of (?:a )?bill[^,]*,?\s*(?:see )?([HS]\d+)|published as amended,?\s*see ([HS]\d+)|^reported (?:by )?([HS]\d+)$/i
 const ADVERSE = /ought not to pass|reported adversely/i
 const ON_FILE = /^placed on file/i
 const SESSION_ENDED = /^no further action taken/i
@@ -271,7 +272,7 @@ export function readStep(
   if (moved)
     return {
       key: "continued",
-      bill: (moved[1] ?? moved[2] ?? moved[3] ?? moved[4]).toUpperCase()
+      bill: (moved.slice(1).find(Boolean) as string).toUpperCase()
     }
   if (ADVERSE.test(text)) return { key: "adverse" }
   if (petition && SESSION_ENDED.test(text)) return null

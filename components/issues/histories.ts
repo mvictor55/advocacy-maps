@@ -135,6 +135,62 @@ export async function readHistories(
 export const readTitles = (court: number, ids: string[]) =>
   readHistories(court, ids, ["id", "content.Title"])
 
+/** The bills of a session under one title, each with its history. The record
+ * writes a title now and then with a space or a period after it, so every
+ * title that begins the same is read and the caller compares them. */
+export async function readTitled(
+  court: number,
+  title: string
+): Promise<Map<string, ThreadBill>> {
+  const field = { fieldPath: "content.Title" }
+  const where = (op: string, stringValue: string) => ({
+    fieldFilter: { field, op, value: { stringValue } }
+  })
+  return queryBills(court, {
+    where: {
+      compositeFilter: {
+        op: "AND",
+        filters: [
+          where("GREATER_THAN_OR_EQUAL", title),
+          where("LESS_THAN", `${title}\uf8ff`)
+        ]
+      }
+    },
+    limit: MAX_TITLED
+  })
+}
+
+/** More bills than have one title; a guard, not a limit. */
+const MAX_TITLED = 50
+
+/** The bills of a session a query finds, with the fields threads read. */
+async function queryBills(
+  court: number,
+  query: { where: object; limit: number }
+): Promise<Map<string, ThreadBill>> {
+  const { url } = database()
+  const res = await fetch(`${url}/generalCourts/${court}:runQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "bills" }],
+        select: { fields: FIELDS.map(fieldPath => ({ fieldPath })) },
+        ...query
+      }
+    })
+  })
+  if (!res.ok) throw Error(`Finding bills: ${res.status}`)
+  const answers = (await res.json()) as { document?: RestDocument }[]
+  return new Map(
+    answers.flatMap(({ document }) => {
+      if (!document) return []
+      const bill = toThreadBill(document)
+      return [[bill.id, bill] as const]
+    })
+  )
+}
+
 /** More bills than a committee is sent in a session; a guard, not a limit. */
 const MAX_IN_COMMITTEE = 2000
 
@@ -149,38 +205,20 @@ export async function readInCommittee(
   committees: readonly string[]
 ): Promise<Map<string, ThreadBill>> {
   if (committees.length === 0) return new Map()
-  const { url } = database()
-  const res = await fetch(`${url}/generalCourts/${court}:runQuery`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      structuredQuery: {
-        from: [{ collectionId: "bills" }],
-        where: {
-          fieldFilter: {
-            field: { fieldPath: "currentCommittee.id" },
-            op: "IN",
-            value: {
-              arrayValue: {
-                values: committees.map(code => ({ stringValue: code }))
-              }
-            }
+  return queryBills(court, {
+    where: {
+      fieldFilter: {
+        field: { fieldPath: "currentCommittee.id" },
+        op: "IN",
+        value: {
+          arrayValue: {
+            values: committees.map(code => ({ stringValue: code }))
           }
-        },
-        select: { fields: FIELDS.map(fieldPath => ({ fieldPath })) },
-        limit: MAX_IN_COMMITTEE
+        }
       }
-    })
+    },
+    limit: MAX_IN_COMMITTEE
   })
-  if (!res.ok) throw Error(`Reading bills in committee: ${res.status}`)
-  const answers = (await res.json()) as { document?: RestDocument }[]
-  return new Map(
-    answers.flatMap(({ document }) => {
-      if (!document) return []
-      const bill = toThreadBill(document)
-      return [[bill.id, bill] as const]
-    })
-  )
 }
 
 /**

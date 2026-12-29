@@ -28,7 +28,9 @@ describe("readAction", () => {
   it.each([
     ["Accompanied S857", "S857"],
     ["Accompanied a new draft, see H5385", "H5385"],
-    ["New draft substituted, see S3116", "S3116"]
+    ["New draft substituted, see S3116", "S3116"],
+    ["Reported by H5350", "H5350"],
+    ["Reported S3315", "S3315"]
   ])("reads %j as continued in %s", (action, continuedIn) => {
     expect(readAction(action)).toEqual({ outcome: "continued", continuedIn })
   })

@@ -22,6 +22,7 @@ import { DatedAction, JourneyStep, journeyOf } from "./journey"
 import { LineageChart, lineageChartOf } from "./lineageChart"
 import {
   HearingPageProps,
+  ListedAs,
   readAgenda,
   testimonyOn,
   ThreadView
@@ -112,6 +113,7 @@ const STAGE_ORDER: Stage[] = [
   "passedOne",
   "passedBoth",
   "conference",
+  "toGovernor",
   "law"
 ]
 
@@ -190,6 +192,8 @@ type Placed = {
     billId: string
     part: PartId
     siblings: Proposal[]
+    /** Its numbers and the bill that carries it, as the issue lists it. */
+    as: ListedAs
   } | null
 }
 
@@ -250,6 +254,7 @@ export async function findProposal(
       eventId: hearingId,
       billId: found.id,
       part,
+      as: { id: found.id, numbers: found.numbers, billId: found.billId },
       siblings: proposals!.filter(
         p => p !== found && p.under?.issue === key && p.under.part === part
       )
@@ -327,7 +332,8 @@ export async function loadThreadAt(
   if (!at || threadHref(court, issueId, asked, billId) !== href)
     return { moved: href }
   const page = await loadThreadPage(court, issueId, at.eventId, at.billId, {
-    sorted: true
+    sorted: true,
+    as: at.as
   })
   if (!page || "moved" in page) return null
   return {
@@ -362,16 +368,17 @@ export async function loadThreadAt(
  * a thread asked for by another of its bills comes back as `{ moved }`, the
  * id to send the reader to; so does one that belongs to another issue, with
  * that issue (`home`). Null where the hearing isn't the issue's, unless the
- * bill was `sorted` under it, or no thread of the hearing has the bill.
+ * bill was `sorted` under it, or no thread of the hearing has the bill. `as`
+ * is the proposal as its issue lists it (loadHearing.ts).
  */
 export async function loadThreadPage(
   court: number,
   issueId: string,
   eventId: number,
   billId: string,
-  { sorted = false }: { sorted?: boolean } = {}
+  { sorted = false, as }: { sorted?: boolean; as?: ListedAs } = {}
 ): Promise<ThreadPageProps | { moved: string; home?: IssueKey } | null> {
-  const read = await readAgenda(court, issueId, eventId, sorted)
+  const read = await readAgenda(court, issueId, eventId, sorted, as)
   if (!read) return null
   const thread = read.threads.find(
     t => t.heard.includes(billId) || t.later.includes(billId)

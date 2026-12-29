@@ -189,6 +189,9 @@ test("the bill an action hands a bill on to", () => {
   expect(replacementIn("New draft substituted, see S2561")).toBe("S2561")
   expect(replacementIn("Reprinted, as amended, see S2581")).toBe("S2581")
   expect(replacementIn("Accompanied S2619")).toBe("S2619")
+  expect(replacementIn("Reported by H5350")).toBe("H5350")
+  expect(replacementIn("Reported S3315")).toBe("S3315")
+  expect(replacementIn("Reported on H4206")).toBeNull()
   // H.4746 is the new draft of these, not handed on to them.
   expect(
     replacementIn("New draft of H78, H80, H86, H96, H103 and H104")

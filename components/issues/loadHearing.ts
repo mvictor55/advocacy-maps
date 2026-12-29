@@ -19,6 +19,7 @@ import {
 } from "./testimony"
 import {
   deriveThreads,
+  lineageLinks,
   Thread,
   ThreadBill,
   ThreadLink,
@@ -122,6 +123,42 @@ async function followLineage(court: number, heard: ThreadBill[]) {
   return later
 }
 
+/** A proposal as its issue lists it (proposals.ts): every number it has, and
+ * the bill that carries it. */
+export type ListedAs = Pick<Proposal, "id" | "numbers" | "billId">
+
+/**
+ * A hearing's thread with the numbers its proposal has beyond the hearing. An
+ * issue lists a proposal with bills no hearing heard, filed under its title,
+ * and with those of other hearings; its own page says the same of it. Any
+ * other thread is left as it is.
+ */
+export function withListed(
+  thread: Thread,
+  { id, numbers, billId }: ListedAs,
+  bills: Map<string, ThreadBill>
+): Thread {
+  const own = new Set([...thread.heard, ...thread.later])
+  if (!own.has(id)) return thread
+  const more = numbers.filter(number => !own.has(number))
+  const all = new Set([...own, ...more])
+  const title = (id: string) =>
+    (bills.get(id)?.title ?? "").replace(/\W+/g, " ").trim().toLowerCase()
+  const links = more.flatMap((number): ThreadLink[] => {
+    const bill = bills.get(number)
+    const named = bill ? lineageLinks(bill).filter(l => all.has(l.to)) : []
+    if (named.length > 0) return named
+    const same = [...own].find(id => title(id) && title(id) === title(number))
+    return same ? [{ kind: "title", from: same, to: number }] : []
+  })
+  return {
+    ...thread,
+    later: [...thread.later, ...more],
+    links: [...thread.links, ...links],
+    carriedBy: all.has(billId) ? billId : thread.carriedBy
+  }
+}
+
 /** Whether an issue has a hearing among its sub-issues: written there by
  * hand, or held by one of a catalog issue's committees. */
 export function issueOfHearing(
@@ -175,13 +212,15 @@ export type AgendaRead = {
  * the bills those lead to. Null where MAPLE has no record of the hearing, it
  * was another session's or the issue doesn't have it. `sorted` asks for it as
  * the hearing of a bill sorted under the issue, which any committee can have
- * held.
+ * held. `as` is a proposal as its issue lists it, whose thread here is to have
+ * the same numbers and be carried by the same bill (withListed).
  */
 export async function readAgenda(
   court: number,
   issueId: string,
   eventId: number,
-  sorted = false
+  sorted = false,
+  as?: ListedAs
 ): Promise<AgendaRead | null> {
   const hearingId = `hearing-${eventId}`
   const doc = (await loadDoc(`events/${hearingId}`)) as HearingDoc | undefined
@@ -203,6 +242,15 @@ export async function readAgenda(
   const docs = await Promise.all(entries.map(e => getBill(e.court, e.id)))
   const heard = entries.map((e, i) => threadBill(e.id, e.title, docs[i]))
   const later = await followLineage(court, heard)
+  const onAgenda = new Set(entries.map(e => e.id))
+  const listedToo = (as?.numbers ?? []).filter(
+    id => !onAgenda.has(id) && !later.has(id)
+  )
+  const read = await Promise.all(listedToo.map(id => getBill(court, id)))
+  listedToo.forEach((id, i) => {
+    const bill = read[i]
+    if (bill) later.set(id, bill)
+  })
 
   const views = new Map<string, IssueBill>(
     entries.map((e, i) => [e.id, billView(e, docs[i])])
@@ -228,7 +276,9 @@ export async function readAgenda(
   )
   await addBallotRecords(court, [...heard, ...followed])
   const bills = new Map([...heard, ...followed].map(b => [b.id, b]))
-  const threads = deriveThreads(heard, followed)
+  const threads = deriveThreads(heard, followed).map(thread =>
+    as ? withListed(thread, as, bills) : thread
+  )
 
   const historyOf = (id: string): StageAction[] =>
     (billOf(id)?.history ?? []).map(h => ({

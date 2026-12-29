@@ -39,6 +39,9 @@ export function readAction(action: string): ActionReading {
     return { ...none, outcome: "adverse" }
   if (/reported favorably|ought to pass/i.test(action))
     return { ...none, outcome: "advanced" }
+  // A conference committee's report is a bill of its own.
+  const report = /^reported (?:by )?([HS]\d+)\.?$/i.exec(action.trim())
+  if (report) return { outcome: "continued", continuedIn: report[1] }
   if (/^accompanied\b|new draft substituted/i.test(action))
     return {
       outcome: "continued",

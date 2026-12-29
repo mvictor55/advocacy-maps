@@ -156,6 +156,7 @@ describe("what each page's own states are called", () => {
       passedOne: "passedOne",
       passedBoth: "passedBoth",
       conference: "conference",
+      toGovernor: "toGovernor",
       law: "law"
     })
     expect(ISSUE_OUTCOMES).toEqual({
@@ -219,6 +220,7 @@ describe("readStep, for one line of a bill's history", () => {
     ],
     ["Accompanied a study order, see H9000", "Sent to study"],
     ["Accompanied a new draft, see H4746", "Continues as H.4746"],
+    ["Reported by H5350", "Continues as H.5350"],
     [
       "Bill reported favorably by committee and referred to the committee on House Ways and Means",
       "Advanced by a committee"

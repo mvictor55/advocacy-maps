@@ -1605,10 +1605,13 @@ export type GeneralLawsSection = NonNullable<
 /**
  * The bill an action hands a bill on to: "Accompanied a new draft, see S2549",
  * "New draft substituted, see S2561", "Reprinted, as amended, see S2581",
- * "Accompanied S2619". Null when the action names none.
+ * "Accompanied S2619", or a conference committee's report, "Reported by
+ * H5350". Null when the action names none.
  */
 export function replacementIn(action: string): string | null {
-  const m = action.match(/\b(?:see|accompanied)\s+([HS]\d{1,5})\b/i)
+  const m =
+    action.match(/\b(?:see|accompanied)\s+([HS]\d{1,5})\b/i) ??
+    action.trim().match(/^reported\s+(?:by\s+)?([HS]\d{1,5})$/i)
   return m ? m[1].toUpperCase() : null
 }
 
