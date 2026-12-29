@@ -1,5 +1,6 @@
 import { UiState } from "instantsearch.js"
 import QueryString from "qs"
+import { issueValue, readIssueValue } from "functions/src/shared"
 
 export const searchStateToUrl = (createUrlArgs: {
   location: Location
@@ -22,6 +23,34 @@ export const searchStateToUrl = (createUrlArgs: {
 
   return query ? `${base}?${query}` : base
 }
+
+/** The field of the bill index that holds a bill's issues
+ * (functions/src/bills/search.ts). */
+export const ISSUES_FIELD = "issues"
+
+/** A search's address with the issues it names as they are now. An issue can
+ * be closed, or a part of one moved to another, after a link was shared. */
+export const withIssuesNow = (state: UiState): UiState =>
+  Object.fromEntries(
+    Object.entries(state).map(([index, ui]) => {
+      const chosen = ui?.refinementList?.[ISSUES_FIELD]
+      if (!Array.isArray(chosen)) return [index, ui]
+      const now = chosen.map(value => {
+        const read = readIssueValue(value)
+        return read ? issueValue(read) : value
+      })
+      return [
+        index,
+        {
+          ...ui,
+          refinementList: {
+            ...ui.refinementList,
+            [ISSUES_FIELD]: [...new Set(now)]
+          }
+        }
+      ]
+    })
+  )
 
 export const pathToSearchState = (parseUrlArgs: {
   location: Location

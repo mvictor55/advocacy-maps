@@ -1,7 +1,7 @@
 import type { IssueName } from "./subIssues"
 
 /**
- * The parts of the 29 issues, by the names readers see. What each one covers
+ * The parts of the 27 issues, by the names readers see. What each one covers
  * is in subIssueCovers.ts, by the same numbers.
  *
  * The names and descriptions are drafts, written with AI, for MAPLE to
@@ -62,7 +62,7 @@ export const SUB_ISSUE_LIST: Readonly<
   "public-health": [
     { id: 5211, name: "Vaccines" },
     { id: 5268, name: "Abortion and reproductive care" },
-    { id: 5111, name: "End-of-life choices and care" },
+    { id: 5111, name: "End-of-life care" },
     { id: 1000010, name: "Pregnancy, newborns and women's health" },
     { id: 5288, name: "Tobacco, vaping and kratom" },
     { id: 5390, name: "Hospitals and clinics" },
@@ -79,6 +79,15 @@ export const SUB_ISSUE_LIST: Readonly<
   ],
   "health-costs": [
     { id: 1000017, name: "Medical bills and debt" },
+    { id: 5146, name: "Health plans and premiums" },
+    { id: 5402, name: "Treatments health insurance must cover" },
+    { id: 5283, name: "Insurance approvals and denials" },
+    { id: 5213, name: "Prescription drug costs and coverage" },
+    { id: 1000069, name: "Pharmacy benefit managers and drug discounts" },
+    { id: 5352, name: "Mental health and addiction coverage" },
+    { id: 1000071, name: "Pregnancy and fertility coverage" },
+    { id: 1000072, name: "Dental insurance" },
+    { id: 1000070, name: "How insurers pay doctors and clinics" },
     { id: 5264, name: "Care that MassHealth covers" },
     { id: 5265, name: "Who qualifies for MassHealth" },
     { id: 5267, name: "What MassHealth pays providers" },
@@ -211,7 +220,9 @@ export const SUB_ISSUE_LIST: Readonly<
     { id: 1000044, name: "Solving crimes and finding missing people" },
     { id: 1000045, name: "Sex offender registry" },
     { id: 5205, name: "Fire safety and fire departments" },
-    { id: 1000046, name: "Building and equipment safety" }
+    { id: 1000046, name: "Building and equipment safety" },
+    { id: 5383, name: "Emergency and disaster preparedness" },
+    { id: 1000057, name: "911 and emergency response" }
   ],
   "state-government": [
     { id: 5246, name: "Public records and open meetings" },
@@ -250,10 +261,6 @@ export const SUB_ISSUE_LIST: Readonly<
     { id: 1000056, name: "Pay and leave for public employees" },
     { id: 5163, name: "Bills about one employee or department", apart: true }
   ],
-  emergencies: [
-    { id: 5383, name: "Emergency and disaster preparedness" },
-    { id: 1000057, name: "911 and emergency response" }
-  ],
   jobs: [
     { id: 1000058, name: "Minimum wage, overtime and hours" },
     { id: 1000059, name: "Paid leave and time off" },
@@ -287,11 +294,13 @@ export const SUB_ISSUE_LIST: Readonly<
     { id: 5274, name: "Internet, phone and cable service" }
   ],
   economy: [
-    { id: 5461, name: "Casinos, sports betting and the lottery" },
-    { id: 5237, name: "Horse racing" },
-    { id: 5387, name: "Growth in cities, towns and regions" },
+    { id: 5284, name: "Help for small businesses" },
     { id: 1000067, name: "New industries and jobs" },
-    { id: 5199, name: "Setting up and owning a company" }
+    { id: 5199, name: "Setting up and owning a company" },
+    { id: 1000075, name: "Downtowns, main streets and neighborhoods" },
+    { id: 5387, name: "Growth in cities, towns and regions" },
+    { id: 5461, name: "Casinos, sports betting and the lottery" },
+    { id: 5237, name: "Horse racing" }
   ],
   consumers: [
     { id: 5171, name: "Alcohol sales rules" },
@@ -304,15 +313,6 @@ export const SUB_ISSUE_LIST: Readonly<
     { id: 5282, name: "Real estate agents and property sales" }
   ],
   insurance: [
-    { id: 5402, name: "Treatments health insurance must cover" },
-    { id: 5146, name: "Health plans and premiums" },
-    { id: 5213, name: "Prescription drug costs and coverage" },
-    { id: 1000069, name: "Pharmacy benefit managers and drug discounts" },
-    { id: 5352, name: "Mental health and addiction coverage" },
-    { id: 5283, name: "Insurance approvals and denials" },
-    { id: 1000070, name: "How insurers pay doctors and clinics" },
-    { id: 1000071, name: "Pregnancy and fertility coverage" },
-    { id: 1000072, name: "Dental insurance" },
     { id: 5187, name: "Auto insurance" },
     { id: 5372, name: "Home, property and flood insurance" },
     { id: 5457, name: "Life, disability and other insurance" },
@@ -326,9 +326,5 @@ export const SUB_ISSUE_LIST: Readonly<
     { id: 5165, name: "Cannabis safety, labels and advertising" },
     { id: 1000074, name: "Medical cannabis" },
     { id: 5292, name: "Cannabis equity and workers" }
-  ],
-  "small-business": [
-    { id: 5284, name: "Help for small businesses" },
-    { id: 1000075, name: "Downtowns, main streets and neighborhoods" }
   ]
 }

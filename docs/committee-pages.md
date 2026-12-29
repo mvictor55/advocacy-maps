@@ -7,7 +7,7 @@ development and off in test and production. While it is off, a committee's name
 on a bill's or a hearing's page opens malegislature.gov, and on a legislator's
 page it is plain text.
 
-27 of the 29 issues are one committee's subject, so a committee's page does not
+23 of the 27 issues are one committee's subject, so a committee's page does not
 repeat its issue's page: it links to it first, and holds what that page does
 not, which is who is on the committee, its hearings, all its bills in one list,
 and how it has voted. MAPLE is a neutral platform. The pages compare no

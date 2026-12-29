@@ -299,12 +299,16 @@ the record alone:
 - **Lineage.** An action in a bill's history that names another bill as its
   new draft, its substitute, the bill it accompanied or the text it became,
   such as "Accompanied a new draft, see H4746" or "New draft of S29, S33 and
-  S45". The loader follows these on to bills that were not on the agenda, up
+  S45". So does a conference committee's report, which gets a number of its
+  own: "Reported by H5350", "Reported S3315". The loader follows these on to bills that were not on the agenda, up
   to five steps and forty bills.
 - **Title.** Two bills on the agenda filed under the same title, as
   `grouping.ts` already matches them.
 
-Bills joined by either, through any chain, are one thread. A thread has no
+Bills joined by either, through any chain, are one thread. So are two that the
+record leads from one to the other, where the second got further. A thread is
+shown as far along as the furthest of all its bill numbers
+(`conferenceReports.test.ts` holds five laws of 2026 to that). A thread has no
 name of its own; it shows the title of the bill that carries it now, which is
 the bill no action sends on to another and, of those, the one acted on most
 recently. The page lists the reason for every link.
@@ -319,6 +323,8 @@ What is left out on purpose:
   sending that bill to "a study order", or by its own title.
 - Nor is "Reported on a part of", which ties a bill only to a larger one, or
   a pointer to a report, a message or a vote.
+- Where a history recommends one new draft and then says another was
+  substituted, only the second counts. The first is a clerk's slip.
 - Nothing is joined by subject. Two bills on one subject that the record does
   not connect stay apart.
 
@@ -501,11 +507,11 @@ morning. Old links to it lead to its new place.
 - **A bill on no list** goes where its proposal does, so a new draft needs no
   line. One whose proposal is on no list either is not sorted.
 - **`194/proposals.txt`** is what the tests check against: which bill numbers were
-  one proposal on December 28, 2026.
+  one proposal on December 29, 2026.
 
 #### A bill belongs to its subject, not its committee
 
-Of the 5,888 proposals sorted, 1,287 were heard only by another issue's
+Of the 5,842 proposals sorted, 1,417 were heard only by another issue's
 committee. Each has one home all the same (`placeOf` in `subIssues.ts`), and its
 page and what followers of a part are told go by that. The search filter finds
 it under each issue that lists it.
@@ -556,14 +562,15 @@ a law that many bills would change, such as the MBTA Communities law
 tenants". The same goes for every issue. Every older address still leads somewhere (`partMoved` in
 `catalog.ts`, `loadThreadAt` in `loadThread.ts`):
 
-| Older address                        | Leads to                                     |
-| ------------------------------------ | -------------------------------------------- |
-| A hearing whose number a part kept   | The part with that number                    |
-| Any other hearing                    | MAPLE's page of the hearing, `/hearing/5131` |
-| A part, under the wrong issue        | Its one page                                 |
-| A proposal under any hearing or part | Its one page, under the part it is in        |
-| A proposal that has left the issue   | Its one page, under the issue it is in now   |
-| A number that is nothing now         | The issue's page                             |
+| Older address                         | Leads to                                       |
+| ------------------------------------- | ---------------------------------------------- |
+| A hearing whose number a part kept    | The part with that number                      |
+| Any other hearing                     | MAPLE's page of the hearing, `/hearing/5131`   |
+| A part, under the wrong issue         | Its one page                                   |
+| An issue that was closed, or below it | The same place under the issue that took it in |
+| A proposal under any hearing or part  | Its one page, under the part it is in          |
+| A proposal that has left the issue    | Its one page, under the issue it is in now     |
+| A number that is nothing now          | The issue's page                               |
 
 What a hearing's page under an issue offered is in these places now:
 
@@ -583,7 +590,7 @@ What a hearing's page under an issue offered is in these places now:
   be sent bills on something else.
 - **How many it places.** Housing was tried on the 193rd's bills before the other
   issues were sorted: of its 166, titles placed 104. Of 40 of those read one by
-  one, all 40 were in the right place. It has not been tried for the other 28.
+  one, all 40 were in the right place. It has not been tried for the others.
 - **For whoever sorts the rest**, a script lists an issue's unsorted bills, each
   with a place to consider and why. It only reads:
 
@@ -602,13 +609,32 @@ What a hearing's page under an issue offered is in these places now:
 - **The session after:** move `PRIOR_COURT` on, once the 195th's bills are sorted.
   Until someone does, the 196th's are placed by the 194th's titles.
 
-#### Adding and closing one
+#### Adding, moving and closing one
 
 - **Adding:** an entry in `subIssueList.ts` with a number no other has, and a line
   in `subIssueCovers.ts`.
 - **Closing:** delete both, and sort its bills elsewhere. Its followers are
   told in their newsfeed and email by the next morning, and its page leads to
   its issue. Nothing closes by itself; one with no bills says so.
+- **Moving to another issue:** change its `issue` in `subIssueList.ts`, and move its
+  lines to that issue's list in `sortedBills`. Keep its number: people follow it
+  by that, so they go on following it. Then add the number to `MOVED_PARTS`
+  (`issues.ts`), so that saved searches find it.
+
+#### Closing an issue
+
+The issue of small businesses joined Economy and small business in December 2026,
+and Emergency preparedness joined Public safety. To close another:
+
+1. Move its parts as above. Delete its list, and run `yarn index-sorted-bills`.
+2. Take it out of `ISSUES` (`issues.ts`), and add it to `CLOSED_ISSUES` with the
+   issue that takes it in. Old links, saved searches and legislators' saved
+   priorities then lead there. Never use its key again.
+3. Give its committee to the other issue (`ISSUE_COMMITTEES` in `subIssues.ts`).
+4. Take its name and line out of `issues.json` and `getStarted.json`, and rewrite
+   the other issue's line.
+5. Raise the number that starts the version in `issuePlaces.ts`, so that the search
+   index is built again.
 
 ### Following
 
@@ -775,7 +801,7 @@ In development:
    The first writes nothing and says how many bills it would write; the second
    writes them, in a minute or two. On December 28, 2026 the 194th session had
    9,072 bills: 8,638 under an issue and 434 under none. That was before the
-   other 28 issues were sorted, which adds some that had no committee. Numbers far from these mean something is wrong. Run the first
+   other issues were sorted, which adds some that had no committee. Numbers far from these mean something is wrong. Run the first
    again after: it should say 0.
 
 3. **Give the index ten minutes** to take the changes, a bill at a time.

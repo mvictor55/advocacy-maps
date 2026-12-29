@@ -2,6 +2,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import { movedWithIssue } from "components/issues/address"
 import { IssueOutlineRead, loadIssueOutline } from "components/issues/catalog"
 import { catalogIssueHead, writtenIssueHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
@@ -65,6 +66,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   if (!query.success) return { notFound: true }
 
   const { court, id } = query.data
+  const closed = movedWithIssue(court, id, ctx.resolvedUrl)
+  if (closed) return { redirect: { destination: closed, permanent: false } }
   const [page, translations] = await Promise.all([
     loadIssuePage(court, id),
     serverSideTranslations(locale, [

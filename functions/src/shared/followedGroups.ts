@@ -1,5 +1,5 @@
 import { plainName } from "./hearingNames"
-import { goesBySubIssues } from "./subIssues"
+import { goesBySubIssues, subIssueOf } from "./subIssues"
 
 /**
  * What a reader follows that stands for many bills: a proposal (a thread), a
@@ -132,7 +132,11 @@ export function groupPath(group: GroupRecord) {
       thread.hearingId,
       thread.billId
     )
-  if (subIssueLookup)
-    return `/issues/${subIssueLookup.court}/${subIssueLookup.issueId}/${subIssueLookup.subIssueId}`
+  if (subIssueLookup) {
+    const { court, issueId, subIssueId } = subIssueLookup
+    return `/issues/${court}/${
+      subIssueOf(subIssueId)?.issue ?? issueId
+    }/${subIssueId}`
+  }
   return hearingLookup ? followedHearingPath(hearingLookup) : "/issues"
 }

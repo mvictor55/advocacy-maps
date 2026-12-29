@@ -95,7 +95,16 @@ export async function loadCompareAt(
       toId
     )
   }
-  const at = found?.page
+  if (!found) {
+    // One moved to another issue since the link was shared.
+    const home = await homeOf(court, { id: thread, title: "" }).catch(
+      () => null
+    )
+    return home && home !== issueId
+      ? loadCompareAt(court, home, segment, thread, fromId, toId)
+      : null
+  }
+  const at = found.page
   if (!at) return null
   const page = await loadComparePage(
     court,

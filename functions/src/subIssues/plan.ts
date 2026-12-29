@@ -105,6 +105,8 @@ export function planFollower(
       news: { ...news("closed", lookup), billCount: record.billIds.length }
     }
 
+  // Its name and its issue may have changed since they followed it.
+  const now = { ...lookup, name: subIssue.name, issueId: subIssue.issue }
   const known = new Set(record.billIds)
   const gained = placed.filter(bill => !known.has(bill.id))
   if (gained.length === 0 && !carried) return null
@@ -116,15 +118,15 @@ export function planFollower(
   return {
     record: {
       ...record,
-      subIssueLookup: { ...lookup, name: subIssue.name },
+      subIssueLookup: now,
       billIds: [...record.billIds, ...gained.map(bill => bill.id)],
       added: [...record.added, ...follow.map(f => f.billId)]
     },
     follow,
     news: carried
-      ? news("carried", { ...lookup, name: subIssue.name }, gained)
+      ? news("carried", now, gained)
       : fresh.length > 0
-      ? news("added", { ...lookup, name: subIssue.name }, fresh)
+      ? news("added", now, fresh)
       : null
   }
 }

@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/colleges.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 64
-here, with 127 bill numbers. 13 were heard by another issue's committee, and 1 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 63
+here, with 127 bill numbers. 13 were heard by another issue's committee.
 
 ## The 9 that could go in more than one place
 
@@ -20,7 +20,7 @@ here, with 127 bill numbers. 13 were heard by another issue's committee, and 1 h
 | S.931                | An Act to establish a master of library science assistance program                                             | College tuition and financial aid     | Libraries (Arts, culture and tourism)                                              | pays tuition for working librarians                        |
 | H.1465               | An Act relative to establishing a tuition free program for teachers and paraprofessionals                      | College tuition and financial aid     | Teachers and school staff (Schools)                                                | free tuition for working teachers                          |
 | S.459                | An Act to expand dual enrollment for high school students in Gateway Cities                                    | Admissions and college credit         | College tuition and financial aid                                                  | college courses in high school, but the bill pays for them |
-| H.1445               | An Act relative to establishing institutional public private partnerships                                      | College buildings, staff and finances | New industries and jobs (Economy and business)                                     | a study of deals between public colleges and companies     |
+| H.1445               | An Act relative to establishing institutional public private partnerships                                      | College buildings, staff and finances | New industries and jobs (Economy and small business)                               | a study of deals between public colleges and companies     |
 
 ## College tuition and financial aid
 
@@ -92,23 +92,22 @@ here, with 127 bill numbers. 13 were heard by another issue's committee, and 1 h
 
 ## Campus life, health and safety
 
-11 proposals. Students' wellbeing at college: sexual misconduct, hunger, housing for students in recovery, overdose and vaccine rules, study abroad, campus police, hostile treatment, student records and college athletes' rights.
+10 proposals. Students' wellbeing at college: sexual misconduct, hunger, housing for students in recovery, overdose and vaccine rules, study abroad, campus police, hostile treatment, student records and college athletes' rights.
 
 **Not here:** School police and safety before college (Schools). Pensions of campus police (Public employees and pensions).
 
-| Bills                 | Title                                                                            | Committee's subject           |
-| --------------------- | -------------------------------------------------------------------------------- | ----------------------------- |
-| H.1437                | An Act relative to transcript notations                                          | Colleges and universities     |
-| H.1451, H.4653, S.947 | An Act protecting public higher education student information                    | Colleges and universities     |
-| H.1462, H.4882, S.951 | An Act to support college students in recovery                                   | Colleges and universities     |
-| H.1466, H.4408        | An Act establishing the hunger free campus initiative                            | Colleges and universities     |
-| H.1930                | An Act empowering student-athletes through NIL rights                            | Courts and the justice system |
-| H.4113                | An Act relative to addressing higher education sexual misconduct                 | Colleges and universities     |
-| S.926, S.2881         | An Act protecting students abroad                                                | Colleges and universities     |
-| S.939, S.2535         | An Act establishing the hunger-free campus initiative                            | Colleges and universities     |
-| S.954                 | An Act relative to opioid overdose prevention in college housing                 | Colleges and universities     |
-| S.2068                | An Act addressing hostile learning environments at higher education institutions | Taxes                         |
-| S.2756                | An Act to support college students in recovery                                   | None named                    |
+| Bills                         | Title                                                                            | Committee's subject           |
+| ----------------------------- | -------------------------------------------------------------------------------- | ----------------------------- |
+| H.1437                        | An Act relative to transcript notations                                          | Colleges and universities     |
+| H.1451, H.4653, S.947         | An Act protecting public higher education student information                    | Colleges and universities     |
+| H.1462, H.4882, S.951, S.2756 | An Act to support college students in recovery                                   | Colleges and universities     |
+| H.1466, H.4408                | An Act establishing the hunger free campus initiative                            | Colleges and universities     |
+| H.1930                        | An Act empowering student-athletes through NIL rights                            | Courts and the justice system |
+| H.4113                        | An Act relative to addressing higher education sexual misconduct                 | Colleges and universities     |
+| S.926, S.2881                 | An Act protecting students abroad                                                | Colleges and universities     |
+| S.939, S.2535                 | An Act establishing the hunger-free campus initiative                            | Colleges and universities     |
+| S.954                         | An Act relative to opioid overdose prevention in college housing                 | Colleges and universities     |
+| S.2068                        | An Act addressing hostile learning environments at higher education institutions | Taxes                         |
 
 ## College buildings, staff and finances
 

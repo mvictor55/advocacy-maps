@@ -1347,6 +1347,12 @@ describe("GuidedSignUp", () => {
     ).toBeInTheDocument()
   })
 
+  it("opens a link to an issue closed since on the one that took it in", () => {
+    address({ step: "topic", topic: "work", issue: "small-business" })
+    render(<GuidedSignUp />)
+    expect(screen.getAllByText(/issues\.economy/).length).toBeGreaterThan(0)
+  })
+
   it("opens on the welcome when the address names no step it knows", () => {
     address({ step: "nowhere", topic: "weather" })
     render(<GuidedSignUp />)

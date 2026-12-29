@@ -239,6 +239,24 @@ describe("updateFollowers", () => {
       expect(followed()).toEqual([rent.id])
     })
 
+    it("keeps the followers of a part that was moved, with its bills", async () => {
+      // Followed as one of Insurance and banking's, and of an issue closed.
+      const [moved, joined] = [5402, 5383].map(
+        part => readLists(194).find(({ place }) => place?.part === part)!
+      )
+      filed(moved)
+      filed(joined)
+      follow(194, 5402, "insurance")
+      follow(194, 5383, "emergencies")
+      await updateFollowers(194)
+      expect(followed().sort()).toEqual([joined.id, moved.id].sort())
+      const lookup = (id: number) =>
+        mockStore.get(`${subs("u1")}/sub-issue-194-${id}`).subIssueLookup
+      expect(lookup(5402)).toMatchObject({ issueId: "health-costs" })
+      expect(lookup(5383)).toMatchObject({ issueId: "public-safety" })
+      expect(feed("u1").map(n => n.change)).toEqual(["added", "added"])
+    })
+
     it("never follows bills that have only their kind in common, even for a made-up record", async () => {
       // The bills that fit no part of housing, and those about one named
       // public employee.

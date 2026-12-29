@@ -78,8 +78,8 @@ export const ISSUES = [
     key: "health-costs",
     topic: "health",
     committees: ISSUE_COMMITTEES["health-costs"],
-    // What health insurance costs and covers.
-    seeAlso: [5146, 5402, 5213, 5283]
+    // The insurance of state and town workers.
+    seeAlso: [5206]
   },
   {
     key: "mental-health",
@@ -154,11 +154,6 @@ export const ISSUES = [
     topic: "democracy",
     committees: ISSUE_COMMITTEES["public-employees"]
   },
-  {
-    key: "emergencies",
-    topic: "democracy",
-    committees: ISSUE_COMMITTEES.emergencies
-  },
   // Work, Money, Business & Tech
   { key: "jobs", topic: "work", committees: ISSUE_COMMITTEES.jobs },
   {
@@ -176,17 +171,18 @@ export const ISSUES = [
   },
   { key: "economy", topic: "work", committees: ISSUE_COMMITTEES.economy },
   { key: "consumers", topic: "work", committees: ISSUE_COMMITTEES.consumers },
-  { key: "insurance", topic: "work", committees: ISSUE_COMMITTEES.insurance },
+  {
+    key: "insurance",
+    topic: "work",
+    committees: ISSUE_COMMITTEES.insurance,
+    // Health insurance.
+    seeAlso: [5146, 5402, 5213]
+  },
   {
     key: "cannabis",
     topic: "work",
     committees: ISSUE_COMMITTEES.cannabis,
     also: [5602]
-  },
-  {
-    key: "small-business",
-    topic: "work",
-    committees: ISSUE_COMMITTEES["small-business"]
   }
 ] as const satisfies readonly Issue[]
 
@@ -194,6 +190,33 @@ export type IssueKey = (typeof ISSUES)[number]["key"]
 
 export const isIssue = (value: unknown): value is IssueKey =>
   ISSUES.some(issue => issue.key === value)
+
+/** Issues that were closed, and the one that has the parts of each now. Their
+ * keys are in links people have shared, in searches they saved and in what a
+ * legislator's page names, so a key is never used again for another issue. */
+export const CLOSED_ISSUES: Readonly<Record<string, IssueKey>> = {
+  emergencies: "public-safety",
+  "small-business": "economy"
+}
+
+/** Parts that were moved out of an issue that stays: the issue each was in, by
+ * the part's number. Places and links saved before name it there. */
+export const MOVED_PARTS: Readonly<Record<number, IssueKey>> = {
+  // Private health insurance, to Health care costs and insurance.
+  5146: "insurance",
+  5213: "insurance",
+  5283: "insurance",
+  5352: "insurance",
+  5402: "insurance",
+  1000069: "insurance",
+  1000070: "insurance",
+  1000071: "insurance",
+  1000072: "insurance"
+}
+
+/** The issue a key names, or named when it was kept; null for any other. */
+export const issueNow = (key: unknown): IssueKey | null =>
+  isIssue(key) ? key : (typeof key === "string" && CLOSED_ISSUES[key]) || null
 
 /** The issue of a key. */
 export const issueOf = (key: IssueKey): Issue =>

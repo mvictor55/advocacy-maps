@@ -75,7 +75,7 @@ const EVERYTHING = [
     added: [],
     subIssueLookup: {
       court: 195,
-      issueId: "insurance",
+      issueId: "consumers",
       subIssueId: 5372,
       name: "Home insurance"
     }
@@ -132,7 +132,12 @@ describe("FollowingTab", () => {
         .getAllByRole("link", { name: "Home insurance" })
         .map(a => a.getAttribute("href"))
         .sort()
-    ).toEqual(["/hearing/5372", "/issues/195/insurance/5372"])
+    ).toEqual(["/hearing/5372"])
+    // A part goes by its name and its issue now, not those it was followed by.
+    expect(link("Home, property and flood insurance")).toHaveAttribute(
+      "href",
+      "/issues/195/insurance/5372"
+    )
     expect(screen.queryByText(/misc/)).not.toBeInTheDocument()
     expect(link("Primary care for you")).toHaveAttribute(
       "href",

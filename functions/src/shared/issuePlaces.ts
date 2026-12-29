@@ -1,4 +1,12 @@
-import { IssueKey, isIssue, issueOf, ISSUES, IssueTopic } from "./issues"
+import {
+  IssueKey,
+  issueNow,
+  issueOf,
+  ISSUES,
+  IssueTopic,
+  MOVED_PARTS
+} from "./issues"
+import { subIssueOf } from "./subIssues"
 
 /**
  * Where a bill is among the issues, for the bill search's issue filter: its
@@ -37,18 +45,28 @@ export type IssueValue = {
 export const issueValue = ({ topic, issue, part }: IssueValue) =>
   [topic, issue, part].filter(level => level !== undefined).join("/")
 
-/** Reads a value back; null for `NO_ISSUE` and for one that names no issue or
- * topic of ours, as an old link's could once an issue has been changed. */
+/** The issue a place is under now: a part can be moved to another issue, and
+ * an issue closed, after a bill's place or a link was saved. */
+const issueOfPlace = (issue: string, part: number | null) =>
+  (part !== null && MOVED_PARTS[part] === issue && subIssueOf(part)?.issue) ||
+  issueNow(issue)
+
+/** Reads a value back, as what it stands for now; null for `NO_ISSUE` and for
+ * one that names no issue or topic of ours. */
 export function readIssueValue(value: string): IssueValue | null {
-  const [topic, issue, part, ...rest] = value.split("/")
+  const [topic, named, part, ...rest] = value.split("/")
   if (rest.length > 0) return null
-  if (issue === undefined)
+  if (named === undefined)
     return ISSUES.some(i => i.topic === topic)
       ? { topic: topic as IssueTopic }
       : null
-  if (!isIssue(issue) || issueOf(issue).topic !== topic) return null
-  if (part === undefined) return { topic, issue }
-  return /^\d+$/.test(part) ? { topic, issue, part: Number(part) } : null
+  if (part !== undefined && !/^\d+$/.test(part)) return null
+  const issue = issueOfPlace(named, part === undefined ? null : Number(part))
+  if (!issue) return null
+  const now = { topic: issueOf(issue).topic, issue }
+  // One whose topic was never its issue's is no value of ours.
+  if (issue === named && now.topic !== topic) return null
+  return part === undefined ? now : { ...now, part: Number(part) }
 }
 
 /**
@@ -65,9 +83,9 @@ export function issueValues(
   places: readonly { issue: string; part: number | null }[] | undefined
 ): string[] | undefined {
   if (!places) return undefined
-  const values = places.flatMap(({ issue: key, part }) => {
-    // One stored under an issue since taken off the list.
-    if (!isIssue(key)) return []
+  const values = places.flatMap(({ issue, part }) => {
+    const key = issueOfPlace(issue, part)
+    if (!key) return []
     const { topic } = issueOf(key)
     return [
       issueValue({ topic }),
@@ -90,6 +108,6 @@ export const TOP_VALUES: readonly string[] = [
  * issues and their topics are in it, so moving an issue to another topic
  * builds the index again by itself; changing a name does not.
  */
-export const issueValuesVersion = `1:${ISSUES.map(
+export const issueValuesVersion = `2:${ISSUES.map(
   ({ topic, key }) => `${topic}/${key}`
 ).join()}`

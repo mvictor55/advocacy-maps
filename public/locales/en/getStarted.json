@@ -77,15 +77,13 @@
     "state-government": "State government",
     "local-government": "Cities and towns",
     "public-employees": "Public employees and pensions",
-    "emergencies": "Emergency preparedness",
     "jobs": "Jobs and workers' rights",
     "taxes": "Taxes",
     "technology": "Technology, AI and privacy",
-    "economy": "Economy and business",
+    "economy": "Economy and small business",
     "consumers": "Consumer protection and licensing",
     "insurance": "Insurance and banking",
-    "cannabis": "Cannabis",
-    "small-business": "Small business and community development"
+    "cannabis": "Cannabis"
   },
   "issue": {
     "everyTopic": "Show every issue",

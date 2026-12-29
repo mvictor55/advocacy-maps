@@ -7,7 +7,7 @@ needs answered by January 15:
 | Question                                              | Tasks |
 | ----------------------------------------------------- | ----- |
 | Can people find a bill by issue without help?         | 1, 2  |
-| Can people find their topic in the 29 issues?         | 2     |
+| Can people find their topic in the 27 issues?         | 2     |
 | Is last session's work useful on the pages at launch? | 3     |
 | Do people find how to follow a sub-issue?             | 6     |
 | Do "proposal" and "hearing" mean anything to them?    | all   |
@@ -42,7 +42,7 @@ Start each person at MAPLE's homepage.
    years." Watch for: do they open Issues in the menu, Bills, or something
    else? What do they type, and in which box?
 2. If they searched: "Now find the same thing without typing." Watch for:
-   which of the six topics and 29 issues they open first, how many they open
+   which of the six topics and 27 issues they open first, how many they open
    before the right one, and any topic they can't place at all.
 3. On the issue's page: "What is this a list of? Is any of it still going?"
    Watch for: do they say which session it is, and do they notice the note
@@ -81,7 +81,7 @@ After the tasks, ask: "What would you call these?" and "What is missing?"
 
 - Two of five don't find Issues in the menu: it needs another way in from the
   homepage.
-- Two of five can't place their topic: the 29 issues, or the line under each,
+- Two of five can't place their topic: the 27 issues, or the line under each,
   need rewording. Their own words are the first draft.
 - Two of five think a session that is over is still going: the note moves up
   or the lists say it on every row.

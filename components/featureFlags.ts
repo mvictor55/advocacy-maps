@@ -45,7 +45,7 @@ export const FeatureFlags = z.object({
   billVotes: z.boolean().default(false),
   /** Issue pages, which group bills by the hearing they were heard at */
   issuePages: z.boolean().default(false),
-  /** The 29 issues in place of the older topic tags: the homepage's topics
+  /** The 27 issues in place of the older topic tags: the homepage's topics
    * open the issues page, and a legislator's page lists priorities and bills
    * by issue. Needs issuePages. The topic tags stay stored either way. */
   issuesEverywhere: z.boolean().default(false),

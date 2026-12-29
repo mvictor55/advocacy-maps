@@ -6,8 +6,8 @@ import {
   readIssueValue,
   TOP_VALUES
 } from "./issuePlaces"
-import { issueOf, ISSUES } from "./issues"
-import { SUB_ISSUES } from "./subIssues"
+import { CLOSED_ISSUES, isIssue, issueOf, ISSUES, MOVED_PARTS } from "./issues"
+import { SUB_ISSUES, subIssueOf } from "./subIssues"
 
 describe("issueValues", () => {
   it("gives a bill its topic, its issue and its part of the issue, by key", () => {
@@ -55,6 +55,53 @@ describe("issueValues", () => {
       expect(TOP_VALUES).toContain(issueValues([{ issue: key, part: 1 }])![0])
     expect(TOP_VALUES).toContain(issueValues([])![0])
     expect(TOP_VALUES).toHaveLength(7)
+  })
+})
+
+describe("a place saved before the issues changed", () => {
+  it("is under the issue that took in the one closed", () => {
+    expect(
+      issueValues([
+        { issue: "emergencies", part: 5383 },
+        { issue: "small-business", part: null }
+      ])
+    ).toEqual([
+      "democracy",
+      "democracy/public-safety",
+      "democracy/public-safety/5383",
+      "work",
+      "work/economy"
+    ])
+    expect(issueValue(readIssueValue("work/small-business/5284")!)).toBe(
+      "work/economy/5284"
+    )
+    expect(issueValue(readIssueValue("democracy/emergencies")!)).toBe(
+      "democracy/public-safety"
+    )
+  })
+
+  it("follows a part that was moved, and leaves the rest of its issue", () => {
+    expect(issueValues([{ issue: "insurance", part: 5402 }])).toEqual([
+      "health",
+      "health/health-costs",
+      "health/health-costs/5402"
+    ])
+    expect(issueValue(readIssueValue("work/insurance/5402")!)).toBe(
+      "health/health-costs/5402"
+    )
+    for (const value of ["work/insurance", "work/insurance/5372"])
+      expect(issueValue(readIssueValue(value)!)).toBe(value)
+  })
+
+  it("names only issues and parts that are somewhere else now", () => {
+    for (const [key, now] of Object.entries(CLOSED_ISSUES)) {
+      expect(isIssue(key)).toBe(false)
+      expect(isIssue(now)).toBe(true)
+    }
+    for (const [part, was] of Object.entries(MOVED_PARTS)) {
+      expect(isIssue(was)).toBe(true)
+      expect(subIssueOf(Number(part))!.issue).not.toBe(was)
+    }
   })
 })
 

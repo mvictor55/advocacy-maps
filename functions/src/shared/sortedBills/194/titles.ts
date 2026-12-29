@@ -36,11 +36,13 @@ courts 5434 18hcgzg rez2bx ystsg4 gtqy49 m5xu49 1m13lfb poazf5 yj0dag uwecp8 1cf
 courts 1000040 moru4z pdfn00 vfy2p4 9hp0bx 111g4zg 55ibpi a64jsn iidqav 1po8cph 14d2hn7 1ms4rx7 1elwd25
 courts 1000041 1e6g4kr 1cd9lfi 1uoklj6 88oa46 1rrn4be 1pzbjsz 1xbpva4 lcqisf 387z2q 2tl2z2 e4g1am 1076gmu 1te3jm6 1ue8sao 1cwyjul 1ba2inl 1b3cz54 4o7tsr omv7gb k86k5n 1n4br88 1gxzceu doo4jj 1wpnl55 19mqm4q 1ucgmhr 174x4cv ao1zw5 o808nf gc8j73 17tegc7 2zlnpi 1acsods 4kk2fr qyna47 pgk01s ynprp frnaxu 9e1poh 1myok6f 13gnd6y 1g9ta5f 1b8qoqu 1x0foc9 1eq5bxa rnx29k
 courts 5229 kam611 efilhh h5unnb 14zhgnw 177hk5e 1h2fnkv za59vs h2bxkb 1e69ybx bcs3jc zcpa8o 1vhuytd ti1ezw 19f3mys st1mc3 1qhgenq 1e7c1j6 1fmna1v 2b9axy jjsgbm 1f15obh l3clwx 19bx7wg 1vw5iao zxwj6 cnd9e1 1baiw0a 10f24kq 16q0mad 1ktiflc 1s1mf8a pln92 1s9aoyd s1z8ld 1krlv68 7qyd3d 1w4lhmb cgnm9k 1uf02i0 lhlf39 1tkchbb 520y9z vwmxin 14degxk 17botdo 152otov tc3xk1 f1zz3z 15nc7q1 1vk27t 9z0pco 1ryo8tb 1x2yur3 14mtgcl 7eadzs odkx84 1bql0wi 1xy8mt
-economy 5461 1di6y4t wl9lkn enh3m9 ciq5n3 vhuktq 1h9knnc ephqls 1n1hu0c 1u4mo8w rwvdra tqln7p 6m29pc 108wedf 12cjo03 1v65rb5 ci02rq mfduf6 18p500f 1uy1ze2 113qrtg 1ftwkp8 67ymrf k8xihm n05gru
-economy 5237 1hzu6q0 1jjo9nu truvxo z45dtp jcfn60 1mo0t4h 14otyye
-economy 5387 1drdnrz 1t676gi 1dhonb4 1cg6ai2 1yj8svb ha44dg yoloxg faiw2j 1trjgyd pv1p19 xp1f0f zbjmf4 dyllg7
+economy 5284 14cjain uwtwm7 4sjh4f 18l6jig yzxute 1ac6mum 14m6etr j9pjvp jexw67 1nqfe3f iyxyfp 1lskohs q0h5af 102t86o wtq0g 1mitgwp gyh22k 1dub9aq 97qyoh 16e0o8g rlken8 1d1hay7 1s5v0k 1wxza5m 1ntteem u42b1q
 economy 1000067 v54cmn p09p2t 13vke77 1s3l030 g6dknm dq0acu 745lgr 1f2a5ai 1ir14pu 1k4j993 v7ozzd 5fgooo 1t6uoy6 ncw9zw 1tjmldh 1o7za43
 economy 5199 ssvlmp 1g7sf0d iuczym gmtiut 1983cei 1uiqc9w 2nje9l 19nx6ji ikf91u rxunzl o589jw enpx40
+economy 1000075 1de15qp 19yfo81 exm8et 1dm6l33 10y6mr 1r2xyfy 2c8074 1gr5xao t1tvuf 12eilgp 1n1jyw1
+economy 5387 1drdnrz 1t676gi 1dhonb4 1cg6ai2 1yj8svb ha44dg yoloxg faiw2j 1trjgyd pv1p19 xp1f0f zbjmf4 dyllg7
+economy 5461 1di6y4t wl9lkn enh3m9 ciq5n3 vhuktq 1h9knnc ephqls 1n1hu0c 1u4mo8w rwvdra tqln7p 6m29pc 108wedf 12cjo03 1v65rb5 ci02rq mfduf6 18p500f 1uy1ze2 113qrtg 1ftwkp8 67ymrf k8xihm n05gru
+economy 5237 1hzu6q0 1jjo9nu truvxo z45dtp jcfn60 1mo0t4h 14otyye
 economy 0 1r2nwoq 1vxxa7d src8fb
 elections 5322 19ylam4 1owjuxz e4equl ychqir 1rri8eu 13w8hcv fvr0ou wf06ve 10mmc8v 1ak6k0a 1g67imr 15kpefl 963br8 1um0s3g 5urd5p 1vtw5x9 wn8e0s p41toa 1gcglth 7hf2t g3lrhh 1f0vyvk fuiqll 1ktop8i
 elections 1000034 1v5b2m kn70ee 17azlma b4ayla 1i7k5oh 3dbf66 1slprwo 1vdymiw 1g2578l 8ftkv5 ikxrt1 168cgns zftthj wa8p4x
@@ -51,8 +53,6 @@ elections 5451 56ovqy 1hwczef ssldvq 14w5rvt 1qo10ue i7hvo7 3658ow ubsg59 10mqm6
 elections 5151 1acpaaw 2ve9dh 1cmw885 16hnrt8 1k6ppco 11n56jk 14qdw1j 14hxp61 pfaru6 563trr o6uv5d pu4fed 17glo6e fvqjp5 aalsac rpro42 11laxt1 1em97bg ajj7v1 o895le
 elections 1000036 1oq7y90 almg7j ldjpb 2uxzob dnh8jt 1dxzrxx 1p3u765 7c6dat z6vcea x8wlsr sd9onl o9ikht 1q9ejst 1z04z0m 1abz2x4 fis3y3 112o925
 elections 1000037 1ygp65f 1fom0rh 4rciwo 1198rq8 g0fg81 1qvyfq2 xd3n6j fhh7mf cb3pj4 1spuovl ucmdpd 1p74wc4 14ryyrw 1kh03am 5t70am 1s897lo 1sla0bl 15pepn6 1106x1l 7vsqe9 dmr2as 1xykhlx wv4m8p 1jno9vq 1ygk7ig i72i62 h8ehsg 72outp 1huwbaz pau0h1
-emergencies 5383 1btrvv5 1309p2t 6lbcvb 70c2k7 1w4f2av snpahl xfnveb 12drqc9 xj76m7 o4jmwu 3pg8wh 142noyt 1rnf61u gw2zjg
-emergencies 1000057 1xhdx8g doexif 1jmgzdu hvcau0 zini5d mltc2z 10ylfz2 9179vf 119rxje f0gg7o r10kov
 energy 5202 1d4zphh 11oo7wp dkkved 105k09k gf4lmf 1g5662h apckl9 1m9wfod 7dvqmo ofh5h1 17s81fk 1pupth0 o2a4tv fpc3vr 1tipdso frrtep lu1iql j7h0q1 wlsc47 qtlnte rzcmsa hhphr6 zisp57 u49p51 1n512ap 1llfq9e lgjtoj gaxx3d 1cpwx0u 45iaru 1hxmd20 1ez9s03 10b1wj0 21rxcs
 energy 5379 1wgcja0 1g9rmnv 1qv2q60 19kloji y5q3qo 1qqi4s3 s0vlx7 a0z377 ajq1fz 1pukvm 13m31oq 17zsc0a 7xrfmk 17286y9 9xleag 16txyec 1ujhf1g 8wjbq5 w6mzuj 9wn14t k07tmv azkh4c 1wx97or 14hn1vj h6wunf inbf7w
 energy 5411 360rrk 1jlhfvu v56bfa l5swc6 znp3qc wlq9de 148azys 14yt4oz mqf7fk 1v4nm8w 1pt4bj2 1pfn76u qqh3nj d1ow1g 11snt3w xx8y0s 1navlbc 18a1f1i 1vlhmin g0qxxx 1flvbal 1n3owm2 rbqqs4 o6a6uw 1ret6f2
@@ -83,6 +83,15 @@ farming 5348 1cb3290 lcx1f5 1klfc8r 6uaocc 1vm6bqc i8t68c 4kdnpi 1eebrgm 1ev70pa
 farming 5155 1sndpse s6dr7i 31iu3x 1j6415s 1rhbl9c 1mq7m6p 63gf16 ppwaqh 1ks9d15 us7ah6 ysii65 1macl5m qnt2y 1p6q33f nlixb6 a864d4 1tetj8t 1uo43n6 1jzhe56 o9qkhh 1056s27 16wyidg
 farming 1000033 9w79j3 12pekx7 1rszhpt ulwobe 1s5z9t5 1af10c1 s8ixft 1tiu1c7 11091bl f05zp5 1j6zkgq a6t61g gmf9zx
 health-costs 1000017 z1abgi ilubli 12u2nds vgjgql 1q57oec 1mup2x8 1n4rs7b 1i18hug 1566bv7 op284j 7yipkz t250h3 1wu8pbw y6htmg cseofu p5xdlb 1hhrznt 1nro0bo
+health-costs 5146 6t4umg wki025 obnbi8 g7f7ng xfnklo 17u38qh 1l34fhh 1f9mrfl y3a7uc 2vxr5m tvqmmi n4tzt9 1wg8u1q 1cv7ncf ru698n 1679v54 ot2oke 1379ggo q1e921 f17qyc 1yq1uqr di0uil 11mx72i 14ixuql 6pgeny 1jpui0q eobzsb 1xumsm2 zngka2 19zecq2
+health-costs 5402 nyvt54 1so3qle 146brk7 156p8ga 1gjhcm2 o62r56 fcvt9w 9gta9q i51h8e 1ql6pla 1yn82cm y6qmum 1901mct 4ualt6 vy06sm 12btwy9 bp9x0z msv23w 19zlwix 18kteiu 1sctozn 19sjk57 g0f5bd 15yg6q r6ntqo qsldzu mp1ce0 89xyrd 126ujmp 7rn09x ahampl f8ajk j18354 18gq9or 1cdh6ez w43ydw zd9fz4 ljmb8j 1hfoh49 1yfn8r6 sip9en hc99uo 9yuv1l kc2vol 1i9po1y
+health-costs 5283 1ml2apo otb50e ql5rwf 1grqquw 1wlhmr6 1vmjr1q engcek 1t7dhu0 27bcli 1idzxsp eee6rr 1ftqo7s 1hewm1i y84119
+health-costs 5213 1kfynq6 1fci912 bmfjwt nkpxx 13rklqg jegc5b 126bpt5 1ara6fn egiap6 71jv0j 3fusqx 1ijnx4m 112y02m 1g4ts7j 11ttkvy 1u4jvj6 12vpmo5 1mp0iqu bn59wu 8z4w6e 17i9f73 aodurp
+health-costs 1000069 92swwg 1f34qpy eufzdu 4froia 5d316x sjhau1 fjlhnn 1nt23gf n8yvrl dhgu5a 1r4pqjn 1bjk2qe cb3zox 1wq8dp5 1y1ekjp 1wcp2sb jwhdhx 1y08ntz dsbf7z w1836w lajnl6 15tpoyd
+health-costs 5352 1xwgy4r 168gisl s4046w 1acpzm8 140ajrq 1iq7t1c 1lnz38x 15xxygh 1smw26j idcdpl 1g7x86c 41ezii k0s09w 1ynz9t5 r8f7mh s7q5ox 12v1h7v 25c8q4 xy5xpf 22tx1k 13bssn4
+health-costs 1000071 5rsszl 114r0uc fk72au 1l7tm2s ebgu5h 1shrhny psu17u 11zwy2t 11te59t 1ulqonb 1xjen9u
+health-costs 1000072 1n5iu2y 7euf5i 8uayo4 14drqim 14imxzy 1oka54g 1nonirz e7zxif e828bz 8x4ji4 1wepoxu
+health-costs 1000070 1rzpeaj 1t76asg glf1vq 5w1a9i 1sx9eal 125f1s7 uztwtk ejuipb dxldu7 129ngjf 16rf9b8 1wrzmrc km6d6w 4pkdxx 1i72pk6 1ce94x4 duvab4 1j857ob
 health-costs 5264 ua70ex 5r0xjr 1lyyyif xqvw2g 1sdpfor 1vmzpzf 1aqqcwh ku1zrp ur5een ojfbym dlwd5u 1kdnxbj 1fbr10r 13lkj6z 19qbqom p7dfcm
 health-costs 5265 i51hu5 ygikip ljf0bl 2gbfxs 6zu2di 17xp06s 1qma8w0 ztn66u 49ryhj 1sy7y4z d7e2h8 1c6nvth 1ejy3w3
 health-costs 5267 12ce9ji 6y33t9 1wk03sf 1puq4bf 1r85g5e 1nn1zpt og1dvx 1btig0g 3v1oew 1kag1ts 1vj8bu2 ic2v9l ktw55b 18tkhbn
@@ -99,15 +108,6 @@ housing 5240 1cewh7c n8ovcd 5ezd38 zrynpr h5p4yi mtxr1r tc9bun 1ie7g29 1gcglmj l
 housing 1000076 140srcn 1lxpfbt igo6un 11vzobh hxuolj ynzpch t4ajh2 5er36f 1y9aebg 1mwhwjy 635wk8 14ztakv o5qw9f 1iy5npd 1ykmhg 146e1fj 5nvhjp 1fsbl3n 1ogh9hj 15glst1 r4045a 1rlgkot akxqpf j9thcn 12nbi6r 1p6qz5w 5zgkyp 13oyjkb 1rw4q3g 1uozp8y 2hb4qz dvm9sp rjs7mo 1q05xln 1ogd1gl 1b3fr9u
 housing 1000002 f61u0p k4m74i 13867v8 10x63da lsdwqr 1ubuyh5 2v1awj pvwes2 1c252uz k1xbik 1bhv50y xtt286 1ghxupe lrm4he 14ly0qm xbtw7g aferrv 8t57c9 rxhpe7 jt6l5g 1a6su8p jc00ja 8tqoqz 1a6vg3c 103tbvc 1lfg8uw 1qt6zvj ig7ls9 1oodcv3 lrfi7r u6e2h1 1r3k08j 1wmo3c5 eq9tgk 153adv5 10dvig6 tx3j2e
 housing 0 x8d7y2
-insurance 5402 nyvt54 1so3qle 146brk7 156p8ga 1gjhcm2 o62r56 fcvt9w 9gta9q i51h8e 1ql6pla 1yn82cm y6qmum 1901mct 4ualt6 vy06sm 12btwy9 bp9x0z msv23w 19zlwix 18kteiu 1sctozn 19sjk57 g0f5bd 15yg6q r6ntqo qsldzu mp1ce0 89xyrd 126ujmp 7rn09x ahampl f8ajk j18354 18gq9or 1cdh6ez w43ydw zd9fz4 ljmb8j 1hfoh49 1yfn8r6 sip9en hc99uo 9yuv1l kc2vol 1i9po1y
-insurance 5146 6t4umg wki025 obnbi8 g7f7ng xfnklo 17u38qh 1l34fhh 1f9mrfl y3a7uc 2vxr5m tvqmmi n4tzt9 1wg8u1q 1cv7ncf ru698n 1679v54 ot2oke 1379ggo q1e921 f17qyc 1yq1uqr di0uil 11mx72i 14ixuql 6pgeny 1jpui0q eobzsb 1xumsm2 zngka2 19zecq2
-insurance 5213 1kfynq6 1fci912 bmfjwt nkpxx 13rklqg jegc5b 126bpt5 1ara6fn egiap6 71jv0j 3fusqx 1ijnx4m 112y02m 1g4ts7j 11ttkvy 1u4jvj6 12vpmo5 1mp0iqu bn59wu 8z4w6e 17i9f73 aodurp
-insurance 1000069 92swwg 1f34qpy eufzdu 4froia 5d316x sjhau1 fjlhnn 1nt23gf n8yvrl dhgu5a 1r4pqjn 1bjk2qe cb3zox 1wq8dp5 1y1ekjp 1wcp2sb jwhdhx 1y08ntz dsbf7z w1836w lajnl6 15tpoyd
-insurance 5352 1xwgy4r 168gisl s4046w 1acpzm8 140ajrq 1iq7t1c 1lnz38x 15xxygh 1smw26j idcdpl 1g7x86c 41ezii k0s09w 1ynz9t5 r8f7mh s7q5ox 12v1h7v 25c8q4 xy5xpf 22tx1k 13bssn4
-insurance 5283 1ml2apo otb50e ql5rwf 1grqquw 1wlhmr6 1vmjr1q engcek 1t7dhu0 27bcli 1idzxsp eee6rr 1ftqo7s 1hewm1i y84119
-insurance 1000070 1rzpeaj 1t76asg glf1vq 5w1a9i 1sx9eal 125f1s7 uztwtk ejuipb dxldu7 129ngjf 16rf9b8 1wrzmrc km6d6w 4pkdxx 1i72pk6 1ce94x4 duvab4 1j857ob
-insurance 1000071 5rsszl 114r0uc fk72au 1l7tm2s ebgu5h 1shrhny psu17u 11zwy2t 11te59t 1ulqonb 1xjen9u
-insurance 1000072 1n5iu2y 7euf5i 8uayo4 14drqim 14imxzy 1oka54g 1nonirz e7zxif e828bz 8x4ji4 1wepoxu
 insurance 5187 xffp5t 1get341 1t6vmgu p9yw1w 4aoz0r 1httefs xc8etl 1bhuwgz 13z7l7a 9m3iaz 1vifbnp 1d5c8r 1lnfp4r 1ec5lpc z1vptq 1muqjrj 1igmm8v mzq5va 1kreauh 1fe3tk8 1qfotqw tt06qs 1btkvxm kzhsyr uimb4a ovrme7 2q9il2 yaojzb 1ptkjjp 163vu1a 156edgm
 insurance 5372 5ddvhy 4b4sxk e4rix3 x3thce 1p59nei uitvbc 1twuvmu j3ml0l 16tfd30 7vctz 1ntpksc 6noqa2 yihzxx 9n19o0 gd4szk 1xxo7ht 1kbtzyx 1isd6jn ox1ykx exzv87 ddlya0 1eb3vve 1ttcrrr 13qk9zp 1uhbnc 6ld4x7
 insurance 5457 101uhtl 1b8wzkr 1yq4f7h 127o72o 1c9uqvv 1505zp1 12tv7wu 1sedhiz 13eqw7t 133wsem d1t734 17z8m8r mtka46 kz0uyi 10sv8uc hlsql7 1f5h4kq 1k1oyna 1wd46da jbn0ci te56oo 17sj16c iub6pi 106z81y
@@ -185,6 +185,8 @@ public-safety 1000044 e18k5k 13e6k08 tux0hc 58mw1n rbhtvd 1iatoeu 5vkmrn c8njzh 
 public-safety 1000045 1sgxfsh 1r5jju4 fktxl9 153ksmt 1s7adot 1nx43kf 5hjty2 1yvsmhs pa91k8 zrlv2u 1nulskd 1qvi7zf um6poq
 public-safety 5205 i21lxn 25dbmu 2sbecp 1mjg62p 1yivv2o 14e6ueq 1v9pf2w vlt4t1 1u8pu7l 10pgcd4 1grl3zp tfx9e4 1tlfgyq 1s8oi79 a9447j 1spemy0 1wgr1kn g1dtvv 1yjione fdkk3p yxc6pc hgwayp tghohh 2xlgup s2sxds
 public-safety 1000046 1cnd8tm d8xb3c n5pmh7 1nfcogl 1xit1lz r2sjbf 1xvt6nk 16kfqmm 19s4rw0 13qoerg h0nmt6 9747ax 1e21fao uvutca 1jt0urr 1d03kmu
+public-safety 5383 1btrvv5 1309p2t 6lbcvb 70c2k7 1w4f2av snpahl xfnveb 12drqc9 xj76m7 o4jmwu 3pg8wh 142noyt 1rnf61u gw2zjg
+public-safety 1000057 1xhdx8g doexif 1jmgzdu hvcau0 zini5d mltc2z 10ylfz2 9179vf 119rxje f0gg7o r10kov
 schools 5486 1gwv2wr 1jexfjn 11glx7e 1l53pii 11urcq9 w8u6u3 k4kczn zhx8r7 1uojwwy 1e5rt7q 1a9glm9 ai19c2 10j0i0l 1dgvf2i 18xozdq n8upty 10ar4ej 1vooqb3 wnvpbr 1x5mhk lmnay2 13ul9e9
 schools 5335 tx1hrp 18b7cn4 ty7kvi 74dv0i 1mssza1 1jps48y m3xi52 1xrawp7 l97cyf 17a31p3 1nmi1f8 g19sjt 1nwpv1d pdzjmu fpsnzz 1vo1fv3 1tdp56m zcgasq d54p9i 1jbg2eg 14dn8x9
 schools 5189 frdztn 1axnuck 1sk2hq5 5k1zru 93l092 nvlb8w 1e4vdsq 1t73u1p bxpkgf h5arzr 161pbty 4mqy6t 1nw526k y5sgc3 1ep6xb5 tqys73 rzhnuu 11vzxxg 1oqv4s7 1mgm35h 1pn8y8k 12dtrcr 13lukts q3w92x 1f67dl3 lwshf0 1kjekau 19xtsqy 11kj1ep 5haor3 xyu4fq a6zwzv 2g07sn kfag7q 1vpap97 1hyla62 1ywoozt q8a0qr j73mna 1o1hl47 nc7qy9 puro4t d3i2lt
@@ -202,8 +204,6 @@ schools 1000026 dmt6j0 196b40v 1g47xhr rvsncm 5ulq36 15d2n4d 1wvwr1n 1a7biwy 1ac
 schools 5141 1wi3gkk 1klqbc3 1ctemsi bpysqe 1reghbg 5u8ge3 s2fc3g 1xzweca r7pll4 1rmc8rc 105qcvv u0oj22 f359sv dxwvea 15l0tbv 1wjez77
 schools 5459 1s7jhts esavaz mracr0 rz2cz8 jno3my 150djgq ptjte1 79tuoc sqors5 9g8wwb 1dpyikx 1or59jw 10ko4n7
 schools 0 bkl8gb vmzhtd
-small-business 5284 14cjain uwtwm7 4sjh4f 18l6jig yzxute 1ac6mum 14m6etr j9pjvp jexw67 1nqfe3f iyxyfp 1lskohs q0h5af 102t86o wtq0g 1mitgwp gyh22k 1dub9aq 97qyoh 16e0o8g rlken8 1d1hay7 1s5v0k 1wxza5m 1ntteem u42b1q
-small-business 1000075 1de15qp 19yfo81 exm8et 1dm6l33 10y6mr 1r2xyfy 2c8074 1gr5xao t1tvuf 12eilgp 1n1jyw1
 state-government 5246 17h5gpl ivwx00 1a27d1z 1rqelu2 o9kim6 1500yy6 1vaiejd 7jmv7l 14bl0zz 1vn8znb jhml1r rns4t6 ehaqws 7lv6yd 1b9g4fp 14q5tni scy9zm 13x2c3w 10hmo49 11uf1at 1wf8xkg 5616y8
 state-government 5456 1yaysrd 1gp99z2 jvm029 1yibn2c 1oxyp2b vi66qa 9sm7f0 1xuc4pa 1t46vea 1nw0tj 1p54jp4 15ee952 12gr1d7 1ybpfr4 16bc263 oici5d 1ktbfg8 1msslee
 state-government 1000047 1r0y7ot obbnf1 l7l1sc 1lv55dz 1awecpk jz99en e2exle 8nergd a0419h 1wcpueg

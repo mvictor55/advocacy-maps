@@ -2,6 +2,7 @@ import { GetServerSideProps } from "next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
+import { movedWithIssue } from "components/issues/address"
 import { threadHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { loadThreadAt, ThreadPageProps } from "components/issues/loadThread"
@@ -44,6 +45,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const query = Query.safeParse(ctx.query)
   if (!query.success) return { notFound: true }
   const { court, id, hearing, thread } = query.data
+  const closed = movedWithIssue(court, id, ctx.resolvedUrl)
+  if (closed) return { redirect: { destination: closed, permanent: false } }
 
   const [page, translations] = await Promise.all([
     loadThreadAt(court, id, hearing, thread),

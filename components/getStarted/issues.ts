@@ -2,6 +2,7 @@
 // daily job that works out each bill's issue reads them too.
 export {
   isIssue,
+  issueNow,
   issueOf,
   ISSUES,
   issuesOn

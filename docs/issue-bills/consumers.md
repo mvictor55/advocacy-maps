@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/consumers.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 210
-here, with 346 bill numbers. 21 were heard by another issue's committee, and 5 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 205
+here, with 346 bill numbers. 21 were heard by another issue's committee.
 
 ## The 15 that could go in more than one place
 
@@ -30,55 +30,51 @@ here, with 346 bill numbers. 21 were heard by another issue's committee, and 5 h
 
 ## Alcohol sales rules
 
-43 proposals. The state's rules for selling and serving alcohol: hours and holidays, happy hour, outdoor drinking, how many licenses a town or a chain may have, wholesalers, delivery, and checks and training for sellers.
+39 proposals. The state's rules for selling and serving alcohol: hours and holidays, happy hour, outdoor drinking, how many licenses a town or a chain may have, wholesalers, delivery, and checks and training for sellers.
 
 **Not here:** One town's extra licenses (next part); alcohol taxes (Taxes); drinks made with hemp (Cannabis).
 
-| Bills                                   | Title                                                                                                                                         | Committee's subject               |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| H.36, H.477, H.4285, S.207              | An Act modernizing the Massachusetts alcohol laws                                                                                             | Consumer protection and licensing |
-| H.37, H.440, H.442, H.5351, S.3252      | An Act authorizing charity alcohol auctions                                                                                                   | Consumer protection and licensing |
-| H.325                                   | An Act relating to sales at certain venues                                                                                                    | Consumer protection and licensing |
-| H.328                                   | An Act relative to the sale of wines and malt beverages by food stores                                                                        | Consumer protection and licensing |
-| H.329                                   | An Act relative to license caps                                                                                                               | Consumer protection and licensing |
-| H.330, H.5271, S.221, S.2999 (in doubt) | An Act to clarify the minimum age for the sale and purchase of adult-use products                                                             | Consumer protection and licensing |
-| H.344, H.4355                           | An Act relative to the responsible sale of alcoholic beverages                                                                                | Consumer protection and licensing |
-| H.345                                   | An Act relative to alcoholic beverage containers                                                                                              | Consumer protection and licensing |
-| H.349                                   | An Act establishing a commission to consider happy hour in the Commonwealth                                                                   | Consumer protection and licensing |
-| H.350                                   | An Act relative to governing private label of distilled spirits                                                                               | Consumer protection and licensing |
-| H.351                                   | An Act relative to the sale of liquor licenses                                                                                                | Consumer protection and licensing |
-| H.353                                   | An Act relative to retail alcohol license caps                                                                                                | Consumer protection and licensing |
-| H.366                                   | An Act relative to preventing illegal alcohol sales                                                                                           | Consumer protection and licensing |
-| H.370                                   | An Act relative to removing liquor license caps in communities                                                                                | Consumer protection and licensing |
-| H.381, S.219                            | An Act relative to retailer-backed coupons                                                                                                    | Consumer protection and licensing |
-| H.390, H.4275                           | An Act relative to license suspensions                                                                                                        | Consumer protection and licensing |
-| H.408                                   | An Act relative to cider                                                                                                                      | Consumer protection and licensing |
-| H.411                                   | An Act relative to national criminal background checks for section 12 and 15 licenses                                                         | Consumer protection and licensing |
-| H.412                                   | An Act relative to creating uniform standards for section 12 and 15 license applications                                                      | Consumer protection and licensing |
-| H.414                                   | An Act relative to outdoor dining                                                                                                             | Consumer protection and licensing |
-| H.417                                   | An Act relative to notification of licenses                                                                                                   | Consumer protection and licensing |
-| H.428                                   | An Act relative to alcohol sales on Thanksgiving                                                                                              | Consumer protection and licensing |
-| H.435, H.445, H.4281, H.4764, S.203     | An Act amending successor supplier laws                                                                                                       | Consumer protection and licensing |
-| H.437, S.279                            | An Act returning liquor license control to municipalities                                                                                     | Consumer protection and licensing |
-| H.439                                   | An Act relative to alcohol purchasing discounts                                                                                               | Consumer protection and licensing |
-| H.443, S.217                            | An Act relative to conviviality and downtown revitalization                                                                                   | Consumer protection and licensing |
-| H.456                                   | An Act relative to the creation of additional business opportunities for alcohol retailers                                                    | Consumer protection and licensing |
-| H.478                                   | An Act relative to the sale of malt beverages produced by a pub brewery                                                                       | Consumer protection and licensing |
-| H.4196                                  | An Act for all licensees for beer to be drunk on the premises must list the alcohol by volume for each beer selection on the menu             | Consumer protection and licensing |
-| H.4197                                  | An Act relative to notification of alcohol by volume in beers to be consumed on the premises                                                  | Consumer protection and licensing |
-| H.4452, H.4983                          | An Act A Beautiful Brunch Act, the ABBA Bill                                                                                                  | Consumer protection and licensing |
-| H.4597, H.5306                          | An Act to ensure economic opportunity related to alcohol licenses                                                                             | Consumer protection and licensing |
-| H.5465, H.5471                          | An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption … | Economy and business              |
-| H.5478                                  | An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption … | None named                        |
-| H.5482                                  | An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption … | None named                        |
-| S.206, S.2661                           | An Act relative to a model carrier reporting requirement on delivery of wines, malt beverages or distilled spirits                            | Consumer protection and licensing |
-| S.212                                   | An Act relative to nature of alcohol licenses and permits                                                                                     | Consumer protection and licensing |
-| S.213                                   | An Act relative to the sale of alcoholic beverages                                                                                            | Consumer protection and licensing |
-| S.225                                   | An Act to eliminate "grab-and-go" counters at large events                                                                                    | Consumer protection and licensing |
-| S.269                                   | An Act relative to retail liquor sales to caterers                                                                                            | Consumer protection and licensing |
-| S.293                                   | An Act promoting safety in bars and restaurants                                                                                               | Consumer protection and licensing |
-| S.3112                                  | An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption … | None named                        |
-| S.3115                                  | An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption … | None named                        |
+| Bills                                          | Title                                                                                                                                         | Committee's subject               |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| H.36, H.477, H.4285, S.207                     | An Act modernizing the Massachusetts alcohol laws                                                                                             | Consumer protection and licensing |
+| H.37, H.440, H.442, H.5351, S.3252             | An Act authorizing charity alcohol auctions                                                                                                   | Consumer protection and licensing |
+| H.325                                          | An Act relating to sales at certain venues                                                                                                    | Consumer protection and licensing |
+| H.328                                          | An Act relative to the sale of wines and malt beverages by food stores                                                                        | Consumer protection and licensing |
+| H.329                                          | An Act relative to license caps                                                                                                               | Consumer protection and licensing |
+| H.330, H.5271, S.221, S.2999 (in doubt)        | An Act to clarify the minimum age for the sale and purchase of adult-use products                                                             | Consumer protection and licensing |
+| H.344, H.4355                                  | An Act relative to the responsible sale of alcoholic beverages                                                                                | Consumer protection and licensing |
+| H.345                                          | An Act relative to alcoholic beverage containers                                                                                              | Consumer protection and licensing |
+| H.349                                          | An Act establishing a commission to consider happy hour in the Commonwealth                                                                   | Consumer protection and licensing |
+| H.350                                          | An Act relative to governing private label of distilled spirits                                                                               | Consumer protection and licensing |
+| H.351                                          | An Act relative to the sale of liquor licenses                                                                                                | Consumer protection and licensing |
+| H.353                                          | An Act relative to retail alcohol license caps                                                                                                | Consumer protection and licensing |
+| H.366                                          | An Act relative to preventing illegal alcohol sales                                                                                           | Consumer protection and licensing |
+| H.370                                          | An Act relative to removing liquor license caps in communities                                                                                | Consumer protection and licensing |
+| H.381, S.219                                   | An Act relative to retailer-backed coupons                                                                                                    | Consumer protection and licensing |
+| H.390, H.4275                                  | An Act relative to license suspensions                                                                                                        | Consumer protection and licensing |
+| H.408                                          | An Act relative to cider                                                                                                                      | Consumer protection and licensing |
+| H.411                                          | An Act relative to national criminal background checks for section 12 and 15 licenses                                                         | Consumer protection and licensing |
+| H.412                                          | An Act relative to creating uniform standards for section 12 and 15 license applications                                                      | Consumer protection and licensing |
+| H.414                                          | An Act relative to outdoor dining                                                                                                             | Consumer protection and licensing |
+| H.417                                          | An Act relative to notification of licenses                                                                                                   | Consumer protection and licensing |
+| H.428                                          | An Act relative to alcohol sales on Thanksgiving                                                                                              | Consumer protection and licensing |
+| H.435, H.445, H.4281, H.4764, S.203            | An Act amending successor supplier laws                                                                                                       | Consumer protection and licensing |
+| H.437, S.279                                   | An Act returning liquor license control to municipalities                                                                                     | Consumer protection and licensing |
+| H.439                                          | An Act relative to alcohol purchasing discounts                                                                                               | Consumer protection and licensing |
+| H.443, S.217                                   | An Act relative to conviviality and downtown revitalization                                                                                   | Consumer protection and licensing |
+| H.456                                          | An Act relative to the creation of additional business opportunities for alcohol retailers                                                    | Consumer protection and licensing |
+| H.478                                          | An Act relative to the sale of malt beverages produced by a pub brewery                                                                       | Consumer protection and licensing |
+| H.4196                                         | An Act for all licensees for beer to be drunk on the premises must list the alcohol by volume for each beer selection on the menu             | Consumer protection and licensing |
+| H.4197                                         | An Act relative to notification of alcohol by volume in beers to be consumed on the premises                                                  | Consumer protection and licensing |
+| H.4452, H.4983                                 | An Act A Beautiful Brunch Act, the ABBA Bill                                                                                                  | Consumer protection and licensing |
+| H.4597, H.5306                                 | An Act to ensure economic opportunity related to alcohol licenses                                                                             | Consumer protection and licensing |
+| H.5465, H.5471, H.5478, H.5482, S.3112, S.3115 | An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption … | Economy and small business        |
+| S.206, S.2661                                  | An Act relative to a model carrier reporting requirement on delivery of wines, malt beverages or distilled spirits                            | Consumer protection and licensing |
+| S.212                                          | An Act relative to nature of alcohol licenses and permits                                                                                     | Consumer protection and licensing |
+| S.213                                          | An Act relative to the sale of alcoholic beverages                                                                                            | Consumer protection and licensing |
+| S.225                                          | An Act to eliminate "grab-and-go" counters at large events                                                                                    | Consumer protection and licensing |
+| S.269                                          | An Act relative to retail liquor sales to caterers                                                                                            | Consumer protection and licensing |
+| S.293                                          | An Act promoting safety in bars and restaurants                                                                                               | Consumer protection and licensing |
 
 ## Liquor licenses in one city or town
 
@@ -221,7 +217,7 @@ here, with 346 bill numbers. 21 were heard by another issue's committee, and 5 h
 
 ## Product safety and right to repair
 
-15 proposals. What is sold, what its label must say, and whether owners can get it fixed: cosmetics, gas stoves, nitrous oxide, children's products, wheelchairs, farm equipment and electronics.
+14 proposals. What is sold, what its label must say, and whether owners can get it fixed: cosmetics, gas stoves, nitrous oxide, children's products, wheelchairs, farm equipment and electronics.
 
 **Not here:** Cars (Buying and repairing cars); tobacco (Public health); pollution from industry, and cosmetics tested on animals (Environment).
 
@@ -239,9 +235,8 @@ here, with 346 bill numbers. 21 were heard by another issue's committee, and 5 h
 | H.4907, H.5273                    | An Act relative to the sale of nitrous oxide                                     | Consumer protection and licensing |
 | H.5114, S.3090, S.3190 (in doubt) | An Act relative to consumer connected devices                                    | Consumer protection and licensing |
 | S.195, S.2660                     | An Act relative to toxic-free kids                                               | Consumer protection and licensing |
-| S.210, S.2662                     | An Act expanding wheelchair warranty protections for consumers with disabilities | Consumer protection and licensing |
+| S.210, S.2662, S.3321             | An Act expanding wheelchair warranty protections for consumers with disabilities | Consumer protection and licensing |
 | S.1588 (in doubt)                 | An Act relative to chemicals in food packaging                                   | Public health                     |
-| S.3321                            | An Act expanding wheelchair warranty protections for consumers with disabilities | None named                        |
 
 ## Licenses for trades and services
 

@@ -214,29 +214,29 @@ here, with 275 bill numbers. 41 were heard by another issue's committee, and 2 h
 
 **Not here:** Recycling batteries (Environment, Recycling, plastics and trash).
 
-| Bills                          | Title                                                                                                                                     | Committee's subject    |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| H.2488, H.4728, S.1596, S.2853 | An Act relative to monitoring dry casks of spent nuclear fuel                                                                             | Public health          |
-| H.2661                         | An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump … | Public safety          |
-| H.3454                         | An Act relative to offshore wind                                                                                                          | Energy and utilities   |
-| H.3479                         | An Act relative to the onshore siting of infrastructure associated with offshore wind projects                                            | Energy and utilities   |
-| H.3501, S.2279                 | An Act supporting climate progress through sustainably developed offshore wind                                                            | Energy and utilities   |
-| H.3512                         | An Act establishing a special legislative commission to study small modular reactors                                                      | Energy and utilities   |
-| H.3569                         | An Act relative to carbon emission reduction and advanced nuclear energy generation                                                       | Energy and utilities   |
-| H.3571                         | Resolve establishing a commission to consider the inclusion of nuclear energy in Massachusetts' future energy planning                    | Energy and utilities   |
-| H.3579                         | An Act providing for a wind-farm study                                                                                                    | Energy and utilities   |
-| H.3585                         | An Act establishing a special commission to study the potential risks to cities and towns from the onshore electrical infrastructure …    | Energy and utilities   |
-| H.4040, H.5148 (in doubt)      | An Act preventing the discharge of radioactive materials                                                                                  | Environment            |
-| H.4685                         | An Act requiring local approval for battery storage facility permitting                                                                   | Cities and towns       |
-| H.4689                         | An Act establishing buffer zones for battery storage facilities                                                                           | Energy and utilities   |
-| H.4690                         | An Act establishing a temporary moratorium on the siting of lithium battery storage facilities                                            | Energy and utilities   |
-| S.540                          | Resolve preventing the discharge of radioactive materials                                                                                 | Emergency preparedness |
-| S.673                          | An Act establishing the New England Fusion Research Compact                                                                               | Environment            |
-| S.2237 (in doubt)              | An Act defining clean energy                                                                                                              | Energy and utilities   |
-| S.2258                         | Resolve establishing a commission to consider the inclusion of nuclear energy in Massachusetts future energy planning                     | Energy and utilities   |
-| S.2304                         | An Act strengthening offshore wind regulations                                                                                            | Energy and utilities   |
-| S.2325                         | An Act relative to grid battery storage innovation study                                                                                  | Energy and utilities   |
-| S.2680, S.3074                 | An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump … | Public safety          |
+| Bills                          | Title                                                                                                                                     | Committee's subject  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| H.2488, H.4728, S.1596, S.2853 | An Act relative to monitoring dry casks of spent nuclear fuel                                                                             | Public health        |
+| H.2661                         | An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump … | Public safety        |
+| H.3454                         | An Act relative to offshore wind                                                                                                          | Energy and utilities |
+| H.3479                         | An Act relative to the onshore siting of infrastructure associated with offshore wind projects                                            | Energy and utilities |
+| H.3501, S.2279                 | An Act supporting climate progress through sustainably developed offshore wind                                                            | Energy and utilities |
+| H.3512                         | An Act establishing a special legislative commission to study small modular reactors                                                      | Energy and utilities |
+| H.3569                         | An Act relative to carbon emission reduction and advanced nuclear energy generation                                                       | Energy and utilities |
+| H.3571                         | Resolve establishing a commission to consider the inclusion of nuclear energy in Massachusetts' future energy planning                    | Energy and utilities |
+| H.3579                         | An Act providing for a wind-farm study                                                                                                    | Energy and utilities |
+| H.3585                         | An Act establishing a special commission to study the potential risks to cities and towns from the onshore electrical infrastructure …    | Energy and utilities |
+| H.4040, H.5148 (in doubt)      | An Act preventing the discharge of radioactive materials                                                                                  | Environment          |
+| H.4685                         | An Act requiring local approval for battery storage facility permitting                                                                   | Cities and towns     |
+| H.4689                         | An Act establishing buffer zones for battery storage facilities                                                                           | Energy and utilities |
+| H.4690                         | An Act establishing a temporary moratorium on the siting of lithium battery storage facilities                                            | Energy and utilities |
+| S.540                          | Resolve preventing the discharge of radioactive materials                                                                                 | Public safety        |
+| S.673                          | An Act establishing the New England Fusion Research Compact                                                                               | Environment          |
+| S.2237 (in doubt)              | An Act defining clean energy                                                                                                              | Energy and utilities |
+| S.2258                         | Resolve establishing a commission to consider the inclusion of nuclear energy in Massachusetts future energy planning                     | Energy and utilities |
+| S.2304                         | An Act strengthening offshore wind regulations                                                                                            | Energy and utilities |
+| S.2325                         | An Act relative to grid battery storage innovation study                                                                                  | Energy and utilities |
+| S.2680, S.3074                 | An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump … | Public safety        |
 
 ## Power lines, utility poles and siting
 

@@ -3,7 +3,7 @@ import type { TFunction } from "next-i18next"
 import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
-import { readPart } from "components/issues/address"
+import { movedWithIssue, readPart } from "components/issues/address"
 import {
   loadSubIssuePage,
   partMoved,
@@ -103,6 +103,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   if (!query.success) return { notFound: true }
 
   const { court, id, hearing } = query.data
+  const closed = movedWithIssue(court, id, ctx.resolvedUrl)
+  if (closed) return { redirect: { destination: closed, permanent: false } }
   const part = readPart(hearing)
   if (part === undefined) return { notFound: true }
   const load = async (): Promise<Props | null> => {

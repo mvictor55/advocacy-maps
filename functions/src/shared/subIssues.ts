@@ -55,19 +55,17 @@ export const ISSUE_COMMITTEES = {
   farming: ["J45", "J38"],
   elections: ["J15"],
   courts: ["J19"],
-  "public-safety": ["J22"],
+  "public-safety": ["J22", "J52"],
   "state-government": ["J25"],
   "local-government": ["J10"],
   "public-employees": ["J23"],
-  emergencies: ["J52"],
   jobs: ["J43"],
   taxes: ["J26"],
   technology: ["J33"],
-  economy: ["J12"],
+  economy: ["J12", "J47"],
   consumers: ["J17"],
   insurance: ["J11"],
-  cannabis: ["J50"],
-  "small-business": ["J47"]
+  cannabis: ["J50"]
 } as const satisfies Record<string, readonly string[]>
 
 export type IssueName = keyof typeof ISSUE_COMMITTEES

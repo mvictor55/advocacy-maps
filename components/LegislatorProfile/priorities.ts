@@ -11,6 +11,8 @@
  * without naming each field.
  */
 
+import { issueNow } from "../getStarted/issues"
+
 export const PRIORITY_SLOTS = ["One", "Two", "Three", "Four", "Five"] as const
 export type PrioritySlot = (typeof PRIORITY_SLOTS)[number]
 
@@ -69,7 +71,9 @@ export function readPriorities(
     const name = clean(profile[`priority${slot}Name`])
     const text = clean(profile[`priority${slot}Text`])
     if (!name && !text) continue
-    const issue = clean(profile[`priority${slot}Issue`])
+    const saved = clean(profile[`priority${slot}Issue`])
+    // One saved under an issue closed since is under the one that took it in.
+    const issue = issueNow(saved) ?? saved
     priorities.push({
       icon: clean(profile[`priority${slot}Icon`]),
       ...(issue ? { issue } : {}),

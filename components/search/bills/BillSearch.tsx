@@ -35,7 +35,11 @@ import {
   useBillSort
 } from "./useBillSort"
 import { FC, useState } from "react"
-import { pathToSearchState, searchStateToUrl } from "../routingHelpers"
+import {
+  pathToSearchState,
+  searchStateToUrl,
+  withIssuesNow
+} from "../routingHelpers"
 import { useTagLabels } from "../tagLabels"
 
 const searchClient = new TypesenseInstantSearchAdapter({
@@ -94,7 +98,7 @@ export const BillSearch = () => {
               routerOptions: {
                 cleanUrlOnDispose: false,
                 createURL: args => searchStateToUrl(args),
-                parseURL: args => pathToSearchState(args)
+                parseURL: args => withIssuesNow(pathToSearchState(args))
               }
             })
           }}

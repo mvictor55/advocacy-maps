@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/mental-health.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 124
-here, with 179 bill numbers. 64 were heard by another issue's committee, and 1 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 123
+here, with 179 bill numbers. 64 were heard by another issue's committee.
 
 ## The 13 that could go in more than one place
 
@@ -15,11 +15,11 @@ here, with 179 bill numbers. 64 were heard by another issue's committee, and 1 h
 | S.1399                                                         | An Act to increase investment in behavioral health care in the Commonwealth                                | Mental health services                      | Health care costs and hospital finances (Health care costs and insurance)     | spending targets for mental health care                                        |
 | S.1396                                                         | An Act studying the mental health impacts of the COVID-19 pandemic on frontline, direct care nurses        | Mental health services                      | Health care workers and staffing (Public health)                              | study of nurses' mental health after COVID                                     |
 | S.1493                                                         | An Act for improving patient outcomes across the continuum                                                 | Mental health services                      | Hospitals and clinics (Public health)                                         | finding psychiatric beds, plus rules on hospital services                      |
-| S.898                                                          | An Act relative to patient centered access to behavioral health services in accountable care organizations | Mental health services                      | Mental health and addiction coverage (Insurance and banking)                  | care groups must help patients find their way through mental health care       |
+| S.898                                                          | An Act relative to patient centered access to behavioral health services in accountable care organizations | Mental health services                      | Mental health and addiction coverage (Health care costs and insurance)        | care groups must help patients find their way through mental health care       |
 | S.1415                                                         | An Act relative to PANDAS/PANS                                                                             | Youth mental health                         | Disease prevention and screening (Public health)                              | study of a childhood illness mistaken for mental illness                       |
 | H.213, S.111                                                   | An Act ensuring access to behavioral health services for children involved with state agencies             | Youth mental health                         | Foster care and child protection (Children, families and disability services) | mental health care for children in state care                                  |
 | H.554                                                          | An Act establishing comprehensive school counseling programs                                               | Youth mental health                         | Student health and school meals (Schools)                                     | school counseling of every kind, not only mental health                        |
-| H.2529                                                         | An Act to create equitable approaches to public health                                                     | Mental health crises and suicide prevention | 911 and emergency response (Emergency preparedness)                           | unarmed teams answering emergency calls, for more than mental health           |
+| H.2529                                                         | An Act to create equitable approaches to public health                                                     | Mental health crises and suicide prevention | 911 and emergency response (Public safety)                                    | unarmed teams answering emergency calls, for more than mental health           |
 | H.3950                                                         | An Act relative to supporting parents in recovery from substance use disorder and enhancing child welfare  | Addiction treatment and recovery homes      | Foster care and child protection (Children, families and disability services) | parents in recovery whose children are with child protection                   |
 | S.1635                                                         | An Act authorizing pharmacists to provide opioid use disorder treatment                                    | Addiction treatment and recovery homes      | Prescription drugs and pharmacies (Public health)                             | what pharmacists may do, written for opioid addiction treatment                |
 | H.2214                                                         | An Act relative to substance use disorder evaluations                                                      | Addiction treatment and recovery homes      | Preventing drug use and overdoses                                             | counts people who overdose again after an evaluation                           |
@@ -30,7 +30,7 @@ here, with 179 bill numbers. 64 were heard by another issue's committee, and 1 h
 
 16 proposals. The mental health care the state plans, runs and pays for: hospital beds, treatment units, clinics, research, and commissions on how well the system works.
 
-**Not here:** Emergencies (Mental health crises and suicide prevention); what insurance covers (Insurance and banking); MassHealth payment (Health care costs and insurance).
+**Not here:** Emergencies (Mental health crises and suicide prevention); what insurance covers, and MassHealth payment (Health care costs and insurance).
 
 | Bills                  | Title                                                                                                                                         | Committee's subject             |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
@@ -180,7 +180,7 @@ here, with 179 bill numbers. 64 were heard by another issue's committee, and 1 h
 
 ## Therapists, social workers and counselors
 
-17 proposals. Licensing, training, pay and supply of mental health workers, including behavior analysts and music therapists, and agreements to accept other states' licenses.
+16 proposals. Licensing, training, pay and supply of mental health workers, including behavior analysts and music therapists, and agreements to accept other states' licenses.
 
 **Not here:** Doctors and nurses (Public health); counselors placed in schools (Youth mental health).
 
@@ -198,11 +198,10 @@ here, with 179 bill numbers. 64 were heard by another issue's committee, and 1 h
 | H.2218, S.1380               | An Act to further enhance behavioral health workforce development                                       | Mental health and addiction                      |
 | H.2528, S.1487               | An Act establishing the psychology interjurisdictional compact                                          | Public health                                    |
 | H.3939                       | An Act relative to music therapy licensure                                                              | Consumer protection and licensing                |
-| H.4696                       | An Act establishing a board of registration of licensed mental health counselors                        | None named                                       |
+| H.4696, S.1382               | An Act establishing a board of registration of licensed mental health counselors                        | Mental health and addiction                      |
 | S.135                        | An Act to ensure parity in social work licensure                                                        | Children, families and disability services       |
 | S.218, S.2590                | An Act relative to social work uplifting practices and exam removal (“The SUPER Act”)                   | Colleges and universities                        |
 | S.252                        | An Act establishing the social work licensure compact                                                   | Consumer protection and licensing                |
-| S.1382                       | An Act establishing a board of registration of licensed mental health counselors                        | Mental health and addiction                      |
 
 ## Psychedelics
 

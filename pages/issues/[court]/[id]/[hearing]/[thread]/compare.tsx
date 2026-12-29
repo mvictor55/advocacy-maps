@@ -3,7 +3,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
-import { readPart, threadHref } from "components/issues/address"
+import { movedWithIssue, readPart, threadHref } from "components/issues/address"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { ComparePageProps, loadCompareAt } from "components/issues/loadCompare"
 import { TextCompare } from "components/issues/TextCompare"
@@ -46,6 +46,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const path = Path.safeParse(ctx.query)
   if (!path.success) return { notFound: true }
   const { court, id, hearing, thread } = path.data
+  const closed = movedWithIssue(court, id, ctx.resolvedUrl)
+  if (closed) return { redirect: { destination: closed, permanent: false } }
   const part = readPart(hearing)
   if (part === undefined) return { notFound: true }
   // An address cut short, with one bill or neither, still says which

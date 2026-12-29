@@ -35,7 +35,8 @@ import { ComponentProps, useEffect, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
 import {
   followedHearingPath,
-  subIssueTopicName
+  subIssueTopicName,
+  subIssueOf
 } from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import { Alert, Spinner } from "../bootstrap"
@@ -334,7 +335,12 @@ function FollowedSubIssueCard(subIssue: {
   name: string
 }) {
   const uid = useAuth().user?.uid
-  const { court, issueId, subIssueId, name } = subIssue
+  const { court, subIssueId } = subIssue
+  // By its name and issue now: either may have changed since it was followed.
+  const { name, issue } = subIssueOf(subIssueId) ?? {
+    name: subIssue.name,
+    issue: subIssue.issueId
+  }
   const { following, toggle } = useFollowTopic(
     subIssueTopicName(court, subIssueId),
     async () => undefined,
@@ -344,7 +350,7 @@ function FollowedSubIssueCard(subIssue: {
   return (
     <FollowedItemRow
       lead={
-        <Internal href={partHref(court, issueId, subIssueId)}>{name}</Internal>
+        <Internal href={partHref(court, issue, subIssueId)}>{name}</Internal>
       }
       title={sessionYears(court)}
       action={<UnfollowGroup onClick={() => toggle()} />}

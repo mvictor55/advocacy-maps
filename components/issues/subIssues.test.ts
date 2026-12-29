@@ -6,6 +6,7 @@ import {
 } from "../../functions/src/shared"
 import { readLists } from "../../functions/src/shared/sortedBills/lists"
 import { getHearing, query } from "../getStarted/hearings"
+import { movedWithIssue } from "./address"
 import { loadIssueOutline, loadSubIssuePage, partMoved } from "./catalog"
 import { readInCommittee, readWithLater } from "./histories"
 import { findProposal, loadThreadAt } from "./loadThread"
@@ -69,6 +70,23 @@ describe("the sub-issues of a new session", () => {
     const page = (await loadSubIssuePage(195, "insurance", other.id))!
     expect(page.proposals).toEqual([])
     expect(page.voices).toBeNull()
+  })
+
+  it("is found from the issue a part was in before", async () => {
+    expect(await partMoved(194, "insurance", 5402)).toBe(
+      "/issues/194/health-costs/5402"
+    )
+  })
+
+  it("is found by an address under an issue since closed", () => {
+    const moved = (key: string, rest = "") =>
+      movedWithIssue(194, key, `/issues/194/${key}${rest}`)
+    expect(moved("small-business")).toBe("/issues/194/economy")
+    expect(moved("emergencies", "/5383/H1?from=email")).toBe(
+      "/issues/194/public-safety/5383/H1?from=email"
+    )
+    expect(moved("economy", "/5284")).toBeNull()
+    expect(moved("nonsense")).toBeNull()
   })
 
   it("leaves a session that goes by hearings as it was", async () => {

@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/elections.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 179
-here, with 216 bill numbers. 11 were heard by another issue's committee, and 2 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 178
+here, with 216 bill numbers. 11 were heard by another issue's committee, and 1 have no committee on record.
 
 ## The 20 that could go in more than one place
 
@@ -231,7 +231,7 @@ here, with 216 bill numbers. 11 were heard by another issue's committee, and 2 h
 
 ## Recalling local officials
 
-18 proposals. How voters in a city, town or school district can remove an elected official before the term ends.
+17 proposals. How voters in a city, town or school district can remove an elected official before the term ends.
 
 **Not here:** Other charter changes (Cities and towns).
 
@@ -244,14 +244,13 @@ here, with 216 bill numbers. 11 were heard by another issue's committee, and 2 h
 | H.3908         | An Act to establish a recall procedure for elective town offices in the town of Monterey                       | Elections and voting |
 | H.4055         | An Act relative to recall elections in the town of Lanesborough                                                | Elections and voting |
 | H.4202         | An Act relative to the recall of any holder of elective office in the city of Chicopee                         | Elections and voting |
-| H.4242         | An Act providing for recall elections in the town of Dalton                                                    | Elections and voting |
+| H.4242, H.5740 | An Act providing for recall elections in the town of Dalton                                                    | Elections and voting |
 | H.4434         | An Act providing for recall elections in the town of Charlemont                                                | Elections and voting |
 | H.5462, H.5684 | An Act amending the charter of the town of Middleton                                                           | Elections and voting |
 | H.5521         | An Act providing for recall elections in the town of Sudbury                                                   | Elections and voting |
 | H.5539         | An Act relative to recall elections in the town of Danvers                                                     | Elections and voting |
 | H.5674         | An Act providing for recall elections in the town of Arlington                                                 | Elections and voting |
 | H.5715         | An Act providing for the recall of elected officers in the city of New Bedford                                 | Elections and voting |
-| H.5740         | An Act providing for recall elections in the town of Dalton                                                    | None named           |
 | S.2552, S.3018 | An Act authorizing the town of Berkley to recall elected officials                                             | Elections and voting |
 | S.2789         | An Act providing for recall elections in the town of Rutland                                                   | Elections and voting |
 | S.3250         | An Act providing for recall elections for the Freetown-Lakeville regional school district                      | Elections and voting |

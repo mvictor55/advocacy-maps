@@ -214,12 +214,12 @@ describe("PrioritiesForm", () => {
         byIssue
       />
     )
-    // The 29 issues, under the six homepage topics, in place of the topic tags.
+    // The 27 issues, under the six homepage topics, in place of the topic tags.
     const pickers = screen.getAllByLabelText("priorities.form.issue")
     expect(pickers).toHaveLength(3)
     expect(screen.queryByLabelText("priorities.form.topic")).toBeNull()
     expect(pickers[0].querySelectorAll("optgroup").length).toBe(6)
-    expect(pickers[0].querySelectorAll("optgroup option").length).toBe(29)
+    expect(pickers[0].querySelectorAll("optgroup option").length).toBe(27)
 
     await userEvent.selectOptions(pickers[0], "housing")
     await userEvent.type(

@@ -110,7 +110,7 @@ describe("placeHearings", () => {
       "housing",
       "work"
     ])
-    expect(catalog.topics.flatMap(t => t.issues)).toHaveLength(29)
+    expect(catalog.topics.flatMap(t => t.issues)).toHaveLength(27)
     expect(issueIn(catalog, "schools").hearings).toEqual([])
   })
 })

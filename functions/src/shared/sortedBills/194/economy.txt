@@ -1,3 +1,104 @@
+# Help for small businesses
+H300 5284 An Act improving micro business and small business representation
+H4460 5284 An Act improving micro business and small business representation
+H306 5284 An Act to guarantee a commercial tenant’s first right of refusal
+H312 5284 An Act promoting microbusiness and small business assistance transparency
+S184 5284 An Act promoting microbusiness and small business assistance transparency
+H315 5284 An Act empowering disadvantaged state contractors” provides up-front down payments and bridge loans to socially or economically disadvantaged microbusinesses and small businesses that secure state contracts through CDFIs and non-traditional lenders
+H334 5284 An Act investigating the economic impact of certain Massachusetts laws
+H479 5284 An Act relative to limited liability company fees
+H485 5284 An Act relative to state grants targeting minority communities
+H489 5284 An Act relative to the student entrepreneurial and economic investment fund
+H491 5284 An Act including worker-owned businesses in economic development programs
+H494 5284 An Act reducing costs for microbusinesses
+H499 5284 An Act establishing the Abigail Adams entrepreneurial program for women
+H503 5284 An Act promoting entrepreneurship through employee ownership
+S305 5284 An Act promoting entrepreneurship through employee ownership
+H1348 5284 An Act to establish the Massachusetts loan loss guarantee program for community development financial institutions
+S815 5284 An Act to establish the Massachusetts loan loss guarantee program for community development financial institutions
+H1349 5284 An Act expanding access to banking and commercial insurance for underserved microbusinesses and small businesses
+H1922 5284 An Act relative to fair investment
+S1119 5284 An Act relative to fair investment
+H3111 5284 An Act establishing the micro business fund
+H3838 5284 An Act to support veteran owned businesses
+H4131 5284 An Act relative to mitigation during department of transportation projects
+S175 5284 An Act promoting small business growth in the Commonwealth
+S178 5284 An Act directing capital assistance to microbusinesses and small businesses
+S179 5284 An Act prioritizing underserved businesses
+S180 5284 An Act improving microbusiness and small business representation
+S306 5284 An Act to invest in Massachusetts citizens
+S307 5284 An Act relative to LLC filing fees
+S816 5284 An Act including worker-owned businesses economic development programs
+S2123 5284 An Act to promote public procurement and inclusive entrepreneurship
+
+# New industries and jobs
+H316 1000067 An Act to promote Massachusetts business competitiveness and affordable living
+H487 1000067 An Act establishing a commission to study the financial relationship between Massachusetts entities and companies owned by the Chinese government
+H492 1000067 An Act establishing an advisory commission on science, technology, engineering, and mathematics
+H493 1000067 An Act establishing the Puerto Rico trade commission
+H502 1000067 An Act relative to business relocation after receiving state grant funding
+H3084 1000067 An Act relative to increasing economic development and business opportunity in the design and manufacture of video games through the use of tax credits
+H3085 1000067 An Act providing incentives to the digital interactive media/entertainment industries
+H3157 1000067 An Act repealing the sales tax on boats built or rebuilt in the Commonwealth
+S2055 1000067 An Act repealing the sales tax on boats built or rebuilt in the commonwealth
+H3248 1000067 An Act granting an income tax exemption for new manufacturing corporations
+H3376 1000067 An Act relative to the Massachusetts Poland Trade Commission
+S2196 1000067 An Act relative to the Massachusetts Poland Trade Commission
+H5436 1000067 An Act establishing MassQuantum
+S28 1000067 48th Report of the Massachusetts Capital Resource Company
+S186 1000067 An Act establishing the MassMade Program
+S296 1000067 An Act relative to investment in Massachusetts-based jobs
+S2005 1000067 An Act authorizing an excise tax credit for eligible semiconductor companies
+S2994 1000067 MCRC 2026 Annual Report
+
+# Setting up and owning a company
+H421 5199 An Act relative to streamlining licensure, compliance, and contracting opportunities
+H486 5199 An Act relative to LLC reporting fees
+H500 5199 An Act relative to corporate disclosure when dealing with cities and towns
+H501 5199 An Act to ensure LLC transparency
+H1112 5199 An Act relative to control share acquisitions
+H1256 5199 An Act reducing the costs for small business
+H3323 5199 An Act making amendments to the Massachusetts Business Corporation Act
+H3353 5199 An Act relative to corporate filing requirements
+H3365 5199 An Act relative to permitting public corporations to hold remote annual and special meetings
+S295 5199 An Act relative to a business entity
+S1195 5199 An Act relative to public charity executive and board of directors compensation
+S2138 5199 An Act reducing the costs for small businesses
+
+# Downtowns, main streets and neighborhoods
+H298 1000075 An Act to promote school centered neighborhood development
+S185 1000075 An Act to promote school centered neighborhood development
+H299 1000075 An Act to improve management of business improvement districts
+H4756 1000075 An Act to improve business improvement districts
+S174 1000075 An Act to improve management of business improvement districts
+H303 1000075 An Act to promote community development planning
+H304 1000075 An Act establishing the Office of Massachusetts Main Streets
+S181 1000075 An Act establishing the Office of Massachusetts Main Streets
+H307 1000075 An Act supporting economic growth of downtowns and main streets
+H4758 1000075 An Act supporting the economic growth of downtowns and small businesses
+H308 1000075 An Act to establish to an industrial mill building task force
+H3038 1000075 An Act to establish a downtown vitality fund to strengthen local business districts and main streets
+H5187 1000075 An Act creating the engaging neighborhoods, organizations, unions, governments and households fund
+H5560 1000075 An Act creating the engaging neighborhoods, organizations, unions, governments and households fund ("The ENOUGH Act")
+S173 1000075 An Act to establish a downtown vitality fund to strengthen local business districts and main streets
+S3022 1000075 An Act creating the engaging neighborhoods, organizations, unions, governments and households fund ("The ENOUGH Act")
+
+# Growth in cities, towns and regions
+H301 5387 An Act relative to industrial development finance authorities
+H314 5387 An Act to establish the Western Massachusetts balanced sustainable development commission
+H482 5387 An Act relative to designated port areas
+H484 5387 An Act relative to the town of Avon
+H490 5387 An Act preparing Massachusetts for the next economy
+H498 5387 An Act to support rural job creation and business expansion
+H3090 5387 An Act establishing the Massachusetts Maritime Commercial Development tax credit
+S297 5387 An Act relative to gateway municipalities
+S299 5387 An Act relative to economic development and infrastructure in the Stadium Area of Route 1
+S304 5387 An Act updating gateway municipalities
+S1009 5387 An Act relative to transformative development initiatives in rural communities
+S2763 5387 An Act relative to transformative development initiatives in rural communities
+S1952 5387 An Act establishing the rural jobs act
+S2007 5387 An Act facilitating brownfields redevelopment
+
 # Casinos, sports betting and the lottery
 H332 5461 An Act regulating internet gaming
 S235 5461 An Act regulating internet gaming
@@ -41,56 +142,6 @@ S234 5237 An Act to revitalize agriculture, conditioning and simulcasting
 S2820 5237 An Act to revitalize agriculture, conditioning and simulcasting
 S238 5237 An Act extending live and simulcast horse racing in the Commonwealth
 S280 5237 An Act to protect horses
-
-# Growth in cities, towns and regions
-H301 5387 An Act relative to industrial development finance authorities
-H314 5387 An Act to establish the Western Massachusetts balanced sustainable development commission
-H482 5387 An Act relative to designated port areas
-H484 5387 An Act relative to the town of Avon
-H490 5387 An Act preparing Massachusetts for the next economy
-H498 5387 An Act to support rural job creation and business expansion
-H3090 5387 An Act establishing the Massachusetts Maritime Commercial Development tax credit
-S297 5387 An Act relative to gateway municipalities
-S299 5387 An Act relative to economic development and infrastructure in the Stadium Area of Route 1
-S304 5387 An Act updating gateway municipalities
-S1009 5387 An Act relative to transformative development initiatives in rural communities
-S2763 5387 An Act relative to transformative development initiatives in rural communities
-S1952 5387 An Act establishing the rural jobs act
-S2007 5387 An Act facilitating brownfields redevelopment
-
-# New industries and jobs
-H316 1000067 An Act to promote Massachusetts business competitiveness and affordable living
-H487 1000067 An Act establishing a commission to study the financial relationship between Massachusetts entities and companies owned by the Chinese government
-H492 1000067 An Act establishing an advisory commission on science, technology, engineering, and mathematics
-H493 1000067 An Act establishing the Puerto Rico trade commission
-H502 1000067 An Act relative to business relocation after receiving state grant funding
-H3084 1000067 An Act relative to increasing economic development and business opportunity in the design and manufacture of video games through the use of tax credits
-H3085 1000067 An Act providing incentives to the digital interactive media/entertainment industries
-H3157 1000067 An Act repealing the sales tax on boats built or rebuilt in the Commonwealth
-S2055 1000067 An Act repealing the sales tax on boats built or rebuilt in the commonwealth
-H3248 1000067 An Act granting an income tax exemption for new manufacturing corporations
-H3376 1000067 An Act relative to the Massachusetts Poland Trade Commission
-S2196 1000067 An Act relative to the Massachusetts Poland Trade Commission
-H5436 1000067 An Act establishing MassQuantum
-S28 1000067 48th Report of the Massachusetts Capital Resource Company
-S186 1000067 An Act establishing the MassMade Program
-S296 1000067 An Act relative to investment in Massachusetts-based jobs
-S2005 1000067 An Act authorizing an excise tax credit for eligible semiconductor companies
-S2994 1000067 MCRC 2026 Annual Report
-
-# Setting up and owning a company
-H421 5199 An Act relative to streamlining licensure, compliance, and contracting opportunities
-H486 5199 An Act relative to LLC reporting fees
-H500 5199 An Act relative to corporate disclosure when dealing with cities and towns
-H501 5199 An Act to ensure LLC transparency
-H1112 5199 An Act relative to control share acquisitions
-H1256 5199 An Act reducing the costs for small business
-H3323 5199 An Act making amendments to the Massachusetts Business Corporation Act
-H3353 5199 An Act relative to corporate filing requirements
-H3365 5199 An Act relative to permitting public corporations to hold remote annual and special meetings
-S295 5199 An Act relative to a business entity
-S1195 5199 An Act relative to public charity executive and board of directors compensation
-S2138 5199 An Act reducing the costs for small businesses
 
 # None of these
 H1982 other An Act relative to the protection of small businesses and workers

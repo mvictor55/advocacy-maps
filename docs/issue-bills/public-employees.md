@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/public-employees.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 602
-here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 594
+here, with 712 bill numbers. 40 were heard by another issue's committee, and 55 have no committee on record.
 
 ## The 43 that could go in more than one place
 
@@ -184,7 +184,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 
 ## Retirement credit for past service
 
-41 proposals. Counting or buying years toward a public pension for earlier work or time away: military service, teaching in other states or private schools, call firefighting, national service, parental leave, and work during COVID-19.
+40 proposals. Counting or buying years toward a public pension for earlier work or time away: military service, teaching in other states or private schools, call firefighting, national service, parental leave, and work during COVID-19.
 
 **Not here:** One named person's credit (the special group). National Guard and veterans' benefits other than pension credit (Veterans).
 
@@ -206,7 +206,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | H.2865                         | An Act relative to teacher’s retirement buyback for former parochial school teachers                          | Public employees and pensions |
 | H.2873                         | An Act providing creditable service for certain teachers                                                      | Public employees and pensions |
 | H.2876                         | An Act relative to amending retirement eligibility                                                            | Public employees and pensions |
-| H.2883, S.1915                 | An Act clarifying call firefighter rights                                                                     | Public employees and pensions |
+| H.2883, S.1915, S.2960         | An Act clarifying call firefighter rights                                                                     | Public employees and pensions |
 | H.2887, S.1787                 | An Act relative to credible service for school nurses                                                         | Public employees and pensions |
 | H.2911                         | An Act relative to veteran buy backs                                                                          | Public employees and pensions |
 | H.2917 (in doubt)              | An Act relative to employees of the Dedham Westwood Water District                                            | Public employees and pensions |
@@ -230,7 +230,6 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | S.1913                         | An Act regulating education administrator retirement                                                          | Public employees and pensions |
 | S.2469                         | An Act extending the time of military service purchases                                                       | Veterans                      |
 | S.2907                         | An Act establishing credible service for eligible police officers and firefighters                            | Public employees and pensions |
-| S.2960                         | An Act clarifying call firefighter rights                                                                     | None named                    |
 
 ## Disability and line-of-duty benefits
 
@@ -302,7 +301,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 
 30 proposals. Health, dental and vision coverage for state and local employees and retirees: the Group Insurance Commission, what it covers, what members pay, Medicare, and coverage for spouses and partners.
 
-**Not here:** Coverage rules for all insurers (Insurance and banking). Paid family leave (Jobs and workers' rights).
+**Not here:** Coverage rules for all insurers (Health care costs and insurance). Paid family leave (Jobs and workers' rights).
 
 | Bills                                            | Title                                                                                                                                        | Committee's subject             |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
@@ -483,7 +482,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 
 ## Bills about one employee or department
 
-276 proposals. Bills about one named public employee or a few named people, such as a sick leave bank, an age waiver or a pension change, or about one city's, town's or county's police, fire or other department.
+269 proposals. Bills about one named public employee or a few named people, such as a sick leave bank, an age waiver or a pension change, or about one city's, town's or county's police, fire or other department.
 
 **Not here:** A statewide rule named after a person (by its subject). A town's pension debt or insurance (by its subject).
 
@@ -577,8 +576,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | H.4213                            | An Act relative to the continued employment of firefighters in the town of Egremont                                                          | Public employees and pensions |
 | H.4214                            | An Act relative to the appointment of the police chief in the city of Fall River                                                             | Public employees and pensions |
 | H.4215, H.4902                    | An Act regarding the disability pension of Christopher Taylor                                                                                | Public employees and pensions |
-| H.4221                            | An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health                                      | None named                    |
-| H.4222                            | An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health                                      | None named                    |
+| H.4221, H.4222                    | An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health                                      | None named                    |
 | H.4230                            | An Act establishing a sick leave bank for James Caruso, an employee of the Massachusetts Department of Transportation                        | None named                    |
 | H.4234                            | An Act relative to the appointment of retired police officers as special police officers in the town of Fairhaven                            | Public employees and pensions |
 | H.4235                            | An Act authorizing the town of Rochester to continue the employment of fire chief Scott Weigel                                               | Public employees and pensions |
@@ -593,7 +591,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | H.4315, H.5288                    | An Act authorizing the City of Westfield to establish an age limit for original appointment to the position of firefighter                   | Public employees and pensions |
 | H.4317                            | An Act to JBCC FD retirement buy-back                                                                                                        | Public employees and pensions |
 | H.4321                            | An Act authorizing the Dalton Fire District to continue the employment of interim fire chief Christopher Francis Cachat                      | Cities and towns              |
-| H.4322                            | An Act establishing a sick leave bank for Carlos Borges                                                                                      | None named                    |
+| H.4322, S.2562                    | An Act establishing a sick leave bank for Carlos Borges                                                                                      | None named                    |
 | H.4323                            | An Act establishing a sick leave bank for Alexandra Schwartz, an employee of the Massachusetts Department of State Police                    | None named                    |
 | H.4324                            | An Act establishing a sick leave bank for Stephanie Bramante Miller, an employee of the Massachusetts Appellate Tax Board                    | None named                    |
 | H.4349                            | An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Luis Cabral               | Public employees and pensions |
@@ -660,7 +658,7 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | H.5384                            | An Act authorizing Craig Riley to take the civil service examination for the position of firefighter in the city of Haverhill …              | Public employees and pensions |
 | H.5389                            | An Act authorizing the continued employment of Michael Marchand, the fire chief in the town of Upton                                         | Public employees and pensions |
 | H.5399                            | An Act establishing a sick leave bank for Carla Johnson, an employee of the department of unemployment assistance                            | None named                    |
-| H.5420                            | An Act relative to extending the police chief's service to the town of Leicester                                                             | Public employees and pensions |
+| H.5420, H.5746                    | An Act relative to extending the police chief's service to the town of Leicester                                                             | Public employees and pensions |
 | H.5427                            | An Act authorizing the town of Natick to continue the employment of Police Chief James Hicks beyond the age of 65                            | Public employees and pensions |
 | H.5428                            | An Act authorizing the town of Natick to continue the employment of Deputy Police Chief Brian Lauzon                                         | Public employees and pensions |
 | H.5429, H.5698, S.3291            | An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale                                                     | Public employees and pensions |
@@ -703,7 +701,6 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | H.5732                            | An Act establishing a sick leave bank for Timothy Sheehan, an employee of the Department of Conservation and Recreation                      | None named                    |
 | H.5736                            | An Act relative to special police officers in the city of New Bedford                                                                        | None named                    |
 | H.5744                            | An Act authorizing the town of Ware to waive certain maximum age requirements for appointments to the police and fire departments            | None named                    |
-| H.5746                            | An Act relative to extending Kenneth M. Antanavica's service as police chief of the town of Leicester                                        | None named                    |
 | H.5747                            | An Act establishing a sick leave bank for Nancy Jean Richard, an employee of the Department of Developmental Services                        | None named                    |
 | S.27                              | An Act directing the city of Boston Police Department to waive the maximum age requirement for police officer for Antonio Pires              | Public employees and pensions |
 | S.1806                            | An Act relative to the appointment of special police officers in the city of Newton                                                          | Public employees and pensions |
@@ -723,19 +720,16 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | S.2508                            | An Act establishing a sick leave bank for Andrew Setera, an employee of the trial court                                                      | None named                    |
 | S.2518                            | An Act authorizing the State Board of Retirement to grant creditable service to Roberta Wollons                                              | Public employees and pensions |
 | S.2560                            | An Act establishing a sick leave bank for Gregory Baker, an employee of the Suffolk County Sherriff's office                                 | None named                    |
-| S.2562                            | An Act establishing a sick leave bank for Carlos Borges, an employee of the department of correction                                         | None named                    |
 | S.2574                            | An Act providing accidental death benefits for the surviving spouse of a former firefighter of the City of Boston                            | Public employees and pensions |
 | S.2580                            | An Act establishing a sick leave bank for Robert Tiro, an employee of the trial court of the commonwealth                                    | None named                    |
 | S.2583                            | An Act directing the department of state police to waive the maximum age requirement for Jonathan Lewis                                      | Public employees and pensions |
-| S.2584                            | An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services                   | None named                    |
-| S.2586                            | An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services                   | None named                    |
+| S.2584, S.2586                    | An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services                   | None named                    |
 | S.2595                            | An Act establishing a sick leave bank for Emily Coollick                                                                                     | None named                    |
 | S.2613                            | An Act authorizing the retirement board of the city of Salem to retire Kathleen Rocheville, a police officer of the city of Salem            | Public employees and pensions |
-| S.2651                            | An Act establishing a sick leave bank for Jeffrey Yacinthe                                                                                   | None named                    |
+| S.2651, S.2799                    | An Act establishing a sick leave bank for Jeffrey Yacinthe                                                                                   | None named                    |
 | S.2695                            | An Act establishing a sick leave bank for Jonathan Cadigan, an employee of the Bristol County Sheriff's department                           | None named                    |
 | S.2712, S.3273                    | An Act relative to the town of Yarmouth Division of Natural Resources employees                                                              | Public employees and pensions |
 | S.2750                            | An Act relative to city of Boston certified emergency telecommunicators                                                                      | Public employees and pensions |
-| S.2799                            | An Act establishing a sick leave bank for Jeffrey Yacinthe, an employee of the department of elementary and secondary education              | None named                    |
 | S.2908                            | An Act establishing a sick leave bank for Shannon Manning, an employee of the trial court                                                    | None named                    |
 | S.2939, S.3275                    | An Act relative to the appointment of retired police officers as special police officers in the town of Dighton                              | Public employees and pensions |
 | S.2942                            | An Act establishing a sick leave bank for Greg Pinkerton, an employee of the department of corrections                                       | Public employees and pensions |
@@ -752,16 +746,14 @@ here, with 712 bill numbers. 40 were heard by another issue's committee, and 63 
 | S.3155                            | An Act authorizing the South Deerfield Fire District to continue the employment of fire department member Steven Kolakoski                   | Public employees and pensions |
 | S.3165                            | An Act authorizing the town of Holbrook to appoint Patrick Doherty as a firefighter notwithstanding the maximum age requirement              | Public employees and pensions |
 | S.3263, S.3296                    | An Act establishing a sick leave bank for Timothy Cluett, an employee of the Worcester county sheriff’s office                               | Public employees and pensions |
-| S.3268                            | An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear … | Public employees and pensions |
+| S.3268, S.3283, S.3308            | An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear … | Public employees and pensions |
 | S.3269                            | An Act authorizing the town of Charlemont to continue the employment of fire department members Douglas Annear and Barry Purinton            | Public employees and pensions |
 | S.3278                            | An Act establishing a sick leave bank for Jessica Lynlee Ayala, an employee of the department of corrections                                 | Public employees and pensions |
 | S.3279                            | An Act establishing a sick leave bank for Margaret Connolly-Masson, an employee of the Massachusetts Maritime Academy                        | Public employees and pensions |
 | S.3280                            | An Act authorizing the town of Heath to continue the employment of the fire chief                                                            | Public employees and pensions |
 | S.3281                            | An Act authorizing the town of Heath to continue the employment of a call member of the Heath fire department                                | Public employees and pensions |
 | S.3282                            | An Act establishing a sick leave bank for Ann Marie Basile, an employee of the Hampshire County Sheriff’s Office                             | Public employees and pensions |
-| S.3283                            | An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear … | None named                    |
 | S.3288                            | An Act relative to the retirement of police sergeant Vincent Fernandez from the city of Lowell police department                             | Public employees and pensions |
 | S.3303                            | An Act establishing a sick leave bank for Thomas Ryan, an employee of the Department of Correction                                           | Public employees and pensions |
 | S.3304                            | An Act establishing a sick leave bank for Karrie Medeiros, an employee of the department of transitional assistance                          | Public employees and pensions |
-| S.3308                            | An Act authorizing the Montague Center fire district and the Turners Falls fire district to continue the employment of John Annear …         | None named                    |
 | S.3316                            | An Act authorizing the town of Rehoboth to continue the employment of Nathaniel Dyer                                                         | None named                    |

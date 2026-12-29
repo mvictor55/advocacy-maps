@@ -75,6 +75,19 @@ const COVERS: Readonly<Record<number, string>> = {
   // health-costs
   1000017:
     "What patients are billed and what happens when they can't pay: surprise bills, ambulance bills, prices told in advance, hospital financial assistance, the Health Safety Net, and medical debt collection.",
+  5146: "What health plans cost and how they are sold and overseen: premiums and rate reviews, deductibles, limited networks of doctors, proof of coverage, notice of changes, insurers' finances, the Health Connector, Medicare supplements, and plans for small businesses.",
+  5402: "Requirements that health plans pay for a treatment, test, device or kind of care, such as cancer screenings, hearing aids, autism services and prosthetics, and how the state reviews such requirements.",
+  5283: "When a health plan must agree before it pays for care: prior authorization, how fast insurers answer, referrals, denied claims and outside reviews.",
+  5213: "What patients pay for medicines and which ones their plan covers: copay limits, coupons and rebates, insulin and epinephrine, being switched to another drug, and what drug makers charge.",
+  1000069:
+    "The companies that run drug benefits for insurers (pharmacy benefit managers), what they pay pharmacies, which pharmacies are in a plan, and the federal drug discount program for hospitals and clinics known as 340B.",
+  5352: "What health plans must cover for mental health and addiction, for how long, at what cost to the patient, and which kinds of counselors they must pay.",
+  1000071:
+    "What health plans must cover for pregnancy, birth, infertility, abortion and gynecological care, including doulas, midwives and breast pumps.",
+  1000072:
+    "What dental plans cover, how they treat patients and dentists, and how their rates and networks are overseen.",
+  1000070:
+    "Contracts and payment rates between health insurers and those who give care: equal pay for different professions, telehealth, community health centers, interpreters, and copays patients leave unpaid.",
   5264: "The treatments and services MassHealth members can get, and how they get them: dental care, home nursing for children, autism services, genetic testing and referrals.",
   5265: "Who can get MassHealth or help with Medicare costs, and what they may keep: income and asset limits, coverage for children and immigrants, spending allowances in nursing homes, and claims on a member's estate.",
   5267: "The rates and extra payments MassHealth gives hospitals, clinics, home health and day programs, pharmacies and schools for treating its members.",
@@ -227,6 +240,9 @@ const COVERS: Readonly<Record<number, string>> = {
   5205: "Preventing and fighting fires: fireworks, sprinklers, smoke, gas and carbon monoxide alarms, hot work, battery storage in buildings, hydrants, firefighter training, staffing, gear and technical rescue.",
   1000046:
     "Safety rules for buildings and machines: the building and plumbing codes, elevators, cranes and other hoisting, amusement rides, race tracks, snow on roofs, door locks, and paying for new police and fire stations.",
+  5383: "Getting ready for storms, outbreaks and other disasters: state and local emergency management agencies, stockpiles, the governor's emergency powers, planning for older adults and hospitals, places to cool off in a heat wave, and active shooter response.",
+  1000057:
+    "Calling for help and what arrives: 911 fees and privacy, regional dispatch centers, disability notes for 911, and the warning lights and rescue gear on police, fire and town vehicles.",
   // state-government
   5246: "What the public can see: records requests, including the Legislature's and governor's records, how long records are kept, and rules for open, remote and closed meetings of public boards.",
   5456: "Keeping officials honest: conflicts of interest, financial disclosure, lobbyists, public pay lists, and the powers of the state auditor and inspector general.",
@@ -271,10 +287,6 @@ const COVERS: Readonly<Record<number, string>> = {
   1000056:
     "Pay, sick leave, vacation, bilingual pay, police detail pay and job protections for people who work for the state, a city or a town.",
   5163: "Bills about one named public employee or a few named people, such as a sick leave bank, an age waiver or a pension change, or about one city's, town's or county's police, fire or other department.",
-  // emergencies
-  5383: "Getting ready for storms, outbreaks and other disasters: state and local emergency management agencies, stockpiles, the governor's emergency powers, planning for older adults and hospitals, places to cool off in a heat wave, and active shooter response.",
-  1000057:
-    "Calling for help and what arrives: 911 fees and privacy, regional dispatch centers, disability notes for 911, and the warning lights and rescue gear on police, fire and town vehicles.",
   // jobs
   1000058:
     "The least a worker must be paid and for how long: the minimum wage, including for home care, airport, farm and city workers, overtime, Sunday and hazard pay, tips, the four-day week, and child labor.",
@@ -314,12 +326,15 @@ const COVERS: Readonly<Record<number, string>> = {
   5114: "Personal information held by companies and government: consent to collect or sell it, location and biometric data, data breaches, ransom attacks, and the security of the state's devices.",
   5274: "Getting connected and what it costs: broadband, help for low-income households, town-owned internet, net neutrality, cell coverage and antennas, cable contracts, and funding for community television.",
   // economy
-  5461: "Legal gambling: casinos, sports and online betting, card rooms, the lottery and how towns share its money, charity raffles, taxes on winnings, and limits meant to reduce harm.",
-  5237: "Live and televised horse racing and betting on it: licenses, who oversees it, the fund that supports racing and breeding, and proposals to end it.",
-  5387: "State help for the economy of particular places: Gateway Cities, rural areas, ports and polluted sites, and planning for a region's growth.",
+  5284: "Loans, grants, lower fees and simpler rules for small businesses, including those owned by women, people of color, veterans, immigrants or their own workers; their seats on state boards; and a shop's right to buy its building.",
   1000067:
     "Programs, tax credits and grants to start, attract or keep whole industries and large employers: computer chips, quantum science, video games, science and technology careers, and trade with other countries.",
   5199: "The fees and rules for registering a company, who must be named as its owners, and shareholder meetings.",
+  1000075:
+    "Reviving downtowns, old mills and struggling neighborhoods: main street programs, business improvement districts, local development plans, grants to community groups, and the bodies that pay for them.",
+  5387: "State help for the economy of particular places: Gateway Cities, rural areas, ports and polluted sites, and planning for a region's growth.",
+  5461: "Legal gambling: casinos, sports and online betting, card rooms, the lottery and how towns share its money, charity raffles, taxes on winnings, and limits meant to reduce harm.",
+  5237: "Live and televised horse racing and betting on it: licenses, who oversees it, the fund that supports racing and breeding, and proposals to end it.",
   // consumers
   5171: "The state's rules for selling and serving alcohol: hours and holidays, happy hour, outdoor drinking, how many licenses a town or a chain may have, wholesalers, delivery, and checks and training for sellers.",
   5630: "Requests by a single city or town to give out more liquor licenses, change the kind it has, or license a named restaurant or store.",
@@ -331,19 +346,6 @@ const COVERS: Readonly<Record<number, string>> = {
   5147: "Who may work in a licensed job outside health care, and how: electricians, plumbers, builders, hairdressers, massage therapists, funeral directors, veterinarians, accountants and harbor pilots, and rules for every license, such as past convictions.",
   5282: "Rules for buying and selling any property: agents and their training, appraisers, written agreements, and what sellers must disclose.",
   // insurance
-  5402: "Requirements that health plans pay for a treatment, test, device or kind of care, such as cancer screenings, hearing aids, autism services and prosthetics, and how the state reviews such requirements.",
-  5146: "What health plans cost and how they are sold and overseen: premiums and rate reviews, deductibles, limited networks of doctors, proof of coverage, notice of changes, insurers' finances, the Health Connector, Medicare supplements, and plans for small businesses.",
-  5213: "What patients pay for medicines and which ones their plan covers: copay limits, coupons and rebates, insulin and epinephrine, being switched to another drug, and what drug makers charge.",
-  1000069:
-    "The companies that run drug benefits for insurers (pharmacy benefit managers), what they pay pharmacies, which pharmacies are in a plan, and the federal drug discount program for hospitals and clinics known as 340B.",
-  5352: "What health plans must cover for mental health and addiction, for how long, at what cost to the patient, and which kinds of counselors they must pay.",
-  5283: "When a health plan must agree before it pays for care: prior authorization, how fast insurers answer, referrals, denied claims and outside reviews.",
-  1000070:
-    "Contracts and payment rates between health insurers and those who give care: equal pay for different professions, telehealth, community health centers, interpreters, and copays patients leave unpaid.",
-  1000071:
-    "What health plans must cover for pregnancy, birth, infertility, abortion and gynecological care, including doulas, midwives and breast pumps.",
-  1000072:
-    "What dental plans cover, how they treat patients and dentists, and how their rates and networks are overseen.",
   5187: "Insurance on cars and other vehicles: rates and surcharges, required coverage, injury claims, damage appraisers, and what insurers pay body shops.",
   5372: "Insurance on homes and other buildings: rates, cancellations, inspections, claims, floods, heating oil leaks, title insurance, and help making homes safer from storms.",
   5457: "Life, disability, travel, pet and other kinds of insurance, annuities, and rules that apply to every kind of insurer.",
@@ -357,11 +359,7 @@ const COVERS: Readonly<Record<number, string>> = {
   5165: "Protecting the public, above all young people: limits on strength (THC), warning labels, lab testing, billboards and other advertising, and research on how cannabis is used.",
   1000074:
     "Who can get medical cannabis, how the program is run, whether health plans may pay for it, and rules for patients, injured workers and first responders who use cannabis legally.",
-  5292: "A fair share of the industry for communities hurt by past drug enforcement: the social equity fund and businesses, ownership limits that protect them, jobs for people with records, and cannabis workers' unions.",
-  // small-business
-  5284: "Loans, grants, lower fees and simpler rules for small businesses, including those owned by women, people of color, veterans, immigrants or their own workers; their seats on state boards; and a shop's right to buy its building.",
-  1000075:
-    "Reviving downtowns, old mills and struggling neighborhoods: main street programs, business improvement districts, local development plans, grants to community groups, and the bodies that pay for them."
+  5292: "A fair share of the industry for communities hurt by past drug enforcement: the social equity fund and businesses, ownership limits that protect them, jobs for people with records, and cannabis workers' unions."
 }
 
 export default COVERS

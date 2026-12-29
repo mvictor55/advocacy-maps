@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/arts.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 36
-here, with 60 bill numbers. 18 were heard by another issue's committee, and 2 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 34
+here, with 60 bill numbers. 18 were heard by another issue's committee.
 
 ## The 8 that could go in more than one place
 
@@ -23,24 +23,22 @@ here, with 60 bill numbers. 18 were heard by another issue's committee, and 2 ha
 
 ## Libraries
 
-12 proposals. Public and school libraries: which books and digital materials they can offer, readers' privacy, librarians, and money and support for local libraries.
+10 proposals. Public and school libraries: which books and digital materials they can offer, readers' privacy, librarians, and money and support for local libraries.
 
 **Not here:** Changes only to the number or terms of library trustees (Cities and towns, How one town is run); homes built with a library branch (Housing).
 
-| Bills                                                  | Title                                                                                         | Committee's subject       |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------- |
-| H.638                                                  | An Act to protect library patron privacy                                                      | Schools                   |
-| H.3124 (in doubt)                                      | An Act in aid of libraries                                                                    | Taxes                     |
-| H.3591, H.3594, H.3598, H.5489, S.2328, S.2696, S.2726 | An Act ensuring our freedom to read in the Commonwealth                                       | Arts, culture and tourism |
-| H.3595, S.2330                                         | An Act addressing challenges facing public libraries and digital resource collections         | Arts, culture and tourism |
-| H.4137                                                 | An Act authorizing the town to establish a millennium fund of the Wayland Free Public Library | Cities and towns          |
-| H.4154                                                 | An Act relative to the town of Richmond Free Public Library                                   | Cities and towns          |
-| H.4174 (in doubt)                                      | An Act relative to the Ayer Library                                                           | Cities and towns          |
-| H.4207, H.5177, S.428, S.2865                          | An Act relative to school library standards                                                   | Schools                   |
-| S.2133                                                 | An Act protecting the privacy of library user data                                            | State government          |
-| S.2338                                                 | An Act honoring Mary McGrory                                                                  | Arts, culture and tourism |
-| S.2710                                                 | An Act addressing challenges facing public libraries and digital resource collections         | None named                |
-| S.3241                                                 | An Act regarding free expression                                                              | None named                |
+| Bills                                                          | Title                                                                                         | Committee's subject       |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------- |
+| H.638                                                          | An Act to protect library patron privacy                                                      | Schools                   |
+| H.3124 (in doubt)                                              | An Act in aid of libraries                                                                    | Taxes                     |
+| H.3591, H.3594, H.3598, H.5489, S.2328, S.2696, S.2726, S.3241 | An Act ensuring our freedom to read in the Commonwealth                                       | Arts, culture and tourism |
+| H.3595, S.2330, S.2710                                         | An Act addressing challenges facing public libraries and digital resource collections         | Arts, culture and tourism |
+| H.4137                                                         | An Act authorizing the town to establish a millennium fund of the Wayland Free Public Library | Cities and towns          |
+| H.4154                                                         | An Act relative to the town of Richmond Free Public Library                                   | Cities and towns          |
+| H.4174 (in doubt)                                              | An Act relative to the Ayer Library                                                           | Cities and towns          |
+| H.4207, H.5177, S.428, S.2865                                  | An Act relative to school library standards                                                   | Schools                   |
+| S.2133                                                         | An Act protecting the privacy of library user data                                            | State government          |
+| S.2338                                                         | An Act honoring Mary McGrory                                                                  | Arts, culture and tourism |
 
 ## Arts, culture and tourism
 

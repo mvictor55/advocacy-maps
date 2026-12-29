@@ -5,8 +5,8 @@ it**: an AI model read what each bill would do and chose its place. Nobody at MA
 is a copy for reading and does not change by itself; the list the site uses is
 `functions/src/shared/sortedBills/194/older-adults.txt`.
 
-A **proposal** is one idea under every bill number it has had. There are 71
-here, with 119 bill numbers. 23 were heard by another issue's committee, and 1 have no committee on record.
+A **proposal** is one idea under every bill number it has had. There are 70
+here, with 119 bill numbers. 23 were heard by another issue's committee.
 
 ## The 10 that could go in more than one place
 
@@ -19,27 +19,26 @@ here, with 119 bill numbers. 23 were heard by another issue's committee, and 1 h
 | S.850                        | An Act relative to nursing career pathways in long term care                           | Nursing homes                               | Health care workers and staffing (Public health)                                 | career training for nursing home aides                                   |
 | S.1623                       | An Act relative to certified medication aides                                          | Nursing homes                               | Licenses for health professions (Public health)                                  | a new certificate for aides, only in long-term care                      |
 | H.791, S.474                 | An Act relative to assisted living and the frail elder waiver                          | Assisted living and retirement communities  | Care that MassHealth covers (Health care costs and insurance)                    | MassHealth paying for assisted living                                    |
-| H.3104                       | An Act relative to the assisted living programs                                        | Assisted living and retirement communities  | New industries and jobs (Economy and business)                                   | local tax deals to help build assisted living                            |
+| H.3104                       | An Act relative to the assisted living programs                                        | Assisted living and retirement communities  | New industries and jobs (Economy and small business)                             | local tax deals to help build assisted living                            |
 | H.775, H.4558                | An Act establishing a commission on aging disabled adults                              | Senior centers, dementia and aging services | Disability rights and accessibility (Children, families and disability services) | disabled adults who are growing older                                    |
 | S.1594                       | An Act to protect patients with Alzheimer's, dementia, and other psychiatric illnesses | Senior centers, dementia and aging services | Nursing homes                                                                    | consent before moving dementia patients out of a facility                |
 
 ## Home care
 
-9 proposals. Care that lets older people stay in their own homes: who qualifies, licensing of home care agencies, their workers, and coming home from the hospital.
+8 proposals. Care that lets older people stay in their own homes: who qualifies, licensing of home care agencies, their workers, and coming home from the hospital.
 
 **Not here:** Personal care attendants and relatives paid to give care (Children, families and disability services). Wages set by law (Jobs and workers' rights). What MassHealth pays agencies (Health care costs and insurance).
 
-| Bills                                                                              | Title                                                                                         | Committee's subject |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------- |
-| H.762, H.5612                                                                      | An Act relative to home care services                                                         | Older adults        |
-| H.780, H.4432                                                                      | An Act establishing the hospital to home partnership program                                  | Older adults        |
-| H.781, H.4804, S.477, S.2825 (in doubt)                                            | An Act establishing the program of all-inclusive care for the elderly                         | Older adults        |
-| H.783, H.4305, S.472                                                               | An Act relative to Massachusetts home care eligibility                                        | Older adults        |
-| H.789, H.792, H.4306, H.4559, H.4706, S.470, S.476, S.2555, S.2645, S.3170, S.3183 | An Act to improve Massachusetts home care                                                     | Older adults        |
-| H.5627                                                                             | An Act to improve Massachusetts home care                                                     | None named          |
-| S.465                                                                              | An Act supporting individuals suffering with amyotrophic lateral sclerosis and their families | Older adults        |
-| S.495, S.2607                                                                      | An Act to codify the Hospital to Home Partnership Program                                     | Older adults        |
-| S.1614 (in doubt)                                                                  | An Act ensuring home care patient safety                                                      | Public health       |
+| Bills                                                                                      | Title                                                                                         | Committee's subject |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------- |
+| H.762, H.5612                                                                              | An Act relative to home care services                                                         | Older adults        |
+| H.780, H.4432                                                                              | An Act establishing the hospital to home partnership program                                  | Older adults        |
+| H.781, H.4804, S.477, S.2825 (in doubt)                                                    | An Act establishing the program of all-inclusive care for the elderly                         | Older adults        |
+| H.783, H.4305, S.472                                                                       | An Act relative to Massachusetts home care eligibility                                        | Older adults        |
+| H.789, H.792, H.4306, H.4559, H.4706, H.5627, S.470, S.476, S.2555, S.2645, S.3170, S.3183 | An Act to improve Massachusetts home care                                                     | Older adults        |
+| S.465                                                                                      | An Act supporting individuals suffering with amyotrophic lateral sclerosis and their families | Older adults        |
+| S.495, S.2607                                                                              | An Act to codify the Hospital to Home Partnership Program                                     | Older adults        |
+| S.1614 (in doubt)                                                                          | An Act ensuring home care patient safety                                                      | Public health       |
 
 ## Nursing homes
 

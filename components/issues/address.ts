@@ -1,4 +1,4 @@
-import { MANY_SUBJECTS, OTHER_PART } from "../../functions/src/shared"
+import { issueNow, MANY_SUBJECTS, OTHER_PART } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { maple } from "../links"
 import type { Proposal } from "./proposals"
@@ -51,6 +51,16 @@ export const readPart = (segment: string): PartId | undefined =>
 
 export const issueHref = (court: number, key: string) =>
   `/issues/${court}/${key}`
+
+/** Where an address under an issue that was closed leads: the same page under
+ * the issue that has its parts now, with whatever else the address carries.
+ * Null for any other address. */
+export function movedWithIssue(court: number, key: string, url: string) {
+  const now = issueNow(key)
+  return now && now !== key
+    ? url.replace(issueHref(court, key), issueHref(court, now))
+    : null
+}
 
 /** The page of the budget, bond and omnibus bills (MoneyBills.tsx). */
 export const moneyHref = (court: number) => `/issues/${court}/budget-and-bonds`

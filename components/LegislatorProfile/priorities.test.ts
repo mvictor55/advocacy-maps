@@ -25,6 +25,14 @@ describe("readPriorities", () => {
     ])
   })
 
+  it("reads an issue closed since as the one that took it in", () => {
+    const saved = (issue: string) =>
+      readPriorities({ priorityOneIssue: issue, priorityOneText: "Text" })[0]
+        .issue
+    expect(saved("emergencies")).toBe("public-safety")
+    expect(saved("housing")).toBe("housing")
+  })
+
   it("reads up to five", () => {
     const profile: Record<string, string> = {}
     for (const slot of ["One", "Two", "Three", "Four", "Five"]) {

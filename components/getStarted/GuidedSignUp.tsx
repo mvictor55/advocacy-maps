@@ -19,7 +19,7 @@ import BillVoices from "./BillVoices"
 import type { Seats } from "./closeToHome"
 import FollowPicker from "./FollowPicker"
 import { issueHref } from "components/issues/catalog"
-import { isIssue, IssueKey, issueOf } from "./issues"
+import { IssueKey, issueNow, issueOf } from "./issues"
 import StepLoading, { Shape } from "./StepLoading"
 import type { LegislatorLookupResult } from "components/legislatorLookup"
 import LearnHeader from "components/learn/LearnHeader"
@@ -1790,7 +1790,7 @@ export function GuidedSignUp() {
       ? stepNamed
       : "welcome"
   const topic = isTopic(topicNamed) ? topicNamed : null
-  const issue = isIssue(issueNamed) ? issueNamed : null
+  const issue = issueNow(issueNamed)
   const hearing = hearingFrom(hearingNamed)
   const billId = billIdFrom(billNamed)
   const bill = useTourBill(billId)

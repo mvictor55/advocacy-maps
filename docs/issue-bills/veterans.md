@@ -126,7 +126,7 @@ here, with 120 bill numbers. 15 were heard by another issue's committee.
 
 16 proposals. Hiring and job protection for veterans, turning military training into a license, protection from discrimination, and free or cheaper parking, parks, transit, hunting and fishing.
 
-**Not here:** License plates (Transportation). Veteran-owned businesses (Small business and community development). Pension credit and paid vacation for public employees (Public employees and pensions). Bills that help all disabled people (Children, families and disability services).
+**Not here:** License plates (Transportation). Veteran-owned businesses (Economy and small business). Pension credit and paid vacation for public employees (Public employees and pensions). Bills that help all disabled people (Children, families and disability services).
 
 | Bills             | Title                                                                                   | Committee's subject |
 | ----------------- | --------------------------------------------------------------------------------------- | ------------------- |

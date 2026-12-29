@@ -18,7 +18,7 @@ numbers. The legislature's housing committee heard 185 of them, 168 went to othe
 committees, and 5 have no committee on record. The full list is in
 [housing-bills.md](housing-bills.md).
 
-Housing was the first of MAPLE's 29 issues to be sorted this way. The parts of
+Housing was the first of MAPLE's 27 issues to be sorted this way. The parts of
 the others are in [issue-parts.md](issue-parts.md).
 
 ## The nine parts
@@ -222,7 +222,7 @@ moved bills both ways:
   one its committee heard, marked "Sorted under Housing".
 - **Out of Housing: 3 proposals** the housing committee heard: billing by assisted
   living homes (S.2701), now under Older adults; business growth in rural towns
-  (S.1009, S.2763), now under Economy and business; and the sale of dogs and cats
+  (S.1009, S.2763), now under Economy and small business; and the sale of dogs and cats
   (S.3028 and 15 more numbers), now under Environment. Housing's page lists them
   with the same kind of mark.
 

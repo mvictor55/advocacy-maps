@@ -27,6 +27,7 @@ import {
 import { timeZone } from "../../db/events"
 import { plainName } from "../../issues/hearingNames"
 import { usePartName } from "../../issues/usePartName"
+import { ISSUES_FIELD } from "../routingHelpers"
 import type { Parts } from "./issueIndex"
 
 /**
@@ -35,9 +36,6 @@ import type { Parts } from "./issueIndex"
  * been placed among the issues, which the search index says
  * (readPlacedSessions); the rest keep the older Topics filter.
  */
-
-/** The field of the search index the filter is on (functions/src/bills). */
-export const ISSUES_FIELD = "issues"
 
 /** More than there are issues and hearings in several sessions together: past
  * its limit the index leaves out the values with the fewest bills. */

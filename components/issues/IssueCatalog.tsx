@@ -132,7 +132,7 @@ const Heading = styled.h2`
   color: var(--maple-text-strong);
 `
 
-/** Below this, a topic's issues are folded under its name: twenty-nine
+/** Below this, a topic's issues are folded under its name: twenty-seven
  * issues in one column are a long way to scroll for the sixth topic. */
 const UNFOLDED = "(min-width: 40rem)"
 
