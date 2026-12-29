@@ -138,5 +138,6 @@
     "lobbying": "lobbying",
     "votes": "roll calls",
     "legislators": "legislators"
-  }
+  },
+  "unavailable": "This copy of MAPLE isn't connected to the service that answers questions, so Ask MAPLE can't answer here. The people who run this copy have to connect it."
 }

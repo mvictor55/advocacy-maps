@@ -136,6 +136,16 @@ export function AnswerFailed({ onRetry }: { onRetry: () => void }) {
   )
 }
 
+/** This copy of the site was not told where the chat service is: asking again won't help. */
+export function Unavailable() {
+  const { t } = useTranslation("chat")
+  return (
+    <Note role="status">
+      <span>{t("unavailable")}</span>
+    </Note>
+  )
+}
+
 /** Monthly budget reached. The page also disables the composer with budget.composerDisabled. */
 export function BudgetReached() {
   const { t } = useTranslation("chat")

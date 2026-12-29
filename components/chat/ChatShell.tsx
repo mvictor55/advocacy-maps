@@ -52,6 +52,7 @@ const Grid = styled.div`
 export function ChatShell({
   threads,
   activeId,
+  base,
   railStatus,
   onRailRetry,
   onDelete,
@@ -59,6 +60,8 @@ export function ChatShell({
 }: {
   threads: RailThread[]
   activeId?: string
+  /** The address the conversations are under. */
+  base?: string
   railStatus: "loading" | "error" | "ready"
   onRailRetry: () => void
   onDelete?: (id: string) => Promise<void>
@@ -112,6 +115,7 @@ export function ChatShell({
         <ConversationRail
           threads={threads}
           activeId={activeId}
+          base={base}
           status={railStatus}
           onRetry={onRailRetry}
           onDelete={onDelete}

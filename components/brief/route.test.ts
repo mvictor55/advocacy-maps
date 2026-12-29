@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next"
 
 jest.mock("components/chat/server", () => ({
   signedInUid: jest.fn(async () => "u-1"),
+  agentConnected: jest.fn(() => true),
   agent: jest.fn()
 }))
 const mockFlags = { legislatorBrief: true }
@@ -79,4 +80,13 @@ test("passes the uid and bill to the agent and its answer back", async () => {
   expect(
     (await call({ body: { billId: "H9001", court: 194 } })).statusCode
   ).toBe(502)
+})
+
+test("a copy of the site with no chat service says so: 503", async () => {
+  server.agentConnected.mockReturnValueOnce(false)
+  expect(await call({ body: { billId: "H9001", court: 194 } })).toMatchObject({
+    statusCode: 503,
+    body: { code: "NOT_CONNECTED" }
+  })
+  expect(server.agent).not.toHaveBeenCalled()
 })

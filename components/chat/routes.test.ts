@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next"
 
 jest.mock("components/chat/server", () => ({
   signedInUid: jest.fn(async () => "u-1"),
+  agentConnected: jest.fn(() => true),
   listThreads: jest.fn(async () => []),
   createThread: jest.fn(),
   agent: jest.fn(async () => ({ ok: true })),

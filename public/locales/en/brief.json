@@ -2,13 +2,15 @@
   "back": "← Back to the bill",
   "heading": "Research brief: {{bill}}",
   "beta": "Beta",
-  "intro": "For legislative staff. Everything here comes from public records MAPLE keeps, except the two sections marked AI-written, which are checked against those records. Read the official text before relying on any of it.",
+  "intro": "For legislative staff. Everything here comes from public records MAPLE keeps, except the two sections marked AI-written, which a program, not a person, checked against those records. Read the official text before relying on any of it.",
   "loading": "Building the brief. A new one can take up to a minute; after that it opens at once.",
   "retry": "Try again",
   "error": {
     "notFound": "MAPLE doesn't have this bill.",
     "budget": "This month's limit for new research briefs has been reached. Briefs already built still open.",
-    "failed": "The brief couldn't be built just now."
+    "failed": "The brief couldn't be built just now.",
+    "notConnected": "This copy of MAPLE isn't connected to the service that writes briefs, so none can be built here. The people who run this copy have to connect it.",
+    "signIn": "MAPLE couldn't confirm that you're signed in. Sign out, sign in again and open the brief again."
   },
   "none": "None listed",
   "aiWritten": "AI-written",
@@ -34,7 +36,7 @@
   "does": {
     "heading": "What the bill does",
     "unavailable": "This section couldn't be written this time.",
-    "caution": "Written from the bill text and the current text of the laws it names. It describes; it doesn't evaluate."
+    "caution": "AI wrote this from the bill text and the current text of the laws it names. A program checked it against those, and no person has. It describes; it doesn't evaluate."
   },
   "laws": {
     "heading": "General Laws it names",
@@ -63,7 +65,8 @@
     "submissions_one": "{{count}} submission",
     "submissions_other": "{{count}} submissions",
     "noThemes": "No arguments could be summarized this time.",
-    "caution": "Only testimony submitted through MAPLE, not everything the committee received, and not a measure of public opinion. Organizations and legislators are quoted; residents are paraphrased."
+    "caution": "Only testimony submitted through MAPLE, not everything the committee received, and not a measure of public opinion. Organizations and legislators are quoted; residents are paraphrased.",
+    "themesCaution": "AI wrote these from the testimony, and no person has checked them."
   },
   "lobbying": {
     "heading": "Lobbying disclosures that name this bill",

@@ -12,6 +12,18 @@ if (
   runAgainstEmulators()
 }
 
+/** Settings that tell the SDK its project already. */
+const PROJECT_KNOWN = [
+  "GOOGLE_CLOUD_PROJECT",
+  "GCLOUD_PROJECT",
+  "GOOGLE_APPLICATION_CREDENTIALS"
+]
+
+const clientProject = (): string => {
+  const config = process.env.NEXT_PUBLIC_FIREBASE_CONFIG
+  return config ? JSON.parse(config).projectId : "digital-testimony-dev"
+}
+
 let app: admin.app.App
 if (initialized) {
   app = initialized
@@ -22,6 +34,10 @@ if (initialized) {
   const init: any = {}
   if (serviceAccount) {
     init.credential = admin.credential.cert(JSON.parse(serviceAccount))
+  } else if (!PROJECT_KNOWN.some(name => process.env[name])) {
+    // Without a key it can still check who is signed in: that takes only the
+    // project's name, which the site's own Firebase settings have.
+    init.projectId = clientProject()
   }
   app = admin.initializeApp(init)
 }

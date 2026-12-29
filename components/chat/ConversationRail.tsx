@@ -260,6 +260,7 @@ function ConfirmDelete({
 export function ConversationRail({
   threads,
   activeId,
+  base = "/chat",
   status,
   onRetry,
   onDelete,
@@ -268,6 +269,8 @@ export function ConversationRail({
 }: {
   threads: RailThread[]
   activeId?: string
+  /** The address the conversations are under. */
+  base?: string
   status: "loading" | "error" | "ready"
   onRetry?: () => void
   /** Deletes a conversation; rejects if it could not. Without it, rows have no options menu. */
@@ -296,7 +299,7 @@ export function ConversationRail({
         aria-label={t("rail.label")}
         $open={drawerOpen}
       >
-        <NewLink href="/chat/new">
+        <NewLink href={`${base}/new`}>
           <PlusIcon />
           {t("rail.new")}
         </NewLink>
@@ -332,7 +335,7 @@ export function ConversationRail({
             {threads.map(th => (
               <Row key={th.id}>
                 <ThreadLink
-                  href={`/chat/${th.id}`}
+                  href={`${base}/${th.id}`}
                   title={th.title}
                   aria-current={th.id === activeId ? "page" : undefined}
                 >

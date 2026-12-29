@@ -10,14 +10,26 @@ import { auth } from "components/server-api/init-firebase-admin"
  * only ever comes from a verified token, never from the browser directly.
  */
 export async function signedInUid(req: NextApiRequest): Promise<string | null> {
+  return (await signedInToken(req))?.uid ?? null
+}
+
+/** The request's Firebase ID token once verified, with the claims it carries (the account's role
+ * among them), or null. */
+export async function signedInToken(req: NextApiRequest) {
   const header = req.headers.authorization
   if (!header?.startsWith("Bearer ")) return null
   try {
-    return (await auth.verifyIdToken(header.slice(7))).uid
+    return await auth.verifyIdToken(header.slice(7))
   } catch {
     return null
   }
 }
+
+/** Whether this copy of the site was told where the chat-agent service is. A copy that was not,
+ * such as a fork's preview, can't build a brief or answer a question however often it is asked.
+ * On a developer's own machine the service is at its usual address. */
+export const agentConnected = () =>
+  Boolean(process.env.CHAT_AGENT_URL) || process.env.NODE_ENV !== "production"
 
 /** Calls the chat-agent service as `uid`. Only this server holds the service token. */
 export function agent(path: string, uid: string, init: RequestInit = {}) {

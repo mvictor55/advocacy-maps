@@ -113,12 +113,15 @@ const Sr = styled.label`
 
 /** Enter sends, Shift+Enter adds a line; focus stays here after sending. */
 export function Composer({
+  initial = "",
   running,
   disabledReason,
   notice,
   onSend,
   onStop
 }: {
+  /** What the question starts with: the field opens on it, ready to go on. */
+  initial?: string
   running: boolean
   /** Budget reached: the composer shows why it is off. */
   disabledReason?: string
@@ -128,8 +131,13 @@ export function Composer({
   onStop: () => void
 }) {
   const { t } = useTranslation("chat")
-  const [value, setValue] = useState("")
+  const [value, setValue] = useState(initial)
   const ref = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (!initial) return
+    ref.current?.focus({ preventScroll: true })
+    ref.current?.setSelectionRange(initial.length, initial.length)
+  }, [initial])
   // The full placeholder is cut off in a phone-width field; the label above still reads it all.
   const narrow = useMediaQuery("(max-width: 820px)")
 

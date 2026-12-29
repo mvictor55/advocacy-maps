@@ -1,7 +1,7 @@
 import { useTranslation } from "next-i18next"
 import Link from "next/link"
 import { useRouter } from "next/router"
-import { useEffect, useState } from "react"
+import { ReactNode, useEffect, useState } from "react"
 import { Alert, Button, Container, Spinner, Table } from "react-bootstrap"
 import styled from "styled-components"
 import { chatFetch } from "components/chat/chatFetch"
@@ -270,6 +270,7 @@ export function BillBriefView({ brief }: { brief: Brief }) {
             ) : (
               <p className="mb-0">{t("testimony.noThemes")}</p>
             )}
+            <Muted>{t("testimony.themesCaution")}</Muted>
           </>
         )}
         <Muted>{t("testimony.caution")}</Muted>
@@ -407,19 +408,50 @@ export function BillBriefView({ brief }: { brief: Brief }) {
 type State =
   | { status: "loading" }
   | { status: "ready"; brief: Brief }
-  | { status: "error"; code: "notFound" | "budget" | "failed" }
+  | { status: "error"; code: BriefError }
 
-/** /brief/[court]/[billId]: loads the brief for the signed-in user. */
+type BriefError = "notFound" | "budget" | "notConnected" | "signIn" | "failed"
+const ERRORS: Record<number, BriefError> = {
+  401: "signIn",
+  404: "notFound",
+  429: "budget",
+  503: "notConnected"
+}
+
+/** /brief/[court]/[billId]: the brief on a page of its own. */
 export function BillBriefPage() {
   const { t } = useTranslation("brief")
   const router = useRouter()
+  if (!router.isReady) return null
   const court = Number(router.query.court)
   const billId = String(router.query.billId ?? "")
+  return (
+    <Container className="my-4" style={{ maxWidth: 860 }}>
+      <Link href={`/bills/${court}/${billId}`}>{t("back")}</Link>
+      <BillBriefPanel court={court} billId={billId} />
+    </Container>
+  )
+}
+
+/** The brief on a bill, loaded for the signed-in user: on its own page, and
+ * inside My office (components/myOffice). */
+export function BillBriefPanel({
+  court,
+  billId,
+  heading: Heading = "h1",
+  actions
+}: {
+  court: number
+  billId: string
+  heading?: "h1" | "h2"
+  /** Beside the brief once it is ready. */
+  actions?: ReactNode
+}) {
+  const { t } = useTranslation("brief")
   const [state, setState] = useState<State>({ status: "loading" })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    if (!router.isReady) return
     let live = true
     setState({ status: "loading" })
     chatFetch("/api/briefs", {
@@ -431,29 +463,20 @@ export function BillBriefPage() {
         if (!live) return
         if (res.ok)
           return setState({ status: "ready", brief: await res.json() })
-        setState({
-          status: "error",
-          code:
-            res.status === 404
-              ? "notFound"
-              : res.status === 429
-              ? "budget"
-              : "failed"
-        })
+        setState({ status: "error", code: ERRORS[res.status] ?? "failed" })
       })
       .catch(() => live && setState({ status: "error", code: "failed" }))
     return () => {
       live = false
     }
-  }, [router.isReady, court, billId, attempt])
+  }, [court, billId, attempt])
 
   return (
-    <Container className="my-4" style={{ maxWidth: 860 }}>
-      <Link href={`/bills/${court}/${billId}`}>{t("back")}</Link>
-      <h1 className="h3 mt-2 mb-1">
+    <>
+      <Heading className="h3 mt-2 mb-1">
         {t("heading", { bill: formatBillId(billId) })}
         <BetaTag>{t("beta")}</BetaTag>
-      </h1>
+      </Heading>
       {state.status === "ready" && state.brief.title && (
         <p className="lead mb-2">{state.brief.title}</p>
       )}
@@ -479,7 +502,12 @@ export function BillBriefPage() {
           )}
         </Alert>
       )}
-      {state.status === "ready" && <BillBriefView brief={state.brief} />}
-    </Container>
+      {state.status === "ready" && (
+        <>
+          {actions}
+          <BillBriefView brief={state.brief} />
+        </>
+      )}
+    </>
   )
 }

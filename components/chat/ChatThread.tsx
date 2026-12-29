@@ -9,7 +9,8 @@ import {
   AnswerFailed,
   BudgetReached,
   EmptyChat,
-  NoResultsNote
+  NoResultsNote,
+  Unavailable
 } from "./ChatStates"
 import { Composer } from "./Composer"
 import { ToolDisclosure } from "./ToolDisclosure"
@@ -88,6 +89,8 @@ export const setPendingQuestion = (q: string) => {
 
 export function ChatThread({
   threadId,
+  draft,
+  unavailable = false,
   resumeHref,
   onRunSettled,
   onFirstQuestion,
@@ -95,6 +98,10 @@ export function ChatThread({
 }: {
   /** "new": no thread yet; the first question creates one. */
   threadId: string
+  /** What the question starts with, for the reader to finish. */
+  draft?: string
+  /** This copy of the site has no chat service to ask. */
+  unavailable?: boolean
   resumeHref?: string
   /** Refresh the rail after a turn ends. */
   onRunSettled: () => void
@@ -238,7 +245,8 @@ export function ChatThread({
       </Sr>
       <Log ref={logRef}>
         <Column>
-          {turns.length === 0 && !running && (
+          {unavailable && <Unavailable />}
+          {turns.length === 0 && !running && !unavailable && (
             <EmptyChat
               starters={
                 t("empty.starters", { returnObjects: true }) as string[]
@@ -320,8 +328,13 @@ export function ChatThread({
       <Sr aria-live="polite">{announcement}</Sr>
       <Composer
         running={running}
+        initial={draft}
         disabledReason={
-          budgetReached ? t("budget.composerDisabled") : undefined
+          unavailable
+            ? t("unavailable")
+            : budgetReached
+            ? t("budget.composerDisabled")
+            : undefined
         }
         notice={running && slow ? t("working.slow") : notice}
         onSend={send}

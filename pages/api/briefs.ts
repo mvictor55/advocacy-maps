@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next"
 import { z } from "zod"
-import { agent, signedInUid } from "components/chat/server"
+import { agent, agentConnected, signedInUid } from "components/chat/server"
 import { flags } from "components/featureFlags"
 
 const Input = z.object({
@@ -26,6 +26,8 @@ export default async function handler(
 
   const input = Input.safeParse(req.body)
   if (!input.success) return res.status(400).end()
+
+  if (!agentConnected()) return res.status(503).json({ code: "NOT_CONNECTED" })
 
   const upstream = await agent("/briefs", uid, {
     method: "POST",
