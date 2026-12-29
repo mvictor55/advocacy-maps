@@ -148,6 +148,18 @@ describe("how a bigger bill ended", () => {
     expect(endingOf(record, true)).toEqual({ how: "died" })
   })
 
+  it("waits for the Governor, where it was sent up before the session ended", () => {
+    const sent = of("Enacted and laid before the Governor")
+    expect(endingOf(sent, true, false)).toEqual({ how: "undecided" })
+    expect(endingOf(sent, true, true)).toEqual({ how: "died" })
+    expect(endingOf(of("Enacted"), true, false)).toEqual({ how: "died" })
+    const vetoed = of(
+      "Laid before the Governor",
+      "Governor returned to the House with veto"
+    )
+    expect(endingOf(vetoed, true, false)).toEqual({ how: "died" })
+  })
+
   it("is a law, or a law with parts vetoed", () => {
     expect(
       endingOf(of("Signed by the Governor, Chapter 73 of the Acts of 2025"), true) // prettier-ignore

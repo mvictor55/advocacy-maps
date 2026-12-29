@@ -24,6 +24,14 @@ deciding.
 | "Similar to"          | At least 25 of the same words, 12 of them in a row. Also, either both change the same section of law, or the shared words are 15 percent of the proposal's section. |
 | Doesn't count         | Words that many bills use, words already in the law being changed, sections that only say when others take effect, and the usual wording that borrows money.        |
 
+A person can add a match the comparison missed. It is marked `added: true`, is
+always "similar", and carries a `note` saying what is alike. S.981 is one.
+
+**Whose summary it is.** Each summary names the bill it was written from
+(`summarizes`), and the page says so: "As H.2347". When another bill carries the
+proposal now, `now` says how that one's terms differ, and the page says which bill
+it is. A place can have a `note` too, for a difference that a reader should know.
+
 **What it gets wrong.** It can miss a proposal that was rewritten from the start.
 It can also find one that only sounds alike. H.934 and Senate section 50 of the
 supplemental budget share 106 words of standard legal wording and do different
@@ -53,7 +61,8 @@ only, and nothing on the site links to it.
    cover those alone.
 
 A "no" stays in the file with `holds: false`, so that the same match isn't
-offered again. It shows nowhere. AI must never fill in this line.
+offered again. A whole match that is a "no" goes in `lookedAt`, with the reason,
+and is listed at the end of the bill on the review page. Neither shows to readers. AI must never fill in this line.
 
 ## Adding a bigger bill
 
@@ -98,9 +107,50 @@ What became of each proposal comes from the final text. When there is one:
    its own `final`: the same, changed, or left out.
 3. Run `check` again.
 
+4. Read the final text beside each summary, and write what it does about the
+   issue as a whole.
+5. Run the five checks in `AGENTS.md`, and push.
+
 If the bill has become law and nobody has done this yet, the pages say that the
 final text hasn't been compared. If the Governor vetoed parts of it, they say so,
 and that MAPLE hasn't checked whether a proposal's section was one of them.
+
+### The economic development bill (H.5576 and S.3228)
+
+On December 29, 2026 it was still with the conference committee.
+
+**If it gets a final text.** This can be done as soon as the text is on the
+Legislature's site, before the Governor signs:
+
+1. Run this, with the final bill's number in place of `H0000`:
+
+   ```bash
+   yarn bigger-bills find 194 H5576 S3228 --final H0000 --out /tmp/bigger-bills
+   ```
+
+2. Fill in `functions/src/shared/biggerBills/194/economicDevelopment.ts` as in
+   steps 2 to 4 above.
+3. Run this, then the five checks:
+
+   ```bash
+   yarn bigger-bills check --out /tmp/bigger-bills
+   ```
+
+Nothing has to be run when the Governor signs. The pages read that from the
+record.
+
+**If the session ends on January 5 without one.** Nothing has to be run. From
+January 6 the pages say that the session ended before the bill became law. Open
+the bill's history on the Legislature's site that day, to be sure its last actions
+reached MAPLE. The record can be a day or two late.
+
+**If a final text reaches the Governor just before the end.** The Governor has 10
+days to sign, so the pages go on saying it isn't law yet until January 18. Then
+they go by the record.
+
+**Keep the old session's bills up to date until then.** The daily copy of bills
+reads the newest session only. If the 2027–2028 session is added before this is
+settled, a late signing won't reach MAPLE by itself.
 
 ## Notices
 
@@ -110,7 +160,8 @@ the email digest:
 - one when a person confirms that the proposal is in a bigger bill
 - one when that bill ends, saying what became of the proposal
 
-Nothing goes out for a match nobody has confirmed. A match confirmed after the
+Nothing goes out for a match nobody has confirmed, and nothing for one that is only
+"similar", even once it is confirmed. That one shows on the page alone. A match confirmed after the
 bill ended gets the second notice alone. When a bill becomes law, the second
 notice waits until the final text has been compared. Each notice is given for 14
 days, so someone who follows the proposal later isn't sent old news.
@@ -124,7 +175,8 @@ They are sent by the daily job (`tellBiggerBillFollowers.ts`).
 | `biggerBills` in `components/featureFlags.ts` | The pages                                     | On          | Off                        | Off       |
 | `BIGGER_BILLS` in `functions/.env.<project>`  | The notices. `ISSUE_UPDATES` has to be on too | On          | Uses development's setting | Off       |
 
-Even with the pages on, anywhere but development shows confirmed matches only.
+Even with the pages on, anywhere but development shows confirmed matches only. That
+includes confirmed "similar" ones, labeled "Similar to" (decided December 2026).
 
 ## A proposal for the next session (not built)
 
@@ -150,14 +202,20 @@ session, and only once that bill had ended. It would link to last session's
 proposal and to the bigger bill's page, which both stay up. It would say
 "last session" and never suggest that the same will happen again.
 
+**Who is told.** People who followed the proposal last session are told that it was
+filed again, once a person confirms it is the same proposal (decided December
+2026). Not before that, and not by the title or the texts alone. It would be one
+notice, in the newsfeed and the email digest, with a link to the new proposal.
+They would not follow the new one by themselves: the notice would ask.
+
 **What it would need**
 
 - a file for the pairs of bills between two sessions, in the same form as this
   one, saying where each pair came from and who checked it
 - a step that reads the line from printed bills when a session's bills arrive
 - one more line in the "Also in a bigger bill" section
+- one more kind of notice, sent once for each confirmed pair
 
 **When.** After the new session is added to MAPLE and its bills have numbers.
-Two things need a decision first: whether people who followed a proposal last
-session should be told that it was filed again, and whether pairs that rest on
-the official line can show without a person's check.
+One thing needs a decision first: whether pairs that rest on the official line can
+show on a page without a person's check. No notice goes out without one.

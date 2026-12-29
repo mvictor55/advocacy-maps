@@ -3,6 +3,7 @@ import {
   BiggerBill,
   BiggerMatch,
   Ending,
+  DAYS_TO_SIGN,
   endingOf,
   InFinal,
   isConfirmed,
@@ -90,7 +91,8 @@ export async function readNow(bill: BiggerBill): Promise<BiggerBillNow> {
             ? [[id, { actions, lastDate: lastDate ?? undefined }]]
             : []
         }),
-        sessionOver(court)
+        sessionOver(court),
+        sessionOver(court, Date.now() - DAYS_TO_SIGN * 86_400_000)
       ),
     conference
   }

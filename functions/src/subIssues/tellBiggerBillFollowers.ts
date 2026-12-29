@@ -2,7 +2,12 @@ import { chunk } from "lodash"
 import { biggerBillsEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import { groupName, groupPath, nextSessionDay } from "../shared"
-import { BIGGER_BILLS, BiggerBill, endingOf } from "../shared/biggerBills"
+import {
+  BIGGER_BILLS,
+  BiggerBill,
+  DAYS_TO_SIGN,
+  endingOf
+} from "../shared/biggerBills"
 import { BiggerNotice, biggerNotices } from "./biggerNews"
 import { BATCH, followersOf } from "./followers"
 import { readWithLater } from "./readBills"
@@ -46,7 +51,8 @@ export async function tellBiggerBillFollowers(
           ? [[id, { actions, lastDate: lastDate ?? undefined }]]
           : []
       }),
-      next !== null && today >= next
+      next !== null && today >= next,
+      next !== null && inMassachusetts(now - DAYS_TO_SIGN * 86_400_000) >= next
     )
     const notices = biggerNotices(bill, ending, today)
     if (notices.length === 0) continue

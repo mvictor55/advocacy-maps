@@ -1,4 +1,4 @@
-import { becameLaw } from "../stage"
+import { becameLaw, TO_GOVERNOR } from "../stage"
 import type { BiggerBill, BiggerMatch, InFinal, MatchPlace } from "./types"
 
 /**
@@ -24,15 +24,26 @@ export type Ending =
 export type BillRecord = { actions: string[]; lastDate?: string }
 
 const ACT = /chapter \d+ of the (?:acts|resolves) of \d{4}/i
+const VETOED = /\bvetoed\b|governor returned to the (?:house|senate)/i
+/** The Governor has ten days to sign a bill, also one sent up as the session
+ * ends; two more are for the record to say so. */
+export const DAYS_TO_SIGN = 12
 const IN_PART = /\bsigned \(?in part\)?/i
 
 /** The ending in the records of a bigger bill's versions, its final text and
- * whatever numbers those lead on to. */
+ * whatever numbers those lead on to. `over` is whether the session is, and
+ * `tooLate` whether the Governor's days to sign are over too: until then, a
+ * bill sent up before the session ended can still become law. */
 export function endingOf(
   records: Iterable<[string, BillRecord]>,
-  over: boolean
+  over: boolean,
+  tooLate = over
 ): Ending {
+  let sentUp = false
   for (const [bill, { actions, lastDate }] of records) {
+    sentUp ||=
+      actions.some(action => TO_GOVERNOR.test(action)) &&
+      !actions.some(action => VETOED.test(action))
     const signed = actions.find(becameLaw)
     if (signed)
       return {
@@ -42,7 +53,7 @@ export function endingOf(
         date: lastDate?.slice(0, 10) ?? null
       }
   }
-  return { how: over ? "died" : "undecided" }
+  return { how: tooLate || (over && !sentUp) ? "died" : "undecided" }
 }
 
 /** What a proposal came to in the final text: there word for word, there with

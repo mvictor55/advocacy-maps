@@ -36,7 +36,7 @@ export const REPORTED =
   /reported favorably|ought to pass|^reported from the committee|accompanied a new draft|new draft substituted/i
 export const ENGROSSED = /passed to be engrossed/i
 export const CONFERENCE = /committee of conference appointed/i
-const TO_GOVERNOR = /laid before the governor/i
+export const TO_GOVERNOR = /laid before the governor/i
 const LAW = /signed by the governor|chapter \d+ of the (?:acts|resolves)/i
 export const becameLaw = (action: string) =>
   LAW.test(action) || approvedByVoters(action)
