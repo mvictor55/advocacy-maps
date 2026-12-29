@@ -1,4 +1,4 @@
-import { needOf, placesNaming, rankNeeds } from "./needs"
+import { needOf, placesNaming, rankNeeds } from "./rankedNeeds"
 import type { NeedsConfig } from "./types"
 
 const assessment = (id: string, place: string) => ({

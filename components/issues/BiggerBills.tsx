@@ -13,7 +13,7 @@ import type {
   BiggerList,
   InBigger,
   ListedMatch
-} from "./biggerBills"
+} from "./biggerMatches"
 import { About, Line, Section, SectionTitle } from "./IssueDetails"
 import { Part } from "./HearingThreads"
 import { Method, Why } from "./parts"

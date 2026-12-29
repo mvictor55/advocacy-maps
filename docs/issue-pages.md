@@ -573,8 +573,11 @@ issue on, add its key to `RECORD_ISSUES`** in
 **Second places** are what "Also in" names, on every issue's lists. Where another
 issue's committee heard a proposal, that issue's page lists it, so its row says
 "Also in Taxes. From the official record" with no one having to say so (`alsoIn`,
-`withPlaces`). In 2025-2026 that is 1,420 places. No other second place is named:
-the ones a person must decide on wait in [also-in.md](also-in.md). A proposal has at
+`withPlaces`). In 2025-2026 that is 1,420 places. One no committee has heard goes by
+the committee it was sent to. MAPLE chose 38 more, each with a person's yes
+(`CHOSEN` in `issueRecord.ts`, [also-in.md](also-in.md)). Those say "MAPLE's choice"
+everywhere, and Housing and Taxes count them in a group of their own, "Added by
+MAPLE" (`?mainly=maple`). A proposal has at
 most three places (`placesOf`), an issue's total counts it once, and only the part
 it is sorted into can be followed, so nobody hears of one update twice.
 
@@ -939,7 +942,7 @@ the development database on December 28, 2026:
 
 - **Sent to study.** A proposal sent to study is under "Set aside" in the
   lists, and its own page names the study order.
-- **Budget, bond and omnibus bills** (`moneyBills.ts`, `MoneyBills.tsx`,
+- **Budget, bond and omnibus bills** (`loadMoneyBills.ts`, `MoneyBills.tsx`,
   `/issues/{court}/budget-and-bonds`, linked from the catalog).
   Appropriations bills are found by their titles. Bond bills are found by
   their titles or by what is in them: at least ten sections, and words that

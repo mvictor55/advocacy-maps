@@ -3,7 +3,10 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { z } from "zod"
 import { flags } from "components/featureFlags"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
-import { loadMoneyBills, MoneyPageProps } from "components/issues/moneyBills"
+import {
+  loadMoneyBills,
+  MoneyPageProps
+} from "components/issues/loadMoneyBills"
 import { MoneyBills } from "components/issues/MoneyBills"
 import { createPage } from "../../../components/page"
 

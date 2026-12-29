@@ -4,6 +4,7 @@ import {
   goesBySubIssues,
   homeOf,
   homeOfAny,
+  chosenIn,
   issueOfCommittee,
   MANY_SUBJECTS,
   PRIOR_COURT,
@@ -16,7 +17,7 @@ import { flags } from "../featureFlags"
 import { getHearing, listHearingsWith } from "../getStarted/hearings"
 import { isIssue, IssueKey } from "../getStarted/issues"
 import type { CommitteeRecommendation } from "../hearing/hearing"
-import { InBigger, loadInBigger } from "./biggerBills"
+import { InBigger, loadInBigger } from "./biggerMatches"
 import { PartId, proposalHref, readPart, threadHref } from "./address"
 import { readIssue } from "./catalog"
 import { DatedAction, JourneyStep, journeyOf } from "./journey"
@@ -103,7 +104,7 @@ export type ThreadPageProps = {
    * shows one. */
   conference: IssueConference | null
   /** The bigger bills this may be in, or a person has confirmed it is in
-   * (biggerBills.ts). No part of the record, and never read for where the
+   * (biggerMatches.ts). No part of the record, and never read for where the
    * proposal stands. */
   biggerBills?: InBigger[]
   /** False where the testimony search could not be reached. */
@@ -466,6 +467,7 @@ export async function loadThreadPage(
       sponsor: read.billOf(id)?.content?.PrimarySponsor?.Name?.trim() || null
     })),
     latest: latest && { date: latest.date, action: latest.action },
+    chosen: chosenIn(court, ids),
     checked: ids.some(id => CHECKED_PLACES.has(`${court}-${id}`))
   }
   const neighbors = read.threads

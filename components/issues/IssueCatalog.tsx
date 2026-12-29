@@ -27,7 +27,7 @@ import {
   proposalHref
 } from "./catalog"
 import { InBiggerBills } from "./BiggerBills"
-import type { BiggerList } from "./biggerBills"
+import type { BiggerList } from "./biggerMatches"
 import { foldMark } from "./foldMark"
 import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
@@ -871,7 +871,7 @@ export function IssueOutline({
   /** The hearings the proposals were at; null where the issue's pages don't
    * show the record. */
   record?: RecordHearings | null
-  /** The proposals in a bigger bill (biggerBills.ts). */
+  /** The proposals in a bigger bill (biggerMatches.ts). */
   bigger?: BiggerList[]
   /** Null where the bills' histories could not be read. */
   proposals: Proposal[] | null

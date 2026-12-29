@@ -13,7 +13,7 @@ import {
 import { billSections } from "../../functions/src/shared/biggerBills/text"
 import { getBill } from "../db/bills"
 import { isIssue, IssueKey } from "../getStarted/issues"
-import { BiggerBillNow, ListedMatch, matchesOn, readNow } from "./biggerBills"
+import { BiggerBillNow, ListedMatch, matchesOn, readNow } from "./biggerMatches"
 import { readIssue } from "./catalog"
 
 /** One change, with the proposals like it. */

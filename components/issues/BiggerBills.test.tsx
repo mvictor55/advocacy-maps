@@ -8,7 +8,7 @@ import type {
   BiggerList,
   ListedMatch,
   MatchNow
-} from "./biggerBills"
+} from "./biggerMatches"
 import { endingWords, InBiggerBill, InBiggerBills } from "./BiggerBills"
 
 /** The site's own words, so that a test reads what a reader does. */

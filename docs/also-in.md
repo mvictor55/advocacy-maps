@@ -1,4 +1,4 @@
-# Second places to decide on: Housing and Taxes
+# Second places: Housing and Taxes
 
 A proposal can be shown in a second issue as "Also in", with a link.
 
@@ -7,10 +7,18 @@ to another issue's committee and that committee heard it, the proposal is on tha
 issue's page already, and "Also in" now says so by itself, as from the official
 record. That is so in every issue, whatever is suggested below.
 
-**Groups 3 to 5 still need Matt's yes.** There MAPLE would be the one putting a
-proposal in a second issue. None of those is shown to readers.
+**Groups 3 to 5 are decided.** In December 2026 Matt said yes to the 44 suggested
+there, and to H.2569 in Children, families and disability services. Of those 45:
 
-This lists 334 other candidates from the 2025–2026 session, with a
+- **7 were there already by the record**, and say so: H.3836, H.3863, H.3869 and
+  H.3879 in Veterans, S.1652 in Public safety, H.1042 in Environment, and H.5464
+  in Taxes.
+- **38 are MAPLE's choice**, and say so, on both issues' pages and on the
+  proposal's own.
+
+The ones marked "No" are not shown anywhere as second places.
+
+This lists 334 candidates from the 2025–2026 session, with a
 suggestion for each: **207 yes and 127 no**. The suggestion is yes only
 where it would help someone looking in that second place. AI drafted this list
 from each bill's title and summary, and no person has checked it.
@@ -30,10 +38,11 @@ close call between them; and every other one whose title has a word like "rent",
 such as "creditable service" for a pension, is left out. The proposals sorted as
 covering many subjects are too.
 
-**To approve**: say which of groups 3 to 5, or which bill numbers. Those need a
-short list of bill numbers in `functions/src/shared/issueRecord.ts`, which is a
-small addition, and would be marked as MAPLE's sorting. A proposal never has more
-than three places.
+**To add or take away one**: change the list `CHOSEN` in
+`functions/src/shared/issueRecord.ts`, with every bill number the proposal has. If a
+committee of that issue hears the proposal later, its page says so instead, with no
+change to the list. A proposal never has more than three places. Whoever follows the
+second issue isn't told of its updates, so nobody hears of one twice.
 
 ## 1. Heard by the Revenue committee, and mainly about something else
 

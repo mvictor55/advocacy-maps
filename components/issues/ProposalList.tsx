@@ -8,7 +8,7 @@ import { formatBillId } from "../formatting"
 import { Internal } from "../links"
 import { partSegment, readPart } from "./address"
 import { proposalHref } from "./catalog"
-import { AlsoInLine, RecordLine, SortedLine } from "./RecordLines"
+import { AlsoInLine, ChosenLine, RecordLine, SortedLine } from "./RecordLines"
 import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
 import {
   countStandings,
@@ -394,9 +394,13 @@ export function ProposalRow({
           </Meta>
         )}
         {facts}
-        {proposal.also && proposal.also.length > 0 && (
-          <AlsoInLine court={court} also={proposal.also} />
+        {proposal.also && (
+          <AlsoInLine court={court} also={proposal.also} by="record" />
         )}
+        {proposal.alsoChosen && (
+          <AlsoInLine court={court} also={proposal.alsoChosen} by="chosen" />
+        )}
+        {proposal.chosen && <ChosenLine />}
       </div>
       <StandingMark stage={proposal.stage} end={proposal.end} over={over} />
     </Row>
@@ -462,14 +466,19 @@ type Chosen = {
 /** In the address, for bills that cover many subjects. */
 export const MANY = "many"
 
+/** In the address, for those on the page by MAPLE's choice alone. */
+export const CHOSEN = "maple"
+
 /** The issue's page narrowed to what is mainly about another. */
 export const mainlyQuery = (issue: string | null, part?: string) =>
   `?mainly=${issue ?? MANY}${part ? `&part=${part}` : ""}`
 
 /** Whether a proposal is among those an address asks for that way. */
-const isMainly = ({ under }: Proposal, mainly: string, part: string) =>
+const isMainly = ({ under, chosen }: Proposal, mainly: string, part: string) =>
   !mainly ||
+  (mainly === CHOSEN && chosen === true) ||
   (under !== undefined &&
+    !chosen &&
     (mainly === MANY
       ? under.part === MANY_SUBJECTS
       : under.issue === mainly &&
@@ -517,7 +526,7 @@ export function ProposalList({
       at: isStanding(at) ? at : null,
       place: place === "local" || place === "state" ? place : null,
       heard: record ? one(asked.heard) : "",
-      mainly: record ? one(asked.mainly) : "",
+      mainly: record || one(asked.mainly) === CHOSEN ? one(asked.mainly) : "",
       part: record ? one(asked.part) : ""
     }
   })
@@ -558,7 +567,7 @@ export function ProposalList({
   // the page already open.
   const [askedMainly, askedPart] = [one(asked.mainly), one(asked.part)]
   useEffect(() => {
-    if (!record || !router.isReady) return
+    if (!router.isReady || (!record && askedMainly !== CHOSEN)) return
     if (askedMainly === mainly && askedPart === part) return
     setChosen({
       find: "",
@@ -745,6 +754,8 @@ export function ProposalList({
                     })
                   : mainly === MANY
                   ? `${aboutIssue}.`
+                  : mainly === CHOSEN
+                  ? t("record.showing_chosen")
                   : t("record.showing", { issue: aboutIssue }))}{" "}
               {at && meaningOf(at)}{" "}
               <TextButton

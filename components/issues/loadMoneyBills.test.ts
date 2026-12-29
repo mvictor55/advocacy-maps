@@ -5,7 +5,7 @@ import {
   moneyKindOf,
   omnibusOf,
   takenIn
-} from "./moneyBills"
+} from "./loadMoneyBills"
 import type { ThreadBill } from "./threads"
 
 describe("moneyKindOf", () => {

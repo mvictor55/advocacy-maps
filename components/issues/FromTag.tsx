@@ -20,8 +20,9 @@ const Tag = styled.span`
   }
 `
 
-/** Whose word something is: the Legislature's record, or MAPLE's sorting. */
-export function FromTag({ by }: { by: "record" | "maple" }) {
+/** Whose word something is: the Legislature's record, MAPLE's sorting, or a
+ * second place MAPLE chose. */
+export function FromTag({ by }: { by: "record" | "maple" | "chosen" }) {
   const { t } = useTranslation("issues")
   return <Tag data-by={by}>{t(`record.from.${by}`)}</Tag>
 }

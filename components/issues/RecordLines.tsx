@@ -103,20 +103,33 @@ const IssueLinks = ({
   )
 }
 
-/** The other issues the record puts a proposal in, for its row in a list. */
+/** The other issues a proposal is in, for its row in a list, and whether the
+ * record puts it there or MAPLE chose to. */
 export function AlsoInLine({
   court,
-  also
+  also,
+  by
 }: {
   court: number
   also: IssueKey[]
+  by: "record" | "chosen"
 }) {
   return (
     <Sorting>
       <IssueLinks
         links={also.map(issue => ({ issue, href: issueHref(court, issue) }))}
       />{" "}
-      <FromTag by="record" />
+      <FromTag by={by} />
+    </Sorting>
+  )
+}
+
+/** That a proposal is in the list because MAPLE chose to have it there. */
+export function ChosenLine() {
+  const { t } = useTranslation("issues")
+  return (
+    <Sorting>
+      {t("record.here")} <FromTag by="chosen" />
     </Sorting>
   )
 }

@@ -35,6 +35,11 @@ export type Proposal = {
   /** The other issues whose committees heard it, whose pages the record puts
    * it on too (withPlaces, record.ts). */
   also?: IssueKey[]
+  /** The other issues MAPLE chose to list it under as well (chosenIn in
+   * functions/src/shared/issueRecord.ts). */
+  alsoChosen?: IssueKey[]
+  /** Whether that choice is why the list's own issue has it. */
+  chosen?: true
   /** The bill that carries it now, and the name the list shows. */
   billId: string
   title: string

@@ -31,6 +31,7 @@ const record: ThreadRecordRead = {
     { id: "S1", sponsor: null }
   ],
   latest: { date: "2026-03-02T10:00:00", action: "Accompanied H9" },
+  chosen: [],
   checked: false
 }
 const show = (
@@ -119,6 +120,6 @@ describe("the places on MAPLE", () => {
 
 it("shows the boxes where any issue a proposal is in shows the record", () => {
   expect(hasRecord(record, "energy", 1)).toBe(true)
-  expect(hasRecord({ hearings: [] }, "energy", 1)).toBe(false)
-  expect(hasRecord({ hearings: [] }, "housing", 1)).toBe(true)
+  expect(hasRecord({ hearings: [], chosen: [] }, "energy", 1)).toBe(false)
+  expect(hasRecord({ hearings: [], chosen: [] }, "housing", 1)).toBe(true)
 })

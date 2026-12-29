@@ -42,6 +42,9 @@ export type SubIssueMenuRead = {
   /** The proposals its committees heard that are mainly about something else,
    * by what that is; only in an issue whose pages show the record. */
   elsewhere?: ElsewhereEntry[]
+  /** How many are here by MAPLE's choice (Proposal's `chosen`), which are in
+   * none of the counts above. */
+  chosen: number
 }
 
 /** Proposals in an issue's list that are mainly about another. */
@@ -104,8 +107,8 @@ export function elsewhereIn(
 ): ElsewhereEntry[] {
   const groups = new Map<IssueKey | null, Proposal[]>()
   for (const proposal of sorted) {
-    const { under } = proposal
-    if (!under) continue
+    const { under, chosen } = proposal
+    if (!under || chosen) continue
     const about = under.part === MANY_SUBJECTS ? null : under.issue
     if (about === key) continue
     groups.set(about, [...(groups.get(about) ?? []), proposal])
@@ -155,6 +158,7 @@ export function subIssueMenu(
     })),
     other: count(OTHER_PART),
     unsorted: sorted && count(null),
+    chosen: (sorted ?? []).filter(({ chosen }) => chosen).length,
     related: (issueOf(key).seeAlso ?? []).flatMap(part => {
       const found = subIssueOf(part)
       return found ? [{ id: part, issue: found.issue, name: found.name }] : []

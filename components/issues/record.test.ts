@@ -1,4 +1,5 @@
 import type { IndexedHearing } from "./catalog"
+import type { IssueKey } from "../getStarted/issues"
 import type { Proposal } from "./proposals"
 import { officialTopic } from "./hearingNames"
 import {
@@ -212,6 +213,7 @@ describe("withPlaces", () => {
 
   it("has the other issues whose committees heard any of its bills", () => {
     const [one, two, three] = withPlaces(
+      194,
       "housing",
       [
         proposal(1, housing),
@@ -227,8 +229,44 @@ describe("withPlaces", () => {
 
   it("leaves out the page's own issue", () => {
     const at = { ...housing, numbers: ["S2"] }
-    expect(withPlaces("taxes", [proposal(2, at)], hearings)[0].also).toEqual([
-      "courts"
-    ])
+    expect(
+      withPlaces(194, "taxes", [proposal(2, at)], hearings)[0].also
+    ).toEqual(["courts"])
+  })
+
+  it("goes by the committee it was sent to, before any has heard it", () => {
+    const sent = new Map([["H9", { actions: ["Referred to the committee on Revenue"] }]]) // prettier-ignore
+    const [nine] = withPlaces(194, "housing", [proposal(9, housing)], hearings, sent) // prettier-ignore
+    expect(nine.also).toEqual(["taxes"])
+  })
+
+  describe("where MAPLE chose a second place", () => {
+    const courts = { under: { issue: "courts", part: 5229 } } as const
+    const heard = [hearing(4, "J19", "Joint Committee on the Judiciary", ["H1892"])] // prettier-ignore
+    const on = (key: IssueKey) =>
+      withPlaces(
+        194,
+        key,
+        [proposal(1892, { ...courts, numbers: ["H1892"] })],
+        heard
+      )[0]
+
+    it("names it apart from the record's, on the proposal's own issue", () => {
+      expect(on("courts")).toMatchObject({ alsoChosen: ["housing"] })
+      expect(on("courts")).not.toHaveProperty("also")
+      expect(on("courts")).not.toHaveProperty("chosen")
+    })
+
+    it("says why it is there, on the other's", () => {
+      expect(on("housing")).toMatchObject({ chosen: true })
+      expect(on("housing")).not.toHaveProperty("alsoChosen")
+    })
+
+    it("leaves it to the record, once a committee of the issue hears it", () => {
+      heard.push(hearing(5, "J28", "Joint Committee on Housing", ["H1892"]))
+      expect(on("courts")).toMatchObject({ also: ["housing"] })
+      expect(on("courts")).not.toHaveProperty("alsoChosen")
+      expect(on("housing")).not.toHaveProperty("chosen")
+    })
   })
 })

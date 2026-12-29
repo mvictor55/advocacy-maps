@@ -1,5 +1,7 @@
 import {
   alsoIn,
+  chosenFor,
+  chosenIn,
   CHECKED_PLACES,
   committeeInText,
   MOST_PLACES,
@@ -9,7 +11,8 @@ import {
   sentToCommittee,
   showsRecord
 } from "./issueRecord"
-import { isIssue } from "./issues"
+import { ISSUES, isIssue } from "./issues"
+import { sortedByNumber } from "./index"
 
 describe("the issues that show the record", () => {
   it("are Housing and Taxes, and each is an issue", () => {
@@ -37,6 +40,38 @@ describe("second places", () => {
     expect(opensTo("taxes", "housing")).toBe(true)
     expect(opensTo("taxes", "energy")).toBe(false)
     expect(opensTo("housing", "taxes")).toBe(false)
+  })
+})
+
+describe("the second places MAPLE chose", () => {
+  const all = ISSUES.flatMap(({ key }) =>
+    chosenFor(194, key).map(id => [id, key] as const)
+  )
+
+  it("are found from either side, in their session alone", () => {
+    expect(all).toHaveLength(50)
+    for (const [id, issue] of all) expect(chosenIn(194, [id])).toEqual([issue])
+    expect(chosenIn(194, ["S5031", "H5031"])).toEqual(["housing"])
+    expect(chosenIn(195, ["H1892"])).toEqual([])
+  })
+
+  it("are never the issue a proposal is sorted under", async () => {
+    const { places } = await sortedByNumber(194)
+    for (const [id, issue] of all) {
+      expect(places.get(id)?.issue).toBeDefined()
+      expect(places.get(id)?.issue).not.toBe(issue)
+    }
+  })
+
+  it("come after the record's and MAPLE's own, three at most", () => {
+    const own = { issue: "housing", part: 1 } as const
+    expect(placesOf(["J26"], own, ["energy"])).toEqual([
+      { issue: "taxes", committeeCode: "J26" },
+      { issue: "housing", part: 1 },
+      { issue: "energy", chosen: true }
+    ])
+    expect(placesOf(["J26"], own, ["taxes"])).toHaveLength(2)
+    expect(placesOf(["J26", "J19"], own, ["energy"])).toHaveLength(3)
   })
 })
 

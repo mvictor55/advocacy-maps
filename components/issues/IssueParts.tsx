@@ -4,7 +4,7 @@ import { DottedInternal } from "../conference/styles"
 import { Internal } from "../links"
 import { issueHref, partHref, partSegment } from "./address"
 import { foldMark } from "./foldMark"
-import { mainlyQuery } from "./ProposalList"
+import { CHOSEN, mainlyQuery } from "./ProposalList"
 import { sessionOver } from "./session"
 import { FromTag } from "./FromTag"
 import { ElsewhereEntry, listParts, SubIssueMenuRead } from "./subIssues"
@@ -224,7 +224,8 @@ export function IssueParts({
   const partName = usePartName()
   const parts = listParts(menu)
   if (parts.length === 0) return null
-  const elsewhere = count - parts.reduce((sum, { count }) => sum + count, 0)
+  const elsewhere =
+    count - menu.chosen - parts.reduce((sum, { count }) => sum + count, 0)
   const issueName = inSentence(t(`catalog.issues.${issueKey}`))
   // An issue whose pages show the record says what is by whom.
   const byRecord = menu.elsewhere
@@ -288,6 +289,25 @@ export function IssueParts({
           </Head>
           <Small>{t("record.elsewhere_lead", { issue: issueName })}</Small>
           <Elsewhere court={court} issueKey={issueKey} entries={byRecord} />
+        </Group>
+      )}
+      {menu.chosen > 0 && (
+        <Group role="group" aria-labelledby="chosen-title">
+          <Head>
+            <h2 id="chosen-title">
+              {t("record.added")}
+              <FromTag by="chosen" />
+            </h2>
+            <Internal
+              href={`${issueHref(court, issueKey)}${mainlyQuery(
+                CHOSEN
+              )}#${PROPOSALS}`}
+              shallow
+            >
+              {t("record.added_see", { count: menu.chosen })}
+            </Internal>
+          </Head>
+          <Small>{t("record.added_lead", { issue: issueName })}</Small>
         </Group>
       )}
     </Parts>

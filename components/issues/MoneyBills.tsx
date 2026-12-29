@@ -18,7 +18,7 @@ import {
   MoneyGroup,
   MoneyPageProps,
   OMNIBUS
-} from "./moneyBills"
+} from "./loadMoneyBills"
 import { sessionYears } from "./session"
 import { statusWords } from "./standing"
 import { Trail } from "./Trail"
@@ -123,7 +123,7 @@ function Groups({ groups, court }: { groups: MoneyGroup[]; court: number }) {
 }
 
 /**
- * The bills the issues don't hold well (moneyBills.ts): appropriations
+ * The bills the issues don't hold well (loadMoneyBills.ts): appropriations
  * bills and bond bills, each title with its bill numbers, the other bills
  * that took in many bills heard at hearings, and those found by reading. Each
  * rule is said on the page, with what it misses.

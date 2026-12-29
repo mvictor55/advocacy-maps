@@ -1,5 +1,6 @@
 import {
   alsoIn,
+  chosenIn,
   committeeInText,
   issueOfCommittee,
   sentToCommittee
@@ -123,23 +124,47 @@ export function withRecord(
   return { proposals: told, hearings: used }
 }
 
-/** Proposals an issue lists, each with the other issues the record puts it in
- * too (`also`). */
+/** Proposals an issue lists, each with the other issues it is in too: those
+ * the record puts it in (`also`), being the committees' that heard it or,
+ * before any did, that of the one it was sent to; and those MAPLE chose
+ * (`alsoChosen`). */
 export function withPlaces(
+  court: number,
   key: IssueKey,
   proposals: Proposal[],
-  hearings: Pick<IndexedHearing, "billIds" | "committeeCode">[]
+  hearings: Pick<IndexedHearing, "billIds" | "committee" | "committeeCode">[],
+  bills: ReadonlyMap<string, Pick<ThreadBill, "actions" | "dates">> = new Map()
 ): Proposal[] {
+  // A bill's history names the committee it was sent to, and gives no code.
+  const codes = new Map(
+    hearings.flatMap(({ committee, committeeCode }) =>
+      committee ? [[committeeInText(committee), committeeCode] as const] : []
+    )
+  )
   const heardBy = new Map<string, (string | null)[]>()
   for (const { billIds, committeeCode } of hearings)
     for (const id of billIds)
       heardBy.set(id, [...(heardBy.get(id) ?? []), committeeCode])
   return proposals.map(proposal => {
-    const also = alsoIn(
-      proposal.under?.issue ?? key,
-      proposal.numbers.flatMap(id => heardBy.get(id) ?? [])
-    ).filter(issue => issue !== key)
-    return also.length > 0 ? { ...proposal, also } : proposal
+    const { numbers, under } = proposal
+    const heard = numbers.flatMap(id => heardBy.get(id) ?? [])
+    const sent = sentTo(numbers.flatMap(id => bills.get(id) ?? []))
+    const committees =
+      heard.length > 0 ? heard : [codes.get(sent?.committee ?? "") ?? null]
+    const about = under?.issue ?? key
+    const byRecord = alsoIn(about, committees)
+    const byMaple = chosenIn(court, numbers).filter(
+      issue => issue !== about && !byRecord.includes(issue)
+    )
+    const [also, alsoChosen] = [byRecord, byMaple].map(issues =>
+      issues.filter(issue => issue !== key)
+    )
+    return {
+      ...proposal,
+      ...(also.length > 0 && { also }),
+      ...(alsoChosen.length > 0 && { alsoChosen }),
+      ...(byMaple.includes(key) && { chosen: true as const })
+    }
   })
 }
 

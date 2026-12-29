@@ -144,6 +144,7 @@ describe("the parts of an issue", () => {
     ],
     other: 2,
     unsorted: 0,
+    chosen: 0,
     related: [{ id: 5291, issue: "local-government", name: "Permits" }]
   }
   const page = (
@@ -215,6 +216,7 @@ describe("the parts of an issue that shows the record", () => {
           entries: [{ id: 5458, issue: "taxes", name: "Property", count: 1 }],
           other: 0,
           unsorted: 0,
+          chosen: 0,
           related: [],
           elsewhere: [
             {

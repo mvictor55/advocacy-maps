@@ -4,6 +4,7 @@ import {
   coversOf,
   goesBySubIssues,
   issueHolds,
+  chosenFor,
   issueOfCommittee,
   MANY_SUBJECTS,
   showsRecord,
@@ -15,7 +16,7 @@ import { maple } from "../links"
 import { getHearing, hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
-import { BiggerList, listBigger } from "./biggerBills"
+import { BiggerList, listBigger } from "./biggerMatches"
 import { readInCommittee, readFiledAs, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
@@ -170,16 +171,19 @@ const countLater = (
 ) => (bills ? laterNumbers(heardAt(hearings), bills).length : null)
 
 /** The hearings an issue has bills from: those it holds, with all they heard,
- * and those of other committees that heard bills sorted under it, with those
- * bills alone. */
+ * and those of other committees that heard bills sorted under it, or that
+ * MAPLE chose to list under it as well (`chosen`), with those bills alone. */
 export const hearingsOn = (
   issue: Issue,
   hearings: IndexedHearing[],
-  homes: Homes
+  homes: Homes,
+  chosen: readonly string[] = []
 ): IndexedHearing[] =>
   hearings.flatMap(hearing => {
     if (issueHolds(issue, hearing)) return [hearing]
-    const billIds = hearing.billIds.filter(id => homes.get(id) === issue.key)
+    const billIds = hearing.billIds.filter(
+      id => homes.get(id) === issue.key || chosen.includes(id)
+    )
     return billIds.length > 0 ? [{ ...hearing, billIds }] : []
   })
 
@@ -202,7 +206,10 @@ export function placeHearings(
     .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
   const progress = bills ? progressReader(bills) : null
   const heldBy = new Map<IssueKey, IndexedHearing[]>(
-    ISSUES.map(issue => [issue.key, hearingsOn(issue, withBills, homes)])
+    ISSUES.map(issue => [
+      issue.key,
+      hearingsOn(issue, withBills, homes, chosenFor(court, issue.key))
+    ])
   )
   const issues = ISSUES.map((issue): CatalogIssue => {
     const held = heldBy.get(issue.key)!
@@ -303,7 +310,7 @@ export async function loadCatalogIssue(
     listCourtHearings(court),
     readHomes(court)
   ])
-  const held = hearingsOn(issueOf(key), hearings, homes)
+  const held = hearingsOn(issueOf(key), hearings, homes, chosenFor(court, key))
   return (
     placeHearings(court, held, await historiesFor(court, held), homes)
       .topics.flatMap(t => t.issues)
@@ -342,7 +349,7 @@ export type IssueOutlineRead = {
   /** The hearings its proposals were at, for the record beside each
    * (record.ts); null in an issue whose pages don't show it. */
   record: RecordHearings | null
-  /** Its proposals that are in a bigger bill (biggerBills.ts). */
+  /** Its proposals that are in a bigger bill (biggerMatches.ts). */
   bigger?: BiggerList[]
 }
 
@@ -402,7 +409,8 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
   const held = hearingsOn(
     issueOf(key),
     hearings.filter(h => h.billIds.length > 0),
-    homes
+    homes,
+    chosenFor(court, key)
   )
   // A committee can have a bill another committee heard first and sent on, or
   // a redraft of one. Those are the other issue's.
@@ -415,9 +423,10 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
     )
       inCommittee.delete(id)
   // Sorted here, and not heard yet or known by a later number.
-  const waiting = [...homes].flatMap(([id, home]) =>
-    home === key && !here.has(id) && !inCommittee.has(id) ? [id] : []
-  )
+  const waiting = [
+    ...[...homes].flatMap(([id, home]) => (home === key ? [id] : [])),
+    ...chosenFor(court, key).filter(id => !elsewhere.has(id))
+  ].filter(id => !here.has(id) && !inCommittee.has(id))
   const read = await readWithLater(
     court,
     [...here, ...waiting],
@@ -479,12 +488,12 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
     shown && bills && showsRecord(key)
       ? withRecord(shown, hearings, bills)
       : null
+  const listedHere =
+    placed && withPlaces(court, key, told?.proposals ?? placed, hearings, bills)
   return {
     issue,
-    proposals: placed
-      ? withPlaces(key, told?.proposals ?? placed, hearings)
-      : told?.proposals ?? shown,
-    subIssues: subIssueMenu(key, placed),
+    proposals: listedHere ?? told?.proposals ?? shown,
+    subIssues: subIssueMenu(key, listedHere),
     record: told?.hearings ?? null
   }
 }

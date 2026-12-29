@@ -726,8 +726,15 @@
     "also_in": "Also in",
     "from": {
       "record": "From the official record",
-      "maple": "Sorted by MAPLE"
+      "maple": "Sorted by MAPLE",
+      "chosen": "MAPLE's choice"
     },
+    "here": "On this page too:",
+    "added": "Added by MAPLE",
+    "added_lead": "These are mainly about other issues, and the committee that works on {{issue}} did not hear them. MAPLE lists them here too, for what else they would do.",
+    "added_see_one": "See the {{count}} proposal",
+    "added_see_other": "See all {{count}} proposals",
+    "showing_chosen": "Added to this page by MAPLE.",
     "mainly": "Mainly about {{issue}}",
     "mainly_lead": "MAPLE sorts these by what they would do, whichever committee heard them.",
     "elsewhere": "Also in another issue",
@@ -766,7 +773,8 @@
       "sorted_covers": "MAPLE put it here for what it would do. This part covers: {{covers}}",
       "other": "MAPLE put it here because it fits none of the issue's other parts.",
       "many": "It covers many subjects, so MAPLE put it in no part.",
-      "unsorted": "MAPLE has not sorted it yet."
+      "unsorted": "MAPLE has not sorted it yet.",
+      "chosen": "MAPLE lists it here too, for what else it would do."
     },
     "report_subject": "Wrong place on MAPLE: {{bill}}"
   },

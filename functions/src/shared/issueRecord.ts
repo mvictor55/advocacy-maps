@@ -24,8 +24,7 @@ export const MOST_PLACES = 3
 
 /** The issues the record also puts a proposal in, beside the one it is mainly
  * about, given the codes of the committees that heard it: those the committees
- * work on, whose pages list it. No other second place is named; the ones still
- * to be decided are in docs/also-in.md. */
+ * work on, whose pages list it. MAPLE's own second places are chosenIn's. */
 export const alsoIn = (
   about: IssueKey,
   heardBy: readonly (string | null)[]
@@ -38,6 +37,52 @@ export const alsoIn = (
       })
     )
   ).slice(0, MOST_PLACES - 1)
+
+/** The second places MAPLE chose, by session and issue: proposals whose text
+ * also changes that issue, though no committee of it heard them. A person said
+ * yes to each (docs/also-in.md). A proposal is here under every bill number it
+ * had then, and not where a hearing puts it already.
+ *
+ * H.5464 was sent to the Revenue Committee, but MAPLE's copy of it names no
+ * committee, so the Taxes page finds it by this. The pages see from its
+ * history that the record puts it there, and say so. */
+const CHOSEN: Partial<
+  Record<number, Partial<Record<IssueKey, readonly string[]>>>
+> = {
+  194: {
+    housing: [
+      ...["H1892", "H1941", "H5031", "H1970", "S1067", "H1947", "H5508"],
+      ...["H4752", "H101", "H2479", "S1524", "H4024", "S1733", "H1279"],
+      ...["S768", "S2738", "S2919", "H1345", "S753", "H1283", "H1145"],
+      ...["S731", "H1332", "S833", "H2301", "H5374", "H5671", "H3253"],
+      "S2069"
+    ],
+    taxes: ["H5464", "S1434", "H144", "S93", "H178"],
+    "public-safety": ["H3027", "H3188"],
+    transportation: ["S2038", "S2079", "H3080", "S1951", "S733"],
+    economy: ["S2042"],
+    technology: ["H3119", "S1996"],
+    insurance: ["H3025"],
+    "public-health": ["H3103"],
+    energy: ["H3040", "S1969"],
+    environment: ["H3934"],
+    families: ["H2569"]
+  }
+}
+
+/** The bills of a session MAPLE chose to list under an issue as well. */
+export const chosenFor = (court: number, issue: IssueKey): readonly string[] =>
+  CHOSEN[court]?.[issue] ?? []
+
+/** The issues MAPLE chose to list a proposal under as well, by any of its
+ * bill numbers. */
+export const chosenIn = (
+  court: number,
+  numbers: readonly string[]
+): IssueKey[] =>
+  (Object.entries(CHOSEN[court] ?? {}) as [IssueKey, readonly string[]][])
+    .filter(([, bills]) => numbers.some(id => bills.includes(id)))
+    .map(([issue]) => issue)
 
 /** Whether an issue's page opens another's proposals to that issue's parts:
  * Taxes does Housing's, having many. */
@@ -58,6 +103,8 @@ export type IssuePlaceOf = {
   /** The committee whose hearing or keeping puts it there, by code; absent
    * for the place MAPLE sorted it into. */
   committeeCode?: string
+  /** Whether MAPLE chose it as a second place (chosenIn). */
+  chosen?: true
 }
 
 /**
@@ -66,13 +113,15 @@ export type IssuePlaceOf = {
  * - The issue of each committee that heard it or, before any did, of the one
  *   it was sent to.
  * - The part MAPLE sorted it into, whichever issue has that.
+ * - An issue MAPLE chose to list it under as well.
  *
- * At most three: where the record has more, MAPLE's place is kept, and the
- * committees that heard it first.
+ * At most three: where there are more, the part MAPLE sorted it into is kept,
+ * then the committees that heard it first.
  */
 export function placesOf(
   committeeCodes: readonly (string | null)[],
-  sorted: { issue: IssueKey; part: number | null } | null
+  sorted: { issue: IssueKey; part: number | null } | null,
+  chosen: readonly IssueKey[] = []
 ): IssuePlaceOf[] {
   const byRecord: IssuePlaceOf[] = []
   for (const code of committeeCodes) {
@@ -81,7 +130,11 @@ export function placesOf(
       byRecord.push({ issue, committeeCode: code })
   }
   const own = sorted ? [{ issue: sorted.issue, part: sorted.part }] : []
-  return [...byRecord.slice(0, MOST_PLACES - own.length), ...own]
+  const kept = [...byRecord.slice(0, MOST_PLACES - own.length), ...own]
+  const more = chosen
+    .filter(issue => !kept.some(place => place.issue === issue))
+    .map((issue): IssuePlaceOf => ({ issue, chosen: true }))
+  return [...kept, ...more].slice(0, MOST_PLACES)
 }
 
 /** Names of committees that take bills on every subject, as a bill's history

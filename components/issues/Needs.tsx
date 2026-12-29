@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { Card, CardTitle, DottedInternal } from "../conference/styles"
 import { External } from "../links"
-import { placesNaming, rankNeeds } from "./needs"
+import { placesNaming, rankNeeds } from "./rankedNeeds"
 import type { Need, NeedsConfig } from "./types"
 
 const Block = styled(Card)`

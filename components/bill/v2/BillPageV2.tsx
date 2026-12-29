@@ -7,7 +7,7 @@ import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
 import { InBiggerBill } from "components/issues/BiggerBills"
-import type { BillInBigger } from "components/issues/biggerBills"
+import type { BillInBigger } from "components/issues/biggerMatches"
 import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
 import { keepsTopicTags } from "components/issues/threadOfBill"
 import { stageWords } from "components/bill/statusWords"
@@ -130,7 +130,7 @@ export function BillPageV2({
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
-  /** The bigger bills it may be in part of (issues/biggerBills.ts). */
+  /** The bigger bills it may be in part of (issues/biggerMatches.ts). */
   bigger?: BillInBigger | null
 }) {
   const flags = useFlags()

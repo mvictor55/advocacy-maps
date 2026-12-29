@@ -30,6 +30,8 @@ export type ThreadRecordRead = {
   /** The latest action on the bill that carries it, as the record words
    * it. */
   latest: { date: string | null; action: string } | null
+  /** The issues MAPLE chose to list it under as well. */
+  chosen: IssueKey[]
   /** Whether a person has checked where MAPLE sorted it (CHECKED_PLACES). */
   checked: boolean
 }
@@ -110,19 +112,20 @@ const Places = styled.ul`
 
 /** Where a proposal is found, given its record and where MAPLE sorted it. */
 export const threadPlaces = (
-  record: Pick<ThreadRecordRead, "hearings">,
+  record: Pick<ThreadRecordRead, "hearings" | "chosen">,
   issue: IssueKey,
   part: PartId
 ) =>
   placesOf(
     record.hearings.map(({ code }) => code),
-    { issue, part }
+    { issue, part },
+    record.chosen
   )
 
 /** Whether a proposal's page has the two boxes: where any issue it is in
  * shows the record. */
 export const hasRecord = (
-  record: Pick<ThreadRecordRead, "hearings">,
+  record: Pick<ThreadRecordRead, "hearings" | "chosen">,
   issue: IssueKey,
   part: PartId
 ) => threadPlaces(record, issue, part).some(place => showsRecord(place.issue))
@@ -233,7 +236,8 @@ export function ThreadRecord({
                 <DottedInternal href={issueHref(court, place.issue)}>
                   {issueName}
                 </DottedInternal>
-                <FromTag by="record" />
+                <FromTag by={place.chosen ? "chosen" : "record"} />
+                {place.chosen && <p>{t("record.why.chosen")}</p>}
                 {hearing && (
                   <p>
                     {t("record.why.heard", {
