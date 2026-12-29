@@ -39,8 +39,14 @@
     {
       "id": 5240,
       "name": "Affordable housing",
-      "covers": "Creating and keeping homes people can afford: housing trusts, the fees and taxes that pay for them, tax credits for builders, fair housing, co-ops, homesharing, homes for people with disabilities, and seasonal communities.",
-      "no": "Help with rent (Rental assistance and preventing homelessness). Rules on what may be built (Zoning and building more homes). Help to buy or fix one's own home (next part)."
+      "covers": "Creating and keeping homes people can afford: tax credits for builders, limits that keep a home affordable, fair housing, co-ops, homesharing, homes for people with disabilities, and seasonal communities.",
+      "no": "Local fees and trusts that pay for it (next part). Help with rent (Rental assistance and preventing homelessness). Rules on what may be built (Zoning and building more homes). Help to buy or fix one's own home (Buying, owning and keeping a home)."
+    },
+    {
+      "id": 1000076,
+      "name": "Local housing funds and property sale fees",
+      "covers": "The fees, surcharges and taxes a city or town may charge to pay for homes, such as one on property sales or empty homes, and the local housing trusts and land banks that spend the money.",
+      "no": "Local taxes on meals, hotels and the like, and the Community Preservation Act in general (taxes, Local taxes on meals, hotels and more). State tax credits for building (Affordable housing)."
     },
     {
       "id": 1000002,
@@ -662,9 +668,15 @@
     },
     {
       "id": 5145,
-      "name": "Recycling, plastics and trash",
-      "covers": "What happens to what we throw away: bags, food containers and other single-use plastics, bottle deposits, packaging, programs to recycle paint, mattresses, batteries and electronics, landfills, and trash collection.",
-      "no": "Trash burned or biomass used for power (energy). Releases of dangerous chemicals (Toxic chemicals and pollution)."
+      "name": "Recycling and trash",
+      "covers": "What happens to things people throw away: recycling programs, mattresses, batteries, electronics and solar panels, landfills and other trash sites, and trash collection.",
+      "no": "Bottle deposits and single-use plastics (next part). Chemicals in products (Toxic chemicals and pollution)."
+    },
+    {
+      "id": 1000077,
+      "name": "Bottle deposits, plastics and litter",
+      "covers": "Deposits on bottles and cans, limits on single-use plastics, foam, bags and packaging, small liquor bottles, balloons and other litter.",
+      "no": "Recycling programs and landfills (previous part). Chemicals in products (Toxic chemicals and pollution)."
     },
     {
       "id": 5225,
@@ -807,8 +819,14 @@
     {
       "id": 5153,
       "name": "Crimes and penalties",
-      "covers": "What counts as a crime and how it is punished: assault, murder, threats, harm to children, disorderly conduct, theft, fraud, vandalism, and old laws that would be repealed.",
-      "no": "Drug and sexual crimes (their own parts). Driving crimes (transportation). Gun crimes (public-safety). Hate crimes (Civil rights and hate crimes). Life sentences in general (Sentences and criminal records)."
+      "covers": "Crimes that no other part covers: assaults on workers, officers and officials, threats and false reports, homicide, harm to children, panhandling, and repeal of old laws.",
+      "no": "Theft, fraud and damage to property (next part). Guns (public-safety). Driving (transportation). Drugs (Drug laws and penalties). Sexual crimes (Sexual assault and trafficking). Abuse at home (Domestic violence and crime victims)."
+    },
+    {
+      "id": 1000078,
+      "name": "Theft, fraud and property damage",
+      "covers": "Shoplifting and organized retail theft, stolen cars, check, gift card and identity fraud, phishing, and damage to property and graves.",
+      "no": "Banks' and insurers' duties to stop fraud (insurance). Wage theft (jobs). Fraud against older people (older-adults)."
     },
     {
       "id": 1000039,

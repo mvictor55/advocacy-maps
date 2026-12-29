@@ -77,3 +77,9 @@ Land: the state owns it: state-government 5128; a town, county or district owns 
 - Gift lines on the tax form: taxes 5479, whatever the cause. Residential exemption for year-round rentals; property tax breaks for families of first responders: 5306. Car tax breaks for a group of people: 5427. Commuter credits: 5479. Early sales tax payments: 5393. Credits for local newspapers: local-government 1000051. Electric yard and farm equipment: environment 5225.
 - Reports of state-backed lenders: economy 1000067. State computer systems: technology 5114.
 - Pharmacists: handling medicines 1000012; quitting smoking 5288; addiction treatment mental-health 1000019. Nurses' aides and medication aides in long-term care: older-adults 5355. Lifting and surgical smoke: jobs 5228. HIV tests, health data on a group: public-health 5221. Medical devices and supplies, general telehealth: public-health 1000011. Data on doctors' backgrounds: 5236. Counselors for sexual assault victims: courts 5227. Drink spiking: courts 1000038. Radon anywhere: public-health 1000013. Air and asthma in schools: schools 5168. Ending drug possession penalties: courts 1000039.
+
+## Three parts split once the sort was done
+
+- Housing 5240 / 1000076: a local fee, tax, trust or land bank that pays for homes, or a property sale fee anywhere: 1000076. Everything else on affordable homes, state tax credits included: 5240.
+- Environment 5145 / 1000077: deposits on containers, single-use plastics and packaging, balloons, litter: 1000077. Recycling programs, batteries, landfills, trash: 5145.
+- Courts 5153 / 1000078: taking or damaging property, and fraud: 1000078. Other crimes: 5153. (Check fraud, listed above under 5153, is now 1000078.)
