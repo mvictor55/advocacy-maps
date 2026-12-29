@@ -15,8 +15,8 @@ title: "Referendum on the 2024 firearms law (Chapter 135)"
 court: 193
 electionYear: 2026
 type: referendum
-ballotStatus: "expectedOnBallot"
-ballotQuestionNumber: null
+ballotStatus: accepted
+ballotQuestionNumber: 9
 relatedBillIds: []
 description: null
 alertFlag: null

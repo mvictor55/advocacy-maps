@@ -21,6 +21,7 @@ import { Profile } from "./profile"
 import { Testimony } from "./testimony"
 import { matchesBallotQuestionScope } from "./testimony/ballotQuestionScope"
 import type { BallotQuestion } from "functions/src/ballotQuestions/types"
+import { withResult } from "functions/src/shared"
 
 export type { BallotQuestion }
 
@@ -123,20 +124,25 @@ export class DbService {
     }
   }
 
-  getBallotQuestion = ({
+  getBallotQuestion = async ({
     id
   }: {
     id: string
-  }): Promise<BallotQuestion | undefined> =>
-    this.getDocData<BallotQuestion>("ballotQuestions", id)
+  }): Promise<BallotQuestion | undefined> => {
+    const question = await this.getDocData<BallotQuestion>(
+      "ballotQuestions",
+      id
+    )
+    return question && withResult(question)
+  }
 
   getBallotQuestions = async (): Promise<BallotQuestion[]> => {
     const result = await this.getDocs(
       query(collection(firestore, "ballotQuestions"))
     )
-    return result.docs
-      .map(snap => snap.data())
-      .filter(isNotNull) as BallotQuestion[]
+    return (
+      result.docs.map(snap => snap.data()).filter(isNotNull) as BallotQuestion[]
+    ).map(withResult)
   }
 }
 

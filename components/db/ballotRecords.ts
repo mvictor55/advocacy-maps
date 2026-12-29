@@ -1,16 +1,17 @@
 import { collection, getDocs, query, where } from "firebase/firestore"
 import type { BallotQuestion } from "functions/src/ballotQuestions/types"
-import type { BallotRecord } from "functions/src/shared"
+import { BallotRecord, withResult } from "functions/src/shared"
 import { firestore } from "../firebase"
 
 const ballotQuestions = () => collection(firestore, "ballotQuestions")
 
-const recordOf = (question: BallotQuestion): BallotRecord => ({
-  id: question.id,
-  electionYear: question.electionYear,
-  ballotStatus: question.ballotStatus,
-  ballotQuestionNumber: question.ballotQuestionNumber ?? null
-})
+const recordOf = (question: BallotQuestion): BallotRecord =>
+  withResult({
+    id: question.id,
+    electionYear: question.electionYear,
+    ballotStatus: question.ballotStatus,
+    ballotQuestionNumber: question.ballotQuestionNumber ?? null
+  })
 
 /** What MAPLE's ballot question records say of the bills of a session, by
  * bill: how each question came out, where that is on record. */

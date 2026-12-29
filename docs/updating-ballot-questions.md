@@ -27,6 +27,12 @@ yarn firebase-admin run-script syncBallotQuestions --env dev -- --dir /path/to/y
 yarn firebase-admin run-script syncBallotQuestions --env prod --creds /path/to/key.json
 ```
 
+### After an Election
+
+1. Set `ballotStatus` and `ballotQuestionNumber` in each question's file from the Secretary of the Commonwealth's results (https://electionstats.state.ma.us/ballot_questions/search).
+2. Give `BALLOT_RESULTS` in `functions/src/shared/ballotResults.ts` the same results. The site reads them there until the files are synced, so its pages do not wait for the sync. A test checks that the list and the files agree.
+3. Run the sync.
+
 ### YAML Schema
 
 YAML files must export a document whose shape matches the `BallotQuestion` type defined in `functions/src/ballotQuestions/types.ts`, including a top-level `id` field used as the Firestore document ID.
