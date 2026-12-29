@@ -15,6 +15,7 @@ import { maple } from "../links"
 import { getHearing, hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
+import { BiggerList, listBigger } from "./biggerBills"
 import { readInCommittee, readFiledAs, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
@@ -341,6 +342,8 @@ export type IssueOutlineRead = {
   /** The hearings its proposals were at, for the record beside each
    * (record.ts); null in an issue whose pages don't show it. */
   record: RecordHearings | null
+  /** Its proposals that are in a bigger bill (biggerBills.ts). */
+  bigger?: BiggerList[]
 }
 
 /** The testimony on some proposals, by proposal. */
@@ -498,7 +501,8 @@ export async function loadIssueOutline(
     proposals,
     voices: proposals ? await readVoices(court, proposals) : null,
     subIssues,
-    record
+    record,
+    bigger: await listBigger(court, key, proposals)
   }
 }
 
@@ -521,6 +525,8 @@ export type SubIssuePageProps = {
   hearings: CatalogHearing[]
   /** The hearings its proposals were at, as an issue's page has them. */
   record: RecordHearings | null
+  /** Its proposals that are in a bigger bill, as an issue's page has them. */
+  bigger?: BiggerList[]
 }
 
 /** Hearings with the next one first: those to come in the order they come,
@@ -564,6 +570,7 @@ export async function loadSubIssuePage(
     voices: own ? await readVoices(court, own) : null,
     menu: subIssues!,
     hearings: nextFirst(issue.hearings.filter(h => heard.has(h.id))),
+    bigger: await listBigger(court, key, own),
     record:
       record &&
       Object.fromEntries(

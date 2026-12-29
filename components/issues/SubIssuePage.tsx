@@ -15,6 +15,7 @@ import { timeZone } from "../db/events"
 import { issueOf } from "../getStarted/issues"
 import { maple } from "../links"
 import { issueHref, partHref } from "./address"
+import { InBiggerBills } from "./BiggerBills"
 import type { CatalogHearing, SubIssuePageProps } from "./catalog"
 import { FollowSubIssue } from "./FollowSubIssue"
 import { Beside } from "./HearingMenu"
@@ -81,7 +82,8 @@ export function SubIssuePage({
   voices,
   menu,
   hearings,
-  record
+  record,
+  bigger
 }: SubIssuePageProps) {
   const { t } = useTranslation("issues")
   const title = usePartName()(issueKey, part, name)
@@ -185,6 +187,7 @@ export function SubIssuePage({
               />
             )
           )}
+          <InBiggerBills court={court} issueKey={issueKey} lists={bigger} />
           {voices && (
             <IssueVoices court={court} issueKey={issueKey} voices={voices} />
           )}

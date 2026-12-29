@@ -11,6 +11,7 @@ export function useLanding() {
     if (landed) return
     landed = true
     const id = decodeURIComponent(window.location.hash.slice(1))
-    if (id) document.getElementById(id)?.scrollIntoView?.()
+    if (id)
+      document.getElementById(id)?.scrollIntoView?.({ behavior: "instant" })
   }, [])
 }

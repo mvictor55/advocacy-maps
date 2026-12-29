@@ -1,6 +1,5 @@
 import {
   CHECKED_PLACES,
-  conferenceName,
   coversOf,
   goesBySubIssues,
   homeOf,
@@ -10,14 +9,14 @@ import {
   PRIOR_COURT,
   subIssueOf
 } from "../../functions/src/shared"
-import { isShown } from "../conference/types"
-import { listConferences } from "../db/conferences"
+import { conferenceOn } from "./conferenceOn"
 import { getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
 import { flags } from "../featureFlags"
 import { getHearing, listHearingsWith } from "../getStarted/hearings"
 import { isIssue, IssueKey } from "../getStarted/issues"
 import type { CommitteeRecommendation } from "../hearing/hearing"
+import { InBigger, loadInBigger } from "./biggerBills"
 import { PartId, proposalHref, readPart, threadHref } from "./address"
 import { readIssue } from "./catalog"
 import { DatedAction, JourneyStep, journeyOf } from "./journey"
@@ -103,6 +102,10 @@ export type ThreadPageProps = {
   /** The conference committee on one of the thread's bills, if the site
    * shows one. */
   conference: IssueConference | null
+  /** The bigger bills this may be in, or a person has confirmed it is in
+   * (biggerBills.ts). No part of the record, and never read for where the
+   * proposal stands. */
+  biggerBills?: InBigger[]
   /** False where the testimony search could not be reached. */
   testimonyListed: boolean
   /** The part's other threads, furthest along first; at most six. A
@@ -123,30 +126,6 @@ const STAGE_ORDER: Stage[] = [
   "toGovernor",
   "law"
 ]
-
-/** The conference on any of a thread's bills. A conference names the two
- * bills it reconciles; the session's conferences are few, so they are read
- * in one go. One that can't be read leaves the page without it. */
-async function conferenceOn(
-  court: number,
-  ids: string[]
-): Promise<IssueConference | null> {
-  if (!flags().conferences) return null
-  const all = await listConferences(court).catch(() => [])
-  const found = all.find(
-    c =>
-      isShown(c) &&
-      (ids.includes(c.senateBillId ?? "") || ids.includes(c.houseBillId ?? ""))
-  )
-  return found
-    ? {
-        court: found.court,
-        id: found.id,
-        name: conferenceName(found),
-        status: found.status
-      }
-    : null
-}
 
 /**
  * The names behind the committee and member codes in a thread's reports. A
@@ -414,7 +393,7 @@ export async function loadThreadPage(
         | undefined
     )?.CommitteeRecommendations
   }))
-  const [filed, conference, names, hearings] = await Promise.all([
+  const [filed, conference, names, hearings, biggerBills] = await Promise.all([
     testimonyOn(court, read, [thread]),
     conferenceOn(court, ids),
     namesFor(court, codesIn(recommended)),
@@ -422,7 +401,8 @@ export async function loadThreadPage(
     // them where the search can't be reached.
     goesBySubIssues(court)
       ? listHearingsWith(court, ids).catch(() => null)
-      : null
+      : null,
+    loadInBigger(court, issueId, ids)
   ])
 
   const histories = ids.map(id => ({
@@ -532,6 +512,7 @@ export async function loadThreadPage(
     votes: votesOf(court, histories),
     reports: reportsOf(recommended, names),
     conference,
+    biggerBills,
     testimonyListed: filed !== null,
     neighbors,
     threadCount: read.threads.length

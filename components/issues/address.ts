@@ -98,6 +98,14 @@ export const proposalHref = (
   return threadHref(court, issue, part, proposal.id)
 }
 
+/** What a bigger bill would do about an issue (BiggerBillPage.tsx). */
+export const biggerBillHref = (court: number, key: string, bigger: string) =>
+  `${issueHref(court, key)}/bigger-bills/${bigger}`
+
+/** The page to check the matches on, in development only. */
+export const biggerReviewHref = (court: number) =>
+  `/issues/${court}/bigger-bills/review`
+
 /** The comparison of two of a proposal's bill texts. */
 export const compareHref = (
   court: number,

@@ -23,6 +23,7 @@ import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
 import { compareHref, partHref, threadHref } from "./address"
 import { useFlags } from "../featureFlags"
+import { InBiggerBill } from "./BiggerBills"
 import { fatesOf } from "./fates"
 import { foldMark } from "./foldMark"
 import { FollowThread } from "./FollowThread"
@@ -305,7 +306,6 @@ function Step({
   seen: Set<string>
 }) {
   const { t, i18n } = useTranslation("issues")
-  useLanding()
   const date = step.date
     ? formatDate(DateTime.fromISO(step.date), i18n.language, DateTime.DATE_MED)
     : null
@@ -580,12 +580,14 @@ export function ThreadPage({
   texts,
   synthesis,
   conference,
+  biggerBills,
   testimonyListed,
   neighbors,
   threadCount
 }: ThreadPageProps) {
   const { t, i18n } = useTranslation("issues")
   const { lobbyingTable, formLetterGroups } = useFlags()
+  useLanding()
   const letters = formLetterGroups ? sendersOf(thread.testimony) : null
   const titleOf = useHearingName()
   const partName = usePartName()
@@ -664,6 +666,7 @@ export function ThreadPage({
   const parts: [string, number | null][] = [
     ...(summary ? [["summary", null] as [string, null]] : []),
     ["path", null],
+    ...(biggerBills?.length ? [["bigger", null] as [string, null]] : []),
     [
       "votes",
       votes.filter(v => !v.onAmendment).length +
@@ -856,6 +859,14 @@ export function ThreadPage({
               {t("thread.path.lead")} {t("thread.path.note")}
             </Method>
           </Section>
+          {biggerBills?.map((found, i) => (
+            <InBiggerBill
+              key={found.bill.key}
+              id={i > 0 ? `bigger-${i + 1}` : undefined}
+              found={found}
+              issueId={issue.id}
+            />
+          ))}
           <Votes votes={votes} reports={reports} />
           <Section id="testimony" aria-labelledby="testimony-title">
             <SectionTitle id="testimony-title">

@@ -101,7 +101,12 @@ export const FeatureFlags = z.object({
   /** My office: a page of tools for a legislator's approved account, in place
    * of "Tools for your office" on the page it claimed (docs/my-office.md).
    * Its tabs also need askMaple and legislatorBrief. */
-  myOffice: z.boolean().default(false)
+  myOffice: z.boolean().default(false),
+  /** Proposals inside bigger bills: "Also in a bigger bill" on a proposal, a
+   * short list on the issues, and a page of what each bill would do to an
+   * issue (docs/bigger-bills.md). Matches nobody has checked are shown in
+   * development only, whatever this says. */
+  biggerBills: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -147,7 +152,8 @@ const defaults: Record<Env, FeatureFlags> = {
     formLetterGroups: true,
     legislatureWrapped: true,
     committeePages: true,
-    myOffice: true
+    myOffice: true,
+    biggerBills: true
   },
   production: {
     testimonyDiffing: false,
@@ -182,7 +188,8 @@ const defaults: Record<Env, FeatureFlags> = {
     formLetterGroups: false,
     legislatureWrapped: false,
     committeePages: false,
-    myOffice: false
+    myOffice: false,
+    biggerBills: false
   },
   test: {
     testimonyDiffing: false,
@@ -217,7 +224,8 @@ const defaults: Record<Env, FeatureFlags> = {
     formLetterGroups: false,
     legislatureWrapped: true,
     committeePages: false,
-    myOffice: false
+    myOffice: false,
+    biggerBills: false
   }
 }
 
@@ -228,6 +236,9 @@ const values = FeatureFlags.parse(defaults[envName])
 
 // Add a function call of indirection to allow reloading values in the future
 export const flags = () => values
+
+/** Whether this is the development site or somebody's own copy of it. */
+export const inDevelopment = () => envName === "development"
 
 export function useFlags() {
   const router = useRouter()
