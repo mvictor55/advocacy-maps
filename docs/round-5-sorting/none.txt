@@ -1,0 +1,165 @@
+S2710|arts|5295|-|
+S2953|local-government|5152|-|
+H5478|consumers|5171|-|
+H5482|consumers|5171|-|
+S3112|consumers|5171|-|
+S3115|consumers|5171|-|
+H4766|state-government|5128|-|
+S3308|public-employees|5163|-|
+S3283|public-employees|5163|-|
+S3317|local-government|5291|-|
+S2960|public-employees|5364|-|
+H2132|jobs|5443|jobs:1000058|Studies whether sales commissions are fair: how workers are paid, but also how much
+H5576|many|many|-|
+S3178|many|many|-|
+S3228|many|many|-|
+H5321|public-employees|1000055|public-employees:5206|Lets retirees fill hard-to-fill jobs, and also studies retirees' health coverage
+H5629|families|5271|-|
+H4696|mental-health|5319|-|
+H4478|public-employees|5163|-|
+H4323|public-employees|5163|-|
+H4647|public-employees|5163|-|
+H1596|public-employees|5163|-|
+H5543|public-employees|5163|-|
+S2508|public-employees|5163|-|
+H4427|public-employees|5163|-|
+H4514|public-employees|5163|-|
+H5399|public-employees|5163|-|
+H4322|public-employees|5163|-|
+S2562|public-employees|5163|-|
+H5685|public-employees|5163|-|
+H5245|public-employees|5163|-|
+H4587|public-employees|5163|-|
+H5677|public-employees|5163|-|
+H5726|public-employees|5163|-|
+H5528|public-employees|5163|-|
+S2595|public-employees|5163|-|
+H1590|public-employees|5163|-|
+H4221|public-employees|5163|-|
+H4222|public-employees|5163|-|
+H5686|public-employees|5163|-|
+S2560|public-employees|5163|-|
+S2584|public-employees|5163|-|
+S2586|public-employees|5163|-|
+H4230|public-employees|5163|-|
+H4182|public-employees|5163|-|
+H4624|public-employees|5163|-|
+S2651|public-employees|5163|-|
+S2799|public-employees|5163|-|
+H4454|public-employees|5163|-|
+S2695|public-employees|5163|-|
+H5695|public-employees|5163|-|
+H5713|public-employees|5163|-|
+H4521|public-employees|5163|-|
+H5710|public-employees|5163|-|
+H4565|public-employees|5163|-|
+H4888|public-employees|5163|-|
+H5707|public-employees|5163|-|
+H5747|public-employees|5163|-|
+H5657|public-employees|5163|-|
+H4426|public-employees|5163|-|
+H3936|public-employees|5163|-|
+S2580|public-employees|5163|-|
+H4962|public-employees|5163|-|
+S2908|public-employees|5163|-|
+H5014|public-employees|5163|-|
+H4324|public-employees|5163|-|
+H5732|public-employees|5163|-|
+H4908|public-employees|5163|-|
+S2851|public-health|1000015|-|
+S3321|consumers|1000068|-|
+H62|state-government|5246|local-government:1000052|Extends remote meetings for public boards and remote town meetings
+H5746|public-employees|5163|-|
+S3241|arts|5295|-|
+S3311|local-government|5238|-|
+S2649|cannabis|5118|-|
+H5627|older-adults|5154|-|
+S3324|transportation|5345|-|
+S2637|courts|5229|-|
+H4798|local-government|5152|-|
+H5474|families|5377|families:5214|Respectful wording for all disabilities, though the title names developmental disabilities
+S2101|state-government|1000047|-|
+H5009|jobs|1000060|-|
+H4003|many|many|-|
+H4530|many|many|health-costs:5267|A spending bill, but all its money goes to struggling hospitals and health centers
+H51|many|many|housing:5419|A spending bill, but all its money and rules are for the family shelter system
+H57|many|many|housing:5419|A spending bill, but all its money and rules are for the family shelter system
+H58|many|many|housing:5419|A spending bill, but all its money and rules are for the family shelter system
+H5586|many|many|schools:5189|A spending bill, all of it for school districts
+H4005|many|many|-|
+H4010|many|many|-|
+H4100|many|many|public-employees:5206|A spending bill with one item, health insurance for state workers
+H4150|many|many|-|
+H4151|many|many|-|
+H4227|many|many|-|
+H4265|many|many|-|
+H4429|many|many|-|
+H4601|many|many|-|
+H4615|many|many|-|
+H4761|many|many|-|
+H55|many|many|-|
+S2512|many|many|-|
+S2514|many|many|-|
+S2521|many|many|schools:5335|A spending bill with two items, both for child care
+S2529|many|many|-|
+S2540|many|many|-|
+S2575|many|many|-|
+S2655|many|many|-|
+S2670|many|many|-|
+H1|many|many|-|
+H4000|many|many|-|
+H4001|many|many|-|
+H4240|many|many|-|
+S2525|many|many|-|
+S3|many|many|-|
+H4251|many|many|-|
+H5033|many|many|-|
+H5264|many|many|-|
+H5280|many|many|-|
+H5348|many|many|public-employees:5206|A spending bill with one item, health insurance for state workers
+H5377|many|many|-|
+H5470|many|many|-|
+H5493|many|many|-|
+H5496|many|many|-|
+H5679|many|many|-|
+H5699|many|many|-|
+H5700|many|many|-|
+S3041|many|many|-|
+S3054|many|many|-|
+S3290|many|many|-|
+S3299|many|many|-|
+H5050|many|many|-|
+H2|many|many|-|
+H5500|many|many|-|
+H5501|many|many|-|
+H5555|many|many|-|
+S3100|many|many|-|
+S4|many|many|-|
+H4237|many|many|-|
+H5534|many|many|-|
+S3323|local-government|5152|-|
+H5350|cannabis|5118|-|
+H5620|public-safety|5471|-|
+S3315|schools|1000024|technology:1000066|Phones at school, but about half of it is rules for social media companies
+H5469|state-government|5246|-|
+S3200|state-government|5246|-|
+S3244|state-government|5246|-|
+S2746|environment|5442|-|
+H5740|elections|1000036|-|
+H5568|state-government|1000048|-|
+H4413|state-government|1000048|-|
+H5519|state-government|1000048|-|
+H5464|housing|5240|taxes:5234|A fee on property sales to pay for homes, joined to lower property tax for older people
+H5010|state-government|1000047|-|
+H5739|jobs|5228|-|
+S3320|courts|5227|-|
+H4248|insurance|1000073|-|
+H5632|schools|5396|-|
+H3904|taxes|5234|-|
+S2756|colleges|1000028|-|
+H5511|schools|5362|schools:5429|How reading is taught, and how teachers are trained for it
+H4531|elections|1000035|-|
+H5738|housing|5240|-|
+S3254|state-government|5128|-|
+H4765|state-government|5128|-|
+H4249|public-health|1000016|-|

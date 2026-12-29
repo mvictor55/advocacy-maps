@@ -1,0 +1,75 @@
+H65|housing|5240|-|
+H1471|housing|5240|-|
+H1473|housing|5240|-|
+H1478|housing|5240|-|
+H1510|housing|5240|-|
+H1558|housing|5240|-|
+H1567|housing|5240|-|
+H2284|housing|5240|-|
+H2294|housing|5240|-|
+H3039|housing|5240|-|
+H3042|housing|5240|-|
+H3058|housing|5240|-|
+H3061|housing|5240|-|
+H3092|housing|5240|-|
+H3094|housing|5240|-|
+H3128|housing|5240|-|
+H3149|housing|5240|-|
+H3164|housing|5240|-|
+H3166|housing|5240|-|
+H3183|housing|5240|-|
+H3247|housing|5240|-|
+H3278|housing|5240|-|
+H3909|housing|5240|-|
+H3921|housing|5240|-|
+H3989|housing|5240|-|
+H4186|housing|5240|-|
+H4288|housing|5240|-|
+H4290|housing|5240|-|
+H4311|housing|5240|-|
+H4318|housing|5240|-|
+H4378|housing|5240|-|
+H4842|housing|5240|-|
+H5447|housing|5240|-|
+H5668|housing|5240|-|
+S956|housing|5240|-|
+S963|housing|5240|-|
+S965|housing|5240|-|
+S966|housing|5240|-|
+S967|housing|5240|-|
+S970|housing|5240|-|
+S971|housing|5240|-|
+S983|housing|5240|-|
+S992|housing|5240|-|
+S1000|housing|5240|-|
+S1024|housing|5240|-|
+S1434|housing|5240|-|
+S1930|housing|5240|-|
+H1489|housing|1000002|-|
+H1502|housing|1000002|-|
+H1571|housing|1000002|-|
+H1574|housing|1000002|-|
+H1575|housing|1000002|-|
+H3041|housing|1000002|-|
+H3180|housing|1000002|-|
+H3181|housing|1000002|-|
+H3182|housing|1000002|-|
+H3216|housing|1000002|-|
+S1959|housing|1000002|-|
+S2001|housing|1000002|-|
+S2039|housing|1000002|-|
+S2089|housing|1000002|-|
+H431|housing|5240|consumers:5282|housing discrimination, but mostly rules for real estate agents
+H1537|housing|1000002|housing:5240|owners could sell without the price limit, which also ends an affordable home
+H1563|housing|1000002|housing:5240|owners could sell without the price limit, which also ends an affordable home
+H3040|housing|1000002|energy:5379|loans for home improvements: energy, floods and sewers
+H3103|housing|1000002|public-health:1000013|a tax credit for landlords who remove lead paint
+H3121|housing|1000002|housing:5240|a limit on big investors, with the money going to first-time buyers
+H3165|housing|5240|housing:1000002|a tax break for people who own a share of a co-op
+H3934|housing|5240|environment:5302|a town land bank for homes, open space and recreation
+H3988|housing|1000002|housing:5240|mostly repairs and first-time buyers, also new affordable homes
+H4289|housing|5240|taxes:1000064|a town's use of Community Preservation Act money for homes
+S969|housing|5240|housing:5367|money for owners to build accessory apartments
+S989|housing|5240|housing:1000002|money both to build starter homes and to buy them
+S1010|housing|5240|housing:1000002|building homes for sale that stay affordable
+S2077|housing|5240|energy:5379|green building rules for homes built with a housing tax credit

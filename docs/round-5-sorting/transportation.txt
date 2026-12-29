@@ -1,0 +1,309 @@
+H3695|transportation|5454|-|
+H4086|transportation|5454|-|
+H3734|transportation|5454|-|
+H5400|transportation|5454|-|
+H5504|transportation|5454|-|
+S2431|transportation|5454|-|
+S2389|transportation|5454|-|
+H3702|transportation|5454|-|
+S2377|transportation|5454|-|
+S2390|transportation|5454|-|
+H3752|transportation|5454|-|
+S2376|transportation|5454|-|
+H3673|transportation|5454|-|
+H3720|transportation|5345|-|
+S2629|transportation|5345|-|
+H3636|transportation|5345|-|
+H3776|transportation|5345|-|
+H3777|transportation|5345|-|
+H3644|transportation|5345|-|
+H3667|transportation|5345|-|
+S2412|transportation|5345|-|
+S2441|transportation|5345|-|
+H3723|transportation|5345|-|
+H3733|transportation|5345|-|
+S2406|transportation|5345|-|
+H4054|transportation|5345|-|
+H3664|transportation|5345|-|
+H3658|transportation|5345|-|
+H3610|transportation|5345|-|
+H3744|transportation|5345|-|
+S2375|transportation|5345|-|
+H3798|transportation|5345|-|
+H3683|transportation|5345|-|
+S2513|transportation|5345|-|
+H3638|transportation|5345|-|
+H3623|transportation|5345|-|
+H3680|transportation|5345|-|
+S2363|transportation|5345|-|
+S2452|transportation|5345|-|
+H3719|transportation|5345|-|
+H3637|transportation|5345|-|
+S2395|transportation|5345|-|
+H3705|transportation|5345|-|
+H3666|transportation|5345|-|
+H3604|mental-health|1000018|-|
+H3682|transportation|1000007|-|
+H5503|transportation|1000007|-|
+S2425|transportation|1000007|-|
+H4723|transportation|1000007|-|
+H3608|transportation|1000007|-|
+S2383|transportation|1000007|-|
+H3790|transportation|1000007|-|
+H4374|transportation|1000007|-|
+H5666|transportation|1000007|-|
+H3645|transportation|1000007|-|
+H5162|transportation|1000007|-|
+H3685|transportation|1000007|-|
+H3711|transportation|1000007|-|
+H5430|transportation|1000007|-|
+S2387|transportation|1000007|-|
+H3785|transportation|1000007|-|
+S2388|transportation|1000007|-|
+H3727|transportation|1000007|-|
+S2407|transportation|1000007|-|
+H4088|transportation|5400|veterans:5394|It would redefine 'disabled veteran', but only in the Registry's plate laws
+H3784|transportation|1000004|-|
+H3620|transportation|1000004|-|
+H3630|transportation|1000004|-|
+S2410|transportation|1000004|-|
+S2430|transportation|1000004|-|
+S2445|transportation|1000004|-|
+H3769|transportation|1000003|-|
+H3670|transportation|1000003|-|
+H3612|transportation|1000003|-|
+H3787|transportation|5294|-|
+S2370|transportation|5294|-|
+H3627|transportation|5294|-|
+H4326|transportation|5294|-|
+H3629|transportation|5294|-|
+H3653|transportation|5294|-|
+H3810|transportation|5294|-|
+S2367|consumers|5416|transportation:1000006|Car rental companies' insurance and mileage; no part names car rental exactly
+H3726|transportation|5454|energy:5445|Transportation plans judged by how far they cut greenhouse gases
+H3764|transportation|5270|-|
+H3739|transportation|5270|-|
+H3661|transportation|5270|-|
+H3794|transportation|5270|-|
+S2427|transportation|5270|-|
+S2345|transportation|5270|-|
+S2435|transportation|5270|-|
+H3651|transportation|5270|-|
+H3662|transportation|5270|-|
+H3643|transportation|5270|-|
+H3792|transportation|5270|-|
+H3735|transportation|5270|-|
+H3809|transportation|5270|-|
+S2411|transportation|5270|-|
+H3807|transportation|5270|-|
+S2369|transportation|5270|-|
+H3616|transportation|1000005|-|
+H4402|transportation|1000005|-|
+H4247|transportation|1000005|-|
+H3613|transportation|1000005|-|
+S2428|transportation|1000005|-|
+H3614|transportation|1000005|-|
+H3704|transportation|5174|transportation:5400|Temporary plates are in effect a short registration
+H3740|transportation|5270|transportation:1000004|Hardship licenses and alcohol locks, but only for motorcycle riders
+H3737|transportation|5195|emergencies:1000057|Red lights on state highway trucks; warning lights on public vehicles are named in both
+H3656|state-government|5176|transportation:5454|Who inspects road projects: public employees rather than contractors
+S2374|transportation|5174|-|
+H3781|transportation|5174|-|
+S2443|transportation|5174|-|
+H3701|transportation|5174|-|
+H3698|transportation|5174|-|
+H3801|transportation|5174|-|
+H3778|transportation|5174|-|
+H4053|transportation|5174|-|
+H3802|transportation|5174|-|
+S2371|transportation|5174|-|
+H3676|transportation|5174|-|
+H3791|transportation|5174|-|
+H3760|transportation|5174|-|
+H3799|transportation|5174|-|
+H3786|transportation|5400|-|
+H4085|transportation|5400|-|
+H4029|transportation|5400|-|
+H5529|transportation|5400|-|
+H3759|transportation|5400|-|
+H3747|transportation|5400|-|
+H3657|transportation|5400|-|
+S2451|transportation|5400|-|
+H3706|transportation|5400|-|
+H4691|transportation|5400|-|
+H3714|transportation|5400|-|
+H3665|transportation|5400|-|
+H3905|transportation|5195|-|
+H4179|transportation|5195|-|
+S2422|transportation|5195|-|
+H3660|transportation|5195|-|
+H3684|transportation|5195|-|
+H3814|transportation|5195|-|
+S2436|transportation|5195|-|
+H3606|transportation|5195|-|
+H3696|transportation|5195|-|
+H3765|transportation|5195|-|
+H3770|transportation|5454|environment:5344|The highway department takes over and repairs a dam under a road
+H3692|transportation|5226|-|
+H3758|transportation|5226|-|
+H3761|transportation|5226|-|
+S3077|transportation|5226|-|
+H3804|transportation|5226|-|
+H3743|transportation|5226|-|
+H3738|transportation|5226|-|
+S2413|transportation|5226|-|
+H3631|energy|5175|transportation:1000005|Pays towns to build parking garages that have car chargers
+H3803|transportation|5270|local-government:1000053|Unpaid town fines would block license and registration renewal
+H3728|transportation|1000003|transportation:5270|Penalties for breaking the terms of a hardship license
+H3768|public-safety|5243|-|
+H3976|schools|5189|transportation:5294|Bus companies must report their bids or fail inspection
+S2398|mental-health|5328|-|
+H3710|transportation|5270|transportation:1000003|A driver's education lesson on driving after using cannabis
+H3641|consumers|5416|-|
+H3690|consumers|5416|-|
+H3779|consumers|5416|-|
+H3745|consumers|5416|-|
+H3688|energy|5175|-|
+H3716|technology|5114|transportation:5270|One sentence on businesses entering data from a customer's ID by hand
+H3805|transportation|5407|-|
+S2400|transportation|5407|-|
+H3795|transportation|5407|-|
+S2354|transportation|5407|-|
+H3635|transportation|5407|-|
+H3646|transportation|5407|-|
+H3668|transportation|5407|-|
+H3788|transportation|5407|-|
+H4987|transportation|5407|-|
+H53|transportation|5407|-|
+H3717|transportation|5407|-|
+H3731|courts|1000041|transportation:5454|Raises what a person hurt on a state sidewalk can recover
+H3718|transportation|5270|veterans:5354|Signing up for Selective Service when getting a license
+S2414|transportation|5454|transportation:5226|A tunnel under a road between two school campuses and a trail
+H3999|transportation|5454|environment:1000030|A highway department fund for stormwater from roads
+H3741|emergencies|1000057|public-health:5239|Health card in the car for emergency crews, run by the Registry
+H3755|courts|5281|-|
+S2353|transportation|5407|transportation:5454|New regional road and water network, but mostly how tolls are set
+H3624|transportation|5345|environment:5225|Limits how long trains may idle, to cut fumes
+H4166|transportation|5454|environment:5344|Preparing roads and transit for climate damage, and how to pay for it
+H3736|transportation|5270|transportation:1000003|Fine for driving with an expired license
+H3655|families|5214|public-safety:5378|Envelopes that help drivers with autism during police stops
+H3626|veterans|1000022|-|
+H3611|transportation|5270|transportation:1000003|Teen driver penalties plus a school seminar on texting at the wheel
+H3796|courts|5227|-|
+H3652|transportation|5454|transportation:5226|Upkeep of painted lane lines and crosswalks
+H9|state-government|5456|transportation:5345|Adds audit divisions to the state auditor and audits the MBTA every two years
+H3650|transportation|1000003|transportation:1000005|Tows and holds the car of a driver found passed out
+S2346|transportation|5195|public-safety:5378|Police may mail a ticket instead of stopping the car
+H3679|transportation|5400|transportation:5174|joins different bills: antique plates, single rear plates and inspections for old cars
+H3703|elections|5322|transportation:5270|The Registry must give license details to clerks checking voters, and to police
+H3649|transportation|1000006|-|
+S2402|transportation|1000006|-|
+H3659|transportation|1000006|-|
+H4131|small-business|5284|-|
+H3773|transportation|5226|transportation:1000006|Small powered carriers that follow a person on the sidewalk
+H3713|transportation|1000008|-|
+H3640|courts|5281|transportation:5270|Lets private detectives see Registry records
+H3746|environment|5225|transportation:5174|Bans altering diesel trucks to blow out more smoke
+S2349|transportation|1000003|-|
+H3619|transportation|1000003|-|
+H3748|transportation|1000003|-|
+S2423|transportation|1000003|-|
+H3632|transportation|5345|-|
+S2440|transportation|5345|-|
+H3615|transportation|5345|-|
+H3724|transportation|5345|-|
+H3654|transportation|5345|-|
+S2394|transportation|5345|-|
+S561|transportation|5345|-|
+H3707|transportation|5345|-|
+H3753|transportation|5345|-|
+S2359|transportation|5345|-|
+H5681|transportation|5345|-|
+H3762|transportation|5345|-|
+H4072|transportation|5270|-|
+H3742|transportation|5270|-|
+H3725|transportation|5270|-|
+S2905|transportation|5270|-|
+H3750|transportation|5270|-|
+S2403|transportation|5270|-|
+S2415|transportation|5270|-|
+H3647|transportation|5407|-|
+H3756|transportation|5407|-|
+H3709|transportation|5407|-|
+S2417|transportation|5407|-|
+S2357|transportation|5407|-|
+H3633|transportation|5407|-|
+H3998|environment|5442|transportation:5454|Native plants along roads for stormwater and pollinators, run by the highway department
+S2611|transportation|5294|-|
+H5687|transportation|5294|-|
+H3730|transportation|5294|-|
+H3772|transportation|5294|-|
+S2444|emergencies|1000057|public-health:5239|Health card in the car for emergency crews, like H3741
+H3609|transportation|5226|-|
+H3697|transportation|5226|-|
+H3806|transportation|5226|-|
+H3639|transportation|1000004|-|
+H3617|transportation|1000004|-|
+H3622|transportation|1000004|-|
+S2396|transportation|1000004|-|
+H4566|transportation|1000004|-|
+H3775|transportation|1000004|-|
+H3783|transportation|1000004|-|
+H3757|transportation|5454|-|
+H3751|transportation|5454|-|
+H3628|transportation|5454|-|
+H3678|environment|1000032|-|
+H3729|transportation|5195|-|
+S2450|transportation|5195|-|
+H3817|transportation|5195|-|
+H3812|transportation|5195|-|
+H3694|transportation|5195|-|
+H3675|transportation|5195|-|
+H3754|transportation|5195|-|
+H4087|transportation|5195|-|
+H3780|transportation|5195|-|
+H3797|transportation|1000008|-|
+H3800|transportation|1000008|-|
+H3618|transportation|1000008|-|
+H3663|transportation|1000008|-|
+H3749|transportation|1000008|-|
+H3815|transportation|5400|-|
+H3671|transportation|5400|-|
+H3782|transportation|5400|-|
+S2424|transportation|5400|-|
+H3818|transportation|5400|-|
+H3605|transportation|5400|-|
+H3607|transportation|5400|-|
+H3648|transportation|5400|-|
+H3674|transportation|5400|-|
+S2381|transportation|5174|-|
+H3642|transportation|5174|-|
+S2426|transportation|5174|-|
+H3722|transportation|5174|-|
+H3677|transportation|5174|-|
+H3603|transportation|5174|-|
+H4129|transportation|5174|-|
+H3766|transportation|5174|-|
+H3634|transportation|1000006|-|
+H3669|transportation|1000006|-|
+H3732|transportation|1000006|-|
+H3721|transportation|5345|transportation:5294|Safety rules for vans that carry railroad crews
+H3672|transportation|5195|transportation:1000004|Adds snowmobiles to the road users drivers must pass with care
+H3708|transportation|5195|emergencies:1000057|Who may carry a device that turns traffic lights green
+S2391|transportation|5454|arts:5430|Reopening a visitor center on I-95
+H4130|transportation|5454|transportation:5407|A fund to repair bridges
+H3681|transportation|1000005|-|
+H3689|transportation|5454|transportation:5294|joins different bills: weight of road-building trucks, patching roads and reports on road damage
+H3715|jobs|5468|-|
+S2358|energy|5175|-|
+S2339|energy|5175|-|
+H3621|public-safety|5378|transportation:1000004|Bans police checkpoints aimed at one kind of vehicle, such as motorcycles
+H3808|transportation|5195|transportation:5174|Flashing lights on ice cream trucks, checked at inspection
+S2382|transportation|1000007|-|
+H43|public-employees|5248|-|
+H3625|environment|5145|-|
+H5421|transportation|5294|transportation:5454|Lets boats be moved across a state highway in Barnstable
+H3771|consumers|5416|-|
+H3774|transportation|1000006|transportation:5407|A fee on restaurant deliveries that pays for roads
+S2356|transportation|1000006|transportation:5407|A fee on restaurant deliveries that pays for roads
+H3813|housing|5367|transportation:5345|Defines stations for the law on homes near transit

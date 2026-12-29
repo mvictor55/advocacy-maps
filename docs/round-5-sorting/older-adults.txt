@@ -1,0 +1,57 @@
+H766|public-health|5390|older-adults:5355|a nurse on the boards of hospitals and nursing homes alike
+H763|insurance|5213|public-health:1000012|the state making its own low-cost medicines
+H791|older-adults|1000021|health-costs:5264|MassHealth paying for assisted living
+H784|older-adults|1000021|-|
+H5376|older-adults|1000021|-|
+H768|older-adults|5355|-|
+H794|older-adults|5355|-|
+H770|older-adults|1000021|-|
+S495|older-adults|5154|-|
+H765|older-adults|5120|-|
+S478|older-adults|1000021|-|
+H788|older-adults|5355|-|
+H775|older-adults|5120|families:5377|disabled adults who are growing older
+H772|older-adults|5186|-|
+H1352|insurance|5213|-|
+H787|housing|5419|-|
+S489|older-adults|5120|-|
+S485|older-adults|5355|-|
+H780|older-adults|5154|-|
+H796|older-adults|5120|-|
+H781|older-adults|5154|health-costs:5264|full care at home paid by MassHealth and Medicare
+S490|older-adults|5186|-|
+S469|older-adults|1000021|-|
+H762|older-adults|5154|-|
+H769|older-adults|5120|-|
+H789|older-adults|5154|-|
+H759|older-adults|5355|-|
+S491|emergencies|5383|-|
+S479|older-adults|5355|-|
+H756|older-adults|5186|-|
+H771|older-adults|5120|-|
+H776|older-adults|5120|-|
+H757|older-adults|5186|-|
+H783|older-adults|5154|-|
+H5243|older-adults|5355|-|
+S494|older-adults|1000021|-|
+S475|housing|5304|-|
+H795|older-adults|5355|-|
+H793|older-adults|5355|-|
+H786|older-adults|5186|-|
+H758|health-costs|5264|-|
+S483|older-adults|5355|-|
+H798|older-adults|5355|-|
+H797|older-adults|5355|-|
+S484|older-adults|5355|-|
+H755|economy|5461|-|
+H1369|housing|5304|health-costs:5264|MassHealth money for services in senior housing
+H761|older-adults|5355|-|
+H782|jobs|1000060|older-adults:5154|union agreements as a condition of home care contracts
+S465|older-adults|5154|-|
+H790|older-adults|5355|-|
+H777|older-adults|5186|-|
+S471|older-adults|5186|-|
+S473|older-adults|5120|-|
+H778|older-adults|5120|-|
+H773|older-adults|5355|-|
+H4039|older-adults|5120|-|

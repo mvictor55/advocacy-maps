@@ -1,0 +1,45 @@
+H139|environment|1000032|-|
+S66|farming|5348|-|
+H119|farming|5348|-|
+H134|farming|5348|transportation:1000004|Damage to crops by people riding off-road vehicles
+H137|cannabis|5118|-|
+H115|farming|1000033|-|
+H4106|farming|5155|-|
+H128|farming|5155|-|
+H3981|farming|1000033|-|
+H126|farming|5155|-|
+H125|farming|5348|environment:1000030|Soil rules for building sites, not farms; also meant to cut fertilizer use
+S57|state-government|1000049|-|
+S59|farming|5348|-|
+S72|farming|1000033|-|
+H1059|farming|1000033|-|
+H132|farming|5155|farming:5348|Grants for home and community gardens; the garden is land, the aim is food
+H112|farming|5155|farming:5348|A long bill on farms and food together
+H117|cannabis|5118|-|
+H124|environment|5442|-|
+H110|farming|1000033|-|
+H113|public-health|1000014|-|
+H131|farming|1000033|-|
+H127|farming|1000033|environment:1000032|Bans octopus farming, out of concern for the animals
+H141|farming|5348|-|
+H136|environment|1000030|environment:5225|Bans sewage sludge as fertilizer because of the chemicals in it
+S58|environment|5145|farming:1000033|A tax credit for giving oyster shells to be put back in the sea
+H133|energy|5445|farming:5348|Clean energy payments for farm plants that turn waste into power
+H114|farming|5155|-|
+S53|farming|5348|-|
+H111|farming|5348|-|
+H2319|environment|1000032|-|
+H109|farming|5348|-|
+H135|farming|5348|-|
+H118|farming|5155|-|
+S54|cannabis|5118|-|
+S67|environment|5301|-|
+H123|environment|5301|-|
+H138|environment|1000032|farming:5348|Says raising and grooming dogs and cats is not farming, so it changes a farming law
+S73|environment|5301|environment:1000031|Reorganizes the state's fish and game agency; half of it is about boating access
+H129|farming|5155|-|
+H116|farming|5155|-|
+H122|environment|1000032|-|
+H4437|environment|1000030|-|
+S71|farming|5155|farming:5348|Food grants, half of them set aside for farm and fishing equipment
+H121|farming|5348|-|

@@ -1,0 +1,265 @@
+S1739|public-safety|5243|-|
+S3099|environment|1000031|families:1000029|no part names boating safety; the coast part covers use of the water, the families part covers safety in the water
+H2722|courts|5201|courts:5281|clears old arrest stories from the news, not a court record
+S1643|public-safety|1000043|-|
+H2665|public-safety|5440|-|
+H2598|public-safety|5440|-|
+S2743|public-safety|5378|courts:1000038|police training rule, but about deaths of abuse survivors
+H2575|public-safety|5471|-|
+H2719|public-safety|1000046|-|
+H2678|transportation|5195|-|
+H2723|families|5377|public-safety:5378|training for police, fire and ambulance crews so they can serve deaf people
+S1775|public-safety|5440|-|
+H2628|public-employees|5192|-|
+S1778|emergencies|1000057|transportation:1000004|registers off-road vehicles, but only for police and fire
+S2635|emergencies|1000057|-|
+H2592|public-safety|5440|-|
+S1758|public-safety|5378|-|
+S1774|public-safety|5440|-|
+S1733|families|5377|housing:5240|access board covers all public buildings and also adaptable homes
+H2591|public-safety|5243|-|
+S1686|public-safety|5440|-|
+H2642|public-safety|5440|-|
+S1691|public-safety|5440|-|
+H2578|public-safety|5243|-|
+S1656|veterans|5233|public-safety:1000043|probation officers' duty, meant to link veterans with benefits
+H2605|public-safety|5243|-|
+H2681|public-safety|5440|-|
+S1784|transportation|5195|-|
+H2571|public-safety|1000046|-|
+S2861|transportation|5294|-|
+H2695|public-safety|5440|-|
+H2636|public-safety|5243|-|
+H2635|public-safety|5243|-|
+S1773|public-safety|5440|-|
+S1641|public-safety|1000046|-|
+S1659|public-safety|1000042|-|
+H2629|public-safety|1000042|-|
+H2621|public-safety|1000042|-|
+H2594|public-safety|5440|-|
+H5588|public-safety|5243|-|
+S1750|courts|1000038|-|
+S1764|transportation|1000003|public-safety:5378|certifies police officers, but as experts in drugged driving
+H2615|public-safety|5440|-|
+H2593|public-safety|1000046|-|
+S1689|public-safety|5243|-|
+H2564|public-employees|5192|-|
+H2737|emergencies|5383|-|
+H2648|public-safety|5471|-|
+S1703|transportation|5195|-|
+H2603|transportation|5195|-|
+H2676|housing|5474|-|
+H2573|public-safety|5471|-|
+H2586|public-safety|5205|-|
+S1732|public-safety|5205|-|
+H2604|public-safety|1000043|-|
+H2703|public-safety|5243|-|
+H2668|public-safety|1000042|-|
+S1721|schools|1000026|-|
+H2627|public-employees|1000056|-|
+S1683|public-safety|5471|-|
+S1700|public-safety|5378|colleges:1000028|campus police named in both parts; about officers carrying guns
+H2587|public-health|5239|-|
+S1706|public-safety|5243|-|
+S1702|public-safety|5243|courts:5201|where longer sentences are served, not what the sentence is
+S1669|public-safety|1000042|-|
+S1751|courts|1000038|-|
+S1724|public-safety|5243|-|
+H2735|public-safety|1000042|-|
+H2670|public-safety|5378|-|
+H2576|emergencies|1000057|-|
+H2688|transportation|5195|-|
+H2657|public-safety|1000044|-|
+H2724|arts|5430|public-safety:other|security and clean-up costs of nonprofit events; amends the tourism law, no part names events
+S1664|arts|5430|public-safety:other|security and clean-up costs of nonprofit events; amends the tourism law, no part names events
+S1737|transportation|1000003|-|
+H2616|housing|5474|-|
+S1740|emergencies|5383|-|
+H2721|public-safety|5243|-|
+S2681|public-safety|1000046|-|
+H2740|public-safety|1000046|-|
+H3811|transportation|5400|-|
+S1723|public-safety|5243|-|
+H2728|public-safety|1000042|-|
+H2579|schools|5220|-|
+H2669|public-safety|1000046|-|
+H2569|housing|5240|families:5377|adaptable homes, by way of the board that also sets access rules for public buildings
+H2644|public-safety|5205|-|
+H2679|public-safety|5205|-|
+H2691|public-safety|5205|consumers:5147|sprinkler fitters' licence and apprentices
+H2588|schools|5362|-|
+H2577|public-safety|5205|-|
+H2672|public-safety|5440|-|
+H2713|public-safety|5440|-|
+H2611|public-safety|5440|-|
+H2700|public-safety|5440|-|
+H2715|public-safety|5440|-|
+H5431|public-safety|5205|-|
+H2730|public-safety|5378|-|
+H2643|public-safety|5440|-|
+S1652|taxes|5393|public-safety:5440|a tax on guns that pays for violence prevention grants
+H2596|courts|5494|-|
+H2707|mental-health|5328|-|
+H2705|public-safety|5243|-|
+H2612|public-safety|5243|insurance:5402|private insurers must pay for care in prison
+H2639|public-safety|1000046|-|
+H2608|public-safety|5243|-|
+H2729|public-safety|1000044|-|
+H2692|public-safety|5205|-|
+H4125|public-safety|5243|-|
+H2647|public-safety|5378|-|
+S2680|energy|5318|-|
+H2661|energy|5318|-|
+H2584|state-government|5307|public-safety:5471|a state office for immigrants' papers and jobs, with some screening by police
+H2685|public-safety|5243|-|
+S1726|public-safety|5243|-|
+H2607|public-employees|5192|-|
+H2567|environment|1000031|families:1000029|no part names boating safety; the coast part covers use of the water, the families part covers safety in the water
+H2610|public-safety|5440|-|
+H2632|public-safety|1000044|-|
+H2683|public-safety|1000042|-|
+S1752|public-safety|1000045|-|
+H2622|environment|5225|transportation:5294|fuel spills by tanker trucks: fines and clean-up bonds
+H2709|public-safety|5440|-|
+H2673|public-safety|5440|-|
+H2590|public-safety|5440|-|
+H2624|emergencies|1000057|-|
+H2671|public-safety|1000044|-|
+H2614|public-safety|1000043|-|
+H2650|public-health|5239|-|
+H2717|public-safety|5378|-|
+S1640|public-safety|5378|-|
+H2732|public-safety|1000044|-|
+H2566|public-safety|1000046|-|
+H2633|emergencies|1000057|-|
+H2652|public-safety|5205|-|
+H2739|transportation|5195|-|
+H2710|public-safety|5440|environment:5301|repeals part of the 2024 gun law, but the rule is about hunting
+H2602|veterans|5354|-|
+H2727|mental-health|5328|-|
+S1738|public-safety|1000045|-|
+H2626|public-safety|1000044|-|
+S1670|public-safety|5440|-|
+H2646|public-safety|5205|-|
+H2582|public-safety|5378|-|
+H2585|public-safety|5378|-|
+H2686|families|5214|-|
+H2706|public-safety|5243|-|
+H2712|public-safety|5440|-|
+H2725|transportation|5400|-|
+S1685|public-safety|5440|cannabis:1000074|gun licences for medical cannabis patients
+H2666|veterans|5354|-|
+H2630|transportation|5195|-|
+S1779|public-safety|5440|public-safety:5378|lets campus officers have assault weapons
+S1769|courts|5153|-|
+S1684|public-safety|5440|-|
+H2701|public-safety|5471|-|
+H2694|public-safety|1000043|-|
+H2675|public-safety|5440|-|
+S1666|public-safety|5471|-|
+H2601|transportation|5294|-|
+H2656|public-safety|5243|-|
+S1731|courts|5281|-|
+S1693|public-safety|5440|-|
+H2702|courts|5153|-|
+S1639|public-safety|5243|-|
+H2687|courts|5281|-|
+S1679|public-safety|5440|-|
+H2623|public-safety|5205|-|
+S1642|public-safety|5205|-|
+H2580|public-safety|5471|-|
+H2738|public-safety|1000042|-|
+S1682|public-health|5239|-|
+H2613|public-safety|1000046|-|
+H2733|public-safety|5440|-|
+H2637|public-safety|5378|-|
+H2658|public-safety|5243|-|
+H2720|public-safety|5378|-|
+H2697|transportation|1000008|-|
+S1697|public-safety|1000046|-|
+S1747|public-safety|5378|colleges:1000028|campus police named in both parts; about officers' ID cards
+H2698|public-safety|1000042|-|
+H2714|public-safety|5440|-|
+H2638|public-safety|1000043|-|
+S1728|public-safety|1000043|-|
+H2708|public-safety|5440|-|
+S1665|courts|5227|courts:1000038|keeps police reports of both rape and domestic abuse private
+S1716|transportation|5174|-|
+S1694|public-safety|5440|-|
+H2659|public-safety|5243|-|
+H2716|public-safety|5440|-|
+H2734|public-safety|5243|-|
+H2620|public-safety|5440|-|
+H2618|public-safety|5440|-|
+H2619|emergencies|5383|-|
+H2568|public-safety|5205|-|
+H2655|jobs|5228|-|
+H2726|courts|5227|state-government:5128|joins different bills
+H2589|public-safety|5440|-|
+H2680|emergencies|1000057|-|
+S1662|transportation|5294|-|
+H2574|transportation|5294|-|
+S1649|state-government|5469|-|
+S1695|public-safety|5440|-|
+S1688|public-safety|5440|-|
+H4124|public-safety|5243|-|
+S1770|transportation|5195|public-safety:5378|a duty on drivers during a police stop
+S1675|public-safety|5471|-|
+H2606|public-safety|5243|-|
+S1709|public-safety|5243|-|
+H4049|public-safety|5243|-|
+H2674|public-safety|5440|-|
+H2711|public-safety|5440|-|
+H2634|courts|5227|-|
+S1678|public-safety|5440|-|
+H2570|public-safety|5378|public-employees:1000055|retired officers serving as special state police
+S1690|public-safety|5440|-|
+H2654|public-safety|1000042|-|
+H4026|public-safety|5378|public-safety:1000043|police powers for prison and parole officers
+S1753|courts|1000039|-|
+S1648|public-safety|5378|-|
+H2609|public-safety|1000043|-|
+S1766|public-safety|1000042|-|
+H2565|public-safety|5205|-|
+S1781|public-safety|1000043|-|
+H2731|families|1000029|-|
+H2640|public-safety|5440|-|
+H2597|public-safety|5440|-|
+S1759|public-employees|1000056|public-safety:1000042|extra pay for education, partly to recruit state troopers
+H2651|public-employees|1000056|public-safety:1000042|extra pay for education, partly to recruit state troopers
+H2677|public-safety|1000042|-|
+S1735|public-safety|5205|-|
+H2625|public-safety|1000044|-|
+S1767|public-safety|1000044|-|
+S1785|public-employees|5192|-|
+H2663|public-safety|1000042|public-employees:1000056|vague "internal benefits" for dispatchers, not pay or pensions
+H2718|public-safety|5378|-|
+S1687|public-safety|5440|-|
+H2699|public-safety|5440|-|
+S2736|public-safety|5205|-|
+H3962|public-safety|5205|-|
+H2649|public-safety|5205|-|
+H2583|public-safety|1000043|-|
+S1717|public-safety|1000044|-|
+H2667|public-safety|5378|-|
+H2704|public-safety|5243|-|
+S1710|public-safety|5205|-|
+H2689|public-safety|5205|-|
+H2684|public-safety|5440|-|
+H2641|public-safety|5205|-|
+S1748|transportation|5294|-|
+H2736|public-safety|5243|-|
+S1663|public-safety|1000045|-|
+H2660|public-safety|1000044|-|
+H4697|public-safety|5378|-|
+H2631|public-safety|5378|-|
+H2595|public-safety|5378|-|
+H2599|emergencies|1000057|-|
+S1734|public-safety|5378|-|
+S1765|public-safety|5205|-|
+H2653|public-safety|1000042|-|
+S1701|public-health|5239|-|
+S1715|transportation|5195|-|
+H2572|emergencies|5383|-|
+S3021|transportation|5294|-|
+H2690|public-safety|5205|-|

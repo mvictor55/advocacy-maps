@@ -1,0 +1,420 @@
+S1985|taxes|5244|-|
+S28|economy|1000067|economy:other|a yearly report from a state-chartered lender, not a proposal
+S1967|state-government|1000048|-|
+H3174|taxes|5369|-|
+H3138|environment|5145|economy:1000067|credit for restaurants that meet green standards on waste and materials
+S1940|taxes|1000064|-|
+H4444|taxes|5234|-|
+H4082|environment|1000030|-|
+H3195|taxes|5393|-|
+H3024|taxes|5393|environment:1000032|sales tax break on pets' medicine
+H3267|taxes|5369|-|
+H3134|taxes|5234|-|
+H3133|environment|1000030|-|
+H3968|taxes|5234|-|
+S2032|families|5353|-|
+S1976|taxes|5479|-|
+S2068|colleges|1000028|-|
+H4080|taxes|5427|-|
+H3230|energy|5467|energy:5445|cleaner heating fuels: the fuel, or the carbon goals
+H3194|housing|5240|-|
+H3129|taxes|5479|-|
+H3106|taxes|1000064|-|
+H3158|taxes|1000064|-|
+H3279|state-government|1000048|public-employees:5285|bitcoin for the treasury and for pension funds
+H3155|taxes|5389|-|
+H3037|taxes|5479|environment:5344|gift on the tax form to a climate fund for poor countries
+H3177|economy|5461|-|
+H3026|taxes|5234|-|
+S1993|taxes|5393|taxes:1000065|penalties on shops for early sales tax payments
+H3967|taxes|1000064|-|
+H4050|mental-health|1000020|-|
+H4755|taxes|5234|-|
+H4575|taxes|5234|-|
+H3076|taxes|5306|-|
+S2005|economy|1000067|-|
+H5537|taxes|1000064|-|
+H5334|taxes|1000064|-|
+H3004|taxes|5234|-|
+H5607|taxes|5306|-|
+H3979|taxes|5234|-|
+H5538|taxes|1000064|-|
+H3930|housing|5240|-|
+H3099|taxes|5234|-|
+H4585|taxes|5234|-|
+H5661|taxes|5234|-|
+H4350|housing|5240|-|
+H4435|taxes|1000064|-|
+H5671|taxes|5306|housing:5240|property tax break stretched to homes rented year-round
+H4576|housing|5240|-|
+H5718|taxes|5234|-|
+H5526|taxes|5234|-|
+H5417|taxes|1000064|-|
+H4225|taxes|5234|-|
+H4605|taxes|5234|-|
+H3903|housing|5240|-|
+H4526|taxes|5234|-|
+H5457|housing|5240|-|
+H4577|taxes|1000064|housing:5240|property sale fee for the town's general budget, not for homes as in H5457
+H5103|taxes|5234|-|
+H4703|housing|5240|taxes:1000064|property sale fee, half for homes and half for town projects
+H5418|taxes|5234|-|
+H4269|taxes|5306|public-employees:5163|property tax break for one police officer's widowed spouse
+S2065|taxes|5479|public-safety:5205|gift on the tax form for the firefighters' academy
+H3064|schools|5429|-|
+H3214|taxes|5234|-|
+H3227|taxes|5393|-|
+H3258|taxes|5234|-|
+S2040|taxes|1000064|-|
+H3179|energy|5411|-|
+S2041|taxes|5389|-|
+H3110|taxes|5389|-|
+S2090|energy|5445|-|
+H3065|taxes|5393|-|
+H3088|taxes|1000065|-|
+H3234|taxes|5234|-|
+H3163|taxes|5369|-|
+H3249|schools|1000025|-|
+H3109|courts|5494|taxes:5479|fund for the anti-discrimination agency, paid by gifts on the tax form
+H3211|local-government|5238|taxes:other|share of the deeds tax that counties keep
+H3068|taxes|5306|-|
+H3243|taxes|5244|-|
+H3144|taxes|1000065|-|
+S2042|taxes|5389|economy:1000067|yearly review and expiry of tax breaks meant to grow the economy
+S2094|taxes|5244|-|
+H3152|taxes|1000065|-|
+S2035|taxes|5389|-|
+H3080|taxes|1000064|transportation:5345|fee on ferry passengers that goes to port towns
+S2076|taxes|5389|-|
+H3056|housing|5240|-|
+H3169|taxes|5479|-|
+S2024|colleges|1000027|-|
+H3186|taxes|5406|-|
+H3212|taxes|5306|-|
+H3139|courts|5434|-|
+S2097|taxes|5389|-|
+H5260|taxes|5234|-|
+S2044|taxes|1000065|-|
+S1987|taxes|5369|-|
+S2045|colleges|5289|-|
+H5160|economy|5461|-|
+S1997|state-government|1000048|many:many|commission on a budget that covers every subject
+H4128|economy|5461|-|
+S2079|taxes|5479|transportation:5407|tax credit per mile for commuters
+H3118|taxes|5393|-|
+H3038|small-business|1000075|-|
+H3034|farming|5348|-|
+H3028|taxes|1000064|-|
+S1941|transportation|5407|-|
+H3016|taxes|5244|-|
+S2064|public-health|5221|taxes:5479|tax credit for people who donate an organ
+H3259|local-government|1000051|taxes:5479|tax credit for a local newspaper subscription
+S1961|taxes|5306|-|
+H3274|taxes|5427|-|
+H3054|taxes|1000064|-|
+S2052|farming|1000033|-|
+H4051|taxes|5306|-|
+S1928|taxes|5306|-|
+H3242|taxes|5244|-|
+H4193|housing|5240|-|
+H4574|housing|5240|-|
+H3043|housing|5240|-|
+H3931|housing|5240|-|
+H4300|housing|5240|-|
+H3199|energy|5379|taxes:5393|one-day sales tax holiday for efficient appliances and electric cars
+H3208|taxes|5393|-|
+H3241|taxes|5234|-|
+H5487|housing|5240|-|
+H3091|arts|5430|-|
+S2060|taxes|5369|-|
+S2059|taxes|5369|-|
+S2053|taxes|5369|taxes:5234|deduction for home care, for oneself or an older parent
+S2054|schools|5429|-|
+S2058|taxes|5234|-|
+H3013|transportation|5345|taxes:5479|tax credit for commuting by ferry
+S2049|taxes|5427|-|
+H3081|taxes|5234|-|
+H3126|taxes|5393|-|
+H3261|taxes|5389|-|
+H3263|taxes|5393|-|
+H3057|taxes|5389|-|
+H3269|public-health|5221|-|
+H4219|transportation|5407|-|
+H3189|taxes|5393|-|
+H3178|environment|5225|energy:5445|credit for electric farm and yard equipment: less noise and fumes, or cleaner energy
+H3265|schools|5335|-|
+S1984|schools|5396|-|
+H3082|taxes|5393|-|
+S2012|jobs|1000059|-|
+H3218|public-health|5236|-|
+H3014|environment|1000032|-|
+H3193|housing|5240|-|
+H3090|economy|5387|farming:1000033|tax credit for waterfront buildings used by ports and seafood firms
+S2025|colleges|1000027|-|
+H3108|taxes|5389|jobs:5385|very small firms: a hiring credit, then a training program
+H3111|small-business|5284|-|
+S1952|economy|5387|-|
+S2026|taxes|5389|-|
+S2092|energy|5175|-|
+H3275|taxes|5427|-|
+H4547|transportation|5407|taxes:1000064|Salem tax on rented parking spaces to pay for other ways to travel
+H3116|taxes|5244|-|
+H3010|colleges|5289|taxes:5479|AmeriCorps college award left out of taxable income
+H3251|taxes|5479|-|
+S2050|taxes|5244|-|
+H3019|taxes|5393|-|
+S2078|taxes|5393|-|
+H3049|taxes|5393|-|
+H3100|taxes|5244|-|
+H3143|taxes|5427|-|
+H3171|taxes|5427|-|
+S1926|energy|5175|-|
+S1982|taxes|5393|-|
+H3142|taxes|5393|-|
+H3140|taxes|5244|-|
+S2084|farming|5348|-|
+H3023|economy|5461|-|
+H3150|taxes|5369|-|
+H3167|taxes|5306|-|
+H5374|taxes|5306|housing:5240|property tax break stretched to homes rented year-round
+H3102|taxes|5234|-|
+H4754|taxes|5306|-|
+H3162|taxes|5234|-|
+H3021|taxes|5244|-|
+H3168|taxes|5389|-|
+S2007|economy|5387|environment:5225|tax credit for cleaning up and reusing polluted sites
+S1994|taxes|5406|-|
+H3012|taxes|5306|-|
+H3070|public-health|5211|-|
+S2031|jobs|5385|schools:other|tax credit for volunteers who help someone gain a school grade level
+S2030|jobs|5385|schools:other|tax credit for volunteers who teach people to read
+H3072|public-health|5211|-|
+H3206|taxes|5369|-|
+S1934|state-government|1000049|-|
+H3077|farming|5348|-|
+H3257|schools|5396|-|
+S1981|colleges|1000027|-|
+H5035|taxes|5234|-|
+H3248|economy|1000067|-|
+S2046|taxes|5244|-|
+H4325|taxes|5369|-|
+H3027|taxes|5306|public-employees:5192|property tax break for families of first responders killed at work
+H3203|public-safety|5440|-|
+H3036|public-safety|5205|arts:1000009|tax credit for sprinklers in historic buildings
+H3098|energy|5202|taxes:5479|tax deduction when heating fuel costs a lot
+S2069|taxes|5234|housing:1000002|older owners who make their homes accessible
+H3184|environment|5190|-|
+S1945|taxes|5393|-|
+S1925|transportation|5407|-|
+S2085|older-adults|5355|-|
+S1953|taxes|5234|-|
+H3252|taxes|5234|-|
+H5|state-government|5456|-|
+H3124|arts|5295|taxes:5393|no sales tax on books sold to raise money for libraries
+S1956|schools|5335|-|
+S2098|taxes|5479|-|
+H3131|taxes|5244|-|
+H3262|taxes|5479|-|
+H3250|taxes|5234|-|
+H3151|taxes|5369|-|
+H3175|taxes|5244|-|
+H3229|taxes|1000064|-|
+H3009|taxes|5244|-|
+H3084|economy|1000067|-|
+H3048|taxes|5479|-|
+S2038|taxes|5479|transportation:5407|bigger deduction for commuters' tolls and transit passes
+S2083|environment|5302|-|
+S1924|taxes|5427|-|
+H3156|taxes|5234|-|
+H4008|cannabis|5118|-|
+H5515|taxes|5234|-|
+S1931|taxes|5234|-|
+S1932|taxes|5244|-|
+H3066|taxes|5427|-|
+H3238|taxes|5306|-|
+H5006|taxes|1000065|-|
+H3025|taxes|5234|insurance:5457|tax credit for long-term care insurance
+H3170|taxes|5393|-|
+H3030|emergencies|5383|taxes:1000065|shifts part of the rainy day fund's share to a disaster fund
+H3210|taxes|5479|-|
+H4975|taxes|5389|taxes:5479|how the state follows federal tax changes, mostly but not only for companies
+S2994|economy|1000067|economy:other|a yearly report from a state-chartered lender, not a proposal
+H3237|taxes|5479|-|
+S2088|taxes|5479|-|
+H3209|jobs|5385|taxes:5389|certificate and tax credits for employers that support older workers
+H3207|public-health|5288|-|
+H4027|taxes|5234|-|
+S1986|taxes|5244|-|
+H3005|taxes|5306|taxes:1000064|a town could tax income in place of property
+H3239|taxes|5306|-|
+H3069|taxes|5244|-|
+H3266|taxes|5306|-|
+S1935|taxes|5306|-|
+H3231|taxes|5244|-|
+H3223|environment|5301|-|
+S1942|small-business|1000075|housing:5240|fixing run-down neighborhoods, with a larger tax credit for homes
+H3008|farming|5348|-|
+H4105|farming|5155|economy:5237|moves horse racing money to a fresh produce program
+H3067|taxes|5393|-|
+S2011|jobs|1000058|farming:5348|tax credit that repays farms for overtime
+H3107|jobs|1000058|farming:5348|tax credit that repays farms for overtime
+H3264|taxes|5406|-|
+H3276|economy|5461|-|
+H3271|taxes|1000064|-|
+S1933|taxes|5306|-|
+H3136|taxes|5406|-|
+H3125|taxes|5306|-|
+H3246|taxes|5369|-|
+H3079|taxes|5389|-|
+H3059|taxes|5479|-|
+S2694|energy|5175|-|
+H4722|energy|5175|-|
+S2034|taxes|5393|-|
+H3031|arts|5430|-|
+S1983|colleges|1000027|-|
+H3130|farming|5348|-|
+S1966|taxes|5406|-|
+H4687|taxes|5306|-|
+H3253|taxes|5234|housing:1000002|tax break for making room at home for an older or disabled person
+H3245|taxes|5244|-|
+H71|farming|5348|-|
+S13|taxes|1000065|-|
+S12|taxes|5479|-|
+H3075|taxes|5393|-|
+H3074|taxes|5393|-|
+S2020|taxes|5393|-|
+H3055|environment|5225|energy:5445|credit for electric yard equipment: less noise and fumes, or cleaner energy
+H3018|taxes|5369|-|
+H3046|taxes|5369|-|
+S2075|taxes|5479|-|
+H3015|taxes|5479|-|
+H3053|transportation|5407|-|
+H4239|taxes|5306|-|
+H3095|taxes|5234|-|
+H3268|taxes|5369|-|
+H3188|taxes|5306|public-employees:5192|property tax break for families of firefighters killed at work
+S1991|taxes|5427|-|
+H3022|taxes|5306|-|
+H3062|taxes|1000065|-|
+H3085|economy|1000067|-|
+H3078|taxes|5234|-|
+H3086|schools|5335|-|
+H3200|environment|1000032|-|
+H3020|taxes|5244|-|
+H3132|taxes|5306|-|
+H3052|taxes|5389|-|
+H4143|taxes|5234|-|
+H3187|arts|5430|-|
+H3011|taxes|5306|-|
+H3035|colleges|1000027|-|
+S1975|taxes|5369|-|
+S2061|taxes|5234|-|
+H3204|taxes|5369|taxes:5306|property tax break for grandparents raising grandchildren
+S1977|taxes|5369|-|
+H5007|taxes|5479|-|
+H4|taxes|5406|-|
+H3966|taxes|5306|-|
+H3196|health-costs|5193|-|
+H3050|transportation|5407|-|
+S2009|transportation|5407|-|
+S2056|taxes|5479|-|
+S1992|taxes|5393|taxes:1000065|ends early sales tax payments by shops
+H3087|taxes|1000065|-|
+H3112|taxes|5406|-|
+S1923|taxes|5427|-|
+H3157|economy|1000067|-|
+H3233|taxes|5427|-|
+H3146|taxes|1000065|-|
+H3083|taxes|5389|-|
+H3047|environment|1000031|-|
+H3217|taxes|5393|-|
+H3148|taxes|5427|-|
+H3225|energy|5175|-|
+S2086|taxes|5393|-|
+H5298|taxes|5234|-|
+H3114|taxes|5234|-|
+H3198|taxes|5234|-|
+H3240|taxes|1000064|-|
+S2006|insurance|5146|-|
+H3220|transportation|5345|economy:5387|tax credit for building over MBTA parking lots, with rents going to the MBTA
+S1979|taxes|5389|-|
+H3117|technology|5274|emergencies:5383|tax relief for phone and internet companies, and for firms that come to help in disasters
+H3122|taxes|5406|-|
+H3073|taxes|5369|-|
+H3159|families|5432|taxes:5369|council, vouchers and tax credits for family caregivers
+H3232|local-government|1000051|taxes:5389|tax credits to help local newspapers
+H3965|taxes|5306|-|
+H3115|taxes|5244|-|
+H3044|taxes|5479|-|
+H3235|taxes|5427|taxes:5234|car tax break for poor older people and poor veterans alike
+H5706|taxes|5234|-|
+H3089|taxes|5393|-|
+H3119|taxes|5393|technology:5274|no sales tax on equipment for internet service
+S2057|taxes|1000065|-|
+H3051|taxes|5306|taxes:5234|property tax delay for two groups: active duty troops and older owners
+H3172|taxes|5479|-|
+H3173|taxes|5479|-|
+H3185|public-health|5268|-|
+S2051|colleges|5289|-|
+H3213|taxes|5234|-|
+H3104|older-adults|1000021|economy:1000067|local tax deals to help build assisted living
+H3045|taxes|5393|-|
+H3161|environment|5302|taxes:5306|lower property tax for open city land the public can use
+H3147|environment|5302|-|
+S2080|taxes|5389|-|
+S2074|arts|1000009|-|
+H3017|taxes|5479|-|
+H3219|taxes|5306|-|
+H3093|taxes|5306|-|
+H3105|taxes|5234|-|
+H4094|taxes|5234|-|
+H3202|taxes|5393|-|
+S1944|taxes|5234|-|
+H3007|taxes|5427|-|
+S2029|taxes|5393|-|
+H3033|taxes|5427|-|
+H3145|taxes|5389|-|
+S1978|taxes|5389|-|
+S1989|taxes|5479|-|
+H3270|taxes|5479|-|
+S1922|taxes|5479|environment:5344|gift on the tax form to a climate fund for poor countries
+H3123|taxes|5427|-|
+H4083|transportation|5454|-|
+H3160|taxes|5427|-|
+H3256|energy|5411|-|
+S2087|taxes|5479|-|
+S1968|taxes|5306|-|
+H3141|taxes|5306|-|
+S1990|taxes|5479|-|
+H3153|taxes|5479|-|
+H3197|schools|5335|-|
+S2019|schools|5335|-|
+H3135|taxes|5234|-|
+S2063|energy|5467|-|
+H3281|taxes|5389|-|
+S2062|energy|5467|-|
+S2081|taxes|5427|-|
+S2082|taxes|5427|-|
+S2043|taxes|5389|-|
+H3071|economy|5461|-|
+H3006|taxes|5306|-|
+H3215|taxes|5306|-|
+H3137|environment|1000030|-|
+H3228|colleges|5289|-|
+S2093|taxes|5244|-|
+H3280|taxes|5306|-|
+H3205|taxes|5306|-|
+H3221|taxes|5244|-|
+H3113|taxes|5306|-|
+S1995|taxes|5479|-|
+H5676|taxes|5306|-|
+H3970|taxes|5306|-|
+H3917|taxes|5306|-|
+H3969|farming|5348|-|
+H3273|taxes|5427|-|
+H3101|taxes|5244|-|
+S1948|taxes|5244|-|
+S2070|taxes|5244|-|
+H3255|taxes|5244|-|
+S2073|taxes|5244|-|
+H3096|taxes|5389|-|

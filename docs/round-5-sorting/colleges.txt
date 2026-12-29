@@ -1,0 +1,60 @@
+H1463|colleges|5289|-|
+H4113|colleges|1000028|-|
+H1458|colleges|5148|-|
+H1425|colleges|5148|-|
+S945|colleges|5289|-|
+H54|colleges|5183|-|
+H1446|public-health|5211|-|
+H1430|colleges|5148|-|
+H1460|colleges|5289|colleges:5148|both admission and financial aid for the same students
+H1456|jobs|5385|-|
+S946|colleges|5289|families:5214|scholarships, to train doctors and nurses about autism
+H1433|colleges|5148|-|
+H1448|colleges|5148|-|
+H1436|colleges|5289|-|
+H1468|colleges|5183|-|
+H1449|colleges|1000027|-|
+S920|colleges|5289|-|
+H1453|colleges|5289|families:5432|pays tuition for people who care for disabled adults
+S931|colleges|5289|arts:5295|pays tuition for working librarians
+S942|transportation|5345|-|
+H1465|colleges|5289|schools:5429|free tuition for working teachers
+H1445|colleges|5183|economy:1000067|a study of deals between public colleges and companies
+H1466|colleges|1000028|-|
+S939|colleges|1000028|-|
+H1421|colleges|1000027|-|
+H1431|colleges|5289|-|
+H1457|jobs|5385|-|
+H1467|colleges|5289|-|
+H1424|colleges|5183|-|
+H1444|colleges|1000027|-|
+H1443|colleges|5289|-|
+H4544|colleges|5148|-|
+H1438|colleges|1000027|-|
+H1450|colleges|5289|-|
+H1459|colleges|5289|-|
+S954|colleges|1000028|-|
+H1429|colleges|5183|-|
+S927|colleges|5148|-|
+H1451|colleges|1000028|-|
+S926|colleges|1000028|-|
+H1422|colleges|5289|-|
+H1439|colleges|5183|-|
+H1426|colleges|5183|-|
+H1427|colleges|5289|-|
+S938|colleges|5183|-|
+H1423|mental-health|5319|-|
+S218|mental-health|5319|-|
+H5012|schools|5299|-|
+H1461|colleges|5289|public-health:5236|scholarships for nursing students at vocational schools
+H1462|colleges|1000028|-|
+S922|public-health|1000014|farming:5155|plant-based meals in public places, with local food programs
+H1447|colleges|5183|-|
+H1442|colleges|5289|-|
+H1440|colleges|5183|-|
+H1464|colleges|5183|-|
+S933|colleges|5183|-|
+H1367|health-costs|5267|colleges:1000028|a study of federal Medicaid money for campus health services
+H1437|colleges|1000028|-|
+H4044|public-health|5236|-|
+H1428|colleges|5289|-|

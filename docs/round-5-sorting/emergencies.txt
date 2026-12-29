@@ -1,0 +1,9 @@
+H3944|emergencies|5383|environment:5344|coastal towns' readiness for emergencies, and coastal resilience
+H883|schools|5362|emergencies:5383|a yearly hour on emergency preparedness for students and staff
+S538|insurance|5283|-|
+S542|schools|5168|-|
+S541|emergencies|5383|-|
+S540|energy|5318|-|
+S539|public-health|5211|-|
+H885|emergencies|5383|-|
+H884|emergencies|5383|-|

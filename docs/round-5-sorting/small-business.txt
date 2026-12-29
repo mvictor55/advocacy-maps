@@ -1,0 +1,32 @@
+H311|housing|5240|-|
+H5187|small-business|1000075|-|
+S3022|small-business|1000075|-|
+S178|small-business|5284|-|
+H315|small-business|5284|-|
+S176|housing|5367|-|
+H310|housing|5240|small-business:1000075|city planning commission, but its duties are all fair housing and displacement
+S173|small-business|1000075|-|
+S183|state-government|1000048|small-business:1000075|grants to any charitable nonprofit, meant to improve communities
+S186|small-business|5284|-|
+H304|small-business|1000075|-|
+H314|economy|5387|-|
+H308|small-business|1000075|-|
+H2302|local-government|5291|small-business:1000075|sites with fast permitting, tied to local development plans
+S182|housing|5240|housing:5367|packages to build affordable homes, light on detail
+H306|small-business|5284|-|
+H302|housing|5367|-|
+H305|housing|5367|-|
+H299|small-business|1000075|-|
+H300|small-business|5284|-|
+S180|small-business|5284|-|
+H301|small-business|1000075|local-government:5238|town authorities that issue bonds for business projects
+H297|small-business|1000075|housing:5240|fixing run-down neighborhoods, mostly homes
+S179|small-business|5284|-|
+H303|small-business|1000075|-|
+H316|economy|1000067|small-business:5284|yearly review of laws that hurt business or raise living costs; fits no part closely
+H312|small-business|5284|-|
+H298|small-business|1000075|-|
+S175|small-business|5284|-|
+S177|housing|5367|-|
+H307|small-business|1000075|-|
+H309|housing|5367|-|

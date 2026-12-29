@@ -1,0 +1,47 @@
+H150|cannabis|5118|-|
+H175|cannabis|5118|-|
+H164|cannabis|5118|-|
+H166|cannabis|5118|-|
+H177|cannabis|5118|-|
+H178|cannabis|5118|-|
+S91|cannabis|5118|-|
+S90|cannabis|5118|-|
+H145|cannabis|5118|-|
+H147|cannabis|5118|-|
+H180|cannabis|5118|-|
+H5002|cannabis|5118|-|
+H189|cannabis|5165|-|
+H188|cannabis|5165|-|
+H187|cannabis|5165|-|
+H167|cannabis|5165|-|
+H172|cannabis|5165|-|
+H193|cannabis|5165|-|
+H191|cannabis|5165|-|
+S94|cannabis|5165|-|
+H157|cannabis|5165|-|
+H154|cannabis|5165|-|
+H152|cannabis|5165|-|
+S97|cannabis|5165|-|
+S95|cannabis|5165|-|
+S96|cannabis|5165|-|
+S76|cannabis|1000074|-|
+H176|cannabis|1000074|-|
+S79|cannabis|1000074|-|
+S92|cannabis|1000074|-|
+S83|cannabis|1000074|-|
+H153|cannabis|1000074|-|
+S84|cannabis|5292|-|
+H184|cannabis|5292|-|
+S85|cannabis|5292|-|
+H161|cannabis|5292|-|
+S88|cannabis|5292|-|
+H185|cannabis|5292|-|
+S86|cannabis|5292|-|
+H159|jobs|1000061|-|
+H3982|environment|5145|-|
+H151|cannabis|5118|cannabis:5165|trade secrets of cannabis research license holders
+H186|transportation|1000003|cannabis:5118|fines for open cannabis packages in a car
+H144|cannabis|5118|cannabis:5165|raises the cannabis tax to pay for keeping young people off drugs
+S78|cannabis|5292|cannabis:5118|limits on how many licenses anyone may hold; favors equity businesses in sales
+H143|cannabis|5118|cannabis:5165|joins different bills
+H165|cannabis|5118|environment:5145|group on cutting waste in the cannabis industry

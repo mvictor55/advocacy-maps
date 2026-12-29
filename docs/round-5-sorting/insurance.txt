@@ -1,0 +1,352 @@
+H1170|insurance|5402|-|
+H1218|insurance|5402|-|
+H1161|insurance|5402|-|
+H1151|insurance|5402|-|
+H1076|insurance|5402|-|
+H1169|insurance|5402|-|
+H1297|insurance|5402|-|
+H1286|insurance|5402|-|
+S803|insurance|5402|-|
+S691|insurance|5402|-|
+H1223|insurance|5402|-|
+H1257|insurance|5402|-|
+S756|insurance|5402|-|
+H5477|insurance|5402|-|
+H3946|insurance|5402|-|
+H1178|insurance|5402|-|
+H4162|insurance|5402|-|
+H1253|insurance|5402|-|
+H1323|insurance|5402|-|
+H1341|insurance|5402|-|
+H1172|insurance|5402|-|
+H1216|insurance|5402|-|
+H1227|insurance|5402|-|
+H1165|insurance|5402|-|
+S832|insurance|5402|-|
+H1189|insurance|5402|-|
+H1224|insurance|5402|-|
+S2599|insurance|5402|-|
+H1115|insurance|5402|-|
+S2600|insurance|5402|-|
+H1137|insurance|5402|-|
+H1254|insurance|5402|-|
+H1148|insurance|5402|-|
+H1287|insurance|5402|-|
+H1235|insurance|5402|-|
+S713|insurance|5146|-|
+H1215|insurance|5146|-|
+H1309|insurance|5146|-|
+S764|insurance|5146|-|
+H1101|insurance|5146|-|
+H1236|insurance|5146|-|
+H1238|insurance|5146|-|
+H1237|insurance|5146|-|
+S814|insurance|5146|-|
+S828|insurance|5146|-|
+H1185|insurance|5146|-|
+H1298|insurance|5146|-|
+S798|insurance|5146|-|
+S829|insurance|5146|-|
+H1321|insurance|5146|-|
+H1245|insurance|5213|-|
+S717|insurance|5213|-|
+H1080|insurance|5213|-|
+H4043|insurance|5213|-|
+H1359|insurance|5213|-|
+S817|insurance|5213|-|
+H1206|insurance|5213|-|
+H1092|insurance|5213|-|
+H1155|insurance|5213|-|
+H1305|insurance|5213|-|
+S781|insurance|5213|-|
+H1240|insurance|5213|-|
+H1125|insurance|5213|-|
+H1133|insurance|5213|-|
+H1222|insurance|5213|-|
+H1364|insurance|5213|-|
+S724|insurance|5213|-|
+S738|insurance|5213|-|
+H1167|insurance|1000069|-|
+H1082|insurance|1000069|-|
+S687|insurance|1000069|-|
+H1325|insurance|1000069|-|
+H1157|insurance|1000069|-|
+H1326|insurance|1000069|-|
+H4181|insurance|1000069|-|
+H1202|insurance|1000069|-|
+H1234|insurance|1000069|-|
+H1330|insurance|1000069|-|
+H1324|insurance|1000069|-|
+S830|insurance|1000069|-|
+H1107|insurance|1000069|-|
+H1274|insurance|1000069|-|
+H785|insurance|1000069|-|
+H1296|insurance|1000069|-|
+H1319|insurance|5352|-|
+H1277|insurance|5352|-|
+S718|insurance|5352|-|
+H1314|insurance|5352|-|
+H1131|insurance|5352|-|
+H1135|insurance|5352|-|
+H1229|insurance|5352|-|
+H1276|insurance|5352|-|
+H1164|insurance|5352|-|
+H1187|insurance|5352|-|
+S679|insurance|5352|-|
+H1337|insurance|5352|-|
+H1128|insurance|5352|-|
+S677|insurance|5352|-|
+S769|insurance|5352|-|
+S743|insurance|5352|-|
+H1193|insurance|5352|-|
+H1228|insurance|5352|-|
+H1343|insurance|5283|-|
+S2732|insurance|5283|-|
+H1132|insurance|5283|-|
+H1136|insurance|5283|-|
+H1118|insurance|5283|-|
+S770|insurance|5283|-|
+H1320|insurance|5283|-|
+H1255|insurance|5283|-|
+S706|insurance|5283|-|
+S758|insurance|1000070|-|
+H1192|insurance|1000070|-|
+H1295|insurance|1000070|-|
+H1142|insurance|1000070|-|
+H1096|insurance|1000070|-|
+H1162|insurance|1000070|-|
+H1289|insurance|1000070|-|
+H1130|insurance|1000070|-|
+H1288|insurance|1000070|-|
+H1156|insurance|1000070|-|
+H1267|insurance|1000070|-|
+H1196|insurance|1000070|-|
+H1168|insurance|1000071|-|
+H1311|insurance|1000071|-|
+H1317|insurance|1000071|-|
+H1191|insurance|1000071|-|
+H1312|insurance|1000071|-|
+H1315|insurance|1000071|-|
+H1190|insurance|1000071|-|
+H1127|insurance|1000071|-|
+S728|insurance|1000071|-|
+H1268|insurance|1000071|-|
+H1174|insurance|1000072|-|
+H1262|insurance|1000072|-|
+S807|insurance|1000072|-|
+S808|insurance|1000072|-|
+H1290|insurance|1000072|-|
+H1306|insurance|1000072|-|
+H1292|insurance|1000072|-|
+H1179|insurance|1000072|-|
+H1149|insurance|1000072|-|
+H4260|insurance|1000072|-|
+H1147|insurance|1000072|-|
+S702|insurance|5187|-|
+H1086|insurance|5187|-|
+H1265|insurance|5187|-|
+H1124|insurance|5187|-|
+H1220|insurance|5187|-|
+H1200|insurance|5187|-|
+H1269|insurance|5187|-|
+H1195|insurance|5187|-|
+H1260|insurance|5187|-|
+H1213|insurance|5187|-|
+H1197|insurance|5187|-|
+H1201|insurance|5187|-|
+H1340|insurance|5187|-|
+S678|insurance|5187|-|
+H1088|insurance|5187|-|
+H1231|insurance|5187|-|
+H1263|insurance|5187|-|
+S797|insurance|5187|-|
+H1109|insurance|5187|-|
+H1153|insurance|5187|-|
+H1219|insurance|5187|-|
+H1285|insurance|5187|-|
+H1304|insurance|5187|-|
+H1152|insurance|5187|-|
+S2738|insurance|5372|-|
+H1279|insurance|5372|-|
+H1225|insurance|5372|-|
+H1098|insurance|5372|-|
+H1271|insurance|5372|-|
+H4042|insurance|5372|-|
+H1344|insurance|5372|-|
+H1097|insurance|5372|-|
+H1176|insurance|5372|-|
+H1243|insurance|5372|-|
+H1242|insurance|5372|-|
+H1217|insurance|5372|-|
+H1316|insurance|5372|-|
+S719|insurance|5372|-|
+H1077|insurance|5372|-|
+S720|insurance|5372|-|
+H1175|insurance|5372|-|
+H1113|insurance|5372|-|
+H1099|insurance|5372|-|
+H1121|insurance|5372|-|
+H1194|insurance|5372|-|
+H1302|insurance|5372|-|
+S760|insurance|5457|-|
+S701|insurance|5457|-|
+H1184|insurance|5457|-|
+H1328|insurance|5457|-|
+S795|insurance|5457|-|
+H1250|insurance|5457|-|
+H1252|insurance|5457|-|
+H1094|insurance|5457|-|
+H1186|insurance|5457|-|
+S780|insurance|5457|-|
+S2921|insurance|5457|-|
+H4352|insurance|5457|-|
+H5112|insurance|5457|-|
+H1338|insurance|5448|-|
+H1078|insurance|5448|-|
+S766|insurance|5448|-|
+H1104|insurance|5448|-|
+H1294|insurance|5448|-|
+H1177|insurance|5448|-|
+H1284|insurance|5448|-|
+H1114|insurance|5448|-|
+H1266|insurance|5448|-|
+S723|insurance|5448|-|
+H1327|insurance|5448|-|
+H1232|insurance|5448|-|
+H1211|insurance|5448|-|
+H1111|insurance|5448|-|
+H1079|insurance|5448|-|
+H1207|insurance|5448|-|
+H3933|insurance|5448|-|
+H1281|insurance|5448|-|
+H1275|insurance|5125|-|
+H1106|insurance|5125|-|
+H1183|insurance|5125|-|
+H1332|insurance|5125|-|
+H1145|insurance|5125|-|
+H1083|insurance|5125|-|
+H1081|insurance|5403|-|
+H1208|insurance|5403|-|
+S749|insurance|5403|-|
+H1119|insurance|5403|-|
+H1247|insurance|5403|-|
+H1089|insurance|5403|-|
+H1143|insurance|1000073|-|
+H48|insurance|1000073|-|
+H1158|insurance|1000073|-|
+S752|insurance|1000073|-|
+H1226|insurance|1000073|-|
+H1336|jobs|5468|-|
+H1209|jobs|5468|-|
+H1108|jobs|1000062|-|
+H1339|jobs|1000062|-|
+H4061|jobs|5228|-|
+H1300|cannabis|1000074|-|
+H1241|cannabis|1000074|-|
+H1112|economy|5199|-|
+H3937|energy|5445|-|
+S3091|housing|1000002|-|
+H1090|housing|1000002|-|
+H1146|housing|1000002|-|
+H1329|housing|1000002|-|
+H1103|state-government|5176|-|
+H1345|consumers|5282|-|
+H1283|consumers|5282|-|
+H1293|consumers|5416|-|
+H1246|health-costs|5210|-|
+H1095|health-costs|5265|-|
+H1120|health-costs|5162|-|
+H1375|health-costs|1000017|-|
+H1144|health-costs|1000017|-|
+H1261|health-costs|1000017|-|
+S762|health-costs|1000017|-|
+H1126|health-costs|1000017|-|
+S822|public-employees|5206|-|
+H1150|public-employees|5206|-|
+S744|public-employees|5206|-|
+S745|public-employees|5206|-|
+H1244|public-employees|5206|-|
+H1264|public-employees|5285|-|
+S2739|public-safety|5205|-|
+H4112|public-safety|5205|-|
+H1310|environment|5344|-|
+S816|small-business|5284|-|
+H1331|schools|5362|-|
+H1249|public-health|5221|-|
+H774|public-health|1000012|-|
+H1210|technology|5349|-|
+H1239|older-adults|5186|-|
+H1251|transportation|1000006|-|
+H1116|taxes|5427|-|
+H3986|insurance|5283|public-health:1000011|insurers must speed hospital discharges; also about safe discharge
+H1318|insurance|5146|insurance:1000070|lets a health insurer lend to and invest in hospitals and doctors
+H4014|insurance|5352|mental-health:1000019|insurers must pay pharmacists for opioid addiction treatment
+S740|taxes|5479|insurance:5448|income tax break on bank certificates of deposit
+H1087|insurance|5372|courts:1000041|lawsuits over wrong flood zone findings
+H1212|public-health|1000012|insurance:5213|pharmacists may give insulin in an emergency; insurers must cover it
+H4012|public-employees|5206|public-safety:1000042|firefighters' health screenings paid by their employer's health plan
+H1230|public-employees|5206|public-safety:1000042|firefighters' cancer screenings paid by their employer's health plan
+H1322|public-health|1000012|insurance:1000069|licenses specialty pharmacies and stops insurers from shutting them out
+H1180|jobs|1000059|insurance:5457|keeps life insurance going during paid family leave
+H1205|insurance|1000069|insurance:5213|study of preferred pharmacies, meant to lower drug prices
+H1204|insurance|1000071|insurance:5146|pregnancy as a reason to sign up for a health plan mid-year
+H1348|small-business|5284|insurance:5448|loan guarantees for community lenders that serve small businesses
+H1349|small-business|5284|insurance:5448|banking and insurance for very small businesses
+H1273|insurance|5125|insurance:5448|powers of the Division of Banks over debt collectors, lenders and other licensees
+H1160|jobs|5468|jobs:1000059|exempts foreign trainees from unemployment insurance and paid leave
+H1333|public-health|5236|public-health:1000010|training fund for doulas
+H1117|public-health|5236|public-health:1000010|training and pay for midwives, and birth centers
+H1173|insurance|5402|insurance:1000070|insurers must cover and pay for community health workers
+H1291|insurance|1000070|health-costs:1000017|exempts dentists from a 2020 health care law; the text does not say which duty
+H1166|transportation|1000006|consumers:5416|car rental platforms and peer-to-peer car sharing
+S710|public-health|5357|consumers:5147|licensing of electrologists for hair removal
+S787|insurance|5372|insurance:5125|lenders must release home insurance payouts
+H1134|insurance|5213|insurance:5402|equal coverage of non-opioid pain drugs, plus chronic pain care
+H4013|public-health|5390|insurance:5146|bans for-profit hospitals and for-profit health insurers
+H1198|insurance|1000070|health-costs:5267|insurance and MassHealth pay for medical rides
+H1346|public-health|5221|insurance:5402|sickle cell care: coverage, a statewide plan and a registry
+H1141|insurance|5402|insurance:1000070|coverage and equal pay for hospital care at home
+H1154|insurance|5402|insurance:1000070|coverage and equal pay for mobile health care
+H1138|insurance|5146|health-costs:5193|insurers report their margins to the state's health data agency
+S785|insurance|5372|insurance:5457|public adjusters under any property or casualty policy
+H1221|public-employees|5285|older-adults:5355|bars pension investments tied to nursing homes, and nursing home name changes
+H1182|courts|1000041|insurance:5125|companies that pay for lawsuits in return for a share
+S680|courts|1000041|insurance:5125|companies that lend to people who are suing
+H1084|insurance|5457|insurance:5372|joins different bills
+S791|insurance|5402|environment:5302|coverage of time in nature as a treatment, and free park entry
+H1342|insurance|5402|schools:5486|insurers must cover care in a student's special education plan
+S683|insurance|5402|schools:5486|insurers must cover care in a student's special education plan
+H1313|insurance|1000069|insurance:5213|patients choose which pharmacy supplies drugs given at a clinic
+S777|insurance|1000069|insurance:5213|rules for specialty pharmacies and how their drugs reach clinics
+H1159|insurance|1000070|health-costs:1000017|insurers pay ambulances directly and patients can't be billed the rest
+H1203|insurance|5213|insurance:1000069|pharmacists may tell patients about cheaper drugs; limits pharmacy benefit managers
+H1091|public-health|1000012|public-health:5357|pharmacists may test for and treat flu, strep and COVID-19
+H1259|consumers|5194|insurance:5448|card fees charged to shops
+S688|consumers|5194|insurance:5448|card fees charged to shops on tax and tips
+H1301|insurance|5187|consumers:5416|insurance on rental vehicles
+H1093|insurance|5146|courts:1000041|health insurers can't take back costs from an injury settlement
+H1122|insurance|5125|technology:5114|credit agencies selling news that someone applied for a loan
+S739|insurance|5457|insurance:5372|plain notices of insurance rate changes; kind of insurance not stated
+H1110|insurance|5125|older-adults:5186|joins different bills
+H1308|public-health|5268|public-health:1000011|sterilization: informed consent and MassHealth coverage
+H1214|state-government|5246|state-government:1000048|keeps records from unclaimed property audits private
+H4622|public-health|5221|public-health:5239|heart screening for high school athletes, covered by insurance
+H1102|insurance|5448|consumers:5395|ads that misuse a bank's name
+S733|taxes|5393|transportation:5407|charge on deliveries, split between small businesses and transit
+H1303|insurance|5457|courts:1000041|insurers must pay lawsuit settlements in 21 days
+H1181|insurance|5146|health-costs:1000017|takes extra reserves of health insurers for the Health Safety Net and MassHealth
+H1256|economy|5199|small-business:5284|lower fees for limited liability companies
+H1280|transportation|1000006|insurance:5187|insurance and school zone rules for self-driving cars
+H1140|insurance|5283|public-health:5357|insurers must accept a nurse practitioner's order in place of a doctor's
+H1258|insurance|5402|insurance:1000072|health plans must cover dental care after head and neck cancer
+S838|technology|5274|insurance:5457|insurance that cell antenna owners must carry
+S793|public-health|1000011|insurance:5283|health networks can't stop doctors from referring patients elsewhere
+H1307|public-health|5268|public-health:1000012|blood test before birth control is prescribed
+H3947|insurance|5146|insurance:5457|state review of mergers of health insurers
+S794|insurance|5125|insurance:5372|lenders that fail to pay a homeowner's insurance on time
+H4914|insurance|5403|insurance:5448|Uniform Commercial Code update on digital money and records; no part names it
+H1163|insurance|5187|transportation:5174|proof of insurance when registering a car
+H1171|insurance|5402|older-adults:5120|coverage of tracking devices for people with dementia or autism
+S700|insurance|5457|insurance:5372|insurers' use of drones
+H1188|insurance|5283|insurance:5402|insurers must accept one letter for gender-affirming care
+H1335|state-government|1000048|economy:5199|unclaimed property of closed companies

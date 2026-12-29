@@ -1,0 +1,18 @@
+H3595|arts|5295|-|
+H3601|arts|1000009|-|
+H3599|courts|5434|arts:1000009|Access to lots once set aside for Native Americans; about property, with a history behind it
+H3602|arts|5430|-|
+S2331|farming|5348|-|
+H3591|arts|5295|-|
+H3589|arts|5430|-|
+H3592|arts|5430|-|
+H3587|arts|5430|-|
+S2338|arts|5295|-|
+S2327|arts|5430|state-government:1000049|The State House art collection; memorials and portraits there have their own part
+H3596|arts|5430|-|
+H3586|arts|5430|state-government:5286|How governments buy work from artists
+H3597|arts|1000009|-|
+S2333|arts|5430|-|
+H3590|arts|5430|-|
+H3588|arts|5430|-|
+H3600|arts|5430|-|

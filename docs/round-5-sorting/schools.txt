@@ -1,0 +1,286 @@
+S319|schools|5141|-|
+H523|schools|5335|-|
+H664|schools|5429|-|
+S386|schools|5429|-|
+H730|schools|5263|-|
+H650|schools|1000026|schools:5486|rules for English learners and for testing them for disabilities
+S351|schools|5168|schools:5362|joins different bills
+H566|schools|5299|-|
+H741|schools|5220|-|
+H616|schools|5189|-|
+H645|schools|5299|-|
+H665|schools|5429|-|
+H612|schools|5189|-|
+H604|schools|5362|-|
+H721|schools|1000026|-|
+H602|schools|5486|-|
+H585|schools|5263|-|
+S408|schools|1000024|public-health:1000013|wireless in schools, with health in mind
+H572|schools|5362|-|
+H628|schools|5362|-|
+H642|schools|5189|-|
+H510|schools|5335|-|
+H540|schools|5396|-|
+H593|schools|5396|-|
+H728|schools|5396|-|
+H634|schools|5396|-|
+H275|schools|5335|-|
+H738|schools|1000023|-|
+H744|schools|5141|-|
+H681|schools|5220|mental-health:5261|title is violence, but parents learn to spot depression
+H522|schools|5335|-|
+H625|schools|5263|-|
+H601|schools|1000025|-|
+S372|schools|5335|-|
+S419|schools|5220|-|
+S415|schools|5168|-|
+H637|schools|1000025|jobs:5385|a state workforce cabinet, mostly about high school career paths
+H737|schools|5141|-|
+H527|schools|1000023|schools:5362|a list of skills graduates should have, not a requirement
+H684|schools|5299|-|
+H712|schools|5263|-|
+H723|schools|5362|-|
+H581|schools|5396|-|
+S449|schools|5429|-|
+H733|schools|5429|-|
+H658|schools|5429|schools:5362|teacher training, for the sake of gifted students
+H4011|schools|5189|-|
+S2683|schools|5189|-|
+H590|schools|5299|-|
+S374|schools|1000023|-|
+H711|schools|5429|-|
+H626|schools|1000025|-|
+H603|schools|5362|-|
+S373|schools|5263|-|
+H541|schools|5263|-|
+S439|schools|1000025|-|
+S344|schools|1000026|-|
+H746|schools|5396|-|
+H620|schools|1000026|-|
+H546|schools|1000026|schools:5486|data on unequal results for all students, and on special education
+H504|schools|5459|-|
+H4217|schools|5486|-|
+H584|schools|5141|-|
+H597|schools|5189|-|
+H687|schools|5335|-|
+H511|schools|5486|-|
+H693|schools|5459|-|
+H615|schools|5335|-|
+H596|schools|1000023|-|
+H623|schools|5220|-|
+H661|schools|5362|-|
+H660|schools|1000023|-|
+H659|schools|1000023|-|
+S50|schools|1000025|-|
+H724|schools|1000026|-|
+H4060|schools|5141|schools:5263|text requires recess; title and commission are about discipline and bullying
+S429|schools|1000024|-|
+S346|schools|5335|-|
+H726|schools|other|schools:5459|schools that house services with local partners; no part names this
+H745|schools|1000024|-|
+H685|schools|1000025|-|
+H561|schools|5362|economy:1000067|state STEM council and fund, for jobs as well as lessons
+H743|mental-health|5261|-|
+H701|schools|5362|-|
+S309|schools|5429|-|
+H717|schools|5486|-|
+H4320|schools|1000025|-|
+H630|schools|1000025|-|
+H617|schools|5189|-|
+H682|schools|5362|-|
+H554|mental-health|5261|schools:5299|school counseling of every kind, not only mental health
+H736|transportation|5294|-|
+H516|schools|5220|-|
+H3980|schools|5459|-|
+H710|schools|5220|-|
+S462|schools|5362|-|
+S364|schools|1000024|-|
+H588|transportation|5270|-|
+H565|schools|5299|-|
+S457|schools|5362|-|
+H675|schools|5429|-|
+H544|schools|5189|schools:5299|joins different bills: grants for nurses and counselors, and general school aid
+H515|schools|5396|-|
+H751|schools|5396|-|
+H534|schools|5362|-|
+H542|schools|5335|-|
+H3895|schools|1000025|-|
+S459|colleges|5148|colleges:5289|college courses in high school, but the bill pays for them
+S427|schools|1000025|-|
+H557|mental-health|5261|-|
+H629|schools|5362|-|
+H512|schools|5168|schools:1000024|technology upgrades paid by the School Building Authority
+H533|schools|1000025|schools:1000023|a school and career plan for every high school student
+H747|schools|5396|-|
+H518|schools|5396|-|
+H641|schools|1000026|-|
+H567|schools|5189|-|
+H719|schools|5141|-|
+H695|schools|5141|-|
+S392|schools|5299|-|
+H519|schools|1000025|-|
+S396|schools|5362|-|
+H610|schools|5189|-|
+H4059|schools|5299|-|
+H734|schools|other|-|
+H632|schools|5396|-|
+H706|schools|5362|-|
+H539|schools|5299|-|
+H525|schools|1000023|-|
+H732|schools|1000025|-|
+H577|schools|5396|-|
+H560|schools|5362|-|
+H609|schools|5168|-|
+H514|schools|5486|-|
+H716|mental-health|5261|-|
+H673|schools|5299|-|
+H583|schools|5168|-|
+H564|transportation|5294|schools:5189|training of drivers who take students with disabilities to school
+H686|schools|1000025|-|
+H709|schools|5189|-|
+H631|schools|1000025|-|
+H562|mental-health|5328|-|
+H3942|schools|5220|-|
+H677|schools|5168|-|
+H608|schools|5486|-|
+H683|schools|5189|-|
+H614|schools|1000024|-|
+H640|mental-health|1000018|-|
+H599|schools|5362|-|
+S357|schools|5335|-|
+H692|schools|5396|-|
+H545|health-costs|5267|-|
+H680|mental-health|5261|-|
+S310|mental-health|5261|-|
+H526|schools|5168|-|
+H646|schools|5362|schools:5486|lessons about neurodiversity, also meant to help neurodiverse students
+S445|schools|5220|-|
+H551|schools|5459|schools:5362|parents' rights, with limits on lessons about gender and sexuality
+H552|schools|5459|-|
+S446|schools|5141|-|
+H694|schools|1000025|-|
+H508|schools|5141|-|
+S353|schools|5486|-|
+H662|schools|1000026|-|
+H575|schools|1000026|-|
+H657|schools|5396|-|
+S399|schools|5263|-|
+H4198|schools|5189|schools:1000025|limits what towns pay regional vocational schools
+H735|schools|5299|-|
+H705|schools|5263|-|
+S324|schools|1000026|-|
+H548|schools|5220|-|
+S316|schools|5429|mental-health:5261|trains teachers in students' social and emotional skills
+S398|schools|1000023|-|
+H558|schools|5362|-|
+H638|arts|5295|-|
+H517|schools|5189|-|
+H742|schools|5299|-|
+H556|schools|5362|-|
+H613|schools|5362|-|
+H605|schools|5362|-|
+S361|schools|5263|-|
+H571|schools|5263|-|
+H559|schools|1000024|-|
+H652|schools|5299|-|
+H595|mental-health|5261|-|
+H703|schools|5335|-|
+H547|schools|5362|-|
+H505|schools|5486|-|
+H700|schools|5299|-|
+H553|schools|5299|public-health:5221|the bill has no text yet
+H707|schools|5168|schools:5335|building money for public preschools
+H688|schools|5429|-|
+H543|schools|5141|-|
+H639|schools|5141|-|
+S406|mental-health|1000019|-|
+S355|schools|5220|schools:5429|drops the fee school staff pay for background checks
+H576|schools|5263|-|
+H718|schools|5263|-|
+H529|schools|5168|environment:5145|dishwashers in new school kitchens, to cut waste
+H643|schools|5189|-|
+H549|schools|1000024|-|
+H4927|schools|5486|-|
+H689|schools|5141|-|
+H708|mental-health|5261|-|
+H4107|schools|5362|public-health:5239|CPR lessons, and a path into ambulance work
+H749|schools|5220|-|
+H513|schools|5189|-|
+S2682|schools|5189|-|
+H46|schools|5362|-|
+H528|schools|1000025|-|
+H587|schools|5429|schools:5141|bias training for staff who run after-school activities
+H530|mental-health|5328|schools:5362|joins different bills: lessons on opioids and lessons on CPR
+H524|schools|5263|-|
+H5157|schools|5220|schools:5263|police in schools; its twin titles are about discipline
+H667|schools|5263|-|
+H591|schools|5263|-|
+H4867|schools|5396|-|
+H582|schools|5362|schools:5459|what school committees must do about courses
+H4207|arts|5295|-|
+H740|schools|1000026|-|
+H648|state-government|5286|schools:5189|bidding rules mostly for school districts
+H538|schools|5189|-|
+S450|schools|5220|-|
+H753|schools|5220|-|
+H537|schools|5459|-|
+H647|schools|5263|-|
+H569|schools|5189|-|
+H592|schools|5299|transportation:5294|lets school bus drivers give first aid without being sued
+H4038|schools|5189|-|
+H589|schools|5362|-|
+H550|schools|5362|-|
+H635|schools|5299|-|
+H670|schools|5486|-|
+H654|schools|5486|-|
+H607|schools|5486|-|
+H536|schools|5189|-|
+H621|schools|5362|-|
+S405|schools|5220|courts:5227|preventing child sexual abuse in schools and in youth groups
+H752|schools|5486|-|
+S453|schools|5263|-|
+H727|schools|1000025|-|
+H633|schools|1000024|-|
+S379|schools|1000023|-|
+S423|schools|5362|-|
+S367|schools|5459|-|
+H568|schools|5459|-|
+H679|schools|5429|-|
+H535|schools|5459|-|
+H676|schools|5168|-|
+H672|mental-health|1000018|-|
+H653|schools|5396|-|
+H531|schools|5189|-|
+H713|schools|5263|-|
+S404|courts|5227|-|
+H725|schools|5362|-|
+H579|schools|5429|-|
+H754|schools|5220|schools:5429|denies a teaching license after a finding of child abuse
+H624|schools|5429|-|
+H669|schools|5362|schools:5429|teacher training programs and how reading is taught
+H570|veterans|1000022|schools:5429|extra test points for veterans who want to teach
+H4720|schools|5189|-|
+H729|schools|5459|-|
+H674|schools|5168|-|
+H3941|schools|5459|-|
+H507|schools|5263|-|
+H563|schools|5396|-|
+H691|schools|5486|-|
+H4297|schools|5362|schools:5189|sets aside state school aid for arts classes
+H690|schools|5168|-|
+H598|mental-health|5261|-|
+H509|schools|5168|-|
+H532|schools|5429|-|
+H520|schools|1000026|-|
+H668|schools|5459|-|
+H521|schools|5396|-|
+H618|schools|5335|-|
+H586|schools|5299|-|
+H671|schools|5299|-|
+H606|schools|5335|-|
+H644|schools|5299|-|
+S365|schools|5486|-|
+H578|schools|1000025|-|
+H580|schools|5429|-|
+H506|schools|5141|-|
+H600|schools|5299|-|
