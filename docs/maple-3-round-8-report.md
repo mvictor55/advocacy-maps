@@ -163,3 +163,50 @@ copy with the development data. On the preview, put
    told?
 4. Groups 3 to 5 in `docs/also-in.md` still wait for an answer. Should we add the
    44 we suggest?
+
+# Follow-up to round 8
+
+December 29, 2026. This answers questions 2 to 4 above. Question 1 is still open:
+no match has been marked as confirmed.
+
+## What changed
+
+- **Matches.** S.981 is added as number 11, "similar". H.4411 (14) is no longer a
+  match and is listed at the end of the bill on the review page as looked at.
+  H.5464 (21) says only the senior tax break is alike. 3c says both give a
+  preference in state grants, with a different test.
+- **Whose summary it is.** Each one names its bill, such as "As H.2347". On seven
+  proposals another bill carries the proposal now, and the page says how its terms
+  differ: numbers 1, 5, 6, 7, 12, 18 and 19.
+- **"How it moved."** A step is told once. Lines that repeat it are still there
+  under "Show every step, in the Legislature's words".
+- **Landing on the list.** The page moved after it opened, as its lettering loaded.
+  It now stays on the list until the reader scrolls or touches it.
+- **Second places.** All 45 are in: 7 from the official record and 38 as "MAPLE's
+  choice". See [also-in.md](also-in.md).
+- **Bills on the Governor's desk as the session ends.** The pages would have called
+  such a bill dead the next day. They now wait out the Governor's 10 days.
+- **Written down in [bigger-bills.md](bigger-bills.md):** what a "similar" match may
+  do, who is told of a proposal filed again, and what to run when the economic
+  development bill ends.
+- **File names.** Three files had names that differed from another's only by a
+  capital letter, which can break the site on a Mac or Windows computer. Renamed.
+
+## What was tested
+
+- The five checks passed: 731 tests of the server code and 2,043 of the site.
+- Every match was compared with the bills' texts again: 45 pairs of sections, none
+  wrong.
+- Every matched proposal's page was opened at computer and phone width. None
+  repeats a step or runs off the side.
+- All 45 second places were checked on both issues' pages.
+- With the settings for test and the live site, no match shows.
+- All of this was on a copy of the site with the development data. Phone tests
+  were in Chromium at 375 wide, not on a real phone or in Safari.
+
+## Worth knowing
+
+- **Number 12 needs a close look.** H.4757 carries that proposal now, and it dropped
+  the rules that matched. The match is with H.305 alone.
+- **Followers.** People who follow a proposal's second issue are not told of its
+  updates. Only its main issue does that.
