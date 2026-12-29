@@ -83,3 +83,10 @@ Land: the state owns it: state-government 5128; a town, county or district owns 
 - Housing 5240 / 1000076: a local fee, tax, trust or land bank that pays for homes, or a property sale fee anywhere: 1000076. Everything else on affordable homes, state tax credits included: 5240.
 - Environment 5145 / 1000077: deposits on containers, single-use plastics and packaging, balloons, litter: 1000077. Recycling programs, batteries, landfills, trash: 5145.
 - Courts 5153 / 1000078: taking or damaging property, and fraud: 1000078. Other crimes: 5153. (Check fraud, listed above under 5153, is now 1000078.)
+
+## Small businesses and the economy (tightened after the second sort)
+
+- small-business 5284 only when the help or rule is LIMITED to small, micro, worker-owned, minority-, women- or veteran-owned businesses, or to people starting one. A programme open to firms of any size, a whole industry, or "made in Massachusetts": economy 1000067.
+- A fee, filing or duty of every company or LLC, whatever the title says about small business: economy 5199.
+- small-business 1000075: downtowns, main streets, business improvement districts, old mills, neighborhood groups and plans. A region, a Gateway City, a port, or public bonds for industry anywhere: economy 5387. Money to fix homes in a run-down area: housing 5240.
+- A fee on the sale of property: housing 1000076 whatever the money pays for. A deposit on drink containers, cannabis drinks included: environment 1000077.
