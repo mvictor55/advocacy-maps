@@ -1,4 +1,11 @@
-import { byTitle, moneyKindOf, omnibusOf, takenIn } from "./moneyBills"
+import {
+  amendsManyLaws,
+  bondBillByText,
+  byTitle,
+  moneyKindOf,
+  omnibusOf,
+  takenIn
+} from "./moneyBills"
 import type { ThreadBill } from "./threads"
 
 describe("moneyKindOf", () => {
@@ -36,6 +43,43 @@ describe("moneyKindOf", () => {
       "FY2026 Supplemental Appropriations"
     ])
       expect(moneyKindOf(title)).toBeNull()
+  })
+})
+
+describe("a bond bill found by its text", () => {
+  // As H.5576, on economic development, has it.
+  const BONDS =
+    "To meet the expenditures necessary in carrying out section 2, the state treasurer shall, upon request of the governor, issue and sell bonds of the commonwealth in an amount to be specified by the governor from time to time but not exceeding, in the aggregate, $400,000,000."
+  const sections = (count: number, text = "Said chapter is amended.") =>
+    Array.from({ length: count }, (_, i) => `SECTION ${i + 1}. ${text}`).join(
+      "\n"
+    )
+
+  it("needs both the bonds and the length", () => {
+    expect(bondBillByText(`${sections(9)}\nSECTION 10. ${BONDS}`)).toBe(true)
+    expect(bondBillByText(`${sections(8)}\nSECTION 9. ${BONDS}`)).toBe(false)
+    expect(bondBillByText(sections(40))).toBe(false)
+    expect(
+      bondBillByText(
+        `${sections(20)} The agency may issue and sell bonds of its own.`
+      )
+    ).toBe(false)
+  })
+
+  it("covers many subjects when it amends ten different chapters", () => {
+    const amending = (chapters: string[]) =>
+      chapters
+        .map(
+          (c, i) =>
+            `SECTION ${
+              i + 1
+            }. Section 3 of chapter ${c} of the General Laws, as appearing in the 2024 Official Edition, is hereby amended by striking out the word "x".`
+        )
+        .join("\n")
+    const ten = ["6A", "10", "21", "23A", "29", "40", "40A", "62", "63", "149"]
+    expect(amendsManyLaws(amending(ten))).toBe(true)
+    expect(amendsManyLaws(amending(ten.slice(1)))).toBe(false)
+    expect(amendsManyLaws(amending([...Array(12)].map(() => "62")))).toBe(false)
   })
 })
 

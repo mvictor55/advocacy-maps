@@ -451,6 +451,7 @@
     "none": "None found.",
     "numbers_one": "{{count}} bill number",
     "numbers_other": "{{count}} bill numbers",
+    "many_subjects": "covers many subjects",
     "took_in_one": "took in {{count}} bill heard at a hearing",
     "took_in_other": "took in {{count}} bills heard at hearings",
     "appropriations": {
@@ -459,7 +460,8 @@
     },
     "bonds": {
       "title": "Bond bills",
-      "rule": "Bills whose titles begin \"An Act financing\" or \"An Act providing for the financing\", or that set the terms of bonds to be issued by the Commonwealth. A bond bill under another title is not found by this rule; it may be among the omnibus bills below."
+      "rule": "Bills whose titles begin \"An Act financing\" or \"An Act providing for the financing\", or that set the terms of bonds to be issued by the Commonwealth.",
+      "rule_text": "Many large bond bills have a title that says nothing of bonds. So this list also has any bill of at least {{sections}} sections whose text tells the State Treasurer to issue and sell bonds of the Commonwealth. One that also amends at least {{laws}} different chapters of the state's laws is marked \"covers many subjects\"."
     },
     "omnibus": {
       "title": "Other bills that took in many",

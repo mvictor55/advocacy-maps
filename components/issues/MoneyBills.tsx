@@ -11,7 +11,14 @@ import { formatBillId } from "../formatting"
 import { maple } from "../links"
 import { shortTitle } from "./shortTitle"
 import { Line, Section, SectionTitle } from "./IssueDetails"
-import { MoneyBill, MoneyGroup, MoneyPageProps, OMNIBUS } from "./moneyBills"
+import {
+  BOND_SECTIONS,
+  MANY_LAWS,
+  MoneyBill,
+  MoneyGroup,
+  MoneyPageProps,
+  OMNIBUS
+} from "./moneyBills"
 import { sessionYears } from "./session"
 import { statusWords } from "./standing"
 import { Trail } from "./Trail"
@@ -84,7 +91,8 @@ function Row({
         {[
           named && bill.title ? number : null,
           t(statusWords(bill.stage, null, false)),
-          bill.tookIn ? t("money.took_in", { count: bill.tookIn }) : null
+          bill.tookIn ? t("money.took_in", { count: bill.tookIn }) : null,
+          bill.manySubjects ? t("money.many_subjects") : null
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -151,6 +159,12 @@ export function MoneyBills({
       <Section aria-labelledby="bonds-title">
         <SectionTitle id="bonds-title">{t("money.bonds.title")}</SectionTitle>
         <Line>{t("money.bonds.rule")}</Line>
+        <Line>
+          {t("money.bonds.rule_text", {
+            sections: BOND_SECTIONS,
+            laws: MANY_LAWS
+          })}
+        </Line>
         {bonds.length > 0 ? (
           <Groups groups={bonds} court={court} />
         ) : (
