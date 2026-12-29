@@ -46,6 +46,8 @@ const thread = (over: Partial<ThreadView> = {}): ThreadView => ({
   later: [bill("S3141")],
   links: [],
   stage: "passedOne",
+  end: null,
+  aside: [],
   testimony: [],
   testimonyCount: 0,
   ...over
@@ -119,7 +121,8 @@ describe("what a shared link to a proposal shows", () => {
   it("says how a committee set it aside", () => {
     const aside = thread({
       stage: "hearing",
-      carriedBy: bill("S867", { outcome: "study" })
+      end: "study",
+      carriedBy: bill("S867")
     })
     expect(
       threadHead("Ponds and their keepers", { issue, thread: aside }, t)

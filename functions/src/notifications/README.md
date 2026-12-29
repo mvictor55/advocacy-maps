@@ -89,6 +89,7 @@ A bill's followers are told when a committee changes it. The change is read from
 | `study`     | "Accompanied a study order, see H4678", as the bill's latest line. Also a bill sent on to a number that MAPLE has as a study order.                                         | "Sent to study"                       |
 
 - **Where it goes.** On the `bill` notification each follower already gets, as `billChange`. The site's card then says it in a sentence, and links to the new number; the digest puts it under "What Moved".
+- **When the proposal goes on.** A bill sent to study or recommended against can have a companion that was not. The notice then names it, as `aliveAs`: "The proposal is still alive under another number: S.1999", and in the email "Still alive as S.1999".
 - **When other lines come with it.** The notification quotes the last line added. Where the committee's line is not the last, followers get one notification for each, so the news is not lost behind a formality. The digest likewise gives a bill's latest step and what a committee did with it before that.
 - **Nothing old.** Only lines added to a history MAPLE already had are read, and none dated more than 30 days ago.
 - **The switch** is `ISSUE_UPDATES` (`issueUpdatesEnabled` in `functions/src/environment.ts`). Off, a follower gets the last line alone, as before.

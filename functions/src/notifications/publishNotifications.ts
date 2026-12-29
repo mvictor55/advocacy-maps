@@ -24,10 +24,16 @@ import { isInitiativePetition } from "../shared"
 // Get a reference to the Firestore database
 const db = getFirestore()
 
-const changeFields = ({ kind, newBillId, newBillTitle }: BillChangeNews) => ({
+const changeFields = ({
   kind,
   newBillId,
-  newBillTitle
+  newBillTitle,
+  aliveAs
+}: BillChangeNews) => ({
+  kind,
+  newBillId,
+  newBillTitle,
+  ...(aliveAs && { aliveAs })
 })
 
 /**

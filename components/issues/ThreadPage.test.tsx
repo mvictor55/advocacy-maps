@@ -86,6 +86,8 @@ const thread: ThreadView = {
     }
   ],
   stage: "conference",
+  end: null,
+  aside: [],
   testimony: [
     {
       id: "t1",
@@ -321,11 +323,34 @@ describe("ThreadPage", () => {
     const aside = {
       ...thread,
       stage: "reported" as const,
-      carriedBy: { ...thread.carriedBy, outcome: "study" as const }
+      end: "study" as const,
+      aside: [{ id: "S867", end: "study" as const }]
     }
     render(<ThreadPage {...page({ thread: aside })} />)
     expect(screen.getByText("billStatus:stage.study")).toBeInTheDocument()
     expect(screen.getByText(/thread\.your_aside/)).toBeInTheDocument()
+  })
+
+  it("says what became of each bill where one went to study and one did not", () => {
+    const { thread } = page()
+    render(
+      <ThreadPage
+        {...page({
+          thread: {
+            ...thread,
+            stage: "reported",
+            aside: [{ id: "S867", end: "study" }]
+          }
+        })}
+      />
+    )
+    expect(
+      screen.getByText(/thread\.fates\.study.*thread\.fates\.alive/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText("billStatus:stage.study")).toBeNull()
+    expect(
+      screen.getByRole("link", { name: /hearing\.write/ })
+    ).toHaveAttribute("href", expect.stringContaining("S3141"))
   })
 
   it("asks for no testimony once the session is over, and says why", () => {

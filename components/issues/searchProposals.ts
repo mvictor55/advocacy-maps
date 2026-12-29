@@ -3,7 +3,7 @@ import { homeOf, issuesHolding } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { IndexedHearing, issueOfCommittee, toIndexed } from "./catalog"
 import type { HearingRecord } from "./catalog"
-import { readWithLater } from "./histories"
+import { readFiledAs, readWithLater } from "./histories"
 import { listProposals, Proposal } from "./proposals"
 import { searchesFor } from "./searchWords"
 import type { Homes } from "./sortedInto"
@@ -196,7 +196,16 @@ export async function searchProposals(
     ]
     if (found.length === 0) return none
     const ids = found.map(bill => bill.number)
-    const known = await readWithLater(court, ids)
+    // With the bills filed under the same titles, so a proposal found by one
+    // of its numbers is read from all of them.
+    const known = await readWithLater(
+      court,
+      ids,
+      await readFiledAs(
+        court,
+        found.map(bill => bill.title.trim()).filter(Boolean)
+      ).catch(() => undefined)
+    )
     const [hearings] = await query<HearingRecord>([
       {
         collection: "hearings",

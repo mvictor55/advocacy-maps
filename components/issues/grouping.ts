@@ -1,3 +1,5 @@
+import { filedTitleKey } from "../../functions/src/shared"
+
 /** A document on a hearing's agenda, as the legislature's API gives it. */
 export type AgendaDocument = {
   BillNumber: string | null
@@ -51,24 +53,6 @@ export function hearingTopic(
   return description?.trim() || null
 }
 
-/**
- * Titles match when they differ only in letter case, spacing and the form of
- * their verbs: the House and Senate often file one bill as "An Act to
- * prevent…" and "An Act preventing…". Each word loses a closing "ing" or "e",
- * and the "to" that opens the title is dropped. Titles that differ in any
- * other word stay apart: telling those from different bills takes judgment
- * this does not have.
- */
-const titleKey = (title: string) =>
-  title
-    .trim()
-    .toLowerCase()
-    .replace(/^an act\s+/, "")
-    .replace(/^to\s+/, "")
-    .split(/\s+/)
-    .map(word => word.replace(/ing$/, "").replace(/e$/, ""))
-    .join(" ")
-
 /** Senate bills before House bills, as the conference pages order the
  * chambers, then by number. */
 const byChamberThenNumber = (a: { id: string }, b: { id: string }) => {
@@ -92,7 +76,7 @@ export function groupByTitle<T extends { id: string; title: string }>(
   const groups = new Map<string, { title: string; bills: T[] }>()
   for (const bill of bills) {
     // Bills MAPLE has no title for have nothing in common.
-    const key = titleKey(bill.title) || bill.id
+    const key = filedTitleKey(bill.title) || bill.id
     const group = groups.get(key)
     if (group) group.bills.push(bill)
     else groups.set(key, { title: bill.title, bills: [bill] })

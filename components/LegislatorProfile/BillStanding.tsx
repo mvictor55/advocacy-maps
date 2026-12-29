@@ -3,6 +3,7 @@ import { useMemo } from "react"
 import styled from "styled-components"
 import {
   adoptedWords,
+  aliveAsWords,
   continuesAs,
   passedBy,
   recordedAs,
@@ -10,6 +11,8 @@ import {
 } from "components/bill/statusWords"
 import { formatHistoryDate } from "components/bill/v2/dates"
 import { formatBillId } from "components/formatting"
+import { sessionOver } from "components/issues/session"
+import { Internal, maple } from "components/links"
 import { BILL_PAGE_STATES, LEGISLATOR_STEPS } from "functions/src/shared"
 import { billStage, BillStage, StagedBill, STEPS } from "./data/billStage"
 
@@ -94,7 +97,15 @@ export function StageTracker({ stage }: { stage: BillStage }) {
  * Where a bill stands: the tracker, what the history says became of it, and
  * its latest action quoted as the Legislature wrote it.
  */
-export function BillStanding({ bill }: { bill: StagedBill }) {
+export function BillStanding({
+  bill,
+  alive
+}: {
+  bill: StagedBill
+  /** Where the bill was set aside and its proposal was not, the number the
+   * proposal goes on under. */
+  alive?: { court: number; id: string }
+}) {
   const { t } = useTranslation("legislators")
   const stage = useMemo(() => billStage(bill), [bill])
   return (
@@ -127,6 +138,13 @@ export function BillStanding({ bill }: { bill: StagedBill }) {
               .join(" · ")}
           </div>
         )
+      )}
+      {alive && (
+        <div className="line" style={{ fontWeight: 700 }}>
+          <Internal href={maple.bill(alive)}>
+            {aliveAsWords(t, formatBillId(alive.id), sessionOver(alive.court))}
+          </Internal>
+        </div>
       )}
       {stage.latestAction && (
         <div className="line">

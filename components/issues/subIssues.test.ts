@@ -23,6 +23,7 @@ jest.mock("../getStarted/hearings", () => ({
   getHearing: jest.fn()
 }))
 jest.mock("./histories", () => ({
+  readFiledAs: async () => new Map(),
   readInCommittee: jest.fn(),
   // Nothing filed in these tests has moved to another number.
   readWithLater: jest.fn(async (_court, _heard, read) => read)

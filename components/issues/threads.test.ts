@@ -429,7 +429,8 @@ describe("deriveThreads", () => {
       expect(of("H99")).toMatchObject({
         heard: ["H99", "S47"],
         later: ["S2515"],
-        carriedBy: "H99"
+        // Reported; H99 still waits in committee.
+        carriedBy: "S2515"
       })
     })
 

@@ -21,7 +21,8 @@ let mockBills: ThreadBill[] = []
 let mockTitled: ThreadBill[] = []
 const mockById = (bills: ThreadBill[]) => new Map(bills.map(b => [b.id, b]))
 jest.mock("./histories", () => ({
-  readWithLater: async () => mockById(mockBills),
+  readWithLater: async (_: number, __: string[], read?: Map<string, any>) =>
+    new Map([...mockById(mockBills), ...(read ?? [])]),
   readTitled: async () => mockById(mockTitled)
 }))
 
@@ -147,9 +148,30 @@ describe("where a bill's proposal is now", () => {
       ])
     ]
     expect(await at("H1")).toMatchObject({ billId: "S99", stage: "law" })
-    // One with a hearing of its own is a proposal of its own.
+    // One with a hearing of its own that became law is a proposal of its own.
     mockTitled[0].actions.unshift("Hearing scheduled for 04/09/2025 from 1:00")
     expect(await at("H1")).toMatchObject({ billId: "H91", stage: "passedOne" })
+  })
+
+  it("has its Senate companion, heard on another day, and moves to it from study", async () => {
+    mockHearing = agenda("H1")
+    mockBills = [
+      bill("H1", "An Act about ponds", [
+        line("Hearing scheduled for 05/01/2025 from 1:00"),
+        line("Accompanied a study order, see H70")
+      ])
+    ]
+    mockTitled = [
+      bill("S1", "An Act about ponds", [
+        line("Hearing scheduled for 04/09/2025 from 1:00", "Joint")
+      ])
+    ]
+    expect(await at("H1")).toMatchObject({
+      billId: "S1",
+      stage: "hearing",
+      end: null,
+      moved: true
+    })
   })
 
   it("never sends a reader to a number MAPLE has no copy of", async () => {

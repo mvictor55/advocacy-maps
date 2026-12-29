@@ -171,7 +171,10 @@ export const NewsfeedBillChangeCardBody = ({
   timestamp?: string
 }) => {
   const { t } = useTranslation("common")
-  const { kind, newBillId, newBillTitle } = news
+  const { kind, newBillId, newBillTitle, aliveAs } = news
+  const [before, after] = t("newsfeed.bill_change.alive", {
+    bill: "|"
+  }).split("|")
   const newBill = newBillId ? formatBillId(newBillId) : ""
   return (
     <CardBootstrap.Body className="p-2">
@@ -181,6 +184,15 @@ export const NewsfeedBillChangeCardBody = ({
       <CardBootstrap.Text className="mb-2">
         {t(BILL_CHANGE_SAYS[kind], { newBill })}
       </CardBootstrap.Text>
+      {aliveAs && (
+        <CardBootstrap.Text className="mb-2">
+          {before}
+          <Internal href={`/bills/${court}/${aliveAs}`}>
+            {formatBillId(aliveAs)}
+          </Internal>
+          {after}
+        </CardBootstrap.Text>
+      )}
       {newBillId && (
         <>
           <CardBootstrap.Text className="mb-2">

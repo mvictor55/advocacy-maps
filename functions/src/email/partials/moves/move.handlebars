@@ -26,7 +26,7 @@
       {{#each this.bills}}
         <div>
           <a href="https://mapletestimony.org/bills/{{this.billCourt}}/{{this.billId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">{{this.billId}}</a>
-          {{this.billName}}
+          {{this.billName}}{{#if this.alive}}<span style="font-weight: 600">. {{this.alive}}</span>{{/if}}
         </div>
       {{/each}}
       {{#if this.moreBills}}

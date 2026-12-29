@@ -5,11 +5,16 @@ import { isIssue, issueOf } from "../getStarted/issues"
 import { CatalogHearing, issueHolds, listIssueMenu } from "./catalog"
 import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
-import { listProposals, Proposal } from "./proposals"
-import type { Petition } from "../../functions/src/shared"
+import { heardIn, listProposals, Proposal } from "./proposals"
+import {
+  AsideNumber,
+  Petition,
+  proposalStands,
+  SetAside
+} from "../../functions/src/shared"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { addBallotRecords, petitionOf } from "./petition"
-import { Stage, StageAction, stageOf } from "./stage"
+import type { Stage } from "./stage"
 import { asPetition } from "./standing"
 import {
   listTestimony,
@@ -38,8 +43,13 @@ export type ThreadView = {
   /** Bill numbers the thread moved to that were not on the agenda. */
   later: IssueBill[]
   links: ThreadLink[]
-  /** The furthest stage any of the thread's bills reached (stage.ts). */
+  /** The furthest stage any of the thread's bills reached that is not set
+   * aside (functions/src/shared/stands.ts). */
   stage: Stage
+  /** How it was set aside, where every number it has was. */
+  end: SetAside | null
+  /** The numbers of it that were set aside, and how. */
+  aside: AsideNumber[]
   /** Where it stands with the voters, for an initiative petition
    * (petition.ts); null for any other. */
   petition?: Petition | null
@@ -280,25 +290,26 @@ export async function readAgenda(
     as ? withListed(thread, as, bills) : thread
   )
 
-  const historyOf = (id: string): StageAction[] =>
-    (billOf(id)?.history ?? []).map(h => ({
-      branch: h.Branch,
-      action: h.Action
-    }))
   const startsAt = doc.startsAt?.toMillis() ?? 0
   const held = startsAt > 0 && startsAt < Date.now()
 
   const threadView = (thread: Thread, filed: TestimonyRecord[]): ThreadView => {
     const ids = [...thread.heard, ...thread.later]
     const petition = petitionOf(bills.get(thread.carriedBy))
+    const { stage, end, aside } = proposalStands(
+      ids,
+      bills,
+      heardIn(thread.heard, bills, held)
+    )
     return {
       id: thread.heard[0],
       carriedBy: view(thread.carriedBy),
       heard: thread.heard.map(view),
       later: thread.later.map(view),
       links: thread.links,
-      stage: asPetition(petition, stageOf(ids.map(historyOf), held), null)
-        .stage,
+      stage: asPetition(petition, stage, null).stage,
+      end,
+      aside,
       petition,
       testimony: rollUp(filed.filter(t => ids.includes(t.billId))),
       testimonyCount: ids.reduce(

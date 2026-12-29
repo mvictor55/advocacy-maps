@@ -1,7 +1,6 @@
 import {
   followLineage,
-  reportsOn,
-  sendsOn,
+  proposalStands,
   ThreadBill,
   ThreadLink
 } from "../../functions/src/shared"
@@ -48,7 +47,8 @@ export type Thread = {
    * order the record leads to them. */
   later: string[]
   /** The bill that carries the thread now: one no action sends on to
-   * another, and of those the one acted on most recently. */
+   * another and, of those, the furthest along that is not set aside
+   * (functions/src/shared/stands.ts). */
   carriedBy: string
   links: ThreadLink[]
 }
@@ -112,26 +112,11 @@ export function deriveThreads(
   }
   for (const link of links) threads.get(find(link.from))!.links.push(link)
 
-  for (const thread of threads.values()) {
-    const members = [...thread.heard, ...thread.later]
-    const inThread = new Set(members)
-    const sentOn = new Set(
-      thread.links
-        .filter(
-          l => l.kind === "lineage" && sendsOn(l.action) && inThread.has(l.to)
-        )
-        .map(l => l.from)
-    )
-    // A conference committee's report carries the bill it settles.
-    for (const link of thread.links)
-      if (link.kind === "lineage" && reportsOn(link.action)) sentOn.add(link.to)
-    const ends = members.filter(id => !sentOn.has(id))
-    const date = (id: string) => bills.get(id)?.lastDate ?? ""
-    // The latest date wins; among equals, the bill the record reached last.
-    thread.carriedBy = (ends.length > 0 ? ends : members).reduce((a, b) =>
-      date(b) >= date(a) ? b : a
-    )
-  }
+  for (const thread of threads.values())
+    thread.carriedBy = proposalStands(
+      [...thread.heard, ...thread.later],
+      bills
+    ).carriedBy
 
   return [...threads.values()].filter(t => t.heard.length > 0)
 }

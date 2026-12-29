@@ -26,6 +26,8 @@
     "committee": "{{stage}} ({{committee}})",
     "passedBy": "Passed the {{chamber}}",
     "continuesAs": "Continues as {{bill}}",
+    "aliveAs": "Still alive as {{bill}}",
+    "wentOnAs": "Went further as {{bill}}",
     "secondCommittee": "$t(billStatus:stage.secondCommittee): {{committee}}",
     "conferenceSince": "$t(billStatus:stage.conference) since {{date}}",
     "sentBackAmended": "$t(billStatus:stage.sentBack) with an amendment",

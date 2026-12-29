@@ -1,6 +1,13 @@
 import { chunk } from "lodash"
 import { app } from "../firebase"
 import { addBallotRecords } from "./petition"
+import {
+  aliveAs,
+  filedTitleKey,
+  lastDone,
+  setAsideBy,
+  titleSpellings
+} from "../../functions/src/shared"
 import { ThreadBill, unknownRefs } from "./threads"
 
 /**
@@ -287,4 +294,122 @@ export async function readWithLater(
       known.set(id, bill)
   }
   return known
+}
+
+/** The most values the API's IN takes, in whole titles. */
+const TITLES_AT_ONCE = 10
+
+/** The bills of a session filed under any of some titles. */
+export async function readFiledAs(court: number, titles: string[]) {
+  const found = await Promise.all(
+    chunk(Array.from(new Set(titles)), TITLES_AT_ONCE).map(some =>
+      queryBills(court, {
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "content.Title" },
+            op: "IN",
+            value: {
+              arrayValue: {
+                values: some
+                  .flatMap(titleSpellings)
+                  .map(stringValue => ({ stringValue }))
+              }
+            }
+          }
+        },
+        limit: MAX_TITLED * some.length
+      })
+    )
+  )
+  return new Map(found.flatMap(bills => [...bills]))
+}
+
+/** Documents by path with some of their fields. */
+async function readFields(paths: string[], fieldPaths: string[]) {
+  const { url, path } = database()
+  const answers = await Promise.all(
+    chunk(Array.from(new Set(paths)), BATCH).map(async batch => {
+      const res = await fetch(`${url}:batchGet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          documents: batch.map(each => `${path}/${each}`),
+          mask: { fieldPaths }
+        })
+      })
+      if (!res.ok) throw Error(`Reading documents: ${res.status}`)
+      return (await res.json()) as Read[]
+    })
+  )
+  return answers.flat().flatMap(({ found }) => (found ? [found] : []))
+}
+
+/** The hearings some bills were at, by the ids on their records. */
+const readHearingIds = async (court: number, ids: string[]) =>
+  (
+    await readFields(
+      ids.map(id => `generalCourts/${court}/bills/${id}`),
+      ["hearingIds"]
+    )
+  ).flatMap(doc =>
+    (doc.fields?.hearingIds?.arrayValue?.values ?? []).flatMap(
+      value => value.stringValue ?? []
+    )
+  )
+
+/** The bills on some hearings' agendas, with their titles there. */
+const readAgendas = async (court: number, hearings: string[]) =>
+  (
+    await readFields(
+      hearings.map(id => `events/${id}`),
+      ["content.HearingAgendas"]
+    )
+  ).flatMap(doc =>
+    (
+      doc.fields?.content?.mapValue?.fields?.HearingAgendas?.arrayValue
+        ?.values ?? []
+    )
+      .flatMap(
+        agenda =>
+          agenda.mapValue?.fields?.DocumentsInAgenda?.arrayValue?.values ?? []
+      )
+      .flatMap(value => {
+        const bill = value.mapValue?.fields
+        const id = bill?.BillNumber?.stringValue?.trim()
+        const of = Number(bill?.GeneralCourtNumber?.integerValue)
+        return id && of === court
+          ? [{ id, title: bill?.Title?.stringValue ?? "" }]
+          : []
+      })
+  )
+
+/**
+ * Of some bills, those that were set aside while their proposal goes on under
+ * another number, each with that number (functions/src/shared/aliveAs.ts).
+ * `bills` are the ones asked about, as far as the page has read them.
+ */
+export async function readAliveAs(
+  court: number,
+  bills: { id: string; title: string; actions: string[] }[]
+): Promise<Map<string, string>> {
+  const aside = bills.filter(
+    ({ title, actions }) => title && setAsideBy(lastDone(actions))
+  )
+  if (aside.length === 0) return new Map()
+  const ids = aside.map(bill => bill.id)
+  const [titled, own] = await Promise.all([
+    readFiledAs(
+      court,
+      aside.map(bill => bill.title.trim())
+    ),
+    readHearingIds(court, ids).then(hearings => readAgendas(court, hearings))
+  ])
+  // The House and Senate can write one title differently. The agendas of the
+  // hearings these bills were at have both.
+  const keys = new Set(aside.map(bill => filedTitleKey(bill.title)))
+  const together = own.flatMap(({ id, title }) =>
+    keys.has(filedTitleKey(title)) && !titled.has(id) ? [id] : []
+  )
+  const known = await readWithLater(court, [...ids, ...together], titled)
+  return aliveAs(ids, known)
 }

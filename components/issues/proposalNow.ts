@@ -1,3 +1,4 @@
+import { partition } from "lodash"
 import { loadDoc } from "../db/common"
 import type { ThreadRef } from "../shared/FollowingQueries"
 import { agendaBills } from "./grouping"
@@ -44,12 +45,16 @@ const ownStage = (bill: ThreadBill | undefined): Stage =>
  * Whether the proposal has left the bill behind. A number the proposal moved
  * to always counts. Two bills heard under one title, a House bill and its
  * Senate companion, are both the proposal until one of them gets further, so
- * the other counts only once it has. A bill that became law is where its
+ * the other counts only once it has, or once this one was set aside. A bill that became law is where its
  * proposal ended, whatever was filed after it. A number MAPLE has no copy of
  * has no page to send a reader to.
  */
 export function movedOn(
-  { billId: carrier, numbers }: Pick<Proposal, "billId" | "numbers">,
+  {
+    billId: carrier,
+    numbers,
+    aside = []
+  }: Pick<Proposal, "billId" | "numbers" | "aside">,
   asked: string,
   heard: readonly string[],
   bills: Map<string, ThreadBill>
@@ -57,6 +62,8 @@ export function movedOn(
   if (carrier === asked || !numbers.includes(asked)) return false
   const own = ownStage(bills.get(asked))
   if (own === "law") return false
+  // Set aside, and its proposal is not.
+  if (aside.some(({ id }) => id === asked)) return bills.has(carrier)
   if (!heard.includes(carrier)) return bills.has(carrier)
   return STAGES.indexOf(ownStage(bills.get(carrier))) > STAGES.indexOf(own)
 }
@@ -77,7 +84,7 @@ export async function readProposalNow(
   const billIds = agendaBills(doc?.content?.HearingAgendas).map(b => b.id)
   if (billIds.length === 0) return null
   const bills = await readWithLater(court, billIds)
-  const find = (inCommittee: string[] = []) =>
+  const find = (inCommittee: string[] = [], elsewhere: string[] = []) =>
     listProposals(
       [
         {
@@ -90,7 +97,7 @@ export async function readProposalNow(
         }
       ],
       bills,
-      { inCommittee }
+      { inCommittee, elsewhere }
     ).find(p => p.numbers.includes(asked))
   let proposal = find()
   if (!proposal) return null
@@ -98,12 +105,21 @@ export async function readProposalNow(
   const titled = await readTitled(court, proposal.title).catch(
     () => new Map<string, ThreadBill>()
   )
-  const unheard = [...titled.values()].filter(
-    bill => !bills.has(bill.id) && !wasHeard(bill.actions)
-  )
-  if (unheard.length > 0) {
-    unheard.forEach(bill => bills.set(bill.id, bill))
-    proposal = find(unheard.map(bill => bill.id)) ?? proposal
+  const others = [...titled.values()].filter(bill => !bills.has(bill.id))
+  if (others.length > 0) {
+    // A companion heard on another day has its own later numbers.
+    const known = await readWithLater(
+      court,
+      [],
+      new Map([...bills, ...others.map(bill => [bill.id, bill] as const)])
+    )
+    known.forEach((bill, id) => bills.set(id, bill))
+    const [unheard, heard] = partition(others, b => !wasHeard(b.actions))
+    proposal =
+      find(
+        unheard.map(b => b.id),
+        heard.map(b => b.id)
+      ) ?? proposal
   }
   const { id, billId, title, numbers, stage, end, last } = proposal
   return {

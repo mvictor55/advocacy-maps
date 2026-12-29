@@ -23,6 +23,7 @@ import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
 import { compareHref, partHref, threadHref } from "./address"
 import { useFlags } from "../featureFlags"
+import { fatesOf } from "./fates"
 import { foldMark } from "./foldMark"
 import { FollowThread } from "./FollowThread"
 import { splitTerms } from "./glossary"
@@ -600,6 +601,12 @@ export function ThreadPage({
   const standing = standingOf(thread.stage, end)
   // What did not become law ends with its session.
   const over = sessionOver(issue.court)
+  const fates = fatesOf(t, i18n.language, {
+    aside: thread.aside,
+    carriedBy: carriedBy.id,
+    standing,
+    over
+  })
   const petition = thread.petition ?? null
   const approvalDated = journey.some(step => step.kind === "law")
   // The voters' decision is a later step than any on the bill's own record,
@@ -615,14 +622,24 @@ export function ThreadPage({
     petition !== null &&
     ["rejected", "notOnBallot", "noResult"].includes(petition.standing)
   const dead = over && standing !== "law" && standing !== "petition"
-  const lastDay = journey.reduce(
-    (last, step) => (step.date && step.date > last ? step.date : last),
-    ""
-  )
+  // Where a bill of it was set aside and it was not, the latest step is the
+  // latest on the bill that carries it.
+  const lastDay =
+    (fates.length > 0 &&
+      standing !== "aside" &&
+      carriedBy.latestAction?.date?.slice(0, 10)) ||
+    journey.reduce(
+      (last, step) => (step.date && step.date > last ? step.date : last),
+      ""
+    )
   const latest = lastDay
     ? formatDate(DateTime.fromISO(lastDay), i18n.language, DateTime.DATE_MED)
     : null
   const numbers = heard.length + later.length
+  // Filed under the same title, and not a number it moved to.
+  const alsoFiled = later.filter(({ id }) =>
+    links.every(l => l.kind === "title" || (l.from !== id && l.to !== id))
+  )
   // The picture shows each move from number to number, so the steps leave
   // those out until every step is asked for.
   const drawn = chart !== null && chart.ties.length > 0
@@ -687,6 +704,7 @@ export function ThreadPage({
               !decidedElsewhere &&
               ` · ${t("thread.latest", { date: latest })}`}
           </Standing>
+          {fates.length > 0 && <Line>{fates.join(" ")}</Line>}
           {petition?.standing === "noResult" && (
             <Line>{t(petitionUnknownWords)}</Line>
           )}
@@ -696,7 +714,11 @@ export function ThreadPage({
               bills: billList(heard.map(b => b.id)),
               date: hearingDate
             })}
-            {later.length > 0 &&
+            {alsoFiled.length > 0 &&
+              ` ${t("thread.also_filed", {
+                bills: billList(alsoFiled.map(b => b.id))
+              })}`}
+            {later.length > alsoFiled.length &&
               ` ${t("thread.renumbered", { count: numbers, bill: now })}`}
           </Line>
         </div>

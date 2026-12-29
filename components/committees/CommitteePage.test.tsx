@@ -243,6 +243,21 @@ describe("CommitteePage", () => {
     expect(rows()).toHaveLength(3)
   })
 
+  it("says of a bill sent to study where its proposal is still alive", () => {
+    show({
+      before: [
+        ["H1", "Pond H1", "study", 0, "2026-03-18", 0, "S1"],
+        ["H2", "Pond H2", "study", 0, "2026-03-18"]
+      ]
+    })
+    const rows = part("Bills").getAllByRole("listitem")
+    expect(rows[0]).toHaveTextContent("Sent to study")
+    expect(
+      within(rows[0]).getByRole("link", { name: "Still alive as S.1" })
+    ).toHaveAttribute("href", expect.stringContaining("S1"))
+    expect(rows[1]).not.toHaveTextContent("Still alive")
+  })
+
   it("counts co-signs apart from testimony, and either as something said", () => {
     const row = (id: string, testimony: number, cosigns?: number) =>
       [
@@ -252,7 +267,7 @@ describe("CommitteePage", () => {
         testimony,
         "2026-03-18",
         ...(cosigns ? [cosigns] : [])
-      ] as ListedBill
+      ] as unknown as ListedBill
     show({ before: [row("H1", 3, 7), row("H2", 1, 1), row("H3", 0, 2)] })
     const rows = part("Bills").getAllByRole("listitem")
     expect(rows[0]).toHaveTextContent("3 testimonies on MAPLE, 7 co-signs")

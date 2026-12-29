@@ -23,6 +23,9 @@ export type BillChangeNews = {
    * title where MAPLE had it. */
   newBillId: string | null
   newBillTitle: string | null
+  /** For one that was set aside, the number its proposal is still alive
+   * under; missing or null where it is not. */
+  aliveAs?: string | null
 }
 
 export type BillHistoryUpdateNotification = Notification & {

@@ -1,3 +1,9 @@
+import {
+  areCompanions,
+  filedTitleKey,
+  AsideNumber,
+  proposalStands
+} from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import type { PartId } from "./address"
 import type { IndexedHearing } from "./catalog"
@@ -6,14 +12,7 @@ import { petitionOf } from "./petition"
 import type { SentTo } from "./record"
 import { shortTitle } from "./shortTitle"
 import { Stage, stageOf, STAGES } from "./stage"
-import {
-  asPetition,
-  End,
-  endIn,
-  Standing,
-  STANDINGS,
-  standingOf
-} from "./standing"
+import { asPetition, End, Standing, STANDINGS, standingOf } from "./standing"
 import { deriveThreads, ThreadBill } from "./threads"
 
 /**
@@ -53,9 +52,11 @@ export type Proposal = {
   heardBy?: number[]
   sentTo?: SentTo | null
   stage: Stage
-  /** How it was set aside, where its latest action did that; for an
-   * initiative petition, where it stands with the voters. */
+  /** How it was set aside, where every number of it was; for an initiative
+   * petition, where it stands with the voters. */
   end: End | null
+  /** The numbers of it that were set aside, and how, where others are not. */
+  aside?: AsideNumber[]
   /** Whether it is about one city, town or county (isLocal). */
   local: boolean
   /** The time of its latest recorded action; "" where none is dated. */
@@ -97,6 +98,19 @@ export const wasHeard = (actions: string[], now = Date.now()) =>
     return day !== null && Date.UTC(+day[3], +day[1] - 1, +day[2]) < now
   })
 
+/** Which numbers of a proposal have been heard, for telling a live one that
+ * waits for its hearing from one that has had it: those heard at a hearing
+ * that was held, and those whose own record has a hearing. */
+export const heardIn =
+  (
+    heard: string[],
+    bills: Map<string, ThreadBill>,
+    held: boolean,
+    now = Date.now()
+  ) =>
+  (id: string) =>
+    (held && heard.includes(id)) || wasHeard(bills.get(id)?.actions ?? [], now)
+
 /**
  * The proposals some hearings heard. One heard at two hearings, or drawn
  * from bills at several, is listed once, under the earliest. The furthest
@@ -107,17 +121,22 @@ export const wasHeard = (actions: string[], now = Date.now()) =>
  * until the hearings begin. One that shares its title with a proposal that
  * was heard is a number of that proposal.
  *
- * However its numbers came together, a proposal is as far along as the
- * furthest of them, and one of them that got further than the bill that
- * carried it carries it now.
+ * `elsewhere` holds bills heard where these hearings do not reach, that share
+ * a title with one heard here. They are not listed, and one that is the
+ * companion of a proposal here is a number of it.
+ *
+ * However its numbers came together, a proposal stands where the furthest of
+ * those not set aside stands, and that one carries it
+ * (functions/src/shared/stands.ts).
  */
 export function listProposals(
   hearings: IndexedHearing[],
   bills: Map<string, ThreadBill>,
   {
     now = Date.now(),
-    inCommittee = []
-  }: { now?: number; inCommittee?: string[] } = {}
+    inCommittee = [],
+    elsewhere = []
+  }: { now?: number; inCommittee?: string[]; elsewhere?: string[] } = {}
 ): Proposal[] {
   const history = (id: string) => {
     const bill = bills.get(id)
@@ -125,10 +144,6 @@ export function listProposals(
       action,
       branch: bill?.branches?.[i] ?? ""
     }))
-  }
-  const endOfBill = (id: string) => {
-    const actions = bills.get(id)?.actions ?? []
-    return endIn(actions[actions.length - 1])
   }
   // Bills MAPLE has no copy of are on the agenda all the same, by number.
   const billAt = (id: string): ThreadBill =>
@@ -140,7 +155,10 @@ export function listProposals(
     Array.from(new Set([...numbers, ...more]))
 
   // Where each stands is read at the end, from all its numbers.
-  type Listed = Omit<Proposal, "stage"> & { heard: Set<string>; held: boolean }
+  type Listed = Omit<Proposal, "stage" | "end" | "aside" | "local" | "last"> & {
+    heard: Set<string>
+    held: boolean
+  }
   const byCarrier = new Map<string, Listed>()
   for (const hearing of [...hearings].sort(
     (a, b) => a.startsAt - b.startsAt || a.id - b.id
@@ -164,7 +182,6 @@ export function listProposals(
         carrier.title ||
         thread.heard.map(id => billAt(id).title).find(Boolean) ||
         ""
-      const ends = new Set(thread.heard.map(endOfBill))
       byCarrier.set(thread.carriedBy, {
         id: thread.heard[0],
         hearingId: hearing.id,
@@ -174,18 +191,24 @@ export function listProposals(
         numbers,
         heardCount: 0,
         hearings: [hearing.id],
-        end:
-          endOfBill(thread.carriedBy) ??
-          (ends.size === 1 ? [...ends][0] : null),
         held: hearing.startsAt < now,
-        local:
-          isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
-        last: carrier.lastDate ?? "",
         testimony: 0,
         cosigns: 0,
         heard: new Set(thread.heard)
       })
     }
+  }
+
+  const startOf = ({ hearingId }: Listed) =>
+    hearings.find(h => h.id === hearingId)?.startsAt ?? 0
+  const merge = (whole: Listed, part: Listed) => {
+    whole.numbers = joined(whole.numbers, part.numbers)
+    part.heard.forEach(id => whole.heard.add(id))
+    whole.held ||= part.held
+    whole.hearings = hearings
+      .filter(h => [...whole.hearings, ...part.hearings].includes(h.id))
+      .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
+      .map(h => h.id)
   }
 
   // Bills heard apart from the rest of their proposal make one of their own
@@ -210,13 +233,50 @@ export function listProposals(
     )?.[1]
     if (!whole) continue
     byCarrier.delete(carrier)
-    whole.numbers = joined(whole.numbers, part.numbers)
-    part.heard.forEach(id => whole.heard.add(id))
-    whole.held ||= part.held
-    whole.hearings = hearings
-      .filter(h => [...whole.hearings, ...part.hearings].includes(h.id))
-      .sort((a, b) => a.startsAt - b.startsAt || a.id - b.id)
-      .map(h => h.id)
+    merge(whole, part)
+  }
+
+  // A House bill and its Senate companion heard on different days
+  // (functions/src/shared/companions.ts).
+  const underTitle = new Map<string, Map<string, ThreadBill[]>>()
+  for (const [carrier, { numbers }] of byCarrier)
+    for (const id of numbers) {
+      const bill = billAt(id)
+      const key = filedTitleKey(bill.title)
+      if (!key) continue
+      const parts = underTitle.get(key) ?? new Map<string, ThreadBill[]>()
+      parts.set(carrier, [...(parts.get(carrier) ?? []), bill])
+      underTitle.set(key, parts)
+    }
+  for (const parts of underTitle.values()) {
+    if (!areCompanions([...parts.values()])) continue
+    const [first, second] = [...parts.keys()]
+      .map(id => byCarrier.get(id))
+      .sort((a, b) => (a && b ? startOf(a) - startOf(b) : 0))
+    // Either can be part of another by now.
+    if (first && second) {
+      merge(first, second)
+      byCarrier.forEach((part, id) => part === second && byCarrier.delete(id))
+    }
+  }
+
+  for (const thread of deriveThreads(elsewhere.map(billAt), others)) {
+    const companion = [...byCarrier.values()].find(({ numbers }) => {
+      const pairs = thread.heard.flatMap(id => {
+        const key = filedTitleKey(billAt(id).title)
+        const same = (ids: string[]) =>
+          ids.map(billAt).filter(b => filedTitleKey(b.title) === key)
+        return key ? [[same(numbers), same(thread.heard)]] : []
+      })
+      return pairs.some(
+        pair => pair.every(side => side.length > 0) && areCompanions(pair)
+      )
+    })
+    if (companion)
+      companion.numbers = joined(companion.numbers, [
+        ...thread.heard,
+        ...thread.later
+      ])
   }
 
   const listedAs = new Map<string, string>()
@@ -236,12 +296,6 @@ export function listProposals(
     const listed = same === undefined ? undefined : byCarrier.get(same)
     const carrier = billAt(thread.carriedBy)
     if (listed) {
-      if (furthest(numbers) > furthest(listed.numbers)) {
-        listed.billId = carrier.id
-        listed.title = carrier.title || listed.title
-        listed.end = endOfBill(carrier.id)
-        listed.last = carrier.lastDate ?? ""
-      }
       listed.numbers = joined(listed.numbers, numbers)
       continue
     }
@@ -254,10 +308,7 @@ export function listProposals(
       numbers,
       heardCount: 0,
       hearings: [],
-      end: endOfBill(thread.carriedBy),
       held: thread.heard.some(id => wasHeard(billAt(id).actions, now)),
-      local: isLocal(carrier) || thread.heard.every(id => isLocal(billAt(id))),
-      last: carrier.lastDate ?? "",
       testimony: 0,
       cosigns: 0,
       heard: new Set(thread.heard)
@@ -265,7 +316,19 @@ export function listProposals(
   }
 
   return [...byCarrier.values()]
-    .map(({ heard, held, ...proposal }): Proposal => {
+    .map(({ heard, held, ...listed }): Proposal => {
+      // Read from all its numbers, however they came together.
+      const { carriedBy, stage, end, live, aside } = proposalStands(
+        listed.numbers,
+        bills,
+        heardIn([...heard], bills, held, now)
+      )
+      const carrier = billAt(carriedBy)
+      const proposal = {
+        ...listed,
+        billId: carriedBy,
+        title: carrier.title || listed.title
+      }
       const seen: string[] = []
       const heardAs = [...heard].flatMap(id => {
         const { title } = billAt(id)
@@ -276,11 +339,10 @@ export function listProposals(
       })
       return {
         ...proposal,
-        ...asPetition(
-          petitionOf(billAt(proposal.billId), now),
-          stageOf(proposal.numbers.map(history), held),
-          proposal.end
-        ),
+        ...asPetition(petitionOf(carrier, now), stage, end),
+        ...(live.length > 0 && aside.length > 0 && { aside }),
+        local: isLocal(carrier) || [...heard].every(id => isLocal(billAt(id))),
+        last: carrier.lastDate ?? "",
         heardAs,
         heardCount: heard.size,
         testimony: proposal.numbers.reduce(

@@ -1,4 +1,5 @@
 import {
+  aliveAsWords,
   GroupRecord,
   groupName,
   groupPath,
@@ -105,7 +106,10 @@ function stepsOf(moves: BillMove[]): MovedStep[] {
         bills: sorted.slice(0, BILLS_SHOWN).map(move => ({
           billId: move.billId,
           billCourt: move.court,
-          billName: move.header
+          billName: move.header,
+          ...(move.billChange?.aliveAs && {
+            alive: aliveAsWords(move.billChange.aliveAs)
+          })
         })),
         moreBills: Math.max(0, same.length - BILLS_SHOWN)
       }

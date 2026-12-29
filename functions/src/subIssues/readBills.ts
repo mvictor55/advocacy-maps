@@ -23,11 +23,17 @@ const readBills = async (court: number, ids: string[]) => {
     )
     docs.forEach((doc, i) => {
       if (!doc.exists) return
-      const history = (doc.get("history") ?? []) as { Action?: string }[]
+      const history = (doc.get("history") ?? []) as {
+        Action?: string
+        Branch?: string
+        Date?: string | null
+      }[]
       bills.set(group[i], {
         id: group[i],
         title: String(doc.get("content.Title") ?? "").trim(),
-        actions: history.map(line => line.Action ?? "")
+        actions: history.map(line => line.Action ?? ""),
+        branches: history.map(line => line.Branch ?? ""),
+        lastDate: history[history.length - 1]?.Date ?? null
       })
     })
   }

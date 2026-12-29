@@ -4,24 +4,26 @@ import {
   Petition,
   PETITION_STANDINGS,
   PETITION_STATES,
-  PetitionStanding
+  PetitionStanding,
+  SET_ASIDE,
+  SetAside
 } from "functions/src/shared"
 import {
   wentToConferenceWords,
   stageWords,
   waitingWords
 } from "../bill/statusWords"
-import { Outcome, readAction } from "./outcome"
 import { Stage, STAGES } from "./stage"
 
 /**
  * Where a proposal stands now, in plain groups a reader can filter by.
  *
- * It is read from the same two things the pages already show: the furthest
- * step any of the proposal's bill numbers reached (stage.ts), and what the
- * latest action on the bill that carries it says (outcome.ts). A proposal
- * that a committee reported and another committee later sent to study is set
- * aside: it got a report, but that is not where it stands.
+ * It is read from every bill number the proposal has
+ * (functions/src/shared/stands.ts): the furthest step any number that is not
+ * set aside reached, and whether all of them are. A proposal that a committee
+ * reported and another committee later sent to study is set aside: it got a
+ * report, but that is not where it stands. One whose House bill went to study
+ * while its Senate bill goes on is not.
  *
  * - law: it became law.
  * - passed: at least one chamber passed it.
@@ -31,36 +33,25 @@ import { Stage, STAGES } from "./stage"
  *   voters are still to decide or whose result MAPLE does not have. It is not
  *   waiting on a committee, and neither law nor set aside as far as the
  *   record says.
- * - aside: sent to study, a committee recommended against it, or it was
- *   placed on file. For a petition: voters rejected it, or it did not go on
+ * - aside: every number it has was sent to study, recommended against by a
+ *   committee or placed on file. For a petition: voters rejected it, or it did not go on
  *   the ballot.
  */
 export const STANDINGS = BILL_GROUPS
 export type Standing = (typeof STANDINGS)[number]
 
 /** How a proposal was set aside, where it was. */
-export const ENDS = ["study", "adverse", "onFile"] as const
+export const ENDS = SET_ASIDE
 /** Or, for an initiative petition, where it stands with the voters. That is
  * read in place of its bill's last line: "Placed on file" does not end a
  * petition (functions/src/shared/initiativePetition.ts). */
-export type End = (typeof ENDS)[number] | PetitionStanding
+export type End = SetAside | PetitionStanding
 
 /** Whether a proposal is an initiative petition, by its end. */
 export const isPetition = (end: Stage | End | null): end is PetitionStanding =>
   (PETITION_STANDINGS as readonly (Stage | End | null)[]).includes(end)
 
-/** A bill placed on file is done for the session, as its own page says. */
-const ON_FILE = /^placed on file/i
-
 const rank = (stage: Stage) => STAGES.indexOf(stage)
-
-/** How a bill's latest action set it aside, or null where it did not. */
-export const endIn = (latestAction: string | null | undefined): End | null => {
-  const action = (latestAction ?? "").trim()
-  const { outcome } = readAction(action)
-  if (outcome === "study" || outcome === "adverse") return outcome
-  return ON_FILE.test(action) ? "onFile" : null
-}
 
 /** A proposal's stage and end, as an initiative petition's are where the bill
  * that carries it is one. */
@@ -76,17 +67,14 @@ export const asPetition = (
       }
     : { stage, end }
 
-/**
- * `end` is how the proposal was set aside, if it was. It counts only until a
- * chamber passes the proposal: a companion bill left in study does not undo
- * a vote on the one that carries it.
- */
+/** `end` is how the proposal was set aside: none where any number of it is
+ * not, so it holds whatever step the proposal had reached. */
 export function standingOf(stage: Stage, end: End | null): Standing {
   if (stage === "law") return "law"
   if (end === "rejected" || end === "notOnBallot") return "aside"
   if (end === "toVoters" || end === "noResult") return "petition"
-  if (rank(stage) >= rank("passedOne")) return "passed"
   if (end && !isPetition(end)) return "aside"
+  if (rank(stage) >= rank("passedOne")) return "passed"
   return stage === "reported" ? "advanced" : "waiting"
 }
 
@@ -115,32 +103,8 @@ export const statusWords = (stage: Stage, end: End | null, over: boolean) => {
   return stageWords(ISSUE_STAGES[key])
 }
 
-/** How a thread was set aside: by the latest action on the bill that carries
- * it or, where that says nothing, on every bill heard. The lists read it the
- * same way from the bills' histories (proposals.ts). */
-export function endOf(thread: {
-  carriedBy: EndedBill
-  heard: EndedBill[]
+/** How a thread was set aside, where it was, or where a petition stands. */
+export const endOf = (thread: {
+  end: SetAside | null
   petition?: Petition | null
-}): End | null {
-  if (thread.petition) return thread.petition.standing
-  for (const end of ENDS)
-    if (
-      endOfBill(thread.carriedBy) === end ||
-      thread.heard.every(bill => endOfBill(bill) === end)
-    )
-      return end
-  return null
-}
-
-/** A bill with what its latest action says of it (outcome.ts), and the
- * action itself where the page has it. */
-type EndedBill = {
-  outcome: Outcome | null
-  latestAction?: { action: string } | null
-}
-
-const endOfBill = ({ outcome, latestAction }: EndedBill): End | null =>
-  outcome === "study" || outcome === "adverse"
-    ? outcome
-    : endIn(latestAction?.action)
+}): End | null => thread.petition?.standing ?? thread.end

@@ -18,6 +18,7 @@ import { MemberContent } from "components/db"
 import { formatBillId } from "components/formatting"
 import { useAsync } from "react-async-hook"
 import { BillStanding } from "components/LegislatorProfile/BillStanding"
+import { readAliveAs } from "components/issues/histories"
 import { loadBills } from "components/LegislatorProfile/data/loadBills"
 
 const StandingNote = styled.p`
@@ -48,6 +49,23 @@ export const RecentBills = ({
       k ? loadBills(c, k.split(",")).catch(() => []) : Promise.resolve([]),
     [court, ids]
   )
+  // A bill set aside whose companion was not is not the end of the proposal.
+  const alive = useAsync(
+    (c: number, read: typeof histories.result) =>
+      readAliveAs(
+        c,
+        (read ?? []).map(({ id, content, history }) => ({
+          id,
+          title: content.Title,
+          actions: (history ?? []).map(h => h.Action)
+        }))
+      ).catch(() => new Map<string, string>()),
+    [court, histories.result]
+  ).result
+  const aliveOf = (id: string) => {
+    const under = alive?.get(id)
+    return under ? { court, id: under } : undefined
+  }
   const withHistory = new Map((histories.result ?? []).map(b => [b.id, b]))
 
   return (
@@ -88,7 +106,10 @@ export const RecentBills = ({
                 </StyledSubsectionTableColumnData>
                 <StyledSubsectionTableColumnData>
                   {withHistory.has(bill.id) && (
-                    <BillStanding bill={withHistory.get(bill.id)!} />
+                    <BillStanding
+                      bill={withHistory.get(bill.id)!}
+                      alive={aliveOf(bill.id)}
+                    />
                   )}
                 </StyledSubsectionTableColumnData>
                 <StyledSubsectionTableColumnData>

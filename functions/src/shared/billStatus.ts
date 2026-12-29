@@ -324,11 +324,16 @@ export const STATUS_WORDS: Record<BillStatusKey, string> = {
 export const NAMED_STATUS_WORDS = {
   passedBy: "Passed the {{chamber}}",
   continuesAs: "Continues as {{bill}}",
+  aliveAs: "Still alive as {{bill}}",
   petitionOnFile: "Not enacted by the Legislature; can still go to the voters"
 }
 
 /** H4746 as the site writes it: H.4746. */
 const dotted = (bill: string) => bill.replace(/^(\D+)(\d+)$/, "$1.$2")
+
+/** "Still alive as S.1999", for an email that tells of a bill set aside. */
+export const aliveAsWords = (bill: string) =>
+  NAMED_STATUS_WORDS.aliveAs.replace("{{bill}}", dotted(bill))
 
 /** A step in the one set of words, for an email. */
 export function stepWords({ key, chamber, bill, petition }: StepRead): string {

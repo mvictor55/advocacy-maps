@@ -8,6 +8,7 @@ import type { CommitteeRecommendation } from "../hearing/hearing"
 import { formatBillId } from "../formatting"
 import { query } from "../getStarted/hearings"
 import { HearingRecord, issueOfCommittee, toIndexed } from "../issues/catalog"
+import { readAliveAs } from "../issues/histories"
 import { namesOfHearing } from "../issues/hearingNames"
 import { shortTitle } from "../issues/shortTitle"
 import type { IssueKey } from "../getStarted/issues"
@@ -297,7 +298,9 @@ export type ListedBill = [
   /** The day of its latest action, "2026-03-18"; "" where it has none. */
   latest: string,
   /** How many have put their name to someone's testimony, where any have. */
-  cosigns?: number
+  cosigns?: number,
+  /** For one that was set aside, the number its proposal goes on under. */
+  aliveAs?: string
 ]
 
 /** A title this long is one that lists all a bill does. */
@@ -326,7 +329,8 @@ async function ballotRecordsFor(court: number, bills: BillRecord[]) {
 /** Bills as the lists show them, the latest action first. */
 export const toListed = (
   bills: BillRecord[],
-  ballots?: BallotRecords
+  ballots?: BallotRecords,
+  alive: Map<string, string> = new Map()
 ): ListedBill[] =>
   bills
     .map(
@@ -341,7 +345,11 @@ export const toListed = (
         }),
         bill.testimonyCount ?? 0,
         latestOf(bill),
-        ...((bill.cosignCount ? [bill.cosignCount] : []) as [number?])
+        ...((alive.has(bill.id)
+          ? [bill.cosignCount ?? 0, alive.get(bill.id)]
+          : bill.cosignCount
+          ? [bill.cosignCount]
+          : []) as [number?, string?])
       ]
     )
     .sort(
@@ -565,7 +573,18 @@ export async function loadCommittee(
   ])
   const name = tidy(record.content.FullName) || code
   const { before, out } = sortBills(name, record, own, [...unsure, ...reported])
-  const ballots = await ballotRecordsFor(court, [...before, ...out])
+  const [ballots, alive] = await Promise.all([
+    ballotRecordsFor(court, [...before, ...out]),
+    // Unread, a bill is told of by its own status alone.
+    readAliveAs(
+      court,
+      [...before, ...out].map(({ id, content, history }) => ({
+        id,
+        title: content?.Title ?? "",
+        actions: (history ?? []).map(h => h.Action)
+      }))
+    ).catch(() => new Map<string, string>())
+  ])
   const names = new Map(
     [...(index?.senators ?? []), ...(index?.representatives ?? [])].map(m => [
       m.MemberCode,
@@ -583,8 +602,8 @@ export async function loadCommittee(
     issue: issueOfCommittee(code),
     readAt: record.fetchedAt,
     people: peopleOf(record, index),
-    before: toListed(before, ballots),
-    out: toListed(out, ballots),
+    before: toListed(before, ballots, alive),
+    out: toListed(out, ballots, alive),
     votes: votesOf(code, out, member => names.get(member) ?? member),
     hearings
   }

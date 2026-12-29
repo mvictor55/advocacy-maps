@@ -15,7 +15,7 @@ import { maple } from "../links"
 import { getHearing, hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
-import { readInCommittee, readWithLater } from "./histories"
+import { readInCommittee, readFiledAs, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
 import { RecordHearings, withRecord } from "./record"
@@ -415,11 +415,37 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
   const waiting = [...homes].flatMap(([id, home]) =>
     home === key && !here.has(id) && !inCommittee.has(id) ? [id] : []
   )
-  const bills = await readWithLater(
+  const read = await readWithLater(
     court,
     [...here, ...waiting],
     inCommittee
   ).catch(() => undefined)
+  // A bill sorted under another issue is listed here for its hearing. Its
+  // companion can have been heard at that issue's.
+  const titled = read
+    ? await readFiledAs(
+        court,
+        [...here].flatMap(id =>
+          homes.get(id) !== undefined && homes.get(id) !== key
+            ? read.get(id)?.title || []
+            : []
+        )
+      ).catch(() => new Map<string, ThreadBill>())
+    : new Map<string, ThreadBill>()
+  const companions = [...titled.keys()].filter(
+    id => !read?.has(id) && elsewhere.has(id)
+  )
+  const bills =
+    read && companions.length > 0
+      ? await readWithLater(
+          court,
+          [],
+          new Map([
+            ...read,
+            ...companions.map(id => [id, titled.get(id)!] as const)
+          ])
+        ).catch(() => read)
+      : read
   const issue = placeHearings(court, held, bills, homes)
     .topics.flatMap(t => t.issues)
     .find(i => i.key === key)!
@@ -428,7 +454,8 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
         inCommittee: [
           ...inCommittee.keys(),
           ...waiting.filter(id => bills.has(id))
-        ]
+        ],
+        elsewhere: companions.filter(id => bills.has(id))
       })
     : null
   if (!goesBySubIssues(court))

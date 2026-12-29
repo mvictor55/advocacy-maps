@@ -262,6 +262,7 @@
       "favorable": "A committee reported this bill favorably, or recommended that it ought to pass, and sent it on.",
       "adverse": "A committee reported this bill adversely, or recommended that it ought not to pass. Bills reported this way rarely go further.",
       "study": "A committee placed this bill in a study order. Bills sent to study rarely advance in the same session.",
+      "alive": "The proposal is still alive under another number: {{bill}}.",
       "record": "The Legislature's record says: “{{action}}”",
       "next_open": "Testimony on {{bill}} stays there. You can read {{newBill}}, and testify on it too.",
       "next": "Testimony on {{bill}} stays there. You can read {{newBill}}."

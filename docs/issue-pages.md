@@ -181,9 +181,15 @@ An issue's page and a part's page show the same list with the same tools
 
 - **Where they stand** (`standing.ts`): became law, passed a chamber, advanced
   by a committee, no decision yet, set aside. The counts are the filter. It is
-  read from the furthest step a thread reached (`stage.ts`) and from the latest
-  action on the bill that carries it (`outcome.ts`). A proposal one committee
-  reported and another sent to study is set aside; one a chamber passed is not.
+  read from every bill number the proposal has, by one rule the whole site and
+  the emails share (`functions/src/shared/stands.ts`). A number is set aside
+  where its latest action set it aside, or where it was replaced by one that
+  is. A proposal is set aside only when all its numbers are. Any other stands
+  where its furthest live number stands, and that number gives the status, the
+  latest action and the testimony button. Its page says what became of the
+  rest (`fates.ts`): "H.3121 was sent to study. S.1999 is still alive." Where a
+  bill is shown by itself, on a committee's or a legislator's page or in the
+  newsfeed, it says "Still alive as S.1999" (`functions/src/shared/aliveAs.ts`).
   A sixth count shows only in a list that needs it: an initiative petition the
   Legislature is done with and whose result is not known (below).
 - **Statewide, or one city or town.** Home rule petitions pass far more often
@@ -316,8 +322,14 @@ record leads from one to the other, where the second got further. A thread is
 shown as far along as the furthest of all its bill numbers
 (`conferenceReports.test.ts` holds five laws of 2026 to that). A thread has no
 name of its own; it shows the title of the bill that carries it now, which is
-the bill no action sends on to another and, of those, the one acted on most
-recently. The page lists the reason for every link.
+the bill no action sends on to another and, of those not set aside, the one
+that got furthest. The page lists the reason for every link.
+
+A House bill and its Senate companion are often heard on different days. Under
+one title they are one proposal all the same
+(`functions/src/shared/companions.ts`). Of 98 such pairs in 2025-2026, three
+have texts that do different things, and are listed there as apart. Two House
+bills under one title, heard apart, stay two proposals.
 
 What is left out on purpose:
 
@@ -372,7 +384,8 @@ Two things help a reader see where they are and how much is there.
   reached at least each step: advanced by a committee, passed one chamber,
   passed both, became law (`progress.ts`, `HowFar.tsx`). A bill counts for a
   step where any bill number its own lineage leads to reached it. Bills sent to
-  study are counted beside the steps, since that ends a bill. The steps are
+  study are counted beside the steps, since that ends a bill, unless their
+  proposal is still alive under another number. The steps are
   read as `stage.ts` reads them, so the counts can run low, never high.
 
 ### A thread's page

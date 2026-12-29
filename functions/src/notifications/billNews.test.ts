@@ -7,23 +7,30 @@ const mockStore = new Map<string, any>()
 jest.mock("../firebase", () => {
   const ref = (path: string) => ({
     path,
+    get: async () => snap(path),
     update: async (data: any) =>
       mockStore.set(path, { ...mockStore.get(path), ...data })
   })
   const snap = (path: string) => ({
     id: path.split("/").pop(),
     exists: mockStore.has(path),
-    data: () => mockStore.get(path)
+    data: () => mockStore.get(path),
+    get: (field: string) =>
+      field.split(".").reduce((at, name) => at?.[name], mockStore.get(path))
   })
   const query = (paths: () => string[]) => {
     const q: any = {
       where: (field: string, op: string, value: any) =>
         query(() =>
           paths().filter(path => {
-            const held = mockStore.get(path)[field]
+            const held = field
+              .split(".")
+              .reduce((at, name) => at?.[name], mockStore.get(path))
             return op === "in" ? value.includes(held) : held === value
           })
         ),
+      select: () => q,
+      limit: () => q,
       get: async () => {
         const docs = paths().map(snap)
         return Object.assign(docs, { docs, empty: docs.length === 0 })
@@ -84,6 +91,7 @@ const read = line("Read second and ordered to a third reading")
 const bill = (history: Line[]) => ({
   id: "H1",
   content: { Title: "An Act to insure old roofs" },
+  hearingIds: ["hearing-7"],
   history
 })
 
@@ -160,6 +168,50 @@ describe("what the followers of a bill are told a committee did", () => {
         }
       })
     ])
+  })
+
+  const study = line("Accompanied a study order, see H50")
+
+  it("says a bill sent to study is alive under its companion's number", async () => {
+    // Titled as the Senate writes it, so only the hearing's agenda leads to it.
+    mockStore.set("generalCourts/194/bills/S1", {
+      content: { Title: "An Act insuring old roofs" },
+      history: [
+        line("Bill reported favorably by committee", "2025-12-18T00:00:00")
+      ]
+    })
+    mockStore.set("events/hearing-7", {
+      content: {
+        HearingAgendas: [
+          {
+            DocumentsInAgenda: ["H1", "S1"].map(BillNumber => ({
+              BillNumber,
+              GeneralCourtNumber: 194,
+              Title:
+                BillNumber === "S1"
+                  ? "An Act insuring old roofs"
+                  : "An Act to insure old roofs"
+            }))
+          }
+        ]
+      }
+    })
+    await scrape([referred, heard, study], [referred, heard])
+    expect(told()[0].billChange).toEqual({
+      kind: "study",
+      newBillId: null,
+      newBillTitle: null,
+      aliveAs: "S1"
+    })
+  })
+
+  it("says nothing of a companion that was set aside too", async () => {
+    mockStore.set("generalCourts/194/bills/S1", {
+      content: { Title: "An Act to insure old roofs" },
+      history: [line("Accompanied a study order, see S60")]
+    })
+    await scrape([referred, heard, study], [referred, heard])
+    expect(told()[0].billChange.aliveAs).toBeUndefined()
   })
 
   it("names a number MAPLE has no copy of yet, without a title", async () => {

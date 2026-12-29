@@ -64,7 +64,13 @@ export type MovedStep = {
   /** The number that carries its bills on, for a step that gave them a new
    * one, and its title where MAPLE had it. */
   newBill: { billId: string; billCourt: string; billName: string | null } | null
-  bills: { billId: string; billCourt: string; billName: string }[]
+  bills: {
+    billId: string
+    billCourt: string
+    billName: string
+    /** For one set aside whose proposal was not: "Still alive as S.1999". */
+    alive?: string
+  }[]
   moreBills: number
 }
 /** The bills that moved under one thing the reader follows. */

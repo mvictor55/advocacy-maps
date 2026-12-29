@@ -58,6 +58,11 @@ export const atCommittee = (
 export const continuesAs = (t: Translate, bill: string) =>
   t(key("named.continuesAs"), { bill })
 
+/** "Still alive as S.1999": beside a bill that was set aside, where its
+ * proposal goes on. Once the session is over, "Went further as S.1999". */
+export const aliveAsWords = (t: Translate, bill: string, over = false) =>
+  t(key(over ? "named.wentOnAs" : "named.aliveAs"), { bill })
+
 /** "Second committee: House Ways and Means". */
 export const secondCommittee = (t: Translate, committee: string) =>
   t(key("named.secondCommittee"), { committee })

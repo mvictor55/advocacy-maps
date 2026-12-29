@@ -2,6 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import { useEffect, useMemo, useState } from "react"
 import styled from "styled-components"
+import { aliveAsWords } from "../bill/statusWords"
 import { formatHistoryDate } from "../bill/v2/dates"
 import { formatBillId } from "../formatting"
 import {
@@ -55,6 +56,11 @@ const Status = styled.p`
     font-weight: 400;
     color: var(--maple-text-muted);
   }
+
+  a {
+    display: block;
+    font-weight: 600;
+  }
 `
 
 /** Bills listed at first; then as many more at a time as an issue's page. */
@@ -75,7 +81,7 @@ const found = (bills: ListedBill[], text: string) =>
 
 function BillRow({
   court,
-  bill: [id, title, stands, testimony, latest, cosigns = 0],
+  bill: [id, title, stands, testimony, latest, cosigns = 0, alive],
   over
 }: {
   court: number
@@ -104,6 +110,11 @@ function BillRow({
       </div>
       <Status>
         {standsWords(t, stands)}
+        {alive && (
+          <Internal href={maple.bill({ court, id: alive })}>
+            {aliveAsWords(t, formatBillId(alive), over)}
+          </Internal>
+        )}
         {latest && (
           <span>{t("bills.latest", { date: formatHistoryDate(latest) })}</span>
         )}
