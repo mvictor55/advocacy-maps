@@ -179,7 +179,8 @@ describe("populateTestimonySubmissionNotificationEventsHandler", () => {
           testimonyContent: "",
           cosignOf: {
             authorName: "Lead Author",
-            content: "Keep phones out of classrooms."
+            content: "Keep phones out of classrooms.",
+            authorUid: "lead-uid"
           }
         })
       )
@@ -200,7 +201,11 @@ describe("populateTestimonySubmissionNotificationEventsHandler", () => {
 
       expect(mockAdd).toHaveBeenCalledWith(
         expect.objectContaining({
-          cosignOf: { authorName: "Lead Org", content: `${"x".repeat(600)}...` }
+          cosignOf: {
+            authorName: "Lead Org",
+            content: `${"x".repeat(600)}...`,
+            authorUid: "lead-uid"
+          }
         })
       )
     })

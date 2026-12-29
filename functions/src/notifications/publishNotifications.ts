@@ -18,6 +18,7 @@ import {
   TestimonySubmissionNotificationFields
 } from "./types"
 import { cloneDeep } from "lodash"
+import { billCosignsEnabled } from "../environment"
 import { isInitiativePetition } from "../shared"
 
 // Get a reference to the Firestore database
@@ -150,6 +151,62 @@ const createNotificationFields = (
   }
 }
 
+type Topic =
+  | BillHistoryUpdateNotification
+  | TestimonySubmissionNotification
+  | BallotQuestionUpdateNotification
+
+/** Who follows something, and what kind of thing it is. */
+type Follow = { uid: string; type: string }
+
+/**
+ * The author of the testimony on a bill that a new cosign cosigns. They are
+ * always told of it, whether or not they follow the bill: it is their
+ * testimony. Null for anything else, and where cosigning testimony on a bill is
+ * off (environment.ts). A conference keeps its own rule, which is to tell only
+ * its followers (docs/cosign-feature-spec.md, OOS-2).
+ */
+export const cosignedAuthor = (topic: Topic): string | null =>
+  billCosignsEnabled() &&
+  topic.type === "testimony" &&
+  !topic.conferenceId &&
+  !topic.ballotQuestionId &&
+  topic.cosignOf?.authorUid !== topic.userId
+    ? topic.cosignOf?.authorUid ?? null
+    : null
+
+/** What each reader is told of an event: one set of notices each, however
+ * many of the things they follow it touches, marked with every reason. */
+export const noticesByReader = (topic: Topic, follows: Follow[]) => {
+  const notices = noticesOf(topic)
+  const users: { [uid: string]: any[] } = {}
+  const match = (uid: string, how: string) => {
+    users[uid] ??= cloneDeep(notices).map(notice => ({ ...notice, uid }))
+    for (const { notification } of users[uid]) notification[how] = true
+  }
+
+  for (const { uid, type } of follows) {
+    // If the topic is a testimony and the user is not the author of the testimony
+    if (topic.type === "testimony" && topic.userId !== uid) {
+      if (type === "testimony") {
+        match(uid, "isUserMatch")
+      } else if (type === "ballotQuestion") {
+        match(uid, "isBallotQuestionMatch")
+      } else if (type === "conference") {
+        match(uid, "isConferenceMatch")
+      } else {
+        match(uid, "isBillMatch")
+      }
+    }
+    if (topic.type === "bill") match(uid, "isBillMatch")
+    if (topic.type === "ballotQuestion") match(uid, "isBallotQuestionMatch")
+  }
+
+  const author = cosignedAuthor(topic)
+  if (author) match(author, "isAuthorMatch")
+  return users
+}
+
 // Define the publishNotifications function
 export const publishNotifications = onDocumentWritten(
   "/notificationEvents/{topicEventId}",
@@ -179,8 +236,6 @@ export const publishNotifications = onDocumentWritten(
         | TestimonySubmissionNotification
         | BallotQuestionUpdateNotification
     ) => {
-      const notices = noticesOf(topic)
-
       const topicNames =
         topic.type === "bill"
           ? [`bill-${topic.billCourt}-${topic.billId}`]
@@ -207,41 +262,10 @@ export const publishNotifications = onDocumentWritten(
         .where("topicName", "in", topicNames)
         .get()
 
-      const users: { [uid: string]: any[] } = {}
-
-      // Iterate through the topicNameSnapshots and set the notifications
-      topicNameSnapshot.forEach(subscription => {
-        const { uid, type } = subscription.data()
-
-        // Initialize user notification fields if they don't exist
-        const initializeUserNotification = (uid: string) => {
-          if (!users[uid]) {
-            users[uid] = cloneDeep(notices).map(notice => ({ ...notice, uid }))
-          }
-        }
-        const match = (how: string) => {
-          initializeUserNotification(uid)
-          for (const { notification } of users[uid]) notification[how] = true
-        }
-
-        // If the topic is a testimony and the user is not the author of the testimony
-        if (topic.type === "testimony" && topic.userId !== uid) {
-          if (type === "testimony") {
-            match("isUserMatch")
-          } else if (type === "ballotQuestion") {
-            match("isBallotQuestionMatch")
-          } else if (type === "conference") {
-            match("isConferenceMatch")
-          } else {
-            match("isBillMatch")
-          }
-        }
-
-        // If the topic is a bill
-        if (topic.type === "bill") match("isBillMatch")
-
-        if (topic.type === "ballotQuestion") match("isBallotQuestionMatch")
-      })
+      const users = noticesByReader(
+        topic,
+        topicNameSnapshot.docs.map(doc => doc.data() as Follow)
+      )
 
       // Iterate through users and set the notifications
       Object.values(users)

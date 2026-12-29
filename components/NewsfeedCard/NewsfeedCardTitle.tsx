@@ -39,6 +39,8 @@ interface NewsfeedCardTitleProps {
   timestamp?: string
   imgSrc?: string
   inHeaderElement?: ReactElement
+  /** The testimony is a cosign of the reader's own */
+  isAuthorMatch?: boolean
   isBallotQuestionMatch?: boolean
   isBillMatch?: boolean
   isConferenceMatch?: boolean
@@ -59,6 +61,7 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
     court,
     followedThrough,
     header,
+    isAuthorMatch,
     isBillMatch,
     isBallotQuestionMatch,
     isConferenceMatch,
@@ -84,13 +87,18 @@ export const NewsfeedCardTitle = (props: NewsfeedCardTitleProps) => {
           cosignedEdit={cosignedEdit}
           court={court}
           header={header}
+          isAuthorMatch={isAuthorMatch}
           newNumbers={newNumbers}
           position={position}
           subheader={subheader}
           subIssue={subIssue}
           type={type}
         />
-        {isNewsfeed && !subIssue && !newNumbers && !cosignedEdit ? (
+        {isNewsfeed &&
+        !subIssue &&
+        !newNumbers &&
+        !cosignedEdit &&
+        !isAuthorMatch ? (
           <CardTitleFollowing
             billId={billId}
             conferenceName={conferenceName}
@@ -166,6 +174,7 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
     cosignedEdit,
     court,
     header,
+    isAuthorMatch,
     newNumbers,
     position,
     subheader,
@@ -182,7 +191,9 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
       ? "newsfeed.cosigned_edit.title"
       : "newsfeed.cosigned_edit.title_sides"
     : !conferenceHref
-    ? cosigned
+    ? isAuthorMatch
+      ? "newsfeed.your_cosign"
+      : cosigned
       ? "newsfeed.billCosign"
       : testimonyAction(position)
     : cosigned

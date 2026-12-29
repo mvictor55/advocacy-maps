@@ -164,6 +164,37 @@ describe("buildDigestData — cosigns on a bill", () => {
     expect(users[0]).toMatchObject({ newTestimonyCount: 1, newCosignCount: 1 })
     expect(users[0].bills).toHaveLength(2)
   })
+
+  it("tells an author of a cosign once, as theirs, whatever else they follow", async () => {
+    process.env.BILL_COSIGNS = "on"
+    try {
+      const millis = { ...now, toMillis: () => 0 }
+      const signed = { cosignOf, isAuthorMatch: true, timestamp: millis }
+      setupCollection([
+        input({ ...signed, subheader: "Bob", isUserMatch: true }),
+        input({ ...signed, subheader: "Cy", isBillMatch: false })
+      ])
+      const { bills, users, cosignsOfYours } = await buildDigestData(
+        "alice",
+        now as any,
+        "Weekly"
+      )
+      expect(bills).toEqual([])
+      expect(users).toEqual([])
+      expect(cosignsOfYours).toEqual([
+        {
+          billId: "H1234",
+          billCourt: "194",
+          billName: "A Bill",
+          count: 2,
+          names: "Bob and Cy",
+          more: 0
+        }
+      ])
+    } finally {
+      delete process.env.BILL_COSIGNS
+    }
+  })
 })
 
 describe("buildDigestData — ballot questions", () => {

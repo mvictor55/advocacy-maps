@@ -39,6 +39,9 @@ export type BillHistoryUpdateNotification = Notification & {
 export type CosignOf = {
   authorName: string
   content: string
+  /** Who wrote it, to tell them of the cosign (publishNotifications.ts).
+   * Missing on events from before they were told. */
+  authorUid?: string
 }
 
 export type TestimonySubmissionNotification = Notification & {
@@ -75,6 +78,9 @@ export interface TestimonySubmissionNotificationFields {
     isBallotQuestionMatch: boolean
     /** The reader follows the conference the testimony was filed on. */
     isConferenceMatch?: boolean
+    /** The testimony is a cosign of the reader's own. They are told whether
+     * or not they follow the bill or the person. */
+    isAuthorMatch?: boolean
     delivered: boolean
     testimonyId: string
     userRole: string

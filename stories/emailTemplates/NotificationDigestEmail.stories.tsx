@@ -322,7 +322,8 @@ const generateTestData = (
     subIssues: [],
     newNumbers: [],
     cosignedEdits: [],
-    numMoreCosignedEdits: 0
+    numMoreCosignedEdits: 0,
+    cosignsOfYours: []
   }
 }
 
@@ -363,7 +364,8 @@ export const BillsThatMoved: Story = createDigestStory({
 export const TestimonyYouCosigned: Story = createDigestStory({
   ...generateTestData("Weekly", 0, 0),
   cosignedEdits,
-  numMoreCosignedEdits: 1
+  numMoreCosignedEdits: 1,
+  cosignsOfYours: []
 })
 
 export const OnlyUsers: Story = createDigestStory(

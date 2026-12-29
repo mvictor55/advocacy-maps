@@ -331,6 +331,7 @@ export default function Newsfeed() {
                             court={element.court}
                             followedThrough={throughOf(element)}
                             header={element.header}
+                            isAuthorMatch={element.isAuthorMatch}
                             isBillMatch={element.isBillMatch}
                             isConferenceMatch={element.isConferenceMatch}
                             isUserMatch={element.isUserMatch}

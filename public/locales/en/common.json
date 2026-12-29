@@ -204,6 +204,7 @@
     "cosignedInput": "Cosigned {{name}}’s input:",
     "cosignedTestimony": "Co-signed {{name}}’s testimony:",
     "billCosign": " co-signed testimony on ",
+    "your_cosign": " co-signed your testimony on ",
     "endorsed": " endorsed ",
     "opposed": " opposed ",
     "testified": " testified on ",

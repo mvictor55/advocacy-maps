@@ -45,6 +45,7 @@ export type NotificationProps = {
   delivered: boolean
   header: string // Bill Title or BQ description
   id: number
+  isAuthorMatch?: boolean // the testimony cosigns the reader's own
   isBillMatch: boolean // Is subscribed to Bill
   isUserMatch: boolean // is subscribed to User/Org
   isBallotQuestionMatch?: boolean

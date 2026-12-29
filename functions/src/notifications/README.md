@@ -75,6 +75,7 @@ The following cloud functions are involved in the notification process:
 6. **tellCosignersOfEdits**:
    - Runs when published testimony is written. Gives each person who cosigned testimony on a bill one notification in their `userNotificationFeed` (type `cosignedEdit`) when its author publishes an edit, which `deliverNotifications` reports in their next digest under "Testimony You Co-Signed". Written under `cosignedEdit-<testimony>-<version>`, so an edit is told once.
    - Does nothing unless `BILL_COSIGNS=on` is set for the project. See section 9 of `docs/cosign-feature-spec.md`.
+   - Under the same switch, `publishNotifications` always tells the author of testimony on a bill when someone cosigns it, whether or not they follow the bill (`isAuthorMatch`). They get one notice, which the digest reports once, under "Co-Signs of Your Testimony".
 
 ### What a committee did with a bill
 

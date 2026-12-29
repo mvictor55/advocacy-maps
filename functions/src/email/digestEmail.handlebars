@@ -7,6 +7,8 @@
                             font-style: normal">
     {{> header }}
 
+    {{> cosignsOfYours }}
+
     {{> cosignedEdits }}
 
     {{> moves }}
@@ -16,13 +18,15 @@
     {{> newNumbers }}
 
     {{!-- "No updates" under Bills would be wrong where bills moved, or
-      testimony the reader co-signed was edited. --}}
+      testimony the reader co-signed was edited, or theirs was co-signed. --}}
     {{#if numBillsWithNewTestimony}}
       {{> bills }}
     {{else}}
       {{#unless numBillsMoved}}
         {{#unless cosignedEdits}}
-          {{> bills }}
+          {{#unless cosignsOfYours}}
+            {{> bills }}
+          {{/unless}}
         {{/unless}}
       {{/unless}}
     {{/if}}

@@ -50,7 +50,8 @@ const cosignOfIn = async ({
     content:
       content.length > QUOTE_LENGTH
         ? `${content.slice(0, QUOTE_LENGTH)}...`
-        : content
+        : content,
+    authorUid: cosignOfAuthorUid
   }
 }
 

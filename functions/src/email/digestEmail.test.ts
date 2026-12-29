@@ -35,7 +35,8 @@ const empty: NotificationEmailDigest = {
   subIssues: [],
   newNumbers: [],
   cosignedEdits: [],
-  numMoreCosignedEdits: 0
+  numMoreCosignedEdits: 0,
+  cosignsOfYours: []
 }
 
 /** The email as it reads, its layout's spaces taken out. */
@@ -246,6 +247,34 @@ describe("digest email, new bill numbers", () => {
     ).toContain(
       "Proposals heard at Home Insurance, a hearing you follow, have moved to H40, S50, S51 and 2 more. You now follow those numbers too."
     )
+  })
+})
+
+describe("digest email, cosigns of the reader's own testimony", () => {
+  const signed = {
+    billId: "H1",
+    billCourt: "194",
+    billName: "An Act to insure old roofs",
+    count: 5,
+    names: "Ana Lee, Ben Ito, Cy Roe",
+    more: 2
+  }
+
+  it("says who signed and on what, and not that no bill has news", () => {
+    const html = render({ ...empty, cosignsOfYours: [signed] })
+    expect(text(html)).toContain(
+      "Ana Lee, Ben Ito, Cy Roe and 2 more co-signed your testimony on H1: An Act to insure old roofs."
+    )
+    expect(html).toContain("https://mapletestimony.org/bills/194/H1")
+    expect(text(html)).not.toContain("Bills No updates")
+  })
+
+  it("names one person plainly, and is left out where nobody signed", () => {
+    const one = { ...signed, count: 1, names: "Ana Lee", more: 0 }
+    expect(text(render({ ...empty, cosignsOfYours: [one] }))).toContain(
+      "Ana Lee co-signed your testimony on H1"
+    )
+    expect(text(render(empty))).not.toContain("co-signed your")
   })
 })
 

@@ -27,6 +27,7 @@ import {
 } from "./emailTypes"
 import { digestMoves, digestNewNumbers, digestSubIssues } from "./moves"
 import { digestCosignedEdits } from "./cosignedEditDigest"
+import { digestCosignsOfYours } from "./cosignsOfYoursDigest"
 import { prepareHandlebars } from "../email/handlebarsHelpers"
 import { Frequency } from "../auth/types"
 import { ConferencePosition } from "../testimony/types"
@@ -132,7 +133,8 @@ const deliverEmailNotifications = async () => {
         digestData.numBillsMoved === 0 &&
         digestData.subIssues.length === 0 &&
         digestData.newNumbers.length === 0 &&
-        digestData.cosignedEdits.length === 0
+        digestData.cosignedEdits.length === 0 &&
+        digestData.cosignsOfYours.length === 0
       ) {
         console.log(
           `No new notifications for ${profileDoc.id} - not sending email`
@@ -246,10 +248,14 @@ export const buildDigestData = async (
     (n): n is CosignedEditNotificationFields["notification"] =>
       withCosignedEdits && n.type === "cosignedEdit"
   )
-  const testimony = notifications.filter(
+  const allTestimony = notifications.filter(
     (n): n is TestimonySubmissionNotificationFields["notification"] =>
       n.type === "testimony"
   )
+  // A cosign of the reader's own testimony is told once, as that, and not
+  // again under the bill or the person they follow.
+  const ofYours = allTestimony.filter(n => withCosignedEdits && n.isAuthorMatch)
+  const testimony = allTestimony.filter(n => !ofYours.includes(n))
 
   testimony.forEach(notification => {
     // Read only for conference testimony; a bill position has no stance.
@@ -421,6 +427,7 @@ export const buildDigestData = async (
     subIssues: digestSubIssues(news),
     newNumbers: digestNewNumbers(numbers),
     ...digestCosignedEdits(edits),
+    cosignsOfYours: digestCosignsOfYours(ofYours),
     notificationFrequency,
     startDate: startDate.toDate(),
     endDate: now.toDate(),

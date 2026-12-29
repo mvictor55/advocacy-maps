@@ -118,6 +118,17 @@ export type CosignedEditDigest = {
   /** "opposes the bill": what it does now. */
   now: string
 }
+/** New cosigns of the reader's own testimony (cosignsOfYoursDigest.ts). */
+export type CosignsOfYoursDigest = {
+  billId: string
+  billCourt: string
+  billName: string
+  count: number
+  /** The first few who signed, the latest first, as "Ana Lee, Ben Ito". */
+  names: string
+  /** How many signed besides those. */
+  more: number
+}
 export type NotificationEmailDigest = {
   notificationFrequency: Frequency
   startDate: Date
@@ -139,6 +150,7 @@ export type NotificationEmailDigest = {
   cosignedEdits: CosignedEditDigest[] // cap of 6
   /** The testimony past the cap. */
   numMoreCosignedEdits: number
+  cosignsOfYours: CosignsOfYoursDigest[]
 }
 
 type ConferenceUpdateRow = {

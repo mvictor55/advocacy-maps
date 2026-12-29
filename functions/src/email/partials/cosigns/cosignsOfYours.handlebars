@@ -1,0 +1,20 @@
+{{!-- New co-signs of the reader's own testimony. Left out where there are
+  none. --}}
+{{#if cosignsOfYours}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      Co-Signs of Your Testimony
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 160px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each cosignsOfYours}}
+    <p style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 16px 0">
+      <strong>{{this.names}}</strong>{{#if this.more}} and {{this.more}} more{{/if}}
+      co-signed your testimony on
+      <a href="https://mapletestimony.org/bills/{{this.billCourt}}/{{this.billId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.billId}}: {{this.billName}}</a>.
+    </p>
+  {{/each}}
+</section>
+{{/if}}

@@ -356,6 +356,22 @@ describe("NewsfeedCard", () => {
     expect(reason()).toHaveTextContent("S.2581newsfeed.through")
   })
 
+  it("tells an author of a co-sign as theirs, and not of what they follow", () => {
+    render(
+      <NewsfeedCard
+        {...testimony}
+        cosignOf={{ authorName: "Bea", content: "Please pass it." }}
+        isAuthorMatch
+        isBillMatch
+        position="endorse"
+      />
+    )
+    expect(screen.getByText(/newsfeed.your_cosign/)).toBeInTheDocument()
+    expect(screen.queryByText(/newsfeed.billCosign /)).not.toBeInTheDocument()
+    expect(screen.queryByText(/newsfeed.follow/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/newsfeed.notFollow/)).not.toBeInTheDocument()
+  })
+
   it("leads conference testimony to its conference with the stance in words", () => {
     render(
       <NewsfeedCard
