@@ -26,10 +26,11 @@ signed in.
 
 ## The tabs
 
-| Tab       | Address                                                                 | Needs             |
-| --------- | ----------------------------------------------------------------------- | ----------------- |
-| Research  | `/my-office/research`, and `/my-office/research/194/H3121` for one bill | `legislatorBrief` |
-| Ask MAPLE | `/my-office/ask-maple/new`, and one address for each conversation       | `askMaple`        |
+| Tab        | Address                                                                 | Needs             |
+| ---------- | ----------------------------------------------------------------------- | ----------------- |
+| Research   | `/my-office/research`, and `/my-office/research/194/H3121` for one bill | `legislatorBrief` |
+| Past bills | `/my-office/past-bills`                                                 | Nothing more      |
+| Ask MAPLE  | `/my-office/ask-maple/new`, and one address for each conversation       | `askMaple`        |
 
 A tab whose tool is switched off isn't shown. The tabs are links, so they work by
 keyboard and the browser's Back button.
@@ -37,6 +38,9 @@ keyboard and the browser's Back button.
 - **Research** lists the bills the member filed, newest number first, and finds
   others by number or by words in the site's own bill search. The brief is the
   one at `/brief/...`, opened inside the page.
+- **Past bills** lists the bills the member filed in the 2025–2026 session that
+  did not become law, the furthest along first: how each ended, the day of its last
+  action, its page and its brief. More below.
 - **Ask MAPLE** is the site's own chat, inside the page. "Ask a follow-up" on a
   brief opens it with the bill already named. A conversation started here is also
   at `/chat`, as before.
@@ -46,6 +50,25 @@ are kept as they already were for anyone who uses the chat.
 
 Every section AI wrote is labeled, links to its sources, and says that no person
 has checked it.
+
+## How Past bills reads the record
+
+- **How a bill ended** comes from the shared rules in
+  `functions/src/shared/stands.ts`, read from every number the proposal has.
+  Until the session is over the page says when it ends, and that things can still
+  change.
+- **A bill that went on under another number** says so, with a link: "Went on as
+  S.2945". Where the record didn't send it on, but a bill with the same title got
+  further, it says "Went further as" and how this number ended by itself.
+- **One that became law under another number** is in a list of its own at the end,
+  which says MAPLE hasn't checked how much of the bill is in the law.
+- **Left out:** orders, resolutions and amendments, which aren't bills.
+- **Which session:** the newest one that is over or, until one is, the one now
+  closing (`pastSession`). When the new session is added, this stays on 2025–2026.
+- The tab is hidden if the member filed nothing. After a change of session it shows
+  only if the member's code and name are the same in both, since a code can pass to
+  someone else.
+- No count, rate or comparison, no filing deadline, and nothing is saved.
 
 ## When the brief or the chat can't answer
 
@@ -58,12 +81,13 @@ service, so it belongs only in the host's own settings.
 
 ## Proposed, not built
 
-### Past bills
+### Has this been tried?, and older sessions
 
-**What it would show.** What this member filed in the 2025–2026 session and how
-each bill ended: became law, sent to study, folded into another bill, no action.
-Beside it, "Has this been tried?": a search of past bills by number or words,
-with how each one ended.
+The member's own bills of 2025–2026 are built (Past bills, above). The rest belongs
+to the separate project on past sessions.
+
+**What it would show.** A search of past bills by number or words, with how each
+one ended, and the member's own bills of earlier sessions.
 
 **What the data supports.** MAPLE's development copy has bills from six sessions,
 in the site's own search already:
@@ -99,8 +123,7 @@ posted. The 2021–2022 copy is from January 20, 2023 and the 2023–2024 copy i
 from January 27, 2025, in the bills sampled. Laws signed late should be compared
 with the Legislature's site before we say how a bill ended.
 
-**Work.** Small for the member's own bills, since both parts exist. Medium for
-the search, mostly for reading the endings of older sessions correctly and
+**Work.** Medium for the search, mostly for reading the endings of older sessions correctly and
 testing them against the official record. Linking a bill to its earlier versions
 is a project of its own.
 

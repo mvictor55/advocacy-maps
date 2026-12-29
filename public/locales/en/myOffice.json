@@ -5,6 +5,7 @@
   "tabsLabel": "Parts of your office",
   "tabs": {
     "research": "Research",
+    "past-bills": "Past bills",
     "ask-maple": "Ask MAPLE"
   },
   "loading": "Opening your office",
@@ -40,6 +41,26 @@
     "back": "Choose another bill",
     "followUp": "Ask a follow-up",
     "billPage": "See the bill’s page"
+  },
+  "past": {
+    "title": "Bills from {{years}} that did not become law",
+    "title_open": "Bills from {{years}} that have not become law",
+    "lead": "These are the bills you filed that session, the furthest along first. MAPLE reads how each one ended from the Legislature’s record. Where a bill with the same title got further, that number is named too.",
+    "lead_open": "These are the bills you filed this session, the furthest along first. MAPLE reads where each one is from the Legislature’s record. The session ends on {{day}}, so this can still change. Where a bill with the same title got further, that number is named too.",
+    "own": "{{bill}} by itself: {{status}}",
+    "wentOn": "Went on as {{bill}}: {{status}}",
+    "wentFurther": "Went further as {{bill}}: {{status}}",
+    "wentOnUnknown": "Went on as {{bill}}. MAPLE has no copy of that bill.",
+    "last": "Last action {{date}}",
+    "noAction": "No action on record",
+    "brief": "Research brief",
+    "of": "on {{bill}}",
+    "all": "Show all {{count}} bills",
+    "lawTitle": "Became law under another number",
+    "lawLead": "The record sent each of these on to another bill, or a bill with the same title went ahead, and that one became law. MAPLE hasn’t checked how much of yours is in it.",
+    "none": "MAPLE has no bills you filed in {{years}} that did not become law.",
+    "loading": "Reading the record of each bill",
+    "failed": "The records couldn’t be read just now. Try again in a moment."
   },
   "ask": {
     "note": "AI writes these answers from MAPLE’s records and names its sources. No person checks them.",

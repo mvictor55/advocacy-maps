@@ -325,7 +325,7 @@ export async function readFiledAs(court: number, titles: string[]) {
 }
 
 /** Documents by path with some of their fields. */
-async function readFields(paths: string[], fieldPaths: string[]) {
+export async function readFields(paths: string[], fieldPaths: string[]) {
   const { url, path } = database()
   const answers = await Promise.all(
     chunk(Array.from(new Set(paths)), BATCH).map(async batch => {
@@ -383,6 +383,30 @@ const readAgendas = async (court: number, hearings: string[]) =>
       })
   )
 
+/** Some bills with the ones filed under their titles and what the records of
+ * all of them lead to: what tells the proposal each is a number of
+ * (functions/src/shared/aliveAs.ts). */
+export async function readWithProposals(
+  court: number,
+  bills: { id: string; title: string }[]
+): Promise<Map<string, ThreadBill>> {
+  const ids = bills.map(bill => bill.id)
+  const [titled, own] = await Promise.all([
+    readFiledAs(
+      court,
+      bills.map(bill => bill.title.trim())
+    ),
+    readHearingIds(court, ids).then(hearings => readAgendas(court, hearings))
+  ])
+  // The House and Senate can write one title differently. The agendas of the
+  // hearings these bills were at have both.
+  const keys = new Set(bills.map(bill => filedTitleKey(bill.title)))
+  const together = own.flatMap(({ id, title }) =>
+    keys.has(filedTitleKey(title)) && !titled.has(id) ? [id] : []
+  )
+  return readWithLater(court, [...ids, ...together], titled)
+}
+
 /**
  * Of some bills, those that were set aside while their proposal goes on under
  * another number, each with that number (functions/src/shared/aliveAs.ts).
@@ -396,20 +420,8 @@ export async function readAliveAs(
     ({ title, actions }) => title && setAsideBy(lastDone(actions))
   )
   if (aside.length === 0) return new Map()
-  const ids = aside.map(bill => bill.id)
-  const [titled, own] = await Promise.all([
-    readFiledAs(
-      court,
-      aside.map(bill => bill.title.trim())
-    ),
-    readHearingIds(court, ids).then(hearings => readAgendas(court, hearings))
-  ])
-  // The House and Senate can write one title differently. The agendas of the
-  // hearings these bills were at have both.
-  const keys = new Set(aside.map(bill => filedTitleKey(bill.title)))
-  const together = own.flatMap(({ id, title }) =>
-    keys.has(filedTitleKey(title)) && !titled.has(id) ? [id] : []
+  return aliveAs(
+    aside.map(bill => bill.id),
+    await readWithProposals(court, aside)
   )
-  const known = await readWithLater(court, [...ids, ...together], titled)
-  return aliveAs(ids, known)
 }

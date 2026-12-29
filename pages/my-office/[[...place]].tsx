@@ -40,6 +40,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
       about: /^[HS]D?\d+$/.test(about) ? about : null,
       ...(await serverSideTranslations(locale ?? "en", [
         "auth",
+        "billStatus",
         "brief",
         "chat",
         "common",

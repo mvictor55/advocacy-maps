@@ -9,6 +9,8 @@ import { useFlags } from "components/featureFlags"
 import { formatBillId } from "components/formatting"
 import { shortTitle } from "components/LegislatorProfile/names"
 import { currentGeneralCourt } from "functions/src/shared"
+import { PastBills } from "./PastBills"
+import { pastSession } from "./readPastBills"
 import { officeHref, OfficePlace, OfficeTab } from "./places"
 import { Research } from "./Research"
 import { useOffice } from "./useOffice"
@@ -156,6 +158,11 @@ export function MyOfficePage({
   const { office, retry } = useOffice()
   const memberCode = office.state === "open" ? office.memberCode : undefined
   const { member, loading } = useMember(currentGeneralCourt, memberCode)
+  const past = pastSession()
+  const { member: then, loading: loadingThen } = useMember(past, memberCode)
+  // The same code can be another person's in another session.
+  const filedThen =
+    then && member && then.Name === member.Name ? then.SponsoredBills : []
 
   if (office.state === "signedOut" || office.state === "closed")
     return (
@@ -183,6 +190,11 @@ export function MyOfficePage({
       </Container>
     )
 
+  // Nobody is shown an empty list of past bills, unless they open its address.
+  const shown = tabs.filter(
+    tab =>
+      tab !== "past-bills" || filedThen.length > 0 || place.tab === "past-bills"
+  )
   return (
     <Container className="my-4">
       <Head>
@@ -195,7 +207,7 @@ export function MyOfficePage({
         </p>
       </Head>
       <Tabs aria-label={t("tabsLabel")}>
-        {tabs.map(tab => (
+        {shown.map(tab => (
           <Link
             key={tab}
             href={officeHref(tab)}
@@ -210,6 +222,13 @@ export function MyOfficePage({
           bill={place.bill}
           filed={member.SponsoredBills}
           askMaple={tabs.includes("ask-maple")}
+        />
+      ) : place.tab === "past-bills" ? (
+        <PastBills
+          court={past}
+          filed={filedThen}
+          loading={loadingThen}
+          briefs={tabs.includes("research")}
         />
       ) : (
         <>

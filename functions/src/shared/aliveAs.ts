@@ -10,19 +10,14 @@ export const titleSpellings = (title: string) => {
 }
 
 /**
- * The bills among some that were set aside while their proposal goes on, by
- * id, each with the number that carries the proposal now: for wherever a bill
- * is shown or told of by itself. "Sent to study" is true of H.3121 and is not
- * the end of its proposal, which is alive as S.1999.
- *
- * `bills` holds those bills, the ones filed under their titles and what the
+ * Every number of the proposal a bill is one of, itself among them. `bills`
+ * holds the bills asked about, the ones filed under their titles and what the
  * records of all of them lead to. They are one proposal where the record or a
  * title joins them, as on the issue pages (components/issues/threads.ts).
  */
-export function aliveAs(
-  ids: Iterable<string>,
+export function numbersAmong(
   bills: Map<string, ThreadBill>
-): Map<string, string> {
+): (id: string) => string[] {
   const parent = new Map<string, string>()
   const find = (id: string): string => {
     const up = parent.get(id) ?? id
@@ -63,13 +58,24 @@ export function aliveAs(
     if (own) own.push(id)
     else numbers.set(find(id), [id])
   }
+  return id => numbers.get(find(id)) ?? [id]
+}
+
+/**
+ * The bills among some that were set aside while their proposal goes on, by
+ * id, each with the number that carries the proposal now: for wherever a bill
+ * is shown or told of by itself. "Sent to study" is true of H.3121 and is not
+ * the end of its proposal, which is alive as S.1999.
+ */
+export function aliveAs(
+  ids: Iterable<string>,
+  bills: Map<string, ThreadBill>
+): Map<string, string> {
+  const numbersOf = numbersAmong(bills)
   const alive = new Map<string, string>()
   for (const id of ids) {
     if (!bills.has(id)) continue
-    const { carriedBy, aside, live } = proposalStands(
-      numbers.get(find(id)) ?? [id],
-      bills
-    )
+    const { carriedBy, aside, live } = proposalStands(numbersOf(id), bills)
     if (live.length > 0 && aside.some(a => a.id === id))
       alive.set(id, carriedBy)
   }
