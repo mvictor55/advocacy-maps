@@ -9,6 +9,7 @@ import { createClient } from "../../functions/src/search/client"
 import { configForAlias } from "../../functions/src/search/config"
 import { SearchIndexer } from "../../functions/src/search/SearchIndexer"
 import { TOP_VALUES } from "../../functions/src/shared"
+import { readLists } from "../../functions/src/shared/sortedBills/lists"
 
 jest.setTimeout(60000)
 
@@ -97,11 +98,11 @@ const hearing = (
   }
 })
 
+/** A bill of the session before, sorted under "Home, property and flood
+ * insurance". A new one of the same title goes there too. */
+const lastSessions = readLists(194).find(b => b.place?.part === 5372)!
+
 const docs = [
-  // The hearing "Home insurance" was drawn from, in the session before.
-  hearing(5372, 194, 2025, "J11", [
-    { BillNumber: "H9900", Title: "An Act insuring test roofs" }
-  ]),
   hearing(990001, COURT, 2027, "J28", [
     { BillNumber: "H9901", Title: "An Act about H9901" }
   ]),
@@ -113,7 +114,7 @@ const docs = [
     ]
   }),
   bill(COURT, "H9903", {
-    ...titled("An Act insuring test roofs"),
+    ...titled(lastSessions.title),
     ...inCommittee("J11")
   }),
   bill(COURT, "H9904"),

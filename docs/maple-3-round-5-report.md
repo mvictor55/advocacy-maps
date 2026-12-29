@@ -142,7 +142,9 @@ written to change a law but the program could not tell which. 12 bills have no t
 
 ## What I checked
 
-- **All five code checks pass.**
+- **All five code checks pass.** After my first push of the pages, a sixth test that
+  only GitHub runs failed: it still expected the old way of placing a new session's
+  bills. The site was right and the test was out of date, so I corrected the test.
 - **Every issue, by clicking,** at phone and computer width: the Issues page, the
   issue, its first part, a proposal, and back. No errors, and nothing ran off the
   side. I looked closely at the five largest: Public employees, Courts,
