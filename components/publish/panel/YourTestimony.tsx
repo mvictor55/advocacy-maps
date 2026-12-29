@@ -12,6 +12,7 @@ import { useTranslation } from "next-i18next"
 import { EditCosignButton } from "components/testimony/cosign/CosignButton"
 import { CosignLabel } from "components/testimony/cosign/CosignLabel"
 import { RequestRemovalButton } from "components/testimony/cosign/RequestRemovalButton"
+import { MyEmailStatuses } from "components/testimonyEmails"
 
 export const YourTestimony = ({
   variant = "default"
@@ -64,6 +65,7 @@ const MainPanel = styled(
               {t("cosign.panel.noNote")}
             </p>
           )}
+          <MyEmailStatuses testimonyId={publication.id} className="mt-3" />
           <RequestRemovalButton cosign={publication} />
         </div>
       )
@@ -94,6 +96,9 @@ const MainPanel = styled(
           </>
         ) : null}
         <TestimonyPreview type="draft" className="mb-2" />
+        {!ballotQuestionId && (
+          <MyEmailStatuses testimonyId={publication?.id} className="mt-3" />
+        )}
         {unpublishedDraft && (
           <div className="draft-badge">{t("yourTestimony.draft")}</div>
         )}

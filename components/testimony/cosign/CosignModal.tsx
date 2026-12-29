@@ -15,6 +15,11 @@ import {
   FollowOnTestify as FollowState,
   useFollowOnTestify
 } from "components/publish/useFollowOnTestify"
+import {
+  EmailReview,
+  TestimonyEmails,
+  useTestimonyEmails
+} from "components/testimonyEmails"
 import { CosignProblem, problemOf } from "./helpers"
 
 /** The testimony being cosigned, or already cosigned when editing a note. */
@@ -146,6 +151,23 @@ function CosignPanel({
     { editing: mode !== "new" }
   )
 
+  // A note is emailed to its writer's own legislators, once they have read
+  // the email. A co-sign without one is only counted.
+  const emails = useTestimonyEmails(
+    isPurpose(mode)
+      ? {
+          court: target.court,
+          billId: target.billId,
+          position,
+          content,
+          cosigns: { id: target.id, authorUid: target.authorUid },
+          publication: mode === "new" ? undefined : publication
+        }
+      : undefined
+  )
+  const approveEmails = useRef(emails.approve)
+  if (!done) approveEmails.current = emails.approve
+
   const { posting, post } = usePost<Fields, WorkingDraft>({
     edit,
     fields: {
@@ -175,6 +197,7 @@ function CosignPanel({
     onPosted: () => {
       setDone(true)
       void follow.follow()
+      void approveEmails.current()
       onPosted?.()
     }
   })
@@ -218,6 +241,7 @@ function CosignPanel({
       problem={problem}
       replacesDraft={replacesDraft}
       follow={follow}
+      emails={emails}
       onSubmit={() => ready && post()}
       onClose={close}
       onDone={onHide}
@@ -245,6 +269,8 @@ type ViewProps = {
   replacesDraft: boolean
   /** The box that follows the proposal, or what is said in its place. */
   follow?: FollowState
+  /** The email of the note, where MAPLE sends them. */
+  emails?: TestimonyEmails
   onSubmit: () => void
   /** Cancel, or close before filing. */
   onClose: () => void
@@ -268,6 +294,7 @@ export function CosignModalView({
   problem,
   replacesDraft,
   follow,
+  emails,
   onSubmit,
   onClose,
   onDone
@@ -409,6 +436,15 @@ export function CosignModalView({
                     onChange={e => onReason(e.target.value)}
                   />
                 </Form.Group>
+              )}
+              {emails && (
+                <EmailReview
+                  emails={emails}
+                  testimony={note}
+                  kinds={["legislators"]}
+                  disabled={busy}
+                  className="mb-3"
+                />
               )}
               {follow && (
                 <FollowOnTestify

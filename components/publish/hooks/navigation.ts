@@ -132,6 +132,11 @@ const storeChanged = createAppThunk(
       Router.push(
         `?billId=${billId}&court=${court}&step=${step}${
           ballotQuestionId ? `&ballotQuestionId=${ballotQuestionId}` : ""
+        }${
+          // Kept from step to step, so a look at the emails stays one.
+          Router.query.testimonyEmails === "enabled"
+            ? "&testimonyEmails=enabled"
+            : ""
         }`,
         undefined,
         {

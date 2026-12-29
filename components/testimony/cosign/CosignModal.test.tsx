@@ -49,6 +49,20 @@ jest.mock("components/publish/useFollowOnTestify", () => ({
   }
 }))
 
+/** The email of the note has its own tests
+ * (components/testimonyEmails/testimonyEmails.test.tsx). */
+const mockApprove = jest.fn(async () => undefined)
+const mockEmailed = jest.fn()
+jest.mock("components/testimonyEmails", () => ({
+  useTestimonyEmails: (emailed: unknown) => {
+    mockEmailed(emailed)
+    return { approve: mockApprove }
+  },
+  EmailReview: ({ kinds }: { kinds: string[] }) => (
+    <div data-testid="emails">{kinds.join()}</div>
+  )
+}))
+
 const target: CosignTarget = {
   id: "t-rosa",
   authorUid: "rosa",
@@ -88,6 +102,8 @@ beforeEach(() => {
   onHide.mockClear()
   onPosted.mockClear()
   mockFollow.mockClear()
+  mockApprove.mockClear()
+  mockEmailed.mockClear()
   mockUseFollow.mockClear()
   mockShows = undefined
 })
@@ -211,6 +227,34 @@ describe("CosignModal", () => {
       { court: 194, id: "H1234" },
       { editing: true }
     )
+  })
+
+  it("offers to email the note to the co-signer's own legislators alone", async () => {
+    const { rerender } = render(modal())
+    fireEvent.change(note(), { target: { value: "I agree." } })
+    expect(screen.getByTestId("emails")).toHaveTextContent(/^legislators$/)
+    expect(mockEmailed).toHaveBeenLastCalledWith({
+      court: 194,
+      billId: "H1234",
+      position: "oppose",
+      content: "I agree.",
+      cosigns: { id: "t-rosa", authorUid: "rosa" },
+      publication: undefined
+    })
+    fireEvent.click(submit())
+    expect(mockApprove).not.toHaveBeenCalled()
+    mockEdit = newEdit({
+      draft: {
+        cosignOfId: "t-rosa",
+        cosignOfAuthorUid: "rosa",
+        cosignOfVersion: 3,
+        position: "oppose",
+        content: "I agree."
+      }
+    })
+    await act(async () => rerender(modal()))
+    expect(mockEdit.publishTestimony.execute).toHaveBeenCalledTimes(1)
+    expect(mockApprove).toHaveBeenCalledTimes(1)
   })
 
   it("files a cosign with no note as empty content", () => {

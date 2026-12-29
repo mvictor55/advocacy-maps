@@ -4,14 +4,18 @@ import { firestore } from "../../components/firebase"
 import { Timestamp } from "../../functions/src/firebase"
 import {
   approveEmails,
+  approveTestimonyEmails,
   cosignTotalId
 } from "../../functions/src/testimonyEmails/approve"
 import { PACING } from "../../functions/src/testimonyEmails/pacing"
 import { planTestimonyEmails } from "../../functions/src/testimonyEmails/plan"
-import { sendWaitingEmails } from "../../functions/src/testimonyEmails/send"
+import {
+  sendTestimonyEmails,
+  sendWaitingEmails
+} from "../../functions/src/testimonyEmails/send"
 import { readPlanInput } from "../../functions/src/testimonyEmails/store"
 import { Testimony } from "../../functions/src/testimony/types"
-import { testDb } from "../testUtils"
+import { testAuth, testDb } from "../testUtils"
 import { expectPermissionDenied, signInUser1, signInUser2 } from "./common"
 
 const COURT = 194
@@ -428,6 +432,65 @@ describe("many emails to one office", () => {
       .doc(`generalCourts/${COURT}/bills/${billId}`)
       .update({ nextHearingAt: Timestamp.fromMillis(NOW + 20 * HOUR) })
     expect(await sendWaitingEmails(NOW + 1000)).toHaveLength(all.length)
+  })
+})
+
+describe("the switch and the author's address", () => {
+  const ask = async (emailVerified: boolean) => {
+    const p = await publish((await bill()).billId)
+    const email = `${p.uid}@example.com`.toLowerCase()
+    await testAuth.createUser({ uid: p.uid, email, emailVerified })
+    const pub = Testimony.checkWithDefaults((await pubRef(p).get()).data())
+    const input = await readPlanInput(pub, email, Date.now(), true)
+    const { legislators } = planTestimonyEmails(input!)
+    if (!legislators.ready) throw Error("not ready")
+    const request = {
+      auth: { uid: p.uid, token: { email_verified: emailVerified } },
+      data: {
+        court: COURT,
+        billId: p.billId,
+        approved: [
+          {
+            kind: "legislators",
+            letter: legislators.letter,
+            cosignTotal: false
+          }
+        ]
+      }
+    }
+    return {
+      p,
+      approve: () => approveTestimonyEmails.run(request as any)
+    }
+  }
+  afterEach(() => {
+    delete process.env.TESTIMONY_EMAILS
+  })
+
+  it("off, take and send nothing", async () => {
+    const { p, approve: asked } = await ask(true)
+    await expect(asked()).rejects.toMatchObject({
+      details: { refusal: "off" }
+    })
+    expect(await status(p, "legislators")).toBeUndefined()
+
+    await approve(p)
+    await sendTestimonyEmails.run({} as any)
+    expect((await status(p, "legislators"))!.status).toBe("waiting")
+    expect(await mail(p, "legislators")).toBeUndefined()
+  })
+
+  it("on, take a verified author's and no other", async () => {
+    process.env.TESTIMONY_EMAILS = "on"
+    const verified = await ask(true)
+    await verified.approve()
+    expect((await status(verified.p, "legislators"))!.status).toBe("waiting")
+
+    const other = await ask(false)
+    await expect(other.approve()).rejects.toMatchObject({
+      code: "permission-denied"
+    })
+    expect(await status(other.p, "legislators")).toBeUndefined()
   })
 })
 

@@ -18,13 +18,23 @@ import { SendEmailButton } from "./SendEmailButton"
 import { StepHeader } from "./StepHeader"
 import { YourTestimony } from "./TestimonyPreview"
 import { useTranslation } from "next-i18next"
+import { useSending } from "components/testimonyEmails"
+import { PublishedEmails, usePublishedEmails } from "./PublishedEmails"
 
 /** Allow sharing a user's published testimony. */
 export const ShareTestimony = styled(({ ...rest }) => {
   useFormRedirection()
   const isBallotQuestion = usePublishMode() === "ballotQuestion"
+  const mapleSends = useSending() !== "off"
   const { t } = useTranslation("testimony")
   if (isBallotQuestion) return null
+  if (mapleSends)
+    return (
+      <div {...rest}>
+        <StepHeader>{t("publish.shareHeader")}</StepHeader>
+        <SharedByMaple />
+      </div>
+    )
   return (
     <div {...rest}>
       <StepHeader>{t("publish.shareHeader")}</StepHeader>
@@ -34,6 +44,19 @@ export const ShareTestimony = styled(({ ...rest }) => {
     </div>
   )
 })``
+
+/** The emails MAPLE sends for testimony already published, and where each
+ * is. Its own component, so nothing is read for them where MAPLE sends none. */
+const SharedByMaple = () => {
+  const emails = usePublishedEmails()
+  return (
+    <>
+      <PublishedEmails emails={emails} className="mt-4" />
+      <YourTestimony type="published" className="mt-4" />
+      <nav.FormNavigation right={<FinishedButton />} />
+    </>
+  )
+}
 
 const EmailHelp = (props: { className?: string }) => {
   const { t } = useTranslation("testimony")
@@ -47,16 +70,11 @@ const EmailHelp = (props: { className?: string }) => {
   )
 }
 
-export const ShareButtons = ({
-  initialSent = false
-}: {
-  initialSent?: boolean
-}) => {
-  const { t } = useTranslation("testimony")
-  const { share, bill, ballotQuestionId } = usePublishState()
+const useRedirectToPolicy = () => {
+  const { bill, ballotQuestionId } = usePublishState()
   const router = useRouter()
   const dispatch = useAppDispatch()
-  const redirectToPolicy = useCallback(() => {
+  return useCallback(() => {
     dispatch(setShowThankYou(true))
     router.push(
       ballotQuestionId
@@ -64,6 +82,33 @@ export const ShareButtons = ({
         : maple.bill(bill!)
     )
   }, [ballotQuestionId, bill, dispatch, router])
+}
+
+/** Thanks the author and goes back to what they testified on. */
+export const FinishedButton = () => {
+  const { t } = useTranslation("testimony")
+  const { ballotQuestionId } = usePublishState()
+  const redirectToPolicy = useRedirectToPolicy()
+  return (
+    <Button
+      variant="success"
+      className="form-navigation-btn text-white"
+      onClick={redirectToPolicy}
+    >
+      {ballotQuestionId
+        ? t("publish.finishedBackToBallotQuestion")
+        : t("publish.finishedBackToBill")}
+    </Button>
+  )
+}
+
+export const ShareButtons = ({
+  initialSent = false
+}: {
+  initialSent?: boolean
+}) => {
+  const { share } = usePublishState()
+  const redirectToPolicy = useRedirectToPolicy()
   const [sent, setSent] = useState(initialSent)
 
   const buttons = []
@@ -86,17 +131,7 @@ export const ShareButtons = ({
   }
 
   if (sent) {
-    buttons.push(
-      <Button
-        variant="success"
-        className="form-navigation-btn text-white"
-        onClick={redirectToPolicy}
-      >
-        {ballotQuestionId
-          ? t("publish.finishedBackToBallotQuestion")
-          : t("publish.finishedBackToBill")}
-      </Button>
-    )
+    buttons.push(<FinishedButton key="finished" />)
   }
 
   return (

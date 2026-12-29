@@ -106,7 +106,13 @@ export const FeatureFlags = z.object({
    * short list on the issues, and a page of what each bill would do to an
    * issue (docs/bigger-bills.md). Matches nobody has checked are shown in
    * development only, whatever this says. */
-  biggerBills: z.boolean().default(false)
+  biggerBills: z.boolean().default(false),
+  /** MAPLE sends testimony on a bill by email for its author, in place of
+   * their own email program (docs/testimony-emails.md). Cloud Functions do so
+   * only where `TESTIMONY_EMAILS` is "on" (functions/src/environment.ts), so
+   * turn that on first. In the address, as `?testimonyEmails=enabled`, it
+   * shows the pages as a test that sends nothing. */
+  testimonyEmails: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -153,7 +159,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatureWrapped: true,
     committeePages: true,
     myOffice: true,
-    biggerBills: true
+    biggerBills: true,
+    testimonyEmails: false
   },
   production: {
     testimonyDiffing: false,
@@ -189,7 +196,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatureWrapped: false,
     committeePages: false,
     myOffice: false,
-    biggerBills: false
+    biggerBills: false,
+    testimonyEmails: false
   },
   test: {
     testimonyDiffing: false,
@@ -225,7 +233,8 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatureWrapped: true,
     committeePages: false,
     myOffice: false,
-    biggerBills: false
+    biggerBills: false,
+    testimonyEmails: false
   }
 }
 

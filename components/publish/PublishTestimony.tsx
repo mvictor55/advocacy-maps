@@ -20,11 +20,18 @@ import { useFollowOnTestify } from "./useFollowOnTestify"
 import * as nav from "./NavigationButtons"
 import { setEditReason, setShowThankYou } from "./redux"
 import { SelectRecipients } from "./SelectRecipients"
-import { ShareButtons } from "./ShareTestimony"
+import { PublishedEmails, usePublishEmails } from "./PublishedEmails"
+import { SectionHead } from "./SectionHead"
+import { FinishedButton, ShareButtons } from "./ShareTestimony"
 import { StepHeader } from "./StepHeader"
 import { YourTestimony } from "./TestimonyPreview"
 import { hasDraftChanged } from "components/db"
 import { CosignEditWarning } from "components/testimony/cosign/CosignEditWarning"
+import {
+  EmailReview,
+  TestimonyEmails,
+  useSending
+} from "components/testimonyEmails"
 import { useTranslation, Trans } from "next-i18next"
 
 const INITIAL_VERSION = 1,
@@ -67,12 +74,21 @@ export const PublishTestimony = styled(({ ...rest }) => {
   const { t } = useTranslation("testimony")
   const { copy } = usePublishCopy()
   const isBallotQuestion = usePublishMode() === "ballotQuestion"
-  const { bill, publication } = usePublishState()
+  const { bill, draft, publication } = usePublishState()
   // Testimony on a ballot question follows nothing.
   const follow = useFollowOnTestify(isBallotQuestion ? undefined : bill, {
     editing: !!publication
   })
-  const publish = usePublishTestimony(follow.follow),
+  // Where MAPLE sends testimony itself (docs/testimony-emails.md), the exact
+  // emails stand in for the list of recipients and the reader's own email.
+  const mapleSends = useSending() !== "off" && !isBallotQuestion
+  const emails = usePublishEmails(
+    !!publication && !hasDraftChanged(draft, publication)
+  )
+  const publish = usePublishTestimony(async () => {
+      await follow.follow()
+      if (mapleSends) await emails.approve()
+    }),
     error = publish.publish.error
 
   return (
@@ -83,7 +99,19 @@ export const PublishTestimony = styled(({ ...rest }) => {
           "ballotQuestion.publish.confirmAndPublish"
         )}
       </StepHeader>
-      {!isBallotQuestion && <SelectRecipients className="mt-4" />}
+      {mapleSends ? (
+        publish.canShare ? (
+          <PublishedEmails emails={emails} className="mt-4" />
+        ) : (
+          <EmailsToPublish
+            emails={emails}
+            disabled={publish.publish.loading}
+            className="mt-4"
+          />
+        )
+      ) : (
+        !isBallotQuestion && <SelectRecipients className="mt-4" />
+      )}
       <YourTestimony type="draft" className="mt-4" />
 
       <EditReason className="mt-4" />
@@ -103,11 +131,26 @@ export const PublishTestimony = styled(({ ...rest }) => {
       <nav.FormNavigation
         status
         left={<nav.Previous />}
-        right={<PublishAndSend publish={publish} />}
+        right={
+          mapleSends ? (
+            publish.canShare ? (
+              <FinishedButton />
+            ) : (
+              <PublishEmailsButton publish={publish} emails={emails} />
+            )
+          ) : (
+            <PublishAndSend publish={publish} />
+          )
+        }
       />
-      <p>
-        {copy("publish.instructions", "ballotQuestion.publish.instructions")}
-      </p>
+      {!mapleSends ? (
+        <p>
+          {copy("publish.instructions", "ballotQuestion.publish.instructions")}
+        </p>
+      ) : (
+        !publish.canShare &&
+        emails.sending === "on" && <p>{t("emails.publishNote")}</p>
+      )}
     </div>
   )
 })``
@@ -217,6 +260,60 @@ const PublishAndSend = ({ publish }: { publish: UsePublishTestimony }) => {
   } else {
     return <PublishButton publish={publish} />
   }
+}
+
+/** The emails that go out with testimony as it is published. */
+const EmailsToPublish = ({
+  emails,
+  disabled,
+  className
+}: {
+  emails: TestimonyEmails
+  disabled: boolean
+  className?: string
+}) => {
+  const { t } = useTranslation("testimony")
+  const { publication, content } = usePublishState()
+  return (
+    <div className={className}>
+      <SectionHead>
+        <h3>{t("emails.title")}</h3>
+      </SectionHead>
+      {publication && <p>{t("emails.editNotice")}</p>}
+      <EmailReview
+        emails={emails}
+        testimony={content ?? ""}
+        disabled={disabled}
+      />
+    </div>
+  )
+}
+
+/** Publishes, and hands MAPLE the emails that are on. */
+const PublishEmailsButton = ({
+  publish,
+  emails
+}: {
+  publish: UsePublishTestimony
+  emails: TestimonyEmails
+}) => {
+  const { t } = useTranslation("testimony")
+  return (
+    <LoadingButton
+      // Not before the emails show: publishing approves what is on screen.
+      disabled={!publish.synced || !publish.valid || emails.loading}
+      loading={publish.publish.loading}
+      className="form-navigation-btn"
+      variant="danger"
+      onClick={() => void publish.publish.execute()}
+    >
+      {t(
+        emails.sending === "on" && emails.on.length
+          ? "emails.publishAndSend"
+          : "publish.publish"
+      )}
+    </LoadingButton>
+  )
 }
 
 const PublishButton = ({ publish }: { publish: UsePublishTestimony }) => {

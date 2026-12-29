@@ -453,5 +453,101 @@
     "addMyLegislators": "Add My Legislators",
     "removeMyLegislators": "Remove My Legislators",
     "sendEmail": "Send Email"
+  },
+  "emails": {
+    "title": "Emails MAPLE will send",
+    "intro": "These are the exact emails. Turn off any you don’t want sent. Replies go to you, and you get a copy. MAPLE sends them within minutes, or over a few hours when many people write to the same office at once. Emails about a hearing in the next day go first.",
+    "loading": "Getting your emails ready…",
+    "loadFailed": "MAPLE couldn’t load your emails. Your testimony isn’t affected. Reload the page to try again.",
+    "unverified": "Verify your email address, and MAPLE can email your testimony for you.",
+    "willSend": "On",
+    "wontSend": "Off",
+    "editNotice": "Editing your testimony sends nothing by itself. Turn on an email below to send the updated one.",
+    "publishAndSend": "Publish and send emails",
+    "publishNote": "“Publish and send emails” posts your testimony on MAPLE and sends the emails that are on. If both are off, it is only posted.",
+    "send_one": "Send email",
+    "send_other": "Send {{count}} emails",
+    "later": "MAPLE hasn’t emailed what you published to the people below. Turn on an email to send it.",
+    "refused": "MAPLE didn’t take your emails, so none of these were sent. Something may have changed, such as the hearing notice. Your testimony is published. Read the emails again before you send them.",
+    "test": {
+      "title": "This is a test.",
+      "body": "Nothing will be sent. MAPLE’s emails for testimony aren’t switched on. Publishing still posts your testimony here, as it does today."
+    },
+    "testPublished": "This is a test. Nothing was sent.",
+    "preview": {
+      "from": "From",
+      "replyTo": "Reply to",
+      "cc": "Copy to",
+      "to": "To",
+      "subject": "Subject"
+    },
+    "legislators": {
+      "title": "To your representative and senator",
+      "preview": "The email to your representative and senator",
+      "why": {
+        "noName": "MAPLE doesn’t send email without a name on it.",
+        "noNote": "A co-sign without a note is counted, and no email is sent. Add a note and MAPLE can email it to your own legislators.",
+        "noLegislators": "MAPLE doesn’t know who your legislators are, so it can’t email them.",
+        "noLegislatorEmail": "MAPLE has no email address for your legislators, so it can’t email them."
+      },
+      "fix": {
+        "noName": "Add your name to your profile",
+        "noLegislators": "Add your legislators to your profile"
+      }
+    },
+    "committee": {
+      "title": "To the committee",
+      "preview": "The email to the committee",
+      "address": "The hearing notice says to send testimony to {{address}}.",
+      "readNotice": "Read the notice for the {{date}} hearing",
+      "deadline": "The notice takes testimony until {{date}}.",
+      "cosignTotal": "If people co-sign this, MAPLE will send it to the committee once more before the hearing, with the number of co-signers.",
+      "whatWeHave": "What MAPLE has of the notice:",
+      "yourself": {
+        "title": "You can still send your testimony to the committee yourself:",
+        "open": "Open the notice on the Legislature’s website.",
+        "find": "Look for where it says to send written testimony, and what to include.",
+        "send": "Copy your testimony and send it from your own email.",
+        "copy": "Copy your testimony"
+      },
+      "why": {
+        "noName": "MAPLE doesn’t send email without a name on it.",
+        "noHearing": "This bill has no hearing notice yet, so there is no address to send testimony to. MAPLE will email only your own legislators. It won’t email the committee later unless you come back and approve it.",
+        "noInstructions": "MAPLE won’t email the committee, because the notice it has for this hearing doesn’t say where to send testimony. The full notice on the Legislature’s website may.",
+        "noAddress": "MAPLE won’t email the committee, because the hearing notice takes testimony by email but doesn’t give an address MAPLE can read.",
+        "brokenAddress": "MAPLE won’t email the committee, because the address in the hearing notice looks mistyped.",
+        "differentAddresses": "MAPLE won’t email the committee, because the hearing notice gives more than one address and MAPLE can’t tell which is right for this bill.",
+        "otherChamberOnly": "MAPLE won’t email the committee, because the hearing notice gives an address only for bills from the other chamber.",
+        "asksForDetails": "MAPLE won’t email the committee, because the hearing notice asks for details MAPLE doesn’t have, such as your phone number or street address.",
+        "asksForAttachment": "MAPLE won’t email the committee, because the hearing notice asks for testimony as an attached file.",
+        "asksForSubject": "MAPLE won’t email the committee, because the hearing notice asks for a subject line MAPLE can’t write.",
+        "deadlineUnclear": "MAPLE won’t email the committee, because it can’t tell when the notice stops taking testimony.",
+        "notYetOpen": "The committee isn’t taking testimony on this bill yet. Come back once it is, and MAPLE can email it.",
+        "deadlinePassed": "The hearing notice’s deadline for testimony has passed, so MAPLE won’t email the committee.",
+        "hearingOver": "The hearing has been held, and its notice doesn’t say the committee still takes testimony, so MAPLE won’t email it."
+      }
+    },
+    "status": {
+      "title": "Your emails",
+      "updated": "(updated)",
+      "to": {
+        "legislators": "To {{to}}",
+        "committee": "To the committee, {{to}}",
+        "cosignTotal": "To the committee, with the number of co-signers"
+      },
+      "waiting": "Waiting to be sent",
+      "waitingTotal": "Waiting until shortly before the hearing. It is sent only if people co-sign.",
+      "sent": "Sent",
+      "failed": "Failed. MAPLE couldn’t send this email. You can send your testimony from your own email.",
+      "notSent": {
+        "withdrawn": "Not sent, because the testimony was withdrawn.",
+        "edited": "Not sent, because you edited the testimony and didn’t send the committee the updated one.",
+        "noCosigns": "Not sent, because nobody co-signed.",
+        "hearingCanceled": "Not sent, because the hearing was canceled.",
+        "hearingOver": "Not sent, because the hearing or its deadline had passed.",
+        "noTestAddress": "Not sent. This copy of MAPLE is for testing and doesn’t email legislators.",
+        "unknown": "Not sent."
+      }
+    }
   }
 }
