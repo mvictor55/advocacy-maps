@@ -455,7 +455,7 @@
     "sendEmail": "Send Email"
   },
   "emails": {
-    "title": "Emails MAPLE will send",
+    "title": "Your emails",
     "intro": "These are the exact emails. Turn off any you don’t want sent. Replies go to you, and you get a copy. MAPLE sends them within minutes, or over a few hours when many people write to the same office at once. Emails about a hearing in the next day go first.",
     "loading": "Getting your emails ready…",
     "loadFailed": "MAPLE couldn’t load your emails. Your testimony isn’t affected. Reload the page to try again.",
@@ -528,7 +528,7 @@
       }
     },
     "status": {
-      "title": "Your emails",
+      "title": "Where your emails are",
       "updated": "(updated)",
       "to": {
         "legislators": "To {{to}}",
@@ -547,6 +547,15 @@
         "hearingOver": "Not sent, because the hearing or its deadline had passed.",
         "noTestAddress": "Not sent. This copy of MAPLE is for testing and doesn’t email legislators.",
         "unknown": "Not sent."
+      }
+    },
+    "form": {
+      "overview": "Your voice matters. And it's important that you share it. MAPLE helps you 1) write testimony, 2) publish it to our community, and 3) email it to your legislators and, where the hearing notice allows, to the committee. It's easy as 1-2-3!",
+      "keepNote": {
+        "preview": "On the last step you’ll read the exact emails MAPLE will send, and you can turn any of them off. Nothing is sent until you approve it.",
+        "who": "One email goes to your own representative and senator. A separate one goes to the committee, if its hearing notice says where to send testimony and MAPLE can meet what it asks for.",
+        "replies": "Replies go to you, and you get a copy. Thank you for sharing your voice.",
+        "edits": "Editing your testimony doesn’t email anyone. You can approve an updated email when you publish the edit."
       }
     }
   }

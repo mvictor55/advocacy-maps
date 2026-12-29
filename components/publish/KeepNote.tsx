@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Image, Button, Modal, Col, Row } from "../bootstrap"
 import { Step } from "./redux"
 import { Internal } from "components/links"
+import { useSending } from "components/testimonyEmails"
 import { usePublishCopy, usePublishMode } from "./hooks"
 import { Trans, useTranslation } from "next-i18next"
 
@@ -103,6 +104,7 @@ export const KeepNoteMobile = () => {
 
 export const YourTestimony = () => {
   const { t } = useTranslation("testimony")
+  const mapleSends = useSending() !== "off"
   return (
     <NoteContent>
       <div className="text-center">
@@ -116,14 +118,22 @@ export const YourTestimony = () => {
       <NoteSubtitle>
         {t("submitTestimonyForm.keepNote.keepInMind")}
       </NoteSubtitle>
-      <ul>
-        <NoteItem>
-          <u>{t("submitTestimonyForm.keepNote.noEmailWarning")}</u>
-          {t("submitTestimonyForm.keepNote.emailPreview")}
-        </NoteItem>
-        <NoteItem>{t("submitTestimonyForm.keepNote.shareEmail")}</NoteItem>
-        <NoteItem>{t("submitTestimonyForm.keepNote.thankYou")}</NoteItem>
-      </ul>
+      {mapleSends ? (
+        <ul>
+          <NoteItem>{t("emails.form.keepNote.preview")}</NoteItem>
+          <NoteItem>{t("emails.form.keepNote.who")}</NoteItem>
+          <NoteItem>{t("emails.form.keepNote.replies")}</NoteItem>
+        </ul>
+      ) : (
+        <ul>
+          <NoteItem>
+            <u>{t("submitTestimonyForm.keepNote.noEmailWarning")}</u>
+            {t("submitTestimonyForm.keepNote.emailPreview")}
+          </NoteItem>
+          <NoteItem>{t("submitTestimonyForm.keepNote.shareEmail")}</NoteItem>
+          <NoteItem>{t("submitTestimonyForm.keepNote.thankYou")}</NoteItem>
+        </ul>
+      )}
     </NoteContent>
   )
 }
@@ -160,6 +170,7 @@ export const BallotQuestionYourTestimony = () => {
 
 export const PublishingToMAPLE = () => {
   const { t, copy, isBallotQuestion } = usePublishCopy()
+  const mapleSends = useSending() !== "off"
   return (
     <NoteContent>
       <div className="text-center">
@@ -195,7 +206,13 @@ export const PublishingToMAPLE = () => {
           />
         </NoteItem>
         {!isBallotQuestion && (
-          <NoteItem>{t("submitTestimonyForm.keepNote.emailReminder")}</NoteItem>
+          <NoteItem>
+            {t(
+              mapleSends
+                ? "emails.form.keepNote.edits"
+                : "submitTestimonyForm.keepNote.emailReminder"
+            )}
+          </NoteItem>
         )}
       </ul>
     </NoteContent>

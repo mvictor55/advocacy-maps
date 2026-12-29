@@ -19,6 +19,7 @@ import { WriteTestimony } from "./WriteTestimony"
 import { Trans, useTranslation } from "next-i18next"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCaretDown, faCaretUp } from "@fortawesome/free-solid-svg-icons"
+import { useSending } from "components/testimonyEmails"
 import { CosignFormNotice } from "components/testimony/cosign/CosignFormNotice"
 
 const Background = styled.div`
@@ -173,6 +174,7 @@ export const Form = ({
 
 const Overview = ({ className }: { className: string }) => {
   const { copy } = usePublishCopy()
+  const mapleSends = useSending() !== "off"
   return (
     <div className={clsx("d-flex", className)}>
       <Row className="align-items-center">
@@ -186,7 +188,9 @@ const Overview = ({ className }: { className: string }) => {
           <Divider className="me-5" />
           <div className="mt-2">
             {copy(
-              "submitTestimonyForm.overview.description",
+              mapleSends
+                ? "emails.form.overview"
+                : "submitTestimonyForm.overview.description",
               "ballotQuestion.submitTestimonyForm.overview.description"
             )}
           </div>

@@ -32,7 +32,7 @@ const Recipient = styled.section`
   > * + * {
     margin-top: 0.75rem;
   }
-  p {
+  > p {
     margin-bottom: 0;
   }
 `
@@ -164,12 +164,12 @@ function SubmitItYourself({
     <>
       {notice.text && (
         <div>
-          <p>{t("emails.committee.whatWeHave")}</p>
+          <p className="mb-1">{t("emails.committee.whatWeHave")}</p>
           <NoticeText tabIndex={0}>{notice.text}</NoticeText>
         </div>
       )}
       <div>
-        <p>{t("emails.committee.yourself.title")}</p>
+        <p className="mb-1">{t("emails.committee.yourself.title")}</p>
         <ol className="mb-2">
           <li>
             {t("emails.committee.yourself.open")} <NoticeLink notice={notice} />
