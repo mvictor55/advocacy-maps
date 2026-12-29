@@ -227,11 +227,11 @@
     "unplaced_lead": "These hearings had bills on their agendas, but the committee that held them is not assigned to an issue.",
     "about": {
       "summary": "How this list was made",
-      "issues": "An issue is what one committee of the Legislature, or two, works on. Its name and the line under it were drafted with AI from the names of the committees and their hearings, and MAPLE has not finished reviewing them. A few hearings held by other committees are listed under an issue because their own titles name it.",
+      "issues": "The issues follow the subjects the Legislature's committees work on. A bill is under the issue it is about, whichever committee heard it. An issue's page also lists the bills its own committee heard that are sorted elsewhere, and says where. The issues' names and the line under each were drafted with AI, and MAPLE has not finished reviewing them.",
       "hearings": "The hearings, their names and their bills are the Legislature's. MAPLE did not write or choose them.",
       "proposals": "A proposal is one idea followed across every bill number the Legislature's record gives it: a redraft, a substitute, a House bill and its Senate companion.",
-      "limits": "This is a draft for review. A bill is under an issue once a committee has it. A hearing can cover several unrelated subjects, and hearings MAPLE has not recorded are missing.",
-      "parts": "Where an issue's bills have been sorted by subject, its parts are MAPLE's own. Their names were drafted with AI, and MAPLE has not finished reviewing them. The parts of any other issue are its committee's hearings."
+      "limits": "This is a draft for review. A bill is listed once a committee has it. Bills on many subjects at once, such as budgets, are in no part of an issue. Hearings MAPLE has not recorded are missing.",
+      "parts": "The parts of each issue are MAPLE's own. AI drafted their names and sorted the bills into them by reading what each would do. MAPLE has not finished reviewing either."
     },
     "all_parts_one": "The {{count, number}} part of the issues",
     "all_parts_other": "All {{count, number}} parts of the issues",

@@ -1,8 +1,8 @@
 # The parts of Housing: a draft for review
 
-**AI proposed the seven subjects below, wrote their descriptions and sorted the
-bills.** One person at MAPLE approved the seven. Nobody else has reviewed any of
-it. We would like to know what is missing, what is named badly, and what is in
+**AI proposed the nine subjects below, wrote their descriptions and sorted the
+bills.** One person at MAPLE approved the first version, which had seven. Nobody
+else has reviewed any of it. We would like to know what is missing, what is named badly, and what is in
 the wrong place.
 
 MAPLE is a website where people in Massachusetts read the bills before their
@@ -11,18 +11,21 @@ filed twice, once in the House and once in the Senate, or rewritten later under
 a new number. MAPLE joins those into one **proposal**.
 
 People follow a subject, not a committee's calendar. So each proposal is sorted
-by what it is about, whichever committee heard it, and is in one of the seven
+by what it is about, whichever committee heard it, and is in one of the nine
 parts below. Readers can follow a part from one session to the next. For the
-two-year session of 2025–2026 there are 268 housing proposals, under 361 bill
-numbers. The legislature's housing committee heard 186 of them, 80 went to other
-committees, and two are ballot questions. The full list is in
+two-year session of 2025–2026 there are 358 housing proposals, under 461 bill
+numbers. The legislature's housing committee heard 185 of them, 168 went to other
+committees, and 5 have no committee on record. The full list is in
 [housing-bills.md](housing-bills.md).
 
-## The seven parts
+Housing was the first of MAPLE's 29 issues to be sorted this way. The parts of
+the others are in [issue-parts.md](issue-parts.md).
+
+## The nine parts
 
 ### 1. Rent, landlords and tenants
 
-37 proposals, 64 bill numbers.
+50 proposals, 69 bill numbers.
 
 - **Covers:** the rules between a landlord and a tenant: rent limits, fees,
   evictions, the right to a lawyer, a tenant's right to buy, conditions such as
@@ -35,21 +38,21 @@ committees, and two are ballot questions. The full list is in
 
 ### 2. Rental assistance and preventing homelessness
 
-29 proposals, 42 bill numbers.
+37 proposals, 50 bill numbers.
 
 - **Covers:** money and services that keep people housed: rental vouchers,
   emergency rent help (a state program called RAFT), help leaving or avoiding
   shelter (HomeBASE), supportive housing, help with utility bills, and tax
   breaks for renters.
-- **Does not cover:** the shelter system itself (part 3), or money to build or
-  repair homes (part 7).
+- **Does not cover:** the shelter system itself (part 3), money to build homes
+  (parts 7 and 8), or money to repair them (part 9).
 - **Examples:** putting the state's rental voucher program into law (S.2826);
   short-term rent help for people over 60 at risk of eviction (H.4015); a
   larger tax credit for renters (S.1970).
 
 ### 3. Emergency shelter
 
-21 proposals, 23 bill numbers.
+32 proposals, 34 bill numbers.
 
 - **Covers:** the state's shelter system: who qualifies, security, where
   shelters go, and what they cost.
@@ -60,7 +63,7 @@ committees, and two are ballot questions. The full list is in
 
 ### 4. Public housing
 
-20 proposals, 22 bill numbers.
+21 proposals, 23 bill numbers.
 
 - **Covers:** state and local housing authorities, waiting lists and the common
   application for them (CHAMP), and the rights of residents. Subsidized
@@ -73,7 +76,7 @@ committees, and two are ballot questions. The full list is in
 
 ### 5. Condos and manufactured homes
 
-15 proposals, 20 bill numbers.
+18 proposals, 23 bill numbers.
 
 - **Covers:** the rights of condo owners and of residents of mobile home parks,
   their associations and elections, who runs them, and how they are taxed. Rent
@@ -86,7 +89,7 @@ committees, and two are ballot questions. The full list is in
 
 ### 6. Zoning and building more homes
 
-70 proposals, 86 bill numbers.
+76 proposals, 96 bill numbers.
 
 - **Covers:** what may be built, where, and how it is approved. That takes in
   accessory apartments, tiny houses that can be moved, permits, goals for new
@@ -94,35 +97,63 @@ committees, and two are ballot questions. The full list is in
   local zoning in towns with few affordable homes; Chapter 40R, which pays towns
   to allow denser housing; and the MBTA Communities law, which makes towns near
   public transit allow apartments.
-- **Does not cover:** money to build (part 7), how long a home stays affordable
-  once it is built (part 7), or zoning for every kind of building (another
+- **Does not cover:** money to build (parts 7 and 8), how long a home stays
+  affordable once it is built (part 7), or zoning for every kind of building (another
   issue, Cities and towns).
 - **Examples:** a ballot question to allow houses on small lots (H.5000);
   duplexes in most areas (H.1572); repeal of the MBTA Communities law (H.2343).
-- **It may be two parts.** Of the 70, 27 would change the MBTA Communities law.
+- **It stays whole.** Many of these would change the MBTA Communities law, which
+  bills under other issues touch too. MAPLE is choosing a broader way to show a
+  law that many bills would change.
 
-### 7. Affordable housing and homeownership
+### 7. Affordable housing
 
-75 proposals, 103 bill numbers.
+47 proposals, 76 bill numbers.
 
-- **Covers:** creating and keeping homes people can afford: housing trusts and
-  the fees and taxes that pay for them, first-time buyers, help with home
-  repairs, fair housing, co-ops, homesharing, homes for people with
-  disabilities, and seasonal communities, which are the vacation towns where
-  year-round homes are scarce.
-- **Does not cover:** help with rent (part 2), or the rules on what may be
-  built (part 6).
-- **Examples:** a fund to build starter homes (S.2832); a tax credit for
-  first-time buyers (H.3180); a higher tax on expensive property sales, to pay
-  for affordable homes (H.3278).
-- **It may be two parts.** Of the 75, 21 are about buying or owning a home. Most
-  of the rest are about paying for affordable homes.
+- **Covers:** creating and keeping homes people can afford: tax credits for
+  builders, limits that keep a home affordable, fair housing, co-ops,
+  homesharing, homes for people with disabilities, and seasonal communities,
+  which are the vacation towns where year-round homes are scarce.
+- **Does not cover:** help with rent (part 2), the rules on what may be built
+  (part 6), local fees and trusts that pay for homes (part 8), or help to buy or
+  fix one's own home (part 9).
+- **Examples:** a fund to build starter homes (S.2832); homesharing (H.1473); an
+  end to discrimination in housing (H.431).
+
+### 8. Local housing funds and property sale fees
+
+39 proposals, 43 bill numbers.
+
+- **Covers:** the fees, surcharges and taxes a city or town may charge to pay for
+  homes, such as one on property sales or empty homes, and the local housing
+  trusts and land banks that spend the money.
+- **Does not cover:** local taxes on meals and hotels, or the Community
+  Preservation Act in general (another issue, Taxes).
+- **Examples:** a higher tax on expensive property sales, to pay for affordable
+  homes (H.3278); a tax on empty homes (H.3058); a land bank for Plymouth
+  (H.3934).
+
+### 9. Buying, owning and keeping a home
+
+37 proposals, 46 bill numbers.
+
+- **Covers:** first-time buyers and help with a down payment, help with home
+  repairs, foreclosure, homestead protection, and removing people who occupy a
+  home without permission.
+- **Does not cover:** rules for mortgage lenders (Insurance and banking), for
+  real estate agents or on what a seller must disclose (Consumer protection and
+  licensing), or property tax (Taxes).
+- **Examples:** a tax credit for first-time buyers (H.3180); help with home
+  repairs (H.1571); limits on large investors that own homes (H.3121).
+
+Parts 7, 8 and 9 were one part, "Affordable housing and homeownership". It was
+too large to follow. Its number, and anyone who followed it, stayed with part 7.
 
 ## Other housing bills
 
 One proposal: who can inspect short-term rentals (H.1573).
 
-This is a last resort, for a bill somebody read that fits none of the seven.
+This is a last resort, for a bill somebody read that fits none of the nine.
 Nobody can follow it. A bill nobody has looked at yet is not put here. It is
 listed as "Not sorted yet", and this session has none.
 
@@ -157,12 +188,14 @@ Then, which part?
    rent.
 5. Who qualifies for emergency shelter is in part 3. Fines for sleeping outside
    are in part 2.
-6. Money to build, buy or fix homes is in part 7. That takes in tax credits and
-   their conditions, and fees or taxes raised to pay for homes. Rules on what
-   may be built are in part 6, and so is training for the people who approve it.
+6. State money to build homes is in part 7, tax credits and their conditions
+   included. A local fee, tax, trust or land bank that pays for homes is in part
+   8, and so is a fee on property sales anywhere. Money to buy or fix one's own
+   home is in part 9. Rules on what may be built are in part 6, and so is
+   training for the people who approve it.
 7. Under Chapter 40B, how a project is approved and what counts toward a town's
-   target are in part 6. How long a home stays affordable, and what its owner
-   can sell it for, are in part 7. What a town may require of new developments,
+   target are in part 6. How long a home stays affordable is in part 7. Freeing
+   an owner from the price limit is in part 9. What a town may require of new developments,
    such as a share of affordable homes, is in part 6.
 8. A change to the MBTA Communities law is in part 6, whoever it is for. So is a
    bill about which grants depend on it.
@@ -183,21 +216,15 @@ Then, which part?
 A committee is where a bill was sent, not what it is about. Sorting by subject
 moved bills both ways:
 
-- **Into Housing: 80 proposals**, most from the committees on taxes and on cities
-  and towns. The tax credit for renters and the changes to the MBTA Communities
-  law are examples. The other issue's page still lists each one its committee
-  heard, marked "Sorted under Housing".
-- **Out of Housing: 2 proposals** the housing committee heard: billing by assisted
-  living homes (S.2701), now under Older adults, and business growth in rural
-  towns (S.1009, S.2763), now under Economy and business. Housing's page lists
-  them with the same kind of mark.
-- **Left where they were: 77 proposals** that shared a hearing with housing bills
-  and are about something else, such as parking tickets and ice cream trucks.
-
-**This is not every housing bill.** About 98 more proposals sound like housing
-from their titles, at hearings we have not read. Many are about evictions,
-foreclosures and the housing court. They are listed at the end of
-[housing-bills.md](housing-bills.md) and are not in any count here.
+- **Into Housing: 168 proposals**, most from the committees on taxes, on the
+  courts and on cities and towns. The tax credit for renters and the changes to
+  the MBTA Communities law are examples. The other issue's page still lists each
+  one its committee heard, marked "Sorted under Housing".
+- **Out of Housing: 3 proposals** the housing committee heard: billing by assisted
+  living homes (S.2701), now under Older adults; business growth in rural towns
+  (S.1009, S.2763), now under Economy and business; and the sale of dogs and cats
+  (S.3028 and 15 more numbers), now under Environment. Housing's page lists them
+  with the same kind of mark.
 
 ## How it was checked
 
@@ -208,15 +235,20 @@ the 156 proposals from other committees that Housing's page used to list, and th
 two runs agreed on 49 of 50. Each time they differed, we made the rules above
 more exact.
 
+Every bill of the session was then read, whichever committee had it, which added
+90 housing proposals. A second run of 30 housing proposals drawn from all 358
+agreed on 29.
+
 That shows the rules are clear. It does not show that a person would agree with
-them. [housing-bills.md](housing-bills.md) starts with the 51 proposals that
+them. [housing-bills.md](housing-bills.md) starts with the 31 proposals that
 could reasonably go in more than one place, and those are the best ones to
 question. One person at MAPLE has looked at ten of them and kept them where they
 were.
 
 ## Questions for a reviewer
 
-- Would you look for something under housing that none of the seven names?
+- Would you look for something under housing that none of the nine names?
 - Is any name unclear to someone who does not work on housing?
-- Are any two parts really one subject? Should part 6 or part 7 be two?
-- Do the 51 at the top of the table look right to you?
+- Are any two parts really one subject? Would parts 7, 8 and 9 be easier
+  to use as one or two?
+- Do the 31 at the top of the table look right to you?

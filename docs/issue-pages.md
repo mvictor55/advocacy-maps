@@ -138,24 +138,27 @@ from one issue to the session, and from a hearing's flat list of bills to the
 bills that move together.
 
 - **`/issues`** is the way in (`IssueCatalog.tsx`): a search across every
-  issue, then the issues under their topics, each with a line on what its
-  hearings covered (`catalog.hints` in `issues.json`, drafted with AI from the
-  names of those hearings and not yet reviewed; the page says so). On a phone the topics are folded. Under those are
-  how far the session's bills got, the budget page, and every hearing by its
-  issue, folded. The issues and which committee each one is come from the
+  issue, then the issues under their topics, each with a line on what it
+  covers (`catalog.hints` in `issues.json`, drafted with AI from the names of
+  its parts and not yet reviewed; the page says so). On a phone the topics are
+  folded. Under those are how far the session's bills got, the budget page, and
+  every part by its issue, folded. The issues and which committee each one is come from the
   guided sign-up's list (`components/getStarted/issues.ts`, copied here from
   that branch unchanged, with `hearings.ts`). The hearings, their names and
   their bills are read from the hearings search index.
-- **`/issues/[court]/[id]`** is an issue: everything its hearings heard and
-  what its committees have still to hear, as one list to search and filter,
-  with the hearings in a menu beside it and the testimony on MAPLE across all
-  of it below (`IssueVoices.tsx`). An issue
+- **`/issues/[court]/[id]`** is an issue. Its parts come first, in one open list,
+  each with its number of proposals (`IssueParts.tsx`). Under them is every
+  proposal, as one list to search and filter, with a link to it from the top,
+  and then the testimony on MAPLE across all of it (`IssueVoices.tsx`). An issue
   written by hand in `issues.ts` keeps its fuller page.
-- **`/issues/[court]/[id]/[hearing]`** is the same page narrowed to one hearing
-  (`loadHearing.ts`, `HearingThreads.tsx`). `[hearing]` is the Legislature's
-  number for it. The issue must have the hearing: by its `hearingId` for a
-  written issue, by committee for a catalog issue. For an issue that goes by
-  sub-issues it is the page of one of those instead ("Sub-issues", below).
+- **`/issues/[court]/[id]/[part]`** is the same page narrowed to one part
+  (`SubIssuePage.tsx`), with the other parts beside it. A part is a sub-issue
+  ("Sub-issues", below).
+
+Sessions before the 194th have no sorted bills, and their parts would be their
+committees' hearings (`loadHearing.ts`, `HearingThreads.tsx`). No link leads
+there now, since the issue pages begin with the 194th (`issueSessions`). The code
+is kept for the day somebody adds an earlier session.
 
 ### The words on the pages
 
@@ -166,16 +169,14 @@ to be explained before they helped anyone. The code and this document keep
 them, and the hierarchy is the same: topic, issue, sub-issue or hearing,
 thread, bill.
 
-**Hearing** is only ever the event: a committee, a date, a list of bills. The
-issues of the 194th session that still go by their hearings say "hearing" for
-their parts, since that is what those are.
+**Hearing** is only ever the event: a committee, a date, a list of bills.
 
 Each page gives its facts first. Where they come from and how to read them is
 folded under them (`Method` in `parts.tsx`, `HowMade.tsx`).
 
 ### The list of proposals
 
-An issue's page and a hearing's page show the same list with the same tools
+An issue's page and a part's page show the same list with the same tools
 (`proposals.ts`, `ProposalList.tsx`), so it is learned once.
 
 - **Where they stand** (`standing.ts`): became law, passed a chamber, advanced
@@ -197,7 +198,7 @@ An issue's page and a hearing's page show the same list with the same tools
 - A list shorter than nine proposals has no tools over it.
 
 One proposal heard at two of an issue's hearings, or drawn from bills at
-several, is listed once, under the earliest.
+several, is listed once.
 
 ### Bills no committee has heard
 
@@ -268,14 +269,16 @@ Until then the pages say which session a reader is looking at
 The tests add the next session themselves (`sessions.fixture.ts`), so they
 read the same before and after it is added to `generalCourts`.
 
-### The menu of hearings
+### The menu of parts
 
-An issue that goes by sub-issues has those in its menu, in their own order
-(`SubIssueMenu.tsx`). For the rest, `HearingMenu.tsx` lists an issue's hearings beside the list. The names are the
-committees' own, and many give no subject ("Late Files", "Hearing 4", or the
-committee's name again). `hearingNames.ts` tells those apart, and the menu folds
-them under the hearings a reader can choose by subject. A hearing whose agenda
-has no title, or only a heading such as "Bill No", goes by its date.
+On a part's page the issue's other parts are beside the list, in their own order
+(`SubIssueMenu.tsx`), folded on a phone. The issue's page has them open at the
+top instead (`IssueParts.tsx`). Both read the same menu (`subIssues.ts`), so the
+numbers agree.
+
+An issue's number of proposals can be larger than its parts' together. The rest
+are proposals its committee heard that are sorted under another issue. The page
+says how many, and the list marks each.
 
 ### Searching every issue
 
@@ -359,23 +362,6 @@ Two things help a reader see where they are and how much is there.
   step where any bill number its own lineage leads to reached it. Bills sent to
   study are counted beside the steps, since that ends a bill. The steps are
   read as `stage.ts` reads them, so the counts can run low, never high.
-
-### A hearing's page
-
-For the issues that go by their hearings.
-
-- **Head.** What the committee heard, when, a link to the recording and
-  transcript, and how to have a say.
-- **The list and the menu**, as on the issue's page.
-- **Testimony** on MAPLE, where there is any. Testimony is still filed on one
-  bill. A thread lists what was filed on any of its numbers, read from the
-  testimony search index (`testimony.ts`). One text an author filed on several
-  numbers shows once, with every number. Positions are not added up across
-  numbers, because a position is on one bill's text.
-- **What was said**, a search of the transcript, where there is one.
-
-What joins a thread's bills, and each bill's latest action, are on the thread's
-own page.
 
 ### A thread's page
 
@@ -461,76 +447,100 @@ as two texts.
 ### Sub-issues
 
 A sub-issue is a subject people can follow from one session to the next:
-"Rent, landlords and tenants", under Housing. The list is MAPLE's own
-(`functions/src/shared/subIssues.ts`).
+"Rent, landlords and tenants", under Housing. Every issue goes by them, from the
+194th session on (`goesBySubIssues`). Committees hold no hearings for the first
+weeks of a session, and group and name them differently each time: of the 230
+named hearings of the 194th, 19 kept a name from the 193rd.
 
-Which an issue goes by is one question, `goesBySubIssues(court, issue)`:
+There are 247. For a reader, [issue-parts.md](issue-parts.md) lists them all. In
+the code:
 
-- **In the 194th session**, an issue goes by sub-issues once its bills have
-  been sorted into them one by one. Housing is the first. The other 28 go by
-  their hearings.
-- **From the 195th on**, every issue does. Committees hold no hearings for the
-  first weeks of a session, and group and name them differently each time: of
-  the 230 named hearings of the 194th, 19 kept a name from the 193rd.
+- `functions/src/shared/subIssueList.ts` has their names, order and numbers;
+- `functions/src/shared/subIssueCovers.ts` has what each covers, which readers see
+  on its page. It is a file of its own, loaded only where it is shown, because
+  the names go to every page of the site.
 
 The names and descriptions were drafted with AI and need review.
 
+**Numbers.** A sub-issue keeps its number for good: it is in its address and in
+its followers' records. Most have the number of a hearing they were first drawn
+from. One that has none starts at 1,000,001 (`OWN_NUMBERS`). The Legislature
+counts its hearings upward and is at about 5,800, so it can't reach that.
+
+**Two that are not subjects.** "Bills about one employee or department" (5163) and
+"How one town is run" (5152) are marked `apart`. Each gathers bills of one form
+that have nothing else in common, so nobody can follow the group, only its bills.
+
 #### Sorted bills
 
-`functions/src/shared/sortedBills/194/housing.ts` has a line for each bill of
-Housing: its number, its sub-issue's number, its title. To move a proposal,
-change the number in the middle for each of its bills. A file for each issue
-and session keeps the lists small enough to read, and the site loads one only
-where it is needed.
+`functions/src/shared/sortedBills/194/` has a list for each issue, such as
+`housing.txt`. A line is a bill: its number, its part's number, its title.
 
-- **The rules of sorting** are in [housing-sub-issues.md](housing-sub-issues.md),
-  and why each proposal is where it is, in
-  [housing-bills.md](housing-bills.md). The names, the descriptions and their
-  order are in `functions/src/shared/housingSubIssues.ts`. The description shows
-  to readers too.
-- **A bill that is not in the file** goes where its proposal does, so a new
-  draft needs no line. One whose proposal is not there either is not sorted.
-- **`sorted.test.ts` fails** if a bill is in two places, is missing, is in a
-  sub-issue that does not exist, or if a proposal is split. What it checks
-  against is `194/housing.proposals.ts`, the bills as they were on December 28, 2026.
-- **Numbers.** A sub-issue keeps its number for good: it is in its address and in
-  its followers' records. Most have the number of a hearing they were first
-  drawn from. One that has none starts at 1,000,001 (`OWN_NUMBERS`). The
-  Legislature counts its hearings upward and is at about 5,800, so it can't
-  reach that.
+**To move a proposal:**
+
+1. In its list, change the number in the middle, on the line of every bill number
+   it has. To move it to another issue, move those lines to that issue's list and
+   give them a part of that issue.
+2. Run `yarn index-sorted-bills`. It writes `numbers.ts` and `titles.ts`, the
+   short copies the site reads.
+3. Run `yarn test`. It fails if a bill is in two places or in none, if a
+   part does not exist, if a proposal is split, or if step 2 was skipped
+   (`sorted.test.ts`).
+
+The daily jobs bring its followers and the search filter up to date the next
+morning. Old links to it lead to its new place.
+
+**To change a name or description,** edit it in `subIssueList.ts` or
+`subIssueCovers.ts`. Nothing else is needed.
+
+- **The rules of sorting** are in [sorting-rules.md](sorting-rules.md), and
+  Housing's in [housing-sub-issues.md](housing-sub-issues.md). Why each doubtful
+  bill is where it is, is in its issue's table in
+  [issue-bills](issue-bills) and in [housing-bills.md](housing-bills.md). Those
+  are records of December 29, 2026, and do not follow the lists.
+- **A bill on no list** goes where its proposal does, so a new draft needs no
+  line. One whose proposal is on no list either is not sorted.
+- **`194/proposals.txt`** is what the tests check against: which bill numbers were
+  one proposal on December 28, 2026.
 
 #### A bill belongs to its subject, not its committee
 
-Housing's file has 80 proposals other committees heard, such as the tax credit
-for renters. Each proposal still has one home (`homeOf` in `subIssues.ts`), and
-its page and what followers of an issue's part are told go by that. The search
-filter finds it under each issue that lists it.
+Of the 5,888 proposals sorted, 1,287 were heard only by another issue's
+committee. Each has one home all the same (`placeOf` in `subIssues.ts`), and its
+page and what followers of a part are told go by that. The search filter finds
+it under each issue that lists it.
 
-- **A bill in an issue's file** is that issue's, whichever committee heard it.
-- **A bill that leaves for an issue with no file** goes in
-  `sortedBills/194/elsewhere.ts`, with that issue's key: S2701, on assisted
-  living, is under Older adults.
-- **A bill in no file** is its committee's issue's, as before.
 - **The committee's issue still lists it**, marked "Sorted under Housing", with a
   link to its one page. It counts toward Housing's parts only. Its hearing's own
   page marks it too.
-- **`also` and `seeAlso`** (`issues.ts`). `also` is the hearings an issue lists
-  beyond its committees': for Housing, the two on ballot questions. `seeAlso` is
-  hearings it only links to: general zoning, home insurance and real estate
-  agents. An issue with sorted bills needs no `also` for another committee's
-  hearing, since its own bills there are in its file.
+- **`also` and `seeAlso`** (`functions/src/shared/issues.ts`). `also` is hearings
+  no issue's committee held that are wholly on the issue: for Housing, the two on
+  ballot questions. `seeAlso` is parts of other issues on a neighboring subject,
+  which the issue's page links to.
 - **In a later session** a bill goes by last session's bill of the same title,
-  its issue as well as its sub-issue.
+  its issue as well as its part.
 
-About 98 more proposals that look like housing are under other issues, because
-nobody has read them for this. They are at the end of
-[housing-bills.md](housing-bills.md).
+#### Bills that cover many subjects
+
+57 budget, bond and omnibus bills are in no part. They are in `many.txt`, which
+has no part numbers. An issue whose committee heard one lists it, marked "Covers
+many subjects", and it is on the page for budget and bond bills. Its own page is
+under `many-subjects`, where the parts would be.
+
+#### The laws a bill would change
+
+`scripts/bill-laws/194.tsv` has, for each of 7,748 bills, the laws its text would
+change, those it would repeal, and those it only refers to: chapter and section
+of the General Laws, or year and chapter of the Acts. It was read from the bills'
+texts by rule on December 28, 2026. No page uses it. It is there for a way to show
+a law that many bills would change, such as the MBTA Communities law
+(`40A:3A`).
 
 #### Other, and not sorted yet
 
 - **"Other housing bills"** is for bills somebody read that fit no sub-issue.
   It is part 0 in the code (`OTHER_PART`) and `/issues/194/housing/other` on
-  the site. Any issue can have one. It comes last and shows only where it has
+  the site. Five issues have one, with eight proposals in all. It comes last and shows only where it has
   bills. It can't be followed, since a follower would get news of unrelated
   bills: the pages have no button for it, the guided sign-up leaves it out, and
   the daily job closes a record of following it. Its bills and proposals can
@@ -543,19 +553,19 @@ nobody has read them for this. They are at the end of
 #### Addresses
 
 `/issues/194/housing/5474` was a hearing and is now "Rent, landlords and
-tenants". Every older address still leads somewhere (`partMoved` in
+tenants". The same goes for every issue. Every older address still leads somewhere (`partMoved` in
 `catalog.ts`, `loadThreadAt` in `loadThread.ts`):
 
-| Older address                              | Leads to                                     |
-| ------------------------------------------ | -------------------------------------------- |
-| A Housing hearing whose number was kept    | The sub-issue with that number               |
-| Any other hearing of the housing committee | MAPLE's page of the hearing, `/hearing/5131` |
-| A hearing another issue owns               | That issue's page for it                     |
-| A proposal under any hearing or sub-issue  | Its one page, under the sub-issue it is in   |
-| A proposal that has left the issue         | Its one page, under the issue it is in now   |
+| Older address                        | Leads to                                     |
+| ------------------------------------ | -------------------------------------------- |
+| A hearing whose number a part kept   | The part with that number                    |
+| Any other hearing                    | MAPLE's page of the hearing, `/hearing/5131` |
+| A part, under the wrong issue        | Its one page                                 |
+| A proposal under any hearing or part | Its one page, under the part it is in        |
+| A proposal that has left the issue   | Its one page, under the issue it is in now   |
+| A number that is nothing now         | The issue's page                             |
 
-What a hearing's page under an issue offered is in these places for an issue
-that goes by sub-issues:
+What a hearing's page under an issue offered is in these places now:
 
 | It offered                                   | Now                                                           |
 | -------------------------------------------- | ------------------------------------------------------------- |
@@ -567,16 +577,13 @@ that goes by sub-issues:
 
 #### A new session
 
-- **Placing bills** (`placeBills`). A bill goes where it was sorted by hand, or
-  else where last session's bill of the same title was. For an issue with a file
-  of sorted bills, that is read from the file. For the others it is read from
-  the hearings each sub-issue was drawn from (`from`). The rest are not sorted
-  yet. Guessing from the words of a title was right half the time, so nothing
-  is placed that way: followers would be sent bills on something else.
-- **How many it places.** Tried on the 5,431 bills of the 193rd in these
-  committees, 55%. Of Housing's 166, the hearings placed 97 and the sorted bills
-  104, of which 44 went somewhere different. Of 40 of the 104, read one by one,
-  all 40 were in the right place.
+- **Placing bills** (`placeOf`). A bill goes where last session's bill of the same
+  title was sorted. The rest are not sorted yet. Guessing from the words of a
+  title was right half the time, so nothing is placed that way: followers would
+  be sent bills on something else.
+- **How many it places.** Housing was tried on the 193rd's bills before the other
+  issues were sorted: of its 166, titles placed 104. Of 40 of those read one by
+  one, all 40 were in the right place. It has not been tried for the other 28.
 - **For whoever sorts the rest**, a script lists an issue's unsorted bills, each
   with a place to consider and why. It only reads:
 
@@ -589,29 +596,17 @@ that goes by sub-issues:
   bills of the 193rd that no title placed, it had one for 8. Read the bill
   before taking it.
 
-- **The next session after:** move `PRIOR_COURT` on, once the 195th's bills are
-  sorted or its hearings added to each entry's `from`. Until someone does, the
-  196th's bills are placed by the 194th's titles.
-
-#### Moving another issue over
-
-1. Agree on its sub-issues and what each covers, and put them in
-   `subIssues.ts` as Housing's are.
-2. Read its committee's bills, and any other committee's that may be about it,
-   and sort them in `sortedBills/194/<issue>.ts`, with the proposals to test
-   against in `<issue>.proposals.ts`. Move its lines there from `elsewhere.ts`,
-   and add to `elsewhere.ts` the bills that turn out to be about something else.
-3. Add the file to `FILES` in `sortedBills/index.ts`. That is what moves the
-   issue, on every page and in the daily jobs.
-4. Take other committees' hearings out of its `also`, or move them to `seeAlso`.
-
-To start a file for the 195th, do the third step with `195`: it needs only the
-bills no title placed.
+- **To sort the 195th's bills by hand**, make `sortedBills/195/` with a list for
+  each issue that has any, run `yarn index-sorted-bills`, and add the session to
+  `FILES` in `sortedBills/index.ts`. It needs only the bills no title placed.
+- **The session after:** move `PRIOR_COURT` on, once the 195th's bills are sorted.
+  Until someone does, the 196th's are placed by the 194th's titles.
 
 #### Adding and closing one
 
-- **Adding:** an entry with a number no other has.
-- **Closing:** delete its entry, and sort its bills elsewhere. Its followers are
+- **Adding:** an entry in `subIssueList.ts` with a number no other has, and a line
+  in `subIssueCovers.ts`.
+- **Closing:** delete both, and sort its bills elsewhere. Its followers are
   told in their newsfeed and email by the next morning, and its page leads to
   its issue. Nothing closes by itself; one with no bills says so.
 
@@ -629,12 +624,10 @@ followed hearing both hold stays until neither is followed.
 - A sub-issue can be followed before it has a bill.
 - Each morning a job (`functions/src/subIssues`) adds the bills placed under a
   sub-issue to what its followers follow, and tells them. In a new session it
-  moves each follower of a sub-issue on with it and, in the issues that went by
-  hearings, each follower of a hearing to the sub-issue drawn from it, once.
-- Someone who followed a Housing hearing before Housing's bills were sorted
+  moves each follower of a sub-issue on with it.
+- Someone who followed a hearing on an issue's page before the bills were sorted
   keeps following those bills. The Following tab links to the hearing's page on
-  MAPLE. They are not moved to a sub-issue, since the hearing's bills went to
-  several.
+  MAPLE. They are not moved to a part, since a hearing's bills went to several.
 - The same job then does as much for the followers of a proposal and of a
   hearing (`updateProposalFollowers.ts`): where the record leads from a bill
   they follow it by to a number they do not have, by the lineage threads use
@@ -729,11 +722,9 @@ of the older Topics filter.
 - **Where a bill is** follows the rules its own page uses
   (`functions/src/shared/threadOfBill.ts`): the hearing that heard it, or that
   heard the bill it came from, and otherwise the committee that has it. A part
-  is a hearing, or a sub-issue where the issue goes by those: Housing in the
-  194th session, and every issue from the 195th on. "Other housing bills" can be
-  chosen too. A bill with an issue and no hearing yet is under the issue
-  alone. A bill whose hearing two issues list, that two hearings heard, or that
-  was sorted under another issue is under each, as those pages list it.
+  is a sub-issue. "Other housing bills" can be chosen too. A bill with an issue and no hearing yet is under the issue
+  alone. A bill that
+  was sorted under another issue than its committee's is under each, as those pages list it.
 - **It is stored on the bill** as `issuePlaces`, by a daily job
   (`functions/src/billIssues`) at 6:43 AM. An empty list is a bill that was
   looked at and is under no issue; no field at all is a bill not looked at.
@@ -783,14 +774,14 @@ In development:
 
    The first writes nothing and says how many bills it would write; the second
    writes them, in a minute or two. On December 28, 2026 the 194th session had
-   9,072 bills: 8,638 under an issue, 14 of them under no part of it, and 434
-   under none. Numbers far from these mean something is wrong. Run the first
+   9,072 bills: 8,638 under an issue and 434 under none. That was before the
+   other 28 issues were sorted, which adds some that had no committee. Numbers far from these mean something is wrong. Run the first
    again after: it should say 0.
 
 3. **Give the index ten minutes** to take the changes, a bill at a time.
 4. **Look before switching it on**: `/bills?issueFilter=enabled` on the
    development site. The filter list starts with Issues, "No issue yet" has the
-   number from step 2, and Housing opens to its hearings. If it still says
+   number from step 2, and Housing opens to its parts. If it still says
    Topics, the index has no places: go back to step 1.
 5. **Switch it on**: in `components/featureFlags.ts`, set `issueFilter: true`
    under `development`, and merge.
@@ -862,10 +853,13 @@ the development database on December 28, 2026:
   lists, and its own page names the study order.
 - **Budget, bond and omnibus bills** (`moneyBills.ts`, `MoneyBills.tsx`,
   `/issues/{court}/budget-and-bonds`, linked from the catalog).
-  Appropriations bills and bond bills are found by their titles; any other
-  bill the record leads to from ten or more bills heard at hearings is
-  listed as an omnibus. Each rule is stated on the page with what it misses:
-  a bond bill under another title is found only if it took in ten bills.
+  Appropriations bills are found by their titles. Bond bills are found by
+  their titles or by what is in them: at least ten sections, and words that
+  have the State Treasurer issue and sell bonds. One that also amends ten or
+  more chapters of the General Laws is marked as covering many subjects. Any
+  other bill the record leads to from ten or more bills heard at hearings is
+  listed as an omnibus. The bills in `many.txt` that no rule finds are added.
+  Each rule is stated on the page.
 
 ### Known gaps
 
@@ -874,8 +868,8 @@ the development database on December 28, 2026:
   script and its notes are on the `backfill-missing-hearings` branch.
 - The issue names are in `issues.json` under `catalog.issues`, a copy of the
   guided sign-up's. When that branch merges, keep one.
-- A hearing's page reads every bill on its agenda and the bills those lead
-  to on each request, as an issue's page does. The catalog reads the history
+- An issue's page reads every bill it lists and the bills those lead to on each
+  request. The catalog reads the history
   of every bill heard in the session on each request the CDN does not answer.
   A job that stores each bill's thread would replace both.
 - Lineage is followed outward from the bills heard. A later number whose own
@@ -887,8 +881,9 @@ the development database on December 28, 2026:
   each other.
 - A thread's page reads its hearing's whole agenda to find its thread, as the
   hearing's page does. Stored threads would make that one read.
-- Housing's file does not have every housing bill: about 98 proposals at other
-  committees' hearings are not read yet ("A bill belongs to its subject", above).
+- 28 proposals join bills that are really about different things, because the
+  Legislature's record names them together. Each is sorted by its first bill.
+- A new session's bills are placed only by title until somebody sorts the rest.
 - The picture's direction for a tie two records make between them is a rule
   of thumb (the later bill), not something the record says.
 
