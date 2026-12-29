@@ -1,7 +1,6 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { useFlags } from "../featureFlags"
-import { plainName } from "../issues/hearingNames"
 import { placeOfHearing } from "../issues/hearingPlace"
 import { Internal } from "../links"
 import type { HearingData } from "./hearing"
@@ -20,29 +19,19 @@ const Card = styled.p`
   a {
     font-weight: 700;
   }
-  /* The second link on a line of its own, a little apart for a thumb. */
-  span {
-    display: block;
-    margin-top: 0.375rem;
-  }
 `
 
 /**
- * Under a hearing's title: the way to its issue and to the hearing's own
- * page there, which lists the bills it heard as proposals, where each stands
- * and the testimony on them. Shown where the issue pages are on
- * (`issuePages`); nothing for a hearing no issue holds. The second link
- * needs bills on the agenda to lead anywhere, and names the hearing's subject
- * where the standing list of sub-issues has a plain name for it. Where the
- * issue goes by sub-issues a hearing is no part of it and has no page there,
- * so the note names the issue alone.
+ * Under a hearing's title: the way to its issue, where the issue pages are on
+ * (`issuePages`); nothing for a hearing no issue holds. A hearing is an event
+ * and no part of an issue, whose bills go by their subjects.
  */
 export function HearingIssueLink({
-  hearing: { billsInAgenda, committeeCode, generalCourtNumber, hearingId }
+  hearing: { committeeCode, generalCourtNumber, hearingId }
 }: {
   hearing: Pick<
     HearingData,
-    "billsInAgenda" | "committeeCode" | "generalCourtNumber" | "hearingId"
+    "committeeCode" | "generalCourtNumber" | "hearingId"
   >
 }) {
   const { issuePages } = useFlags()
@@ -54,24 +43,12 @@ export function HearingIssueLink({
     id: Number(hearingId),
     committeeCode
   })
-  if (!place) return null
-  const subject = plainName(Number(hearingId))
-
-  return (
+  return place ? (
     <Card>
-      {t(place.hearingHref ? "issue.part_of" : "issue.issue")}{" "}
+      {t("issue.issue")}{" "}
       <Internal href={place.issueHref}>
         {t(`catalog.issues.${place.issueKey}`, { ns: "issues" })}
       </Internal>
-      {place.hearingHref && billsInAgenda && billsInAgenda.length > 0 && (
-        <span>
-          <Internal href={place.hearingHref}>
-            {subject
-              ? t("issue.bills_link_named", { subject })
-              : t("issue.bills_link")}
-          </Internal>
-        </span>
-      )}
     </Card>
-  )
+  ) : null
 }

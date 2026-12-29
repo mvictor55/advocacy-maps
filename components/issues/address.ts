@@ -1,4 +1,4 @@
-import { OTHER_PART } from "../../functions/src/shared"
+import { MANY_SUBJECTS, OTHER_PART } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { maple } from "../links"
 import type { Proposal } from "./proposals"
@@ -13,7 +13,8 @@ import type { Proposal } from "./proposals"
  * A part is a hearing in an issue that goes by its hearings, and a sub-issue
  * in one that goes by those (goesBySubIssues). Two more parts are named by
  * words: "other" for the bills that fit no sub-issue (OTHER_PART), and
- * "unsorted" for those nobody has looked at yet.
+ * "unsorted" for those nobody has looked at yet. A budget, bond or omnibus bill
+ * is in no part, and "many-subjects" stands there in its proposal's address.
  *
  * A proposal has one address, under the part it is in. Any other that names
  * one of its bills leads there: one from before it was sorted, by its
@@ -25,9 +26,16 @@ export type PartId = number | null
 
 const OTHER = "other"
 const UNSORTED = "unsorted"
+const MANY = "many-subjects"
 
 export const partSegment = (part: PartId) =>
-  part === null ? UNSORTED : part === OTHER_PART ? OTHER : String(part)
+  part === null
+    ? UNSORTED
+    : part === OTHER_PART
+    ? OTHER
+    : part === MANY_SUBJECTS
+    ? MANY
+    : String(part)
 
 /** The part an address names; undefined for one that names none. */
 export const readPart = (segment: string): PartId | undefined =>
@@ -35,6 +43,8 @@ export const readPart = (segment: string): PartId | undefined =>
     ? null
     : segment === OTHER
     ? OTHER_PART
+    : segment === MANY
+    ? MANY_SUBJECTS
     : /^[1-9]\d*$/.test(segment)
     ? Number(segment)
     : undefined
@@ -42,8 +52,13 @@ export const readPart = (segment: string): PartId | undefined =>
 export const issueHref = (court: number, key: string) =>
   `/issues/${court}/${key}`
 
+/** The page of the budget, bond and omnibus bills (MoneyBills.tsx). */
+export const moneyHref = (court: number) => `/issues/${court}/budget-and-bonds`
+
 export const partHref = (court: number, key: string, part: PartId) =>
-  `${issueHref(court, key)}/${partSegment(part)}`
+  part === MANY_SUBJECTS
+    ? moneyHref(court)
+    : `${issueHref(court, key)}/${partSegment(part)}`
 
 /** A hearing's page under an issue that goes by its hearings. */
 export const hearingHref = (court: number, key: string, hearingId: number) =>
@@ -55,7 +70,7 @@ export const threadHref = (
   key: string,
   part: PartId,
   billId: string
-) => `${partHref(court, key, part)}/${billId}`
+) => `${issueHref(court, key)}/${partSegment(part)}/${billId}`
 
 /** Where a listed proposal opens: its page or, until a committee has heard
  * it, the page of the bill that carries it. */

@@ -6,7 +6,7 @@ import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
 import { query } from "../getStarted/hearings"
-import { homeOfBill, partOf, subIssueOf } from "../../functions/src/shared"
+import { homeOfBill, placeOfAny, subIssueOf } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { issueHref, PartId, partHref, threadHref } from "./address"
 import {
@@ -116,8 +116,8 @@ function useHome(bill: Bill, enabled: boolean) {
   return home
 }
 
-/** The part of its issue a bill is sorted into, in an issue whose bills are
- * sorted one by one; undefined until it is known, and in any other issue. */
+/** The part of its issue a bill is sorted into; undefined until it is known,
+ * and for a bill in no part of the issue. */
 function usePart(
   bill: Bill,
   issue: IssueKey | null,
@@ -130,15 +130,18 @@ function usePart(
     let current = true
     setPart(undefined)
     if (issue)
-      partOf(court, issue, [
+      placeOfAny(court, [
         { id, title },
         // The bill its thread was found by, which a new draft has its place
         // from.
         ...(heard && heard !== id ? [{ id: heard, title: "" }] : [])
       ])
         // One that can't be told is a name that isn't shown.
-        .catch(() => undefined)
-        .then(found => current && setPart(found))
+        .catch(() => null)
+        .then(
+          found =>
+            current && setPart(found?.issue === issue ? found.part : undefined)
+        )
     return () => {
       current = false
     }
@@ -151,8 +154,8 @@ function usePart(
  * of. The bill number a reader lands on is often one of several the proposal
  * has had; the thread's page follows it across all of them. A bill no
  * committee has heard has no thread yet, and shows the issue it was sorted
- * into, or that of the committee that has it. Where the issue's bills are sorted one by one, the part of it
- * the bill is in is named too.
+ * into, or that of the committee that has it. The part of the issue the bill is
+ * sorted into is named too.
  *
  * A page that shows the thread elsewhere too reads it once
  * (useThreadRead) and passes it in; otherwise it is read here. A bill with

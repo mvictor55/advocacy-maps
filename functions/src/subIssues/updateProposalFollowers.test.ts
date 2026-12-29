@@ -1,4 +1,5 @@
 import { updateProposalFollowers } from "./updateProposalFollowers"
+import { readLists } from "../shared/sortedBills/lists"
 import { updateFollowers } from "./updateSubIssueFollowers"
 
 /** A small stand-in for Firestore: documents by path, and the few ways the
@@ -295,7 +296,7 @@ describe("updateProposalFollowers", () => {
         type: "newNumbers",
         group: "hearing",
         header: "Home Insurance",
-        path: "/issues/194/insurance/7000",
+        path: "/hearing/7000",
         bills: [{ id: "H40" }],
         billCount: 1
       }
@@ -373,16 +374,10 @@ describe("updateProposalFollowers", () => {
   })
 
   describe("beside a followed sub-issue", () => {
-    // Home insurance, under insurance (J11), was drawn from hearing 5372.
+    // Home insurance, and the title of a bill sorted there last session.
     const SUB_ISSUE = `${subs("u1")}/sub-issue-195-5372`
+    const { title } = readLists(194).find(b => b.place?.part === 5372)!
     beforeEach(() => {
-      mockStore.set("events/hearing-5372", {
-        content: {
-          HearingAgendas: [
-            { DocumentsInAgenda: [{ BillNumber: "H100", Title: roofs }] }
-          ]
-        }
-      })
       mockStore.set(SUB_ISSUE, {
         type: "subIssue",
         topicName: "sub-issue-195-5372",
@@ -403,8 +398,8 @@ describe("updateProposalFollowers", () => {
     })
 
     it("says once what both gained on one morning", async () => {
-      // The new draft is filed under last session's title, and its committee has it.
-      file(195, "H40", "An Act insuring old roofs", ["New draft of H1"], "J11")
+      // The new draft is filed under last session's title.
+      file(195, "H40", title, ["New draft of H1"])
       await updateFollowers(195)
       await updateProposalFollowers(195)
 
@@ -422,7 +417,8 @@ describe("updateProposalFollowers", () => {
       await updateProposalFollowers(195)
       expect(feed("u1")).toMatchObject([{ type: "newNumbers" }])
 
-      file(195, "H40", "An Act insuring old roofs", ["New draft of H1"], "J11")
+      // Its title is put right, and is one MAPLE knows.
+      file(195, "H40", title, ["New draft of H1"])
       await updateFollowers(195)
       await updateProposalFollowers(195)
       expect(mockStore.get(SUB_ISSUE).billIds).toEqual(["H40"])

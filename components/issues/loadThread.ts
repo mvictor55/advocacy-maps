@@ -4,6 +4,7 @@ import {
   homeOf,
   homeOfAny,
   issueOfCommittee,
+  MANY_SUBJECTS,
   PRIOR_COURT,
   subIssueOf
 } from "../../functions/src/shared"
@@ -269,7 +270,7 @@ async function underItsHearing(
   const owner =
     hearing?.court === court ? issueOfCommittee(hearing.committeeCode) : null
   if (!hearing || !owner || owner === issueId) return null
-  if (!goesBySubIssues(court, owner))
+  if (!goesBySubIssues(court))
     return { moved: threadHref(court, owner, hearing.id, billId) }
   const there = await findProposal(court, owner, billId)
   return there && { moved: there.href }
@@ -289,7 +290,7 @@ export async function loadThreadAt(
 ): Promise<ThreadPageProps | { moved: string } | null> {
   const asked = readPart(segment)
   if (asked === undefined) return null
-  if (!isIssue(issueId) || !goesBySubIssues(court, issueId)) {
+  if (!isIssue(issueId) || !goesBySubIssues(court)) {
     if (!asked) return null
     const page = await loadThreadPage(court, issueId, asked, billId, {
       sorted: await sortedUnder(court, issueId, billId)
@@ -297,7 +298,7 @@ export async function loadThreadAt(
     if (!page) return underItsHearing(court, issueId, asked, billId)
     if (!("moved" in page)) return page
     const { moved, home } = page
-    if (!home || !goesBySubIssues(court, home))
+    if (!home || !goesBySubIssues(court))
       return { moved: threadHref(court, home ?? issueId, asked, moved) }
     const there = await findProposal(court, home, moved)
     return there && { moved: there.href }
@@ -318,19 +319,21 @@ export async function loadThreadAt(
       id: at.part,
       name: (at.part && subIssueOf(at.part)?.name) || null
     },
-    // Bills that fit no part, and those not sorted, have nothing in common.
-    neighbors: at.part
-      ? at.siblings
-          .filter(p => p.hearingId !== null)
-          .slice(0, NEIGHBORS)
-          .map(({ id, title, billId, stage, end }) => ({
-            id,
-            title,
-            billId,
-            stage,
-            end
-          }))
-      : [],
+    // Bills that fit no part, those that cover many subjects and those not
+    // sorted have nothing in common.
+    neighbors:
+      at.part && at.part !== MANY_SUBJECTS
+        ? at.siblings
+            .filter(p => p.hearingId !== null)
+            .slice(0, NEIGHBORS)
+            .map(({ id, title, billId, stage, end }) => ({
+              id,
+              title,
+              billId,
+              stage,
+              end
+            }))
+        : [],
     threadCount: at.siblings.length + 1
   }
 }

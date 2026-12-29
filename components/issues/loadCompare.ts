@@ -70,7 +70,7 @@ export async function loadCompareAt(
 ): Promise<ComparePageProps | null> {
   const asked = readPart(segment)
   if (asked === undefined) return null
-  if (!isIssue(issueId) || !goesBySubIssues(court, issueId)) {
+  if (!isIssue(issueId) || !goesBySubIssues(court)) {
     // One sorted under another issue since has its page there.
     const home = isIssue(issueId)
       ? await homeOf(court, { id: thread, title: "" }).catch(() => null)

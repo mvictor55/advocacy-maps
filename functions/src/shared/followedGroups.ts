@@ -1,4 +1,5 @@
-import { goesBySubIssues, subIssueFrom } from "./subIssues"
+import { plainName } from "./hearingNames"
+import { goesBySubIssues } from "./subIssues"
 
 /**
  * What a reader follows that stands for many bills: a proposal (a thread), a
@@ -84,13 +85,13 @@ export function groupThrough(
   return null
 }
 
-/** The name a reader knows a group by. A hearing goes by the plain name the
- * list of sub-issues has for it, as on its own page, and otherwise by the
+/** The name a reader knows a group by. A hearing goes by MAPLE's plain name
+ * for it, as on its own page, and otherwise by the
  * committee's title. */
 export const groupName = (group: GroupRecord) =>
   group.threadLookup?.title ??
   group.subIssueLookup?.name ??
-  (group.hearingLookup && subIssueFrom(group.hearingLookup.hearingId)?.name) ??
+  (group.hearingLookup && plainName(group.hearingLookup.hearingId)) ??
   group.hearingLookup?.name ??
   ""
 
@@ -117,7 +118,7 @@ export const followedHearingPath = ({
   issueId: string
   hearingId: number
 }) =>
-  goesBySubIssues(court, issueId)
+  goesBySubIssues(court)
     ? `/hearing/${hearingId}`
     : `/issues/${court}/${issueId}/${hearingId}`
 

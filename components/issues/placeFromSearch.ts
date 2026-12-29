@@ -21,30 +21,6 @@ async function readTitles(court: number, ids: string[]) {
   )
 }
 
-/** The bills of some of last session's hearings, by hearing. */
-async function heardAt(ids: number[]) {
-  const [result] = await query<{ eventId: number; billNumbers?: string[] }>([
-    {
-      collection: "hearings",
-      q: "*",
-      filter_by: `id:=[${ids.map(id => `hearing-${id}`).join(",")}]`,
-      per_page: PAGE,
-      include_fields: "eventId,billNumbers"
-    }
-  ])
-  const hearings = (result.hits ?? []).map(({ document }) => document)
-  const titles = await readTitles(
-    PRIOR_COURT,
-    Array.from(new Set(hearings.flatMap(h => h.billNumbers ?? [])))
-  )
-  return new Map(
-    hearings.map(h => [
-      h.eventId,
-      (h.billNumbers ?? []).map(id => ({ id, title: titles.get(id) ?? "" }))
-    ])
-  )
-}
-
 /**
  * Which part of an issue each of some bills is under, in an issue that goes by
  * sub-issues (functions/src/shared/subIssues.ts). For what runs in a reader's
@@ -62,7 +38,6 @@ export async function placeFromSearch(
   return placeUnder(
     court,
     issue,
-    billIds.map(id => ({ id, title: titles.get(id) ?? "" })),
-    heardAt
+    billIds.map(id => ({ id, title: titles.get(id) ?? "" }))
   )
 }

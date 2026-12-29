@@ -59,27 +59,28 @@ describe("partsOf", () => {
     agendaTopics: [topic]
   })
 
-  it("names hearings as the issue pages do, under each issue that lists them", () => {
-    // The insurance committee's hearing 5187, which transportation lists too.
+  it("names hearings as the issue pages do, whoever held them", () => {
+    // One the housing issue lists, though its committee did not hold it.
     const parts = partsOf([
-      hearing(5187, "J11", "Auto"),
+      hearing(5598, "J52", "Late files"),
       hearing(9001, "J28", "Roofs."),
       hearing(9002, "J28", "")
     ])
-    const plain = { name: "Auto insurance", startsAt: at + 5187, shared: false }
-    expect(parts.get("insurance")?.get(5187)).toEqual(plain)
-    expect(parts.get("transportation")?.get(5187)).toEqual(plain)
+    expect(parts.get("housing")?.get(5598)).toEqual({
+      name: "Late files",
+      startsAt: at + 5598,
+      shared: false
+    })
     expect(parts.get("housing")?.get(9001)?.name).toBe("Roofs")
     expect(parts.get("housing")?.get(9002)?.name).toBeNull()
   })
 
-  it("lists no hearing of an issue that goes by sub-issues there", () => {
+  it("lists no hearing of a session whose issues go by their subjects", () => {
     const parts = partsOf([
-      hearing(5474, "J28", "Landlord and tenant", 194),
+      hearing(5131, "J28", "Landlord and tenant", 194),
       hearing(9001, "J26", "Roofs", 194)
     ])
-    expect(parts.get("housing")?.size).toBe(0)
-    expect(parts.get("taxes")?.get(9001)?.name).toBe("Roofs")
+    for (const held of parts.values()) expect(held.size).toBe(0)
   })
 
   it("marks a name another part of the same issue has", () => {
@@ -114,7 +115,7 @@ describe("readParts", () => {
     )
     const parts = await readParts([195, 194, 193])
     expect([...parts.get("housing")!.keys()]).toEqual([9001, 9002, 9003])
-    expect(mockQuery.mock.calls[0][0][0].filter_by).toBe("court:=[194,193]")
+    expect(mockQuery.mock.calls[0][0][0].filter_by).toBe("court:=[193]")
   })
 
   it("asks nothing for a session that goes by the standing list", async () => {

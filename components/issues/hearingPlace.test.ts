@@ -1,9 +1,9 @@
 import { ISSUES } from "../getStarted/issues"
 import { placeOfHearing } from "./hearingPlace"
 
-// The transportation issue as the catalog has it: its own committee, and a
-// hearing another committee held that the issue lists.
-const issue = ISSUES.find(issue => issue.key === "transportation")!
+// An issue as the catalog has it: its own committee, and a hearing another
+// committee held that the issue lists.
+const issue = ISSUES.find(issue => issue.key === "housing")!
 const committee = issue.committees[0]
 const listed = ("also" in issue ? issue.also : [])[0]
 
@@ -12,9 +12,8 @@ describe("where a hearing sits among the issue pages", () => {
     expect(
       placeOfHearing({ court: 194, id: 5197, committeeCode: committee })
     ).toEqual({
-      issueKey: "transportation",
-      issueHref: "/issues/194/transportation",
-      hearingHref: "/issues/194/transportation/5197"
+      issueKey: "housing",
+      issueHref: "/issues/194/housing"
     })
   })
 
@@ -23,19 +22,8 @@ describe("where a hearing sits among the issue pages", () => {
     expect(
       placeOfHearing({ court: 194, id: listed, committeeCode: null })
     ).toEqual({
-      issueKey: "transportation",
-      issueHref: "/issues/194/transportation",
-      hearingHref: `/issues/194/transportation/${listed}`
-    })
-  })
-
-  it("is under its issue, with no page there, where that goes by sub-issues", () => {
-    expect(
-      placeOfHearing({ court: 194, id: 5474, committeeCode: "J28" })
-    ).toEqual({
       issueKey: "housing",
-      issueHref: "/issues/194/housing",
-      hearingHref: null
+      issueHref: "/issues/194/housing"
     })
   })
 

@@ -1,0 +1,735 @@
+# Pension amounts and cost-of-living raises
+H24 5376 An Act clarifying the Chapter 32 definition of wages
+H33 5376 An Act relative to the definition of wages for retirement calculations
+H45 5376 An Act updating judicial retirement benefits
+S1872 5376 An Act updating judicial retirement benefits
+H2742 5376 An Act relative to cost of living adjustments for retired public employees of the Commonwealth
+H2748 5376 An Act relative to option (D) beneficiaries
+S1868 5376 An Act relative to Option (d) beneficiaries
+H2779 5376 An Act relative to Chapter 32 of the Massachusetts General Laws
+H2787 5376 An Act relative to certain option B and option C retirees
+H2871 5376 An Act relative to certain option B and option C retirees
+H2794 5376 An Act relative to the cost of living adjustment for state and teacher retirees and certain long term career public retirees
+H2812 5376 An Act to provide fair and affordable public retiree benefits
+H2832 5376 An Act relative to the Massachusetts Teachers' Retirement System benefit calculation
+H2834 5376 An Act relative to the veteran allowance for public retirees
+H2956 5376 An Act relative to the veteran allowance for public retirees
+S1918 5376 An Act relative to the veteran allowance for public retirees
+H2843 5376 An Act to provide retirement incentives in public higher education
+H2849 5376 An Act amending credible service of the State Staff
+S1897 5376 An Act amending credible service of the State Staff
+H2872 5376 An Act relative to pension parity
+H2910 5376 An Act relative to state police pensions
+H2912 5376 An Act further regulating the retirement benefits of certain public safety employees
+H2914 5376 An Act relative to veteran judges' pensions
+H2915 5376 An Act relative to updating judicial retirement benefits
+H2916 5376 An Act relative to survivor’s benefits for the spouses of retired state troopers
+H2932 5376 An Act relative to benefits for teachers
+H4361 5376 An Act relative to benefits for teachers
+S1884 5376 An Act relative to teacher retirement election
+S3109 5376 An Act relative to benefits for teachers
+H2934 5376 Resolve authorizing the study of cost of living increases for state police retirees
+H2967 5376 An Act relative to employee retirement contributions
+H2994 5376 An Act relative to veterans retirement and pensions
+H3822 5376 An Act relative to enhancing public service pension equity for veterans
+S1808 5376 An Act relative to enhancing cost of living adjustment for certain long term career public retirees
+S1809 5376 An Act relative to special needs trusts and pensions
+S1812 5376 An Act relative to providing for domestic partners through public employee pensions
+S1817 5376 An Act to provide fair and affordable public retiree benefits
+S1867 5376 An Act relative to the annual allowance for certain survivors of public retirees and employees
+S1889 5376 An Act relative to the Massachusetts Teachers’ Retirement System benefit calculation
+S1892 5376 Resolve authorizing the study of cost of living increases for state police retirees
+S1917 5376 An Act relative to the definition of veteran for public retirees
+
+# Early retirement: public safety and courts
+H2747 5404 An Act relative to the definition of Group 4 of the state retirement system
+H2757 5404 An Act to ensure fairness in retirement benefits for institutional teachers
+H2777 5404 An Act relative to employee retirement
+H2781 5404 An Act relative to the Department of Youth Services
+H2786 5404 An Act relative to compliance officers at the Department of Fire Services
+H5287 5404 An Act relative to compliance officers at the Department of Fire Services
+H2808 5404 An Act providing for a fair and equitable Group 4 retirement benefit for POST-certified police officers working on Massachusetts public higher education campuses
+H3002 5404 An Act relative to the retirement of University of Massachusetts police
+H2814 5404 An Act relative to special investigators of the alcohol beverage control commission
+H2818 5404 An Act relative to Massachusetts certified emergency telecommunicators
+H2968 5404 An Act relative to Massachusetts certified emergency telecommunicators
+S1856 5404 An Act relative to Massachusetts certified emergency telecommunicators
+S1906 5404 An Act relative to Massachusetts certified emergency telecommunicators
+H2819 5404 An Act relative to retirement group reclassification
+H2869 5404 An Act to amend retirement benefits for certain employees of the Department of Youth Services
+H2870 5404 An Act to amend retirement benefits for certain employees of the Department of Youth Services
+H2878 5404 An Act amending retirement benefits for certain employees of the parole board
+H2885 5404 An Act relative to public safety dispatchers
+S1827 5404 An Act relative to public safety dispatchers
+H2898 5404 An Act relative to the retirement rights of criminal prosecutors
+H2902 5404 An Act establishing retirement parity for long term public defenders
+H2920 5404 An Act relative to telecommunicators in Barnstable and Dukes Counties
+H2929 5404 An Act to ensure fairness in retirement benefits for certain employees of the Department of Correction
+H2935 5404 An Act relative to victim witness advocate retirement classification
+S1870 5404 An Act relative to victim witness advocate retirement classification
+H2947 5404 An Act recategorizing DMH, DPH, and DDS police
+H2948 5404 An Act regarding retirement of public authority law enforcement employee groups
+H2949 5404 An Act regarding retirement of public authority law enforcement employee groups
+S1916 5404 An Act regarding retirement of public authority law enforcement employee groups
+H2951 5404 An Act relative to the equitable merger of the Group 4 and Group 2 retirement classifications of the University of Massachusetts police
+H2972 5404 An Act designating certain Unit 9 employees of the Massachusetts Department of Correction to be in Group 2 of the contributory retirement system.
+H2979 5404 An Act relative to employees of the Commonwealth that are required to respond to crime scenes
+H2980 5404 An Act relative to retirement benefits for county correctional nurses
+H2981 5404 An Act relative to retirement benefits for installation security officers
+H2982 5404 An Act relative to electronic monitoring department personnel pension group classification
+H2997 5404 An Act relative to Mass Port police officers
+S1798 5404 An Act relative to Mass Port police officers
+S1842 5404 An Act relative to the retirement of state university and community college police officers
+S1843 5404 An Act designating certain unit 9 employees of the Massachusetts Department of Correction to be in Group 2 of the contributory retirement system
+S1846 5404 An Act relative to further defining employees classified in Group 4
+S1852 5404 An Act relative to executive office of public safety and security dispatchers
+S1853 5404 An Act relative to employees of the Commonwealth who are required to respond to crime scenes
+S1857 5404 An Act relative to defining Court Service Coordinator in Group 2
+S1858 5404 An Act relative to defining employees in Group 2
+S1886 5404 An Act relative to the alignment of the University of Massachusetts police
+S1888 5404 An Act relative to the retirement of MassPort officers
+S1920 5404 An Act providing for a fair and equitable group 4 retirement benefit for police officers working on Massachusetts public higher education campuses
+
+# Early retirement: other public jobs
+H42 1000054 An Act relative to the Massachusetts State Employees Retirement System
+H2743 1000054 An Act relative to harbormasters
+H2829 1000054 An Act relative to harbormasters
+H2768 1000054 An Act relative to licensed electricians employed at regional school districts
+H2771 1000054 An Act relative to attorneys at the Department of Children and Families
+H2774 1000054 An Act relative to the definition of Group 4 of the retirement system
+H2784 1000054 An Act relative to the definition of Group 4 of the retirement system
+H2776 1000054 An Act relative to municipal building officials
+H2783 1000054 An Act relative to the definition of group two of the public employee retirement system
+H2788 1000054 An Act relative to certain licensed pipefitters and refrigeration technicians
+S1829 1000054 An Act relative to certain licensed pipefitters and refrigeration technicians
+H2802 1000054 An Act relative to the retirement benefits of certain employees of the department of mental health
+H2815 1000054 An Act relative to the retirement benefits of certain employees of the Department of Public Health
+H2817 1000054 An Act relative to retirement for nuclear reactor operators
+S1871 1000054 An Act relative to retirement for nuclear reactor operators
+H2838 1000054 An Act designating certain employees of the Massachusetts Department of Transportation to be in Group 2 of the contributory retirement system
+S1804 1000054 An Act designating certain employees of the Massachusetts Department of Transportation to be in Group 2 of the contributory retirement system
+H2839 1000054 An Act relative to retirement benefits for care givers at the Soldiers' Homes
+H2847 1000054 An Act relative to the Massachusetts Water Resources Authority
+H2881 1000054 An Act designating Aerial Foresters of the Massachusetts Department of Conservation and Recreation to be in Group 2 of the contributory retirement system
+H2882 1000054 An Act relative to employees of the Commonwealth who are required to respond to emergencies or work in hazardous environments
+H2892 1000054 An Act relative to the Massachusetts State Employees Retirement System
+H2894 1000054 An Act relative to the retirement benefits of certain employees of the Department of Transitional Assistance and the Executive Office of Housing and Livable Communities
+H2899 1000054 An Act relative to supporting social workers
+H2908 1000054 An Act Souza's Law - Change MassDOT Highway workers from Group 1 to Group 4
+H2928 1000054 An Act relative to the retirement benefits of certain employees of the Department of Children and Families
+H2943 1000054 An Act relative to employment benefits of certain employees of the Department of Developmental Services
+H3000 1000054 An Act relative to the retirement classification of licensed drinking water operators
+S1786 1000054 An Act relative to employees of the Commonwealth who are required to respond to emergencies or work in hazardous environments
+S1799 1000054 An Act relative to providing fairness and equity in the retirement benefits of employees of the Massachusetts Water Resources Authority, sewer departments, sewer districts, water and sewer departments and districts, and wastewater facilities
+S1803 1000054 An Act relative to non-clerical workers of the Massachusetts Water Resources Authority
+S1823 1000054 An Act providing retirement benefits for caregivers at the Soldiers' Homes
+S1834 1000054 An Act relative to retirement classification of licensed drinking water operators
+S1854 1000054 An Act to authorize a local option for group retirement classification
+S1866 1000054 An Act clarifying Group 4 retirement classification eligibility for utility maintenance workers
+S1904 1000054 An Act relative to veterans service officers retirement benefits
+
+# Retirement credit for past service
+H23 5364 An Act to provide for payment of creditable service
+H27 5364 An Act establishing a special commission on retirement credit purchases
+H29 5364 An Act relative to the interest charged on refund buybacks
+H30 5364 An Act clarifying creditable service buyback for publicly funded non-public schools
+H32 5364 An Act to extend the opportunity to purchase teaching service in all territories of the United States
+H34 5364 An Act relative to parental and family leave equity for members of public retirement systems
+H2744 5364 An Act relative to veterans' buyback
+H2957 5364 An Act relative to veterans' buyback
+H2963 5364 An Act relative to veterans' buyback
+S1828 5364 An Act relative to veterans' buyback
+H2769 5364 An Act relative to retirement equity for parenting teachers
+S1921 5364 An Act relative to retirement equity for parenting teachers
+H2795 5364 An Act authorizing public employees' creditable retirement service
+H2797 5364 An Act relative to creditable service for MBTA police officers
+H2816 5364 An Act regulating education administrator retirement
+H2830 5364 An Act relative to credible service positions
+H2831 5364 An Act establishing a credible service commission
+H2865 5364 An Act relative to teacher’s retirement buyback for former parochial school teachers
+H2873 5364 An Act providing creditable service for certain teachers
+H2876 5364 An Act relative to amending retirement eligibility
+H2883 5364 An Act clarifying call firefighter rights
+S1915 5364 An Act clarifying call firefighter rights
+H2887 5364 An Act relative to credible service for school nurses
+S1787 5364 An Act relative to credible service for school nurses
+H2911 5364 An Act relative to veteran buy backs
+H2917 5364 An Act relative to employees of the Dedham Westwood Water District
+H2923 5364 An Act relative to credible service for VISTA volunteers
+H2927 5364 An Act authorizing certain public employees’ creditable retirement service
+H2938 5364 An Act requiring creditable service for Massachusetts National Guard service
+H2946 5364 An Act enabling employees on unpaid parental leave to purchase creditable service
+H4901 5364 An Act enabling employees on unpaid leave to purchase creditable service
+H3003 5364 An Act relative to a COVID-19 retirement credit study
+H3877 5364 An Act relative to retirement benefits for veterans
+H5359 5364 An Act to provide equitable access to military creditable service for judges
+S1790 5364 An Act relative to creditable service for elected officials
+S1802 5364 An Act providing for a COVID-19 retirement credit to essential public health and safety employees
+S1811 5364 An Act relative to public safety officers and creditable service
+S1833 5364 An Act relative to Peace Corps creditable service
+S1864 5364 An Act relative to the creditable service of former employees of the Massachusetts Development Finance Agency
+S1874 5364 An Act relative to out of state service for education professionals
+S1875 5364 An Act relative to the active service buy-back program for firefighters and police officers
+S1900 5364 An Act relative to non-public school service
+S1901 5364 An Act relative to veterans creditable service
+S1905 5364 An Act clarifying military buyback options
+S1913 5364 An Act regulating education administrator retirement
+S2469 5364 An Act extending the time of military service purchases
+S2907 5364 An Act establishing credible service for eligible police officers and firefighters
+S2960 5364 An Act clarifying call firefighter rights
+
+# Disability and line-of-duty benefits
+H21 5192 An Act relative to Chapter 32 Section 8 and modifications of retirement allowances
+H2102 5192 An Act relative to acts of violence
+H2332 5192 An Act relative to COVID-19 complications for public safety employees
+H2533 5192 An Act relative to the safety of fire, police, and emergency medical technicians from contagious diseases
+H2564 5192 An Act relative to emergency hazard health duty
+H2607 5192 An Act relative to injured correctional officers
+H2682 5192 An Act relative to injured correctional officers
+S1713 5192 An Act relative to injured correctional officers
+H2628 5192 An Act relative to arson investigators
+S1760 5192 An Act relative to arson investigators
+H2751 5192 An Act relative to evaluations on a retired veteran disability
+H2753 5192 An Act relative to firefighter retirement benefits
+H5697 5192 An Act relative to firefighter retirement benefits
+S1860 5192 An Act relative to firefighter retirement benefits
+H2765 5192 An Act relative to defining certain disabilities
+H2772 5192 An Act relative to probation officers
+H2793 5192 An Act authorizing a retirement board system local option for totally and permanently incapacitated workers
+H2821 5192 An Act to provide pensions to surviving spouses of Department of Children and Families social workers killed in the line of duty
+H2826 5192 An Act relative to impairment of health caused by infectious disease
+H2836 5192 An Act relative to Parkinson's disease disability and death in firefighters
+S1914 5192 An Act relative to Parkinson's disease disability and death in firefighters
+H2840 5192 An Act relative to 911 emergency communicators
+H2841 5192 An Act providing equity and fairness to POST-certified police officers disabled by cardiac disease
+H2842 5192 An Act providing equity and fairness to POST-certified police officers disabled by cardiac disease
+S1895 5192 An Act providing equity and fairness to POST-certified police officers disabled by cardiac disease
+H2844 5192 An Act relative to death benefits to surviving spouses of call and volunteer firefighters
+S1835 5192 An Act relative to death benefits to surviving spouses of call and volunteer firefighters
+H2845 5192 An Act relative to accrued leave while awaiting a determination of 111F
+H2846 5192 An Act relative to disability or death cause by contagious disease; presumption
+H2851 5192 An Act relative to disability or death cause by contagious disease; presumption
+H2848 5192 An Act aligning disability pensions for violent crimes
+H2850 5192 An Act relative to the cancer presumption for police officers
+S1877 5192 An Act relative to the cancer presumption for police officers
+H2853 5192 An Act relative to PTSD and accidental disability
+S1788 5192 An Act relative to PTSD and accidental disability
+H2856 5192 An Act relative to line-of-duty death and survivor benefits
+H2857 5192 An Act relative to court officers injured in service of the state
+H2860 5192 An Act relative to maintenance of physical examinations records for public safety personnel
+H2863 5192 An Act to provide certain employees in the department of corrections with line of duty death benefits
+H2877 5192 An Act relative to disability pensions for violent crimes
+H2891 5192 An Act relative to pensions for children of public safety officers killed in the line of duty
+S1887 5192 An Act relative to pensions for children of public safety officers killed in the line of duty
+H2897 5192 An Act relative to public safety employee death benefits
+H2901 5192 An Act providing fair and equitable line of duty death benefits for public employees
+S1911 5192 An Act providing fair and equitable line of duty death benefits for public employees
+H2909 5192 An Act relative to the disability or death caused by post-traumatic stress disorder (PTSD)
+H2913 5192 An Act relative to public safety line of duty benefits
+H2924 5192 An Act relative to retirement systems and pensions for correctional officers
+H2940 5192 An Act relative to police officers and firefighters relative to Chapter 41, Section 111F
+H2978 5192 An Act relative to accidental disability retirement for police officers and firefighters
+S1912 5192 An Act relative to accidental disability retirement for police officers and firefighters
+H2941 5192 An Act providing for special death benefits to fallen public safety officers
+H2950 5192 An Act relative to injured and incapacitated state-employed police officers
+H2961 5192 An Act relative to disability or death caused by contagious disease; presumption
+H2962 5192 An Act relative to the commonwealth's fire departments
+S1818 5192 An Act relative to the commonwealth's fire departments
+H2964 5192 An Act providing for disability and death benefits for explosive device canine handlers and bomb technicians
+H2969 5192 An Act relative to clarifying the application of the heart bill
+H2970 5192 An Act relative to providing the next of kin of a state police officer killed in the line of duty with a flag during the memorial service
+H2993 5192 An Act providing the next of kin of a police officer or firefighter killed in the line of duty with the flags of the Commonwealth and the United States
+S1910 5192 An Act providing the next of kin of a police officer or firefighter killed in the line of duty with the flags of the Commonwealth and the United States
+H3001 5192 An Act supporting disabled first responders
+S1472 5192 An Act relative to EMS leave without loss of pay
+S1785 5192 An Act relative to the health of correctional employees
+S1797 5192 An Act relative to disability or death caused by infectious diseases, presumption
+S1810 5192 An Act relative to ordinary disability retirements
+S1821 5192 An Act relative to disability or death caused by post-traumatic stress disorder
+S1845 5192 An Act relative to 911 emergency telecommunicators inclusion in the heart bill
+S1849 5192 An Act relative to court officers injured on duty
+S1851 5192 An Act relative to the maintenance of physical examinations records for public safety personnel
+S1882 5192 An Act relative to call and volunteer firefighters and EMTs
+S1894 5192 An Act providing disability compensation for qualified correctional officers
+S1902 5192 An Act relative to surviving family members of public emergency medical technicians
+S1903 5192 An Act relative to disability retirees and restoration to service
+S1909 5192 An Act providing equity to police officers disabled by cardiac disease
+
+# Health insurance for public employees
+H1150 5206 An Act further regulating the withdrawal of local subscribers from the commission
+H1230 5206 An Act mandating access to cancer screenings for firefighters through health care benefits plans or programs provided by the public employer
+H4946 5206 An Act mandating access to cancer screenings for firefighters through health care benefits plans or programs provided by the public employer
+H5631 5206 An Act mandating access to cancer screenings for firefighters through health care benefits plans or programs provided by the public employer
+S690 5206 An Act mandating access to cancer screenings for firefighters through health care benefits plans or programs provided by the public employer
+S3284 5206 An Act mandating access to cancer screenings for firefighters through health care benefits plans or programs provided by the public employer
+H1244 5206 An Act providing for prompt health insurance benefits for municipal employees
+S755 5206 An Act providing for prompt health insurance benefits for municipal employees
+H1399 5206 An Act relative to an individual Medicare marketplace option
+H2782 5206 An Act relative to public hearings of the Group Insurance Commission
+H2785 5206 An Act relative to Group Health Insurance Commission
+H2789 5206 An Act related to Group Insurance Commission Trust Fund
+H2799 5206 An Act relative to protecting local retirees
+S1848 5206 An Act relative to protecting local retirees
+H2801 5206 An Act relative to health insurance for surviving spouses
+H2822 5206 An Act relative to the size of the Group Insurance Commission board
+S1890 5206 An Act relative to the size of the Group Insurance Commission Board
+H2837 5206 An Act relative to the state retiree benefits trust fund board of directors
+H2874 5206 An Act relative to the Group Insurance Commission and Medicare migration
+H2888 5206 An Act relative to the Insurance Advisory Committee
+H2890 5206 An Act relative to transparency in municipal health insurance
+H2907 5206 An Act relative to group insurance costs for certain public retirees
+H2965 5206 An Act providing prescription drug cost reimbursements to elderly governmental retirees
+H2999 5206 An Act relative to fair worker representation on joint purchasing group committees
+S1862 5206 An Act relative to fair worker representation on joint purchasing group committees
+H3924 5206 An Act expanding the definition of dependent for the purposes of municipal employee benefits as to the city of Cambridge
+H4012 5206 An Act relative to ensuring access to neurological disorder screenings for firefighters
+H4960 5206 An Act relative to ensuring access to neurological disorder screenings for firefighters
+H4100 5206 An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects.
+H5348 5206 An Act making appropriations for the fiscal year 2026 to provide for supplementing certain existing appropriations and for certain other activities and projects
+S744 5206 An Act relative to group insurance commission procurement
+S745 5206 An Act limiting out of pocket health expenses
+S822 5206 An Act expanding health insurance access for state employees
+S1445 5206 An Act regulating certain insurance benefits for elected officials in the town of Blackstone
+S1791 5206 An Act relative to local public housing authorities access to the dental and vision insurance plan managed by the group insurance commission
+S1815 5206 An Act relative to GIC healthcare coverage for group 4 members pending disability retirement
+S1847 5206 An Act to provide diabetes prevention program benefits for GIC insurees
+S1880 5206 An Act establishing fairness in GIC premium contributions
+S1881 5206 An Act relative to the Group Insurance Trust Fund
+
+# Pension fund investments and funding
+H49 5285 An Act requiring public pension fund divestment from ammunition and firearms
+H1221 5285 An Act relative to investments by entities of the Commonwealth
+S721 5285 An Act relative to investments by entities of the Commonwealth
+H1264 5285 An Act promoting responsible investment
+S767 5285 An Act promoting responsible investment
+H2763 5285 An Act relative to pension divestment from the Republic of the Union of Myanmar
+H2811 5285 An Act to mandate the review of climate risk in order to protect public pension beneficiaries and taxpayers
+H2835 5285 An Act relative to funding contributions under state/teachers' and local pension systems
+H2900 5285 An Act requiring public pension fund divestment from ammunition and firearms
+S1869 5285 An Act requiring public pension fund divestment from ammunition and firearms
+H2904 5285 An Act authorizing independent retirement systems to divest from fossil fuel companies
+S1861 5285 An Act authorizing independent retirement systems to divest from fossil fuel companies
+H2933 5285 An Act relative to the membership of the PRIM Board
+S1816 5285 An Act relative to the membership of the PRIM board
+H2954 5285 An Act relative to the funding ratio of the public employee retirement system
+S1813 5285 An Act relative to the funding ratio of the public employee retirement system
+H2983 5285 An Act concerning investments of the Massachusetts Pension Reserve Investment Management (PRIM)
+H2984 5285 An Act relative to pension divestment from companies providing military equipment to the State of Israel
+H4126 5285 An Act to align public pensions with Massachusetts’ net zero future
+H4127 5285 An Act to establish the Pension Innovation Fund for intergenerational equity
+S1796 5285 An Act relative to pensions and the best interest of beneficiaries
+
+# How pension systems are run
+H19 5248 An Act relative to pension forfeiture
+H28 5248 An Act relative to pension forfeiture
+H22 5248 An Act providing for statement of financial interests flexibility
+H25 5248 An Act relative to the enabling statute of the Public Employee Retirement Administration Commission
+H31 5248 An Act relative to reducing delinquent pension reporting
+H39 5248 An Act relative to the SMART Plan
+S1878 5248 An Act relative to the SMART plan
+H41 5248 An Act expanding access to retirement savings
+S1879 5248 An Act expanding access to retirement savings
+H43 5248 An Act relative to the Massachusetts Turnpike Authority Employees’ Retirement System
+H44 5248 An Act relative to non-Commonwealth entities
+H4829 5248 An Act relative to non-Commonwealth entities
+H1638 5248 An Act relative to retirement reporting
+H4995 5248 An Act relative to retirement reporting
+S1111 5248 An Act relative to retirement reporting
+H2745 5248 An Act establishing an elected and appointed board for the Hampden County Regional Retirement System
+H2754 5248 An Act relative to employment of attorneys by county retirement boards
+H2756 5248 An Act defining further a legislative body
+H2766 5248 An Act relative to documentary material or data received by retirement boards
+H2773 5248 An Act defining person for retirement purposes
+H2805 5248 An Act authorizing the South Shore Charter School to join the State Employees Retirement System
+H2809 5248 An Act requiring administrators of certain retirement plans to disclose conflicts of interest
+S1794 5248 An Act requiring administrators of certain retirement plans to disclose conflicts of interest
+H2813 5248 An Act relative to the fifth member of the public employee retirement systems
+H2824 5248 An Act relative to the SMART Plan
+H2825 5248 An Act expanding access to retirement savings
+H2854 5248 An Act relative to contributory retirement board elections
+H2889 5248 An Act relative to regional planning agencies
+S1805 5248 An Act relative to regional planning agencies
+H2893 5248 An Act relative to the Massachusetts Turnpike Authority Employees’ Retirement System
+H2926 5248 An Act further defining a quorum of the Worcester Regional Retirement System Board Advisory Council
+H2930 5248 An Act to modernize and streamline contributory retirement appeals
+H2960 5248 An Act relative to non-Commonwealth entities
+H2990 5248 An Act relative to timely retirement payment
+H2991 5248 An Act relative to certain employees of the MBTA advisory board
+S1807 5248 An Act relative to certain employees of the MBTA advisory board
+H5499 5248 An Act to include teachers from the Springfield Empowerment Zone in the Massachusetts Teachers' Retirement System
+H5608 5248 A communication from the Public Employee Retirement Administration Commission (see Section 50 of Chapter 7 of the General Laws) submitting amendments to the rules and regulations governing Massachusetts public employee retirement
+H5617 5248 A communication from the Public Employee Retirement Administration Commission (see Section 50 of Chapter 7 of the General Laws) submitting amendments to the rules and regulations governing Massachusetts public employee retirement
+S1814 5248 An Act related to timely retirement payment
+S1836 5248 An Act relative to non-Commonwealth entities within the state employees' retirement system
+S1837 5248 An Act relative to the Blackstone Valley vocational regional school district
+S1844 5248 An Act relative to retirement boards
+S1855 5248 An Act relative to retirement board membership
+S2638 5248 An Act relative to retirement pension notarizations
+S3255 5248 PERAC regulatory filing 840 CMR 6.00
+
+# Working after retirement
+H20 1000055 An Act relative to post retirement earnings
+H2755 1000055 An Act relative to post retirement earnings and hours limitations for certain professional services
+H2791 1000055 An Act relative to post-retirement earnings
+H2796 1000055 An Act relative to public safety personnel
+H2855 1000055 An Act to exempt the Executive Director of the Municipal Police Training Committee from earnings limitations
+H2903 1000055 An Act relative to retiree work hours and pay limits
+H2945 1000055 An Act relative to retired teachers supporting public education
+H2952 1000055 An Act relative to work hours for state retirees
+H2966 1000055 An Act relative to capping earning in retirement
+H4079 1000055 An Act relative to public retirees and reforming post-retirement employment and earnings limits
+H5321 1000055 An Act empowering municipalities and local governments
+S1826 1000055 An Act eliminating post-retirement earnings restrictions for police detail work
+S1839 1000055 An Act relative to post-retirement earnings of public retirees
+S1896 1000055 An Act relative to firefighter training
+S1908 1000055 An Act increasing the cap on outside income for public pension recipients
+
+# Civil service and age limits
+H2260 5371 An Act relative to firefighter residency
+S1449 5371 An Act relative to firefighter residency
+H2752 5371 An Act relative to allowing police and fire to work beyond the mandatory retirement age
+H2760 5371 An Act relative to non-membership service in public safety
+H2828 5371 An Act relative to expanding the hiring radius for police departments
+H2859 5371 An Act establishing job permanency for MADOC instructors
+H2867 5371 An Act to clarify civil service information-sharing
+H2884 5371 An Act relative to veteran inclusion
+S1795 5371 An Act relative to veteran inclusion
+H2906 5371 An Act increasing the age of retirement for uniformed public safety personnel in designated seasonal communities
+H2919 5371 An Act expanding access to the civil service examination
+H2925 5371 An Act relative to the human resource division’s civil service unit
+H2959 5371 An Act relative to exemptions for civil service laws
+H3284 5371 An Act relative to public hiring preference for veterans, peace corps, americorps and commonwealth corps workers
+H4474 5371 An Act relative to provisional employees of the city of Worcester and exempting certain positions from the civil service law
+S1292 5371 An Act relative to state employment postings
+S1424 5371 An Act relative to civil service adoption
+S1793 5371 An Act relative to the Human Resources Division's civil service unit
+S1893 5371 An Act relative to raising the entrance age of police officers
+S2461 5371 An Act relative to age restrictions for veterans applying to be police officers and firefighters
+S2582 5371 An Act exempting certain positions in the city of Taunton from civil service status
+
+# Pay and leave for public employees
+H2336 1000056 An Act relative to assessor certificates
+H2627 1000056 An Act to ensure pay parity for county sheriffs' correction officers and jail officers
+S1698 1000056 An Act to ensure pay parity for county sheriffs' correction officers and jail officers
+H2651 1000056 An Act relative to the equality of wage and recruitment of the Massachusetts State Police
+S1783 1000056 An Act relative to the equality of wage and recruitment of the Massachusetts State Police
+H2758 1000056 An Act relative to vacation time for employees of the Commonwealth who are veterans
+H2764 1000056 An Act relative to the timely and consistent payment of law enforcement personnel
+S1885 1000056 An Act relative to the timely and consistent payment of law enforcement personnel
+H2858 1000056 An Act relative to the employee rights of employees of the Massachusetts Water Resources Authority
+H2895 1000056 An Act relative to the employee rights of employees of the Massachusetts Water Resources Authority
+H2875 1000056 An Act relative to a universal sick leave bank policy
+H2896 1000056 An Act providing for fairness and equity for Massachusetts Water Resources Authority employees
+H5551 1000056 An Act providing for fairness and equity for Massachusetts Water Resources Authority employees
+H2971 1000056 An Act to provide public safety telecommunicators with the same internal benefits as first responders
+H2973 1000056 An Act relating to fair compensation for bilingual police officers
+S1759 1000056 An Act relative to the diverse recruitment and reform of the Massachusetts State Police
+S1800 1000056 An Act providing for fairness and equity for Massachusetts Water Resources Authority employees
+S1801 1000056 An Act relative to the employee rights of employees of the Massachusetts Water Resources Authority
+S1840 1000056 An Act to reform sick leave buybacks
+
+# Bills about one employee or department
+H1590 5163 An Act establishing a sick leave bank for Eric J. Iwaniec
+H1596 5163 An Act establishing a sick leave bank for Ana C. Contreras
+H2275 5163 An Act authorizing the city of Revere to pay a certain sum of money to Denise Mattera (Condelli), widow of School Committeeman Anthony Mattera
+H2335 5163 An Act extending residency requirements for members of the regular police or fire departments and fire alarm division of the city of Newton
+H2741 5163 An Act authorizing the State Board of Retirement to grant creditable service to Nathan R. Mackinnon
+H2746 5163 An Act relative to retirement benefits for Mary Donna Nodurf
+H2749 5163 An Act relative to the town of Plymouth Harbormaster employees
+H2750 5163 An Act relative to retirement benefits for Neal Bryan Martin
+H2759 5163 An Act authorizing the State Board of Retirement to grant creditable service to Paul Lemelin
+S1883 5163 An Act authorizing the State Board of Retirement to grant creditable service to Paul Lemelin
+H2762 5163 An Act authorizing the Massachusetts Teachers’ Retirement System to grant credible service to Kellie Martin
+H2770 5163 An Act relative to a retirement buyback issue
+H2775 5163 An Act relative to retired Quincy firefighter Kevin Bythrow
+H2790 5163 An Act relative to the retirement benefits of Officer Brian Murphy of the Massachusetts State Police
+H2792 5163 An Act relative to retirement benefits for Brian P. Costello Jr
+H2798 5163 An Act establishing a sick leave bank for Kendra Winner
+H2800 5163 An Act enhancing public safety in the town of Stoneham
+H2803 5163 An Act authorizing the Plymouth County Retirement System to grant creditable service to David Osborne
+H2804 5163 An Act authorizing the Plymouth County Retirement System to grant creditable service to Judy Hartigan
+H2806 5163 An Act relative to creditable service for Lynn Turner, a member of the Massachusetts Teachers’ Retirement System
+H2807 5163 An Act to protect the retirement classification of Barnstable county dispatchers and dispatch retirees
+H2905 5163 An Act to protect the retirement classification of Barnstable county dispatchers and dispatch retirees
+S1819 5163 An Act to protect the retirement classification of Barnstable county dispatchers and dispatch retirees
+H2810 5163 An Act authorizing the city of Taunton to continue the employment of police chief Edward J. Walsh
+H2823 5163 An Act providing killed in the line of duty benefits to Joanne Songy, surviving spouse of Detective John D. Songy, a police officer of the town of Rutland
+S1831 5163 An Act providing killed in the line of duty benefits to Joanne Songy, surviving spouse of Detective John D. Songy, a police officer of the town of Rutland
+H2827 5163 An Act authorizing Jeremiah Z. Valli to purchase creditable service from the Barnstable County Retirement Board
+H2833 5163 An Act directing the State Board of Retirement to grant certain retirement benefits
+H2852 5163 An Act relative to the maximum age requirement for firefighters for the town of Bedford
+H5725 5163 An Act relative to the maximum age requirement for original appointment of firefighters for the town of Bedford
+H2861 5163 An Act relative to the amendment of M.G.L. c.32, section 4(2)(b) and 4(2)(c), solely as they relate to the calculation of Walter L. Guertin's pension
+H5331 5163 Floor Amendment
+S1859 5163 An Act relative to the amendment of M.G.L. c.32, section 4(2)(b) and 4(2)(c), solely as they relate to the calculation of Walter L. Guertin's pension
+H2862 5163 An Act relative to the retirement benefits of Howard S. Levine
+H2864 5163 An Act authorizing the city of New Bedford Retirement Board to provide certain retirement benefits to Lavar Gilbert
+H5745 5163 An Act authorizing the city of New Bedford Retirement Board to provide certain retirement benefits to Lavar Gilbert
+H2866 5163 An Act relative to the retirement benefits of the surviving beneficiary of William Manduca
+H2879 5163 An Act authorizing the continued employment of Steven A. Hilliger, firefighter of the town of Lancaster
+H2880 5163 An Act authorizing the Massachusetts Teachers' Retirement Board to grant creditable service to Heather Leger
+H2886 5163 An Act relative to certain retirement benefits for the surviving spouse of a state police officer injured in the line of duty
+H2921 5163 An Act relative to retirement benefits
+H2922 5163 An Act regarding the disability pension for John Moran administered by the Middlesex county retirement board
+H2931 5163 An Act relative to earnings limitations for Michael Sacco for calendar year 2023
+H2936 5163 An Act relative to the retirement benefits of the surviving beneficiary of William Coulter
+H2937 5163 An Act relative to Brockton school police
+S1789 5163 An Act relative to Brockton school police
+H2939 5163 An Act regarding the disability pension for Misael Rodriguez administered by the Springfield retirement board
+H5391 5163 An Act regarding the disability pension for Misael Rodriguez administered by the Springfield retirement board
+S3185 5163 Disability pension for Misael Rodriguez
+H2942 5163 An Act providing for certain retirement benefits for the surviving beneficiary of Brandon Arakelian
+H2944 5163 An Act granting creditable service to Cheryl DiLisio, an employee of Nahant public schools
+H2953 5163 An Act relative to the disability retirement of David Patterson, a police officer in the of Commonwealth of Massachusetts
+H2955 5163 An Act Authorizing the State Retirement Board to Retire Jamie J. Magarian, a Uniformed Member of the Department of State Police at the Regular Rate of Compensation
+H2958 5163 An Act authorizing Thomas Struthers to purchase creditable service from the Massachusetts teachers’ retirement board
+H2975 5163 An Act further regulating the retirement rights of certain employees
+H2976 5163 An Act relative to creditable service for Eileen Mullen, a member of the Massachusetts Teachers’ retirement system
+H2977 5163 An Act relative to creditable service for Wendy Lopriore, a member of the Massachusetts teachers' retirement system
+H2985 5163 An Act authorizing Stephen Justice to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H2986 5163 An Act authorizing Javier Vargas to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H2987 5163 An Act authorizing Brittany Sproule to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H2988 5163 An Act authorizing Freddy Castaneda to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
+H2989 5163 An Act relative to creditable service for Wayne Taylor
+H2992 5163 An Act authorizing the appointment or retired police officers as special police officers in the town of Brookline
+H2995 5163 An Act to amend the training requirement for the fire department cadet program in Boston
+H2996 5163 An Act relative to the retirement benefits of Virginia E. Cummings
+H2998 5163 An Act authorizing Thomas Harmon to purchase creditable service from the Barnstable County Retirement Board
+H3900 5163 An Act authorizing the raising the maximum retirement age of special police officers in the town of Kingston to 70 years old
+H5419 5163 An Act authorizing the raising the maximum retirement age of special police officers in the town of Kingston to 70 years old
+H3901 5163 An Act exempting the position of assistant fire chief in the town of Natick from the civil service law
+H3902 5163 An Act authorizing the town of Stoughton to exempt all Stoughton police officers at all ranks from civil service
+H3914 5163 An Act relative to the disability retirement of Casey L'Italien, a police officer in the city known as the town of Randolph
+H3915 5163 An Act providing for violent act injury retirement benefits for retirement police officer Leo MacAskill
+H3916 5163 An Act to authorize the city of Westfield to establish an age limit for original appointment to the position of police officer
+H3925 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for Pierre Charles Darius of Mattapan
+H3926 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Keny Gateau
+H3927 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jean E. Roseney
+H3928 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Adam Watt
+H3929 5163 An Act relative to the maximum age requirement for original appointment as a police officer for the city of Worcester
+H3936 5163 An Act establishing a sick leave bank for Richard Curley, an employee of the Middlesex Sheriff’s Office
+H3963 5163 An Act relative to the retirement of Greg Heath, a former firefighter of the city of Westfield
+S1919 5163 An Act relative to the retirement of Greg Heath, a former firefighter of the city of Westfield
+H3964 5163 An Act authorizing Edward E. Kivari Jr. to purchase creditable service from the Hampden county regional retirement board
+H3978 5163 An Act Lieutenant Deputy Sheriff Brian McPherson disability pension
+H4031 5163 An Act increasing the age limit for retired police officers serving as special police officers in the town of Weston
+S2860 5163 Removing Special Police Officer Residency Requirement
+H4032 5163 An Act establishing a sick leave bank for Dana Johnson
+H4092 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Chris Glaropoulos
+H4093 5163 An Act relative to raising the age requirement for entrance to the Boston Police Academy
+H4102 5163 An Act relative to a sick leave bank for Mark Kratman, an employee of the Massachusetts Department of Transportation
+H4161 5163 An Act relative to a sick leave bank for Mark Kratman, an employee of the Massachusetts Department of Transportation
+H4103 5163 An Act establishing a sick leave bank for Steven Forget, an employee of the Worcester County Sheriff’s Office
+H4104 5163 An Act establishing a sick leave bank for Daniel Yender, an employee of the Massachusetts Department of Transportation
+H4140 5163 An Act relative to non-civil service public safety personnel in the town of Wellesley
+H4141 5163 An Act authorizing the city of North Adams to appoint retired North Adams police officers as special police officers within said city for paid detail assignments
+H4142 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Jason DeLeon
+H4147 5163 An Act relative to retirement benefits for Joseph Suppa
+H4168 5163 An Act authorizing the town of Acton to increase the residency limit for members of its police and fire departments
+H4177 5163 An Act exempting certain positions of the police department in the town of Lancaster from the civil service law
+H4178 5163 An Act authorizing Adam T. Jankowski to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
+H4182 5163 An Act establishing a sick leave bank for Jato Charlotin, an employee of Massachusetts Department of Transportation
+H4213 5163 An Act relative to the continued employment of firefighters in the town of Egremont
+H4214 5163 An Act relative to the appointment of the police chief in the city of Fall River
+H4215 5163 An Act regarding the disability pension of Christopher Taylor
+H4902 5163 An Act regarding the disability pension of Christopher Taylor
+H4221 5163 An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health
+H4222 5163 An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health
+H4230 5163 An Act establishing a sick leave bank for James Caruso, an employee of the Massachusetts Department of Transportation
+H4234 5163 An Act relative to the appointment of retired police officers as special police officers in the town of Fairhaven
+H4235 5163 An Act authorizing the town of Rochester to continue the employment of fire chief Scott Weigel
+H4236 5163 An Act authorizing the town of Northfield to continue the employment of Floyd Dunnell, III
+H4246 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Gissell Melo
+H4254 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Rodney Alcindor
+H4255 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Jonathan Telfort
+H4256 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jose Ortiz
+H4267 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Constantinos Papadopoulos
+H4268 5163 An Act to authorize the Wrentham Select Board to remove the position of lieutenant of the town of Wrentham Police Department from the requirements of M.G.L. Ch. 31
+H4299 5163 An Act exempting the position of Fire Chief in the city of Holyoke from the provisions of the civil service law
+H4315 5163 An Act authorizing the City of Westfield to establish an age limit for original appointment to the position of firefighter
+H5288 5163 An Act authorizing the City of Westfield to establish an age limit for original appointment to the position of firefighter
+H4317 5163 An Act to JBCC FD retirement buy-back
+H4321 5163 An Act authorizing the Dalton Fire District to continue the employment of interim fire chief Christopher Francis Cachat
+H4322 5163 An Act establishing a sick leave bank for Carlos Borges
+H4323 5163 An Act establishing a sick leave bank for Alexandra Schwartz, an employee of the Massachusetts Department of State Police
+H4324 5163 An Act establishing a sick leave bank for Stephanie Bramante Miller, an employee of the Massachusetts Appellate Tax Board
+H4349 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Luis Cabral
+H4387 5163 An Act authorizing the town of Monterey to continue the employment of police officer Jennifer O. Brown
+H4862 5163 An Act authorizing the town of Monterey to continue the employment of police officer Jennifer O. Brown
+H4388 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Angela C. Depina
+H4389 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Angel G. Rivera
+H4390 5163 An Act authorizing Nick Santos to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
+H4391 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Alex J. Rodriguez
+H4426 5163 An Act establishing a sick leave bank for Paul Starvaski
+H4427 5163 An Act establishing a sick leave bank for Ankita Gajendra Patel, an employee of the Department of Corrections
+H4442 5163 An Act authorizing Anthony Morales to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
+H4443 5163 An Act relative to the maximum age requirement for original appointment to the position of firefighter or police officer
+H4454 5163 An Act establishing a sick leave bank for John C. Murphy
+H4475 5163 An Act authorizing the appointment of retired police officers as special police officers in the town of Norwood
+H5289 5163 An Act authorizing the appointment of retired police officers as special police officers in the town of Norwood
+H4476 5163 An Act authorizing Kenneth Navarro to take the civil service examination for the position of fire fighter in the city of Haverhill notwithstanding the maximum age requirement
+H4477 5163 An Act authorizing William (Rob) Cargill to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H4478 5163 An Act establishing a sick leave bank for Aayden Daniels
+H4482 5163 An Act establishing a regional fire district and department for the towns of Charlemont and Rowe
+H4506 5163 An Act authorizing the town of Conway to continue the employment of fire department member Howard Boyden
+H4507 5163 An Act authorizing William Pilleri to take the civil service examination for the position of firefighter in the town of Arlington notwithstanding the maximum age requirement
+H4508 5163 An Act relative to the disability pension for Patricia M. Lampron administered by the Boston retirement board
+H4514 5163 An Act establishing a sick leave bank for Candy J. Pike, an employee of the Department of Developmental Services (DDS)
+H4521 5163 An Act establishing a sick leave bank for Kathleen Rodrigue
+H4525 5163 An Act authorizing the town of Conway to continue the employment of police department member Michael Habel
+H4565 5163 An Act establishing a sick leave bank for Marie Letendre
+H4572 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Doumy Pamera
+H4573 5163 An Act authorizing Sean Duffy to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H4582 5163 An Act directing the City of Boston Fire Department to waive the maximum age requirement for firefighters for Stylianos Katikakis
+H4583 5163 An Act relative to the city of Salem harbormaster and assistant harbormasters
+H4584 5163 An Act regarding the appointment of Special Police Officers in the City of Malden
+H4587 5163 An Act establishing a sick leave bank for David A. Russell, an employee of the Department of Corrections (DOC)
+H4604 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Luisa Fernandes
+H4624 5163 An Act establishing a sick leave bank for Jeanne McCarron
+H4632 5163 An Act authorizing the town of Billerica to establish an age limit for original appointment to the position of police officer
+H4647 5163 An Act establishing a sick leave bank for Amy Tanguay
+H4698 5163 An Act authorizing the state board of retirement board to provide for the payment of retirement benefits to Dale R. Kiley
+H4702 5163 An Act exempting the positions of police lieutenant and police sergeant in the city of Leominster from the civil service law
+H4718 5163 An Act relative to the maximum age requirement for police officers in the city of Newton
+H4740 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Ryan Cazeau
+H4741 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Edny Joseph
+H4742 5163 An Act authorizing the town of Pelham to continue the employment of Gary L. Thomann as police chief
+H4747 5163 An Act relative to the New Bedford Police Association
+H4799 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jose Reyes
+H4846 5163 An Act authorizing the town of Colrain to continue the employment of fire department chief Nicholas Anzuoni
+H4848 5163 An Act authorizing the town of Colrain to continue the employment of fire department deputy chief Kevin Worden Sr
+H4879 5163 An Act authorizing Jonathan Gagne to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
+H4888 5163 An Act establishing a sick leave bank for Marnie Jean Goldstein, an employee of the Department of Children and Families
+H4890 5163 An Act relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Quincy
+S3289 5163 Relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Quincy
+H4908 5163 An Act establishing a sick leave bank for William Blalock, an employee of the Suffolk county sheriff’s office
+H4909 5163 An Act relative to the reserve time of public safety personnel in the city of Salem
+H4962 5163 An Act establishing a sick leave bank for Sally Desrosiers, an employee of the Department of Correction
+H4977 5163 An Act relative to a transfer of retirement benefits for Valeria D'Orazio an associate professor at the Massachusetts Maritime Academy
+H5014 5163 An Act establishing a sick leave bank for Sonia Felix, an employee of the Department of Transitional Assistance of the Commonwealth
+H5034 5163 An Act relative to waiving the maximum age requirement for police officers for Matthew Cummings
+H5054 5163 An Act relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Peabody
+H5110 5163 An Act authorizing the town of Petersham to continue the employment of police department members Richard D. Cooley Jr. and David A. Shoemaker
+H5159 5163 An Act authorizing the Massachusetts Teachers’ Retirement System to grant credible service to Sara Scibelli
+H5189 5163 An Act authorizing Bradford G. Merkel to take the state police examination notwithstanding the maximum age requirement
+H5245 5163 An Act establishing a sick leave bank for Courtney Cochran, an employee of the Department of Children & Families (DCF)
+H5246 5163 An Act granting creditable service for Jason Patrissi
+H5248 5163 An Act authorizing the city of Beverly to continue the employment of John G. LeLacheur as police chief
+H5297 5163 An Act relative to retirement benefits for Suzanne Garcia a member of the state employee’s retirement system and the Framingham retirement system
+H5380 5163 An Act exempting the positions of police chief and deputy police chief in the city of Medford from the civil service law
+H5384 5163 An Act authorizing Craig Riley to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H5389 5163 An Act authorizing the continued employment of Michael Marchand, the fire chief in the town of Upton
+H5399 5163 An Act establishing a sick leave bank for Carla Johnson, an employee of the department of unemployment assistance
+H5420 5163 An Act relative to extending the police chief's service to the town of Leicester
+H5427 5163 An Act authorizing the town of Natick to continue the employment of Police Chief James Hicks beyond the age of 65
+H5428 5163 An Act authorizing the town of Natick to continue the employment of Deputy Police Chief Brian Lauzon
+H5429 5163 An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale
+H5698 5163 An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale
+S3291 5163 An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale
+H5435 5163 An Act authorizing the town of Topsfield to continue to employment of police chief Neal Hovey
+H5468 5163 An Act authorizing the town of Princeton to continue the employment of police officer Paul Quinn beyond the age of 65
+H5498 5163 An Act authorizing the grant of creditable service to Thomas Brooks
+H5507 5163 An Act authorizing the Adams Fire District to allow firefighters to continue to serve past the age of 65
+H5513 5163 An Act authorizing the town of Middleton to continue the employment of police officer Richard Kassiotis
+H5514 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jorge Enriquez
+H5517 5163 An Act relative to the retirement benefits of the surviving spouse of the Honorable Francis Flannery
+H5520 5163 An Act exempting George Patrinos from the maximum age requirement age for the position of firefighter in the town of Dudley
+H5525 5163 An Act relative to pension benefits for firefighter Leo J. Bracken
+H5528 5163 An Act establishing a sick leave bank for Edward Gillen
+H5543 5163 An Act establishing a sick leave bank for Andrew Bartlett, an employee of the department of public health
+H5557 5163 An Act amending the sick leave bank for Matthew McRae, an employee of the department of state police
+H5565 5163 An Act authorizing and directing the retirement board of the city of Lawrence to grant credible service to Lawrence police officer Abel Cano Jr
+H5566 5163 An Act authorizing the town of Warren to continue the employment of Steven Perkins
+H5579 5163 An Act authorizing the town of Stockbridge to modify Fire Department employment
+H5597 5163 An Act providing for the appointment of retired police officers as special police officers in the town of Acushnet
+S3201 5163 An Act providing for the appointment of retired police officers as special police officers in the town of Acushnet
+H5606 5163 An Act authorizing the appointment of special police officers in the city of Somerville
+H5609 5163 An Act relative to the retirement classification of Crystal Swinimer's, an employee of the Middlesex county sheriff's office
+H5682 5163 An Act relative to the retirement classification of Crystal Swinimer, an employee of the Middlesex County Sheriff's Office
+H5642 5163 An Act relative to the disability retirement of Michael D. Chapdelaine, a police officer in the city known as the town of West Springfield
+H5657 5163 An Act establishing a sick leave bank for Patrick Nelligan
+H5667 5163 An Act authorizing John M. Roche to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
+H5675 5163 An Act regarding the disability pension for Richard Lopez
+H5677 5163 An Act establishing a sick leave bank for David Gilman, an employee of the department of correction
+H5685 5163 An Act establishing a sick leave bank for Carry Shulock-Sexton, an employee of the department of agricultural resources
+H5686 5163 An Act establishing a sick leave bank for Gina Dellagatta, an employee of the department of mental health
+H5695 5163 An Act establishing a sick leave bank for Jonathan Murphy, an employee of the Human Resources Division
+H5705 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Melvin Casseus
+H5707 5163 An Act establishing a sick leave bank for Monica C. Murphy, an employee of the department of children and families
+H5710 5163 An Act establishing a sick leave bank for Kimberly Gervais, an employee of the department of mental health
+H5713 5163 An Act establishing a sick leave bank for Julia Matthews, an employee of the department of the public health
+H5714 5163 An Act authorizing the town of Holland to continue the employment of Barton Temple
+H5716 5163 An Act directing the city of Boston Fire Department to waive the maximum age requirement for firefighters for Stephen Maguire
+H5717 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Haji-Mohamed Bayour
+H5722 5163 An Act authorizing Michael Kane to continue serving the town of Hampden police department
+H5723 5163 An Act providing for the retirement of Donald M. Delaney, a police officer in the city known as the town of Braintree
+H5726 5163 An Act establishing a sick leave bank for Dinamarie McCarthy, an employee of the Department of Children and Families
+H5732 5163 An Act establishing a sick leave bank for Timothy Sheehan, an employee of the Department of Conservation and Recreation
+H5736 5163 An Act relative to special police officers in the city of New Bedford
+H5744 5163 An Act authorizing the town of Ware to waive certain maximum age requirements for appointments to the police and fire departments
+H5746 5163 An Act relative to extending Kenneth M. Antanavica's service as police chief of the town of Leicester
+H5747 5163 An Act establishing a sick leave bank for Nancy Jean Richard, an employee of the Department of Developmental Services
+S27 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officer for Antonio Pires
+S1806 5163 An Act relative to the appointment of special police officers in the city of Newton
+S1820 5163 An Act correcting pension inequity for James G. Clothier
+S1824 5163 An Act relative to retirement benefits for Thomas Chiocca
+S1825 5163 An Act continuing the employment of police chief Edward Walsh in the city of Taunton until attaining the age of 70
+S2643 5163 An Act authorizing the city of Taunton to continue the employment of Edward J. Walsh as chief of police in the city of Taunton
+S1830 5163 An Act authorizing the town of Brookfield to continue employment of Herb Chaffee beyond the age of 65
+S1832 5163 An Act allowing Wayne Estes, a retired member of the Massachusetts DDS, an accidental disability retirement option
+S1841 5163 An Act regarding the disability pension for Michael Palmer
+S1863 5163 An Act further regulating the retirement rights of certain employees of Plymouth County
+S1865 5163 An Act providing for certain retirement benefits for the surviving beneficiary of Brandon Arakelian
+S1876 5163 An Act relative to the retirement classification of certain employees of the city of Beverly
+S1891 5163 An Act allowing Joseph Barbati, a retired member of the Massachusetts Trial Court, an accidental disability retirement option
+S1898 5163 An Act authorizing the appointment of retired police officers to perform police details in the town of Plainville
+S1899 5163 An Act relative to superannuation benefits for Ann Marie OKeeffe
+S1907 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officer Cherell Mellace
+S2508 5163 An Act establishing a sick leave bank for Andrew Setera, an employee of the trial court
+S2518 5163 An Act authorizing the State Board of Retirement to grant creditable service to Roberta Wollons
+S2560 5163 An Act establishing a sick leave bank for Gregory Baker, an employee of the Suffolk County Sherriff's office
+S2562 5163 An Act establishing a sick leave bank for Carlos Borges, an employee of the department of correction
+S2574 5163 An Act providing accidental death benefits for the surviving spouse of a former firefighter of the City of Boston
+S2580 5163 An Act establishing a sick leave bank for Robert Tiro, an employee of the trial court of the commonwealth
+S2583 5163 An Act directing the department of state police to waive the maximum age requirement for Jonathan Lewis
+S2584 5163 An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services
+S2586 5163 An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services
+S2595 5163 An Act establishing a sick leave bank for Emily Coollick
+S2613 5163 An Act authorizing the retirement board of the city of Salem to retire Kathleen Rocheville, a police officer of the city of Salem
+S2651 5163 An Act establishing a sick leave bank for Jeffrey Yacinthe
+S2695 5163 An Act establishing a sick leave bank for Jonathan Cadigan, an employee of the Bristol County Sheriff's department
+S2712 5163 An Act relative to the town of Yarmouth Division of Natural Resources employees
+S3273 5163 An Act providing for the retirement status of employees of the division of natural resources of the town of Yarmouth
+S2750 5163 An Act relative to city of Boston certified emergency telecommunicators
+S2799 5163 An Act establishing a sick leave bank for Jeffrey Yacinthe, an employee of the department of elementary and secondary education
+S2908 5163 An Act establishing a sick leave bank for Shannon Manning, an employee of the trial court
+S2939 5163 An Act relative to the appointment of retired police officers as special police officers in the town of Dighton
+S3275 5163 An Act authorizing the appointment of retired police officers as special police officers in the town of Dighton
+S2942 5163 An Act establishing a sick leave bank for Greg Pinkerton, an employee of the department of corrections
+S3017 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Elijah George Osborne
+S3031 5163 An Act establishing a sick leave bank for Stephanie Rivera, an employee of the Worcester County Sheriff’s Office
+S3042 5163 An Act authorizing the state board of retirement to grant creditable service to Joseph D. Ryan
+S3043 5163 An Act authorizing the state board of retirement to grant creditable service to Omar H. Ricketts
+S3044 5163 An Act relative to retirement benefits for Alec Ciminello
+S3051 5163 An Act relative to a certain retirement benefit to be paid to the surviving spouse of fallen officer, Stephen LaPorta, of the police department of the town of Uxbridge
+S3088 5163 An Act authorizing a certain employment contract for the town of Boylston
+S3108 5163 An Act authorizing the town of Andover to exempt all Andover police officers from civil service
+S3120 5163 An Act establishing a sick leave bank for Edward Suber, an employee of the department of youth services
+S3139 5163 An Act authorizing the town of Medfield to continue the employment of David O'Toole as deputy fire chief
+S3155 5163 An Act authorizing the South Deerfield Fire District to continue the employment of fire department member Steven Kolakoski
+S3165 5163 An Act authorizing the town of Holbrook to appoint Patrick Doherty as a firefighter notwithstanding the maximum age requirement
+S3263 5163 An Act establishing a sick leave bank for Timothy Cluett, an employee of the Worcester county sheriff’s office
+S3296 5163 An Act establishing a sick leave bank for Timothy Cluett, an employee of the Worcester county sheriff’s office
+S3268 5163 An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear, Lawrence William Peters Jr., David Rehorka, Richard Sawin and Sallie Sawin
+S3269 5163 An Act authorizing the town of Charlemont to continue the employment of fire department members Douglas Annear and Barry Purinton
+S3278 5163 An Act establishing a sick leave bank for Jessica Lynlee Ayala, an employee of the department of corrections
+S3279 5163 An Act establishing a sick leave bank for Margaret Connolly-Masson, an employee of the Massachusetts Maritime Academy
+S3280 5163 An Act authorizing the town of Heath to continue the employment of the fire chief
+S3281 5163 An Act authorizing the town of Heath to continue the employment of a call member of the Heath fire department
+S3282 5163 An Act establishing a sick leave bank for Ann Marie Basile, an employee of the Hampshire County Sheriff’s Office
+S3283 5163 An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear, Lawrence William Peters Jr., David Rehorka, Richard Sawin and Sallie Sawin
+S3288 5163 An Act relative to the retirement of police sergeant Vincent Fernandez from the city of Lowell police department
+S3303 5163 An Act establishing a sick leave bank for Thomas Ryan, an employee of the Department of Correction
+S3304 5163 An Act establishing a sick leave bank for Karrie Medeiros, an employee of the department of transitional assistance
+S3308 5163 An Act authorizing the Montague Center fire district and the Turners Falls fire district to continue the employment of John Annear, Lawrence William Peters Jr., David Rehorka, Richard Sawin and Sallie Sawin.
+S3316 5163 An Act authorizing the town of Rehoboth to continue the employment of Nathaniel Dyer

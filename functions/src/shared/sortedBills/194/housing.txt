@@ -1,0 +1,480 @@
+# Rent, landlords and tenants
+H335 5474 An Act to promote equity among lessors
+H336 5474 An Act relative to consumer rights of renters
+H5095 5474 An Act relative to consumer rights of renters
+H374 5474 An Act providing for tenant agents
+H449 5474 An Act eliminating forced broker's fees
+S224 5474 An Act eliminating forced broker's fees
+H467 5474 An Act regularizing water rates for tenants
+H1477 5474 An Act enabling local options for tenant protections
+H1483 5474 An Act relative to the use of credit reporting for rent-subsidized tenants
+S995 5474 An Act relative to the use of credit reporting for rent-subsidized tenants
+S2982 5474 An Act relative to the use of credit reporting for rent-subsidized tenants
+H1490 5474 An Act relative to landlord’s right to information
+H1497 5474 An Act relative to avoiding senior homelessness and maintaining senior housing stabilization of rents
+H1507 5474 An Act limiting rent increases and creating a rental arbitrator
+H1526 5474 An Act establishing a rent stabilization commission
+H1532 5474 An Act establishing a commission to study the impact of shifting residential broker fees from tenants to landlords
+H1534 5474 An Act relative to a commission to study access to emotional support animals in residential housing
+H1544 5474 An Act to guarantee a tenant’s first right of refusal
+H1577 5474 Resolve to plan, preserve, and protect
+S998 5474 An Act to guarantee a tenant’s first right of refusal
+H1553 5474 An Act to regulate junk fees in rental housing
+H5301 5474 An Act to regulate junk fees in rental housing and advance housing production
+H1557 5474 An Act creating an office of tenant protections
+S997 5474 An Act creating an office of tenant protections
+H1561 5474 An Act requiring notice to landlords relating to gas or electric shutoffs
+H1562 5474 An Act relative to locksmiths and notice to property owners
+H1564 5474 An Act relative to preventing algorithmic rent fixing in the rental housing market
+H5222 5474 An Act relative to preventing algorithmic rent fixing in the rental housing market
+S994 5474 An Act prohibiting algorithmic rent setting
+S1016 5474 An Act relative to preventing algorithmic rent fixing in the rental housing market
+S2983 5474 An Act prohibiting algorithmic rent setting
+H1568 5474 An Act relative to cimex lectularius
+H5027 5474 An Act relative to Cimex Lectularius
+S999 5474 An Act relative to cimex lectularius
+S2830 5474 An Act relative to cimex lectularius
+H1664 5474 An Act relative to rent escrow
+H1796 5474 An Act relative to rent escrow
+H1883 5474 An Act to promote housing stability
+H1895 5474 An Act relative to summary process
+S1184 5474 An Act relative to summary process
+H1926 5474 An Act relative to tenant data privacy
+H1933 5474 An Act further protecting tenants
+H1952 5474 An Act promoting access to counsel and housing stability in Massachusetts
+H1994 5474 An Act protecting tenants from retaliation and coercion
+H2020 5474 An Act relative to rental protections for elderly, disabled and low-to-middle income tenants
+S1152 5474 An Act relative to rental protections for elderly, disabled and low-to-middle income tenants
+H2022 5474 An Act relative to prohibiting eviction without good cause
+H2328 5474 An Act enabling cities and towns to stabilize rents and protect tenants
+H2542 5474 An Act to address state sanitation code violations regarding infestations of rental units
+H2616 5474 An Act to establish a window falls prevention program within the Department of Public Health and mandate window guards in residential homes AKA "Zella Ray's Law"
+H2676 5474 An Act relative to enhancing child safety
+H3910 5474 An Act authorizing the city of Somerville to enact right to purchase legislation
+H3922 5474 An Act requiring that broker fees in the city of Somerville be paid by the party who solicits a licensed broker
+H4063 5474 An Act to protect residents experiencing significant elevations in rent for viable and effective affordable housing
+H4081 5474 An Act relative to problem properties, enhancing fire safety and addressing resident displacement
+H4099 5474 An Act to prohibit landlords and brokers from requiring broker's commissions to be paid by a tenant or prospective tenant
+H4145 5474 An Act requiring that broker fees in the city of Cambridge be paid by the party who solicits a licensed broker
+H5008 5474 An Act to Protect Tenants by Limiting Rent Increases
+S22 5474 An Act authorizing the city of Somerville to regulate rent in residential dwelling units
+S960 5474 An Act authorizing the town of Brookline to implement rent stabilization and tenant eviction protections
+S968 5474 An Act promoting access to counsel and housing stability in Massachusetts
+S982 5474 An Act to plan, preserve, and protect
+S2833 5474 An Act to plan, preserve, and protect
+S984 5474 An Act to further regulate tenant fees in rental housing
+S1012 5474 An Act relative to window guards in residential rental properties
+S1013 5474 An Act relative to access to air conditioning and relief from oppressive heat
+S1077 5474 An Act maintaining parity in legal services for small property owners
+S1137 5474 An Act preventing fires and secondhand smoke in non-smoking rental housing
+S1447 5474 An Act enabling cities and towns to stabilize rents and protect tenants
+
+# Rental assistance and preventing homelessness
+H226 5304 An Act to end child homelessness
+H274 5304 An Act establishing a bill of rights for individuals experiencing homelessness
+H289 5304 An Act establishing a special commission to study women and homelessness
+H1369 5304 An Act to strengthen supportive housing and reduce healthcare costs for low-income seniors
+H1469 5304 An Act promoting housing stability for families by strengthening the HomeBASE program
+S1011 5304 An Act promoting housing stability for families by strengthening the HomeBASE program
+S2829 5304 An Act promoting housing stability for families by strengthening the HomeBASE program
+H1480 5304 An Act financing housing first programs and housing for all in Massachusetts
+H1481 5304 An Act to create affordable homes for persons with disabilities
+H1488 5304 An Act providing upstream homelessness prevention assistance to families, youth, and adults
+S961 5304 An Act providing upstream homelessness prevention assistance to families, youth, and adults
+H1494 5304 An Act relative to improve access to rental assistance programs
+S957 5304 An Act relative to improve access to rental assistance programs
+H1495 5304 An Act providing for energy assistance during the summer months
+S959 5304 An Act providing for energy assistance during the summer months
+H1496 5304 An Act relative to residential assistance for families in transition (RAFT)
+H1566 5304 An Act relative to residential assistance for families in transition (RAFT)
+H1498 5304 An Act to limit criminalization of the homeless
+H1511 5304 An Act establishing the Massachusetts rental assistance and financial stability program
+H1515 5304 An Act to transform the Commonwealth’s emergency response system and create housing strategies to end the homelessness of unaccompanied adults
+S988 5304 An Act to transform the Commonwealth’s emergency response system and create housing strategies to end the homelessness of unaccompanied adults
+S2646 5304 An Act to transform the Commonwealth’s emergency response system and create housing strategies to end the homelessness of unaccompanied adults
+H1519 5304 An Act relative to housing service coordinators
+H1547 5304 An Act codifying the Massachusetts Rental Voucher Program
+H1552 5304 An Act to create an interagency supportive housing finance and strategy board
+S991 5304 An Act creating an interagency supportive housing finance and strategy board
+S2831 5304 An Act increasing access to supportive housing
+H1554 5304 An Act to secure housing for returning citizens
+S996 5304 An Act to secure housing for returning citizens
+S2764 5304 An Act to secure housing for returning citizens
+H1570 5304 An Act to promote access to housing and improve educational outcomes
+H2261 5304 An Act ending the criminalization of homelessness
+H3029 5304 An Act relative to rental credits
+H3060 5304 An Act facilitating housing for all
+H3063 5304 An Act updating and expanding the renter's income tax deduction
+H3127 5304 An Act providing tax relief for rent-burdened individuals and families
+H3260 5304 An Act allowing for a tax credit for rent paid on the personal residence of the taxpayer
+H3307 5304 An Act banning hostile architecture targeting unhoused individuals
+H3990 5304 An Act relative to stabilizing tenants and small property owners
+H4015 5304 An Act promoting housing stability for older adults across the Commonwealth
+H4568 5304 An Act relative to expanding access to the Family Self-Sufficiency Program in the commonwealth
+H4783 5304 An Act relative to reaffirming the rights of individuals experiencing homelessness
+S475 5304 An Act promoting housing stability for older adults across the commonwealth
+S978 5304 An Act relative to the HomeBase Program
+S1004 5304 An Act to create affordable homes for persons with disabilities
+S1008 5304 An Act relative to the Massachusetts rental voucher program
+S2826 5304 An Act relative to the Massachusetts rental voucher program
+S1014 5304 An Act to provide sewer and water rate relief
+S1120 5304 An Act establishing a bill of rights for people experiencing homelessness
+S1970 5304 An Act providing renter relief tax credit
+
+# Emergency shelter
+H51 5419 An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects
+H57 5419 An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects
+H58 5419 An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects
+H216 5419 An Act improving emergency housing assistance for children and families experiencing homelessness
+H787 5419 An Act establishing a special commission to investigate and study the feasibility of dedicated senior shelters in Massachusetts
+H1501 5419 An Act to improve municipal equity within the emergency assistance shelter program
+H1503 5419 An Act relative to the emergency housing assistance program and universal background checks
+H1505 5419 An Act relative to emergency housing assistance residency requirements
+H1506 5419 An Act relative to prioritizing Massachusetts residents on the waitlist for emergency housing assistance
+H1508 5419 An Act repealing the misused and misguided right to shelter law that is unique to Massachusetts
+H1533 5419 An Act requiring community meetings before the opening of an emergency overflow shelter
+H1536 5419 An Act enhancing prioritization for the emergency assistance program
+H1540 5419 An Act relative to the eligibility of emergency housing assistance
+H1545 5419 An Act relative to childless individuals with chronic disabilities experiencing homelessness
+H1546 5419 An Act relative to emergency housing assistance eligibility requirements
+H1579 5419 An Act relative to emergency shelter assistance for commonwealth residents
+H1798 5419 An Act relative to violent offenders in shelter waiver
+S136 5419 An Act improving emergency housing assistance for children and families experiencing homelessness
+S972 5419 An Act establishing emergency shelter priorities
+S973 5419 An Act reforming incentives for landlords
+S974 5419 An Act establishing liability coverage for facilities lodging individuals in the emergency shelter program
+S975 5419 An Act establishing residency requirements for emergency housing assistance
+S976 5419 An Act enhancing security in emergency housing programs
+S979 5419 An Act ensuring fair housing for homeless families
+S986 5419 An Act ensuring fair housing for homeless families
+S1006 5419 An Act creating the Home Works Program
+S2818 5419 An Act creating the Home Works Program
+S1015 5419 An Act relative to the recovery of emergency assistance funds used on non residents with a financial sponsor
+S1017 5419 An Act to reform the emergency assistance shelter program
+S1026 5419 An Act creating a shelter provider rate study
+S1260 5419 An Act relative to violent or sexual offenses committed by those using the Emergency Assistance shelter system
+S2224 5419 An Act relative to the use of competitive bidding process for emergency shelter programs
+S2225 5419 An Act creating an Inspector General oversight of the Emergency Assistance Shelter system
+S2226 5419 An Act establishing an emergency assistance shelter system oversight commission to continually evaluate all expenditures related to the system
+
+# Public housing
+H1470 1000001 An Act relative to senior and non-elderly disabled housing
+H1476 1000001 An Act to codify pet-friendly elderly housing policies and ensure pet parity across housing authorities
+H4835 1000001 An Act to codify pet-friendly elderly housing policies and ensure pet parity across housing authorities
+H1487 1000001 An Act relative to low-income housing eligibility for disabled veterans
+H1491 1000001 An Act relative to CHAMP that will revert back to local residents receiving priority over applicants that have not been screened as emergency applicants
+H1517 1000001 An Act relative to housing authority executive director contracts
+H1520 1000001 An Act to establish an apprenticeship program to ready vacant public housing apartments for occupancy
+H1521 1000001 An Act ensuring continued rights for public housing residents
+H1524 1000001 An Act restoring the Commonwealth's public housing
+H1525 1000001 An Act to prevent and respond to bullying of elderly and disabled residents
+S1007 1000001 An Act to prevent and respond to bullying of elderly and disabled residents
+H1527 1000001 An Act relative to public housing restrictions for sex offenders
+H1528 1000001 An Act relative to public housing restrictions
+H1529 1000001 An Act establishing an affordable housing qualification commission
+H1541 1000001 An Act amending chapter 235 of the acts of 2014
+H1550 1000001 An Act relative to PILOT agreements on replaced public housing
+H1551 1000001 An Act relative to the Affordable Homes Act
+H1569 1000001 An Act to ensure senior home safety and security
+H1578 1000001 An Act relative to background checks for individuals in Massachusetts housing programs
+H1814 1000001 An Act to create the office of the tenant advocate in the Office of the Attorney General
+H5554 1000001 An Act providing for tenant representation on the Great Barrington Housing Authority board
+S955 1000001 An Act relative to local public housing authorities
+S977 1000001 An Act relative to CHAMPS application upgrades
+
+# Condos and manufactured homes
+H1475 5197 An Act relative to manufactured housing
+H1513 5197 An Act relative to manufactured housing communities
+H1565 5197 An Act providing for pre-service training for members of mobile home rent control boards
+S990 5197 An Act relative to manufactured housing communities
+S1019 5197 An Act relative to manufactured housing communities
+S1020 5197 An Act providing for pre-service training for members of mobile home rent control boards
+S2828 5197 An Act relative to manufactured housing communities
+H1522 5197 An Act relative to electronic meetings and voting in condominiums
+H1523 5197 An Act establishing an office of the condominium ombudsman
+H1538 5197 An Act relative to a special commission to study condominium law
+H1539 5197 An Act relative to condominium elections
+H1555 5197 An Act relative to the display of the flag of the United States by condominium unit owners
+H3191 5197 An Act relative to condominiums
+H3201 5197 An Act relative to tax credits for residents in manufactured housing communities
+H3996 5197 An Act relative to Massachusetts Solar Access Law
+H4228 5197 An Act providing for rent regulation and control of evictions in manufactured housing parks in the town of Athol
+H4826 5197 An Act relative to the condominium owners' rights
+H5128 5197 An Act providing for the establishment of a board to oversee use and occupancy payments for manufactured housing community accommodations in the city of Attleboro, Massachusetts
+H5314 5197 An Act providing for condominium conversion of co-owned two-unit buildings
+H5516 5197 An Act regulating condominium associations and management companies
+S980 5197 An Act relative to the condominium owners’ rights
+S985 5197 An Act relative to 40B condominium units
+S2644 5197 An Act to promote energy conservation in residential buildings
+
+# Zoning and building more homes
+H302 5367 An Act relative to housing production plans
+H305 5367 An Act improving housing opportunities
+H4757 5367 An Act promoting housing opportunities and access
+H309 5367 An Act relative to updating and modernizing Chapter 40R
+H313 5367 An Act encouraging smart growth and starter home zoning adoption
+H4759 5367 An Act relative to modernizing Chapter 40R
+H1472 5367 An Act relative to increasing affordable and public housing options
+H4694 5367 An Act relative to increasing affordable and public housing options
+H1479 5367 An Act facilitating a statewide housing policy simulator
+H1484 5367 An Act relative to accessory dwelling units
+H1485 5367 An Act to promote affordable housing
+H1486 5367 Resolve establishing a special commission to study and make recommendations relative to Chapter 40B
+H1492 5367 An Act expanding the definition of affordable housing to include manufactured homes
+H1493 5367 An Act allowing movable tiny houses as permanent residential dwellings and accessory dwelling units
+H4707 5367 An Act allowing movable tiny houses as permanent residential dwellings and accessory dwelling units
+H1499 5367 An Act to establish community notification standards for group homes
+S1027 5367 An Act to establish community notification standards for group homes
+H1504 5367 An Act relative to mobile homes as affordable housing
+H1512 5367 An Act to exempt local housing authorities from the penalties of the MBTA Communities Law
+H1514 5367 An Act providing a buffer for manufactured home communities
+H1516 5367 An Act to expedite multifamily housing construction
+H1518 5367 An Act relative to starter homes
+H1530 5367 An Act relative to affordable housing and the preservation of a community's water resources
+H1531 5367 An Act establishing a commission to study housing affordability and density reform
+H4762 5367 An Act establishing a commission to study housing affordability and density reform
+H1535 5367 An Act requiring triennial reports on the impacts of multi-family zoning in MBTA communities
+H1542 5367 An Act to study single-stair residential buildings
+H4699 5367 An Act to study single-stair residential buildings
+S964 5367 An Act to study single-stair residential buildings
+S2647 5367 An Act to study single-stair residential buildings
+H1548 5367 An Act relative to the state’s requirements for calculating the municipal land area for subsidized housing inventory (SHI)
+H1549 5367 An Act providing relief of 40B regulations for municipalities sheltering individuals on behalf of DHCD
+H1556 5367 An Act to improve the accuracy of the counting of existing affordable housing stock
+H1560 5367 An Act setting a housing production goal for the Commonwealth
+H1572 5367 An Act to promote Yes in My Back Yard
+S962 5367 An Act to promote Yes in My Back Yard
+S2836 5367 An Act to promote yes in my back yard
+H2255 5367 An Act facilitating approval of inclusionary zoning for affordable housing
+H2266 5367 An Act repealing section 3A relative to MBTA communities
+H2340 5367 An Act repealing section 3A relative to MBTA communities
+H2267 5367 An Act relative to exemptions from MBTA community designations
+H2338 5367 An Act relative to exemptions from MBTA community designations
+H2288 5367 An Act relative to MBTA communities
+H2289 5367 An Act to preserve public safety grant funding for cities and towns
+H2290 5367 An Act providing for municipal flexibility in state housing mandates
+H2291 5367 An Act allowing municipalities to appeal zoning provisions under the MBTA Communities Act
+H2292 5367 An Act relative to extending the requirements of the MBTA Communities Act to all cities and towns
+H2295 5367 An Act providing for retroactive housing compliance under the MBTA Communities Act
+H2296 5367 An Act amending the MBTA communities act to provide recategorization and alternative compliance
+H2298 5367 An Act facilitating site plan review
+H2350 5367 An Act facilitating site plan review
+H2305 5367 An Act reforming the MBTA Communities Act
+H2308 5367 An Act relative to multi-family zoning in MBTA communities
+H2327 5367 An Act mitigating MBTA Communities funding impact for First Responders and Education
+H2339 5367 An Act relative to guidelines for MBTA communities
+H2343 5367 An Act repealing the MBTA communities act
+H2344 5367 An Act requiring Safe Harbor exceptions to the MBTA Communities Act
+H2345 5367 An Act relative to the MBTA Communities Act
+H2347 5367 An Act to promote Yes in God's Back Yard
+H2348 5367 An Act relative to exclusionary zoning
+H2356 5367 An Act incentivizing inclusionary zoning
+H3813 5367 An Act to update and standardize transit definitions in the Commonwealth
+S2378 5367 An Act to update and standardize transit definitions in the Commonwealth
+H4020 5367 An Act relative to owner occupancy requirement for accessory dwelling units
+H4021 5367 An Act relative to municipal housing requirements
+H4074 5367 An Act relative to the development of single family and multi-family housing for veterans
+H4163 5367 An Act relative to accessory dwelling units inclusion in the subsidized housing inventory
+H5000 5367 An Act to allow single-family homes on small lots in areas with adequate infrastructure
+S176 5367 An Act encouraging the adoption of smart growth and starter home zoning districts
+S177 5367 An Act relative to starter home school cost reimbursement
+S981 5367 An Act establishing housing training program for elected members of municipal boards
+S987 5367 An Act relative to housing developments in small communities
+S993 5367 An Act accelerating housing production
+S2835 5367 An Act accelerating housing production
+S1001 5367 An Act to increase housing production in the city of Lowell
+S1002 5367 An Act relative to accessory dwelling units on smaller lots
+S1003 5367 Resolve to examine Chapter 40B
+S1005 5367 An Act for Chapter 40B reform and improvement
+S1018 5367 An Act allowing municipalities to preserve owner occupancy
+S1021 5367 An Act relative to updating and modernizing Chapter 40R
+S2827 5367 An Act relative to updating and modernizing Chapter 40R
+S1023 5367 An Act relative to the creation of a chapter 40B commission
+S1025 5367 An Act streamlining housing permitting
+S1430 5367 An Act to promote Yes in God's Back Yard
+S3161 5367 An Act to promote Yes in God's Back Yard
+S1433 5367 An Act relative to zoning for housing production
+S3157 5367 An Act relative to zoning for housing production
+S1437 5367 An Act providing exemptions under the MBTA communities law
+S1438 5367 An Act granting a compliance extension for certain adjacent communities
+S1439 5367 An Act exempting certain adjacent communities from MBTA zoning requirements
+S1440 5367 An Act ensuring municipal access to state funding
+S1441 5367 An Act simplifying inclusionary zoning
+S1465 5367 An Act relative to community exemptions from MBTA community designations
+S1466 5367 An Act restoring local zoning control
+S1467 5367 An Act allowing MBTA Communities to seek relief
+S1474 5367 An Act allowing moveable tiny houses as permanent residential dwellings and accessory dwelling units
+
+# Affordable housing
+H65 5240 Proposal for a legislative amendment to the Constitution for a Constitutional right to housing
+H297 5240 An Act relative to neighborhood stabilization and economic development
+H310 5240 An Act to establish a commission to review equitable city planning and development
+H311 5240 An Act adjusting the area median income
+H343 5240 An Act requiring fair housing education for all real estate licensees
+H436 5240 An Act relative to continuing education requirements for any person holding a license as a real estate broker or salesman
+S232 5240 An Act requiring fair housing education for all real estate licensees
+H431 5240 An Act to end housing discrimination in the Commonwealth
+H4457 5240 An Act to end housing discrimination in the Commonwealth
+S245 5240 An Act to end housing discrimination in the Commonwealth
+S2671 5240 An Act to end housing discrimination in the Commonwealth
+S2947 5240 An Act regarding fair housing practices in the Commonwealth
+S2959 5240 An Act regarding fair housing practices in the Commonwealth
+H1471 5240 An Act promoting geographic equity in state-funded housing development
+S958 5240 An Act promoting geographic equity in state-funded housing development
+H1473 5240 An Act to expand housing opportunities through homesharing
+H4695 5240 An Act to expand housing opportunities through homesharing
+H1474 5240 An Act relative to local preference in affordable housing
+S963 5240 An Act relative to local preference in affordable housing
+H1478 5240 An Act advancing the Massachusetts social housing program
+H1482 5240 An Act to establish an accessory dwelling unit trust fund
+S969 5240 An Act establishing an accessory dwelling unit trust fund
+H1500 5240 An Act addressing affordable housing
+S956 5240 An Act to address affordable housing
+H1509 5240 An Act to promote housing cooperatives
+S983 5240 An Act to promote housing cooperatives
+S2761 5240 An Act to promote housing cooperatives
+H1510 5240 An Act relative to provide tenant ownership in government assisted housing
+H1543 5240 An Act improving municipal access to general existing housing data
+S970 5240 An Act improving municipal access to general existing housing data
+H1558 5240 An Act promoting fair and affordable housing
+H1567 5240 An Act establishing a statewide affirmatively furthering fair housing framework
+H1576 5240 An Act relative to creating a permanent affordability homeownership program
+S1010 5240 An Act relative to creating a permanent affordability homeownership program
+S2762 5240 An Act relative to creating a permanent affordability homeownership program
+H1989 5240 An Act relative to fairness in home sales
+H2284 5240 An Act encouraging public-private partnerships to create affordable housing at public sites
+H2294 5240 An Act relative to voluntary municipal right of first refusal
+H2569 5240 An Act expanding the availability of adaptable housing for people with disabilities and seniors
+H3039 5240 An Act relative to the housing development incentive program
+S1946 5240 An Act relative to the housing development incentive program
+H3094 5240 An Act relative to incentivizing multi-family housing through redevelopment
+H3128 5240 An Act relative to improving the efficiency of the state low income housing tax credit
+H3149 5240 An Act establishing a commission to study reforms to the low-income housing tax credit program
+H3164 5240 An Act to ensure fair taxation of affordable housing
+H3165 5240 An Act protecting the interests of housing cooperative shareholders
+H3183 5240 An Act allow all towns and cities to use Tax Increment Financing (TIF) as an incentive for housing (residential rehab or commercial conversion)
+H3194 5240 An Act relative to affordable housing and environmental adaptation dollars
+S1973 5240 An Act relative to affordable housing and environmental adaptation dollars
+S2751 5240 An Act relative to affordable housing and environmental adaptation dollars
+H3247 5240 An Act to promote the development of abandoned buildings
+H3443 5240 An Act relative to the creation of a branch of the Boston Public Library within an affordable housing development in the Dorchester section of the City of Boston
+H3932 5240 An Act relative to certain affordable housing and branch library space in the Dorchester section of the city of Boston
+H4532 5240 An Act relative to certain affordable housing and branch library space in the Dorchester section of the city of Boston
+H3989 5240 An Act relative to designating seasonal communities
+H4288 5240 An Act relative to the inclusion of commercial fishermen as a designated vocation for affordable and attainable housing preference in the town of Chatham under Section 32, Seasonal Communities, Subsection (d), of the Affordable Homes Act
+H4411 5240 An Act relative to housing in seasonal communities
+S967 5240 An Act relative to housing in seasonal communities
+S2981 5240 An Act relative to housing in seasonal communities
+H4415 5240 An Act relative to certain affordable housing and cultural space in the Brighton section of the city of Boston
+H5442 5240 An Act relative to certain affordable housing and cultural space in the Brighton section of the city of Boston
+H5668 5240 An Act recognizing those employed in the shellfish, aquaculture, marine fisheries, and health care sectors as a preferred vocation under the Seasonal Communities Act in Wellfleet
+H5742 5240 An Act recognizing those employed in the shellfish, aquaculture, marine fisheries, and health care sectors as a preferred vocation under the Seasonal Communities Act in Wellfleet
+S182 5240 An Act for community housing packages
+S965 5240 An Act promoting fair and affordable housing
+S2980 5240 An Act promoting fair and affordable housing
+S971 5240 An Act reforming the housing development incentive program
+S989 5240 An Act establishing the missing-middle starter home development and home ownership program
+S2832 5240 An Act establishing the missing-middle starter home development and home ownership program
+S992 5240 An Act to expand housing options through homesharing
+S2834 5240 An Act to expand housing options through homesharing
+S1000 5240 An Act relative to creating a statutory housing restriction and providing remedies related to statutory housing
+S1024 5240 An Act ensuring affordability in perpetuity
+S1942 5240 An Act relative to neighborhood stabilization and economic development
+S1947 5240 An Act relative to neighborhood stabilization and economic development
+S2077 5240 An Act relative to tax credits for affordable housing
+
+# Local housing funds and property sale fees
+H3042 1000076 An Act establishing a building permit fee surcharge for affordable housing in the town of Concord
+H3043 1000076 An Act establishing a real estate transfer fee upon the transfer of property in the town of Concord
+H3056 1000076 An Act enabling a local option for a real estate transfer fee to fund affordable housing
+S1937 1000076 An Act enabling a local option for a real estate transfer fee to fund affordable housing
+H3058 1000076 An Act enabling a local option empty homes tax on vacant units in residential buildings
+H3061 1000076 An Act addressing international real estate speculation
+H3092 1000076 An Act reducing CPA recording fees for affordable housing
+H3166 1000076 An Act authorizing a local affordable housing surcharge
+H3193 1000076 An Act establishing the Martha’s Vineyard housing bank
+S1955 1000076 An Act establishing the Martha’s Vineyard housing bank
+H3278 1000076 An Act creating a graduated deed excise tax for affordable housing
+S1971 1000076 An Act creating a graduated deed excise tax for affordable housing
+H3903 1000076 An Act authorizing the town of Nantucket to impose a real estate transfer fee for affordable and workforce housing and related capital improvements
+H3909 1000076 An Act authorizing the Provincetown year-round market rate rental housing trust to acquire year-round housing occupancy restrictions
+H3921 1000076 An Act further defining the purposes of the affordable housing trust in the city of Somerville
+H3930 1000076 An Act authorizing the city of Somerville to impose a real estate transfer fee
+H3931 1000076 An Act establishing a real estate transfer fee upon the transfer of residential property in the Town of Falmouth for the purpose of funding affordable housing
+H3934 1000076 An Act establishing the town of Plymouth Land Bank
+H4139 1000076 An Act authorizing the town of Wellesley to dissolve its Housing Development Corporation
+H4186 1000076 An Act relative to Affordable Housing Trust Fund of the town of Edgartown
+H4193 1000076 An Act establishing a real estate transfer fee upon the transfer of property in the city known as the town of Amherst
+H4289 1000076 An Act facilitating the appropriation and expenditure of community preservation funds for community housing purposes in the town of Chatham
+H4290 1000076 An Act establishing a housing trust fund in the town of Chatham
+H4300 1000076 An Act establishing a real property transfer fee in the town of Chatham
+H4311 1000076 An Act further regulating the Year-round Market Rate Rental Housing Trust Fund in the town of Provincetown
+H4318 1000076 An Act authorizing the town of Harwich affordable housing trust to provide for the creation of attainable housing
+H4350 1000076 An Act authorizing the town of Brookline to levy a real estate transfer fee on certain real property transfers
+H4378 1000076 An Act relative to affordable housing trust fund of the town of West Tisbury
+H4410 1000076 An Act relative to funding housing and mitigating investor real estate in seasonal communities
+S966 1000076 An Act relative to funding housing and mitigating investor real estate in seasonal communities
+H4574 1000076 An Act establishing a real estate transfer fee upon the transfer of property in the town of Arlington
+H4576 1000076 An Act authorizing the town of Eastham to impose a 3% real estate transfer fee
+H4577 1000076 An Act authorizing the town of Provincetown to impose a 0.5% real estate transfer fee
+H4703 1000076 An Act authorizing the town of Truro to impose a 0.5% real estate transfer fee
+H4842 1000076 An Act to clarify the organization of the Lexington Housing Assistance Board
+H5447 1000076 An Act relative to Affordable Housing Trust Fund of the town of West Tisbury
+H5456 1000076 An Act amending Chapter 305 of the Acts of 2016 relative to the year-round market rate rental housing trust fund in the town of Provincetown
+H5457 1000076 An Act authorizing the town of Provincetown to impose a 0.5% real estate transfer fee
+H5464 1000076 An Act relative to real estate transfer fees and senior property tax relief in the city of Boston
+H5487 1000076 An Act to establish a surcharge on specific residential development activities for the purpose of funding the creation of community housing
+H5738 1000076 An Act relative to the affordable housing trust fund of the town of West Tisbury
+S1434 1000076 An Act relative to funding affordable housing and incentivizing zoning reform
+S1930 1000076 An Act authorizing a local affordable housing surcharge
+
+# Buying, owning and keeping a home
+H219 1000002 An Act establishing a livable home modification grant program
+H890 1000002 An Act relative to crumbling concrete foundations
+S580 1000002 An Act relative to crumbling concrete foundations
+H983 1000002 An Act relative to crumbling concrete prevention and protection
+S642 1000002 An Act relative to crumbling concrete prevention and protection
+H1001 1000002 An Act create a crumbling foundations task force with the goal of identifying a source and method of funding
+H1090 1000002 An Act establishing a Massachusetts foreclosure prevention program
+S765 1000002 An Act establishing a Massachusetts foreclosure prevention program
+H1146 1000002 An Act to establish a Resolution Trust Fund for receipt of reasonable mortgage payments
+H1329 1000002 An Act temporarily protecting recently widowed spouses from foreclosure
+H1489 1000002 An Act creating the tenant’s escrow accounts
+H1502 1000002 An Act relative to home remodeling programs for seniors and people with disabilities
+H1537 1000002 An Act relative to the sale of chapter 40B properties purchased prior to the year 2010
+H1563 1000002 An Act relative to homeowner assets
+H1571 1000002 An Act to make home repair affordable and stabilize communities
+H1574 1000002 An Act establishing a first-time home buyers bill of rights
+H1575 1000002 An Act relative to reducing damage caused by the current foreclosure crisis in the historic districts of Massachusetts
+H1730 1000002 An Act establishing a foreclosure review division
+S1140 1000002 An Act establishing a foreclosure review division
+H1802 1000002 An Act addressing squatter’s rights
+H1807 1000002 An Act relative to foreclosure mediation
+H1809 1000002 An Act relative to protection of a deceased family member against foreclosure and other civil action
+H1983 1000002 An Act relative to unlawful practices in the servicing and foreclosure of a subordinate mortgage
+S1071 1000002 An Act relative to unlawful practices in the servicing and foreclosure of a subordinate mortgage
+H3040 1000002 An Act relating to improvements to residential properties
+S1969 1000002 An Act relating to improvements to residential properties
+H3041 1000002 An Act encouraging home ownership by establishing a first time home buyers savings account
+H3192 1000002 An Act encouraging home ownership by establishing a first time home buyers savings account
+S2002 1000002 An Act encouraging home ownership by establishing a first time home buyers savings account
+H3103 1000002 An Act to further lead remediation in rental housing by increasing the deleading credit
+H3121 1000002 An Act ending large investor control of homes in Massachusetts
+S1999 1000002 An Act ending large investor control of homes in Massachusetts
+H3180 1000002 An Act relative to a first-time homebuyer tax credit
+H3181 1000002 An Act relative to a first-time homebuyer tax deduction
+H3182 1000002 An Act relative to a capital gains tax credit for first time homebuyers
+H3216 1000002 An Act supporting home sales to first-time home buyers
+H3988 1000002 An Act relative to establishing the Barnstable home center for housing resources
+H3991 1000002 An Act relative to ensuring the equitable protection of homestead
+H4066 1000002 An Act expanding homestead protections
+S1031 1000002 An Act to amend the foreclosure statute to require judicial foreclosure
+S1130 1000002 An Act to facilitate alternatives to foreclosure
+S1959 1000002 An Act promoting mortgage debt relief
+S2001 1000002 An Act establishing the Massachusetts downsizing tax credit
+S2039 1000002 An Act relative to the relief of mortgage debt
+S2089 1000002 An Act relative to first-time home buyers savings accounts
+S3091 1000002 An Act creating crumbling concrete relief for homeowners
+
+# None of these
+H1573 other An Act relative to short term rental inspections

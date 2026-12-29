@@ -109,7 +109,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     const subIssue = await loadSubIssuePage(court, id, part)
     if (subIssue) return { view: "subIssue", ...subIssue }
     // An issue that goes by sub-issues has no page for a hearing.
-    if (!part || (isIssue(id) && goesBySubIssues(court, id))) return null
+    if (!part || (isIssue(id) && goesBySubIssues(court))) return null
     const page = await loadHearingPage(court, id, part)
     return page && { view: "hearing", ...page }
   }

@@ -26,7 +26,6 @@ jest.mock("next-i18next", () => ({
 const insurance = ISSUES.find(issue => issue.key === "insurance")!
 
 const heard = {
-  billsInAgenda: [{ BillNumber: "S980" }],
   committeeCode: insurance.committees[0],
   generalCourtNumber: "194",
   hearingId: "1"
@@ -38,44 +37,12 @@ const links = () =>
     .map(link => [link.textContent, link.getAttribute("href")])
 
 describe("the hearing page's way to its issue", () => {
-  it("names the issue and leads to the hearing's own page under it", () => {
-    mockFlags.issuePages = true
-    const { container } = render(<HearingIssueLink hearing={heard} />)
-    expect(container).toHaveTextContent(
-      "Part of the issue: Insurance and banking"
-    )
-    expect(links()).toEqual([
-      ["Insurance and banking", "/issues/194/insurance"],
-      [
-        "See this hearing's bills, where they stand and what people said",
-        "/issues/194/insurance/1"
-      ]
-    ])
-  })
-
-  it("names the hearing's subject where it has a plain name", () => {
-    mockFlags.issuePages = true
-    render(<HearingIssueLink hearing={{ ...heard, hearingId: "5372" }} />)
-    expect(links()[1]).toEqual([
-      "Home insurance: see the bills heard, where they stand and what people said",
-      "/issues/194/insurance/5372"
-    ])
-  })
-
-  it("leads to the issue alone where its bills are sorted by subject", () => {
+  it("names the issue its bills are sorted in, and leads there", () => {
     mockFlags.issuePages = true
     render(<HearingIssueLink hearing={{ ...heard, committeeCode: "J28" }} />)
     expect(links()).toEqual([["Housing", "/issues/194/housing"]])
     // The hearing is an event, not a part of the issue.
     expect(screen.getByText(/^Issue:/)).toBeInTheDocument()
-  })
-
-  it("leads to the issue alone for a hearing with no bills", () => {
-    mockFlags.issuePages = true
-    render(<HearingIssueLink hearing={{ ...heard, billsInAgenda: null }} />)
-    expect(links()).toEqual([
-      ["Insurance and banking", "/issues/194/insurance"]
-    ])
   })
 
   it("shows nothing for a hearing no issue holds", () => {

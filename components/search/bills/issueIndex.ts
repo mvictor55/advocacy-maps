@@ -79,7 +79,7 @@ export function partsOf(hearings: HearingRecord[]): Parts {
       // Where the issue goes by sub-issues, its parts are those, and a hearing
       // can have the number of one.
       const held = named.filter(
-        h => issueHolds(issue, h) && !goesBySubIssues(h.court, issue.key)
+        h => issueHolds(issue, h) && !goesBySubIssues(h.court)
       )
       const times = new Map<string, number>()
       const key = (name: string) => name.toLowerCase()
@@ -106,7 +106,7 @@ export function partsOf(hearings: HearingRecord[]): Parts {
  * sub-issues have their names in their own list (subIssues.ts). */
 export async function readParts(courts: number[]): Promise<Parts> {
   const byHearing = courts.filter(court =>
-    ISSUES.some(issue => !goesBySubIssues(court, issue.key))
+    ISSUES.some(issue => !goesBySubIssues(court))
   )
   if (byHearing.length === 0) return partsOf([])
   const search = (page: number) => ({

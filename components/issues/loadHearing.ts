@@ -6,7 +6,6 @@ import { CatalogHearing, issueHolds, listIssueMenu } from "./catalog"
 import { agendaBills } from "./grouping"
 import { findIssue } from "./issues"
 import { listProposals, Proposal } from "./proposals"
-import { markHomes } from "./subIssues"
 import type { Petition } from "../../functions/src/shared"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { addBallotRecords, petitionOf } from "./petition"
@@ -345,15 +344,7 @@ export async function loadHearingPage(
     hearing: read.hearing,
     name: read.name,
     menu,
-    // Those that belong to another issue say so, and open there.
-    proposals: isIssue(issueId)
-      ? await markHomes(
-          court,
-          issueId,
-          read.proposals,
-          id => read.view(id).title
-        ).catch(() => read.proposals)
-      : read.proposals,
+    proposals: read.proposals,
     voices,
     billCount: read.billCount,
     held: read.held,

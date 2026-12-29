@@ -1,4 +1,4 @@
-import { OTHER_PART } from "../shared"
+import { readLists } from "../shared/sortedBills/lists"
 import { placeSession, SessionBill, SessionHearing } from "./placeSession"
 
 const bill = (
@@ -43,17 +43,23 @@ const place = async (
 ) => Object.fromEntries(await placeSession(court, bills, hearings))
 
 describe("placeSession, where the parts are hearings", () => {
+  // As in every session before the 194th.
+  const earlier = (bills: SessionBill[], hearings: SessionHearing[]) =>
+    place(bills, hearings, 193)
+  const held = (id: number, code: string, bills: string[]) =>
+    hearing(id, code, bills, { year: 2023, court: 193 })
+
   it("puts a heard bill under its hearing's issue, whatever committee has it now", async () => {
     expect(
-      await place(
+      await earlier(
         [bill("H1", { hearings: [9001], committee: "J26" })],
-        [hearing(9001, "J14", ["H1"])]
+        [held(9001, "J14", ["H1"])]
       )
     ).toEqual({ H1: [{ issue: "schools", part: 9001 }] })
   })
 
   it("puts a later number where the bill it came from was heard", async () => {
-    const places = await place(
+    const places = await earlier(
       [
         bill("H1", {
           hearings: [9001],
@@ -62,36 +68,20 @@ describe("placeSession, where the parts are hearings", () => {
         bill("H40", { actions: ["New draft of H1"], committee: "H34" }),
         bill("S50", { actions: ["Substituted as a new text of H40"] })
       ],
-      [hearing(9001, "J14", ["H1"])]
+      [held(9001, "J14", ["H1"])]
     )
     const roof = [{ issue: "schools", part: 9001 }]
     expect(places).toEqual({ H1: roof, H40: roof, S50: roof })
   })
 
-  it("puts a bill of a hearing two issues share under both, its page's first", async () => {
-    // The insurance committee's hearing on auto insurance, which
-    // transportation lists too. A bill's page names transportation.
-    expect(
-      await place(
-        [bill("H2", { hearings: [5187] })],
-        [hearing(5187, "J11", ["H2"])]
-      )
-    ).toEqual({
-      H2: [
-        { issue: "transportation", part: 5187 },
-        { issue: "insurance", part: 5187 }
-      ]
-    })
-  })
-
   it("puts a bill heard twice under both hearings, but not one no issue holds", async () => {
     expect(
-      await place(
+      await earlier(
         [bill("H3", { hearings: [9001, 9002, 9003] })],
         [
-          hearing(9001, "J14", ["H3"]),
-          hearing(9002, "J14", ["H3"]),
-          hearing(9003, "X99", ["H3"])
+          held(9001, "J14", ["H3"]),
+          held(9002, "J14", ["H3"]),
+          held(9003, "X99", ["H3"])
         ]
       )
     ).toEqual({
@@ -104,13 +94,13 @@ describe("placeSession, where the parts are hearings", () => {
 
   it("does not take the hearing of an earlier session's bill of the same number", async () => {
     const hearings = [
-      hearing(4626, "J26", ["H78", "H79"], { year: 2023, court: 193 }),
-      hearing(9001, "J14", ["H78"])
+      hearing(4626, "J26", ["H78", "H79"], { year: 2021, court: 192 }),
+      held(9001, "J14", ["H78"])
     ]
-    // H78's record names the 2023 hearing in place of its own, which has it on
+    // H78's record names the 2021 hearing in place of its own, which has it on
     // its agenda. H79 was not heard this session: its committee has it.
     expect(
-      await place(
+      await earlier(
         [
           bill("H78", { hearings: [4626] }),
           bill("H79", { hearings: [4626], committee: "J27" })
@@ -124,44 +114,44 @@ describe("placeSession, where the parts are hearings", () => {
   })
 
   it("puts a bill with no hearing yet under its committee's issue, and no part", async () => {
-    expect(await place([bill("H4", { committee: "J14" })], [])).toEqual({
+    expect(await earlier([bill("H4", { committee: "J14" })], [])).toEqual({
       H4: [{ issue: "schools", part: null }]
     })
   })
 
   it("gives a bill in no issue no place, and still says so", async () => {
     expect(
-      await place(
+      await earlier(
         [bill("H5"), bill("H6", { hearings: [9003], committee: "X99" })],
-        [hearing(9003, "X99", ["H6"])]
+        [held(9003, "X99", ["H6"])]
       )
     ).toEqual({ H5: [], H6: [] })
   })
 })
 
-describe("placeSession, for an issue whose bills are sorted one by one", () => {
-  // H1573 is under "Other housing bills" and H5000 under zoning, in
-  // functions/src/shared/sortedBills/194/housing.ts.
+describe("placeSession, where the bills are sorted one by one", () => {
+  // S993 and H5000 are under zoning, in
+  // functions/src/shared/sortedBills/194/housing.txt.
   it("goes by where each was sorted, and says of the rest that it is not", async () => {
     expect(
       await place(
         [
-          bill("H1573", { hearings: [9001] }),
+          bill("S993", { hearings: [9001] }),
           bill("H9001", { hearings: [9001] }),
-          bill("H9002", { actions: ["New draft of H1573"], committee: "H34" })
+          bill("H9002", { actions: ["New draft of S993"], committee: "H34" })
         ],
-        [hearing(9001, "J28", ["H1573", "H9001"])]
+        [hearing(9001, "J28", ["S993", "H9001"])]
       )
     ).toEqual({
-      H1573: [{ issue: "housing", part: OTHER_PART }],
+      S993: [{ issue: "housing", part: 5367 }],
       H9001: [{ issue: "housing", part: null }],
-      H9002: [{ issue: "housing", part: OTHER_PART }]
+      H9002: [{ issue: "housing", part: 5367 }]
     })
   })
 
   it("puts a bill another committee heard where it was sorted, first", async () => {
-    // The revenue committee's hearing on housing taxes. H3166 is under
-    // affordable housing, and H9003 is in no file.
+    // The revenue committee's hearing on housing taxes. H3166 is on
+    // selling a home, and H9003 is on no list.
     expect(
       await place(
         [
@@ -172,26 +162,21 @@ describe("placeSession, for an issue whose bills are sorted one by one", () => {
       )
     ).toEqual({
       H3166: [
-        { issue: "housing", part: 5240 },
-        { issue: "taxes", part: 5366 }
+        { issue: "housing", part: 1000076 },
+        { issue: "taxes", part: null }
       ],
-      H9003: [{ issue: "taxes", part: 5366 }]
+      H9003: [{ issue: "taxes", part: null }]
     })
   })
 
-  it("gives a bill sorted under an issue that goes by its hearings no part there", async () => {
-    // S2701 is under older adults, in sortedBills/194/elsewhere.ts.
+  it("gives no part to a bill that covers many subjects", async () => {
+    // H56 is in sortedBills/194/many.txt.
     expect(
       await place(
-        [bill("S2701", { hearings: [9001] })],
-        [hearing(9001, "J28", ["S2701"])]
+        [bill("H56", { hearings: [9001] })],
+        [hearing(9001, "J10", ["H56"])]
       )
-    ).toEqual({
-      S2701: [
-        { issue: "older-adults", part: null },
-        { issue: "housing", part: null }
-      ]
-    })
+    ).toEqual({ H56: [{ issue: "local-government", part: null }] })
   })
 
   it("sorts a petition whose committee no issue has", async () => {
@@ -204,36 +189,33 @@ describe("placeSession, for an issue whose bills are sorted one by one", () => {
   })
 })
 
-describe("placeSession, where the parts are the standing list's", () => {
-  // Home insurance, under insurance (J11), was drawn from hearing 5372 of the
-  // session before, which housing lists too.
-  const before = hearing(5372, "J11", [
-    { id: "H100", title: "An Act to insure old roofs" }
-  ])
+describe("placeSession, in a session nobody has sorted yet", () => {
+  // Last session's bill of this title, H3166, is under local housing funds
+  // and property sale fees.
+  const title = readLists(194).find(b => b.id === "H3166")!.title
+  const there = [{ issue: "housing", part: 1000076 }]
   const next = (id: number, code: string, bills: string[]) =>
     hearing(id, code, bills, { year: 2027, court: 195 })
 
-  it("puts a bill filed again where its title was heard, heard yet or not", async () => {
-    const title = "An Act insuring old roofs"
+  it("puts a bill filed again where its title was, whoever has it", async () => {
     expect(
       await place(
         [
-          bill("H1", { title, committee: "J11" }),
+          bill("H1", { title, committee: "J28" }),
           bill("H2", { title, hearings: [9101] }),
-          bill("H3", { committee: "J11" }),
-          // The title of another issue's: it stays in its own.
-          bill("H4", { title, committee: "J28" }),
+          bill("H3", { committee: "J28" }),
+          bill("H4", { title, committee: "J26" }),
           bill("H5", { title })
         ],
-        [before, next(9101, "J11", ["H2"])],
+        [next(9101, "J28", ["H2"])],
         195
       )
     ).toEqual({
-      H1: [{ issue: "insurance", part: 5372 }],
-      H2: [{ issue: "insurance", part: 5372 }],
-      H3: [{ issue: "insurance", part: null }],
-      H4: [{ issue: "housing", part: null }],
-      H5: []
+      H1: there,
+      H2: there,
+      H3: [{ issue: "housing", part: null }],
+      H4: there,
+      H5: there
     })
   })
 
@@ -241,21 +223,22 @@ describe("placeSession, where the parts are the standing list's", () => {
     const places = await place(
       [
         bill("H1", {
-          title: "An Act insuring old roofs",
+          title,
           hearings: [9101],
           actions: ["Accompanied a new draft, see H40"]
         }),
         bill("H40", { actions: ["New draft of H1"] })
       ],
-      [before, next(9101, "J11", ["H1"])],
+      [next(9101, "J28", ["H1"])],
       195
     )
-    expect(places.H40).toEqual([{ issue: "insurance", part: 5372 }])
+    expect(places.H40).toEqual(there)
   })
 
-  it("does not take the session before's hearing of a bill's number", async () => {
+  it("does not go by last session's bill of the same number", async () => {
+    const before = hearing(5372, "J11", ["H3166"])
     expect(
-      await place([bill("H100", { hearings: [5372] })], [before], 195)
-    ).toEqual({ H100: [] })
+      await place([bill("H3166", { hearings: [5372] })], [before], 195)
+    ).toEqual({ H3166: [] })
   })
 })

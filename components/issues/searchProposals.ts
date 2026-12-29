@@ -7,7 +7,7 @@ import { readWithLater } from "./histories"
 import { listProposals, Proposal } from "./proposals"
 import { searchesFor } from "./searchWords"
 import type { Homes } from "./sortedInto"
-import { underHome } from "./subIssues"
+import { placeOfProposal } from "./subIssues"
 
 /**
  * A search across every issue: the proposals whose bills match some words.
@@ -80,7 +80,7 @@ export function proposalsFound(
 ): ProposalHit[] {
   const at = new Map(found.map((id, i) => [id, i]))
   const placed = heard.flatMap(hearing => {
-    const [issue] = issuesHolding(court, hearing)
+    const [issue] = issuesHolding(hearing)
     const billIds = hearing.billIds.filter(
       id => bills.has(id) && (issue || homes.has(id))
     )
@@ -125,7 +125,7 @@ const withPart = async (
   hit: ProposalHit,
   bills: Parameters<typeof listProposals>[1]
 ): Promise<ProposalHit> => {
-  const under = await underHome(
+  const under = await placeOfProposal(
     court,
     hit.issueKey,
     hit.proposal,

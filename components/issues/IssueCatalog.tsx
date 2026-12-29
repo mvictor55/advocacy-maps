@@ -21,19 +21,13 @@ import {
   CatalogIssue,
   hearingHref,
   issueHref,
+  moneyHref,
   IssueVoices as Voices,
   partHref,
   proposalHref
 } from "./catalog"
 import { foldMark } from "./foldMark"
-import {
-  Beside,
-  FollowAPart,
-  HearingMenu,
-  hearingsToFollow,
-  useHearingName,
-  useMenuOpen
-} from "./HearingMenu"
+import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
 import { HowFar } from "./HowFar"
 import { HowMade } from "./HowMade"
@@ -46,6 +40,7 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
+import { IssueParts, PROPOSALS } from "./IssueParts"
 import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
 import type { Proposal } from "./proposals"
@@ -59,7 +54,6 @@ import {
   sessionYears
 } from "./session"
 import { shortTitle } from "./shortTitle"
-import { SubIssueMenu } from "./SubIssueMenu"
 import type { SubIssueMenuRead } from "./subIssues"
 import { Trail } from "./Trail"
 
@@ -651,7 +645,7 @@ export function IssueCatalog({
 }) {
   const { t } = useTranslation("issues")
   const { court } = catalog
-  const bySubIssues = (issue: CatalogIssue) => goesBySubIssues(court, issue.key)
+  const bySubIssues = (issue: CatalogIssue) => goesBySubIssues(court)
   const issues = catalog.topics.flatMap(topic => topic.issues)
   return (
     <PageColumn>
@@ -714,7 +708,7 @@ export function IssueCatalog({
       <Section aria-labelledby="other-title">
         <SectionTitle id="other-title">{t("catalog.other_title")}</SectionTitle>
         <Line>
-          <DottedInternal href={`/issues/${court}/budget-and-bonds`}>
+          <DottedInternal href={moneyHref(court)}>
             {t("money.title")}
           </DottedInternal>
           {". "}
@@ -839,9 +833,9 @@ const Named = styled.div`
 
 /**
  * An issue's page: everything proposed under it this session, as one list to
- * search and filter, with its parts beside it to narrow the list by, and
- * under it the testimony on MAPLE across all of it. The parts are its
- * sub-issues, or its hearings where it goes by those. A part's own page
+ * search and filter, with its parts over it to narrow the list by, and under
+ * it the testimony on MAPLE across all of it. The parts are its sub-issues or,
+ * where it goes by its hearings, those, beside the list. A part's own page
  * (SubIssuePage.tsx, HearingThreads.tsx) is the same page, narrowed.
  */
 export function IssueOutline({
@@ -861,16 +855,11 @@ export function IssueOutline({
   voices: Voices | null
 }) {
   const { t } = useTranslation("issues")
-  const menu = useMenuOpen()
-  // What the menu itself says once it is open (its Hint).
-  const partsToFollow = subIssues
-    ? !sessionOver(court) && subIssues.entries.length > 0
-    : hearingsToFollow(court, issue.hearings)
   const unsorted = (proposals ?? []).filter(
     ({ under }) => under?.issue === issue.key && under.part === null
   )
   const body = (
-    <div>
+    <div id={PROPOSALS}>
       {proposals === null ? (
         <Line>{t("list.unread")}</Line>
       ) : proposals.length === 0 ? (
@@ -905,9 +894,6 @@ export function IssueOutline({
             session: sessionYears(court)
           })}
         </Lead>
-        {partsToFollow && (
-          <FollowAPart menu={menu}>{t("menu.follow_part")}</FollowAPart>
-        )}
         <SessionSwitch
           court={court}
           hrefOf={other => issueHref(other, issue.key)}
@@ -919,22 +905,21 @@ export function IssueOutline({
         />
       </Head>
       {subIssues ? (
-        <Beside>
-          <SubIssueMenu
+        <>
+          <IssueParts
             court={court}
             issueKey={issue.key}
             menu={subIssues}
-            opened={menu}
+            count={proposals?.length ?? 0}
           />
           {body}
-        </Beside>
+        </>
       ) : issue.hearings.length > 0 ? (
         <Beside>
           <HearingMenu
             court={court}
             issueKey={issue.key}
             hearings={issue.hearings}
-            menu={menu}
           />
           {body}
         </Beside>

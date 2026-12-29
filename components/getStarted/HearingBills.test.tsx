@@ -10,7 +10,7 @@ import {
   TourHearing
 } from "./hearings"
 import { issueOf } from "./issues"
-import { sortedBills } from "functions/src/shared"
+import { readLists } from "functions/src/shared/sortedBills/lists"
 
 // The hearings, bills and transcripts come from the search server and the
 // database; counting and sorting are used as they are.
@@ -37,7 +37,7 @@ jest.mock("next-i18next", () => ({
 }))
 
 const HEARING: TourHearing = {
-  id: 5349,
+  id: 5694,
   court: 194,
   startsAt: Date.UTC(2025, 8, 11, 17),
   committee: "Joint Committee on Tests",
@@ -83,7 +83,7 @@ const shown = () =>
 
 const group = (props: Partial<Parameters<typeof HearingBills>[0]> = {}) => {
   const on = { onChoose: jest.fn(), onBack: jest.fn() }
-  render(<HearingBills issue="technology" hearing={5349} {...on} {...props} />)
+  render(<HearingBills issue="technology" hearing={5694} {...on} {...props} />)
   return on
 }
 
@@ -103,9 +103,9 @@ describe("HearingBills", () => {
     expect(
       await screen.findByRole("heading", {
         level: 3,
-        // Its plain name (functions/src/shared/subIssues.ts) first, then the
+        // Its plain name (functions/src/shared/hearingNames.ts) first, then the
         // committee's own title.
-        name: "Artificial intelligence"
+        name: "Biking, walking and self-driving vehicles"
       })
     ).toBeInTheDocument()
     expect(screen.getByText("Bills concerning tests")).toBeInTheDocument()
@@ -116,7 +116,7 @@ describe("HearingBills", () => {
       )
     ).toBeInTheDocument()
     const watch = screen.getByRole("link", { name: "group.watch" })
-    expect(watch).toHaveAttribute("href", "/hearing/5349")
+    expect(watch).toHaveAttribute("href", "/hearing/5694")
     expect(watch).toHaveAttribute("target", "_blank")
   })
 
@@ -124,7 +124,7 @@ describe("HearingBills", () => {
     const { container } = render(
       <HearingBills
         issue="technology"
-        hearing={5349}
+        hearing={5694}
         onChoose={jest.fn()}
         onBack={jest.fn()}
       />
@@ -153,7 +153,7 @@ describe("HearingBills", () => {
     group()
     await screen.findByText("H.2: Bill H2")
     expect(screen.queryByRole("radio")).not.toBeInTheDocument()
-    expect(loadTranscripts).toHaveBeenCalledWith(5349)
+    expect(loadTranscripts).toHaveBeenCalledWith(5694)
   })
 
   it("counts how often each bill was named at the hearing, and can put those first", async () => {
@@ -264,7 +264,7 @@ describe("HearingBills", () => {
       )
     ).toBeInTheDocument()
     expect(screen.queryByText(/^group\.leadAll/)).not.toBeInTheDocument()
-    expect(loadTranscripts).toHaveBeenCalledWith(5349)
+    expect(loadTranscripts).toHaveBeenCalledWith(5694)
   })
 
   it("sends all of an issue that has had no hearing to the search, as no failure", async () => {
@@ -301,8 +301,8 @@ describe("HearingBills", () => {
   })
 
   it("lists the bills on one subject, whenever they were heard", async () => {
-    const zoning = (await sortedBills(194, "housing"))
-      .filter(b => b.part === 5367)
+    const zoning = readLists(194)
+      .filter(b => b.place?.part === 5367)
       .map(b => b.id)
     jest.mocked(listIssueHearings).mockResolvedValue({
       own: [

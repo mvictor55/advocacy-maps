@@ -1,0 +1,562 @@
+# Treatments health insurance must cover
+H1076 5402 An Act relative to colon cancer screening
+H4933 5402 An Act relative to colon cancer screening
+S776 5402 An Act relative to colon cancer screening
+H1115 5402 An Act requiring full health insurance coverage for individuals with vitiligo
+H1137 5402 An Act to strengthen the control of contagious and infectious diseases in the Commonwealth
+H4935 5402 An Act to strengthen the control of contagious and infectious diseases in the Commonwealth
+S714 5402 An Act to strengthen the control of contagious and infectious diseases in the Commonwealth
+H1141 5402 An Act increasing access to acute hospital at home services
+H5018 5402 An Act increasing access to acute hospital at home services
+S806 5402 An Act increasing access to acute hospital at home services
+H1148 5402 An Act relative to the practice of acupuncture
+H4548 5402 An Act relative to the practice of acupuncture
+S834 5402 An Act relative to the practice of acupuncture
+H1151 5402 An Act relative to cognitive rehabilitation for individuals with an acquired brain injury
+H4335 5402 An Act relative to cognitive rehabilitation for individuals with an acquired brain injury
+S742 5402 An Act relative to cognitive rehabilitation for individuals with an acquired brain injury
+H1154 5402 An Act relative to insurance coverage of mobile integrated health
+H4336 5402 An Act relative to insurance coverage of mobile integrated health
+S726 5402 An Act relative to insurance coverage of mobile integrated health
+H1161 5402 An Act regarding cervical cancer and women's preventative health
+H4337 5402 An Act regarding cervical cancer and women's preventative health
+H1165 5402 An Act providing for certain health insurance coverage
+H4937 5402 An Act providing for certain health insurance coverage
+H1169 5402 An Act relative to colon cancer under the age of 50 years of age, prevalence, screening and insurance coverage and care in the Commonwealth aka Martha's Bill
+H1170 5402 An Act relative to access to care for Ehler Danlos syndrome patients
+H1171 5402 An Act concerning the safety of autistic and alzheimer individuals
+H4938 5402 An Act concerning the safety of autistic and alzheimer individuals
+H1172 5402 An Act relative to insurance coverage for new treatment
+H1173 5402 An Act to facilitate timely access to quality health care by expanding access to patient navigation
+H4939 5402 An Act to facilitate timely access to quality health care by expanding access to patient navigation
+S692 5402 An Act to facilitate timely access to quality health care by expanding access to patient navigation
+H1178 5402 An Act to improve outcomes for persons with limb loss and limb difference
+H4549 5402 An Act to improve outcomes for persons with limb loss and limb difference
+H5626 5402 An Act to improve outcomes for persons with limb loss and limb difference
+S811 5402 An Act to improve outcomes for those with limb loss and limb difference
+S836 5402 An Act to improve outcomes for persons with limb loss and limb difference
+H1189 5402 An Act providing insurance coverage for Alfi’s syndrome
+H1216 5402 An Act relative to insurance coverage of hearing aids
+H1218 5402 An Act relative to access to health care
+H5019 5402 An Act relative to access to health care
+H1223 5402 An Act to ensure access to scalp and facial hair prostheses for children and adults with alopecia areata
+H4552 5402 An Act to ensure access to scalp and facial hair prostheses for children and adults with alopecia areata
+H1224 5402 An Act providing insurance coverage for biennial echocardiograms for persons under the age of 18
+H4945 5402 An Act providing insurance coverage for biennial echocardiograms for persons under the age of 18
+H1227 5402 An Act relative to patient access to biomarker testing to provide appropriate therapy
+H4339 5402 An Act relative to patient access to biomarker testing to provide appropriate therapy
+S809 5402 An Act relative to patient access to biomarker testing to provide appropriate therapy
+H1235 5402 An Act updating the mandated benefit review process
+H4947 5402 An Act updating the mandated benefit review process
+H1253 5402 An Act relative to insurance coverage for certain surgeries
+H1254 5402 An Act relative to the diagnosis and treatment of autism spectrum disorder
+H4952 5402 An Act relative to the diagnosis and treatment of autism spectrum disorder
+S754 5402 An Act relative to the diagnosis and treatment of autism spectrum disorder
+H1257 5402 An Act relative to ensuring treatment for genetic craniofacial conditions
+H5041 5402 An Act relative to ensuring treatment for genetic craniofacial conditions
+S712 5402 An Act relative to ensuring treatment for genetic craniofacial conditions
+H1258 5402 An Act requiring coverage of medically necessary oral and dental care for head and neck cancer survivor
+H4553 5402 An Act requiring coverage of medically necessary oral and dental care for head and neck cancer survivor
+H1286 5402 An Act relative to colorectal and breast cancer screenings
+H1287 5402 An Act relative to the treatment of infantile cataracts
+H1297 5402 An Act relative to colon screenings
+H1323 5402 An Act relative to insurance coverage for individuals with autism
+H1341 5402 An Act relative to insurance coverage for medically necessary tattoos
+H1342 5402 An Act relative to parental choice for medically fragile students
+H2918 5402 An Act relative to mandatory coverage for certain health screenings for firefighters
+S1792 5402 An Act relative to mandatory coverage for certain health screenings for firefighters
+H3946 5402 An Act relative to health insurance coverage for hearing aids
+H4959 5402 An Act relative to health insurance coverage for hearing aids
+H4162 5402 An Act to increase access to healthcare for ostomy patients
+H4961 5402 An Act to increase access to healthcare for ostomy patients
+H5477 5402 An Act expanding the treatment of cleft palate and cleft lip
+S683 5402 An Act relative to special education health care costs
+S691 5402 An Act ensuring access to healthcare and medically necessary food for children
+S3069 5402 An Act ensuring access to healthcare and medically necessary food for children
+S756 5402 An Act expanding insurance coverage for hearing aids and related services
+S791 5402 An Act relative to nature as a prescription
+S803 5402 An Act ensuring access to executive physical exams
+S832 5402 An Act providing health insurance coverage for scalp and facial hair prostheses
+S916 5402 An Act to enhance analysis of state health mandates and costs
+S2599 5402 An Act providing insurance coverage for the medically necessary treatment of port-wine stains
+S2600 5402 An Act requiring health insurance coverage for scalp cooling systems
+
+# Health plans and premiums
+H1093 5146 An Act prohibiting certain insurance liens
+H1101 5146 An Act relative to consumer deductibles
+H4333 5146 An Act relative to consumer deductibles
+S698 5146 An Act relative to consumer deductibles
+H1138 5146 An Act to increase health insurer reporting transparency
+S782 5146 An Act to increase health insurer reporting transparency
+H1181 5146 An Act to redirect excessive health insurer reserves to support health care safety net programs
+H4940 5146 An Act to redirect excessive health insurer reserves to support health care safety net programs
+S759 5146 An Act redirecting excessive health insurer reserves to support health care safety net programs
+H1185 5146 An Act relative to health savings accounts
+H4941 5146 An Act relative to health savings accounts
+H1215 5146 An Act to assess the current status of the merged market
+H5039 5146 An Act to assess the current status of the merged market
+H1236 5146 An Act directing the division of insurance to regularly report on the performance of the merged non-group and small-group health insurance markets
+H1237 5146 An Act to further enhance rate review examinations conducted by the health care access bureau within the division of insurance
+H4948 5146 An Act to further enhance rate review examinations conducted by the health care access bureau within the division of insurance
+H1238 5146 An Act establishing a division of health insurance
+H4949 5146 An Act establishing a division of health insurance
+H1298 5146 An Act to increase enrollment in affordable health plan networks
+H1299 5146 An Act to increase enrollment in affordable health plan networks
+H4954 5146 An Act to increase enrollment in affordable health plan networks
+H4955 5146 An Act to increase enrollment in affordable health plan networks
+S775 5146 An Act to increase enrollment in affordable health plan networks
+H1309 5146 An Act assuring prompt access to health care
+H4342 5146 An Act assuring prompt access to health care
+H1318 5146 An Act allowing for increased investment in health care providers
+H1321 5146 An Act relative to transparency of consumer health insurance rights
+S685 5146 An Act relative to transparency of consumer health insurance rights
+H2084 5146 An Act for a minimum hourly health improvement wage
+H2113 5146 An Act relative to professional employer organizations
+H3362 5146 An Act relative to requiring premium impact statements
+H3947 5146 An Act relative to the examination of insurance company mergers
+H4068 5146 An Act relative to protecting health insurance coverage
+H4425 5146 An Act relative to Medicare coverage of end-stage renal disease
+S2737 5146 An Act relative to Medicare coverage of end-stage renal disease
+S713 5146 An Act relative to adequate notice for health insurance modifications
+S764 5146 An Act ensuring prompt access to health care
+S798 5146 An Act relative to small business health insurance incentives
+S814 5146 An Act relative to health insurance coverage notification
+S828 5146 An Act relative to health purchasing cooperatives
+S829 5146 An Act relative to small group eligibility
+S885 5146 An Act relative to premium impact statements
+S908 5146 An Act establishing a healthcare insurance premium payment pool for working families
+S910 5146 An Act relative to association health plans
+S911 5146 An Act to strengthen the management of the health care connector
+S2006 5146 An Act simplifying state reporting obligations of health plan coverage
+
+# Prescription drug costs and coverage
+H763 5213 An Act relative to assessing the feasibility of in-state drug manufacturing
+H1080 5213 An Act relative to copay assistance
+H1092 5213 An Act to ensure affordable prescription medications through accountability standards
+H4489 5213 to ensure affordable prescription medications through accountability standards
+H1125 5213 An Act relative to non-medical switching
+H4491 5213 An Act relative to non-medical switching
+S693 5213 An Act relative to non-medical switching
+H1133 5213 An Act relative to patient financial protection
+H4492 5213 An Act relative to patient financial protection
+H1134 5213 An Act to improve access and care coordination for people with pain
+H4934 5213 An Act to improve access and care coordination for people with pain
+H1155 5213 An Act empowering health care consumers
+S694 5213 An Act empowering health care consumers
+H1203 5213 An Act relative to pharmaceutical gag clauses
+H1206 5213 An Act relative to epinephrine injectors
+H4943 5213 An Act relative to epinephrine injectors
+H1222 5213 An Act relative to prescription medication re-authorization
+H1240 5213 An Act relative to insulin access
+H4950 5213 An Act relative to insulin access
+H1245 5213 An Act to address barriers to HIV prevention medication
+H4951 5213 An Act to address barriers to HIV prevention medication
+H1305 5213 An Act to help patients and reduce health care costs by ensuring patient adherence to medications
+H4496 5213 An Act to help patients and reduce health care costs by ensuring patient adherence to medications
+H1352 5213 An Act establishing a prescription drug rebate program for seniors
+H1359 5213 An Act relative to capping the price of epinephrine
+H1364 5213 An Act relative to promoting healthcare access and affordability for patients
+H4043 5213 An Act relative to copay assistance for medications
+S717 5213 An Act to strengthen the control of contagious and infectious diseases in the Commonwealth
+S2883 5213 An Act to address barriers to HIV prevention medication
+S724 5213 An Act promoting healthcare access and affordability for patients
+S738 5213 An Act providing for a medical exemption for manufacturer coupons
+S781 5213 An Act to help patients and reduce healthcare costs by ensuring patient adherence to medications
+S817 5213 An Act to ensure access to epinephrine for minors
+S863 5213 An Act relative to non-opioid options for chronic pain
+S894 5213 An Act relative to coverage for chronic illness
+
+# Pharmacy benefit managers and drug discounts
+H779 1000069 An Act to protect 340B providers in the MassHealth program
+H785 1000069 An Act protecting 340B contract pharmacies
+H1082 1000069 An Act to enact the pharmacy benefit manager compensation reform
+H1107 1000069 An Act prohibiting discrimination against 340b drug discount program participants
+H4490 1000069 An Act prohibiting discrimination against 340b drug discount program participants
+S819 1000069 An Act prohibiting discrimination against 340b drug discount program participants
+H1157 1000069 An Act to ensure access to prescription medication and community pharmacies
+H4493 1000069 An Act to ensure access to prescription medication and community pharmacies
+S831 1000069 An Act to ensure access to prescription medication and community pharmacies
+H1167 1000069 An Act to enact pharmacy benefit manager duties
+H1334 1000069 An Act to enact pharmacy benefit manager duties
+H1202 1000069 An Act establishing a commission to study maximum allowable costs lists
+H1205 1000069 An Act establishing a commission to study the promotion of preferred pharmacy networks
+H1234 1000069 An Act relative to pharmacy benefit managers
+H1274 1000069 An Act prohibiting PBMs from discriminating against hospitals and patients participating in the 340B drug discount program
+H4494 1000069 An Act prohibiting PBMs from discriminating against hospitals and patients participating in the 340B drug discount program
+H1296 1000069 An Act to protect 340B providers
+H4495 1000069 An Act to protect 340B providers
+S779 1000069 An Act to protect 340B providers
+H1313 1000069 An Act relating to patient choice in dispensing of clinician-administered drugs
+H4956 1000069 An Act relating to patient choice in dispensing of clinician-administered drugs
+H1324 1000069 An Act relative to prescription drug pricing
+H1325 1000069 An Act to ensure access to generic medication
+H1326 1000069 An Act to ensure access to prescription medications
+H4346 1000069 An Act to ensure access to prescription medications
+S827 1000069 An Act to ensure access to prescription medications
+H1330 1000069 An Act relative to pharmacy benefit managers reimbursements to pharmacies in the Commonwealth
+H4488 1000069 An Act relative to pharmacy benefit managers reimbursements to pharmacies in the Commonwealth
+H4181 1000069 An Act ensuring pharmacy access
+S687 1000069 An Act ensuring access to fair and reasonable pharmacy networks
+S777 1000069 An Act relative to specialty medications and patient safety
+S830 1000069 An Act to preserve community pharmacies
+S845 1000069 An Act to protect 340B providers in the Medicaid program
+S848 1000069 An Act relating to covered entity reporting to increase accountability to safeguard benefit for vulnerable patients
+
+# Mental health and addiction coverage
+H1128 5352 An Act preserving access to treatment for patients with serious mental illnesses
+H4892 5352 An Act preserving access to treatment for patients with serious mental illnesses
+S708 5352 An Act preserving access to treatment for patients with serious mental illnesses
+H1131 5352 An Act expanding access to mental health services
+H4895 5352 An Act expanding access to mental health services
+S773 5352 An Act expanding access to mental health services
+H1135 5352 An Act for supportive care for serious mental illness
+H4896 5352 An Act for supportive care for serious mental illness
+S709 5352 An Act for supportive care for serious mental illness
+H1164 5352 An Act to improve child and adolescent mental health services
+H4936 5352 An Act to improve child and adolescent mental health services
+H1187 5352 An Act relative to increasing consumer access to licensed rehabilitation counselors
+H4942 5352 An Act relative to increasing consumer access to licensed rehabilitation counselors
+S792 5352 An Act relative to increasing consumer access to licensed rehabilitation counselors
+H1193 5352 An Act relative to requiring insurance providers cover a minimum of 30 days for in-patient substance abuse treatment
+S774 5352 An Act relative to requiring insurance providers cover a minimum of 30 days for in-patient substance abuse treatment
+H1228 5352 An Act to support behavioral health prevention for children
+H4893 5352 An Act to support behavioral health prevention for children
+S802 5352 An Act to support behavioral health prevention for children
+H1229 5352 An Act to further define medical necessity determinations
+H4894 5352 An Act to further define medical necessity determinations
+S835 5352 An Act to further define medical necessity determinations
+H1276 5352 An Act improving access to community behavioral health centers
+H4897 5352 An Act improving access to community behavioral health centers
+S703 5352 An Act improving access to community behavioral health centers
+H1277 5352 An Act relative to dual diagnosis treatment coverage
+H4898 5352 An Act relative to dual diagnosis treatment coverage
+S771 5352 An Act relative to dual diagnosis treatment coverage
+H1314 5352 An Act enhancing post-pregnancy mental health care
+H4899 5352 An Act enhancing post-pregnancy mental health care
+S823 5352 An Act enhancing post-pregnancy mental health care
+H1319 5352 An Act related to comprehensive clinical and extended support services
+H4900 5352 An Act related to comprehensive clinical and extended support services
+S772 5352 An Act related to comprehensive clinical and extended support services
+H1337 5352 An Act relative to opioid use disorder treatment and rehabilitation coverage
+H4958 5352 An Act relative to opioid use disorder treatment and rehabilitation coverage
+H2202 5352 An Act creating parity for mental and behavioral health services
+H2220 5352 An Act relative to access to psychiatric collaborative care
+H5230 5352 An Act relative to access to psychiatric collaborative care
+S1390 5352 An Act relative to access to psychiatric collaborative care
+H4014 5352 An Act authorizing pharmacists to provide opioid use disorder treatment
+H4770 5352 An Act relative to a CHIA analysis of co-pays for mental and behavioral health services
+S677 5352 An Act relative to preventing psychiatric emergencies
+S679 5352 An Act relative to mental health providers
+S718 5352 An Act eliminating cost sharing for certain behavioral health services
+S743 5352 An Act relative to rehabilitation periods for those in addiction recovery
+S769 5352 An Act providing continuity of care for mental health treatment
+
+# Insurance approvals and denials
+H1118 5283 An Act relative to prior authorization requests
+H1132 5283 An Act relative to external reviews and patient protection
+H1136 5283 An Act improving the health insurance prior authorization process
+H4616 5283 An Act improving the health insurance prior authorization process
+H1140 5283 An Act to remove barriers to patient care
+H4617 5283 An Act to remove barriers to patient care
+S801 5283 An Act to remove barriers to patient care
+H1188 5283 An Act relative to trans-inclusive health care access
+S681 5283 An Act relative to trans-inclusive health care access
+H1255 5283 An Act relative to reducing unnecessary delays in patient care
+S796 5283 An Act relative to reducing unnecessary delays in patient care
+H1320 5283 An Act relative to reducing the administrative burden for preauthorization
+H1343 5283 An Act relative to direct primary care
+H5022 5283 An Act relative to direct primary care
+H1383 5283 An Act relative the use and impact of prior authorization for health care services
+H3986 5283 An Act relative to addressing delayed patient discharges
+S538 5283 An Act relative to emergency response and preparedness in the event of a surge in pediatric or adult hospitalizations
+S706 5283 An Act streamlining the prior authorization process
+S770 5283 An Act to prevent inappropriate denials by insurers for medically necessary services
+S1403 5283 An Act relative to reducing administrative burden
+S2732 5283 An Act relative to direct primary care
+
+# How insurers pay doctors and clinics
+H1096 1000070 An Act relative to rate equity for community health centers
+H5015 1000070 An Act relative to rate equity for community health centers
+S711 1000070 An Act relative to rate equity for community health centers
+H1130 1000070 An Act relative to telehealth and digital equity for patients
+H5017 1000070 An Act relative to telehealth and digital equity for patients
+S763 1000070 An Act relative to telehealth and digital equity for patients
+H1142 1000070 An Act to promote increased access to patient care through equitable reimbursement
+H4618 1000070 An Act to promote increased access to patient care through equitable reimbursement
+S783 1000070 An Act to promote increased access to patient care through equitable reimbursement
+S2938 1000070 An Act to promote increased access to patient care through equitable reimbursement
+H1156 1000070 An Act relative to uncollected co-pays, co-insurance and deductibles
+H1159 1000070 An Act relative to payments for use of ambulance services
+H1162 1000070 An Act to reduce inequities in access to medical procedures
+H4338 1000070 An Act to reduce inequities in access to medical procedures
+S810 1000070 An Act to reduce inequities in access to medical procedures
+H1192 1000070 An Act for health care non-discrimination
+H1196 1000070 An Act relative to unpaid health insurance deductibles
+H1198 1000070 An Act to improve patient access to non-emergency medical transportation
+H5038 1000070 An Act to improve patient access to non-emergency medical transportation
+S746 1000070 An Act to improve patient access to non-emergency medical transportation
+H1267 1000070 An Act relative to unilateral contract changes
+H5020 1000070 An Act relative to unilateral contract changes
+S699 1000070 An Act relative to unilateral contract changes
+H1288 1000070 An Act relative to telehealth parity for nutrition counseling
+H4340 1000070 An Act relative to telehealth parity for nutrition counseling
+S716 1000070 An Act relative to telehealth parity for nutrition counseling
+H1289 1000070 An Act requiring reimbursement for the costs of providing competent interpreter services
+H4341 1000070 An Act requiring reimbursement for the costs of providing competent interpreter services
+H1291 1000070 An Act further clarifying the delivery of health care
+H5043 1000070 An Act further clarifying the delivery of health care
+H1295 1000070 An Act promoting consumer choice in health care
+H4953 1000070 An Act promoting consumer choice in health care
+H5645 1000070 An Act promoting consumer choice in health care
+S695 1000070 An Act promoting consumer choice in health care
+H1387 1000070 An Act to increase reimbursement for low historic relative price hospitals
+H2480 1000070 An Act regarding registered nurse first assistants
+S758 1000070 An Act defining financial responsibility for uncollected co-pays, co-insurance and deductibles
+S906 1000070 An Act relative to health care non-discrimination
+
+# Pregnancy and fertility coverage
+H1127 1000071 An Act to increase access to nurse-midwifery services
+H4334 1000071 An Act to increase access to nurse-midwifery services
+S697 1000071 An Act to increase access to nurse-midwifery services
+H1168 1000071 An Act relative to eliminating the PCP referral requirement for specialty gynecological care
+S818 1000071 An Act relative to eliminating the PCP referral requirement for specialty gynecological care
+H1190 1000071 An Act relative to modern family building
+H4550 1000071 An Act relative to modern family building
+S715 1000071 An Act relative to modern family building
+H1191 1000071 An Act improving access to infertility treatment
+H4551 1000071 An Act improving access to infertility treatment
+S689 1000071 An Act improving access to infertility treatment
+H1204 1000071 An Act establishing pregnancy as a qualifying event
+H1268 1000071 An Act supporting maternal and pediatric health
+H1311 1000071 An Act ensuring access to full spectrum pregnancy care
+H4343 1000071 An Act ensuring access to full spectrum pregnancy care
+S761 1000071 An Act ensuring access to full spectrum pregnancy care
+H1312 1000071 An Act relative to Insurance Coverage for Doula Services
+H4344 1000071 An Act relative to insurance coverage for doula services
+S789 1000071 An Act relative to insurance coverage for doula services
+H1315 1000071 An Act relative to IUD pain management coverage
+H4957 1000071 An Act relative to IUD pain management coverage
+S824 1000071 An Act relative to IUD pain management coverage
+H1317 1000071 An Act improving access to breast pumps
+H4345 1000071 An Act improving access to breast pumps
+S682 1000071 An Act improving access to breast pumps
+S728 1000071 An Act relative to step therapy and in vitro fertilization insurance coverage
+
+# Dental insurance
+H1147 1000072 An Act relative to the sustainability of public health dental hygienists through adequate reimbursements
+H5037 1000072 An Act relative to the sustainability of public health dental hygienists through adequate reimbursements
+S778 1000072 An Act relative to the sustainability of public health dental hygienists through adequate reimbursements
+H1149 1000072 An Act relative to requiring dental insurance to cover CBCT scans
+H1174 1000072 An Act to create direct dental care agreements
+H1179 1000072 An Act increasing access to universal dental care
+S732 1000072 An Act increasing access to universal dental care
+H1262 1000072 An Act relative to dental insurance
+S676 1000072 An Act relative to dental Insurance
+H1290 1000072 An Act relative to dental insurance coverage of periodontal treatments
+H1292 1000072 An Act relative to financial services contracts for dental benefits corporations
+H5044 1000072 An Act relative to financial services contracts for dental benefits corporations
+H1306 1000072 An Act ensuring transparency in the practice of dental leased networks
+H5045 1000072 An Act ensuring transparency in the practice of dental leased networks
+S696 1000072 An Act ensuring transparency in the practice of dental leased networks
+H4260 1000072 An Act relative to the use of virtual credit cards by dental insurance providers
+S704 1000072 An Act relative to the use of virtual credit cards by dental insurance providers
+S807 1000072 An Act relative to dental insurance assignment of benefits
+S808 1000072 An Act relative to dental insurance consumer protections
+
+# Auto insurance
+H333 5187 An Act relative to the licensure of appraisers
+H4806 5187 An Act relative to the auto damage appraiser licensing board
+S285 5187 An Act relative to the licensure of appraisers
+H1086 5187 An Act authorizing insurance providers to extend motor vehicle liability insurance rebates to customers with safe driving records
+H1088 5187 An Act relative to personal injury protection, benefits due and payable
+H5029 5187 An Act relative to personal injury protection, benefits due and payable.
+H1109 5187 An Act to relative to an underinsurance issue
+S748 5187 An Act to relative to an underinsurance issue
+H1124 5187 An Act relative to automobile insurance premiums
+H1152 5187 An Act relative to the licensure of automobile damage appraisers
+H1153 5187 An Act requiring licensed auto insurance damage appraisers to provide safety notices to the owners of damaged motor vehicles
+S825 5187 An Act requiring licensed auto insurance damage appraisers to provide safety notices to the owners of damaged motor vehicles
+H1163 5187 An Act relative to the modernization of insurance stamps
+H1195 5187 An Act relative to eliminating surcharges for vehicle inspection violations
+H1197 5187 An Act relative to insurance point surcharges
+H1200 5187 An Act relative to electronic automobile insurance charges
+H1201 5187 An Act relative to insurance surcharges
+H1213 5187 An Act relative to insurance discounts
+H1219 5187 An Act relative to surcharges on motor vehicle insurance premiums
+H1220 5187 An Act creating surcharge exceptions in motor vehicle insurance premiums
+H1231 5187 An Act providing for temporary emergency licensing of appraisers of motor vehicle damage covered by auto insurance policies
+H1260 5187 An Act establishing the fair calculation of labor rates paid by insurance companies to auto repairers in the Commonwealth
+H1263 5187 An Act relative to reducing racial and socioeconomic inequities in auto insurance premium pricing
+S790 5187 An Act eliminating geographic auto insurance discrimination
+S820 5187 An Act relative to reducing racial and socioeconomic inequities in auto insurance premium pricing
+S3046 5187 An Act establishing a commission to investigate auto insurance discrimination
+H1265 5187 An Act relative to auto insurance costs for traditionally low-and moderate income communities
+H1269 5187 An Act eliminate penalty charges when canceling auto insurance
+H1285 5187 An Act relative to the calculation of labor rates paid by insurance companies to auto repairers in the Commonwealth
+H1301 5187 An Act relative to primary insurance
+H1304 5187 An Act relative to the compulsory automobile insurance limits
+H1340 5187 An Act relative to moped liability insurance
+S678 5187 An Act relative to motor vehicle liability insurance requirements
+S702 5187 An Act appointing temporary qualified appraisers for damage covered by auto insurance policies
+S797 5187 An Act reforming auto body labor rates
+S1101 5187 An Act relative to personal injury protection payments
+
+# Home, property and flood insurance
+H1077 5372 An Act relative to protecting homeowners after a property fire
+H1087 5372 An Act relative to civil liability for improper flood hazard determinations
+H1097 5372 An Act relative to homeowners’ insurance
+H1098 5372 Resolve establishing a commission to better protect consumers in Massachusetts
+H1099 5372 An Act to reform title insurance
+H1113 5372 An Act regarding public insurance adjusters
+H1121 5372 An Act studying property insurance premiums on non-profit organizations
+H1175 5372 An Act to provide homeowners with fair insurance premiums
+H1176 5372 An Act relative to homeowners’ insurance complaint education
+H1194 5372 An Act relative to the cleanup of accidental home heating oil spills
+H1217 5372 An Act relative to modernizing private flood insurance
+H1225 5372 An Act ensuring sufficient notice to homeowners by insurance companies prior to an inspection
+H1242 5372 An Act relative to insurers' usage of aerial images
+H1243 5372 An Act relative to housing rehabilitation grant programs
+H1271 5372 An Act relative to home owners insurance and funding repairs
+H1279 5372 Resolve creating a special commission on affordable housing insurance
+S768 5372 Resolve creating a special commission on affordable housing insurance
+H1302 5372 An Act relative to the remediation of home heating oil releases
+S813 5372 An Act relative to the remediation of home heating oil releases
+H1316 5372 An Act relative to preventing home insurers from forcing tree removal
+H1344 5372 An Act relative to homeowner’s insurance
+H3471 5372 An Act requiring disclosure to consumers regarding home heating oil insurance
+H4042 5372 An Act relating to homeowner insurance policy
+S719 5372 An Act relative to private flood insurance
+S720 5372 An Act to promote climate resilient homes
+S785 5372 An Act relative to insurance claims
+S787 5372 An Act ensuring timely insurance loss-draft payouts for homeowners
+S2738 5372 An Act addressing rising insurance costs for manufactured home residents
+S2919 5372 An Act addressing rising insurance costs for manufactured home residents
+
+# Life, disability and other insurance
+H1084 5457 An Act relative to modernization of insurance laws
+H1085 5457 An Act relative to an investigation to review flood insurance rates
+H1100 5457 An Act relating to insurance adjusters
+H1105 5457 An Act relating to modernizing business to business commercial insurance transactions
+H1123 5457 An Act relative to notices by insurance companies
+H1129 5457 An Act to conform private with public subrogation policy
+H1139 5457 An Act relative to motor vehicle service contracts
+H1233 5457 An Act relative to insurance company rebates
+H1248 5457 An Act providing living organ donor protections
+S727 5457 An Act providing living organ donor protections
+S812 5457 An Act relative to motor vehicle service contracts
+H1094 5457 An Act relative to notifying broker prior to termination of coverage
+S729 5457 An Act relative to notifying broker prior to termination of coverage
+S826 5457 An Act relative to notifying broker prior to termination of coverage
+H1184 5457 An Act to amend the insurance law, in relation to providing protection to certain retirees from pension de-risking transactions
+H1186 5457 An Act relative to pet insurance in the Commonwealth of Massachusetts
+H1250 5457 An Act relative to greater fairness in insurance
+H1252 5457 An Act relative to gender identity in insurance
+H1303 5457 An Act to provide prompt payment following settlement by insurance company
+H1328 5457 An Act relative to annuity benefit insurance
+H4352 5457 An Act relative to travel insurance
+H5112 5457 An Act prohibiting genetic discrimination
+S700 5457 An Act relative to the use of drones by insurance companies
+S701 5457 An Act relative to electronic notices of the cancellation, renewal or nonrenewal of insurance policies
+S739 5457 An Act promoting insurance rate review transparency
+S760 5457 An Act allowing for the use of an online tool to change life insurance beneficiaries
+S780 5457 An Act requiring mental health parity for disability policies
+S795 5457 An Act relative to executive compensation for mutual companies
+S2921 5457 An Act relative to travel insurance
+
+# Banks and credit unions
+H400 5448 An Act creating a maximum allowable check- cashing rate
+H4277 5448 An Act creating a maximum allowable check-cashing rate for check cashers
+H1078 5448 An Act to allow municipalities to deposit in credit unions
+H1079 5448 An Act to strengthen the state credit union charter
+S837 5448 An Act to strengthen the state credit union charter
+H1102 5448 An Act protecting the use of bank names, trade names and trademarks in electronic communications
+H1104 5448 An Act amending the banking laws and related statutes
+H1111 5448 An Act to require financial institutions to pay late fees when it fails to conduct an electronic transfer
+H1114 5448 An Act to establish a Massachusetts public bank
+S736 5448 An Act to establish a Massachusetts public bank
+H1177 5448 An Act relative to community reinvestment goals for banks
+H1207 5448 An Act relative to the equitable assessment of bank fees
+H1211 5448 An Act to protect users of electronic branches
+H1232 5448 An Act making changes to certain references in the banking laws of the Commonwealth
+H1266 5448 An Act enhancing the mission of credit unions and promoting fair competition among financial institutions
+H1281 5448 An Act relative to the uniform special deposit
+H1284 5448 An Act ensuring banking accessibility
+H1294 5448 An Act relative to ATM receipts
+H1327 5448 An Act relative to inactive bank account fees
+H1338 5448 An Act allowing fair compensation of Massachusetts credit union directors
+S821 5448 An Act allowing fair compensation of Massachusetts credit union directors
+H3933 5448 An Act relative to the Massachusetts Credit Union Share Insurance Corporation
+H5625 5448 An Act relative to the Massachusetts Credit Union Share Insurance Corporation
+S723 5448 An Act relative to growth opportunities for state financial institutions
+S766 5448 An Act to allow municipalities to deposit into credit unions
+
+# Mortgages, loans and debt collection
+H364 5125 An Act relative to the collection of debt
+H4808 5125 An Act relative to the collection of debt
+H1083 5125 An Act providing mortgage customers additional mandatory information regarding their accounts
+H1106 5125 An Act relative to home investments
+S705 5125 An Act relative to home investments
+S3179 5125 An Act relative to home investments
+H1110 5125 An Act to protect consumers by further defining subprime loans
+H1199 5125 An Act protecting consumers' privacy in mortgage applications
+H1270 5125 An Act protecting seniors and adults with disabilities from financial exploitation
+H1272 5125 An Act relative to mortgage review boards and a small business loan review board within the Division of Banks
+H1282 5125 An Act relative to the Massachusetts Uniform Commercial Code
+S684 5125 An Act relative to the Massachusetts Uniform Commercial Code
+S741 5125 An Act protecting seniors and adults with disabilities from financial exploitation
+S751 5125 An Act relative to mortgage review boards and a small business loan review board within the division of banks
+S3319 5125 An Act relative to the Massachusetts Uniform Commercial Code
+H1122 5125 An Act promoting consumer choice regarding the use of credit trigger leads
+H1145 5125 An Act regulating certain mortgages
+S731 5125 An Act regulating certain mortgages
+H1183 5125 An Act relative to mortgage licensing in Massachusetts
+H1273 5125 An Act establishing uniform enforcement and confidentiality provisions relative to certain licensees under the jurisdiction of the Division of Banks
+S750 5125 An Act establishing uniform enforcement and confidentiality provisions relative to certain licensees under the jurisdiction of the division of banks
+H1275 5125 An Act relative to fairness in debt collection
+H4316 5125 An Act relative to fairness in debt collection
+S735 5125 An Act relative to fairness in debt collection
+S2537 5125 An Act relative to fairness in debt collection
+S2551 5125 An Act relative to fairness in debt collection
+S2559 5125 An Act relative to fairness in debt collection
+H1332 5125 An Act to protect equity in real estate transactions
+S833 5125 An Act to protect equity in real estate transactions
+H1932 5125 An Act relative to the uniform voidable transactions act
+H4331 5125 An Act relative to the uniform voidable transactions act
+S794 5125 An Act relative to the fiduciary responsibility of lenders for non-payment of insurance premiums from escrowed accounts
+
+# Financial fraud and new money services
+H88 5403 An Act establishing a special commission on blockchain and cryptocurrency
+H89 5403 An Act providing for consumer protection in a digital economy
+S38 5403 Resolve establishing a special commission on blockchain and cryptocurrency technology
+S40 5403 An Act providing for consumer protection in a digital economy
+H1081 5403 An Act relative to customer reimbursement in instances of financial fraud
+H1089 5403 An Act providing for regulation and reporting requirements for qualifying virtual currency kiosk operators
+S804 5403 An Act providing for regulation and reporting requirements for qualifying virtual currency kiosk operators
+H1119 5403 An Act relative to financial technology services
+S725 5403 An Act relative to financial technology services
+H1208 5403 An Act relative to establishing a financial technology task force
+H1247 5403 An Act relative to preventing fraud and establishing regulations on certain virtual currencies
+S707 5403 An Act relative to preventing fraud and establishing regulations on certain virtual currencies
+S757 5403 An Act establishing regulations on certain virtual currencies for fraud prevention
+S3048 5403 An Act to stop cryptocurrency ATM misuse ("SCAM" Act)
+H4914 5403 An Act relative to the Massachusetts Uniform Commercial Code
+S749 5403 An Act establishing the interagency financial scams task force
+
+# Saving and financial education
+H40 1000073 An Act relative to the 401(k) CORE Plan
+S2166 1000073 An Act relative to the 401(k) CORE plan
+H48 1000073 An Act establishing a Massachusetts Baby Bonds program
+H1143 1000073 An Act to encourage retirement planning
+S722 1000073 An Act to encourage retirement planning
+S2987 1000073 An Act to encourage retirement planning
+H1158 1000073 An Act to promote economic mobility through matched savings
+S737 1000073 An Act to promote economic mobility through matched savings
+H1226 1000073 An Act relative to secure choice retirement savings plan
+H1395 1000073 An Act to provide retirement security to care workers
+S1822 1000073 An Act providing retirement security to care workers
+H3332 1000073 An Act relative to the 401(k) CORE program
+H3429 1000073 An Act establishing a Massachusetts Baby Bonds program
+S2146 1000073 An Act establishing a Massachusetts Baby Bonds program
+H4248 1000073 An Act relative to retirement savings
+S752 1000073 An Act promoting financial literacy, wealth-building, and economic opportunity for all
+S2988 1000073 An Act promoting financial literacy, wealth-building, and economic opportunity for all

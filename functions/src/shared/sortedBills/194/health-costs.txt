@@ -1,0 +1,163 @@
+# Medical bills and debt
+H419 1000017 An Act alleviating the burden of medical debt for patients and families
+H476 1000017 An Act relative to medical debt exclusion from creditor reports
+H4073 1000017 An Act relative to fair medical debt reporting and collection
+H4809 1000017 An Act alleviating the burden of medical debt for patients and families
+S214 1000017 An Act alleviating the burden of medical debt for patients and families
+H1126 1000017 An Act to streamline patient disclosure requirements
+H1144 1000017 An Act to protect health care consumers from surprise billing
+H4619 1000017 An Act to protect health care consumers from surprise billing
+H1261 1000017 An Act protecting patients from surprise bills related to emergency ambulance service
+H5042 1000017 An Act protecting patients from surprise bills related to emergency ambulance service
+S799 1000017 An Act protecting patients from surprise bills related to emergency ambulance service
+H1350 1000017 An Act to address medical debt through hospital financial assistance reform
+H1386 1000017 An Act to ensure uniform and transparent reporting of medical debt data
+S842 1000017 An Act to address medical debt through hospital financial assistance reform
+S857 1000017 An Act to ensure uniform and transparent reporting of medical debt data
+H1354 1000017 An Act to address the financial sustainability of the Health Safety Net
+S917 1000017 An Act to address the financial sustainability of the Health Safety Net
+H1373 1000017 An Act relative to establishing a health safety net task force
+H1375 1000017 An Act prohibiting surprise outside billing
+H1415 1000017 An Act to protect qualified medicare beneficiaries from improper billing
+S883 1000017 An Act to protect qualified medicare beneficiaries from improper billing
+H1420 1000017 An Act to prevent medical debt by restoring health safety net eligibility levels
+S852 1000017 An Act preventing medical debt by restoring health safety net eligibility levels
+H2487 1000017 An Act relative to dental service quotes
+S762 1000017 An Act relative to streamlining notice and disclosure
+S897 1000017 An Act relative to hospital price transparency
+S909 1000017 An Act empowering patients and entrepreneurs with real transparency on cost
+S1194 1000017 An Act to prevent unscrupulous medical debt recovery practices
+
+# Care that MassHealth covers
+H758 5264 An Act relative to providing dental care to senior citizens
+H1351 5264 An Act ensuring equal access to medical treatments essential for people with a developmental disability, intellectual disability, or autism
+S871 5264 An Act ensuring equal access to medical treatments essential for people with a developmental disability, intellectual disability, or autism
+H1358 5264 An Act advancing health care research and decision-making centered on patients and people with disabilities
+H1366 5264 An Act to protect medically fragile children
+S866 5264 An Act to protect medically fragile children
+H1368 5264 An Act to provide rapid whole genome sequencing
+H5385 5264 An Act to provide rapid whole genome sequencing
+H1379 5264 An Act exempting medications used for the treatment of opioid use disorder from the prior approval process under the Massachusetts Medicaid program
+H1391 5264 An Act relative to personal care management hours
+H1401 5264 An Act increasing access to MassHealth dental providers
+S888 5264 An Act increasing access to MassHealth dental providers
+H1406 5264 An Act to improve continuity of care for MassHealth members with chronic conditions
+S844 5264 An Act to improve continuity of care for MassHealth members with chronic conditions
+H2233 5264 An Act providing equitable access to behavioral health services for MassHealth consumers
+H3987 5264 An Act relative to ensuring access to dental care for MassHealth recipients
+H4226 5264 An Act ensuring access and continuity of care to specialist and hospital services for dually eligible individuals
+H4623 5264 An Act increasing access to ABA services by recognizing assistant level providers
+S847 5264 An Act relative to rapid whole genome sequencing
+S856 5264 An Act ensuring access and continuity of care to specialist and hospital services for dually eligible individuals
+S881 5264 An Act providing Medicaid coverage for tobacco cessation programs
+S1404 5264 An Act ensuring equitable access and care quality for masshealth recipients
+S1414 5264 An Act increasing access to ABA services by recognizing assistant level providers
+
+# Who qualifies for MassHealth
+H1095 5265 An Act to increase the Medicaid life insurance exemption
+S730 5265 An Act to increase the Medicaid life insurance exemption
+H1365 5265 An Act relative to changing Mass Health estate recoup for people with disabilities beyond age 55
+H1371 5265 An Act to support equal access to community care for elders and persons with disabilities
+S841 5265 An Act to support equal access to community care for elders and persons with disabilities
+H1378 5265 An Act relative to asset limits for MassHealth
+S878 5265 An Act relative to asset limits for MassHealth
+H1382 5265 An Act to promote continuity of health coverage for children
+S854 5265 An Act promoting continuity of health coverage for children
+H1402 5265 An Act to protect MassHealth applicants facing undue hardship
+S876 5265 An Act to protect MassHealth applicants facing undue hardship
+H1403 5265 An Act to ensure equitable health coverage for children
+S855 5265 An Act ensuring equitable health coverage for children
+H1411 5265 An Act increasing the personal needs allowance for long term care residents
+S482 5265 An Act increasing the personal care allowance for long term care residents
+S887 5265 An Act increasing the personal needs allowance for long term care residents
+H1413 5265 An Act regarding Medicare savings programs eligibility
+S880 5265 An Act regarding Medicare savings programs eligibility
+H1414 5265 An Act to update medicaid resource limits for seniors
+S879 5265 An Act to update Medicaid resource limits for seniors
+H4453 5265 An Act to establish an exemption for personal vehicle value from the MassHealth asset limit
+S861 5265 An Act relative to fiduciary responsibility
+
+# What MassHealth pays providers
+H253 5267 An Act establishing guardians as providers of medical care to support the rights of incapacitated persons
+S154 5267 An Act establishing guardians as providers of medical care to support the rights of incapacitated persons
+H545 5267 An Act relative to MassHealth reimbursement to schools
+H767 5267 An Act clarifying rate setting processes for home health and home care services
+S870 5267 An Act clarifying rate setting processes for home health and home care services
+H1363 5267 An Act to extend enhanced Medicaid benefits to eligible hospitals
+S846 5267 An Act to extend enhanced Medicaid benefits to eligible hospitals
+H1367 5267 An Act regarding Title XIX reimbursements for state colleges and universities
+H4880 5267 An Act regarding Title XIX reimbursements for state colleges and universities
+H1390 5267 An Act relative to MassHealth managed care pharmacy benefit reimbursement rates
+H1392 5267 An Act to preserve and protect public health
+S853 5267 An Act preserving and protecting public health
+H1396 5267 An Act strengthening mental health centers
+S874 5267 An Act strengthening mental health centers
+H1407 5267 An Act to ensure MassHealth rate parity for behavioral health inpatient providers
+H2232 5267 An Act to require equitable payment from the Commonwealth
+H4353 5267 An Act relative to applied behavioral analysis reimbursement rates
+H4530 5267 An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects
+S862 5267 An Act relative to MassHealth reimbursement for schools
+S913 5267 An Act to stabilize adult day health services
+S2587 5267 An Act relative applied behavioral analysis reimbursement rates
+
+# Health care costs and hospital finances
+H1355 5193 An Act strengthening oversight of health care facility spending
+H1356 5193 An Act relative to transparency of hospital and health system finances
+H1357 5193 An Act relative to insurer responsibility to the operating budgets of health care oversight entities
+S840 5193 An Act relative to insurer responsibility to the operating budgets of health care oversight entities
+H1361 5193 An Act to address health care costs through the cost benchmark and rate review processes
+H1372 5193 An Act to improve health care cost accountability
+S905 5193 An Act to improve health care cost accountability
+H1376 5193 An Act relative to the operating budgets of health care oversight agencies
+H1384 5193 An Act updating the health care cost growth benchmark and associated market oversight activities
+H1385 5193 An Act expanding the moral obligation bond program to acute care hospitals
+S865 5193 An Act expanding the moral obligation bond program to acute care hospitals
+H1397 5193 An Act addressing unfair business practices in health care
+H1398 5193 An Act relative to hospital profit and fairness
+S899 5193 An Act relative to hospital profit and fairness
+H2461 5193 An Act to ensure the efficient operation of hospitals
+H3196 5193 An Act to reform the healthcare cost benchmark
+S2047 5193 An Act to reform the healthcare cost benchmark
+S851 5193 An Act addressing unfair practices of private equity in health care
+S868 5193 An Act enhancing health care market oversight and pharmaceutical access
+S875 5193 An Act to promote transparency in prescription drug prices
+S895 5193 An Act to promote transparency and prevent price gouging of pharmaceutical drug prices
+S904 5193 An Act to strengthen health spending accountability processes within the health policy commission and the center for health information and analysis
+S864 5193 An Act limiting excessive growth in the operating budgets of health care oversight agencies
+S892 5193 An Act to alleviate skyrocketing consumer health care costs
+S893 5193 An Act to ensure timely health care cost reporting and protecting not-for-profit patient care
+S896 5193 An Act to prohibit inappropriate use of the health care cost growth benchmark
+S902 5193 An Act lowering health care prices for patients
+
+# Primary care
+H1120 5162 An Act relative to patient access to primary care services
+H1370 5162 An Act relative to Massachusetts primary care for you
+H1377 5162 An Act establishing a community health center nurse practitioner residency program
+S872 5162 An Act establishing a community health center nurse practitioner residency program
+H1410 5162 An Act relative to the primary care workforce development and loan repayment grant program at community health centers
+S891 5162 An Act relative to the primary care workforce development and loan repayment grant program at community health centers
+H2205 5162 An Act expanding loan repayment assistance for primary care physicians
+H4666 5162 An Act expanding loan repayment assistance for primary care physicians working in integrated primary and behavioral health care settings
+S1385 5162 An Act expanding loan repayment assistance for primary care physicians
+S2884 5162 An Act expanding loan repayment assistance for primary care physicians working in integrated primary and behavioral health care settings
+H2451 5162 An Act to improve access to family physicians
+H2458 5162 An Act establishing a commission to study the promotion of direct primary care services
+H2537 5162 An Act relative to primary care access
+H4121 5162 An Act relative to supporting primary care physicians in the commonwealth
+H5618 5162 An Act strengthening primary care and advancing health care affordability
+H5630 5162 An Act strengthening primary care and advancing health care affordability
+S867 5162 An Act relative to primary care for you
+S3116 5162 An Act relative to primary care for you
+S3141 5162 An Act relative to primary care for you
+S900 5162 An Act to promote primary care through Medicaid graduate medical education funding
+
+# Single-payer and public health plans
+H64 5210 Proposal for a legislative amendment to the Constitution for a Constitutional right to health care
+H1246 5210 An Act establishing a public health option
+H1405 5210 An Act establishing Medicare for All in Massachusetts
+H5590 5210 An Act establishing Medicare for All in Massachusetts
+S860 5210 An Act establishing medicare for all in Massachusetts
+S849 5210 An Act to ensure health care as a right
+S859 5210 An Act establishing a public health option
+S889 5210 An Act relative to single payer healthcare benchmarking and reporting
+S3071 5210 An Act establishing a study of a public health insurance option in the Commonwealth

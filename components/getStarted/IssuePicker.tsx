@@ -5,17 +5,12 @@ import styled from "styled-components"
 import { Button } from "components/bootstrap"
 import type { TopicKey } from "components/homepage/TopicChips"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
-import { namesOfHearing } from "components/issues/hearingNames"
-import { currentGeneralCourt, goesBySubIssues } from "functions/src/shared"
+import { currentGeneralCourt } from "functions/src/shared"
 import { Choice, ChoiceList } from "./BillChoice"
-import { bySize, listIssueHearings, TourHearing } from "./hearings"
+import { listIssueHearings } from "./hearings"
 import { IssueKey, issueOf, issuesOn } from "./issues"
 import { listIssueBills, loadParts, TourPart } from "./parts"
 import StepLoading from "./StepLoading"
-
-/** How many of a committee's hearings to list at first: its main ones. The
- * rest, mostly a few late bills each, are a tap away. */
-const SHOWN = 6
 
 const Groups = styled.div`
   display: grid;
@@ -88,50 +83,7 @@ const Parts = styled.div`
   }
 `
 
-/** One hearing, as a button that chooses its bills. */
-export function HearingChoice({
-  hearing,
-  withCommittee = false,
-  onChoose
-}: {
-  hearing: TourHearing
-  /** Names the committee, for a hearing that is not the issue's own. */
-  withCommittee?: boolean
-  onChoose: (id: number) => void
-}) {
-  const { t } = useTranslation("getStarted")
-  const { t: tCommon } = useTranslation("common")
-  const facts = {
-    count: hearing.billIds.length,
-    date: tCommon("date", { date: new Date(hearing.startsAt) })
-  }
-  const { name, title } = namesOfHearing(hearing)
-  return (
-    <Choice type="button" onClick={() => onChoose(hearing.id)}>
-      {/* "Bill No" and the like are an agenda's column heading left where
-          its topic should be, as on the issue's own page (isBlank). */}
-      <span className="name">{name ?? t("issue.unnamed")}</span>
-      {title && <span className="facts">{title}</span>}
-      {withCommittee && hearing.committee && (
-        <span className="facts">{hearing.committee}</span>
-      )}
-      <span className="facts">
-        {/* A hearing still to come is when the committee asks to hear from
-            the public; one already held has its record. */}
-        {hearing.startsAt > Date.now()
-          ? t("issue.upcoming", facts)
-          : t("issue.heard", facts)}
-        {hearing.hasVideo && ` ${t("issue.video")}`}
-      </span>
-      <span className="choose">
-        {t("issue.choose", { count: hearing.billIds.length })}
-      </span>
-    </Choice>
-  )
-}
-
-/** One part of an issue that goes by sub-issues, as a button that chooses its
- * bills. */
+/** One part of an issue, as a button that chooses its bills. */
 export function PartChoice({
   part,
   onChoose
@@ -154,12 +106,9 @@ export function PartChoice({
  * The first choice in the guided sign-up: an issue, then a part of it.
  *
  * The issues are the subjects the Legislature's committees work on, listed
- * under the homepage's topics (./issues.ts). An issue's parts are its
- * committee's hearings this session, each a group of bills heard together
- * under the committee's own name for it, read from the hearings search. A
- * hearing chosen here is where the tour looks next. An issue whose bills have
- * been sorted by subject has those subjects for its parts instead, whenever
- * their bills were heard (./parts.ts).
+ * under the homepage's topics (./issues.ts). An issue's parts are the subjects
+ * its bills are sorted into, whenever they were heard (./parts.ts), and the
+ * one chosen here is where the tour looks next.
  */
 export default function IssuePicker({
   topic,
@@ -173,9 +122,8 @@ export default function IssuePicker({
   topic: TopicKey | null
   issue: IssueKey | null
   onIssue: (issue: IssueKey | null) => void
-  /** Called with the number of a hearing or, in an issue that goes by
-   * sub-issues, of one of those; or "all" for every bill the issue's
-   * committees heard. */
+  /** Called with the number of a part, or "all" for every bill on the issue
+   * that a committee has heard. */
   onHearing: (hearing: number | "all") => void
   /** Leaves for the bill search. */
   onSearch: () => void
@@ -183,17 +131,14 @@ export default function IssuePicker({
   const { t, i18n } = useTranslation("getStarted")
   const { t: tHome } = useTranslation("homepage")
   const [everyTopic, setEveryTopic] = useState(false)
-  const [everyHearing, setEveryHearing] = useState(false)
   const hearings = useAsync(async () => {
     if (!issue) return null
     const held = await listIssueHearings(issueOf(issue), currentGeneralCourt)
     const [all, parts] = await Promise.all([
       listIssueBills(issue, currentGeneralCourt, held),
-      goesBySubIssues(currentGeneralCourt, issue)
-        ? loadParts(issue, currentGeneralCourt)
-        : null
+      loadParts(issue, currentGeneralCourt)
     ])
-    return { ...held, all, parts }
+    return { own: held.own, all, parts }
   }, [issue])
 
   if (!issue) {
@@ -234,8 +179,7 @@ export default function IssuePicker({
   }
 
   const name = t(`issues.${issue}`)
-  const own = bySize(hearings.result?.own ?? [])
-  const also = bySize(hearings.result?.also ?? [])
+  const own = hearings.result?.own ?? []
   // Every bill of the issue's, whichever committee's hearing took it up.
   const all = hearings.result?.all ?? { billIds: [], hearings: [] }
   // The committees as the hearings name them, so a renamed one reads as it
@@ -243,10 +187,7 @@ export default function IssuePicker({
   const committees = Array.from(
     new Set(own.flatMap(({ committee }) => (committee ? [committee] : [])))
   )
-  // Its parts where it goes by sub-issues; with those, its hearings are not
-  // offered.
-  const parts = hearings.result?.parts?.filter(p => p.billIds.length > 0)
-  const shown = parts ? [] : everyHearing ? own : own.slice(0, SHOWN)
+  const parts = hearings.result?.parts.filter(p => p.billIds.length > 0) ?? []
 
   return (
     <Parts>
@@ -255,13 +196,13 @@ export default function IssuePicker({
         <StepLoading label={t("issue.loading")} />
       ) : hearings.error ? (
         <p role="alert">{t("issue.failed")}</p>
-      ) : own.length + also.length === 0 ? (
+      ) : all.billIds.length === 0 ? (
         <p>{t("issue.none")}</p>
       ) : (
         <>
           {committees.length > 0 && (
             <p>
-              {t(parts ? "issue.leadParts" : "issue.lead", {
+              {t("issue.leadParts", {
                 count: committees.length,
                 committees: new Intl.ListFormat(i18n.language, {
                   type: "conjunction"
@@ -270,7 +211,7 @@ export default function IssuePicker({
             </p>
           )}
           <ChoiceList>
-            {own.length > 1 && (
+            {all.hearings.length > 1 && (
               <li>
                 <Choice type="button" onClick={() => onHearing("all")}>
                   <span className="name">
@@ -288,44 +229,12 @@ export default function IssuePicker({
                 </Choice>
               </li>
             )}
-            {parts?.map(part => (
+            {parts.map(part => (
               <li key={part.id}>
                 <PartChoice part={part} onChoose={onHearing} />
               </li>
             ))}
-            {shown.map(hearing => (
-              <li key={hearing.id}>
-                <HearingChoice hearing={hearing} onChoose={onHearing} />
-              </li>
-            ))}
           </ChoiceList>
-          {!parts && own.length > shown.length && (
-            <p className="note">
-              <Button
-                variant="link"
-                className="p-0"
-                onClick={() => setEveryHearing(true)}
-              >
-                {t("issue.more", { count: own.length - shown.length })}
-              </Button>
-            </p>
-          )}
-          {!parts && also.length > 0 && (
-            <>
-              <h4>{t("issue.also")}</h4>
-              <ChoiceList>
-                {also.map(hearing => (
-                  <li key={hearing.id}>
-                    <HearingChoice
-                      hearing={hearing}
-                      withCommittee
-                      onChoose={onHearing}
-                    />
-                  </li>
-                ))}
-              </ChoiceList>
-            </>
-          )}
         </>
       )}
       <p className="links">

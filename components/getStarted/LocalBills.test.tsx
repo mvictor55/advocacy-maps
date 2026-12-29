@@ -112,7 +112,7 @@ describe("LegislatorBills", () => {
     expect(jest.mocked(rankSeatBills).mock.calls[0][2]).not.toHaveLength(0)
   })
 
-  it("lists those heard on the issue chosen, by the issue's hearings", async () => {
+  it("lists those heard that are on the issue chosen", async () => {
     const hearing = (id: number, billIds: string[]): TourHearing => ({
       id,
       court: 194,
@@ -124,8 +124,8 @@ describe("LegislatorBills", () => {
       hasVideo: false
     })
     jest.mocked(listIssueHearings).mockResolvedValue({
-      own: [hearing(1, ["H1", "H5"])],
-      also: [hearing(2, ["H6"])]
+      own: [hearing(1, ["H9001", "H9005", "H5"])],
+      also: []
     })
     jest.mocked(rankSeatBills).mockResolvedValue(["H1"])
     render(
@@ -141,7 +141,8 @@ describe("LegislatorBills", () => {
     ).toBeInTheDocument()
     const [, , topics, within] = jest.mocked(rankSeatBills).mock.lastCall!
     expect(topics).toEqual([])
-    expect(within).toEqual(new Set(["H1", "H5", "H6"]))
+    // Not H5, which is about state government.
+    expect(within).toEqual(new Set(["H9001", "H9005"]))
   })
 
   it("says when they have none on the topic", async () => {

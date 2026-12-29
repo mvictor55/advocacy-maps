@@ -1,0 +1,543 @@
+# Drinking water
+H900 5190 An Act protecting drinking water quality in private wells
+H918 5190 An Act protecting drinking water and public health from sand mining pollution
+H5267 5190 An Act protecting drinking water and public health from sand mining pollution
+H920 5190 An Act for the establishment of a voucher program for home water filtration equipment
+H924 5190 An Act relative to the Great Barrington Fire District
+H944 5190 An Act relative to funding water infrastructure and addressing economic target areas
+S559 5190 An Act relative to funding water infrastructure and addressing economic target areas
+H948 5190 An Act to protect the public health, safety and welfare including but not limited to the drinking water supply in Plymouth Carver Sole Source Aquifer, designated under the federal Safe Drinking Water Act by the United States Environmental Protection Agency in 1990
+H949 5190 An Act to ensure safe drinking water for state funding eligibility in the Commonwealth of Massachusetts
+H972 5190 An Act authorizing the Massachusetts Water Resources Authority to supply water to the Lynnfield Center Water District within the town of Lynnfield
+H976 5190 An Act to protect water supplies and the environment
+H977 5190 An Act relative to data collection on below threshold wells
+H984 5190 An Act relative to water flow in the Central Plymouth County Water District
+H992 5190 An Act relative to municipal assistance for clean water and economic development infrastructure
+H1003 5190 An Act relative to maintaining adequate water supplies through effective drought management
+H5219 5190 An Act relative to maintaining adequate water supplies through effective drought management
+S586 5190 An Act relative to maintaining adequate water supplies through effective drought management
+S662 5190 An Act relative to maintaining adequate water supplies through effective drought management
+H1018 5190 An Act updating the management of the Commonwealth's water resources
+H1020 5190 An Act to improve the review and regulation of emerging contaminants on public water systems
+H1022 5190 An Act relative to meeting the Commonwealth's water infrastructure future
+S563 5190 An Act relative to meeting the Commonwealth's water infrastructure future
+H1028 5190 An Act relative to the protection of our drinking water from nitrosodimethylamine
+H1029 5190 An Act relative to the protection of our drinking water from nitrosodimethylamine
+H1039 5190 An Act to assist municipal and district ratepayers
+S675 5190 An Act to assist municipal and district ratepayers
+H1043 5190 An Act relative to the Quabbin Watershed Advisory Committee
+S652 5190 An Act relative to the Quabbin Watershed Advisory Committee
+S3133 5190 An Act amending the membership of the Quabbin watershed advisory committee
+H1049 5190 An Act promoting drinking water quality for all
+H1058 5190 An Act relative to a cranberry water use transfer program
+H4856 5190 An Act relative to a cranberry water use transfer program
+S602 5190 An Act relative to a cranberry water use transfer program
+S2803 5190 An Act relative to a cranberry water use transfer program
+H1061 5190 An Act to establish a study of Kingsbury Pond in the town of Norfolk
+H1063 5190 An Act relative to the environmental protection of Joint Base Cape Cod
+H1067 5190 An Act advancing water access equity through utility reporting requirement
+H2238 5190 An Act relative to rate fairness for water and sewer ratepayers under the jurisdiction of the Massachusetts Water Resources Authority
+H2250 5190 An Act dissolving the Whately Water District
+H2258 5190 An Act relative to the Cotuit Fire District
+H2324 5190 An Act providing for the establishment of sustainable water resource funds
+S1443 5190 An Act providing for the establishment of sustainable water resource funds
+H3184 5190 An Act implementing a home water filtration tax credit
+H3920 5190 An Act to provide sustainable water resources in the town of Tyngsborough
+H4101 5190 An Act relative to the Dracut Water Supply District
+S582 5190 An Act relative to the Ware river watershed advisory committee
+S2570 5190 An Act relative to the Ware River watershed advisory committee
+S585 5190 An Act protecting drinking water quality in private wells.
+S601 5190 Resolve to protect drinking water and public health from sand mining pollution
+S655 5190 An Act advancing water access equity through utility reporting requirements
+S661 5190 An Act relative to setting NDMA levels
+S2505 5190 An Act relative to the dissolution of the Holmes Park Water District
+S3160 5190 An Act relative to the dissolution of the Holmes Park Water District
+S2517 5190 An Act dissolving the North Carver water district
+S2735 5190 An Act dissolving the North Carver water district
+S2652 5190 An Act authorizing the city of Taunton to establish a separate billing rate for water supplied to manufactured housing communities
+
+# Sewers, septic systems and water pollution
+H136 1000030 An Act prohibiting the use and sale of toxic sludge
+H391 1000030 An Act relative to regulating the septic industry
+H887 1000030 An Act relative to on-site sewage disposal systems
+H897 1000030 An Act to overcome coastal and environmental acidification and nutrient pollution
+H1009 1000030 An Act to overcome coastal and environmental acidification and nutrient pollution
+S566 1000030 An Act to overcome coastal and environmental acidification and nutrient pollution
+S599 1000030 An Act to overcome coastal and environmental acidification and nutrient pollution
+H922 1000030 An Act relative to greywater recycling
+S591 1000030 An Act relative to greywater recycling
+H931 1000030 An Act establishing the Blue Communities Program
+H5215 1000030 An Act establishing the Blue Communities Program
+S600 1000030 An Act establishing the Blue Communities Program
+S603 1000030 An Act to establish a blue economy workforce pipeline
+S605 1000030 An Act relative to a future blue economy
+S2730 1000030 An Act relative to a future blue economy
+H937 1000030 An Act restricting the use of effluent water in cooling towers
+H970 1000030 An Act relative to septic installers
+H973 1000030 An Act relative to Title V approval
+H994 1000030 An Act regulating the application of fertilizer used in the town of Orleans
+H1000 1000030 An Act establishing a coastal waters wastewater financing commission
+H1012 1000030 An Act relative to further testing after a CSO event
+H1021 1000030 An Act relative to local protection of water resources from nutrient pollution
+H1024 1000030 An Act authorizing the Massachusetts Water Resources Authority to provide sewer services to a certain parcel of land in the town of Sharon
+H4009 1000030 An Act authorizing the Massachusetts Water Resources Authority to provide sewer services to a certain parcel of land in the town of Sharon
+H1030 1000030 An Act relative to the sewer rate relief fund
+H1031 1000030 An Act relative to combined sewer overflows
+H1046 1000030 An Act to eliminate combined sewer overflows in Massachusetts waterways
+S606 1000030 An Act providing for further testing after a combined sewage overflow event
+S608 1000030 An Act relative to combined sewer overflows
+S3154 1000030 An act relative to combined sewer overflows
+H1053 1000030 An Act to create a Merrimack River Collaborative
+H4591 1000030 to create a Merrimack River Collaborative
+S671 1000030 An Act to create a Merrimack River Collaborative
+H1073 1000030 An Act relative to wastewater treatment and disposal in the town of Sandwich
+H2453 1000030 An Act exempting barber shops from certain system sewage flow design criteria
+H3133 1000030 An Act relative to a sewage line tax credit
+H3137 1000030 An Act relative to Title 5 income tax credit reform
+H3899 1000030 An Act authorizing reserved capacity billing in the town of Norfolk
+H4082 1000030 An Act relative to a refundable Title 5 septic tax credit
+H4437 1000030 An Act relative to the regulation of nutrient management and fertilizer in the town of Nantucket
+H5109 1000030 An Act authorizing the town of Falmouth to expend funds to offset certain costs associated with the installation of low pressure pumps on private property in future sewer service areas
+H5433 1000030 An Act regulating the use of fertilizer in the town of Wellfleet
+H5484 1000030 An Act to prohibit the application of fertilizer in the town of Eastham
+S637 1000030 An Act relative to Title 5 of the State Environmental Code
+S638 1000030 Resolve establishing a coastal waters wastewater financing commission
+S1475 1000030 An Act to provide clarifications to Massachusetts General Laws Chapter 83
+S3267 1000030 An Act authorizing the Massachusetts Water Resources Authority to provide sewer services to a certain parcel of land in the town of Foxborough
+
+# Recycling and trash
+H457 5145 An Act relative to greenwashing in recycling
+H4810 5145 An Act relative to greenwashing in advertising and marketing
+H886 5145 An Act relative to paint recycling
+S647 5145 An Act relative to paint recycling
+H889 5145 An Act relative to boat wrap recycling
+H904 5145 An Act relative to solar and battery decommissioning and recycling
+H968 5145 An Act establishing a lithium-ion battery stewardship program
+S550 5145 An Act relative to solar and battery decommissioning and recycling
+S556 5145 An Act establishing a lithium-ion battery stewardship program
+S2569 5145 An Act relative to solar and battery decommissioning and stewardship
+H911 5145 An Act relative to truth in labeling of recyclable and compostable goods
+H925 5145 An Act to increase access to recycling
+H926 5145 An Act to save recycling costs in the commonwealth
+H936 5145 An Act protecting public drinking water by further regulating solid waste disposal facilities
+H942 5145 An Act relative to the siting of facilities dealing with refuse
+H955 5145 An Act relative to solid waste byproduct management and control
+H960 5145 An Act relative to requiring the sealing of containers transporting solid waste
+H964 5145 An Act promoting responsible end-of-life management for electric and hybrid vehicle batteries
+H969 5145 An Act relative to waste disposal
+H974 5145 An Act relative to solar panel recycling
+H982 5145 An Act relative to right of entry to prevent environmental violations
+S562 5145 An Act relative to right of entry to prevent environmental violations
+H987 5145 An Act relative to the circular economy
+H988 5145 An Act relative to the blue economy
+H5218 5145 An Act relative to the blue economy
+H1015 5145 An Act to require producer responsibility for collection, reuse and recycling of discarded electronic products
+S653 5145 An Act to require producer responsibility for collection, reuse and recycling of discarded electronic products
+H1023 5145 An Act to establish a mattress recycling program in the Commonwealth
+H1036 5145 An Act to incentivize the reduction of residential waste disposal
+H1037 5145 An Act to require transparency and disclosure by materials recovery facilities
+H1038 5145 An Act relative to enhancing circularity in recycling
+H1068 5145 An Act relative to Department of Conservation and Recreation Title IX compliance
+S3309 5145 An Act relative to Department of Conservation and Recreation Title IX compliance
+H1060 5145 An Act relative to solid waste disposal facilities in environmental justice communities
+H2307 5145 An Act authorizing local control of waste collection hours of operation
+S1442 5145 An Act authorizing local control of waste collection hours of operation
+H3138 5145 An Act relative to a green vendor tax credit
+H3511 5145 An Act relative to lithium-ion batteries
+H3625 5145 An Act relative to the permit for removal or transportation of refuse
+H3985 5145 An Act relative to promoting the future success of mattress recycling in the Commonwealth
+H4111 5145 An Act relative to creating a battery recycling program
+S58 5145 An Act to promote conservation through oyster shell recycling
+S570 5145 An Act establishing a waste reduction needs assessment in the commonwealth
+S612 5145 Resolve providing for an investigation and study of enhancing statewide recycling programs
+S571 5145 An Act to reduce waste and recycling costs in the commonwealth
+S613 5145 Resolve providing for an investigation and study by a special commission relative to mattress recycling
+S614 5145 An Act to promote the future success of mattress recycling in the Commonwealth
+S621 5145 An Act to reduce solid waste, increase recycling and generate municipal cost savings
+S2685 5145 An Act to reduce solid waste, increase recycling and generate municipal cost savings
+S626 5145 An Act to consider adoption of aspects of the German Green Dot Waste Reduction Standards
+S2283 5145 An Act promoting responsible end-of-life management for electric and hybrid vehicle batteries
+
+# Bottle deposits, plastics and litter
+H908 1000077 An Act to "Skip the Stuff" to reduce restaurant waste
+H910 1000077 An Act to prevent the release of black plastic into the environment
+H912 1000077 An Act to reduce polystyrene in the environment
+H933 1000077 An Act relative to plastic bag reduction
+H945 1000077 An Act protecting wastewater and sewerage systems through the labeling of non-flushable wipes
+S543 1000077 An Act to reduce the unnecessary use of plastic straws
+S554 1000077 An Act to reduce plastic packaging waste
+S589 1000077 An Act protecting wastewater and sewerage systems through the labeling of non-flushable wipes
+S590 1000077 An Act relative to plastic bag reduction
+S609 1000077 An Act prohibiting hotels from providing plastic-packaged toiletries
+S629 1000077 An Act to reduce polystyrene in the environment
+S630 1000077 An Act to reduce single-use plastics from the environment
+S643 1000077 An Act defining recyclable beverage containers
+S654 1000077 An Act to reduce plastics
+S2541 1000077 An Act to reduce plastics
+H913 1000077 An Act to create fees for single use beverage containers
+H914 1000077 An Act to create fees for single use disposable food containers
+H916 1000077 An Act to reduce single use plastics in the environment
+H917 1000077 An Act reducing packaging waste
+H996 1000077 An Act relative to helium balloons
+H1019 1000077 An Act relative to the reduction of plastics
+H1034 1000077 An Act restricting distribution of single-use plastic straws
+H1035 1000077 An Act to improve plastic bottles and their recycling
+H1725 1000077 An Act to ban the release of balloons
+H2254 1000077 An Act to establish local option fines for improper disposal of redeemable goods
+H2273 1000077 An Act authorizing the town of Sudbury to establish a fee for checkout bags
+H2394 1000077 An Act to restrict the use of polystyrene
+H2521 1000077 An Act to prohibit the use of polystyrene foam food containers
+S1477 1000077 An Act to restrict the use of polystyrene
+H3447 1000077 An Act relative to containers, litter, ecology and nips (CLEAN Act)
+H3573 1000077 An Act relative to containers, litter, ecology and nips (CLEAN Act)
+H3453 1000077 An Act promoting the proper disposal of miniatures
+H3503 1000077 An Act promoting the proper disposal of miniatures
+H3525 1000077 An Act promoting the proper disposal of miniatures
+H3463 1000077 An Act to restore the environmental fund
+H3464 1000077 An Act to update the bottle bill
+H3474 1000077 An Act to expand the bottle bill
+S2245 1000077 An Act to expand the Bottle Bill
+H3578 1000077 An Act expanding the definition of beverage
+H3982 1000077 An Act relative to recycling cannabis infused beverages
+H4167 1000077 An Act authorizing the town of Acton to establish a minimum charge for a checkout bag
+S273 1000077 An Act to reduce lottery littering
+S610 1000077 An Act re-establishing the Clean Environment Fund
+S1231 1000077 An Act relative to preventing ocean littering
+S2260 1000077 An Act relative to the proper disposal of miniatures
+
+# Toxic chemicals and pollution
+H909 5225 An Act to establish a grant and loan program for low noise, low emissions landscape maintenance equipment
+H928 5225 An Act for environmental, and water testing requirements, and funding thereof
+H929 5225 An Act relative to the board of registration of hazardous waste site cleanup professionals
+S646 5225 An Act relative to the board of registration of hazardous waste site cleanup professionals
+H935 5225 An Act limiting toxics release inventory facilities in environmental justice communities
+H947 5225 An Act relative to brownsfields assessment and remediation funds accessibility
+H951 5225 An Act to eliminate hydraulic fracturing in the Commonwealth
+H959 5225 An Act relative to toxic air contaminant reduction
+H963 5225 An Act further defining an environmental justice population
+H997 5225 An Act improving air quality in airport environmental justice communities
+H998 5225 An Act to reform the Toxics Use Reduction Act
+H1032 5225 An Act to establish environmental accountability in the fashion industry
+H1040 5225 An Act ban the use of tire-derived materials in playgrounds and playing fields in Massachusetts
+H1045 5225 An Act relative to liability for release of hazardous materials
+S615 5225 An Act relative to liability for release of hazardous materials
+S664 5225 An Act relative to liability for release of hazardous materials
+H1072 5225 An Act of improving environmental justice in Black communities
+H1647 5225 An Act to improve enforcement of environmental quality
+H2369 5225 An Act to ensure cleaner air for communities overburdened by outdoor air pollution
+S1548 5225 An Act to ensure cleaner air for communities overburdened by outdoor air pollution
+H2389 5225 An Act relative to protecting public health and reducing health care costs
+H2450 5225 An Act to protect Massachusetts public health from PFAS
+H4870 5225 An Act to protect Massachusetts public health from PFAS
+H5598 5225 An Act to protect Massachusetts public health from PFAS
+S1504 5225 An Act to protect Massachusetts public health from PFAS
+S3034 5225 An Act to protect Massachusetts public health from PFAS
+H2622 5225 An Act relative to liquid or gas flammable material spills on public ways
+H3055 5225 An Act to provide a tax credit for electric landscaping equipment for small yard care businesses
+H3178 5225 An Act establishing an electric agricultural and landscape equipment tax credit
+H3339 5225 An Act prohibiting state and municipal contracts for the purchase and installation of artificial turf fields
+S2187 5225 An Act prohibiting state and municipal contracts for the purchase and installation of artificial turf fields
+H3746 5225 An Act prohibiting the practice of coal rolling
+H4041 5225 An Act promoting environmental justice in Massachusetts
+S395 5225 An Act promoting racially and culturally inclusive K-12 curriculum
+S555 5225 An Act to establish a grant and loan program for low-noise, low-emissions landscape maintenance equipment
+S581 5225 An Act relative to the Underground Storage Tank Petroleum Cleanup Fund Administrative Review Board
+S593 5225 An Act to reform the toxic use reduction act
+S622 5225 An Act protecting public health and reducing health care costs
+S624 5225 An Act to consider the safety of artificial grass and turf surfaces
+S636 5225 An Act to improve environmental justice in the Commonwealth
+S645 5225 An Act prohibiting the use of coal tar sealers
+S656 5225 An Act relative to the re-use of soil for large reclamation projects
+S665 5225 An Act relative to the removal and disposal of waste oil
+S1245 5225 An Act to empower communities against environmental damage
+S1599 5225 An Act relative to protecting air quality from carbon-emitting energy generators
+S2310 5225 An Act relative to the impact of natural gas transfer facilities on public health
+S2312 5225 An Act relative to air monitoring stations
+
+# Pesticides and pollinators
+H108 5442 An Act to protect Massachusetts pollinators
+H1041 5442 An Act to protect pollinators and public health
+S587 5442 An Act to protect pollinators and public health
+H124 5442 An Act relative to improving pesticide protections for Massachusetts schoolchildren
+S64 5442 An Act relative to improving pesticide protections for Massachusetts schoolchildren
+H932 5442 An Act relative to the pesticide board
+S567 5442 An Act relative to the pesticide board
+S617 5442 An Act relative to the pesticide board
+H950 5442 An Act governing the use of pesticides containing the herbicide substance Glyphosate in the Commonwealth
+S625 5442 An Act governing the use of pesticides containing the herbicide substance glyphosate in the Commonwealth
+H954 5442 An Act empowering vulnerable municipalities to protect residents and the environment from harmful pesticides
+H962 5442 An Act relative to the use of chlorpyrifos in the Commonwealth
+H965 5442 An Act restricting the use of rodenticides in the environment
+H975 5442 An Act authorizing the town of Newbury to adopt a bylaw restricting the use of second generation anticoagulant rodenticides
+H4091 5442 An Act authorizing the city of Salem to prohibit the application of second generation anti-coagulant rodenticides within its borders
+H4133 5442 An Act to authorize the town of Lexington to prohibit or restrict the application of second generation anticoagulant rodenticides
+H4172 5442 An Act authorizing the town of Provincetown to prohibit use or sale of second generation anti-coagulant rodenticides
+H4266 5442 An Act authorizing the city of Lowell to prohibit or restrict the application of second-generation anticoagulant rodenticides
+H4310 5442 An Act authorizing the town of Belmont to prohibit or restrict the application of second-generation anticoagulant rodenticides
+H4500 5442 An Act authorizing the town of Concord to ban second generation anticoagulant rodenticides within the town
+H4571 5442 An Act authorizing the town of Arlington to prohibit use of second generation anti-coagulant rodenticides by commercial pesticide applicators
+H4917 5442 An Act relative to a town-wide ban on the use of second-generation anticoagulant rodenticides (SGARs)
+H4972 5442 An Act a petition that the town of Chelmsford be authorized to ban second generation anticoagulant rodenticides within said town
+H5217 5442 An Act restricting the use of rodenticides in the environment
+S644 5442 An Act restricting the use of rodenticides in the environment
+S2721 5442 An Act restricting the use of rodenticides in the environment
+H981 5442 An Act to protect pollinator habitat
+H985 5442 An Act establishing an ecologically-based mosquito management program in the Commonwealth to protect public health
+S547 5442 An Act establishing an ecologically-based mosquito management program in the Commonwealth to protect public health
+S3152 5442 An Act establishing an ecologically-based mosquito management program in the Commonwealth to protect public health
+H995 5442 An Act authorizing the town of Orleans to adopt a pesticide reduction bylaw
+H3998 5442 An Act relative to promoting native plantings for stormwater management, pollinator support and climate resilience
+H4191 5442 An Act authorizing the town of Wellfleet to enact a pesticide reduction bylaw
+H4700 5442 An Act authorizing the town of Truro to regulate the use of pesticides
+H5076 5442 An Act relative to reducing the use of toxic pesticides in the town of Eastham
+H5247 5442 An Act authorizing the town of Maynard to prohibit or restrict the application of second-generation anticoagulant rodenticides
+H5432 5442 An Act to restrict the use of second generation anticoagulant rodenticides in Newbury
+H5446 5442 An Act to authorize the town of Topsfield to prohibit or restrict the application of second generation anticoagulant rodenticides
+H5475 5442 An Act authorizing the city of Holyoke to prohibit use of SGARs
+H5483 5442 An Act allowing the town of Williamstown to ban second generation anticoagulant rodenticides (SGARs)
+H5522 5442 An Act prohibiting anticoagulant rodenticides in the town of Lincoln
+H5523 5442 An Act authorizing the town of Sharon to prohibit the use of second-generation anticoagulants
+H5532 5442 An Act authorizing the town of Groton to prohibit the use of second generation anticoagulant rodenticides
+H5533 5442 An Act authorizing the town of Boxborough to prohibit the use or sale of second-generation anti-coagulant rodenticides
+H5563 5442 An Act authorizing the town of Ayer to prohibit the use or sale of second-generation anti-coagulant rodenticides
+H5570 5442 An Act prohibiting the application of generation anticoagulant rodenticides in the town of Nahant
+H5741 5442 An Act authorizing the City of Somerville to regulate anticoagulant rodenticides
+S26 5442 An Act authorizing the town of Brookline to prohibit or restrict the application of second-generation anticoagulant rodenticides
+S552 5442 An Act authorizing the city of Newton to prohibit the application of second generation anti-coagulant rodenticides within its borders
+S627 5442 An Act relative to the use of glyphosate on public lands
+S628 5442 Resolve to protect pollinator habitat
+S666 5442 An Act relative to pesticide applications
+S1527 5442 An Act relative to arbovirus in the Commonwealth
+S2746 5442 An Act to protect pollinators and public health
+S2877 5442 An Act authorizing the town of Grafton to prohibit or restrict the application of second-generation anticoagulant rodenticides
+S2896 5442 An Act authorizing the town of Manchester-by-the-Sea to adopt a bylaw restricting the use of Second Generation Anticoagulant Rodenticides (SGARs)
+S2933 5442 An Act authorizing the town of Billerica to ban second generation anticoagulant rodenticides within the town
+S3093 5442 An Act authorizing the town of Andover to prohibit the use of anticoagulant rodenticides by commercial pesticide applicators
+S3117 5442 An Act to authorize the town of North Andover to ban SGARs and FGARS
+
+# Climate change and flooding
+H927 5344 Resolve to review, consider, and evaluate, and to establish a suitable body and/or special commission to consider climate change economic consequences
+H938 5344 An Act establishing sustainable and equitable funding for climate change adaptation and mitigation
+S572 5344 An Act establishing sustainable and equitable funding for climate change adaptation and mitigation
+H939 5344 An Act to facilitate climate resiliency
+S560 5344 An Act to facilitate climate resiliency
+H956 5344 An Act providing for the ownership and maintenance of the Town Line Brook and Linden Brook culverts and dams
+H5490 5344 An Act providing for the ownership and maintenance of the Town Line Brook and Linden Brook culverts and dams
+S620 5344 An Act providing for the ownership and maintenance of the Town Line Brook and Linden Brook culverts and dams
+S2967 5344 An Act providing for the ownership and maintenance of the Town Line Brook and Linden Brook culverts and dams
+H958 5344 An Act to promote natural carbon sequestration
+S604 5344 An Act to promote natural carbon sequestration
+H961 5344 An Act relative to the Office of the State Climatologist
+H971 5344 An Act establishing a pilot program for nature-based solutions to climate change
+S558 5344 An Act establishing a pilot program for nature-based solutions to climate change
+H980 5344 An Act establishing a flood mitigation and preparedness program
+H1004 5344 An Act promoting climate safe buildings
+S583 5344 An Act promoting climate safe buildings
+H1005 5344 An Act investing in natural and working lands
+S549 5344 An Act investing in natural and working lands
+S669 5344 An Act relative to sustaining natural and working lands
+H1006 5344 An Act relative to incentives for nature as a climate solution
+H1014 5344 An Act establishing a climate change superfund
+S588 5344 An Act establishing a climate change superfund
+H1044 5344 Resolve establishing a special commission to study climate change staffing levels
+H1050 5344 An Act establishing a Massachusetts flood risk protection program
+H1051 5344 An Act to create a commission to determine the feasibility of voluntary acquisition of flood risk properties and structures
+H1310 5344 An Act to incentivize the adoption of local climate resilience policies
+S686 5344 An Act to incentivize the adoption of local climate resilience policies
+H3938 5344 An Act pertaining to regional resilience and flood protection entities
+S658 5344 An Act pertaining to regional resilience and flood protection entities
+S659 5344 An Act creating a special commission to scope a state grant or low interest loan program for properties prone to flooding
+S674 5344 An Act relative to the creation of the Carbon Sequestration Support Fund
+
+# Beaches, wetlands and harbors
+H888 1000031 An Act relative to recreation on private tidelands
+S568 1000031 An Act relative to recreation on private tidelands
+H895 1000031 An Act establishing a revolving fund to supplement the funding of waterway projects and coastal protection initiatives
+H905 1000031 An Act expanding pleasure boat access to Boston Harbor
+H906 1000031 An Act authorizing and directing the director of the Division of Waterways to dredge the harbor area surrounding Houghs Neck in the city of Quincy
+H907 1000031 An Act relative to DCR yacht club fees reflecting waterway access
+H946 1000031 An Act preserving public trust rights in land affected by ocean erosion
+S565 1000031 An Act preserving public trust rights in land affected by ocean erosion
+H957 1000031 An Act establishing a commission to study dredging needs for recreational boating in Commonwealth waterways
+H1052 1000031 An Act accelerating wetlands restoration
+H2242 1000031 An Act providing for more efficient wetlands
+H2567 1000031 An Act relative to jet ski safety
+H3047 1000031 An Act restoring the harbors and inland waters maintenance fund
+H3984 1000031 An Act relative to promoting the beneficial use of dredged materials for coastal resilience, nourishment and restoration
+H4109 1000031 An Act relocating certain harbor lines in New Bedford Harbor
+H4110 1000031 An Act to eliminate the North River Commission and put in the hands of local town conservation commission
+H5139 1000031 An Act establishing a review process of guidelines for managing recreational use of beaches to protect piping plovers, terns, and their habitats in Massachusetts
+H5140 1000031 An Act creating parity among Massachusetts beaches
+H5141 1000031 An Act promoting recreation on Massachusetts beaches
+S557 1000031 An Act accelerating wetlands restoration projects
+S569 1000031 An Act protecting our coasts from offshore drilling
+S598 1000031 An Act permitting free passage across private tidelands
+S2729 1000031 An Act permitting free passage across private tidelands
+S660 1000031 An Act to protect coastal resources
+S2731 1000031 An Act to protect coastal resources.
+S663 1000031 An Act relative to the Salisbury Beach Preservation Trust Fund
+S667 1000031 An Act providing for alternative DPA compliance
+S3099 1000031 An Act relative to wakesurfing
+S3137 1000031 An Act providing for improved public access and climate resiliency on the Mystic River and increasing the utilization of the designated port area
+
+# Parks, trails and forests
+H497 5302 An Act relative to rail-trail construction
+H892 5302 Resolve to establish a special commission to perform an investigation and providing for a study relative to the long term management, maintenance and future use of the Boston Harbor Long and Moon Islands
+H896 5302 An Act relative to Long and Moon Islands in Boston Harbor
+H899 5302 An Act dedicating certain park and field space in the South Boston section of the city of Boston
+S545 5302 An Act relative to Admiral David G. Farragut Park
+H901 5302 An Act providing nature for all
+S597 5302 An Act providing nature for all
+S2571 5302 An Act providing nature for all
+H902 5302 An Act establishing an office of outdoor recreation
+H903 5302 An Act authorizing the establishment of old growth forest reserves
+H952 5302 An Act relative to watershed forest protection
+H953 5302 An Act relative to forest protection
+H1048 5302 An Act relative to increased protection of wildlife management areas
+H5216 5302 An Act relative to forest protection
+H915 5302 An Act expanding access to trails for people of all abilities
+S548 5302 An Act expanding access to trails for people of all abilities
+S2654 5302 An Act expanding access to trails for people of all abilities.
+H921 5302 An Act relative to concurrent jurisdiction on National Park Service properties
+S632 5302 An Act relative to concurrent jurisdiction on National Park Service properties
+H1002 5302 An Act relative to the Douglas State Forest Maintenance Trust Fund
+S592 5302 An Act relative to the Douglas State Forest Maintenance Trust Fund
+H1007 5302 An Act to provide for housing within the Manuel F. Correllus State Forest
+H1008 5302 An Act creating the Manuel F. Correllus State Forest Trust Fund
+H1013 5302 An Act establishing the municipal reforestation program
+S553 5302 An Act establishing the Municipal Reforestation Program
+H1033 5302 An Act responding to the threat of invasive species
+S607 5302 An Act responding to the threat of invasive species
+S611 5302 Resolve providing for a study of Bittersweet Vine and other invasive species
+H2322 5302 An Act to update the public shade tree law
+S1429 5302 An Act to update the public shade tree law
+H3147 5302 An Act relative to the conservation land tax credit
+H3161 5302 An Act relative to the classification and taxation of urban public access land
+H3296 5302 An Act relative to the Cobble Mountain Reservoir in the towns of Blandford, Granville, and Russell
+H4259 5302 An Act designating the Weider Park tennis courts as the Kim O'Connell tennis courts
+H4512 5302 An Act modernizing the governance of Port Authority parks in East Boston
+H4648 5302 An Act relative to the purchase or lease of certain property known as Fenn Farm in the town of Stockbridge
+H5005 5302 An Act to protect water and nature
+H5113 5302 An Act designating the Marion Stoddart riverwalk
+H5587 5302 An Act relative to Great Brook State Park Trust Fund
+S564 5302 An Act designating a certain promenade in the town of Clinton as the Honorable Harold P. Naughton, Jr. Promenade
+S575 5302 An Act providing transparency for the Blue Hills Reservation Trust Fund
+S584 5302 An Act modernizing the governance of Port Authority parks in East Boston
+S623 5302 An Act to update the Middlesex Fells Reservation Fund
+S657 5302 An Act relative to Stony Brook Reservation
+S2083 5302 An Act increasing the conservation land tax credit
+S3110 5302 An Act designating the Marion Stoddart riverwalk
+
+# Hunting, fishing and wildlife
+H123 5301 An Act relative to reimbursement of the marine recreational fisheries development fund
+S74 5301 An Act relative to reimbursement of the Marine Recreational Fisheries Development Fund
+H446 5301 An Act relative to wildlife rehabilitators
+H898 5301 An Act to end the taking of horseshoe crabs for bait
+H5266 5301 An Act to end the taking of horseshoe crabs for bait
+H919 5301 An Act to protect and preserve the northern right whale and other resident endangered whale and sea turtle species
+S573 5301 An Act to protect and preserve the northern right whale and other resident endangered whale and sea turtle species
+H923 5301 An Act relative to reasonable Mass Wildlife Board expense reimbursement
+H930 5301 An Act relative to bow hunting for deer in Wompatuck State Park
+H934 5301 An Act creating special funds for the division of fisheries and wildlife
+H940 5301 An Act relative to beavers
+H941 5301 An Act authorizing the use of bow and arrows for Sunday hunting
+H979 5301 An Act relative to a marine special activity license program
+H986 5301 An Act relative to the Department of Fish and Game
+H993 5301 An Act permitting bow hunting on Sunday
+H999 5301 An Act establishing a deer population control commission
+H1010 5301 An Act relative to the use of shotguns
+H1011 5301 An Act relative to critical wildlife habitat management
+H1016 5301 An Act relative to hunting on Sunday
+H1025 5301 An Act addressing noise issues of migratory game hunters near coastal dwellings
+H1026 5301 An Act establishing a special commission to study the noise effects of hunting migratory game birds in neighborhoods and communities within established coastal zones
+H1047 5301 An Act requiring nonlead ammunition when taking wildlife
+H1055 5301 An Act relative to the conservation of Atlantic striped bass
+H1056 5301 An Act relative to the conservation of striped bass
+H1057 5301 An Act authorizing deer hunting on Sunday
+H1062 5301 An Act relative to hunting with artificial light
+H1064 5301 An Act relative to a technical change to the George L. Darey Inland Fisheries and Game Fund
+H1065 5301 An Act relative to outdoor heritage
+S576 5301 An Act relative to outdoor heritage
+H1066 5301 An Act reimburse George L. Darey Inland Fisheries and Game Fund
+H1071 5301 An Act waiving sporting, hunting or fishing license fees for people who use a wheelchair as their primary source of mobility
+H1074 5301 An Act relative to certain hunting zones
+H1075 5301 An Act relative to the use of shotgun ammunition for hunting
+H2061 5301 An Act updating hunter harassment laws
+S1202 5301 An Act updating hunter harassment laws
+H3223 5301 An Act relative to Natural Heritage and Endangered Species administrative fees
+H3935 5301 An Act relative to ivory and rhinoceros horn trafficking
+S616 5301 An Act relative to ivory and rhinoceros horn trafficking
+H4513 5301 An Act relative to fishing licenses for seniors
+S67 5301 An Act to reimburse the George L. Darey Inland Fisheries and Game Fund
+S73 5301 An Act relative to the Department of Fish and Game
+S577 5301 An Act relative to the use of crossbows in hunting
+S595 5301 An Act relative to the use of crossbows in hunting
+S578 5301 An Act relative to hunting near a dwelling
+S596 5301 An Act relative to hunting near a dwelling
+S579 5301 An Act to reimburse the George L. Darey Inland Fisheries and Game Fund
+S619 5301 An Act relative to protecting aquatic and semiaquatic wildlife on beaches
+S634 5301 An Act conserving our natural resources
+S635 5301 An Act relative to deer open hunting season
+
+# Pets and animal welfare
+H122 1000032 An Act relative to the preservation of existing pet cemeteries
+H138 1000032 An Act relative to the definition of livestock
+H139 1000032 An Act relative to rodeos
+H4424 1000032 An Act relative to rodeos
+H426 1000032 An Act to protect consumers from contributing to inhumane animal testing for cosmetics
+S263 1000032 An Act to protect consumers from contributing to inhumane animal testing for cosmetics
+S2744 1000032 An Act to protect consumers from contributing to inhumane animal testing for cosmetics
+H893 1000032 An Act relative to the sale of dogs and cats in the Commonwealth of Massachusetts
+H943 1000032 An Act relative to dogs brought into the Commonwealth by animal rescue organizations
+H967 1000032 An Act banning the retail sale of dogs, cats, and rabbits in new pet shops
+H1559 1000032 An Act to maintain stable housing for families with pets
+H4319 1000032 An Act banning the retail sale of dogs, cats, rabbits, and guinea pigs in pet shops
+H5581 1000032 An Act promoting pet equity, treatment and safety
+H5589 1000032 An Act promoting pet equity, treatment and safety
+S618 1000032 An Act banning the retail sale of dogs, cats, rabbits, and guinea pigs in pet shops
+S640 1000032 An Act promoting humane cosmetics and other household products by limiting the use of animal testing
+S650 1000032 An Act banning the retail sale of dogs, cats, and rabbits in pet shops
+S651 1000032 An Act banning the retail sale of dogs, cats, and rabbits in new pet shops
+S1022 1000032 An Act to maintain stable housing for families with pets
+S1190 1000032 An Act enhancing the issuance of citations for cruel conditions for animals
+S2720 1000032 An Act banning the retail sale of dogs, cats, and rabbits in pet shops
+S3014 1000032 An Act promoting pet equity, treatment and safety
+S3028 1000032 An Act promoting pet equity, treatment and safety
+H966 1000032 An Act prohibiting the mistreatment of birds
+S544 1000032 An Act prohibiting the mistreatment of birds
+H989 1000032 An Act concerning the use of animals in product testing
+H990 1000032 An Act prohibiting the sale of newly farmed fur products
+S551 1000032 An Act prohibiting the sale of newly farmed fur products
+S3153 1000032 An Act prohibiting the sale of newly farmed fur products
+H1764 1000032 An Act relative to establishing an animal abuse registry
+H1914 1000032 An Act relative to a temporary possession ban of animals for animal abusers
+H1934 1000032 An Act preventing animal cruelty
+H4675 1000032 An Act preventing animal cruelty
+H1938 1000032 An Act enhancing the issuance of citations for cruel conditions for animals
+H1948 1000032 An Act to protect nonhuman primate infants in research institutions and product testing facilities
+S1167 1000032 An Act to protect nonhuman primate infants in research institutions and product testing facilities
+H1949 1000032 An Act relative to protecting cats and dogs from slaughter
+H2245 1000032 An Act relative to puppy mills
+H2247 1000032 An Act relative to further increasing the fines for cruelty to animals, and establishing a fund dedicated to improvements for local animal shelters
+H2253 1000032 An Act relative to updating animal health inspections
+H4365 1000032 relative to updating animal health inspections
+S1458 1000032 An Act relative to updating animal health inspections
+H2256 1000032 An Act to protect pets
+H2319 1000032 An Act to protect animal health
+H2342 1000032 An Act relative to dangerous dogs
+S1459 1000032 An Act relative to dangerous dogs
+H3014 1000032 An Act establishing tax credits for the adoption of cats and dogs
+H3200 1000032 An Act providing tax credits to promote the adoption of a dog or cat from a shelter
+H3678 1000032 An Act relative to proper notification of deceased animals on state highways
+H4022 1000032 Resolve providing for the study and investigation relative to the efficacy of alternative treatments for veterinary medicine
+H4849 1000032 An Act related to the enforcement of chapter 140
+H5137 1000032 An Act to protecting Avian rights and restricting ongoing trade
+S639 1000032 An Act to provide additional funding for animal welfare and safety programming
+S672 1000032 An Act further protecting research animals
+S1207 1000032 An Act relative to the ownership of pets by convicted animal abusers
+S1234 1000032 An Act prohibiting the harassment of animals
+S1263 1000032 An Act promoting pet safety aka Crawford's Law
+S1277 1000032 An Act relative to the humane protection of animals
+S1457 1000032 An Act to preserve the eternal bonds between people and their animals
+S1460 1000032 An Act relative to improving enforcement for tethering violations
+S2117 1000032 An Act providing that no state funds will be allocated to any agency, school, university, etc. that does research on animals

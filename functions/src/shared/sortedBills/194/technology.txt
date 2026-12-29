@@ -1,0 +1,106 @@
+# Artificial intelligence
+H77 5349 An Act fostering artificial intelligence responsibility
+S35 5349 An Act fostering artificial intelligence responsibility
+H81 5349 An Act relative to artificial intelligence disclosure
+H83 5349 An Act establishing a special legislative commission to study load growth due to AI and data centers
+H90 5349 An Act regulating provenance regarding artificial intelligence
+H94 5349 An Act to ensure accountability and transparency in artificial intelligence systems
+H97 5349 An Act protecting consumers in interactions with artificial intelligence systems
+H495 5349 An Act reducing emissions from artificial intelligence
+H1210 5349 An Act relative to AI health communications and informed patient consent
+S37 5349 An Act promoting economic development with emerging artificial intelligence models and safety
+S2630 5349 promoting economic development with emerging artificial intelligence models and safety
+S46 5349 An Act relative to the use of artificial intelligence and other software tools in healthcare decision-making
+S2632 5349 An Act relative to the use of artificial intelligence and other software tools in healthcare decision-making
+S243 5349 An Act requiring consumer notification for chatbot systems
+S264 5349 An Act establishing protections for consumers interacting with artificial intelligence chatbots
+
+# Social media and children online
+H98 1000066 An Act relative to internet privacy rights for children
+H1797 1000066 An Act establishing a special legislative commission to study the use of IVRs and other strategies by social media platforms
+H2135 1000066 An Act relative to the digital Coogan law
+H2170 1000066 An Act relating to protecting the interests of minor children featured on for-profit family vlogs
+S144 1000066 An Act relating to protecting the interests of minor children featured on for-profit family vlogs
+H4229 1000066 An Act protecting children from addictive social media feeds
+S30 1000066 An Act protecting children from addictive social media feeds
+S3164 1000066 An Act protecting children from addictive social media feeds
+S3175 1000066 An Act protecting children from addictive social media feeds
+H5295 1000066 An Act relative to regulation of minors on social media
+S51 1000066 An Act relative to social media, algorithm accountability, and transparency
+
+# Data privacy and cybersecurity
+H78 5114 An Act establishing the Massachusetts consumer data privacy act
+H80 5114 An Act establishing the Comprehensive Massachusetts Consumer Data Privacy Act
+H86 5114 An Act to protect location privacy
+H96 5114 An Act to provide accountability in the use of biometric recognition technology and comprehensive enforcement
+H103 5114 An Act to establish the Massachusetts neural data privacy protection act
+H104 5114 An Act establishing the Massachusetts Data Privacy Act
+H4746 5114 An Act establishing the Massachusetts consumer data privacy act
+H5472 5114 An Act establishing the Massachusetts consumer data privacy act
+H5479 5114 An Act establishing the Massachusetts consumer data privacy act
+S29 5114 An Act to establish the Massachusetts Data Privacy Act
+S33 5114 An Act establishing the Comprehensive Massachusetts Consumer Data Privacy Act
+S36 5114 An Act to provide accountability in the use of biometric recognition technology and comprehensive enforcement
+S43 5114 An Act to protect personal biometric data
+S45 5114 An Act establishing the Massachusetts Data Privacy Act
+S2516 5114 An Act establishing the Massachusetts data privacy act
+S2608 5114 An Act establishing the Massachusetts data privacy act
+S2619 5114 An Act establishing the Massachusetts data privacy act
+H82 5114 An Act relative to cyberattack response in Massachusetts
+H93 5114 An Act relative to protecting sensitive information from security breaches
+H99 5114 An Act relative to surveillance pricing in grocery stores
+S47 5114 An Act relative to surveillance pricing in grocery stores
+S2515 5114 An Act relative to surveillance pricing in grocery stores
+H102 5114 An Act relative to protecting the residents of the Commonwealth
+H105 5114 An Act relative to electronic security for the Commonwealth
+H358 5114 An Act relative to the security of personal financial information
+H461 5114 An Act relative to consumer health data
+H4807 5114 An Act relative to updating the security of personal information
+S250 5114 An Act relative to consumer health data
+H378 5114 An Act for the protection and privacy of social care information
+H1754 5114 An Act establishing an internet bill of rights
+H3510 5114 An Act relative to internet service provider data
+H3716 5114 An Act relative to electronic scanning of identification
+S31 5114 An Act relative to the modernization of state agency information technology systems
+S39 5114 An Act protecting sensitive personal information from breaches and other cybersecurity incidents
+S49 5114 An Act relative to cybersecurity and artificial intelligence
+S42 5114 An Act protecting against cyber ransom
+S187 5114 An Act relative to protecting biometric information under the security breach law
+S197 5114 An Act to protect safety and privacy by stopping the sale of location data
+S258 5114 An Act protecting the privacy of social care information
+S2821 5114 An Act protecting the privacy of social care information.
+S265 5114 An Act protecting personal identifying information
+S289 5114 An Act ensuring internet security and privacy
+S301 5114 An Act advancing the economic development of the commonwealth through comprehensive data privacy
+
+# Internet, phone and cable service
+H72 5274 An Act relative to the oversight of cable contracts
+H75 5274 An Act related to the resiliency, public safety and quality of broadband in Massachusetts
+H79 5274 An Act relative to efficient access to the affordable connectivity program
+H91 5274 An Act to modernize funding for community media programming
+H106 5274 An Act to modernize funding for community media programming
+S41 5274 An Act to modernize funding for community media programming
+S2556 5274 An Act to modernize funding for community media programming
+H92 5274 An Act creating the Massachusetts digital equity broadband adoption program
+H95 5274 An Act relative to assuring a jumpstart in investments in telecoms to preserve access to the internet
+H100 5274 An Act establishing a commission to study a statewide credentialing program for digital navigators
+H4596 5274 An Act establishing a commission to study a statewide credentialing program for digital navigators
+H101 5274 An Act establishing free broadband internet access in public housing
+H2346 5274 An Act relative to a local option for municipalities to own and operate their own internet provider
+H3117 5274 An Act to support disaster response and broadband infrastructure affordability
+S1965 5274 An Act to support disaster response and broadband infrastructure affordability
+H3478 5274 An Act to streamline broadband permitting and ensure equitable access to infrastructure
+H3546 5274 An Act to establish standards for the pole attachment process to facilitate the construction of broadband networks
+H5290 5274 An Act to streamline broadband permitting and ensure equitable access to infrastructure
+S2285 5274 An Act to establish standards for the pole attachment process to facilitate the construction of broadband networks
+H3483 5274 An Act halting close proximity antennas and higher frequencies to enforce RadLimits
+H3506 5274 An Act relative to digital inclusion for seniors
+H3527 5274 An Act preserving broadband service for low-income consumers
+S2318 5274 An Act preserving broadband service for low-income consumers
+H3536 5274 An Act regarding regulation of directory assistance
+H3974 5274 An Act relative to cellular coverage
+S838 5274 An Act requiring wireless infrastructure insurance to support electrical, mechanical, and non-ionizing radiation safety
+S1450 5274 An Act relative to the issuance of revenue bonds for the construction and reconstruction of telecommunications facilities by the city of Quincy
+S2625 5274 An Act providing for the issuance of revenue bonds for the construction and reconstruction of telecommunications facilities by the city of Quincy
+S1454 5274 An Act relative to PEG access and cable related funds
+S1636 5274 An Act ensuring safer and secure communications with radiation limits through the Massachusetts Broadband Institute

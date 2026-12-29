@@ -1,0 +1,131 @@
+# Veterans' benefits and local offices
+H3823 5233 An Act relative to assisting veterans in need
+H3824 5233 An Act to reform veterans’ services at the municipal level
+H3830 5233 An Act providing for timely reimbursement of cities and towns for veterans' benefits
+S2456 5233 An Act providing for timely reimbursement of cities and towns for veterans' benefits
+H3834 5233 An Act in support of veterans and dependents through municipal tax bills
+H3840 5233 An Act fraudulent representation of an accredited veterans service officer, accredited agent or attorney
+H3841 5233 An Act relative to veterans benefits
+H3849 5233 An Act to exclude Chapter 115 payments to veterans from gross household income calculation
+S2470 5233 An Act excluding Chapter 115 payments to veterans from gross household income calculation
+H3856 5233 An Act relative to increasing the reimbursement of burial expenses for veterans
+H3859 5233 An Act to streamline veterans benefits
+H3861 5233 An Act enhancing burial expenses for veterans
+H3862 5233 An Act relative to dependent eligibility for Chapter 115 benefits
+S2488 5233 An Act relative to dependent eligibility for Chapter 115 benefits
+H3868 5233 An Act exempting veterans disability payments as income when they are applying for other Commonwealth services.
+H3872 5233 An Act expanding the mission of the Office of the Veteran Advocate
+S2466 5233 An Act expanding the mission of the Office of the Veteran Advocate
+H3883 5233 An Act relative to disability benefits for veterans
+H3889 5233 An Act relative to extending Veterans benefits to surviving spouses
+S1656 5233 An Act to connect veterans with earned benefits
+S2460 5233 An Act creating equal access to a common application for low-income veterans
+S2487 5233 An Act relative to uniformity in veteran benefits
+S2489 5233 An Act relative to veteran health care
+S2490 5233 An Act relative to outreach to veterans
+S2492 5233 An Act relative to appropriate notice for changes to Veterans’ district agreements
+S2493 5233 An Act relative to housing calculations for Chapter 115
+S2497 5233 An Act relative to shelter benefits for veterans
+
+# Payments to disabled veterans and survivors
+H50 5444 An Act relative to the Veterans' Bonus Division
+H3820 5444 An Act relative to eligibility of non-Massachusetts origin veterans for state veteran bonus awards
+H3853 5444 An Act ensuring annuity eligibility for Gold Star Spouses
+S2502 5444 An Act ensuring annuity eligibility for Gold Star Spouses
+H3855 5444 An Act relative to annuities for widows and surviving relatives of veterans
+H3867 5444 An Act to increase the annuity for disabled veterans and their families
+H3874 5444 An Act relative to the Veterans’ Bonus Division
+S2504 5444 An Act relative to the Veterans’ Bonus Division
+H3878 5444 An Act relative to veteran disability benefits
+H3885 5444 An Act relative to veteran's benefits for surviving spouses
+H4002 5444 An Act relative to expanding benefits for disabled veterans and their families
+S2465 5444 An Act expanding the National Guard welcome home veterans' bonus to all deployed members
+S2486 5444 An Act relative to Veteran annuities for surviving spouses
+
+# Veterans' health care and housing
+H3826 5316 Resolve to study women veterans and the long-term effects of combat on motherhood
+H3847 5316 An Act recognizing and providing assistance for military service-related injuries from agent orange and burn pits
+S2459 5316 An Act recognizing and providing assistance for military service-related injuries from agent orange and burn pits
+H3850 5316 An Act establishing the Massachusetts veterans service dog program
+H3852 5316 An Act relative to veteran health, opportunity, notification, observance and respect
+H3875 5316 An Act relative to the establishment of a veterans research trust fund
+H3881 5316 An Act increasing access to medical care for veterans
+H3884 5316 An Act relative to emergency medical transportation provided to veterans
+H5458 5316 An Act establishing a veterans’ suicide mortality review and prevention council
+H5508 5316 An Act relative to veterans’ housing stability
+S1538 5316 An Act connecting veterans with access to breakthrough treatments
+S2494 5316 An Act relative to dental benefits for veterans
+
+# National Guard and military families
+H2137 5354 An Act providing for payment by the Commonwealth of wages for members of the United States Coast Guard during the shut-down, so-called, of the United States Government
+H2602 5354 An Act relative to notice of activation of the Massachusetts National Guard within the Commonwealth
+H4664 5354 An Act relative to notice of activation of the Massachusetts National Guard within the Commonwealth
+H2666 5354 An Act relative to preserving the ancient privileges of the Ancient and Honorable Artillery Company of Massachusetts
+H3395 5354 An Act elevating the National Guard to a cabinet level position
+S2183 5354 An Act elevating the National Guard to a cabinet level position
+H3414 5354 An Act amending the tenure of the officers of the state staff
+H3829 5354 An Act prohibiting the Massachusetts National Guard from being deployed into active combat without a formal declaration of war by congress
+S2471 5354 An Act prohibiting the Massachusetts National Guard from being deployed into active combat without a formal declaration of war by congress
+H3848 5354 An Act relative to correcting the definition of active duty in the interstate compact on educational opportunity for military children
+H3860 5354 An Act to establish the Guard enlistment enhancement program
+S2458 5354 An Act to establish the Guard enlistment enhancement program
+H3864 5354 An Act relative to public employee benefits for military service members on active duty
+S2479 5354 An Act relative to public employee benefits for military service members on active duty
+H3865 5354 An Act relative to reimbursing armed service members
+H3873 5354 An Act to amend the general officer designation in the state staff of the militia
+H3882 5354 An Act relative to the military family advocacy program, domestic violence and child abuse and neglect
+H3886 5354 An Act to enhance access, inclusion, support and equity for military connected families
+S2503 5354 An Act to enhance access, inclusion, support and equity for military connected families
+S2676 5354 An Act to enhance access, inclusion, support and equity for military connected families
+S2709 5354 An Act to enhance access, inclusion, support and equity for military connected families
+H3890 5354 An Act amending death and disability compensation for members of the armed forces and the organized militia of the Commonwealth
+S2468 5354 An Act amending death and disability compensation for members of the armed forces and the organized militia of the Commonwealth
+S2473 5354 An Act relative to ensuring the safety of the Commonwealth
+S2478 5354 An Act relative to reimbursement to armed service members
+S2481 5354 An Act relative to reimbursement for annual training for armed forces members
+S2501 5354 An Act clarifying the duties of the adjutant general
+S2675 5354 An Act clarifying the duties of the adjutant general
+S2708 5354 An Act clarifying the duties of the adjutant general
+
+# Veterans' jobs, discounts and fair treatment
+H570 1000022 An Act relative to testing requirements for veterans who wish to become educators
+H1017 1000022 An Act to provide priority antlerless deer permits for disabled veteran hunters
+H1054 1000022 An Act providing parks pass waiver for veterans
+H2264 1000022 An Act relative to free parking for veterans
+H2365 1000022 An Act relative to the civilian certification of military medical personnel
+H3626 1000022 An Act relative to fares for veterans
+H3819 1000022 An Act relative to 100% disabled veteran recreation
+H3858 1000022 An Act relative to 100% disabled veteran recreation
+H3837 1000022 An Act to enhance opportunities for veterans at the Massachusetts Port Authority
+H3866 1000022 An Act relative to waiving education requirements for skilled veterans to be LPNs
+S2477 1000022 An Act relative to waiving education requirements for skilled veterans to be LPNs
+H3880 1000022 An Act relative to courtesy retail parking spaces designed for non-handicapped veterans
+S2483 1000022 An Act relative to courtesy retail parking spaces designed for non-handicapped veterans
+S594 1000022 An Act improving veteran access to state parks
+S670 1000022 An Act relative to disabled veterans fishing and hunting licenses
+S2484 1000022 An Act relative to protecting veterans
+S2485 1000022 An Act relative to military personnel and medical records
+S2491 1000022 An Act relative to veteran employment opportunities
+S2495 1000022 An Act ensuring the fair treatment of military service members and veterans
+
+# Honoring veterans, and who counts
+H3821 5394 An Act relative to a Veterans' Hall of Fame Commission
+H3825 5394 An Act to recognize service to our Commonwealth and Nation
+S2496 5394 An Act to recognize service to our Commonwealth and Nation
+H3831 5394 An Act supporting Massachusetts Guard and Reserve and their families
+H3832 5394 An Act defining "Gold Star families"
+H3833 5394 An Act to establish the Massachusetts National Guard Museum in Salem
+S2482 5394 An Act to establish the Massachusetts National Guard Museum in Salem
+H3835 5394 An Act honoring as veterans certain persons who served in the National Guard and Reserves
+H3839 5394 An Act relative to recognition of the "Honor and Remember" flag in the Commonwealth
+S2500 5394 An Act relative to recognition of the "Honor and Remember" flag in the Commonwealth
+H3854 5394 An Act establishing a Vietnam War commemoration fund
+H3857 5394 An Act amending the definition of veteran
+H3870 5394 An Act amending the definition of veteran
+H3871 5394 An Act authorizing amending, updating, and aligning the Commonwealth’s definition of veteran
+S2467 5394 An Act authorizing amending, updating, and aligning the Commonwealth’s definition of veteran
+H3876 5394 An Act relative to headstones for long-serving or perished members of the Massachusetts National Guard
+S2462 5394 An Act relative to headstones for long-serving or perished members of the Massachusetts National Guard
+H3887 5394 An Act relative to the definition of a Veteran in the Commonwealth
+S2455 5394 An Act to honor our Veterans who serve as emergency responders
+S2498 5394 An Act to properly recognize Massachusetts merchant mariners, living and deceased, who served in an active war zone

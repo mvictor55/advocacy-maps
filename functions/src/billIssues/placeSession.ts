@@ -111,36 +111,29 @@ export async function placeSession(
       own.length > 0 || !issue ? own : [{ issue, part: null }]
     )
   }
-  return underSubIssues(court, byId, hearings, places)
+  return goesBySubIssues(court) ? underSubIssues(court, byId, places) : places
 }
 
-/** The same places with sub-issues for their parts, in the issues that go by
- * them in the session. */
+/** The same places with sub-issues for their parts. */
 async function underSubIssues(
   court: number,
   bills: Map<string, SessionBill>,
-  hearings: SessionHearing[],
   places: Map<string, IssuePlace[]>
 ) {
-  const heard = new Map(hearings.map(h => [h.eventId, h.bills]))
-  const heardAt = async (ids: number[]) =>
-    new Map(ids.map(id => [id, heard.get(id) ?? []]))
   const byIssue = new Map<IssueKey, SessionBill[]>()
   for (const [id, own] of places)
     for (const issue of new Set(own.map(place => place.issue)))
-      if (goesBySubIssues(court, issue))
-        byIssue.set(issue, [...(byIssue.get(issue) ?? []), bills.get(id)!])
+      byIssue.set(issue, [...(byIssue.get(issue) ?? []), bills.get(id)!])
   const placed = new Map<IssueKey, Map<string, number>>()
   for (const [issue, own] of byIssue)
-    placed.set(issue, await placeUnder(court, issue, own, heardAt))
+    placed.set(issue, await placeUnder(court, issue, own))
   const found = new Map<string, IssuePlace[]>()
   for (const [id, listed] of places) {
     const own: IssuePlace[] = []
     for (const place of listed) {
-      const parts = placed.get(place.issue)
-      if (!parts) own.push(place)
+      const parts = placed.get(place.issue)!
       // Heard at two hearings of the issue, it is still in one part.
-      else if (!own.some(other => other.issue === place.issue))
+      if (!own.some(other => other.issue === place.issue))
         own.push({
           issue: place.issue,
           // A new draft can have a title of its own. It goes where the bill it

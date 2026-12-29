@@ -1,0 +1,384 @@
+# Property tax rules and bills
+H3005 5306 An Act relative to municipal income-based taxation
+H3006 5306 An Act relative to the valuation of long term residences
+H3011 5306 An Act to reduce delinquent municipal tax interest rates
+H3012 5306 An Act relative to fines on certain commercial and revenue property
+S1964 5306 An Act relative to fines on certain commercial and revenue property
+H3022 5306 An Act providing for property tax relief for small business owners
+H3027 5306 An Act relating to guardians of surviving children of emergency first responders
+H3051 5306 An Act relative to taxes due upon the death of active duty personnel and the elderly
+S2010 5306 An Act relative to taxes due upon the death of active duty personnel and the elderly
+H3068 5306 An Act relative to delinquent and deferred interest rate uniformity
+H3076 5306 An Act relative to annual lists and manufacturing corporations
+H3093 5306 An Act relative to the electronic filing of certain forms used in property valuation
+H3176 5306 An Act relative to the electronic filing of certain forms used in property valuation
+H3113 5306 An Act updating interest rates for property tax abatements
+H3125 5306 An Act relative to privately owned public use airport real estate taxes
+H3132 5306 An Act providing volunteer firefighters and emergency medical technicians with a local option real estate tax exemption
+H3141 5306 An Act relative to the small commercial tax exemption
+H3244 5306 An Act relative to the small commercial tax exemption
+S1980 5306 An Act relative to the small commercial tax exemption
+H3167 5306 An Act expanding residential and senior tax exemptions
+H3188 5306 An Act providing for line-of-duty death benefits for firefighters
+H3205 5306 An Act to update certain changes to property tax collection laws
+S1929 5306 An Act to update certain changes to property tax collection laws
+H3212 5306 An Act relative to ensuring fairness and equity in the assessment of the value of property
+H3215 5306 An Act relative to the withholding of property taxes by utility companies
+H3219 5306 An Act relative to the delivery of property tax bills
+H3238 5306 An Act regarding late payments and interest rates for real estate bills and personal property taxes
+H3239 5306 An Act relative to municipal property tax reform
+H3266 5306 An Act relative to municipal tax collectors
+H3280 5306 An Act relative to unreasonable property tax increases
+H3917 5306 An Act updating the tax treatment of recreational lands in the town of Swampscott
+H3965 5306 An Act relative to tax abatement equity
+H3966 5306 An Act to reform property tax assessments and abatement processes
+H3970 5306 An Act updating the tax treatment of recreational lands in the town of Belmont
+H4051 5306 An Act relative to establishing a municipal tax assessment increase limit
+H4239 5306 An Act providing for a municipal tax amnesty
+H4269 5306 An Act authorizing the town of Wrentham to exempt from taxation certain real estate owned and occupied by the surviving spouse of Wrentham Deputy Chief George C. Labonte
+H4687 5306 An Act relative to property tax classifications in the city of Watertown for fiscal year 2027 and subsequent fiscal years
+H5569 5306 An Act relative to property tax classifications in the city of Watertown for fiscal year 2027 and subsequent fiscal years
+H4754 5306 An Act relative to expanded small property tax abatements in the Town of Auburn
+H5374 5306 An Act expanding the exemption for residential property in the town of Wellfleet
+H5607 5306 An Act authorizing the city of Cambridge to allow for a personal property tax exemption of $30,000 or less
+H5671 5306 An Act authorizing the town of Eastham to expand the residential tax exemption to cover properties used as year-round housing
+H5676 5306 An Act updating the tax treatment of recreational lands in the town of Arlington
+S1928 5306 An Act establishing a municipal tax assessment increase limit
+S1933 5306 An Act to prevent property tax bill shocks
+S2899 5306 An Act to prevent property tax bill shocks
+S2917 5306 An Act to prevent property tax bill shocks
+S1935 5306 An Act relative to municipal tax relief
+S2900 5306 An Act relative to municipal tax relief
+S2915 5306 An Act relative to municipal tax relief
+S1961 5306 An Act establishing a local option for freezing property tax appraisals
+S1968 5306 An Act relative to the small businesses operated on leased commonwealth property
+
+# Tax relief for older and disabled people
+H3004 5234 An Act authorizing cities and towns to provide a residential exemption to senior citizens
+H3025 5234 An Act relative to long-term care insurance tax credit
+H3026 5234 An Act allowing the town of Williamstown to expand financial eligibility for senior property tax exemption
+H3078 5234 An Act to provide municipalities with the option to freeze residential tax rate or valuation for the elderly with means tested criteria
+H3120 5234 An Act to provide municipalities with the option to freeze residential tax rate or valuation for the elderly with means tested criteria
+H3081 5234 An Act establishing a tax exemption for pension income for certain senior citizens of the Commonwealth
+H3095 5234 An Act providing for an income tax exemption for senior citizens
+H3099 5234 An Act authorizing the establishment of a means tested senior citizen property tax exemption
+H3102 5234 An Act expanding the senior property tax exemption
+H3236 5234 An Act expanding the senior property tax exemption
+H3254 5234 An Act expanding the senior property tax exemption
+H3105 5234 An Act relative to the establishment of a means tested senior citizen property tax exemption
+H3190 5234 An Act granting property tax relief to seniors
+S2021 5234 An Act providing property tax relief for older adults
+S2036 5234 An Act authorizing the establishment of a mean tested senior citizen property tax exemption
+S2048 5234 An Act relative to property taxes and senior citizens
+S2071 5234 An Act granting property tax relief to seniors
+S2096 5234 An Act relative to the establishment of a means tested senior citizen property tax exemption
+S2902 5234 An Act authorizing the establishment of a mean tested senior citizen property tax exemption
+H3114 5234 An Act relative to senior property tax deferral
+H3272 5234 An Act relative to senior property tax deferral
+S2018 5234 An Act relative to senior property tax deferral
+S2022 5234 Resolve providing for an investigation and study by a special commission relative to a senior state property tax deferral program
+S2713 5234 An Act relative to senior property tax deferral
+S2901 5234 An Act relative to senior property tax deferral
+S2914 5234 An Act relative to senior property tax deferral
+H3134 5234 An Act relative to a senior citizen volunteer property tax reduction
+H3135 5234 An Act relative to the tax exemption status of municipal employee pensions
+H3156 5234 An Act to increase the income limit for Clause 41A, Senior Tax Deferral Program in Ipswich
+H3162 5234 An Act extending a property tax exemption to the surviving spouse of blind persons
+H3198 5234 An Act relative to senior tax credits
+H3213 5234 An Act relative to the assessment of local property taxes in the city of Springfield
+H3214 5234 An Act relative to blind persons' real estate tax abatement
+H3234 5234 An Act creating a local option property tax cap for low-income seniors
+H3241 5234 An Act establishing a senior property tax deferral pilot program
+H3250 5234 An Act relative to income tax relief for senior citizens
+H3252 5234 An Act improving older adult tax relief to address the rising cost of homeownership
+H3253 5234 An Act relative to property tax exemptions for the increased value of a home as a result of certain alterations and improvements to the home
+H3258 5234 An Act to cap the amount by which a senior's property tax can increase
+H3904 5234 An Act relative to senior tax exemption
+H3968 5234 An Act relative to a tax exemption for seniors and a person with a disability
+H3979 5234 An Act authorizing the City of Melrose to establish a means tested senior citizen property tax exemption
+H4027 5234 An Act relative to motor vehicle excise tax exemptions for a person with a disability
+H4094 5234 An Act relative to the establishment of a Milton means-tested property tax exemption
+H5696 5234 An Act relative to the establishment of a Milton means-tested property tax exemption
+H4143 5234 An Act relative to real property tax deferrals in the town of Wellesley
+H4225 5234 An Act authorizing the town of Marblehead to establish a means-tested senior citizen property tax exemption
+H4444 5234 An Act relative to a real property exemption for disabled persons in the town of Swampscott
+H4526 5234 An Act authorizing the town of North Attleborough to establish a means-tested senior citizen property tax exemption
+H5392 5234 An Act authorizing the town of North Attleborough to establish a means-tested senior citizen property tax exemption
+H4575 5234 An Act amending the town of Arlington's means tested senior citizen property tax exemption
+H4585 5234 An Act authorizing the town of Auburn to offer expanded senior property tax abatements
+H4605 5234 An Act authorizing the town of Millis to establish a means-tested senior citizen property tax exemption for school building construction projects
+S3274 5234 An Act authorizing the town of Millis to establish a means-tested senior citizen property tax exemption for school building construction projects
+H4755 5234 An Act amending the means tested senior citizen property tax exemption in the town of Sudbury
+S3270 5234 An Act amending the means tested senior citizen property tax exemption in the town of Sudbury
+H5035 5234 An Act relative to Grafton's senior tax exemption
+H5103 5234 An Act authorizing the town of Reading to establish a means tested senior citizen property tax exemption
+H5260 5234 An Act relative to equal state tax treatment for foreign Social Security-equivalent benefits
+H5298 5234 An Act relative to senior property tax credits
+H5418 5234 An Act authorizing the town of Wakefield to establish a means tested senior citizen property tax exemption
+H5515 5234 An Act to increase the value of estates eligible for abatements pursuant to M.G.L. chapter 59, section 5, clauses seventeenth D and forty-first C in the town of Shrewsbury
+H5526 5234 An Act authorizing the town of Holliston to establish a means-tested senior citizen property tax exemption for debt exclusion construction projects
+H5661 5234 An Act authorizing the town of Belmont to increase the asset limitation ceiling, income limitation ceiling, and benefit limitation ceiling applicable to seniors applying for tax abatement pursuant to clauses 17D, 17E, and 41C of Section 5 of Chapter 59 of the General Laws
+H5706 5234 An Act relative to tax title and tax deferment accounts in the town of Chatham
+H5718 5234 An Act authorizing the Town of Groton to establish a means-tested senior citizen property tax exemption
+S1931 5234 An Act increasing the valuation limit for the senior circuit breaker
+S1944 5234 An Act relative to the exemption of private pension income from taxation
+S1953 5234 An Act improving older adult tax relief to address the rising cost of home ownership
+S2058 5234 An Act establishing a tax credit for the purchase of hearing aids
+S2061 5234 An Act reducing senior citizen property taxes
+S2069 5234 An Act relative to home modifications for seniors
+
+# Tax relief for veterans and the military
+H3009 5244 An Act relative to increasing disability ratings for veterans
+H3016 5244 An Act establishing a homestead exemption for disabled veterans
+H3020 5244 An Act relative to providing tax processing and filing assistance for certain disabled veterans
+H3021 5244 An Act extending certain existing sales tax exemptions to veteran's organizations
+H3069 5244 An Act relative to municipal senior property tax relief for 100% disabled veterans
+H3100 5244 An Act exempting disabled veterans from sales tax when leasing a motor vehicle
+H3101 5244 An Act relative to vehicle registration fees and sales tax for disabled veterans
+H3115 5244 An Act relative to tax abatement for permanently disabled veterans
+H3116 5244 An Act excluding student loan forgiveness from taxable income for permanently and totally disabled veterans
+H3226 5244 An Act excluding student loan forgiveness from taxable income for permanently and totally disabled veterans
+S1962 5244 An Act excluding student loan forgiveness from taxable income for permanently and totally disabled veterans
+H3131 5244 An Act incentivizing veterans to reside in the Commonwealth
+S2072 5244 An Act incentivizing veterans to reside in the Commonwealth
+H3140 5244 An Act exempting veterans’ organizations from state and local meals tax
+H3175 5244 An Act relative to increasing access for veterans tax exemptions
+H3221 5244 An Act updating disabled veterans tax exemption totals
+H3222 5244 An Act updating disabled veterans tax exemption totals
+H3231 5244 An Act relative to National Guard state tax exemption
+S1954 5244 An Act relative to National Guard state tax exemption
+H3242 5244 An Act establishing a property tax exemption for members of the National Guard
+H3243 5244 An Act relative to disabled service-connected veterans and the motor vehicle excise tax
+H3245 5244 An Act relative to property tax relief for 100% disabled veterans
+S1988 5244 An Act relative to property tax relief for 100% disabled veterans
+H3255 5244 An Act relative to veteran work-off property tax
+H3836 5244 An Act establishing a disabled veteran homestead exemption
+H3863 5244 An Act relative to COLA adjustments for veteran benefits
+S2480 5244 An Act relative to COLA adjustments for veteran benefits
+H3869 5244 An Act relative to tax notification for veterans
+H3879 5244 An Act providing for prisoners of war
+S1932 5244 An Act increasing volunteer service property tax benefits for veterans
+S1948 5244 An Act relative to veteran property tax work-off
+S1985 5244 An Act relative to 100% disabled veteran excise tax exemptions
+S1986 5244 An Act relative to motor vehicle sales tax exemption for 100% disabled veterans
+S2046 5244 An Act granting property tax exemptions to disabled veterans
+S2050 5244 An Act relative to exempting active duty military personnel from state income tax while based out of state
+S2070 5244 An Act relative to veteran tax abatements
+S2073 5244 An Act relative to veterans tax exemptions
+S2093 5244 An Act relative to uniformity among veteran tax exemptions
+S2094 5244 An Act relative to effective dates of property taxes
+
+# Income and estate taxes
+H3015 5479 An Act providing for a donation check-off box on state tax returns for the Massachusetts Youth & Government program
+H3017 5479 An Act relative to the deduction of health insurance payments from gross income for self employed individuals
+H3037 5479 An Act to allow individual donations to countries vulnerable to climate change
+H3044 5479 An Act relative to tax exemptions for contributions to a 401(k) through a sole proprietorship
+H3048 5479 An Act relative to increasing interest rate deductions
+H3059 5479 An Act promoting estate tax fairness
+H3129 5479 An Act aligning the long-term capital gains tax rate with the short-term capital gains tax rate
+S1974 5479 An Act aligning the long-term capital gains tax rate with the short-term capital gains tax rate
+H3153 5479 An Act relative to the state tax return filings for annuities
+H3169 5479 An Act to encourage donations to local nonprofits
+H3172 5479 An Act relative to taxes for tipped wages
+H3173 5479 An Act relative to taxes on overtime wages
+H3210 5479 An Act making the fair share tax more equitable
+H3237 5479 An Act relative to medical and dental expense deductions
+H3251 5479 An Act to exclude tipped wages from taxable income
+H3262 5479 An Act relative to income tax rates
+H3270 5479 An Act relative to the Massachusetts estate tax code
+H5007 5479 An Act relative to Reducing the State Personal Income Tax Rate from 5% To 4%
+S12 5479 Proposal for a legislative amendment to the Constitution to cap the state income tax
+S740 5479 An Act relative to certificate of deposit interest income
+S1922 5479 An Act relative to the Massachusetts fund for vulnerable countries most affected by climate change
+S1976 5479 An Act abolishing the death tax
+S1989 5479 An Act relative to the Massachusetts estate tax
+S1990 5479 An Act relative to the state personal income tax for low-income earners
+S1995 5479 An Act updating the estate tax
+S2038 5479 An Act to increase the commuter tax deduction to reflect rising costs
+S2056 5479 An Act relative to relieving minors of income tax obligations
+S2065 5479 An Act authorizing voluntary contributions to the Massachusetts Fire Fighters Academy Trust Fund
+S2075 5479 An Act relative to providing direct relief to the residents of the commonwealth by increasing the threshold on no tax status
+S2079 5479 An Act establishing a commuter tax credit
+S2087 5479 An Act relative to the short term capital gains rate to make Massachusetts more competitive
+S2088 5479 An Act relative to modernizing the estate tax
+S2098 5479 An Act to incentivize public service
+
+# Tax credits for families and caregivers
+H3018 5369 An Act providing an income tax credit for families caring for relatives at home who are elderly or victims of Alzheimer's disease
+H3046 5369 An Act to provide an income tax exemption for families caring for their elderly relatives at home
+H3073 5369 An Act supporting families through enhanced tax credits
+S1957 5369 An Act supporting families through enhanced tax credits
+H3150 5369 An Act relative to expanding 529 deductions
+H3151 5369 An Act relative to increasing 529 deductions
+S2066 5369 An Act relative to increasing 529 deductions
+H3163 5369 An Act to create an income tax deduction for municipal and school fees
+H3174 5369 An Act relative to a child and dependent care tax credit
+H3204 5369 An Act reducing tax liability for grandparents raising grandchildren
+H3206 5369 An Act relative to fossil fuel free 529s
+H3246 5369 An Act to promote adoption
+H3267 5369 An Act relative to a sales tax exemption for the needs of young children
+H3268 5369 An Act providing for certain sales and use tax exemptions
+H4325 5369 An Act to grant state income tax exemption for school fees and charges
+S1975 5369 An Act to reduce poverty by expanding the EITC and the child and family tax credit
+S1977 5369 An Act reducing the costs for adoption
+S1987 5369 An Act establishing a child care tax credit in the Commonwealth
+S2053 5369 An Act establishing a tax credit for individuals paying for home health care and hospice
+S2059 5369 An Act establishing a tax credit for families caring for relatives with aphasia
+S2060 5369 An Act establishing a tax credit for families caring for elderly relatives and victims of Alzheimer's and Dementia
+
+# Car, gas and travel taxes
+H1116 5427 An Act relative to sales tax reimbursement
+H3007 5427 An Act relative to the exemption of the sales or use tax for leased motor vehicles
+H3033 5427 An Act relative to the fuel tax
+H3066 5427 An Act investing in clean transportation
+H3123 5427 An Act relative to the repeal of the sales tax exemption for aircraft
+H3143 5427 An Act relative to exempting municipalities from the gas tax
+H3148 5427 An Act relative to rolling stock
+S1943 5427 An Act relative to rolling stock
+H3160 5427 An Act relative to the sales tax
+S2028 5427 An Act relative to the sales tax
+H3171 5427 An Act to exempt municipalities from the gas tax
+H3233 5427 An Act to replace the motor vehicle excise tax with a gas tax adjustment
+H3235 5427 An Act relative to tax relief for low-income seniors and veterans
+H3273 5427 An Act relative to vehicle excise tax
+H3274 5427 An Act establishing a local option gas tax
+H3275 5427 An Act relative to excise tax on motor vehicles
+H4080 5427 An Act to adjust the airplane fuel taxes to support mode shift
+S1923 5427 An Act to repeal the sales tax exemption for aircraft
+S1924 5427 An Act increasing the excise tax rate for jet fuel
+S1991 5427 An Act providing for motor vehicle fuel tax relief for the Commonwealth
+S2049 5427 An Act establishing a tax exemption for municipalities paying for gas
+S2081 5427 An Act relative to the taxation of rolling stock
+S2082 5427 An Act relative to the taxation of rolling stock for trucking and railcars
+
+# Sales, tobacco and alcohol taxes
+H3019 5393 An Act exempting certain fraternal organizations from the tax of sales of alcoholic beverages
+H3024 5393 An Act relative to a sales tax exemption for animal medication prescribed by veterinarians
+H3045 5393 An Act relative to the bundled cell phone taxation
+H3097 5393 An Act relative to the bundled cell phone taxation
+H3049 5393 An Act to exempt certain personal protection equipment from sales tax
+H3065 5393 An Act relative to contractor rental equipment
+H3067 5393 An Act relative to oral nicotine products
+H3074 5393 An Act protecting youth from nicotine addiction
+H3075 5393 An Act relative to protecting youth by closing the synthetic nicotine loophole
+S1949 5393 An Act relative to protecting youth by closing the synthetic nicotine loophole
+H3082 5393 An Act establishing an excise tax on guns and ammunition
+H3089 5393 An Act relative to taxation of digital advertising services
+S2004 5393 An Act relative to taxation of digital advertising services
+H3118 5393 An Act to establish a digital advertising revenue commission
+H3119 5393 An Act relative to taxation of equipment used to provide broadband communication services
+S1996 5393 An Act relative to taxation of equipment used to provide broadband communication services
+H3126 5393 An Act establishing a tax for online advertising
+H3224 5393 An Act establishing a tax for online advertising
+H3142 5393 An Act relative to exempting small businesses from the telecommunications tax
+H3170 5393 An Act relative to lowering the sales tax to 5%
+H3189 5393 An Act to establish a vendors’ collection allowance
+S2095 5393 An Act to establish a vendors’ collection allowance
+H3195 5393 An Act regarding a sales tax exemption
+H3202 5393 An Act relative to the exemption of personal safety devices
+H3208 5393 An Act establishing a sales tax on digital advertising services
+H3217 5393 An Act relative to retail deliveries
+H3227 5393 An Act relative to bundled cellular telephone transactions
+H3263 5393 An Act establishing a tax on local revenues from digital advertising
+S2017 5393 An Act establishing a tax on local revenues from digital advertising
+S733 5393 An Act providing a delivery network company surcharge for small businesses and EJ communities
+S1652 5393 An Act to fund programs to reduce violence and firearm related injuries
+S1945 5393 An Act to impose an excise tax on oral nicotine products
+S1982 5393 An Act exempting residential security systems from sales tax
+S1992 5393 An Act repealing advance sales tax payments
+S1993 5393 An Act amending advance sales tax payment penalties
+S2020 5393 An Act protecting youth from nicotine addiction by increasing the tax on cigarettes
+S2029 5393 An Act relative to the fair taxation of alcoholic beverages
+S2034 5393 An Act to promote healthy alternatives to sugary drinks
+S2752 5393 An Act to promote healthy alternatives to sugary drinks
+S2078 5393 An Act relative to exempting certain medical supplies from the state sales tax
+S2086 5393 An Act relative to sales tax reduction to 5%
+
+# Business taxes
+H3052 5389 An Act relative to public benefit corporations
+H3057 5389 An Act establishing a tiered corporate minimum tax
+S2015 5389 An Act establishing a tiered corporate minimum tax
+H3079 5389 An Act to promote employee ownership
+S1950 5389 An Act to promote employee ownership
+H3083 5389 An Act requiring public disclosures by publicly-traded corporate taxpayers
+S2037 5389 An Act to require public disclosures by publicly-traded corporate taxpayers
+H3096 5389 An Act relative to work from home incentives
+H3108 5389 An Act to establish the micro business employee training and workforce development program
+S1958 5389 An Act establishing the micro business employee training and workforce development program
+H3110 5389 An Act combating offshore tax avoidance
+S2033 5389 An Act combating offshore tax avoidance
+H3145 5389 An Act relative to the gradual elimination of the inventory tax
+H3155 5389 An Act allowing for the deduction of business interest
+S2091 5389 An Act allowing for the deduction of business interest
+H3168 5389 An Act to extend the research and development sales tax exemption
+S2000 5389 An Act to extend the research and development sales tax exemption
+H3261 5389 An Act establishing a tax on excessive executive compensation
+H3281 5389 An Act relative to the taxation of inventory in manufacturing
+H4975 5389 An Act to manage federal tax changes in Massachusetts
+S1978 5389 An Act relative to the inventory tax
+S1979 5389 An Act stimulating small business investment
+S2026 5389 An Act relative to excessive executive compensation
+S2035 5389 An Act to eliminate the tax deduction for direct-to-consumer pharmaceutical marketing
+S2041 5389 An Act closing a corporate tax haven loophole
+S2042 5389 An Act relative to economic development tax credits
+S2043 5389 An Act relative to the taxation of small business in the commonwealth
+S2076 5389 An Act relative to employee recruitment and retention
+S2080 5389 An Act relative to the creation of a super research and development tax credit
+S2097 5389 An Act ensuring transparency in research funding
+S2753 5389 An Act ensuring transparency in research funding
+
+# Local taxes on meals, hotels and more
+H409 1000064 An Act relative to the race horse development fund
+H488 1000064 An Act relative to the Community Preservation Trust Fund
+H894 1000064 An Act relative to community preservation funds for coastal infrastructure
+S649 1000064 An Act relative to community preservation funds for coastal infrastructure
+H978 1000064 An Act to protect open space, historical resources, and community housing from coastal threats
+S648 1000064 An Act to protect open space, historical resources, and community housing from coastal threats
+H3028 1000064 An Act establishing a friends and family rate
+H3054 1000064 An Act to establish a local option municipal excise tax on unused utility corridors
+H3080 1000064 An Act relative to embarkation fees
+S1951 1000064 An Act relative to embarkation fees
+H3106 1000064 An Act to allow cities and towns to increase the local tax rate on meals
+S1972 1000064 An Act to allow cities and towns to increase the local tax rate on meals
+H3158 1000064 An Act to allow cities and towns to increase the local tax rate on meals with local approval
+H3229 1000064 An Act to increase community preservation revenue
+H3240 1000064 An Act relative to shopping malls
+H3271 1000064 An Act relative to preserving information content of historic resources with community preservation funds
+H3967 1000064 An Act relative to amending the Community Preservation Act to include an extra percentage surcharge for accessibility
+H4435 1000064 An Act authorizing the town of Charlemont to establish a tax on commercial recreation services
+H5334 1000064 An Act authorizing an increase in the limit of the local (hotel) excise tax that the town of Franklin may impose
+H5417 1000064 An Act authorizing the town of Lynnfield to impose a local sales tax upon restaurant meals originating within the town
+H5537 1000064 An Act authorizing an increase in the limit of a local excise tax that the city of Salem may impose for the purpose of funding school and municipal facilities
+H5538 1000064 An Act authorizing the city of Salem to increase the short-term rental community impact fee for the purpose of school and municipal facilities
+S1940 1000064 An Act relative to a local option excise on the sale of alcoholic beverages for municipal substance abuse prevention and public health programs
+S2040 1000064 An Act clarifying occupancy excise and internet hotel room resellers
+
+# Taxes and payments from nonprofits and public land
+H4 5406 An Act to reform payments in lieu of taxes for state-owned land
+H3032 5406 An Act to reform payments in lieu of taxes for state-owned land
+S1939 5406 An Act to reform payments in lieu of taxes for state-owned land
+H1042 5406 An Act relative to the Quabbin Watershed and regional equity
+S546 5406 An Act relative to the Quabbin watershed and regional equity
+H3112 5406 An Act repealing the property tax exemption for Massport lessees
+H3122 5406 An Act to support educational opportunity for all
+S2013 5406 An Act to support educational opportunity for all
+H3136 5406 An Act relative to private school land use
+H3186 5406 An Act ensuring consistent reimbursement of PILOT funding
+H3264 5406 An Act relative to payments in lieu of taxation by organizations exempt from the property tax
+S2016 5406 An Act relative to payments in lieu of taxation by organizations exempt from the property tax
+S1966 5406 An Act relative to property sales by nonprofit organizations
+S1994 5406 An Act relative to fairness in taxation
+
+# State tax collection, limits and refunds
+H3062 1000065 An Act providing for settlements of tax liability
+S2027 1000065 An Act providing for settlements of tax liability
+S3010 1000065 An Act providing for settlements of tax liability
+H3087 1000065 An Act repealing chapter 62F
+H3088 1000065 An Act creating a 'Chapter 62F calculations' study group of fiscal harms caused by excluding new local tax revenue from "allowable state tax revenue" calculations and other such calculations
+H3144 1000065 An Act relative to DOR interest rate parity
+H3146 1000065 An Act requiring a waiting period for new taxes
+H3152 1000065 An Act to eliminate contingency fee auditors
+H5006 1000065 An Act relative to limiting state tax collection growth and returning surpluses to taxpayers
+S13 1000065 Proposal for a legislative amendment to the Constitution requiring a supermajority vote for the utilization of rainy day funds
+S2044 1000065 An Act relative to equalizing the Department of Revenue interest rates
+S2057 1000065 An Act relative to taxes and fee transparency

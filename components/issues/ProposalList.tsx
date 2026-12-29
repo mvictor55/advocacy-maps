@@ -2,6 +2,7 @@ import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import { useEffect, useMemo, useState } from "react"
 import styled from "styled-components"
+import { MANY_SUBJECTS } from "../../functions/src/shared"
 import { groupWords } from "../bill/statusWords"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
@@ -343,6 +344,9 @@ export function ProposalRow({
         </Meta>
         {sortedUnder && (
           <Meta>{t("list.sorted_under", { issue: sortedUnder })}</Meta>
+        )}
+        {proposal.under?.part === MANY_SUBJECTS && (
+          <Meta>{t("sub_issue.many.name")}</Meta>
         )}
         {as && (
           <Meta>

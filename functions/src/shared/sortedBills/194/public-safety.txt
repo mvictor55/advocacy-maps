@@ -1,0 +1,394 @@
+# Guns and other weapons
+H1650 5440 An Act to stop mass shootings
+H1656 5440 An Act relative to the reckless discharge of firearms
+H1697 5440 An Act relative to psychological evaluations for persons considered a danger to themselves or others
+H1700 5440 An Act relative to noise reduction devices
+H1836 5440 An Act to require liability insurance for gun ownership
+H1837 5440 An Act increasing penalties for the illegal sale and possession of firearms
+H1951 5440 An Act ERPO Study Commission
+H2034 5440 An Act ensuring the enforcement of mandatory minimums for firearm related crimes
+H2589 5440 An Act requiring licensed gun owners to submit a yearly affidavit
+H2590 5440 An Act making firearm owners civilly liable for damage caused by lost or stolen firearms
+H2592 5440 An Act authorizing the voluntary disavowal of eligibility to purchase a firearm
+H2594 5440 An Act relative to defining "curios and relics"
+H2597 5440 An Act relative to the definition of law enforcement officers as pertaining to possession of firearms
+H2598 5440 An Act relative to accurate firearms records
+H2610 5440 An Act relative to lawful right to carry
+H2611 5440 An Act relative to firearm licensing renewals during a state of emergency
+H2615 5440 An Act relative to electronic defensive devices
+H2618 5440 An Act repealing the misguided, unnecessary, and largely unconstitutional firearms law of 2024
+H2620 5440 An Act repealing red flag laws
+H2640 5440 An Act relative to the Civilian Marksmanship Program
+H2642 5440 An Act clarifying certain civil rights restrictions
+H2643 5440 An Act relative to freedom to purchase lawful goods
+H2665 5440 An Act relative to access to constitutional rights
+H2672 5440 An Act relative to firearm industry accountability and gun violence victims’ access to justice
+S1653 5440 An Act relative to firearm industry accountability and gun violence victims’ access to justice
+H2673 5440 An Act relative to loaning personal property
+H2674 5440 An Act relative to self-defense sprays
+S1692 5440 An Act relative to self-defense sprays
+H2675 5440 An Act promoting fairness in licensing
+S1696 5440 An Act promoting fairness in licensing
+H2681 5440 An Act relative to Constitutional rights
+H2684 5440 An Act relative to the return of firearms
+H2695 5440 An Act relative to creating a voluntary do-not-sell list
+S1714 5440 An Act relative to creating a voluntary do-not-sell list
+H2699 5440 An Act relative to the lawful sale of handguns
+H2700 5440 An Act relative to firearms and recreational vehicles
+H2708 5440 An Act relative to registration of guns
+S1672 5440 An Act relative to registration of guns
+H2709 5440 An Act relative to live fire training requirements
+S1673 5440 An Act relative to live fire training requirements
+H2710 5440 An Act relative to nonresident ban on semiautomatic hunting
+S1676 5440 An Act relative to nonresident ban on semiautomatic hunting
+H2711 5440 An Act relative to semiautomatic rifles and shotguns
+S1677 5440 An Act relative to semiautomatic rifles and shotguns
+H2712 5440 An Act relative to pre-ban magazines
+S1674 5440 An Act relative to pre-ban magazines
+H2713 5440 An Act relative to firearm laws
+S1671 5440 An Act relative to firearm laws
+H2714 5440 An Act reducing red flag reporters
+H2715 5440 An Act relative to firearms features
+H2716 5440 An Act to repeal expanded firearms bans
+H2733 5440 An Act providing for an audit of gun violence prevention and intervention funding
+H3203 5440 An Act relative to gun safe deductions
+S288 5440 An Act relative to bonded warehouses
+S1076 5440 An Act honoring the value of personal property
+S1670 5440 An Act permitting the manufacture and sale of sling shots
+S1678 5440 An Act simplifying ammunition sales
+S1679 5440 An Act relative to protecting personal data in ammunition transactions
+S1684 5440 An Act prohibiting the confiscation of lawfully owned firearms during a state of emergency
+S1685 5440 An Act preserving second amendment rights for medical marijuana patients
+S1686 5440 An Act relative to change of address for firearm licensing
+S1687 5440 An Act relative to the lawful sale of ammunition
+S1688 5440 An Act relative to retired LEOSA certified law enforcement officers
+S1690 5440 An Act relative to standard capacity magazines
+S1691 5440 An Act clarifying civil rights restrictions
+S1693 5440 An Act relative to protecting civil rights
+S1694 5440 An Act removing certain civil rights restrictions
+S1695 5440 An Act restoring certain civil rights
+S1773 5440 An Act creating the ability of police officers to demand FID, LTC or proof of exempt status
+S1774 5440 An Act relative to black powder for hunters and re-enactors
+S1775 5440 An Act relative to antique firearm detainment
+S1779 5440 An Act relative to private campus law enforcement officers
+
+# Police conduct, training and oversight
+H1623 5378 An Act banning the use of tear gas by law enforcement
+H1743 5378 An Act establishing medical civil rights
+S1230 5378 An Act establishing medical civil rights
+S2992 5378 An Act establishing medical civil rights
+H1828 5378 An Act relative to due process
+S1039 5378 An Act relative to due process
+S1235 5378 An Act relative to due process
+H1872 5378 An Act to improve transparency in alleged police misconduct
+H1894 5378 An Act promoting equity in traffic stops
+S1182 5378 An Act promoting equity in traffic stops
+H1992 5378 An Act relative to body worn cameras
+H2570 5378 An Act relative to special state police officers
+S1658 5378 An Act relative to special state police officers
+H2582 5378 An Act relative to police certification
+H2585 5378 An Act relative to police chief reform and improvement – certification act
+H2595 5378 An Act relative to the use of force equipment
+H2631 5378 An Act relative to the transparency of electronic weapons and devices
+H2637 5378 An Act providing for greater police transparency
+H2647 5378 An Act to improve police training
+H2667 5378 An Act relative to the POST Commission
+S1644 5378 An Act relative to the POST Commission
+H2670 5378 An Act establishing a peace officer oath
+S1680 5378 An Act establishing a peace officer oath
+H2717 5378 An Act relative to membership on the POST commission
+H2718 5378 An Act relative to the labor participation in the POST commission
+H2720 5378 An Act related to public safety and police evidence review
+H2730 5378 An Act for balanced law enforcement representation to the POST Commission
+S1771 5378 An Act for balanced law enforcement representation to the POST Commission
+H3621 5378 An Act relative to special regulations for vehicle specific checkpoints
+S2384 5378 An Act relative to special regulations for vehicle specific checkpoints
+H4026 5378 An Act strengthening police reform
+H4684 5378 An Act ensuring law enforcement identification and public trust
+H4697 5378 An Act relative to the training, certification, and recognition of constables and civil deputy sheriffs
+S1146 5378 An Act relative to constables in the commonwealth
+S1640 5378 An Act relative to military grade controlled property
+S1648 5378 An Act relative to successful de-escalation techniques
+S1700 5378 An Act to ensure the safety of students, faculty and staff on the campuses of state colleges, community colleges and state universities
+S1734 5378 An Act relative to the use of unmanned aerial systems
+S1747 5378 An Act relative to public safety on private and public college and university campuses
+S1758 5378 An Act banning the use of tear gas against civilians
+S2743 5378 An Act addressing staged suicides
+
+# Support for police and first responders
+H2621 1000042 An Act relative to "Critical Incident Leave"
+H2629 1000042 An Act relative to critical incident intervention by emergency service providers
+H2662 1000042 An Act relative to critical incident intervention by emergency service providers
+H2653 1000042 An Act relative to the well-being of law enforcement officers after involvement in a critical incident
+H2654 1000042 An Act to strengthen critical incident stress management for emergency service providers
+S1730 1000042 An Act to strengthen critical incident stress management for emergency service providers
+H2663 1000042 An Act relative to the internal benefits of public safety telecommunicators
+S1761 1000042 An Act relative to the internal benefits of public safety telecommunicators
+H2668 1000042 An Act ensuring confidentiality for emergency service providers
+H2677 1000042 An Act relative to the establishment of minority recruitment and selection program
+H2683 1000042 An Act relative to legacy firefighters
+H2698 1000042 An Act relative to public safety retention in gateway municipalities
+H2728 1000042 An Act establishing the Massachusetts Law Enforcement Memorial Fund
+H2735 1000042 An Act establishing a fund for the care of retired police dogs
+H2738 1000042 An Act relative to providing advanced life support to police dogs injured in the line of duty
+S1659 1000042 An Act relative to crisis intervention services for emergency service providers; confidentiality of information
+S1669 1000042 An Act establishing a commission to study post-traumatic stress disorder in law enforcement officers
+S1766 1000042 An Act to support police recruitment and retention
+
+# Immigration enforcement
+H1588 5471 An Act relative to immigration detention and collaboration agreements
+H1954 5471 An Act ensuring access to equitable representation in immigration proceedings
+H5158 5471 An Act promoting rule of law, oversight, trust, and equal constitutional treatment ("The PROTECT Act")
+H5293 5471 An Act promoting rule of law, oversight, trust, and equal constitutional treatment ("The PROTECT Act")
+H5305 5471 An Act promoting rule of law, oversight, trust and equal constitutional treatment
+H5316 5471 An Act promoting rule of law, oversight, trust and equal constitutional treatment
+S1059 5471 An Act relative to the integrity of state data systems
+S1122 5471 An Act relative to immigration detention and collaboration agreements
+S1127 5471 An Act ensuring access to equitable representation in immigration proceedings
+S2665 5471 An Act to notify employees of an I-9 audit
+S3072 5471 An Act promoting rule of law, oversight, trust and equal constitutional treatment
+S3086 5471 An Act promoting rule of law, oversight, trust and equal constitutional treatment
+H1635 5471 An Act relative to access to justice
+H1804 5471 An Act relative to public safety, fiscal responsibility, and emergency assistance
+H1805 5471 An Act to enhance the authority of courts to protect public safety
+H2009 5471 An Act supporting and honoring Immigration and Customs Enforcement lawful detainments (SHIELD Act)
+S1096 5471 An Act supporting and honoring Immigration and Customs Enforcement lawful detainments (SHIELD Act)
+H2058 5471 An Act relative to state compliance with detainer requests
+H2309 5471 An Act relative to sanctuary cities and towns
+H2573 5471 An Act to enhance public safety
+H2575 5471 An Act relative to administering state and local agreements
+H2580 5471 An Act to protect the civil rights and safety of all Massachusetts residents
+S1681 5471 An Act to protect the civil rights and safety of all Massachusetts residents
+H2648 5471 An Act empowering law enforcement to cooperate with the United States to transfer custody of convicted criminals
+S1776 5471 An Act empowering law enforcement to cooperate with the United States to transfer custody of convicted criminals
+H2701 5471 An Act to promote and protect safety in the Commonwealth
+H4115 5471 An Act relative to preventing immigration reporting and ensuring the right to legal counsel
+H5620 5471 An Act promoting rule of law, oversight, trust and equal constitutional treatment
+S1268 5471 An Act to enhance the authority of courts to protect public safety
+S1272 5471 An Act relative to public safety, fiscal responsibility, and emergency assistance
+S1666 5471 An Act promoting intergovernmental cooperation on criminal enforcement
+S1675 5471 An Act relative to sanctuary policies in the commonwealth
+S1683 5471 An Act ensuring the safety of our communities and citizens
+S2975 5471 An Act protecting access to justice
+
+# Prisons and jails
+H1597 5243 An Act limiting the use of prison labor
+H5125 5243 An Act limiting the use of prison labor
+H1636 5243 An Act relative to clarity and consistency for the Justice Reinvestment Oversight Board
+H4465 5243 An Act relative to clarity and consistency for the Justice Reinvestment Oversight Board
+H1745 5243 An Act to study the delivery of medical care to persons held in custody
+S1232 5243 An Act to study the delivery of medical care to persons held in custody
+H1757 5243 An Act restoring the furlough program for incarcerated persons
+H1899 5243 An Act related to educational programming for incarcerated emerging adults
+H1959 5243 An Act establishing reasonable limitations on the solitary confinement of inmates 21 years of age or younger
+H2018 5243 An Act relative to prison reform
+H2201 5243 An Act relative to ensuring quality mental health services in state correctional facilities
+H2314 5243 An Act establishing the Dukes County Sheriff’s regional lockup fund
+H2386 5243 An Act prohibiting the participation of healthcare professionals in the torture and abuse of prisoners
+H2437 5243 An Act to eliminate discrimination of incarcerated persons' participation in life saving programs
+H2578 5243 An Act to codify the Suffolk County Sheriff’s authority to provide pre-arraignment care of arrestees
+S1645 5243 An Act to codify the Suffolk County Sheriff’s authority to provide pre-arraignment care of arrestees
+H2591 5243 An Act to build restorative family and community connection
+S1720 5243 An Act to build restorative family and community connection
+S2858 5243 An Act to build restorative family and community connection
+H2605 5243 An Act regarding consistent care for addiction rooted in evidence
+S1711 5243 An Act regarding consistent care for addiction rooted in evidence
+H2606 5243 An Act to save lives by distributing Narcan to individuals at risk for an opioid overdose
+H4123 5243 An Act relative to the distribution of opioid antagonists at correctional facilities
+H2608 5243 An Act relative to human rights and improved outcomes for incarcerated people
+S1651 5243 An Act relative to human rights and improved outcomes for incarcerated people
+H2612 5243 An Act relative to health insurance and incarcerated individuals
+H2635 5243 An Act creating an independent correctional oversight office to facilitate the recommendations of the Special Legislative Commission on Structural Racism in Correctional Facilities of the Commonwealth
+H2636 5243 An Act creating an independent correctional oversight office to facilitate the recommendations of the special legislative commission on structural racism in correctional facilities of the Commonwealth
+S1725 5243 An Act creating an independent correctional oversight office to facilitate the recommendations of the Special Legislative Commission on Structural Racism in Correctional Facilities of the Commonwealth
+H2656 5243 An Act to promote rehabilitation including guaranteed health, treatment, and safety for incarcerated LGBTQI+ People
+S1660 5243 An Act to promote rehabilitation including guaranteed health, treatment, and safety for incarcerated LGBTQI+ People
+H2658 5243 An Act to provide reproductive health care to incarcerated individuals
+H2659 5243 An Act to remove medical and health service fees for incarcerated people
+S1757 5243 An Act to remove medical and health service fees for incarcerated people
+H2685 5243 An Act to improve transparency and accountability in correctional facilities
+H2703 5243 An Act to ensure compliance with the anti-shackling law for pregnant incarcerated women
+H2704 5243 An Act relative to the postpartum treatment of women in correctional facilities
+H2705 5243 An Act relative to health education in women's correctional institutions
+H2706 5243 An Act relative to postsecondary education in correctional facilities
+S1654 5243 An Act relative to postsecondary education in correctional facilities
+H2721 5243 An Act to establish privileged contact with members of the general court
+S1727 5243 An Act to establish privileged contact with members of the general court
+H2734 5243 An Act to repeal pay-to-stay fees
+S1756 5243 An Act to repeal pay-to-stay fees
+H2736 5243 An Act relative to the security of exercise equipment and free weights in correctional institutions
+S1762 5243 An Act relative to the security of exercise equipment and free weights in correctional institutions
+H3349 5243 An Act to return DOC and Parole to Health and Human Services
+H4028 5243 An Act to return DOC and Parole to Health and Human Services
+H3422 5243 An Act establishing a jail and prison construction moratorium
+S2114 5243 An Act establishing a jail and prison construction moratorium
+S2944 5243 An Act establishing a jail and prison construction moratorium
+H3768 5243 An Act relative to community works programs
+H4049 5243 An Act relative to saving lives through awareness and enactment
+H4124 5243 An Act relative to role-playing games in correctional facilities
+H4125 5243 An Act to improve food safety and quality in Department of Correction facilities
+H5588 5243 An Act to designate regional lockup part of jail in Dukes County
+S1086 5243 An Act relative to judicial oversight
+S1241 5243 An Act related to educational programming for incarcerated emerging adults
+S1639 5243 An Act protecting inmate safety and the expenditure of state funds
+S1689 5243 An Act eliminating no cost calls for violent incarcerated individuals
+S1702 5243 Resolve to establish a commission to study expanding sentencing jurisdiction in Houses of Correction
+S1706 5243 An Act establishing a commission to review substance use in correctional facilities
+S1709 5243 An Act to save lives by distributing narcan to individuals at risk for an overdose
+S1723 5243 An Act establishing the Massachusetts correctional officer accountability and standards training Commission
+S1724 5243 An Act establishing a correctional inspector general office
+S1726 5243 An Act relative to incarcerated persons councils
+S1739 5243 An Act relative to sheriffs
+
+# Parole, probation and reentry
+H1642 1000043 An Act concerning the arrest without a warrant of persons on probation and temporary custody
+H4467 1000043 An Act concerning the arrest without a warrant of persons on probation and temporary custody
+H1771 1000043 An Act regarding probation violations
+H4469 1000043 An Act regarding probation violations
+H1791 1000043 An Act establishing mandatory post release supervision in the Commonwealth
+H1812 1000043 An Act to promote timely access to parole hearings
+H1813 1000043 An Act promoting fairness in parole
+S1084 1000043 An Act promoting fairness in parole
+H1848 1000043 An Act relative to judicial discretion for probation
+S1162 1000043 An Act relative to judicial discretion for probation
+H1897 1000043 An Act relative to community corrections
+H4861 1000043 An Act relative to community corrections
+H1913 1000043 An Act relative to treatment, not incarceration
+H5126 1000043 An Act relative to treatment, not incarceration
+S1117 1000043 An Act relative to treatment, not incarceration
+H1960 1000043 An Act establishing presumptive parole
+H1961 1000043 An Act relative to life without parole
+H2029 1000043 An Act to eliminate standard conditions in probation
+S1129 1000043 An Act to eliminate standard conditions in probation
+H2030 1000043 An Act to implement recommendations of the Commission on structural racism in the parole process
+H4470 1000043 An Act to implement recommendations of the Commission on structural racism in the parole process
+S1128 1000043 An Act to implement recommendations of the commission on structural racism in the parole process
+H2051 1000043 An Act to end lifetime parole for juveniles and emerging adults
+S1087 1000043 An Act to end lifetime parole for juveniles and emerging adults
+H2052 1000043 An Act to reduce mass incarceration
+S1178 1000043 An Act to reduce mass incarceration
+H2054 1000043 An Act to end mandatory life without the possibility of parole for the age of 21-25 and 364 days
+H2583 1000043 An Act concerning the Massachusetts probation service
+S1705 1000043 An Act concerning the Massachusetts Probation Service
+H2604 1000043 An Act to ensure access to medical parole
+H2693 1000043 An Act relative to elder and medical parole
+S1707 1000043 An Act to ensure access to medical parole
+S1722 1000043 An Act relative to elder and medical parole
+S2857 1000043 An Act to ensure access to medical parole
+H2609 1000043 An Act relative to successful transition and re-entry to tomorrow for incarcerated persons
+S1661 1000043 An Act relative to successful transition and re-entry to tomorrow for incarcerated persons
+H2614 1000043 An Act relative to medical parole
+H2638 1000043 An Act to reform parole
+H2694 1000043 An Act to promote equitable access to parole
+H4218 1000043 An Act to reform the parole board
+S1134 1000043 An Act relative to probation violations
+S1643 1000043 An Act relative to access to community corrections
+S1728 1000043 An Act to reform parole supervision in the interest of justice
+S1781 1000043 An Act concerning the arrest without a warrant of persons on probation
+
+# Solving crimes and finding missing people
+H1630 1000044 An Act relative to the examination of evidence rooms and evidentiary procedures
+H4464 1000044 An Act relative to the examination of evidence rooms and evidentiary procedures
+H1715 1000044 An Act relative to locating missing persons via mobile data (Kelsey's Bill)
+H2625 1000044 An Act relative to the expansion of the state DNA database
+H2626 1000044 An Act permitting familial searching and partial DNA matches in investigating certain unsolved crimes
+H2632 1000044 An Act relative to lawfully owed DNA
+S1745 1000044 An Act relative to lawfully owed DNA
+H2657 1000044 An Act establishing a Purple Alert system in the commonwealth
+H2660 1000044 An Act relative to the size of the forensic science oversight board
+H2671 1000044 An Act relative to Massachusetts policy and procedures for missing and abducted children
+S1755 1000044 An Act relative to Massachusetts policy and procedures for missing and abducted children
+H2729 1000044 An Act relative to implementing a blue alert system in the Commonwealth
+S1772 1000044 An Act relative to implementing a blue alert system in the commonwealth
+H2732 1000044 An Act relative to missing Black women and girls in Massachusetts
+H3310 1000044 An Act to study a post-conviction evidence retention facility
+H4114 1000044 An Act relative to unsolved homicides
+S1717 1000044 An Act relative to the membership of the forensic science oversight board
+S1767 1000044 An Act relative to the expansion of the state DNA database
+S2174 1000044 An Act establishing an office of unsolved homicides
+S2177 1000044 An Act relative to unsolved homicides
+
+# Sex offender registry
+H84 1000045 An Act creating a task force to study the use of the internet by sex offenders
+H1609 1000045 An Act regulating sex offender registration in the 21st century
+H1702 1000045 An Act relative to sex offenders
+H1779 1000045 An Act relative to school bus stop safety
+H1780 1000045 An Act relative to identifying costs associated with legal counsel for classification hearings
+H1781 1000045 An Act relative to the release of sex offender information to victims
+H1783 1000045 An Act removing state funded counsel for sex offender classification hearings
+H1786 1000045 An Act prohibiting level 3 sex offenders from residing together
+H1808 1000045 An Act maintaining the integrity of sex offender classifications
+H2008 1000045 An Act prohibiting name-changing for registered sex offenders
+H2645 1000045 An Act relative to the sex offender registry
+S1663 1000045 An Act relative to the sex offender registry
+S1738 1000045 An Act relative to oversight of the sex offender registry board
+S1752 1000045 An Act relative to level-three sex offender residency restrictions
+
+# Fire safety and fire departments
+H1681 5205 An Act further regulating the discharge of fireworks in densely populated neighborhoods
+H2565 5205 An Act relative to technical rescue services
+S1742 5205 An Act relative to technical rescue services
+H2568 5205 An Act requiring carbon monoxide alarms in all residential, governmental and commercial structures
+H2577 5205 An Act relative to fire safety of state-owned buildings, structures and property
+H2586 5205 An Act enhancing the safety of high-rise buildings
+H2600 5205 An Act relative to the establishment of the PFAS research and development public safety fund
+H2623 5205 An Act relative to protecting public safety from unlicensed work and trades
+H2641 5205 An Act relative to the safe storage of nationally recognized testing laboratory electric mobility devices
+H2644 5205 An Act relative to fire protection
+S1655 5205 An Act relative to fire protection
+S3313 5205 An Act relative to fire protection
+H2646 5205 An Act pertaining to public fire safety and professionalism
+S1777 5205 An Act pertaining to public fire safety and professionalism
+H2649 5205 An Act relative to the Massachusetts Fire Training Council
+S1743 5205 An Act relative to the Massachusetts Fire Training Council
+S2856 5205 An Act relative to the Massachusetts Fire Training Council
+H2652 5205 An Act relative to motor vehicle battery storage
+S1667 5205 An Act relative to motor vehicle battery storage
+H2679 5205 An Act relative to fire protection systems for buildings and structures
+H2689 5205 An Act relative to the requirement of fuel gas alarms/detectors
+H2690 5205 An Act relative to violation of regulation regarding hot work processes
+H5488 5205 An Act relative to violation of regulation regarding hot work processes
+S1646 5205 An Act relative to violation of regulation regarding hot work processes
+H2691 5205 An Act relative to fire safety
+S1763 5205 An Act relative to fire safety
+H2692 5205 An Act implementing the recommendations of the Walsh-Kennedy Commission Report
+H5491 5205 An Act implementing the recommendations of the Walsh-Kennedy Commission Report
+S1647 5205 An Act implementing the recommendations of the Walsh-Kennedy Commission Report
+S3251 5205 An Act implementing the recommendations of the Walsh-Kennedy Commission Report
+H3036 5205 An Act relative to historic building tax credits
+H3962 5205 An Act relative to the Maggie Hubbard rental safety act
+H4112 5205 An Act relative to firefighting water supplies and a state cistern program
+H5431 5205 An Act relative to firefighter staffing
+S1642 5205 An Act relative to protecting safety from unlicensed work or trades
+S1710 5205 An Act relative to the requirement of explosive gas sensor devices
+S1732 5205 An Act relative to enhanced fire protection in new one- and two-family dwellings
+S1735 5205 An Act relative to the establishment of the PFAS Research and Development Public Safety Fund
+S1765 5205 An Act relative to the visibility of fire hydrants
+S2736 5205 An Act relative to the Maggie Hubbard rental safety act
+S2739 5205 An Act relative to firefighting water supplies and a state cistern program
+S2920 5205 An Act relative to firefighting water supplies and a state cistern program
+
+# Building and equipment safety
+H2566 1000046 An Act relative to mobile amusement equipment restraints
+H2571 1000046 An Act creating a municipal and public safety building authority
+H2696 1000046 An Act establishing a public safety building authority and assistance program
+S1650 1000046 An Act creating a municipal and public safety building authority
+S1712 1000046 An Act establishing a public safety building authority and assistance program
+S1744 1000046 An Act relative to the creation of the Massachusetts Public Safety Building Authority
+S1780 1000046 An Act relative to the creation of the Massachusetts Public Safety Building Authority
+H2593 1000046 An Act relative to elevator inspection fee waiver for non-profits
+H2613 1000046 An Act providing for a study relative to the necessity of certain snow safety procedures
+H2639 1000046 An Act relative to hoisting license renewal
+H2664 1000046 An Act establishing a board of hoisting machinery regulations
+S1736 1000046 An Act establishing a board of hoisting machinery regulations
+H2669 1000046 An Act expanding hoisting examination opportunities for foreign language speakers
+H2719 1000046 An Act to allow temporary door-locking devices in public buildings
+S1746 1000046 An Act to allow temporary door-locking devices in public buildings
+H2740 1000046 An Act establishing safety standards for BMX bicycle and motorcross tracks
+H3317 1000046 An Act providing for gender-neutral bathrooms
+S2116 1000046 An Act providing for gender-neutral bathrooms
+H3415 1000046 An Act relative to contractor liability for unpermitted construction
+S1641 1000046 An Act creating the Public Safety Building Authority
+S1697 1000046 An Act relative to public safety in hoisting regulations
+S2681 1000046 An Act establishing safety standards for BMX bicycle and motorcross tracks
+S3075 1000046 An Act establishing safety standards for motorcross tracks

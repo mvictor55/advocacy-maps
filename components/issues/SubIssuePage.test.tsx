@@ -62,28 +62,9 @@ const page: SubIssuePageProps = {
     ],
     other: 0,
     unsorted: 4,
-    related: [
-      {
-        href: "/issues/195/taxes/5458",
-        issue: "taxes",
-        name: "Property taxes"
-      }
-    ]
+    related: [{ id: 5458, issue: "taxes", name: "Property taxes" }]
   },
-  hearings: [],
-  before: {
-    court: 194,
-    hearings: [
-      {
-        id: 5372,
-        startsAt: Date.UTC(2025, 8, 17, 16),
-        committee: null,
-        committeeCode: "J11",
-        label: "Home Insurance",
-        billCount: 21
-      }
-    ]
-  }
+  hearings: []
 }
 
 describe("SubIssuePage", () => {
@@ -119,18 +100,13 @@ describe("SubIssuePage", () => {
     ).toBeInTheDocument()
   })
 
-  it("can be followed before it has a bill, and shows what came before", () => {
+  it("can be followed before it has a bill", () => {
     render(<SubIssuePage {...page} proposals={[]} />)
     expect(
       screen.getByRole("button", { name: "sub_issue.follow.follow" })
     ).toBeInTheDocument()
     expect(screen.getByText(/sub_issue.follow.none/)).toBeInTheDocument()
     expect(screen.getByText("sub_issue.empty")).toBeInTheDocument()
-    expect(
-      within(
-        screen.getByRole("region", { name: /sub_issue.before/ })
-      ).getByRole("link", { name: "Home Insurance" })
-    ).toHaveAttribute("href", "/issues/194/insurance/5372")
   })
 
   it("has no follow button for the bills that fit none, or not sorted yet", () => {
@@ -159,6 +135,24 @@ describe("SubIssuePage", () => {
     }
   })
 
+  it("has no follow button for bills that share a kind and no subject", () => {
+    render(
+      <SubIssuePage
+        {...page}
+        issueKey="public-employees"
+        part={5163}
+        name="One named employee"
+      />
+    )
+    expect(
+      screen.getByRole("heading", { level: 1, name: "One named employee" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /follow/ })
+    ).not.toBeInTheDocument()
+    expect(screen.getByText("sub_issue.your.each")).toBeInTheDocument()
+  })
+
   it("lists each hearing by its day and committee, and opens MAPLE's page of it", () => {
     render(
       <SubIssuePage
@@ -177,7 +171,6 @@ describe("SubIssuePage", () => {
             billCount: 3
           }
         ]}
-        before={{ court: 194, hearings: [] }}
       />
     )
     const hearings = within(

@@ -3,7 +3,7 @@ import { useTranslation } from "next-i18next"
 import {
   goesBySubIssues,
   OTHER_PART,
-  subIssueFrom
+  subIssueToFollow
 } from "../../functions/src/shared"
 import {
   DottedInternal,
@@ -14,10 +14,10 @@ import {
 import { timeZone } from "../db/events"
 import { issueOf } from "../getStarted/issues"
 import { maple } from "../links"
-import { hearingHref, issueHref, partHref } from "./address"
+import { issueHref, partHref } from "./address"
 import type { CatalogHearing, SubIssuePageProps } from "./catalog"
 import { FollowSubIssue } from "./FollowSubIssue"
-import { Beside, useHearingName } from "./HearingMenu"
+import { Beside } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
 import { Filed, Testify, Top } from "./HearingThreads"
 import { HowMade } from "./HowMade"
@@ -63,12 +63,13 @@ function HearingLinks({ hearings }: { hearings: CatalogHearing[] }) {
 /**
  * The page of a part of an issue that goes by sub-issues: the issue's page
  * (IssueCatalog.tsx) narrowed to the proposals sorted into it, what it
- * covers, and the button to follow it. Early in a session it can have none;
- * it says so, and points to what was heard on it last session.
+ * covers, and the button to follow it. Early in a session it can have none,
+ * and says so.
  *
  * The bills that fit no sub-issue, and those not sorted yet, have a page like
- * it with no button: following unrelated bills together would bring news
- * nobody asked for. Each of them can be followed on its own.
+ * it with no button, and so do the few parts that are no subject (`apart` in
+ * functions/src/shared/subIssues.ts): following unrelated bills together would
+ * bring news nobody asked for. Each of them can be followed on its own.
  */
 export function SubIssuePage({
   court,
@@ -79,23 +80,21 @@ export function SubIssuePage({
   proposals,
   voices,
   menu,
-  hearings,
-  before
+  hearings
 }: SubIssuePageProps) {
   const { t } = useTranslation("issues")
-  const nameOf = useHearingName()
   const title = usePartName()(issueKey, part, name)
   const over = sessionOver(court)
   const issueName = t(`catalog.issues.${issueKey}`)
   const count = proposals?.length ?? 0
   const session = sessionYears(court)
-  // The same part in another session or, where the issue goes by its hearings
-  // there, the hearing this one stands for.
+  // Some parts are bills with nothing in common but their kind, such as those
+  // about one named public employee.
+  const followed = part ? subIssueToFollow(part) : undefined
+  // The same part in another session, or the issue where it goes by hearings.
   const elsewhere = (other: number) =>
-    goesBySubIssues(other, issueKey)
+    goesBySubIssues(other)
       ? partHref(other, issueKey, part)
-      : part && subIssueFrom(part)
-      ? hearingHref(other, issueKey, part)
       : issueHref(other, issueKey)
   return (
     <PageColumn>
@@ -129,7 +128,7 @@ export function SubIssuePage({
               ? t("sub_issue.so_far", { count, session })
               : over
               ? t("sub_issue.empty_over", { session })
-              : t(part ? "sub_issue.empty" : "sub_issue.none")}
+              : t(followed ? "sub_issue.empty" : "sub_issue.none")}
           </Line>
           <SessionSwitch court={court} hrefOf={elsewhere} />
         </div>
@@ -140,21 +139,21 @@ export function SubIssuePage({
           {over
             ? t("hearing.your.over")
             : t(
-                !part
+                !followed
                   ? "sub_issue.your.each"
                   : count > 0
                   ? "sub_issue.your.body"
                   : "sub_issue.your.empty"
               )}
-          {part && name ? (
+          {followed ? (
             <FollowSubIssue
               ended={over}
               count={count}
               subIssue={{
                 court,
                 issueId: issueKey,
-                subIssueId: part,
-                name,
+                subIssueId: followed.id,
+                name: followed.name,
                 billIds: Array.from(
                   new Set((proposals ?? []).flatMap(p => p.numbers))
                 )
@@ -193,25 +192,6 @@ export function SubIssuePage({
               </SectionTitle>
               <Line>{t("sub_issue.hearings_lead")}</Line>
               <HearingLinks hearings={hearings} />
-            </Section>
-          )}
-          {before.hearings.length > 0 && (
-            <Section aria-labelledby="before-title" className="mt-4 mb-0">
-              <SectionTitle id="before-title">
-                {t("sub_issue.before", { session: sessionYears(before.court) })}
-              </SectionTitle>
-              <Line>{t("sub_issue.before_lead")}</Line>
-              <Filed>
-                {before.hearings.map(hearing => (
-                  <li key={hearing.id} className="mt-1">
-                    <DottedInternal
-                      href={hearingHref(before.court, issueKey, hearing.id)}
-                    >
-                      {nameOf(hearing.label, hearing.startsAt)}
-                    </DottedInternal>
-                  </li>
-                ))}
-              </Filed>
             </Section>
           )}
           <HowMade court={court} issueKey={issueKey} />

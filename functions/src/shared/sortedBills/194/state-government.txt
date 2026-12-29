@@ -1,0 +1,369 @@
+# Public records and open meetings
+H62 5246 An Act relative to extending certain COVID-19 measures adopted during the state of emergency
+H1214 5246 An Act to protect taxpayer confidentiality
+H1827 5246 An Act relative to police reports involving railroad fatalities
+S1106 5246 An Act relative to police reports involving railroad fatalities
+H3283 5246 An Act relative to the open meeting law
+H3290 5246 An Act relative to the executive session interview process
+H3299 5246 An Act to modernize participation in public meetings
+H3328 5246 An Act relative to virtual meetings of appointed statewide public bodies
+H3342 5246 An Act to modernize municipal meetings, town meetings, and local elections
+H3426 5246 An Act relative to the open meeting law
+H4831 5246 An Act to modernize participation in public meetings
+S2197 5246 An Act to modernize municipal meetings, town meetings, and local elections
+H3301 5246 An Act further regulating access to public records
+H3335 5246 An Act relating to public access to historical records
+S2102 5246 An Act relating to public access to historical records
+H3382 5246 An Act promoting governmental efficiency
+S2206 5246 An Act promoting governmental efficiency
+H5004 5246 An Act to improve access to public records
+H5469 5246 An Act promoting transparency and public access in state government
+S34 5246 An Act establishing the Massachusetts open data standard
+S2099 5246 An Act to provide sunlight to state government
+S2105 5246 An Act making records in the office of the Governor public
+S2210 5246 An Act extending the public records law to the Governor and the Legislature
+S2129 5246 An Act relative to remote access for public bodies and town meeting
+S2143 5246 An Act to permit enhanced public access to deliberations of public bodies and to permit improved efficiency of public bodies
+S2161 5246 An Act to update disability commission chair requirements
+S2195 5246 An Act relative to the executive session interview process
+S2205 5246 An Act updating the Open Meeting Law to support remote participation
+S2207 5246 An Act regarding information governance
+S3200 5246 An Act promoting transparency and public access in state government
+S3244 5246 An Act promoting transparency and public access in state government
+
+# Ethics, lobbying and audits
+H5 5456 An Act to improve oversight of state government
+H6 5456 An Act improving government accountability
+H7 5456 An Act improving the internal controls within state agencies
+H9 5456 An Act to improve transportation and environmental oversight
+H17 5456 An Act creating the Office of the Inspector General Recovery Fund
+H826 5456 An Act relative to candidates for public office reporting public assistance
+H2761 5456 An Act to relative to the revolving door between regulatory agencies and regulated industry
+H3294 5456 An Act relative to access to statements of financial interest
+H3314 5456 An Act relative to financial transparency
+H3319 5456 An Act relative to municipal lobbying
+H3354 5456 An Act relative to CPCS reimbursement
+H3386 5456 An Act relative to educational collaboratives
+S2193 5456 An Act relative to educational collaboratives
+S2103 5456 An Act clarifying lobbying law violations
+S2136 5456 An Act relative to convicted lobbyists and legislative agents
+S2209 5456 An Act protecting against discrimination in lobbying
+S2211 5456 An Act closing a loophole in lobbying law
+S2943 5456 An Act protecting against discrimination in lobbying
+S2109 5456 An Act to close travel loophole in the state conflict of interest law, and to provide for greater transparency and accountability regarding travel gifts
+S2220 5456 An Act to promote public payroll transparency
+
+# The Legislature
+H2868 1000047 An Act further regulating the compensation of members of the General Court
+H3387 1000047 An Act relative to expedited referrals by legislators
+H3892 1000047 An Act establishing offices of legislative research and fiscal analysis
+H5010 1000047 An Act to Reform and Regulate Legislative Stipends
+S2100 1000047 Resolve creating a special commission on additional regular compensation for certain members and annual expenses for members of general court
+S2101 1000047 An Act relative to joint committee operations
+S2130 1000047 An Act establishing a legislative fiscal office
+S2163 1000047 Resolve regarding revitalizing the right of free petition
+S2200 1000047 An Act limiting the impact of student loans to help staff succeed
+S2204 1000047 An Act promoting equality and respect in the legislature
+
+# State agencies and regulations
+H47 5307 An Act establishing an Office of Economic Empowerment
+H3425 5307 An Act establishing an Office of Economic Empowerment
+S2131 5307 An Act establishing an office of economic empowerment
+H66 5307 Proposal for a legislative amendment to the Constitution relative to oaths of office
+H69 5307 Proposal for a legislative amendment to the Constitution to define the succession plan for a vacancy in the office of Lieutenant Governor
+S10 5307 Proposal for a legislative amendment to the Constitution to define the succession plan for a vacancy in the office of Lieutenant Governor
+H260 5307 An Act to study the role of resettlement agencies in the successful integration of new arrivals in the Commonwealth
+S143 5307 An Act to study the role of resettlement agencies in the successful integration of new arrivals in the Commonwealth
+H1416 5307 An Act to advance health equity
+H1417 5307 An Act to advance health equity
+S901 5307 An Act to advance health equity
+H2584 5307 An Act to improve public safety and security
+H3329 5307 An Act relative to reimbursing traveling expenses of governor’s council members
+H3348 5307 An Act establishing the executive office of structural racism
+H3364 5307 An Act relative to online posting of CMRs
+H3378 5307 An Act to simplify the language used by state agencies
+H3384 5307 An Act relative to language access and inclusion
+S2125 5307 An Act relative to language access and inclusion
+S2622 5307 An Act relative to language access and inclusion
+H3891 5307 An Act enhancing legislative oversight of regulatory actions in Massachusetts
+H4025 5307 An Act relative to the organization of EOHHS
+H4351 5307 An Act establishing a Massachusetts Agency of Freedmen Affairs
+S2118 5307 An Act increasing government accessibility for persons who are blind or visually impaired
+S2124 5307 An Act relative to government efficiency
+
+# State boards and commissions
+H2313 5441 An Act relative to the Regional Commissions on the Status of Women
+S1464 5441 An Act relative to the Regional Commissions on the Status of Women
+H3351 5441 An Act promoting the civil rights and inclusion of American Muslims in the Commonwealth
+S2134 5441 An Act promoting the civil rights and inclusion of American Muslims in the commonwealth
+H3398 5441 An Act to promote diversity on public boards and commissions
+H3433 5441 An Act relative to the Massachusetts Commission on the Status of Women
+S2155 5441 An Act establishing a commission on the status of transgender people
+S2725 5441 An Act establishing a commission on the status of transgender people
+S2160 5441 An Act to ensure gender parity and racial and ethnic diversity on public boards and commissions
+S2164 5441 An Act relative to improving boards and commissions
+
+# State budget, borrowing and grants
+H38 1000048 An Act relative to treasury operations
+H3379 1000048 An Act relative to Treasury operations
+H1335 1000048 An Act relative to unclaimed property
+H3279 1000048 An Act allowing for fiscal resilience through strategic investment in stable digital financial assets
+H5255 1000048 An Act allowing for fiscal resilience through authorization of strategic investment in stable digital financial assets
+S2008 1000048 An Act allowing for fiscal resilience through strategic investment in stable digital financial assets
+H3311 1000048 An Act advancing equity for rural communities receiving state grants
+H4830 1000048 An Act advancing equity for rural communities receiving state grants
+H3316 1000048 An Act to promote budget transparency and the public’s right to know
+H3356 1000048 An Act relative to transparency for grant applications
+H3428 1000048 An Act enhancing the effectiveness of nonprofits’ core mission work through full cost funding
+S2203 1000048 An Act enhancing the effectiveness of nonprofits’ core mission work through full cost funding
+H4413 1000048 An Act providing for the terms of certain bonds to be issued by the Commonwealth
+H5519 1000048 An Act providing for the terms of certain bonds to be issued by the Commonwealth
+H5568 1000048 An Act providing for the terms of certain bonds for transportation purposes to be issued by the Commonwealth
+S183 1000048 An Act establishing the Community Non-Profit Investment and Grant Program
+S1967 1000048 An Act relative to a bitcoin strategic reserve
+S1997 1000048 Resolve to establish a commission to report on the moral budget
+S2119 1000048 An Act providing for transparency and geographic equity in all state grant funding
+S2221 1000048 An Act relative to zero-based budgeting and budget transparency
+
+# Government purchasing
+H12 5286 An Act updating Chapter 30B
+H13 5286 An Act relative to snow hauling and removal
+H648 5286 An Act relative to school operational efficiency
+H3286 5286 An Act requiring municipalities to place insurance out to bid
+H3289 5286 An Act relative to the enhanced disposition of surplus motor vehicles owned by the commonwealth or authorities established by the state
+H3322 5286 An Act relative to regulation of privatization contracts
+H3336 5286 An Act relative to MWRA employees
+H3340 5286 An Act relative to minority participation goals in exclusive contracts
+H3341 5286 An Act relative to supplier diversity recertification
+H3355 5286 An Act relative to prohibiting discrimination in public accommodations
+H3360 5286 An Act relating to fair pay and safe workplaces
+H3363 5286 An Act relative to cyber procurement projects
+H3367 5286 An Act to procure public products or services from Massachusetts or the United States
+H3374 5286 An Act relative to Chapter 30B procurement through RFPs and cooperative contracts
+H3380 5286 An Act to strengthen the taxpayer protection act
+S2104 5286 An Act to strengthen the taxpayer protection act
+H3391 5286 An Act relative to government surplus supply
+H3399 5286 An Act to promote Massachusetts manufacturers
+H3424 5286 An Act to enhance cooperative purchasing opportunities for cities and towns
+S2219 5286 An Act to enhance cooperative purchasing opportunities for cities and towns
+H3434 5286 An Act relative to the uniform procurement act
+H3436 5286 An Act relative to chapter 30B procurement parity
+H3442 5286 An Act relative to transparency and accountability in procurement
+S2178 5286 An Act relative to transparency and accountability in procurement
+H4157 5286 An Act further regulating procurements by the city of Cambridge
+S2137 5286 An Act to reduce the cost of government and create new jobs
+S2150 5286 An Act providing for software licensing fairness
+S2165 5286 An Act relative to Chapter 30B procurement
+S2168 5286 An Act relative to protecting the taxpayers of the Commonwealth
+S2172 5286 An Act modernizing municipal procurement
+S2175 5286 An Act relative to equity in public contracting in honor of Bruce C. Bolling
+
+# Public construction
+H1103 5176 An Act relative to default insurance programs for certain public construction projects
+H3300 5176 An Act relative to bidding for public construction contracts
+H3333 5176 An Act relative to the definition of fraud in public construction bid laws
+S2180 5176 An Act relative to the definition of fraud in public construction bid laws
+H3334 5176 An Act relative to timely public payments for work not included in original construction contracts
+S2186 5176 An Act relative to timely public payments for work not included in original construction contracts
+H3347 5176 An Act relative to the fair participation of minority and women-owned businesses on public construction projects
+H3350 5176 An Act relative to Commonwealth building projects
+S2202 5176 An Act relative to commonwealth building projects
+H3361 5176 An Act relative to timely decisions by awarding authorities
+H3370 5176 An Act relative to fairness in public contracting
+S2194 5176 An Act relative to fairness in public contracting
+H3371 5176 An Act relative to public construction certification
+S2199 5176 An Act relative to public construction certification
+H3372 5176 An Act relative to the submission of design-build proposals
+H3385 5176 An Act further defining fraud in public construction contracts
+H3401 5176 An Act state funded contruction work
+H3411 5176 An Act to promote American manufacturing
+S2167 5176 An Act to promote American manufacturing
+H3656 5176 An Act to assure safety, efficiency and accountability in transportation projects through public inspections
+S2122 5176 An Act relative to increasing transparency in public construction
+S2181 5176 An Act to promote safety, efficiency and accountability in transportation projects through public inspections
+S2190 5176 An Act establishing a special commission to study the feasibility of incorporating conductive concrete in future public works projects
+S2192 5176 An Act relative to competition for specification of alternative types of culvert pipes
+S2198 5176 An Act relative to the submission of design build proposals
+S2222 5176 An Act providing for alternative delivery of infrastructure projects
+
+# State land and property
+H3287 5128 An Act to form a special commission to conduct an audit on all abandoned state properties and determine the feasibility of repurposing them into drug addiction treatment facilities
+H3295 5128 An Act relative to a license for the use of certain state land by the town of Southwick
+H3308 5128 An Act authorizing the reorientation of the parcel of land occupied by Riverside Boat Club of Cambridge
+H3309 5128 An Act facilitating access to justice in the city of Cambridge
+H3312 5128 An Act authorizing the Massachusetts Department of Transportation to convey a certain parcel of land in the town of Stoneham
+H4643 5128 An Act authorizing the Massachusetts Department of Transportation to convey a certain parcel of land in the town of Stoneham
+H3324 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to dispose of certain parcels of land in the city of Brockton
+H4296 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to dispose of certain parcels of land in the city of Brockton
+H4768 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to convey certain parcels of land in the city of Brockton
+S2970 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to convey certain parcels of land in the city of Brockton
+H3346 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to dispose of certain parcels of land in the town of Bolton
+H5440 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to convey certain parcels of land to the town of Bolton, the town of Lancaster or a municipal utility serving the town of Bolton or the town of Lancaster
+H3352 5128 An Act relative to a certain parcel of land in the town of Norton
+H4660 5128 An Act relative to a certain parcel of land in the town of Norton
+H5561 5128 An Act authorizing the commissioner of capital asset management and maintenance to transfer certain parcels of land in the town of Norton
+H3408 5128 An Act authorizing the commissioner of Capital Asset Management and Maintenance to convey a certain parcel of land in the town of Tewksbury
+H4823 5128 An Act authorizing the commissioner of Capital Asset Management and Maintenance to convey a certain parcel of land in the town of Tewksbury
+H3413 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to convey Lampson Brook Farm in Belchertown to the Nipmuc People and the Historic Jepson Farmstead Parcel to the New England Small Farm Institute
+H3418 5128 An Act authorizing the division of capital asset management and maintenance to convey certain parcels of land to the city of Framingham
+H3420 5128 An Act releasing certain land use restrictions held by the commonwealth in the city of Revere
+H5190 5128 An Act releasing certain land use restrictions held by the commonwealth in the city of Revere
+H5552 5128 An Act releasing certain land use restrictions held by the commonwealth in the city of Revere
+H3431 5128 An Act authorizing the release of a certain sewer easement in the town of Norfolk
+H3435 5128 An Act authorizing the commissioner of Capital Asset Management and Maintenance to grant certain easements to the town of Bourne
+H4364 5128 An Act authorizing the commissioner of capital asset management and maintenance to grant certain easements to the town of Bourne
+H4071 5128 An Act relative to authorizing the conveyance of certain parcels of land in the city of Fall River
+H4973 5128 An Act relative to authorizing the conveyance of certain parcels of land in the city of Fall River
+H5473 5128 An Act relative to authorizing the conveyance of certain parcels of land in the city of Fall River
+H4183 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to grant easements in certain parcels of land to the city of Lowell
+H4772 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to grant easements in certain parcels of land to the city of Lowell.
+H4368 5128 An Act authorizing the division of capital asset management and maintenance to release a certain sewer line easement in the West Roxbury section of the city of Boston
+H5304 5128 An Act authorizing the division of capital asset management and maintenance to release a certain sewer line easement in the West Roxbury section of the city of Boston
+H4483 5128 An Act authorizing the release or exclusion of certain land from conservation restrictions in the town of Deerfield
+H5614 5128 An Act authorizing the release or exclusion of certain land from conservation restrictions in the town of Deerfield
+H4765 5128 An Act relative to the release or amendment of certain use restrictions for the Foxborough State Hospital.
+H4766 5128 An Act authorizing the commonwealth to dispose of certain parcels of land in the town of Upton acquired for conservation and recreation purposes.
+H4797 5128 An Act validating a conveyance of land and authorizing the recording of a confirmatory deed in the city of Marlborough
+H5191 5128 An Act validating a conveyance of land and authorizing the recording of a confirmatory deed in the city of Marlborough
+H5615 5128 An Act validating a conveyance of land and authorizing the recording of a confirmatory deed in the city of Marlborough
+H5315 5128 An Act relative to the Veterans Memorial Rink located in the city of Waltham
+H5567 5128 DCR Skating Rink Leases
+H5363 5128 An Act modernizing the lease authorization for East Mountain State Forest
+H5379 5128 An Act relating to the transfer of interest in land in West Brookfield
+H5592 5128 An Act relative to the Pilgrim Memorial Park in Plymouth
+H5636 5128 An Act authorizing the division of capital asset management and maintenance to enter into a lease with the town of Plymouth for purposes of maintaining the Pilgrim Memorial state park in the town of Plymouth.
+H5662 5128 An Act relative to the Pilgrim Memorial Park in Plymouth
+S3187 5128 An Act relative to the Pilgrim Memorial Park in Plymouth
+S3235 5128 An Act relative to the Pilgrim Memorial Park in Plymouth
+H5664 5128 An Act relative to the release or amendment of certain use restrictions for certain property in the city of Malden
+S2108 5128 An Act providing for equal access to certain roadways under the jurisdiction of the department of conservation and recreation
+S2879 5128 An Act providing for equal access to certain roadways under the jurisdiction of the department of conservation and recreation
+S2111 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to convey an easement across certain property in the Dorchester section of the city of Boston to the Boston Gas Company
+S2126 5128 An Act authorizing the reorientation and further lease of a parcel of land occupied by Riverside Boat Club of Cambridge
+S2966 5128 An Act authorizing the reorientation and further lease of a parcel of land occupied by Riverside Boat Club of Cambridge
+S2128 5128 An Act authorizing the commissioner of capital asset management and maintenance to convey certain land in the town of Brookfield
+S2958 5128 An Act authorizing the commissioner of capital asset management and maintenance to convey certain land in the town of Brookfield
+S2135 5128 An Act providing for the disposition of certain property in the town of Upton
+S2576 5128 An Act authorizing the commonwealth to dispose of certain parcels of land in the town of Upton acquired for conservation and recreation purposes
+S2141 5128 An Act relative to amending certain use restrictions for the Foxborough State Hospital
+S2213 5128 An Act relative to a transfer of a certain parcel of land in Hyde Park
+S2217 5128 An Act improving the usage of state property
+H5633 5128 An Act authorizing the division of capital asset management and maintenance to grant permanent easements over certain land in the town of Milton for highway purposes
+S2657 5128 An Act authorizing the Commonwealth of Massachusetts, acting by and through its Division of Capital Asset Management and Maintenance, to grant permanent easements over certain land in the town of Milton for highway purposes
+S2968 5128 An Act authorizing the Commonwealth of Massachusetts, acting by and through its Division of Capital Asset Management and Maintenance, to grant permanent easements over certain land in the town of Milton for highway purposes
+S2922 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to grant easements to NSTAR electric company d/b/a Eversource Energy in return for NSTAR releasing or modifying easements for the benefit of the Commonwealth
+S3180 5128 An Act authorizing the Division of Capital Asset Management and Maintenance to grant easements to NSTAR electric company d/b/a Eversource Energy in return for NSTAR releasing or modifying easements for the benefit of the Commonwealth
+S3061 5128 An Act relative to a certain property in the city of Lowell
+S3253 5128 An Act relative to a certain property in the city of Lowell
+H5637 5128 An Act authorizing the department of fish and game to convey easements over certain parcels of land in the town of Bourne. Whereas, The deferred operation of this act would tend to defeat its purpose, which is to establish forthwith, authorization for the department of fish and game to convey easements over certain parcels of land in the town of Bourne, therefore it is hereby declared to be an emergency law, necessary for the immediate preservation of the public convenience.
+S3189 5128 An Act authorizing the Massachusetts Department of Fish and Game to convey easements over certain parcels of land
+S3236 5128 An Act authorizing the Massachusetts Department of Fish and Game to convey easements over certain parcels of land
+S3248 5128 An Act relative to a certain parcel of land in the city of Lowell
+S3254 5128 An Act relative to the Pilgrim Memorial Park in Plymouth
+
+# Holidays and awareness days
+H3288 5208 An Act designating the month of October as adopt a shelter dog month
+H3292 5208 An Act establishing Indigenous Peoples Day
+H3419 5208 An Act establishing Indigenous Peoples day
+H3298 5208 An Act relative to Machado-Joseph Disease Awareness Day
+H3304 5208 An Act relative to making Election Day a state holiday
+H3305 5208 An Act designating June 7 as Tourette Syndrome awareness day
+S2152 5208 An Act designating June 7 as Tourette Syndrome Awareness Day
+H3306 5208 An Act establishing the fourth Thursday in march as Tuskegee Airmen Commemoration Day
+S2153 5208 An Act establishing the fourth Thursday in March as Tuskegee Airmen Commemoration Day
+H3326 5208 An Act designating Diwali Day as a state holiday
+H3430 5208 An Act designating Diwali Day as a state holiday
+S2184 5208 An Act designating Diwali Day as a state holiday
+H3338 5208 An Act proclaiming April 25th of each year to be Parental Alienation Awareness Day
+H3343 5208 An Act making October 25th Dwarfism awareness day in the Commonwealth
+H3344 5208 An Act making election day a legal holiday for state and municipal employees
+H3358 5208 An Act establishing building trades recovery week
+S2110 5208 An Act establishing Building Trades Recovery Week
+H3366 5208 An Act designating April 5 as Okur-Chung Neurodevelopmental Syndrome Awareness Day
+H3381 5208 An Act establishing Getting to Zero Week
+H3388 5208 An Act designating veterans suicide awareness and remembrance day
+S2189 5208 An Act designating veterans suicide awareness and remembrance day
+H3392 5208 An Act designating September as PCOS awareness month
+S2173 5208 An Act designating September as PCOS awareness month
+H3394 5208 An Act providing for the observance of election worker appreciation day
+H3403 5208 An Act establishing a holiday known as "John F. Kennedy Day" to promote civic engagement and voter participation in the Commonwealth
+H3405 5208 An Act establishing permanent standard time within the Commonwealth to promote sleep and health
+H3412 5208 An Act relative to LGBTQ+ Veterans Day
+H3417 5208 An Act designating Domestic Workers' Rights Day
+H3427 5208 An Act designating Fred Korematsu Day of Civil Liberties and the Constitution
+H4625 5208 An Act establishing Lobular Breast Cancer Awareness Day
+S2666 5208 An Act establishing Lobular Breast Cancer Awareness Day
+H4688 5208 An Act making August 10th Agent Orange Awareness Day in Massachusetts
+H5028 5208 An Act making August 10th Agent Orange Awareness Day in Massachusetts
+H4737 5208 An Act relative to veterinary youth day
+S1838 5208 An Act designating January as Peace Officer History Month
+S2113 5208 An Act establishing an Indigenous Peoples Day
+S2132 5208 An Act designating January 30 of each year as Fred Korematsu Day of Civil Liberties and the Constitution in Massachusetts
+S2144 5208 An Act making October 25th Dwarfism Awareness Day in the Commonwealth
+S2145 5208 An Act designating October 15 as Pregnancy and Infant Loss Awareness Day
+S2147 5208 An Act to establish a November holiday honoring President John F. Kennedy, to promote increased voter participation and civic engagement
+S2154 5208 An Act relative to drowsy driving awareness
+S2157 5208 An Act relative to Massachusetts time zones and sunshine protection
+S2182 5208 An Act establishing May as native plant month
+S2188 5208 An Act establishing the annual observance of September 11th Remembrance Day
+S2208 5208 An Act establishing Election Day as a holiday and providing paid voting leave
+S2212 5208 An Act designating the first Wednesday in May as State Parks Day
+S2227 5208 An Act establishing 413 Day
+
+# State symbols and memorials
+H3285 1000049 An Act establishing the official marine flora of the Commonwealth
+S2121 1000049 An Act establishing the official marine flora of the Commonwealth
+H3315 1000049 An Act directing the superintendent of state office buildings to install a permanent memorial in the Massachusetts State House in honor of Mercy Otis Warren
+H3320 1000049 An Act designating the Black Swallowtail as the Commonwealth of Massachusetts official butterfly in honor of William P. Callahan III
+H3327 1000049 An Act relative to designating a certain structure on the state house grounds as the Ranger Joanne Croken guard house
+H3345 1000049 An Act designating Blanding's turtle as the official turtle of the Commonwealth
+H3373 1000049 An Act relative to the official frog of the Commonwealth
+H3383 1000049 An Act designating the song “Roadrunner” as the official rock song of the Commonwealth
+S2218 1000049 An Act designating the song “Roadrunner” as the official rock song of the Commonwealth
+H3396 1000049 An Act designating the official seasoning of the Commonwealth
+H3397 1000049 An Act establishing the official salamander of the Commonwealth
+S2151 1000049 An Act establishing the official salamander of the Commonwealth
+H3404 1000049 An Act naming the Eastern Brook Trout as the official freshwater fish of the Commonwealth
+H3407 1000049 An Act designating the official jazz song of the Commonwealth
+H3409 1000049 An Act establishing the official ice cream flavor of the Commonwealth
+H3421 1000049 Resolve providing for the creation of a commemorative memorial portrait in the Massachusetts State House in honor of State Representative Doris Bunte
+S2176 1000049 Resolve providing for the creation of a commemorative memorial portrait in the Massachusetts State House in honor of State Representative Doris Bunte
+H3438 1000049 An Act establishing the official sedimentary structure of the Commonwealth
+S2115 1000049 An Act establishing the official sedimentary structure of the Commonwealth
+H5088 1000049 An Act designating asparagus as the official vegetable of the Commonwealth
+S3073 1000049 An Act designating asparagus as the official vegetable of the Commonwealth
+H5335 1000049 An Act establishing the official crustacean of the Commonwealth
+S57 1000049 An Act establishing the official marine invertebrate of the Commonwealth
+S1934 1000049 An Act relative to funding of the Massachusetts State House police memorial
+S2162 1000049 An Act providing for the creation of a Massachusetts COVID-19 Memorial
+S2170 1000049 An Act updating the flag of the Commonwealth
+S2214 1000049 An Act establishing the official tugboat of the Commonwealth
+S2215 1000049 An Act establishing the official barrier boat of the Commonwealth
+S2499 1000049 An Act relative to erecting a plaque to commemorate the service members from Massachusetts who were awarded the Congressional Medal of Honor for Heroic Services during the Global War on Terror
+S2548 1000049 An Act designating bar pizza as the official pizza of the Commonwealth
+
+# Messages to Congress and the U.S. Constitution
+H1986 5469 Resolutions providing for the ratification of the child labor amendment to the Constitution of the United States of America
+H3416 5469 Resolutions urging Congress to pass legislation establishing a national infrastructure bank
+H3827 5469 Resolutions urging the Congress of the United States to update the Drug Addiction Treatment Act of 2000 and remove excessive training requirements mandated for obtaining a waiver to prescribe buprenorphine
+H3828 5469 Resolutions memorializing the Congress of the United States to declare the city of Quincy as the most patriotic city in America
+H3842 5469 Resolutions for a United States constitutional amendment and a limited amendment proposing convention
+S2463 5469 Resolutions for a United States Constitutional Amendment and a limited amendment proposing convention
+H3843 5469 Resolutions for an application to Congress for an amendment overturning Citizens United
+H3844 5469 Resolutions proclaiming that the Commonwealth of Massachusetts supports admitting Washington, D.C. into the Union as a state of the United States of America
+S2472 5469 Resolutions proclaiming that the Commonwealth of Massachusetts supports admitting Washington, D.C. into the Union as a state of the United States of America
+H3845 5469 Resolutions ratifying the proposed amendment to the Constitution of the United States for federal regulation of child labor
+H3846 5469 An Act in furtherance of the Citizens Commission concerning a Constitutional Amendment to secure government of the people
+S2464 5469 An Act in furtherance of the Citizens Commission concerning a Constitutional Amendment to secure government of the people
+H3851 5469 Resolutions condemning political oppression and encouraging free and fair elections in Cambodia
+H3888 5469 Resolutions calling on Article V of the United States Constitution for the convening of a convention of the states
+H4479 5469 An Act to rescind all previous calls for a federal constitutional convention
+H4692 5469 Resolutions rescinding previous Article V Convention applications
+S2684 5469 Resolutions rescinding previous Article V convention applications
+S521 5469 Resolve support ratification of Federal Child Labor Constitutional Amendment
+S1649 5469 Resolutions to embrace the Treaty on the Prohibition of Nuclear Weapons and move the US back from the brink of nuclear war
+S3247 5469 Resolutions to call on the congressional delegation to support the treaty on the prohibition of nuclear weapons
+S2457 5469 Resolutions enhancing global governance via a strengthened and revised United Nations Charter
+S2474 5469 Resolve memorializing the Massachusetts Delegation, and the United States Congress, on the need for, and support of Syrian War Crimes Procedures
+S2475 5469 Resolve for memorializing the Massachusetts Delegation, and the United States Congress, on the need for general support of NATO, and public education, regarding this subject
+S2476 5469 Resolve for memorializing the Massachusetts Delegation, and the United States Congress, on the need for official, and general support of a Federal ERA, and public education, regarding this subject

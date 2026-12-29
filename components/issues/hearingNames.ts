@@ -1,4 +1,6 @@
-import { subIssueFrom } from "../../functions/src/shared"
+import { plainName } from "../../functions/src/shared"
+
+export { plainName }
 
 /**
  * How a hearing is named for a reader, and which of the committees' names
@@ -9,9 +11,9 @@ import { subIssueFrom } from "../../functions/src/shared"
  * the committee's name over again. Those are kept as the committee wrote
  * them, but the menu of an issue's hearings puts them after the hearings a
  * reader can choose by subject. Others name a subject in the committee's
- * shorthand ("EOHLC, Misc"). Where the standing list of sub-issues was drawn
- * from a hearing (functions/src/shared/subIssues.ts), its plain name for it
- * comes first, and the committee's title second.
+ * shorthand ("EOHLC, Misc"). Where MAPLE has a plain name for a hearing
+ * (functions/src/shared/hearingNames.ts) it comes first, and the committee's
+ * title second.
  */
 
 /** Words that say when or how a bill was filed or grouped, not what it is
@@ -64,12 +66,6 @@ export const shortName = (label: string) => {
 export const isBlank = (label: string) =>
   /^(bill no\.?|bills?|hearing|public hearing)?$/i.test(label.trim())
 
-/** The plain name the standing list of sub-issues has for a hearing: that of
- * the sub-issue that stands for it. Null for a hearing none does, as those of
- * an issue whose bills are sorted one by one. */
-export const plainName = (hearingId: number) =>
-  subIssueFrom(hearingId)?.name ?? null
-
 /** As much of a hearing's title as the Legislature's record keeps. A longer
  * one is cut there, wherever that falls: "... Health Equity, and Childre". */
 const TITLE_LENGTH = 100
@@ -97,10 +93,9 @@ const sameWords = (a: string, b: string) => {
  * the same one: `name` to show first, and `title` to show second, with the
  * hearing's date.
  *
- * The name is the plain name where the list of sub-issues has one, and the
- * title is then the committee's own, as written; it is null where the
- * committee gave none or it says the same as the name. Where the list has no
- * plain name the committee's title is the name, in its short form, and null
+ * The name is the plain name where MAPLE has one, and the title is then the
+ * committee's own, as written; it is null where the committee gave none or it
+ * says the same as the name. Where MAPLE has no plain name the committee's title is the name, in its short form, and null
  * where the committee gave none: each page has its own words for that.
  */
 export function namesOfHearing(hearing: {

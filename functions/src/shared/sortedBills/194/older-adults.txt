@@ -1,0 +1,128 @@
+# Home care
+H762 5154 An Act relative to home care services
+H5612 5154 An Act relative to home care services
+H780 5154 An Act establishing the hospital to home partnership program
+H4432 5154 An Act establishing the hospital to home partnership program
+H781 5154 An Act establishing the program of all-inclusive care for the elderly
+H4804 5154 An Act establishing the program of all-inclusive care for the elderly
+S477 5154 An Act establishing the program of all-inclusive care for the elderly
+S2825 5154 An Act establishing the program of all-inclusive care for the elderly.
+H783 5154 An Act relative to Massachusetts home care eligibility
+H4305 5154 An Act relative to Massachusetts home care eligibility
+S472 5154 An Act relative to Massachusetts home care eligibility
+H789 5154 An Act to improve Massachusetts home care
+H792 5154 An Act establishing a special commission on a statewide long-term services and supports benefit program
+H4306 5154 An Act to improve Massachusetts home care
+H4559 5154 An Act establishing a special commission on a statewide long-term services and supports benefit program
+H4706 5154 An Act to improve Massachusetts home care
+S470 5154 An Act to improve Massachusetts home care
+S476 5154 An Act establishing a special commission on a statewide long-term services and supports benefit program
+S2555 5154 An Act to improve Massachusetts home care.
+S2645 5154 An Act establishing a special commission on a statewide long-term services and supports benefit program
+S3170 5154 An Act to improve Massachusetts home care
+S3183 5154 An Act to improve Massachusetts home care
+H5627 5154 An Act to improve Massachusetts home care
+S465 5154 An Act supporting individuals suffering with amyotrophic lateral sclerosis and their families
+S495 5154 An Act to codify the Hospital to Home Partnership Program
+S2607 5154 An Act establishing the hospital to home partnership program
+S1614 5154 An Act ensuring home care patient safety
+
+# Nursing homes
+H759 5355 An Act improving oversight in long-term care facilities
+H761 5355 An Act to strengthen the long-term care workforce and capital trust fund
+S493 5355 An Act to strengthen the long-term care workforce and capital trust fund
+H768 5355 An Act relative to certified medical directors at skilled nursing facilities
+H773 5355 An Act relative to transparent name changes in nursing facilities
+H788 5355 An Act to ensure senior care organization quality and accountability
+S467 5355 An Act ensuring senior care organization quality and accountability
+H790 5355 An Act to support quality improvement in nursing homes
+H793 5355 An Act protecting the rights of older adults and people with disabilities
+S492 5355 An Act protecting the rights of older adults and people with disabilities
+H794 5355 An Act clarifying responsibility for policy and budgetary decision-making in nursing homes
+S496 5355 An Act clarifying responsibility for policy and budgetary decision-making in nursing homes
+H795 5355 An Act promoting infection prevention and privacy for residents of nursing homes
+S480 5355 An Act promoting infection prevention and privacy for residents of nursing homes
+H797 5355 An Act requiring the certification of medical directors in skilled nursing facilities
+S488 5355 An Act requiring the certification of medical directors in skilled nursing facilities
+H798 5355 An Act requiring dignity, privacy, and safety for residents in nursing homes and rest homes
+H1381 5355 An Act relative to stabilizing the Commonwealth’s nursing facilities
+H1388 5355 An Act extend nursing home resident overnights with their family from 10 to 14
+H1409 5355 An Act relative to MassHealth
+H2216 5355 An Act relative to the administration of anti-psychotic or other psychotropic substances to nursing home residents
+S1420 5355 An Act relative to the administration of anti-psychotic or other psychotropic substances to nursing home residents
+H2381 5355 An Act relative to creating accessible CNA training
+H2498 5355 An Act to address conflicts of interest in the use of temporary nursing agencies at skilled nursing facilities
+S1539 5355 An Act to address conflicts of interest in the use of temporary nursing agencies at skilled nursing facilities
+H2540 5355 An Act relative to the community health initiative payment
+H2544 5355 An Act relative to nursing career pathways in long term care
+H5243 5355 An Act relative to medication administration in rest homes
+H5509 5355 An Act establishing a task force relative to medication administration in rest homes
+S3056 5355 An Act relative to medication administration in rest homes
+S3122 5355 An Act establishing a task force relative to medication administration in rest homes
+S479 5355 An Act to improve transparency and accountability for residents of long-term care
+S483 5355 An Act providing for certification of skilled nursing facility medical directors
+S484 5355 An Act relative to reserving beds in nursing homes during certain leaves of absence
+S485 5355 An Act to establish safe staffing levels at skilled nursing facilities
+S839 5355 An Act relative to funding for nursing home staffing
+S850 5355 An Act relative to nursing career pathways in long term care
+S1580 5355 An Act ensuring access to a resident representative in long-term care facilities
+S1623 5355 An Act relative to certified medication aides
+S2085 5355 An Act to improve long-term care staffing and dignity for caregivers
+
+# Assisted living and retirement communities
+H770 1000021 An Act clarifying the classification of assisted living residences
+H784 1000021 An Act relative to assisted living facility residences appeal of findings
+H791 1000021 An Act relative to assisted living and the frail elder waiver
+S474 1000021 An Act relative to assisted living and the frail elder waiver
+H2366 1000021 An Act instructing the Massachusetts Department of Public Health to study the feasibility of absorbing oversight of all “memory care” assisted living facilities and units in the Commonwealth
+H3104 1000021 An Act relative to the assisted living programs
+H5376 1000021 An Act relative to assisted living residences in the Commonwealth
+S3057 1000021 An Act relative to assisted living residences in the Commonwealth
+S469 1000021 An Act further regulating the Assisted Living Advisory Council
+S486 1000021 An Act to ensure resident safety within assisted living facilities
+S478 1000021 An Act relative to disclosing continuing care retirement community entrance fees
+S494 1000021 An Act relative to nursing home policies regarding notice of vacancy
+S2701 1000021 An Act to protect assisted living residents from unfair and deceptive billing practices
+
+# Elder abuse and financial exploitation
+H296 5186 An Act protecting vulnerable adults from financial exploitation
+H5300 5186 An Act protecting vulnerable adults from financial exploitation
+H756 5186 An Act increasing the penalties for unfair and deceptive actions perpetrated against persons with disabilities and senior citizens
+H4557 5186 An Act increasing the penalties for unfair and deceptive actions perpetrated against persons with disabilities and senior citizens
+H757 5186 An Act relative to mandatory reporting of elder abuse
+H772 5186 An Act establishing a commission to study the financial abuse of elders
+H4749 5186 An Act establishing a commission to study the financial abuse of elders
+H777 5186 An Act supporting seniors' financial stability
+H4303 5186 An Act supporting seniors' financial stability
+H786 5186 An Act protecting vulnerable elders from abuse
+S466 5186 An Act protecting vulnerable elders from abuse
+H1239 5186 An Act protecting vulnerable adults from financial exploitation
+H1728 5186 An Act relative to penalties for crimes against seniors
+S471 5186 An Act supporting seniors’ financial stability
+S490 5186 An Act relative to family visitation with a vulnerable adult
+
+# Senior centers, dementia and aging services
+H765 5120 An Act relative to councils on aging
+H4301 5120 An Act relative to councils on aging
+S487 5120 An Act relative to councils on aging
+H769 5120 An Act to improve care and prepare for the new era of Alzheimer’s and dementia
+H4302 5120 An Act to improve care and prepare for the new era of Alzheimer’s and dementia
+H5613 5120 An Act to improve care and prepare for the new era of Alzheimer’s and dementia
+H5621 5120 An Act to improve care and prepare for the new era of Alzheimer’s and dementia
+S468 5120 An Act to improve care and prepare for the new era of Alzheimer’s and dementia
+S2554 5120 An Act to improve care and prepare for the new era of Alzheimer’s and dementia
+H771 5120 An Act relative to intergenerational community engagement
+H775 5120 An Act establishing a commission on aging disabled adults
+H4558 5120 An Act establishing a commission on aging disabled adults
+H776 5120 An Act relative to LGBT and HIV-positive seniors in the Commonwealth
+H778 5120 An Act relative to the LGBTQ aging commission
+H4304 5120 An Act relative to the LGBTQ aging commission
+H796 5120 An Act to establish the office of older adult advocate
+S481 5120 An Act to establish the Office of Older Adult Advocate
+H2398 5120 An Act to strengthen our public health infrastructure to address Alzheimer’s and all dementia
+H4039 5120 An Act relative to universal breakfast and lunch at senior centers
+S473 5120 An Act relative to the commission on LGBTQ aging
+S2711 5120 An Act relative to the commission on LGBTQ aging
+S489 5120 An Act establishing a statewide volunteer program to assist seniors
+S1594 5120 An Act to protect patients with Alzheimer's, dementia, and other psychiatric illnesses
+S1600 5120 An Act relative to the safety of Autistic and Alzheimer's individuals

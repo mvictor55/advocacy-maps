@@ -1,4 +1,4 @@
-import { goesBySubIssues, ISSUE_COMMITTEES } from "./subIssues"
+import { ISSUE_COMMITTEES } from "./subIssues"
 
 /** The homepage's six topics, by key (components/homepage/TopicChips.tsx). */
 export type IssueTopic =
@@ -28,14 +28,12 @@ export type Issue = {
   /** The codes of the committees that hear the issue's bills, as the
    * Legislature writes them. */
   committees: readonly string[]
-  /** Hearings other committees held on the issue, by the Legislature's
-   * number for each. An issue whose bills are sorted one by one has
-   * whatever bills are sorted there, whichever committee heard them (homeOf in
-   * subIssues.ts), and lists only a hearing wholly on it that no issue's
-   * committee held, so that the hearing's own page names the issue. */
+  /** Hearings wholly on the issue that no issue's committee held, such as
+   * those on ballot questions, by the Legislature's number for each. The
+   * issue lists them, so that the hearing's own page names it. */
   also?: readonly number[]
-  /** Hearings on a neighboring subject, which its page links to and does not
-   * list. */
+  /** Parts of other issues on a neighboring subject, by number
+   * (subIssueList.ts), which its page links to. */
   seeAlso?: readonly number[]
 }
 
@@ -44,9 +42,8 @@ export type Issue = {
  *
  * Which committee is which issue is a matter of reading the committee's name,
  * and the names of the issues are plain words for those. The hearings under
- * "also" are an editorial pick: hearings another committee held whose own
- * title names the issue (the Judiciary committee's hearing on emerging
- * technology, or the hearing on ballot questions about taxes). They were
+ * "also" are an editorial pick: hearings of no issue's committee whose own
+ * title names the issue (the hearing on ballot questions about taxes). They were
  * read from the hearings of the 2025-2026 session and need reading again for
  * each new one, as do the committees' codes if the Legislature renames a
  * committee (as it did Elder Affairs, now Aging and Independence).
@@ -57,7 +54,6 @@ export const ISSUES = [
     key: "housing",
     topic: "housing",
     committees: ISSUE_COMMITTEES.housing,
-    // The two on ballot questions about housing.
     also: [5598, 5597],
     // Zoning for every kind of land, home insurance, and real estate agents.
     seeAlso: [5291, 5372, 5282]
@@ -66,7 +62,8 @@ export const ISSUES = [
     key: "transportation",
     topic: "housing",
     committees: ISSUE_COMMITTEES.transportation,
-    also: [5175, 5427, 5187, 5436, 5416]
+    // Electric vehicles, car and gas taxes, auto insurance, buying a car.
+    seeAlso: [5175, 5427, 5187, 5416]
   },
   { key: "arts", topic: "housing", committees: ISSUE_COMMITTEES.arts },
   // Healthcare & Human Services
@@ -74,19 +71,22 @@ export const ISSUES = [
     key: "public-health",
     topic: "health",
     committees: ISSUE_COMMITTEES["public-health"],
-    also: [5299, 5147, 5357, 5478, 5165]
+    // Health in schools, and cannabis safety.
+    seeAlso: [5299, 5165]
   },
   {
     key: "health-costs",
     topic: "health",
     committees: ISSUE_COMMITTEES["health-costs"],
-    also: [5146, 5213, 5283, 5402, 5392, 5374, 5417, 5439]
+    // What health insurance costs and covers.
+    seeAlso: [5146, 5402, 5213, 5283]
   },
   {
     key: "mental-health",
     topic: "health",
     committees: ISSUE_COMMITTEES["mental-health"],
-    also: [5352]
+    // Insurance for it.
+    seeAlso: [5352]
   },
   {
     key: "older-adults",
@@ -105,20 +105,24 @@ export const ISSUES = [
     key: "families",
     topic: "education",
     committees: ISSUE_COMMITTEES.families,
-    also: [5369]
+    // Tax credits for families.
+    seeAlso: [5369]
   },
   // Climate, Energy & Environment
   {
     key: "energy",
     topic: "climate",
     committees: ISSUE_COMMITTEES.energy,
-    also: [5344]
+    // Climate change and flooding.
+    seeAlso: [5344]
   },
   {
     key: "environment",
     topic: "climate",
     committees: ISSUE_COMMITTEES.environment,
-    also: [5262, 5601]
+    also: [5601],
+    // Clean energy goals.
+    seeAlso: [5445]
   },
   { key: "farming", topic: "climate", committees: ISSUE_COMMITTEES.farming },
   // Government, Rights & Safety
@@ -167,7 +171,8 @@ export const ISSUES = [
     key: "technology",
     topic: "work",
     committees: ISSUE_COMMITTEES.technology,
-    also: [5281, 5395]
+    // Personal privacy, and unwanted sales calls.
+    seeAlso: [5281, 5395]
   },
   { key: "economy", topic: "work", committees: ISSUE_COMMITTEES.economy },
   { key: "consumers", topic: "work", committees: ISSUE_COMMITTEES.consumers },
@@ -206,7 +211,7 @@ export const issueOfCommittee = (code: string | null | undefined) =>
   null
 
 /** Whether an issue holds a hearing: its own committee held it, or the
- * issue lists it among the hearings other committees held on it. */
+ * issue lists it among those no issue's committee held. */
 export const issueHolds = (
   issue: Issue,
   hearing: { id: number; committeeCode: string | null }
@@ -215,23 +220,9 @@ export const issueHolds = (
     issue.committees.includes(hearing.committeeCode)) ||
   (issue.also ?? []).includes(hearing.id)
 
-/**
- * The issues that hold a hearing of a session, the one whose pages have it
- * first: where a bill heard there belongs, among several.
- *
- * An issue that goes by sub-issues lists the bills of the hearings under
- * "also", and leaves them to the issue of the committee that held each. So
- * that issue comes first, where there is one.
- */
-export const issuesHolding = (
-  court: number,
-  hearing: { id: number; committeeCode: string | null }
-): (typeof ISSUES)[number][] => {
-  const holding = ISSUES.filter(issue => issueHolds(issue, hearing))
-  const owner = issueOfCommittee(hearing.committeeCode)
-  const lists = (key: IssueKey) => key !== owner && goesBySubIssues(court, key)
-  return [
-    ...holding.filter(({ key }) => !lists(key)),
-    ...holding.filter(({ key }) => lists(key))
-  ]
-}
+/** The issues that hold a hearing. */
+export const issuesHolding = (hearing: {
+  id: number
+  committeeCode: string | null
+}): (typeof ISSUES)[number][] =>
+  ISSUES.filter(issue => issueHolds(issue, hearing))

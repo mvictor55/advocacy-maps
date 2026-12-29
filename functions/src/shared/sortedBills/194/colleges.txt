@@ -1,0 +1,136 @@
+# College tuition and financial aid
+H1422 5289 Resolve providing for the study and investigation relative to expanding the in-state higher education tuition and fee waiver program
+H1427 5289 An Act reducing the cost of attending college
+H4651 5289 An Act reducing the cost of attending college
+H1428 5289 An Act relative to tuition waivers for children raised by a grandparent or other relative
+S924 5289 An Act relative to tuition waivers for children raised by a grandparent or other relative
+S2592 5289 An Act relative to tuition waivers for children raised by a grandparent
+H1431 5289 An Act expanding access to higher education tuition and fee waivers for adopted foster children
+S918 5289 An Act expanding access to higher education tuition and fee waivers for adopted foster children
+H1436 5289 An Act relative to debt-free public higher education
+S929 5289 An Act relative to debt-free public higher education
+S2755 5289 An Act relative to debt-free public higher education
+H1442 5289 An Act relative to the expansion of the valedictorian tuition waiver program
+H1443 5289 An Act relative to higher education tuition and fee waivers for seniors
+H1450 5289 An Act relative to instate tuition
+H1453 5289 An Act establishing a fund to further educational opportunities for caregivers to adults with disabilities
+H1459 5289 An Act to modernize financial aid access
+S411 5289 An Act to modernize financial aid access
+H1460 5289 An Act relative to college tuition and admissions
+H1461 5289 An Act to support access to vocational schools
+S925 5289 An Act to support access to vocational schools
+S952 5289 An Act to support access to vocational schools
+H1463 5289 An Act relative to a tuition and fee freeze at all public colleges and universities
+H1465 5289 An Act relative to establishing a tuition free program for teachers and paraprofessionals
+H1467 5289 An Act to facilitate student financial assistance
+H4409 5289 An Act to facilitate student financial assistance
+S921 5289 An Act to facilitate student financial assistance
+S2533 5289 An Act to facilitate student financial assistance
+H3010 5289 An Act excluding the Segal Americorps Educational Award from taxable income
+S1963 5289 An Act excluding the Segal AmeriCorps Educational Award from taxable income
+H3228 5289 An Act relative to tuition tax credit
+S920 5289 An Act ensuring tuition equity at the Stockbridge School of Agriculture
+S931 5289 An Act to establish a master of library science assistance program
+S945 5289 An Act assisting low-income students success through work-study
+S2704 5289 An Act assisting low-income students success through work-study
+S946 5289 An Act creating a scholarship fund to increase the number of medical providers who are knowledgeable in autism
+S2045 5289 An Act establishing a college tuition tax deduction
+S2051 5289 An Act relative to the accessibility and affordability of trade school education
+
+# Student loans and debt
+H1421 1000027 An Act establishing the John F. Kennedy service scholarship program for student debt relief for peace corps, americorps, and commonwealth corps alumni
+H1438 1000027 An Act increasing awareness of public student loan forgiveness
+H1444 1000027 An Act relative to higher education financial literacy counseling
+H4652 1000027 An Act relative to higher education financial literacy counseling
+H1449 1000027 An Act ensuring students' access to academic transcripts
+H5026 1000027 An Act ensuring students' access to academic transcripts
+H3035 1000027 An Act to reduce graduate student loan debt
+S1981 1000027 An Act relative to graduate student loan deductions
+S1983 1000027 An Act promoting student loan repayment
+S2024 1000027 An Act encouraging employer student loan repayment
+S2025 1000027 An Act establishing the Massachusetts student relief and retention tax credit
+S2139 1000027 An Act relative to unpaid student loans
+
+# Admissions and college credit
+H1425 5148 An Act to advance fairness, integrity, and excellence in higher education admissions
+H1452 5148 An Act banning legacy preferences in higher education
+H4406 5148 An Act banning legacy and donor preferences in higher education
+S928 5148 An Act banning legacy preferences in higher education
+S943 5148 An Act to ban discriminatory admissions practices at higher education institutions
+S950 5148 An Act to advance fairness, integrity, and excellence in higher education admissions
+S2534 5148 An Act relative to equitable higher education admissions policies
+H1430 5148 An Act relative to college credits for AP courses
+H1432 5148 An Act relative to advanced placement examinations and college credit
+H1435 5148 An Act relative to advanced placement examinations
+H1441 5148 An Act relative to acceptance of AP scores for college credit
+H1455 5148 An Act relative to college in high school
+H4407 5148 An Act relative to college in high school
+S923 5148 An Act relative to college in high school
+S944 5148 An Act relative to advanced placement examinations
+S2536 5148 An Act relative to advanced placement examinations
+S2591 5148 An Act relative to college in high school
+H1433 5148 An Act creating documentation requirement standards to demonstrate a disability for a public institution of higher education in the commonwealth
+H1448 5148 An Act creating higher education opportunities for students with intellectual disabilities, autism spectrum disorders, and other developmental disabilities
+H1458 5148 An Act relative to admissions requirements to institutions of higher education
+S932 5148 An Act relative to admissions requirements to institutions of higher education
+H4544 5148 An Act relative to Hispanic-serving institutions
+S459 5148 An Act to expand dual enrollment for high school students in Gateway Cities
+S927 5148 An Act promoting educational awareness and opportunity
+
+# Campus life, health and safety
+H1437 1000028 An Act relative to transcript notations
+H1451 1000028 An Act protecting public higher education student information
+H4653 1000028 An Act protecting public higher education student information
+S947 1000028 An Act protecting public higher education student information
+H1462 1000028 An Act to support college students in recovery
+H4882 1000028 An Act to support college students in recovery
+S951 1000028 An Act to support college students in recovery
+H1466 1000028 An Act establishing the hunger free campus initiative
+H4408 1000028 An Act establishing the hunger free campus initiative
+H1930 1000028 An Act empowering student-athletes through NIL rights
+H4113 1000028 An Act relative to addressing higher education sexual misconduct
+S926 1000028 An Act protecting students abroad
+S2881 1000028 An Act protecting students abroad
+S939 1000028 An Act establishing the hunger-free campus initiative
+S2535 1000028 An Act establishing the hunger-free campus initiative
+S954 1000028 An Act relative to opioid overdose prevention in college housing
+S2068 1000028 An Act addressing hostile learning environments at higher education institutions
+S2756 1000028 An Act to support college students in recovery
+
+# College buildings, staff and finances
+H54 5183 An Act to build resilient infrastructure to generate higher-ed transformation
+H4693 5183 An Act to build resilient infrastructure to generate higher-ed transformation
+H4750 5183 An Act to build resilient infrastructure to generate higher-ed transformation
+H4769 5183 An Act to build resilient infrastructure to generate higher-ed transformation
+S2962 5183 An Act to build resilient infrastructure to generate higher-ed transformation
+S2993 5183 An Act to build resilient infrastructure to generate higher-ed transformation
+H1424 5183 An Act relative to higher education capital investment in gateway cities
+H1426 5183 An Act to provide green and healthy public colleges and universities and address their deferred maintenance needs
+H4463 5183 An Act to provide green and healthy public colleges and universities
+S949 5183 An Act to provide green and healthy public colleges and universities and address their deferred maintenance needs
+S2594 5183 An Act to provide green and healthy public colleges and universities
+H1429 5183 An Act promoting an adjunct bill of rights
+H1434 5183 An Act establishing the public higher education contingent faculty reform pilot program
+H3948 5183 An Act to establish comprehensive rights and career advancement for contingent faculty in public higher education
+H4881 5183 An Act relative to adjunct faculty in public higher education
+S930 5183 An Act to establish comprehensive rights and career advancement for contingent faculty in public higher education
+S934 5183 An Act establishing the public higher education faculty advancement pilot program
+S937 5183 An Act investing in public higher education
+S940 5183 An Act promoting an adjunct bill of rights
+S2880 5183 An Act relative to adjunct faculty in public higher education
+H1439 5183 An Act providing full student representation on the University of Massachusetts Board of Trustees
+H1440 5183 An Act relative to the Honorable George V. Kenneally, Jr
+H1445 5183 An Act relative to establishing institutional public private partnerships
+H1447 5183 An Act relative to the endowment match program
+H1454 5183 An Act to modernize the endowment match program for community colleges
+S919 5183 An Act to modernize the endowment match program for community colleges
+S935 5183 An Act protecting students and increasing accountability at Massachusetts colleges and universities
+S936 5183 An Act relative to the endowment match program
+S948 5183 An Act relative to the endowment match program
+S2702 5183 An Act relative to the endowment match program
+H1464 5183 An Act relative to the Reggie Lewis Track and Athletic Center
+H1468 5183 An Act designating the Senator Bill Owens Center at the University of Massachusetts Boston
+S941 5183 An Act designating the Senator Bill Owens Center at the University of Massachusetts Boston
+S933 5183 An Act relative to the rights of faculty members at the University of Massachusetts
+S2703 5183 An Act relative to the rights of faculty members at the University of Massachusetts
+S938 5183 An Act to require disclosure of conflicts of interests in academic institutions

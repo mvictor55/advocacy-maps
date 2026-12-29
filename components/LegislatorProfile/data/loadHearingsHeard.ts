@@ -17,7 +17,7 @@ export async function loadHearingsHeard(
     readHomes(court)
   ])
   const sorted = await Promise.all(
-    ISSUES.filter(issue => goesBySubIssues(court, issue.key)).map(
+    ISSUES.filter(issue => goesBySubIssues(court)).map(
       async issue =>
         [
           issue.key,

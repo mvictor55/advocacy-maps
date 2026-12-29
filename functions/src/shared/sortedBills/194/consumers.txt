@@ -1,0 +1,363 @@
+# Alcohol sales rules
+H36 5171 An Act modernizing the Massachusetts alcohol laws
+H477 5171 An Act modernizing the Massachusetts laws
+H4285 5171 An Act modernizing the Massachusetts alcohol permitting laws
+S207 5171 An Act modernizing the Massachusetts alcohol laws
+H37 5171 An Act authorizing charity alcohol auctions
+H440 5171 An Act to allow non-profits to purchase alcohol from retail package stores for charitable events
+H442 5171 An Act authorizing charity alcohol auctions
+H5351 5171 An Act authorizing charity alcohol auctions
+S3252 5171 An Act authorizing charity alcohol auctions
+H325 5171 An Act relating to sales at certain venues
+H328 5171 An Act relative to the sale of wines and malt beverages by food stores
+H329 5171 An Act relative to license caps
+H330 5171 An Act to clarify the minimum age for the sale and purchase of adult-use products
+H5271 5171 An Act to clarify the minimum age for the sale of adult-use products or services
+S221 5171 An Act to clarify the minimum age for the sale and purchase of adult-use products
+S2999 5171 An Act to clarify the minimum age for the sale and purchase of adult-use products
+H344 5171 An Act relative to the responsible sale of alcoholic beverages
+H4355 5171 An Act relative to the responsible sale of alcoholic beverages
+H345 5171 An Act relative to alcoholic beverage containers
+H349 5171 An Act establishing a commission to consider happy hour in the Commonwealth
+H350 5171 An Act relative to governing private label of distilled spirits
+H351 5171 An Act relative to the sale of liquor licenses
+H353 5171 An Act relative to retail alcohol license caps
+H366 5171 An Act relative to preventing illegal alcohol sales
+H370 5171 An Act relative to removing liquor license caps in communities
+H381 5171 An Act relative to retailer-backed coupons
+S219 5171 An Act relative to retailer-backed coupons
+H390 5171 An Act relative to license suspensions
+H4275 5171 An Act relative to alcohol license permits and suspensions
+H408 5171 An Act relative to cider
+H411 5171 An Act relative to national criminal background checks for section 12 and 15 licenses
+H412 5171 An Act relative to creating uniform standards for section 12 and 15 license applications
+H414 5171 An Act relative to outdoor dining
+H417 5171 An Act relative to notification of licenses
+H428 5171 An Act relative to alcohol sales on Thanksgiving
+H435 5171 An Act amending successor supplier laws
+H445 5171 An Act relative to termination of sales to wholesalers by suppliers of alcoholic beverages
+H4281 5171 An Act relative to successor supplier laws and the termination of sales to wholesalers of alcoholic beverages
+H4764 5171 An Act relative to successor supplier laws and the termination of sales to wholesalers of alcoholic beverages
+S203 5171 An Act amending successor supplier laws
+H437 5171 An Act returning liquor license control to municipalities
+S279 5171 An Act returning liquor license control to municipalities
+H439 5171 An Act relative to alcohol purchasing discounts
+H443 5171 An Act relative to conviviality and downtown revitalization
+S217 5171 An Act relative to conviviality and downtown revitalization
+H456 5171 An Act relative to the creation of additional business opportunities for alcohol retailers
+H478 5171 An Act relative to the sale of malt beverages produced by a pub brewery
+H4196 5171 An Act for all licensees for beer to be drunk on the premises must list the alcohol by volume for each beer selection on the menu
+H4197 5171 An Act relative to notification of alcohol by volume in beers to be consumed on the premises
+H4452 5171 An Act A Beautiful Brunch Act, the ABBA Bill
+H4983 5171 An Act providing for earlier alcohol sales to be drunk on premises on Sundays
+H4597 5171 An Act to ensure economic opportunity related to alcohol licenses
+H5306 5171 An Act to ensure alcoholic beverages licensing economic opportunity and geographic equity
+H5465 5171 An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026
+H5471 5171 An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026
+H5478 5171 An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026
+H5482 5171 An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026
+S206 5171 An Act relative to a model carrier reporting requirement on delivery of wines, malt beverages or distilled spirits
+S2661 5171 An Act relative to a model carrier reporting requirement on delivery of wines, malt beverages or distilled spirits
+S212 5171 An Act relative to nature of alcohol licenses and permits
+S213 5171 An Act relative to the sale of alcoholic beverages
+S225 5171 An Act to eliminate "grab-and-go" counters at large events
+S269 5171 An Act relative to retail liquor sales to caterers
+S293 5171 An Act promoting safety in bars and restaurants
+S3112 5171 An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026
+S3115 5171 An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026
+
+# Liquor licenses in one city or town
+H360 5630 An Act relative to certain licenses for the sale of alcoholic beverages to be drunk on the premises in the city of Holyoke
+H372 5630 An Act authorizing an additional alcohol license in the town of Avon
+H386 5630 An Act authorizing the town of Hudson to grant 1 additional license for the sale of wine and malt beverages not to be drunk on the premises
+H4272 5630 An Act authorizing the town of Hudson to grant 1 additional license for the sale of wine and malt beverages not to be drunk on the premises
+H387 5630 An Act authorizing the town of Maynard to grant an additional license for the sale of alcoholic beverages not to be drunk on the premises
+H4273 5630 An Act authorizing the town of Maynard to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H399 5630 An Act authorizing the town of Swansea to grant additional alcoholic beverage licenses
+H4276 5630 An Act re-authorizing the town of Swansea to issue additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H425 5630 An Act authorizing the town of Ashland to grant additional liquor licenses for the sale of all alcohol beverages to be drunk on the premises
+H5339 5630 An Act authorizing the town of Ashland to grant 10 additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H466 5630 An Act authorizing the town of Palmer to grant additional licenses for the sale of all alcoholic beverages
+H4282 5630 An Act authorizing the town of Palmer to grant additional licenses for the sale of all alcoholic beverages
+S2673 5630 An Act authorizing the city known as the town of Palmer to grant additional licenses for the sale of all alcoholic beverages
+H3893 5630 An Act authorizing the town of Lexington to grant ten additional licenses for the sale of wine and malt beverages to be drunk on the premises
+H3894 5630 An Act authorizing the town of Cohasset to issue five additional licenses for the sale of all alcoholic beverages to be drunk on the premises in the town of Cohasset
+H4561 5630 authorizing the town of Cohasset to grant five additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+S276 5630 An Act authorizing the town of Cohasset to issue five additional licenses for the sale of alcohol to be drunk on the premises
+H3906 5630 An Act authorizing the town of Somerset to grant additional licenses for the sale of alcoholic beverages to be drunk off the premises
+H4286 5630 An Act authorizing the town of Somerset to grant an additional license for the sale of wine and malt beverages to be drunk off the premises
+H4006 5630 An Act authorizing the town of Dartmouth to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H4089 5630 An Act authorizing the town of Milton to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H4813 5630 An Act authorizing the town of Milton to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H4155 5630 An Act relative to adding four additional liquor licenses to the town West Springfield
+H4287 5630 An Act authorizing the city known as the town of West Springfield to grant 4 additional licenses for the sale of all alcoholic beverages not to be drunk on the premises
+H4169 5630 An Act authorizing the town of Milford to grant an additional license for the sale of all alcoholic beverages not to be consumed on the premises
+H4359 5630 An Act authorizing the town of Milford to convert a license for the sale of wine and malt beverages into a license for the sale of all alcoholic beverages not to be consumed on the premises
+S2893 5630 An Act authorizing the town of Milford to convert a license for the sale of wine and malt beverages into a license for the sale of all alcoholic beverages not to be consumed on the premises
+H4184 5630 An Act authorizing the town of Scituate to grant four additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H4657 5630 An Act authorizing the town of Scituate to issue four additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H4188 5630 An Act authorizing the town of Westwood to grant licenses for the sale of all alcoholic beverages
+H4814 5630 An Act authorizing the town of Westwood to reissue licenses for the sale of wine and malt beverages not to be drunk on the premises and grant licenses for the sale of all alcoholic beverages not to be drunk on the premises
+H4473 5630 An Act authorizing the select board of the town of Arlington to place upon a town ballot a question to increase the number of licenses for all alcoholic beverages not to be drunk on the premises
+H4815 5630 An Act authorizing the select board of the town of Arlington to place upon a town ballot a question to increase the number of licenses for the sale of all alcoholic beverages not to be drunk on the premises
+H4570 5630 An Act authorizing the town of Pembroke to issue one additional license
+H4817 5630 An Act authorizing the town of Pembroke to grant one additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H4588 5630 An Act relative to the town of Southbridge granting additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H5096 5630 An Act relative to extending the timeframe within which the town of Southbridge may grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H4661 5630 An Act authorizing the city of Salem to convert 1 seasonal license for the sale of all alcoholic beverages to be drunk on the premises to an annual license for the sale of all alcoholic beverages to be drunk on the premises and to convert 1 seasonal license for the sale of all alcoholic beverages to be drunk on the premises to an annual license for the sale of wine and malt beverages and cordials to be drunk on the premises
+H5097 5630 An Act authorizing the city of Salem to convert seasonal licenses for the sale of alcoholic beverages to be drunk on the premises to annual licenses for the sale of alcoholic beverages to be drunk on the premises
+H4662 5630 An Act amending Chapter 67 of the Acts of 2008 authorizing the city of Salem to convert 1 annual license for the sale of wine, malt and cordial beverages to be drunk on the premises to an annual license for the sale of all alcoholic beverages to be drunk on the premises
+H5098 5630 An Act authorizing the city of Salem to grant an additional license for the sale of all alcoholic beverages to be drunk on the premises upon the return of the license authorized in chapter 67 of the acts of 2008
+H4748 5630 An Act to allow an additional all alcohol beverages package store license for 233 Broad Street
+H5342 5630 An Act authorizing the town of Bridgewater to issue an additional license for the sale of all alcohol beverages not to be drunk on the premises
+H4877 5630 An Act authorizing the town of Raynham to grant an additional license for the sale of all alcoholic beverages, not to be drunk on the premises
+H5099 5630 An Act authorizing the town of Raynham to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H4964 5630 An Act authorizing the town of South Hadley to grant additional licenses for the sale of all alcoholic beverages
+H5343 5630 An Act authorizing the town of South Hadley to grant additional licenses for the sale of all alcoholic beverages
+H5051 5630 An Act removing the seating capacity requirements for licenses for the sale of alcoholic beverages to be drunk on the premises in the town of Belmont
+H5344 5630 An Act removing the seating capacity requirements of licenses for the sale of alcoholic beverages to be drunk on the premises in the town of Belmont
+H5075 5630 An Act authorizing the Town of Westford to grant one additional license for the sale of all alcoholic beverages to be drunk off the premises
+H5345 5630 An Act authorizing the town of Westford to grant one additional license for the sale of all alcoholic beverages to be drunk off the premises
+H5083 5630 An Act authorizing the City of Westfield to convert one seasonal off-premises all alcoholic beverages license to an annual license
+H5346 5630 An Act authorizing the City of Westfield to convert a seasonal license for the sale of all alcoholic beverages to be drunk off premises to an annual license for the sale of all alcoholic beverages to be drunk off premises
+H5084 5630 An Act authorizing the town of Bourne to grant a non- transferable license for the sale of alcoholic beverages not to be drunk on the premise
+H5347 5630 An Act authorizing the town of Bourne to grant an additional license for the sale of alcoholic beverages not to be drunk on the premises
+H5130 5630 An Act relative to liquor licenses in the town of East Bridgewater
+H5582 5630 An Act authorizing the town of East Bridgewater to grant up to four additional licenses for the sale of all alcoholic beverages not to be drunk on the premises
+H5378 5630 An Act authorizing the town of Marion to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5451 5630 An Act authorizing the town of Marion to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5383 5630 An Act granting the town of Oxford 2 additional licenses for the sale of all alcoholic beverages to be drunk off the premises
+H5452 5630 An Act authorizing the town of Oxford to grant 2 additional licenses for the sale of all alcoholic beverages not to be drunk on the premises
+H5425 5630 An Act authorizing the town of Southborough to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5546 5630 An Act authorizing the town of Southborough to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5445 5630 An Act relative to the issuance of certain liquor licenses in the city of Easthampton
+H5547 5630 An Act extending the timeframe for the issuance of licenses granted pursuant to Chapter 46 of the Acts of 2020 in the city of Easthampton
+H5461 5630 An Act authorizing the town of Weston to grant an additional license for sale of all alcoholic beverages to be drunk on the premises
+H5548 5630 An Act authorizing the town of Weston to grant an additional license for sale of all alcoholic beverages to be drunk on the premises
+H5481 5630 An Act authorizing the town of Wayland to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H5688 5630 An Act authorizing the town of Wayland to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H5583 5630 An Act authorizing the town of Webster to grant a license for the sale of all alcoholic beverages not to be drunk on the premises
+H5689 5630 An Act authorizing the town of Webster to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5602 5630 An Act authorizing the town of Ludlow to grant an additional all alcohol license for on premises consumption
+H5690 5630 An Act authorizing the town of Ludlow to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H5605 5630 An Act relative to liquor license extensions in the town of Hanover
+H5691 5630 An Act further extending the time for issuing certain licenses for the sale of alcoholic beverages to be drunk on the premises in the town of Hanover
+H5652 5630 An Act authorizing the Town of Athol to grant five (5) additional licenses for the sale of wine and malt beverages to be drunk off the premises
+H5727 5630 An Act authorizing the Town of Athol to grant 5 additional licenses for the sale of wine and malt beverages not to be drunk on the premises
+H5653 5630 An Act authorizing the town of Athol to grant five (5) additional licenses for the sale of all alcoholic beverages to be drunk off the premises
+H5728 5630 An Act authorizing the Town of Athol to grant 5 additional licenses for the sale of all alcoholic beverages not to be drunk on the premises
+H5656 5630 An Act relative to a liquor license in the town of Avon
+H5692 5630 An Act authorizing the town of Avon to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5659 5630 An Act authorizing the town of Rutland to grant one additional license for the sale of all alcoholic beverages to be drunk off the premises
+H5693 5630 An Act authorizing the town of Rutland to convert one seasonal license for the sale of all alcoholic beverages to be drunk off the premises to an annual license for the sale of all alcoholic beverages to be drunk off the premises
+H5673 5630 An Act to increase the number of all alcohol licenses for restaurants in the town of Arlington
+H5729 5630 An Act to increase the number of all alcoholic beverages licenses for certain restaurants and function rooms in the town of Arlington
+H5709 5630 An Act authorizing the town of Ware to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5730 5630 An Act authorizing the town of Ware to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises
+H5735 5630 An Act authorizing the town of Milford to grant an additional license for the sale of wine and malt beverages not to be consumed on the premises
+H5743 5630 An Act authorizing the town of Lancaster to place a question on the town election ballot authorizing the town to grant licenses for the sale of all alcoholic beverages not to be drunk on the premises
+S274 5630 An Act authorizing the town of Marshfield to grant additional licenses for the sale of all alcoholic beverages
+S3310 5630 An Act authorizing the town of Marshfield to grant additional licenses for the sale of all alcoholic beverages
+H5650 5630 An Act authorizing the town of Topsfield to convert 4 licenses for sale of wine and malt beverages not to be drunk on the premises to 4 licenses for the sale of all alcoholic beverages not to be drunk on the premises and to prohibit the sale of alcoholic beverages in the containers less than 200 milliliters
+S2526 5630 An Act authorizing the town of Topsfield to convert 4 licenses for sale of wine and malt beverages not to be drunk on the premises to 4 licenses for the sale of all alcoholic beverages not to be drunk on the premises and to prohibit the sale of alcoholic beverages in the containers less than 200 milliliters
+S2532 5630 An Act authorizing the town of Walpole to grant up to 2 additional licenses for the sale of all alcoholic beverages not to be drunk on the premises
+S2553 5630 An Act authorizing the town of Berkley to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises
+H5494 5630 Floor Amendment
+S2628 5630 An Act providing for alcoholic beverage licenses in the town of Bolton
+S2913 5630 An Act extending the time for the town of Boxford to grant 2 additional licenses for the sale of alcoholic beverages to be drunk on the premises
+S3234 5630 An Act authorizing the town of Millbury to grant additional liquor licenses
+S3261 5630 An Act authorizing the city of Greenfield to grant an additional liquor license for the sale of all alcoholic beverages to be drunk on the premises
+
+# Buying and repairing cars
+H342 5416 An Act relative to the issuance of a class 1 dealer license
+H365 5416 An Act relative to the issuance of a Class 1 dealer license
+H406 5416 An Act further regulating business practices between motor vehicle dealers, manufacturers, and distributors
+H424 5416 An Act relative to consumer protection on online automobile franchise transactions
+H4980 5416 An Act modernizing the business practices between motor vehicle dealers, manufacturers, and distributors to increase consumer protections
+S201 5416 An Act further regulating business practices between motor vehicle dealers, manufacturers, and distributors
+S202 5416 An Act relative to consumer protection on online automobile franchise transactions
+S271 5416 An Act relative to the issuance of a class 1 dealer license
+S2998 5416 An Act further regulating business practices between motor vehicle dealers, manufacturers, and distributors
+H373 5416 An Act relative to the financing of motor vehicle purchases
+H379 5416 An Act modernizing protections for consumers in automobile transactions
+H4979 5416 An Act modernizing protections for consumers in automobile transactions
+S228 5416 An Act modernizing protections for consumers in automobile transactions
+S2945 5416 An Act modernizing protections for consumers in automobile transactions
+H393 5416 An Act relative to out of state purchases at auto auctions
+H396 5416 An Act relative to background checking for bidding privileges at auto auctions
+H397 5416 An Act relative to vehicle warranty fulfillment
+H398 5416 An Act relative to disclosure notice in the right to repair motor vehicle data law
+H416 5416 An Act relative to motor vehicle debt waivers
+S281 5416 An Act relative to motor vehicle debt waivers
+H472 5416 An Act relative to furthering dealership transparency
+H474 5416 An Act relative to vehicle recalls
+H4284 5416 An Act relative to vehicle recalls
+S291 5416 An Act relative to vehicle recalls
+S2664 5416 An Act relative to vehicle recalls
+H1293 5416 An Act relative to preserving consumer choice in the purchase of motor vehicle service contracts
+H3641 5416 An Act relative to educational requirements for class 2 motor vehicle licenses
+H5623 5416 An Act relative to educational requirements for class 2 motor vehicle licenses
+H3690 5416 An Act limiting motor vehicle dealer documentation fees
+H3745 5416 An Act relative to private sale requirements for used vehicles
+H3771 5416 An Act relative to the used vehicle record book
+H3779 5416 An Act relative to motor vehicle leasing parity
+S2434 5416 An Act relative to motor vehicle leasing parity
+H4019 5416 An Act to ensure fair compensation for warranty service labor
+S259 5416 An Act to protect consumers from hidden car subscription service fees
+S266 5416 An Act relative to custom-built heavy duty vehicles sold in the Commonwealth
+H4705 5416 An Act relative to affordable car rentals
+S2367 5416 An Act relative to affordable car rentals
+S2603 5416 An Act relative to affordable car rentals
+S2616 5416 An Act relative to affordable car rentals
+
+# Prices, payment fees and event tickets
+H318 5194 An Act relative to sales at retail
+H319 5194 An Act relative to transparency in optional credit card fees
+H320 5194 An Act to protect consumers of tickets
+S191 5194 An Act to protect consumers of tickets
+H375 5194 An Act relative to transparency in credit card fees
+H454 5194 An Act relative to credit card surcharges
+S194 5194 An Act relative to transparency in credit card fees
+S204 5194 An Act relative to transparency in credit card fees
+S278 5194 An Act relative to credit card surcharges
+S2819 5194 An Act relative to credit card surcharges and transparency in credit card fees
+H394 5194 An Act establishing fuel price transparency
+H447 5194 An Act regarding credit card surcharging
+H448 5194 An Act to facilitate the purchase of certain event tickets
+S211 5194 An Act to facilitate the purchase of certain event tickets
+S2823 5194 An Act to facilitate the purchase of certain event tickets
+H469 5194 An Act in relation to prohibiting price gouging with respect to goods, services and supplies during a declared public health emergency
+H470 5194 An Act relative to stores offering digital coupons
+H1259 5194 An Act relative to price-fixing prohibition, consumer transparency & tax fairness
+H3508 5194 An Act to study gasoline-focused sales-below-cost
+H4159 5194 An Act relative to cardholder surcharges
+H4195 5194 An Act relative to discrimination against cash buyers
+H5036 5194 An Act requiring the disclosure of consumer information related to tariffs
+H5138 5194 An Act relative to consumer protections for low valued legal tender scarcity
+H5450 5194 An Act regarding currency efficiency and non-digital tendering scarcity
+S205 5194 An Act relative to price-fixing prohibition and consumer transparency
+S237 5194 An Act regulating self-checkouts in grocery establishments
+S267 5194 An Act updating the unit pricing exemption threshold
+S2965 5194 An Act updating the unit pricing exemption threshold
+S2978 5194 An Act updating the unit pricing exemption threshold
+S286 5194 An Act relative to the fair distribution and pricing of event tickets
+S688 5194 An Act prohibiting card interchange fees on tax or gratuity
+
+# Sales calls and unfair sales practices
+H322 5395 An Act allowing businesses to sign up for the "Do Not Call" list
+S272 5395 An Act allowing businesses to sign up for the "Do Not Call" list
+H340 5395 An Act relative to clarifying the self-storage law for consumers
+S236 5395 An Act relative to clarifying the self-storage law for consumers
+H362 5395 An Act relative to partial payment
+H363 5395 An Act clarifying telephone solicitation
+H385 5395 An Act to clarify the Consumer Protection Act
+H388 5395 An Act relative to the cancellation of gym memberships
+H410 5395 An Act relative to fees at health clubs
+H413 5395 An Act relative to transparency in health club cancellation policies
+H4274 5395 An Act governing your membership in fitness clubs
+S249 5395 An Act relative to the cancellation of gym memberships
+H389 5395 An Act to prohibit negative option sales and disclosure of financial and personal information without a consumer’s express agreement
+H438 5395 An Act relative to telemarketer disclosures
+H3940 5395 An Act relative to restricting telemarketer phone numbers
+H4812 5395 An Act relative to restricting telemarketer phone numbers
+
+# Product safety and right to repair
+H367 1000068 An Act to reduce inequities in access to hearing aids
+S246 1000068 An Act to reduce inequities in access to hearing aids
+H369 1000068 An Act protecting black girls from targeted toxicity
+S226 1000068 An Act protecting black girls from targeted toxicity
+H376 1000068 An Act restricting the sale of certain items at flea markets
+H384 1000068 An Act relative to toxic free kids
+H4357 1000068 An Act relative to toxic free kids
+H433 1000068 An Act relative to digital right to repair
+H4982 1000068 An Act relative to portable wireless device repair
+S189 1000068 An Act relative to digital right to repair
+S3062 1000068 An Act relative to digital right to repair
+H452 1000068 An Act relative to the right to repair for agricultural equipment
+H458 1000068 An Act relative to cosmetic labeling
+H464 1000068 An Act warning consumers of the health risks of gas stoves
+S199 1000068 An Act warning consumers of the health risks of gas stoves
+H1278 1000068 An Act relative to wheelchair repair requirements and consumer protection
+H4358 1000068 An Act relative to wheelchair repair requirements and consumer protection
+H4907 1000068 An Act relative to the sale of nitrous oxide
+H5273 1000068 An Act relative to the sale of nitrous oxide
+H5114 1000068 An Act relative to consumer connected devices
+S3090 1000068 An Act relative to consumer connected devices
+S3190 1000068 An Act relative to consumer connected devices
+S195 1000068 An Act relative to toxic-free kids
+S2660 1000068 An Act relative to toxic free kids
+S210 1000068 An Act expanding wheelchair warranty protections for consumers with disabilities
+S2662 1000068 An Act expanding wheelchair warranty protections for consumers with disabilities
+S1588 1000068 An Act relative to chemicals in food packaging
+S3321 1000068 An Act expanding wheelchair warranty protections for consumers with disabilities
+
+# Licenses for trades and services
+H317 5147 An Act relative to professional licensure
+H321 5147 An Act regulating body art
+H324 5147 An Act relative to advancing the profession of commercial interior design
+H4354 5147 An Act relative to advancing the profession of commercial interior design
+S254 5147 An Act relative to advancing the profession of commercial interior design
+S2620 5147 An Act relative to advancing the profession of commercial interior design
+S3107 5147 An Act relative to advancing the profession of commercial interior design
+H326 5147 An Act relative to pipefitting licensure
+H337 5147 An Act relative to the registration of veterinarians
+H352 5147 An Act relative to modernizing the pathway to becoming a certified public accountant
+H4356 5147 An Act relative to modernizing the pathway to becoming a certified public accountant
+S209 5147 An Act relative to modernizing the pathway to becoming a certified public accountant
+S2946 5147 An Act relative to modernizing the pathway to becoming a certified public accountant
+H355 5147 An Act relative to animal telehealth
+H368 5147 An Act amending Chapter 236 of the Special Acts of 2014
+H404 5147 An Act relative to the Board of Registration of Cosmetology and Barbering exams
+H407 5147 An Act regulating the practice and licensure of veterinary technicians
+H4278 5147 An Act regulating the practice and licensure of veterinary technicians
+S277 5147 An Act regulating the practice and licensure of veterinary technicians
+H418 5147 An Act relative to the adjudicative process for the Board of State Examiners of Electricians
+H4279 5147 An Act relative to the adjudicative process of the Board of State Examiners of Electricians
+H420 5147 An Act relative to increasing professional licensure opportunities
+H422 5147 An Act relative to creating a voluntary licensure pathway for traditional Asian bodywork therapy practices
+H423 5147 An Act relative to increasing language offerings for asbestos removal licensure exams
+H4280 5147 An Act relative to increasing language offerings for licensure exams
+H429 5147 An Act regarding requirements for continuing education for electricians
+H451 5147 An Act relative to professional licensure and citizenship
+H471 5147 An Act relative to the profession of fire-resistant material applicators
+H473 5147 An Act relative to the registration of irrigation contractors
+H4283 5147 An Act relative to the registration of irrigation contractors
+H475 5147 An Act eliminating the residency requirement for fortune tellers
+H1586 5147 An Act relative to selling tattooing, branding, body piercing kit or device to an unlicensed body art practitioner or minor
+H1628 5147 An Act relative to penalties for unlicensed work
+H3444 5147 An Act relative to s-license compliance
+H4058 5147 An Act relative to HVAC safety accountability and public transparency
+H4543 5147 An Act clarifying the existing pipefitting exemption
+H4816 5147 An Act clarifying the existing pipefitting exemption
+H4719 5147 An Act to create HVAC construction supervisor licensing for small businesses
+H5341 5147 An Act establishing HVAC construction supervisor licensing
+S190 5147 An Act regarding professional licensure
+S192 5147 An Act relative to refrigeration and pipefitting licensure
+S198 5147 An Act relative to increasing opportunities for employment in professional licensure
+S223 5147 An Act relative to clarifying homeowners right to perform electrical work
+S233 5147 An Act expanding hoisting examination opportunities for Spanish language speakers
+S261 5147 An Act regulating alternative healing therapies
+S275 5147 An Act relative to the automatic renewal of professional licenses
+S282 5147 An Act relative to continuing education requirements for licensed massage therapists
+S3001 5147 An Act relative to continuing education requirements for licensed massage therapists
+S287 5147 An Act relative to horse riding instructors
+S290 5147 An Act relative to the apprentice ratio for licensed electricians
+S641 5147 An Act to strengthen maritime activity and economic development in the Port of New Bedford
+S2636 5147 An Act establishing the cosmetology licensure compact
+S3082 5147 An Act relative to animal telehealth
+
+# Real estate agents and property sales
+H405 5282 An Act updating real estate appraiser record retention requirements
+H468 5282 An Act making corrective changes to Chapter 112 of the General Laws
+H1283 5282 An Act relative to real estate disclosure forms
+H1345 5282 An Act enhancing homebuyer awareness by providing notice to persons purchasing property in a flood zone
+S753 5282 An Act enhancing homebuyer awareness by providing notice to persons purchasing property in a flood zone
+H1996 5282 An Act relative to written real estate service agreements
+H2539 5282 An Act relative to well water disclosures
+S196 5282 An Act providing consumers with equal protection for all real estate appraisals
+S231 5282 An Act further regulating the continuing education requirements for real estate brokers and salespersons
+S268 5282 An Act prohibiting real estate dual agency transactions
+S1566 5282 An Act to require the disclosure of lead in water pipes
+
+# None of these
+H415 other An Act banning the purchase and consumption of products made in Russia

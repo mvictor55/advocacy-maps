@@ -73,13 +73,13 @@ describe("PartOfThread", () => {
 
   it("links a heard bill to its issue and to the proposal's page", async () => {
     mockDocs["events/hearing-5114"] = hearing(194)
-    await renderTrail(bill("H78", { hearingIds: ["hearing-5114"] }))
+    await renderTrail(bill("H9078", { hearingIds: ["hearing-5114"] }))
     expect(
       screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
     ).toHaveAttribute("href", `/issues/194/${issue.key}`)
     expect(proposalLink()).toHaveAttribute(
       "href",
-      `/issues/194/${issue.key}/5114/H78`
+      `/issues/194/${issue.key}/5114/H9078`
     )
   })
 
@@ -91,11 +91,11 @@ describe("PartOfThread", () => {
       return null
     }
     mockDocs["events/hearing-5114"] = hearing(194)
-    const heardBill = bill("H78", { hearingIds: ["hearing-5114"] })
+    const heardBill = bill("H9078", { hearingIds: ["hearing-5114"] })
     const first = render(<Probe of={heardBill} enabled />)
     expect(seen).toEqual(["reading:none"])
     await act(async () => {})
-    expect(seen[seen.length - 1]).toBe("read:H78")
+    expect(seen[seen.length - 1]).toBe("read:H9078")
     first.unmount()
 
     // A bill with no thread: read, and none.
@@ -115,11 +115,11 @@ describe("PartOfThread", () => {
   })
 
   it("shows the thread the page has already read, and reads nothing", async () => {
-    const href = `/issues/194/${issue.key}/5114/H78`
+    const href = `/issues/194/${issue.key}/5114/H9078`
     render(
       <PartOfThread
-        bill={bill("H4746", { hearingIds: ["hearing-9"] })}
-        thread={{ href, issueKey: issue.key, eventId: 5114, heard: "H78" }}
+        bill={bill("H9746", { hearingIds: ["hearing-9"] })}
+        thread={{ href, issueKey: issue.key, eventId: 5114, heard: "H9078" }}
       />
     )
     await act(async () => {})
@@ -129,7 +129,7 @@ describe("PartOfThread", () => {
 
   it("names the part of its issue a sorted bill is in, and links to its page there", async () => {
     // H1573 is under "Other housing bills", and H5000 under zoning
-    // (functions/src/shared/sortedBills/194/housing.ts).
+    // (functions/src/shared/sortedBills/194/housing.txt).
     const { rerender } = render(
       <PartOfThread
         bill={bill("H5000")}
@@ -163,7 +163,7 @@ describe("PartOfThread", () => {
     mockDocs["events/hearing-5114"] = hearing(194)
     render(
       <PartOfThread
-        bill={bill("H78", { hearingIds: ["hearing-5114"] })}
+        bill={bill("H9078", { hearingIds: ["hearing-5114"] })}
         thread={null}
       />
     )
@@ -179,7 +179,7 @@ describe("PartOfThread", () => {
     // The bill's record names the hearing of an earlier session's bill of
     // the same number: this session has no page under that hearing.
     mockDocs["events/hearing-4626"] = hearing(193)
-    await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
+    await renderTrail(bill("H9078", { hearingIds: ["hearing-4626"] }))
     expect(
       screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
     ).toBeInTheDocument()
@@ -196,22 +196,22 @@ describe("PartOfThread", () => {
         hits: [{ document: { eventId: 5114, committeeCode: committee } }]
       }
     ])
-    await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
+    await renderTrail(bill("H9078", { hearingIds: ["hearing-4626"] }))
     expect(proposalLink()).toHaveAttribute(
       "href",
-      `/issues/194/${issue.key}/5114/H78`
+      `/issues/194/${issue.key}/5114/H9078`
     )
     // Asked for this bill, in its own session.
     expect(mockSearch).toHaveBeenCalledTimes(1)
     expect(mockSearch.mock.calls[0][0][0].filter_by).toBe(
-      "court:=194 && billNumbers:=H78"
+      "court:=194 && billNumbers:=H9078"
     )
   })
 
   it("shows the issue alone where the hearings search can't be reached", async () => {
     mockDocs["events/hearing-4626"] = hearing(193)
     mockSearch.mockRejectedValueOnce(new Error("search is down"))
-    await renderTrail(bill("H78", { hearingIds: ["hearing-4626"] }))
+    await renderTrail(bill("H9078", { hearingIds: ["hearing-4626"] }))
     expect(
       screen.getByRole("link", { name: `catalog.issues.${issue.key}` })
     ).toBeInTheDocument()
@@ -221,18 +221,18 @@ describe("PartOfThread", () => {
   it("follows a later number to the bill heard in its own session", async () => {
     mockDocs["events/hearing-4626"] = hearing(193)
     mockDocs["events/hearing-5114"] = hearing(194)
-    mockBills.H78 = bill("H78", { hearingIds: ["hearing-4626"] })
-    mockBills.H80 = bill("H80", { hearingIds: ["hearing-5114"] })
+    mockBills.H9078 = bill("H9078", { hearingIds: ["hearing-4626"] })
+    mockBills.H9080 = bill("H9080", { hearingIds: ["hearing-5114"] })
     await renderTrail(
-      bill("H4746", {
+      bill("H9746", {
         history: [
-          { Date: "", Branch: "House", Action: "New draft of H78 and H80" }
+          { Date: "", Branch: "House", Action: "New draft of H9078 and H9080" }
         ]
       })
     )
     expect(proposalLink()).toHaveAttribute(
       "href",
-      `/issues/194/${issue.key}/5114/H80`
+      `/issues/194/${issue.key}/5114/H9080`
     )
   })
 })

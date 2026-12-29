@@ -52,7 +52,6 @@ export function FollowGroup({
   billIds,
   count = billIds.length,
   ended = false,
-  also,
   follow,
   unfollow,
   catchUp
@@ -66,8 +65,6 @@ export function FollowGroup({
   /** How many bills the note says, where that is not every number. */
   count?: number
   ended?: boolean
-  /** A sentence more on what following it brings. */
-  also?: string
   follow: (uid: string | undefined) => Promise<void>
   unfollow: (uid: string | undefined) => Promise<void>
   catchUp: (uid: string) => Promise<string[]>
@@ -112,7 +109,6 @@ export function FollowGroup({
       {!ended && (
         <Note>
           {count > 0 ? t(`${words}.note`, { count }) : t(`${words}.none`)}
-          {also && ` ${also}`}
         </Note>
       )}
       {gained.length > 0 && (

@@ -10,11 +10,12 @@ import {
   currentGeneralCourt,
   goesBySubIssues,
   ISSUES,
-  lastSession,
   OTHER_PART,
   PRIOR_COURT,
+  sortedByNumber,
   subIssuesOf
 } from "../../functions/src/shared"
+import { readLists } from "../../functions/src/shared/sortedBills/lists"
 import {
   SuggestedPlace,
   suggestPlaces
@@ -50,7 +51,7 @@ const sponsorsOf = async (db: Context["db"], court: number, ids: string[]) => {
  * The list for whoever sorts an issue's bills: each bill nobody has sorted,
  * with a place to consider and the reason for it
  * (functions/src/subIssues/suggestPlaces.ts). It only suggests. A person reads
- * the bill and decides, by the rules in docs/housing-sub-issues.md.
+ * the bill and decides, by the rules in docs/issue-parts.md.
  *
  * It reads, and never writes.
  *
@@ -59,7 +60,7 @@ const sponsorsOf = async (db: Context["db"], court: number, ids: string[]) => {
  */
 export const script: Script = async ({ args, db }) => {
   const { issue, court } = parseArgs(Args, args)
-  if (!goesBySubIssues(court, issue))
+  if (!goesBySubIssues(court))
     throw new ArgsError([
       {
         code: "custom",
@@ -74,7 +75,9 @@ export const script: Script = async ({ args, db }) => {
   ])
   const places = await placeSession(court, bills, hearings)
   const placed = new Map<string, number>()
+  const { many } = await sortedByNumber(court)
   const unsorted = bills.filter(({ id }) => {
+    if (many.has(id)) return false
     const [own] = places.get(id) ?? []
     // A bill of another issue's that this one lists is sorted there.
     if (own?.issue !== issue) return false
@@ -82,12 +85,13 @@ export const script: Script = async ({ args, db }) => {
     return own.part === null
   })
 
-  const heard = new Map(hearings.map(h => [h.eventId, h.bills]))
-  const last = await lastSession(
-    court,
-    issue,
-    async ids => new Map(ids.map(id => [id, heard.get(id) ?? []]))
-  )
+  // Nothing came before the first session whose bills were sorted.
+  const last =
+    court > PRIOR_COURT
+      ? readLists(PRIOR_COURT).flatMap(({ id, title, place }) =>
+          place?.issue === issue ? [{ id, title, part: place.part }] : []
+        )
+      : []
   const [sponsors, before] = await Promise.all([
     sponsorsOf(
       db,
@@ -142,7 +146,7 @@ export const script: Script = async ({ args, db }) => {
   }
   console.log(
     `\nThese are only suggestions. Read each bill, then add a line for it to ` +
-      `functions/src/shared/sortedBills/${court}/${issue}.ts ` +
-      `(docs/issue-pages.md says how)`
+      `functions/src/shared/sortedBills/${court}/${issue}.txt and run ` +
+      `yarn index-sorted-bills (docs/issue-pages.md says how)`
   )
 }

@@ -20,7 +20,7 @@ import { homeOf } from "./subIssues"
  * it (issueHolds). A hearing no issue holds has no other thread page.
  *
  * In an issue that goes by sub-issues a thread's page is under one of those
- * and not under the hearing (partOf in subIssues.ts), and the address made
+ * and not under the hearing (placeOf in subIssues.ts), and the address made
  * here leads on to it.
  */
 
@@ -115,7 +115,7 @@ const under = (
     eventId,
     heard: billId
   })
-  const holding = issuesHolding(court, { id: eventId, committeeCode }).map(
+  const holding = issuesHolding({ id: eventId, committeeCode }).map(
     issue => issue.key
   )
   if (home === null) return holding.map(at)

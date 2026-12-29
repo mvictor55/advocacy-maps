@@ -1,0 +1,233 @@
+# Voter registration, ID and eligibility
+H63 5322 Proposal for a legislative amendment to the Constitution relative to voting rights
+S7 5322 Proposal for a legislative amendment to the Constitution relative to voting rights
+H799 5322 An Act decoupling the municipal census from voter registration
+S503 5322 An Act decoupling the municipal census from voter registration
+H802 5322 An Act requiring photo ID’s to vote
+H814 5322 An Act enabling children’s right to vote
+S508 5322 An Act enabling children’s right to vote
+H830 5322 An Act relative to the preparation of street lists by registrars
+H833 5322 An Act ensuring the election integrity through voter identification
+H834 5322 An Act establishing same day registration of voters
+H839 5322 An Act increasing voter registration and participation to help prevent recidivism
+H847 5322 An Act relative to election laws
+H849 5322 An Act relative to inactive voters and municipal census administration
+H852 5322 An Act relative to youth voting and civic participation
+H854 5322 An Act relative to youth voter engagement
+S526 5322 An Act relative to youth voter engagement
+H863 5322 An Act establishing same-day voter registration
+H865 5322 An Act relative to the qualification of voters
+H873 5322 An Act relative to voting rights
+H874 5322 An Act relative to voting rights restoration
+S524 5322 An Act relative to voting rights restoration
+H878 5322 An Act relative to public information requests
+H881 5322 An Act relative to voter registration
+H3703 5322 An Act relative to license transparency
+H5001 5322 An Act relative to election day registration
+S498 5322 An Act relative to Election Day registration at polling places
+S500 5322 An Act relative to specially qualified voters
+S501 5322 An Act relative to the annual street listing
+S505 5322 An Act establishing same day voter registration
+S510 5322 An Act relative to safe and secure elections
+
+# Mail, early and in-person voting
+H800 1000034 An Act assuring that polling places are accessible to elderly and physically challenged voters
+H820 1000034 An Act enforcing accessibility for voters with disabilities
+H4760 1000034 An Act enforcing accessibility for voters with disabilities
+S504 1000034 An Act enforcing accessibility for voters with disabilities
+H822 1000034 An Act relative to absentee voting
+H859 1000034 An Act to consolidate ballot request notifications
+H860 1000034 An Act relative to early voting and vote by mail
+H864 1000034 An Act relative to mail-in ballots
+H880 1000034 An Act relative to city and town clerks mailing of early voting ballots
+H3943 1000034 An Act relative to improving elections
+H5556 1000034 An Act relative to Fall River polling places
+S499 1000034 An Act relative to early voting and dates for voter registration
+S502 1000034 An Act establishing the right for every citizen to have a secret ballot
+S509 1000034 An Act relative to the preparation of bilingual ballots in English and Haitian Creole in the city known as the town of Randolph
+S527 1000034 An Act relative to early voting cost reimbursements
+S535 1000034 An Act to fairly fund early voting
+
+# Primaries, parties and candidates
+H803 1000035 An Act relative to candidate information on ballots
+H804 1000035 An Act relative to gender neutral language in elections law
+H808 1000035 An Act requiring a residency affidavit by a candidate
+H815 1000035 An Act relative to town committee elections and membership
+H819 1000035 An Act relative to random placement for candidate names and removal of incumbent information on primary and state ballots
+H824 1000035 An Act relative to political designations
+H857 1000035 An Act increasing voter participation in primary elections
+H871 1000035 An Act moving the date of regular primary elections
+H882 1000035 An Act updating political terminology
+H4108 1000035 An Act relative to the death of a candidate running for public office
+H4531 1000035 An Act relative to the 2026 state primary election date
+H5003 1000035 An Act to implement all-party state primaries
+S513 1000035 An Act establishing the state primary to the second Tuesday of May
+S518 1000035 An Act for political party endorsement reform
+S519 1000035 An Act for primary election reform
+S520 1000035 An Act to improve the fairness, and public transparency of all individuals, who may have, and/or intersect, with election officials, in the commonwealth of Massachusetts
+S528 1000035 An Act enhancing jurisdiction of the state ballot law commission
+S530 1000035 An Act requiring tax return disclosure to appear on a presidential primary ballot
+S532 1000035 An Act promoting democracy in primary elections
+
+# Campaign finance
+H806 5426 An Act relative to dark money in local government
+S506 5426 An Act relative to dark money in local government
+H807 5426 An Act to provide to certain employees of the Commonwealth the right to participate collectively in the political process
+H811 5426 An Act authorizing cities and towns to provide for citizen-funded election campaigns
+H812 5426 An Act relative to transparent political campaigning
+H816 5426 An Act relative to political contributions
+H817 5426 An Act relative to the disclosure of the political party offices campaign contributions
+H818 5426 An Act requiring major policy makers to disclose donations to entities engaging in political activity
+H821 5426 An Act promoting political participation
+H825 5426 An Act supporting caregivers running for public office
+H844 5426 An Act relative to pay-to-play schemes
+H845 5426 An Act relative to the campaign finance reporting cycle
+H846 5426 An Act enhancing disclosure requirements for synthetic media in political advertising
+H5094 5426 An Act enhancing disclosure requirements for synthetic media in political advertising
+H848 5426 An Act relative to campaign finance reform
+H850 5426 An Act relative to honest online political advertisement disclosure and election interference
+H858 5426 An Act providing disclosure of political phone calls
+H867 5426 An Act relative to bake sales, farmer’s markets, or community festivals by political party committees
+H868 5426 An Act improving campaign finance reporting by state ballot question committees
+H5549 5426 An Act improving campaign finance reporting for statewide ballot questions
+H5558 5426 An Act improving campaign finance reporting for statewide ballot questions
+S507 5426 An Act improving campaign finance reporting by state ballot question committees
+S2898 5426 An Act improving campaign finance reporting by state ballot question committees
+S2916 5426 An Act improving campaign finance reporting for statewide ballot questions
+H875 5426 An Act to limit political spending by foreign-influenced corporations
+S525 5426 An Act to limit political spending by foreign-influenced corporations
+S8 5426 Proposal for a legislative amendment to the Constitution relative to campaign finance reform
+S511 5426 An Act relative to fair elections
+S515 5426 An Act reforming campaign finance laws
+S2935 5426 An Act reforming campaign finance laws
+S523 5426 An Act updating the public financing law
+
+# How elections are run and protected
+H76 5224 An Act to protect against election misinformation
+H5093 5224 An Act to protect against election misinformation
+S44 5224 An Act to protect against election misinformation
+S2631 5224 to protect against election misinformation
+H805 5224 An Act clarifying the role of Governor’s Councillor on the ballot
+S497 5224 An Act clarifying the role of governor’s councillor on the ballot
+H823 5224 An Act relative to election emergencies
+H827 5224 An Act relative to the voting procedures for presidential electors
+H843 5224 An Act relative to the voting procedures for presidential electors
+H832 5224 An Act relative to uniformity of ballots in polling places
+H837 5224 An Act relative to election ballots
+H842 5224 An Act to increase the safety and security of unattended ballot boxes
+H851 5224 An Act to ensure a complete, accurate, and equitable census count
+S533 5224 An Act to ensure a complete, accurate, and equitable census count
+H853 5224 An Act reforming the composition of the boards of registrars of voters
+H856 5224 An Act relative to reprecincting
+H876 5224 An Act strengthening the post-election audit process
+S517 5224 An Act strengthening the post-election audit process
+H877 5224 An Act relative to how Electoral College votes are delegated
+H3907 5224 An Act amending chapter 445 of the acts of 1960 and establishing a board of election commissioners in the city of Salem
+H5086 5224 An Act conforming with the Electoral Count Reform Act of 2022 and ensuring uniform faithful Presidential electors
+S6 5224 Proposal for a legislative amendment to the Constitution establishing an independent redistricting commission
+S516 5224 An Act to protect democracy
+S522 5224 An Act relative to the board of registrars
+S534 5224 An Act upgrading elections infrastructure, improving voting access, and reducing municipal burden
+S2936 5224 An Act upgrading elections infrastructure, improving voting access, and reducing municipal burden
+S536 5224 An Act relative to accountability for defective and spoiled ballots.
+S1273 5224 An Act relative to judicial authority to maintain election integrity
+S3186 5224 An Act conforming with the electoral count reform act of 2022 and ensuring uniform faithful presidential electors
+
+# Ranked choice voting
+H809 5451 An Act establishing ranked choice voting for certain offices in the town of Lexington
+H835 5451 An Act amending the home rule charter of the city of Easthampton
+H869 5451 An Act relative to ranked choice voting in the town of Acton
+H4034 5451 An Act authorizing ranked choice voting in the town of Brookline
+H4098 5451 An Act relative to ranked choice voting in the city of Northampton
+H4189 5451 An Act relative to the implementation of elements of the charter for the city known as the town of Amherst
+H4262 5451 An Act to implement ranked choice voting in Boston
+H4499 5451 An Act authorizing ranked choice voting in the town of Arlington
+H4713 5451 An Act relative to ranked choice voting in the town of Concord
+H4916 5451 An Act authorizing ranked choice voting in the town of Bedford
+H5584 5451 An Act authorizing ranked choice voting for local elections in the city of Salem
+S531 5451 An Act providing a local option for ranked choice voting in municipal elections
+S2911 5451 An Act providing a local option for ranked choice voting in municipal elections
+
+# Who can vote in local elections
+H810 5151 An Act extending voting rights in municipal elections to noncitizen voters of the commonwealth
+H855 5151 An Act extending voting rights in municipal elections to noncitizen voters of the Commonwealth
+S512 5151 An Act extending voting rights in municipal elections to noncitizen voters of the commonwealth
+H813 5151 An Act expanding democratic participation
+H831 5151 An Act relative to age requirements in local elections
+H841 5151 An Act granting the city of Boston the authority to endow legal voting rights in municipal elections for city of Boston residents aged 16 and 17 years old
+H861 5151 An Act authorizing local voting rights for permanent resident aliens residing in Sharon
+H866 5151 An Act enabling cities and towns to extend voting rights in municipal elections to certain noncitizens of the Commonwealth
+H870 5151 An Act granting the town of Acton the authority to provide legal voting rights in municipal elections for town residents aged 16 and 17 years old
+H3918 5151 An Act granting the city of Somerville the authority to provide legal voting rights in municipal elections for City of Somerville residents aged 16 and 17 years old
+H3919 5151 An Act authorizing local voting rights for lawful permanent residents residing in Leverett
+H4033 5151 An Act providing for legal voting rights in municipal elections for non-citizen residents of the city of Somerville
+H4095 5151 An Act granting the town of Conway the authority to provide legal voting rights in municipal elections for town of Conway residents aged 16 and 17 years old
+H4096 5151 An Act amending the special act charter of the city of Northampton to allow residents sixteen years of age or older to vote in preliminary and city elections
+H4097 5151 An Act amending the special act charter of the city of Northampton to allow resident non-citizens to vote in preliminary and city elections
+H4132 5151 An Act to grant the town of Lexington the authority to endow legal residents with local voting rights in municipal elections
+H4148 5151 An Act relative to lawful noncitizen permanent resident voting in the town of Shutesbury
+H4190 5151 An Act authorizing extending local voting rights for lawful permanent residents residing in the city known as the town of Amherst
+H4209 5151 An Act granting the town of Sunderland the authority to provide legal voting rights in municipal elections for town of Sunderland residents aged 16 and 17 years old
+H4223 5151 An Act lowering the voting age in municipal elections in the town of Arlington
+H4241 5151 An Act granting the town of Whately the authority to provide legal voting rights in municipal elections for town of Whately residents aged 16 and 17 years old
+S529 5151 An Act ensuring municipal participation of the widest eligible range
+
+# Recalling local officials
+H828 1000036 An Act proposed ordinance D-FY22-009: Bridgewater town charter article III, elected officials recall provision
+H862 1000036 An Act regarding the recall of elected officers of the town of Sharon
+H872 1000036 An Act further regulating the recall of elected officials in the town of Pembroke
+H3896 1000036 An Act providing for recall elections in the town of Berlin
+H3908 1000036 An Act to establish a recall procedure for elective town offices in the town of Monterey
+H4055 1000036 An Act relative to recall elections in the town of Lanesborough
+H4202 1000036 An Act relative to the recall of any holder of elective office in the city of Chicopee
+H4242 1000036 An Act providing for recall elections in the town of Dalton
+H4434 1000036 An Act providing for recall elections in the town of Charlemont
+H5462 1000036 An Act amending the charter of the town of Middleton
+H5684 1000036 An Act amending the charter of the town of Middleton
+H5521 1000036 An Act providing for recall elections in the town of Sudbury
+H5539 1000036 An Act relative to recall elections in the town of Danvers
+H5674 1000036 An Act providing for recall elections in the town of Arlington
+H5715 1000036 An Act providing for the recall of elected officers in the city of New Bedford
+H5740 1000036 An Act providing for recall elections in the town of Dalton
+S2552 1000036 An Act authorizing the town of Berkley to recall elected officials
+S3018 1000036 An Act authorizing the town of Berkley to recall elected officials
+S2789 1000036 An Act providing for recall elections in the town of Rutland
+S3250 1000036 An Act providing for recall elections for the Freetown-Lakeville regional school district
+
+# Town and city elections
+H801 1000037 An Act relative to the town of Cheshire's special election
+H829 1000037 An Act Bridgewater town charter article II, legislative branch, term limits
+H836 1000037 An Act expanding ballot access for regional school district votes
+H838 1000037 An Act authorizing a special election in the city of Methuen to fill a vacancy in the Office of Mayor
+H840 1000037 An Act relative to special election scheduling
+H4004 1000037 An Act validating the results of the special election held in the town of Hardwick on January 18, 2025
+H4090 1000037 An Act relative to the office of district councilor in the city of Boston
+S2511 1000037 An Act relative to the office of district councilor in the city of Boston
+H4170 1000037 An Act relative to the office of ward 7 councilor in the city of Marlborough
+H4171 1000037 An Act relative to any vacancy among town meeting members in Milford
+S2904 1000037 An Act further regulating vacancies among town meeting members in the town of Milford
+H4185 1000037 An Act relative to the nomination process for candidates for town meeting in Milford
+S3233 1000037 An Act relative to the nomination process for candidates for town meeting in Milford
+H4203 1000037 An Act providing for the election of candidates in the city of Haverhill
+H4204 1000037 An Act providing for the election of candidates in the city of Haverhill
+H4224 1000037 An Act validating the New Salem annual town election
+H4309 1000037 An Act relative to preliminary elections in the town of Longmeadow
+H4377 1000037 An Act eliminating the preliminary election in the city of Revere in 2025
+H4498 1000037 An Act regulating elections in the town of Conway
+H4763 1000037 An Act validating the results of the annual election held in the town of Bourne on May 20, 2025
+H5227 1000037 An Act further regulating the filling of vacancies on the city council relative to the office of ward councilor in the City of Marlborough
+H5332 1000037 An Act addressing a vacancy in the office of mayor in the city of Holyoke
+H5333 1000037 An Act pertaining to Holyoke's residency requirement
+H5364 1000037 An Act further amending Holyoke's residency requirement
+H5497 1000037 An Act amending the town charter for the town of Plymouth
+H5542 1000037 An Act providing for the filling of a vacancy on the Groton-Dunstable School Committee
+S2509 1000037 An Act relating to vacancies in the office of mayor in the city of New Bedford
+H5665 1000037 An Act establishing residency requirements for the offices of mayor, city councilor and school committee in the city of Brockton
+S2510 1000037 An Act relative to the election of the mayor, city councilor and school committee in the city of Brockton
+S2957 1000037 An Act establishing residency requirements for the offices of mayor, city councilor and school committee in the city of Brockton
+S2605 1000037 An Act further regulating town elections in the town of Canton
+S2937 1000037 Resolve further regulating town elections in the town of Canton
+S3084 1000037 An Act relative to amending the charter of the city known as the town of Randolph regarding filling of vacancies, running for multiple offices, term of office for Stetson Trustees and three-month prohibition on work for the town after service in elected office
+S3287 1000037 An Act amending the charter of the city known as the town of Randolph
+S3118 1000037 An Act providing for the filling of a vacancy on the Groton-Dunstable School Committee
+S3148 1000037 An Act validating the 2026 annual election in the town of Oakham

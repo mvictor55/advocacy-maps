@@ -1,3 +1,4 @@
+import { ISSUES } from "../getStarted/issues"
 import { subIssuesOf } from "../../functions/src/shared"
 import {
   hearingHref,
@@ -53,8 +54,9 @@ describe("placeHearings", () => {
     hearing(30, "J28", ["H3", "H4"]),
     hearing(10, "J28", ["H1", "H2", "H3"]),
     hearing(20, "J28", []),
-    // The Judiciary committee's hearing that the technology issue lists.
-    hearing(5281, "J19", ["H9"]),
+    // The hearing on a ballot question, of no issue's committee, that the
+    // elections issue lists.
+    hearing(5603, "J52B", ["H9"]),
     hearing(40, "J99", ["H7"]),
     hearing(50, null, ["H8"])
   ])
@@ -78,13 +80,14 @@ describe("placeHearings", () => {
     expect(catalog.billCount).toBe(7)
   })
 
-  it("puts a hearing an issue lists under its own committee's issue too", () => {
-    for (const key of ["courts", "technology"])
-      expect(issueIn(catalog, key).hearings.map(h => h.id)).toEqual([5281])
+  it("puts a hearing no issue's committee held under the issue that lists it", () => {
+    expect(issueIn(catalog, "elections").hearings.map(h => h.id)).toEqual([
+      5603
+    ])
   })
 
   it("counts a topic's bills once, whichever of its issues heard them", () => {
-    expect(catalog.topics.map(t => t.billCount)).toEqual([0, 0, 0, 1, 4, 1])
+    expect(catalog.topics.map(t => t.billCount)).toEqual([0, 0, 0, 1, 4, 0])
   })
 
   it("sets apart the hearings no issue holds", () => {
@@ -92,10 +95,10 @@ describe("placeHearings", () => {
     expect(catalog.hearingCount).toBe(5)
   })
 
-  it("counts the parts of each issue: its sub-issues, or its hearings", () => {
-    // Housing goes by its sub-issues, however many hearings it lists. The one
-    // the Judiciary committee held is counted once, though two issues have it.
-    expect(catalog.partCount).toBe(subIssuesOf("housing").length + 1)
+  it("counts the parts of every issue, heard yet or not", () => {
+    expect(catalog.partCount).toBe(
+      ISSUES.flatMap(({ key }) => subIssuesOf(key)).length
+    )
   })
 
   it("keeps every topic and issue, the topics in the home page's order", () => {
@@ -147,8 +150,10 @@ describe("placeHearings with bills sorted by subject", () => {
 
   it("leaves a hearing with its own committee's issue, all it heard included", () => {
     expect(issueIn(catalog, "taxes").billCount).toBe(2)
-    // An issue that goes by its hearings has no part for another's.
-    expect(issueIn(catalog, "older-adults").hearings).toEqual([])
+    // S5 is on older adults, and so has the hearing that took it up.
+    expect(issueIn(catalog, "older-adults").hearings.map(h => h.id)).toEqual([
+      10
+    ])
   })
 
   it("sets apart only a hearing that heard something no issue has", () => {

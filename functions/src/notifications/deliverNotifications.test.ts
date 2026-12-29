@@ -622,7 +622,7 @@ describe("buildDigestData — bills that moved", () => {
     expect(result.moves).toEqual([
       {
         name: "Home insurance",
-        url: "https://mapletestimony.org/issues/194/insurance/5372",
+        url: "https://mapletestimony.org/hearing/5372",
         billCount: 4,
         steps: [
           {

@@ -8,10 +8,7 @@
   "hearing_details": "Hearing details",
   "house_chair": "House Chair",
   "issue": {
-    "issue": "Issue:",
-    "part_of": "Part of the issue:",
-    "bills_link": "See this hearing's bills, where they stand and what people said",
-    "bills_link_named": "{{subject}}: see the bills heard, where they stand and what people said"
+    "issue": "Issue:"
   },
   "member": "Member",
   "members": "Members",

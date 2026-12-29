@@ -4,25 +4,20 @@ import {
   goesBySubIssues,
   issueHolds,
   issueOfCommittee,
-  PRIOR_COURT,
-  subIssueFrom,
+  MANY_SUBJECTS,
+  SUB_ISSUES,
   subIssueOf,
   subIssuesOf
 } from "../../functions/src/shared"
 import { maple } from "../links"
 import { getHearing, hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
-import { hearingHref, issueHref, PartId, partHref } from "./address"
+import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
 import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
 import { listProposals, Proposal } from "./proposals"
 import { Homes, readHomes } from "./sortedInto"
-import {
-  markHomes,
-  sortProposals,
-  subIssueMenu,
-  SubIssueMenuRead
-} from "./subIssues"
+import { sortProposals, subIssueMenu, SubIssueMenuRead } from "./subIssues"
 import {
   foldLetters,
   LetterSent,
@@ -40,6 +35,7 @@ export {
   compareHref,
   hearingHref,
   issueHref,
+  moneyHref,
   partHref,
   proposalHref,
   threadHref
@@ -208,10 +204,7 @@ export function placeHearings(
     return {
       key: issue.key,
       topic: issue.topic,
-      // The parts of an issue that goes by its hearings are those it holds.
-      hearings: held
-        .filter(h => goesBySubIssues(court, issue.key) || issueHolds(issue, h))
-        .map(listed),
+      hearings: held.map(listed),
       billCount: countBills(held),
       laterCount: countLater(held, bills),
       progress: progress ? progress(heardAt(held)) : null
@@ -237,13 +230,9 @@ export function placeHearings(
     })),
     unplaced: unplaced.map(listed),
     hearingCount: withBills.length,
-    partCount:
-      withBills.filter(h =>
-        ISSUES.some(i => !goesBySubIssues(court, i.key) && issueHolds(i, h))
-      ).length +
-      ISSUES.filter(i => goesBySubIssues(court, i.key)).flatMap(i =>
-        subIssuesOf(i.key)
-      ).length,
+    partCount: goesBySubIssues(court)
+      ? SUB_ISSUES.length
+      : withBills.filter(h => ISSUES.some(i => issueHolds(i, h))).length,
     billCount: countBills(withBills),
     laterCount: countLater(withBills, bills),
     progress: progress ? progress(heardAt(withBills)) : null
@@ -435,33 +424,23 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
         ]
       })
     : null
-  if (!goesBySubIssues(court, key))
-    return {
-      issue,
-      proposals:
-        listed &&
-        (await markHomes(
-          court,
-          key,
-          listed,
-          id => bills?.get(id)?.title ?? ""
-        ).catch(() => listed)),
-      subIssues: null
-    }
+  if (!goesBySubIssues(court))
+    return { issue, proposals: listed, subIssues: null }
   // Sorting that can't be done leaves every proposal in the full list, and
   // says nothing of which are sorted.
   const placed =
     listed && bills
-      ? await sortProposals(court, key, listed, {
-          bills,
-          held,
-          listHearings: listCourtHearings
-        }).catch(() => null)
+      ? await sortProposals(
+          court,
+          key,
+          listed,
+          id => bills.get(id)?.title ?? ""
+        ).catch(() => null)
       : null
   return {
     issue,
     proposals: placed ?? listed,
-    subIssues: subIssueMenu(court, key, placed, hearings)
+    subIssues: subIssueMenu(key, placed)
   }
 }
 
@@ -497,8 +476,6 @@ export type SubIssuePageProps = {
   /** The hearings its proposals have been heard at, or will be: the next one
    * first, and those held after it, the latest first. */
   hearings: CatalogHearing[]
-  /** The hearings of last session it was drawn from: what came before. */
-  before: { court: number; hearings: CatalogHearing[] }
 }
 
 /** Hearings with the next one first: those to come in the order they come,
@@ -521,14 +498,10 @@ export async function loadSubIssuePage(
   key: string,
   part: PartId
 ): Promise<SubIssuePageProps | null> {
-  if (!isIssue(key) || !goesBySubIssues(court, key)) return null
+  if (!isIssue(key) || !goesBySubIssues(court)) return null
   const subIssue = subIssuesOf(key).find(s => s.id === part)
   if (!subIssue && part) return null
-  const from = court > PRIOR_COURT ? subIssue?.from ?? [] : []
-  const [{ issue, proposals, subIssues }, prior] = await Promise.all([
-    readIssue(court, key),
-    from.length > 0 ? listCourtHearings(PRIOR_COURT).catch(() => []) : []
-  ])
+  const { issue, proposals, subIssues } = await readIssue(court, key)
   const own =
     proposals?.filter(
       ({ under }) => under?.issue === key && under.part === part
@@ -544,14 +517,7 @@ export async function loadSubIssuePage(
     proposals: own,
     voices: own ? await readVoices(court, own) : null,
     menu: subIssues!,
-    hearings: nextFirst(issue.hearings.filter(h => heard.has(h.id))),
-    before: {
-      court: PRIOR_COURT,
-      hearings: prior
-        .filter(h => h.billIds.length > 0 && from.includes(h.id))
-        .sort((a, b) => a.startsAt - b.startsAt)
-        .map(listed)
-    }
+    hearings: nextFirst(issue.hearings.filter(h => heard.has(h.id)))
   }
 }
 
@@ -559,8 +525,7 @@ export async function loadSubIssuePage(
  * Where an address under an issue that is no page of its own should lead, so
  * that a link once shared still opens something:
  *
- * - a sub-issue asked for under another issue, or by a hearing it stands for
- *   since, to its one page;
+ * - a sub-issue asked for under another issue to its one page;
  * - a hearing asked for under an issue that goes by sub-issues, or that
  *   doesn't hold it, to its page under the issue of the committee that held
  *   it, where that goes by its hearings, and otherwise to MAPLE's own page of
@@ -575,20 +540,17 @@ export async function partMoved(
   key: string,
   part: PartId
 ): Promise<string | null> {
-  if (part) {
-    const named = subIssueOf(part)
-    if (named && goesBySubIssues(court, named.issue))
-      return partHref(court, named.issue, part)
-    const since = court > PRIOR_COURT ? subIssueFrom(part) : undefined
-    if (since) return partHref(court, since.issue, since.id)
+  if (goesBySubIssues(court)) {
+    if (part === MANY_SUBJECTS) return moneyHref(court)
+    const named = part && subIssueOf(part)
+    if (named) return partHref(court, named.issue, named.id)
   }
   if (!isIssue(key)) return null
   const hearing = part ? await getHearing(part).catch(() => null) : null
-  if (!hearing)
-    return goesBySubIssues(court, key) ? issueHref(court, key) : null
+  if (!hearing) return goesBySubIssues(court) ? issueHref(court, key) : null
   const owner =
     hearing.court === court ? issueOfCommittee(hearing.committeeCode) : null
-  return owner && !goesBySubIssues(court, owner)
+  return owner && !goesBySubIssues(court)
     ? hearingHref(court, owner, hearing.id)
     : maple.hearing({ eventId: hearing.id })
 }

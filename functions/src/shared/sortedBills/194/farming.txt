@@ -1,0 +1,94 @@
+# Farms and farmland
+H71 5348 Proposal for a legislative amendment to the Constitution relative to agricultural and horticultural lands
+S11 5348 Proposal for a legislative amendment to the Constitution relative to agricultural and horticultural lands
+H109 5348 An Act protecting our soil and farms from PFAS contamination
+H4853 5348 An Act protecting our soil, farms and food from PFAS contamination
+S56 5348 An Act protecting our soil and farms from PFAS contamination
+S2802 5348 An Act protecting our soil, farms and food from PFAS contamination
+H111 5348 An Act promoting equity in agriculture
+H119 5348 An Act to address the impact of climate change on farms and fisheries
+H4420 5348 An Act to address the impact of climate change on farms and fisheries
+S60 5348 An Act to address the impact of climate change on farms and fisheries
+H121 5348 An Act relative to urban farmland
+H4855 5348 An Act relative to urban farmland
+S61 5348 An Act relative to urban farmland
+H125 5348 An Act establishing healthy soil performance guidelines
+H142 5348 An Act establishing healthy soil performance guidelines
+H4421 5348 An Act establishing healthy soil performance guidelines
+S65 5348 An Act establishing healthy soil performance guidelines
+H134 5348 An Act relative to agricultural crop and property destruction
+H135 5348 An Act protecting the viability of farms in the Commonwealth
+H141 5348 An Act prohibiting the purchase of farm land by foreign governments
+H3008 5348 An Act relative to non-contiguous farm land
+H3034 5348 An Act establishing a farm fuel tax rebate
+H3077 5348 An Act to further the protection of agricultural land
+H3130 5348 An Act to promote urban agriculture and horticulture
+S2023 5348 An Act to promote urban agriculture and horticulture
+H3945 5348 An Act to promote urban agriculture in environmental justice communities
+H5268 5348 An Act to promote urban agriculture in environmental justice communities
+H3969 5348 An Act relative to urban farmland
+S53 5348 Resolve promoting equity in agriculture
+S59 5348 An Act relative to farming in the town of Sutton
+S66 5348 An Act relative to a municipality’s right of first refusal of agricultural and recreational land
+S2084 5348 An Act relative to exemption from taxation structures and buildings essential to the operation of agricultural and horticultural lands
+S2331 5348 An Act defining agritourism
+
+# Local food and food banks
+H112 5155 An Act fostering agricultural resilience in Massachusetts
+H4430 5155 An Act promoting agriculture resilience and sustainability
+H4854 5155 An Act fostering agricultural resilience in Massachusetts
+S55 5155 An Act fostering agricultural resilience in Massachusetts
+S2801 5155 An Act fostering agricultural resilience in Massachusetts
+S3029 5155 An Act fostering agricultural resilience in Massachusetts
+S3040 5155 An Act fostering agricultural resilience in Massachusetts
+H114 5155 An Act to promote economic opportunities for cottage food entrepreneurs
+H140 5155 An Act to promote economic opportunities for cottage food entrepreneurs
+S69 5155 An Act to promote economic opportunities for cottage food entrepreneurs
+H116 5155 An Act relative to the Massachusetts Food Policy Council
+H120 5155 An Act supporting the Commonwealth’s food system
+H130 5155 An Act relative to membership updates for the Massachusetts Food Policy Council
+H4418 5155 An Act relative to the Massachusetts Food Policy Council
+S52 5155 An Act relative to membership updates for the Massachusetts Food Policy Council
+H118 5155 Resolve providing for an investigation by a special commission relative to the strengths and sustainability of the Commonwealth’s emergency food network
+H4419 5155 Resolve providing for an investigation by a special commission relative to the strengths and sustainability of the Commonwealth’s emergency food network
+H126 5155 An Act establishing community fridges to address food insecurity
+S62 5155 An Act establishing community fridges to address food insecurity
+H128 5155 An Act relative to establishing a food justice frontline
+H4423 5155 An Act relative to establishing a food justice frontline
+S63 5155 An Act relative to establishing a food justice frontline
+H129 5155 An Act relative to the healthy incentives program
+H132 5155 An Act relative to food justice with jobs
+H222 5155 An Act relative to an agricultural healthy incentives program
+S104 5155 An Act relative to an agricultural healthy incentives program
+H1882 5155 An Act to promote free tastings of homemade products at farmer's markets
+H2455 5155 An Act relative to the promotion of food donation
+H2516 5155 An Act establishing an advisory committee on the accessibility of fresh food retail in communities throughout the Commonwealth
+S1616 5155 An Act establishing an advisory committee on the accessibility of fresh food retail in communities throughout the Commonwealth
+H3154 5155 An Act encouraging the donation of food to persons in need
+H4373 5155 An Act encouraging the donation of food to persons in need
+S1043 5155 An Act encouraging the donation of food to persons in need
+S1141 5155 An Act encouraging the donation of food to persons in need
+H3331 5155 An Act establishing the Executive Office of Food Resources and Security
+S2223 5155 An Act establishing the Executive Office of Food Resources and Security
+H4105 5155 An Act relative to open space and aid to agriculture
+H4106 5155 An Act establishing a farm-to-institution pilot program
+S71 5155 An Act relative to the use of food security infrastructure grants
+S1091 5155 An Act relative to direct food donations
+S1512 5155 An Act to promote economic opportunity by licensing home kitchens
+
+# Commercial fishing and seafood
+H110 1000033 An Act relative to lobstering closure mitigation
+S68 1000033 An Act relative to lobstering closure mitigation
+H115 1000033 An Act to create the department of marine fisheries resources
+H127 1000033 An Act prohibiting the aquaculture of any species of octopus for the purpose of human consumption
+H4422 1000033 An Act prohibiting the aquaculture of any species of octopus for the purpose of human consumption
+H131 1000033 An Act to open the Massachusetts lobster fishery
+H891 1000033 An Act instructing the Massachusetts Department of Fish & Game to study the feasibility of repurposing the former Moon Island Sewage Treatment Plant for the purposes of fish and shellfish farms
+H1059 1000033 An Act relative to fisheries conservation gear grant program
+H2177 1000033 An Act to provide economic security for fishing industry participants
+H3981 1000033 An Act relative to establishing a pilot program to support high impact fisheries
+S72 1000033 An Act relative to fees for certain commercial fishing permits
+S668 1000033 An Act creating the commercial fisheries offshore wind mitigation fund
+S2052 1000033 An Act establishing a local option to exempt fishermen from property taxes
+S2507 1000033 An Act establishing the Gloucester Fisheries Commission
+S2566 1000033 An Act further regulating the Gloucester Fisheries Commission

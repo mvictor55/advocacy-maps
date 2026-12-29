@@ -1,0 +1,514 @@
+# Buses, trains and ferries
+H1027 5345 An Act to streamline permitting for rail electrification
+H2153 5345 An Act expanding access to commuter transit benefits offered by employers
+H4451 5345 An Act expanding access to commuter transit benefits offered by employers
+S1345 5345 An Act expanding access to commuter transit benefits offered by employers
+H3013 5345 An Act establishing a tax credit for users of public waterway transportation
+H3220 5345 An Act spurring intelligent development on MBTA property
+H3610 5345 An Act establishing a special commission on public waterway transportation
+H3615 5345 An Act providing for a study to be conducted on the cost feasibility of implementing a ferry service to Long Island in Boston Harbor
+H3623 5345 An Act relative to fare free buses
+S2397 5345 An Act relative to fare free buses
+H3624 5345 An Act establishing time limits for idling trains
+H3632 5345 An Act to promote commuter rail ridership
+S2364 5345 An Act to promote commuter rail ridership
+H3636 5345 An Act to allow municipalities to finance expanded transit options
+H3637 5345 An Act implementing free public transit
+H3638 5345 An Act relative to fare equity
+H3644 5345 An Act to audit and investigate the commuter rail operating agreement
+H3654 5345 An Act relative to restoring commuter rail to Cape Cod
+H5277 5345 An Act relative to restoring commuter rail to Cape Cod
+H3658 5345 An Act establishing a special commission on micro-transit
+H4649 5345 An Act establishing a special commission on micro-transit
+S2366 5345 An Act establishing a special commission on micro-transit
+S2873 5345 An Act establishing a special commission on micro-transit
+H3664 5345 An Act establishing a pilot program allowing for in-person payment of daily parking fees at certain commuter rail stations operated by the Massachusetts Bay Transportation Authority
+H3666 5345 An Act relative to increased transportation options for Arlington and Lexington
+H3667 5345 An Act commuter rail expansion
+H3680 5345 An Act fostering intercity Passenger Rail Fund
+H3683 5345 An Act relative to establishing the science corridor
+H3705 5345 An Act to improve the efficiency and cost-effectiveness of the MBTA
+H3707 5345 An Act strengthening transit infrastructure security
+H3719 5345 An Act relative to hot box detectors
+S2340 5345 An Act relative to Hot Box detectors
+H3720 5345 An Act relative to 2-person train crew size
+S2341 5345 An Act relative to 2-person train crew size
+H3721 5345 An Act relative to railroad crew transportation
+S2342 5345 An Act relative to railroad crew transportation
+H3723 5345 An Act electrifying regional transit authorities
+S2433 5345 An Act electrifying Regional Transit Authorities
+H3724 5345 An Act relative to regional transit authority advisory boards
+S2401 5345 An Act relative to regional transit authority advisory boards
+H3733 5345 Resolve directing the Massachusetts Department of Transportation to study the feasibility of extending the orange line
+S2442 5345 Resolve directing the Massachusetts Department of Transportation to study the feasibility of extending the orange line
+H3744 5345 An Act to establish free access to ride to elections in Massachusetts (FARE)
+H3753 5345 An Act relative to setting deadlines to electrify the commuter rail
+H3762 5345 An Act relative to The Ride service of the Massachusetts Bay Transportation Authority
+S2392 5345 An Act relative to The Ride service of the Massachusetts Bay Transportation Authority
+H3776 5345 An Act relative to an ADA paratransit program riders' bill of rights
+H3777 5345 An Act relative to an interstate compact for western MA rail service
+S2416 5345 An Act relative to an interstate compact for western MA rail service
+H3798 5345 An Act establishing school zones for locomotives
+H4054 5345 An Act establishing a microtransit fund
+H5681 5345 An Act relative to the Massachusetts Bay Transportation Authority red line extension
+S561 5345 An Act to streamline permitting for rail electrification
+S2351 5345 An Act exempting certain public transit and active transportation projects from MEPA review
+S3036 5345 An Act to expedite MBTA maintenance, repair, and improvement project delivery
+S942 5345 An Act to establish a reduced fare pilot program for students aboard South Coast Rail
+S2593 5345 An Act to provide reduced or free fare on public transportation for students at public institutions of higher education
+S2309 5345 An Act relative to solar-powered mobility networks
+S2359 5345 An Act relative to setting deadlines to electrify the MBTA commuter rail
+S2363 5345 An Act fostering intercity passenger rail service
+S2375 5345 An Act to establish free access to rides to elections in Massachusetts (FARE)
+S2394 5345 An Act restoring commuter rail to Cape Cod
+S2876 5345 An Act directing the Massachusetts Department of Transportation to study the feasibility of restoring commuter rail to Cape Cod
+S2395 5345 An Act improving oversight and operations of the Steamship Authority
+S2406 5345 An Act to establish a Massachusetts Transportation Endowment Fund (MTEF)
+S2412 5345 An Act relative to commuter rail pedestrian safety
+S2440 5345 An Act promoting fare equity
+S2441 5345 An Act to create no cost parking at MBTA commuter rail stations
+S2452 5345 An Act relative to health and transportation
+S2513 5345 An Act extending service of The Ride to the town of Foxborough
+S2629 5345 An Act adjusting the MBTA assessment
+S3324 5345 An Act improving oversight and operations of the Woods Hole, Martha’s Vineyard and Nantucket Steamship Authority
+
+# Traffic cameras and road safety
+H2603 5195 An Act to enhance child passenger safety
+S1657 5195 An Act to enhance child passenger safety
+H2630 5195 An Act relative to primary enforcement of seatbelt violations
+H2678 5195 An Act amending the child passenger restraint exemption to include vehicles used in the ride-share industry
+H2688 5195 An Act establishing a primary seat belt law
+S1699 5195 An Act establishing a primary seat belt law
+H2739 5195 An Act relative to neglecting to yield to a crossing guard or traffic officer
+H3606 5195 An Act relative to licensed funeral home vehicles
+H3660 5195 An Act relative to construction zone speed control systems
+H3672 5195 An Act to reduce traffic fatalities
+H3675 5195 An Act relative to the move over law
+H3789 5195 An Act relative to the Move Over Law
+H3816 5195 An Act relative to the "Move Over Law"
+H5622 5195 An Act updating the Move Over Law
+S2352 5195 An Act relative to the Move Over Law
+S2547 5195 An Act relative to the Move Over Law
+S2642 5195 An Act updating the Move Over Law
+S2653 5195 An Act updating the Move Over Law
+H3684 5195 An Act relative to container safety on roadways
+H3694 5195 An Act relative to spare tires
+H3696 5195 An Act relative to motor vehicle negligence
+H3708 5195 An Act to regulate traffic signal pre-emption devices
+H3729 5195 An Act protecting motorists and emergency personnel
+H3737 5195 An Act allowing MassDOT vehicles to use red lights for safety
+H3763 5195 An Act improving safety measures for highway maintenance personnel
+S2380 5195 An Act improving safety measures for highway maintenance personnel
+H3754 5195 An Act relative to traffic regulation using road safety cameras
+S2344 5195 An Act relative to traffic regulation using road safety cameras
+H3765 5195 An Act relative to obstructed views while driving
+H3780 5195 An Act relative to wrong-way driving
+H3808 5195 An Act relative to the enhancement of child safety
+H3812 5195 An Act relative to roadway safety
+H3814 5195 An Act increasing the penalties for passing a stopped school bus
+H3817 5195 An Act regarding right of way violations (CeCelia's Law)
+S2385 5195 An Act regarding right of way violations (CeCelia's Law)
+S2448 5195 An Act regarding right of way violations (CeCelia's Law)
+H3905 5195 An Act authorizing the city of Salem to employ automated enforcement of speed limit violations in designated school zones within the city of Salem
+H4087 5195 An Act relative to traffic safety at intersections
+H4179 5195 An Act authorizing the city of Somerville to employ automated enforcement of certain traffic violations
+H4796 5195 An Act relative to organ transplant vehicles
+S1703 5195 An Act enhancing child passenger safety
+S1715 5195 An Act relative to turning on red signals
+S1770 5195 An Act relative to safety of officers by requiring interior lights in automobiles to be on during stops
+S1784 5195 An Act relative to construction zone speed control systems
+S2346 5195 An Act relative to issuance of citations and warnings to vehicle owners without effectuating motor vehicle stops
+S2422 5195 An Act relative to child passenger safety
+S2436 5195 An Act increasing the penalties for violating speed limits in school zones
+S2450 5195 An Act to protect the health and well-being of child passengers in vehicles
+
+# Impaired, distracted and reckless driving
+H186 1000003 An Act to create an open-container law for marijuana
+H1610 1000003 An Act relative to drug driving
+H1620 1000003 An Act relative to leaving the scene of a collision
+H1707 1000003 An Act relative to the reckless evasion of a police officer
+H1709 1000003 An Act known as "Drug Test Consent Bill" aka "Christina's Law"
+H1712 1000003 An Act requiring blood testing for a surviving drivers
+H1788 1000003 An Act increasing the liability for permitting an intoxicated arrestee to operate a motor vehicle
+H1823 1000003 An Act increasing penalties for hit and runs with recreational vehicles in the Commonwealth to be known as the James Ward Act
+H4395 1000003 An Act increasing penalties for hit and runs with recreational vehicles in the Commonwealth to be known as the James Ward Act
+H1846 1000003 An Act bringing the crime of leaving the scene of personal injury causing death within the jurisdiction of the district court
+H1865 1000003 An Act relative to high speed chases
+H1871 1000003 An Act relative to the reckless operation of motor vehicles
+H1875 1000003 An Act to protect the citizens of the Commonwealth from drunk drivers
+H1936 1000003 An Act relative to offenses while driving on a non-administrative license suspension
+H4998 1000003 An Act relative to offenses while driving on a non-administrative license suspension
+H1957 1000003 An Act to ensure the ability to prosecute repeat OUI offenses
+H2038 1000003 An Act to require restitution for a child whose parent is killed by a drunk driver
+H3612 1000003 An Act relative to increasing the fines and penalties for texting and driving
+H3619 1000003 An Act relative to require enhanced training for distracted driving offenders
+H3650 1000003 An Act to increase safety on public ways
+H3670 1000003 An Act relative to dangerous high speed pursuits
+H3728 1000003 An Act to clarify penalties for violations occurring while driving with a hardship license
+H3748 1000003 An Act relative to the safe operation of motor vehicles
+H3769 1000003 An Act relative to accurate impairment testing
+H4736 1000003 An Act relative to protecting the public from street takeovers
+S1189 1000003 An Act to address leaving the scene of an accident resulting in death aka Katie Brienzo's Law
+S1258 1000003 An Act relative to safe driving and open containers
+S1737 1000003 An Act establishing a standing commission on operating under the influence and impaired driving
+S1764 1000003 An Act relative to drug recognition experts
+S2349 1000003 An Act prohibiting video recording or broadcasting while driving
+S2423 1000003 An Act relative to the use of video screens while operating a motor vehicle
+S2446 1000003 An Act promoting motor vehicle safety
+
+# Driver's licenses and IDs
+H588 5270 An Act relative to establishing the gateway city public school driver education program
+H3611 5270 An Act further regulating junior operator licenses
+H3643 5270 An Act relative to junior operators
+H3651 5270 An Act to improve the functioning and fairness of Registry of Motor Vehicles services
+H3661 5270 An Act relative to drivers education
+H3662 5270 An Act to increase opportunity by ending debt-based driving restrictions
+S2368 5270 An Act to increase opportunity by ending debt-based driving restrictions
+S2874 5270 An Act to increase opportunity by ending debt-based driving restrictions
+H3710 5270 An Act relative to driver education
+H3718 5270 An Act to ensure benefits through enhanced Selective Service registration
+S2429 5270 An Act to ensure benefits through enhanced Selective Service registration
+H3725 5270 An Act providing for mobile driver’s licenses in the commonwealth
+H3735 5270 An Act relative to Massachusetts identification cards
+H3736 5270 An Act relative to expired licenses
+H3739 5270 An Act allowing for partial payment of fines relating to driver’s license suspension or revocation
+H3740 5270 An Act to allow hardship licenses and interlocking ignition devices on motorcycles
+H3742 5270 An Act promoting personal access of driving records
+H3750 5270 An Act to provide identification to youth and adults experiencing homelessness
+S2399 5270 An Act to provide identification to youth and adults experiencing homelessness
+H3764 5270 An Act allowing blood types to be printed on licenses to operate motor vehicles
+H3792 5270 An Act relative to license reinstatement fees for drivers without conviction
+H3794 5270 An Act ensuring access to state IDs for low-income people
+H3803 5270 An Act relative to civil fine enforcement
+H3807 5270 An Act relative to out of state operator’s motor vehicle license applications
+H3809 5270 An Act relative to motor vehicle driver education and training courses
+H4072 5270 An Act to promote driving records for non profits free of charge
+S2345 5270 An Act establishing a virtual classroom option for driver's education
+S2369 5270 An Act relative to partial payment of fines relating to driver’s license suspension or revocation
+S2403 5270 An Act to strengthen the review process for a medically conditioned license to operate a motor vehicle
+S2411 5270 An Act relative to online driver education
+S2415 5270 An Act supporting junior operators
+S2427 5270 Resolve establishing a special commission to investigate and study the protection of junior operators
+S2435 5270 An Act to facilitate the reintegration of returning citizens through license reinstatement and payment reform
+S2905 5270 An Act providing for mobile driver’s licenses in the commonwealth
+
+# Vehicle registration and inspection
+H3603 5174 An Act relative to the certification of inspection for new motor vehicles
+S2360 5174 An Act relative to the certification of inspection for new motor vehicles
+H3642 5174 An Act relative to retrofit headlights in vehicles
+H3676 5174 An Act relative to modernizing and expanding availability of motor vehicle titling and registration services
+H3677 5174 An Act relative to the authorization for electronic signatures with motor vehicle title and registration transactions
+H3698 5174 An Act relative to federal motor vehicle safety standards compliance
+H3701 5174 An Act ensuring the timely release of a vehicle title
+H3704 5174 An Act allowing for temporary license plates
+H3722 5174 An Act relative to simplifying processes at the Registry of Motor Vehicles for surviving spouses and next of kin
+H3760 5174 An Act relative to motor vehicle inspections
+H3766 5174 An Act relative to the odometer reading of a vehicle that is 25 years or older
+H3767 5174 An Act relative to removing the driving restrictions on a car with antique tags
+H3778 5174 An Act relative to improved headlight safety
+S2418 5174 An Act relative to improved headlight safety
+H3781 5174 An Act clarifying the vehicle transfer and registration laws
+H3791 5174 An Act relative to motor vehicle distributors
+H3799 5174 An Act relative to new vehicle inspections
+H3801 5174 An Act relative to federally recognized Native American tribes
+H3802 5174 An Act relative to Massachusetts Civil Air Patrol vehicles and trailers
+H4053 5174 An Act to legalize Kei vehicles in the Commonwealth
+H4129 5174 An Act relative to the installation of illegal mufflers
+S1716 5174 An Act regulating illegal exhaust systems for motor vehicles
+S2323 5174 An Act relative to custom vehicles
+S2371 5174 An Act modernizing and expanding availability of motor vehicle titling and registration services
+S2374 5174 An Act authorizing electronic signatures with motor vehicle title and registration transactions
+S2381 5174 An Act providing for motor vehicles transfer on death
+S2426 5174 An Act relative to safety glass standards
+S2443 5174 An Act relative to commercial fees
+
+# License plates
+H2725 5400 An Act preserve license plate actionable toll enforcement and safety
+H3605 5400 An Act relative to vanity plate fees
+H3607 5400 An Act relative to vehicle registration plates of veterans
+H3648 5400 An Act relative to veteran license plates
+H3657 5400 An Act relative to eligibility for veteran license plates
+H3665 5400 An Act relative to low digit number plates on leased vehicles
+H3671 5400 An Act relative to Purple Heart registration plates
+S2453 5400 An Act relative to Purple Heart registration plates
+H3674 5400 An Act relative to veterans' specialty license plates on leased vehicles
+H3679 5400 An Act relative to license plate year of manufacture registration
+H3686 5400 An Act relative to license plate year of manufacture registration
+H3687 5400 An Act relative to vehicle inspection exemptions for vintage automobiles 45 years or older
+H3699 5400 An Act establishing a vehicle collector license plate
+H3706 5400 An Act establishing a Medal of Fidelity license plate
+H5624 5400 An Act establishing a Medal of Fidelity license plate
+H3714 5400 An Act establishing distinctive license plates for Army combat veterans
+H3747 5400 An Act relative to duplicate license plates
+H3759 5400 An Act creating Cold War veteran license plates
+H3782 5400 An Act to reduce the fee for motor vehicle veteran registration plates
+H3786 5400 An Act to authorize firefighter motorcycle license plates
+H3793 5400 An Act to authorize Massachusetts Fallen Firefighter Memorial motorcycle license plates
+S2386 5400 An Act to authorize firefighter motorcycle license plates
+S2421 5400 An Act to authorize Massachusetts Fallen Firefighter Memorial motorcycle license plates
+H3811 5400 An Act establishing the Blue Star Family license plate
+H5439 5400 An Act honoring Blue Star Families.
+S1719 5400 An Act enhancing the safety of first responders
+S2449 5400 An Act establishing the Blue Star Family license plate
+S2903 5400 An Act honoring Blue Star Families
+H3815 5400 An Act providing for a red shield/blue shield license plate to survivors of firefighters and police officers who have died in the line of duty
+H3818 5400 An Act relative to the air medal license plate
+S2408 5400 An Act relative to the air medal license plate
+H4029 5400 An Act relative to banning the use of tinted license plate covers
+H4085 5400 An Act authorizing the Registry of Motor Vehicles to issue distinctive license plates for the establishment of a fund to support the arts
+H4088 5400 An Act relative to a commission to redetermine the definition of disabled veteran in the laws and regulations for the registry of motor vehicles
+H4691 5400 An Act establishing an Orange Star license plate for veterans exposed to Agent Orange
+H5529 5400 An Act creating a Legion of Merit license plate
+S2424 5400 An Act removing the fee for veteran license plates
+S2451 5400 An Act to enhance the license plate system of the Commonwealth
+
+# Walking, biking and e-bikes
+H2316 5226 An Act to improve parking and pedestrian safety
+S1462 5226 An Act to improve parking and pedestrian safety
+H3451 5226 An Act expanding community access to electric bicycles
+H3609 5226 An Act to promote safe bicycle yielding
+H3692 5226 An Act relative to bicycle safety
+H3712 5226 An Act relative to bicycle safety
+H3697 5226 An Act requiring the use of helmets for electronically propelled wheeled vehicle operators and passengers
+H3738 5226 An Act relative to mopeds and scooters operating on public ways
+H3743 5226 An Act relative to moped safety
+H3758 5226 An Act relative to class 3 electric bicycles
+S2347 5226 An Act relative to transportation safety
+S2373 5226 An Act relative to class 3 electric bicycles
+S2432 5226 Resolve establishing a special commission to protect pedestrians through moped law enforcement
+S3168 5226 An Act to enhance the safe use of micromobility devices
+H3761 5226 An Act definition and requirements of motorized vehicle
+H3773 5226 An Act relative to mobile carrying devices
+S2372 5226 An Act relative to mobile carrying devices
+H3804 5226 An Act to improve pedestrian safety
+S2419 5226 An Act to improve pedestrian safety
+H3806 5226 An Act relative to roadway safety
+S2413 5226 An Act relative to pedestrian safety
+S2875 5226 An Act relative to pedestrian safety
+S3077 5226 An Act to enhance the safe use of micromobility devices
+
+# Motorcycles and off-road vehicles
+H1070 1000004 An Act to establish a free snowmobile weekend
+S633 1000004 An Act to establish a free snowmobile weekend
+H3617 1000004 An Act to regulate the training and supervision of snowmobiles
+H3620 1000004 An Act relative to certain motorcycle travel
+H3622 1000004 An Act relative to standards for protective headgear for operators or passengers on motorcycles
+H3630 1000004 An Act relative to Chapter 90B
+H3639 1000004 An Act promoting safety in the use of off-highway vehicles
+H3775 1000004 An Act relative to the town of Hatfield to permit the use of golf carts on the public ways of the town
+H3783 1000004 An Act relative to updating Massachusetts driver education
+H3784 1000004 An Act relative to a motorcycle safety fund
+S2447 1000004 An Act relative to a motorcycle safety fund
+H4566 1000004 An Act relative to the operation of golf carts in rural communities
+S2396 1000004 An Act relative to the fueling and confiscation of off-road vehicles
+S2410 1000004 An Act relative to motorcycle parking
+S2430 1000004 An Act relative to motorcycle permit requirements
+S2445 1000004 An Act relative to motorcycle safety
+
+# Parking and towing
+H354 1000005 An Act relative to notifying automobile lien holders of certain towing and storage costs
+H441 1000005 An Act relative to notifying automobile lien holders of certain towing and storage costs
+H4981 1000005 An Act relative to notifying automobile lien holders of certain towing and storage costs
+H2154 1000005 An Act establishing parking cash-out
+H4658 1000005 An Act establishing parking cash-out
+S1346 1000005 An Act establishing parking cash-out
+H2277 1000005 An Act authorizing cities and towns to establish reduced maximum tow rates during certain declared emergencies
+H2278 1000005 An Act relative to late fees and accrued interest on parking tickets
+H2352 1000005 An Act relative to parking permit fees
+H3481 1000005 An Act relative to the maximum storage charges on motor vehicles involuntarily towed
+S2314 1000005 An Act relative to the maximum storage charges on motor vehicles involuntarily towed
+H3485 1000005 An Act relative to tow lien reform
+H3507 1000005 An Act relative to equitable towing rates
+H3516 1000005 An Act to prevent predatory towing fees for police-authorized tows
+H3538 1000005 An Act relative to reduce administrative burden for government and industry
+H3613 1000005 Resolve to establish a special commission to perform an investigation and providing for a study relative to the potential implementation of a time limit for handicapped parking placard use in a metered spot
+H3614 1000005 An Act relative to increasing the fine for handicap parking violations for city/town implementation and compliance with the Americans with Disabilities Act
+H3616 1000005 An Act allowing cities and towns the authority to issue temporary parking identification placards to the temporarily disabled
+H3681 1000005 An Act requiring parking with auction dealer license plate
+H4231 1000005 An Act authorizing the city of Cambridge to expand the options available to issue notices of violation for parking enforcement above the limits set forth in M.G.L. C. 90, §20A½ or other applicable state laws
+S3105 1000005 Relative to parking enforcement in the city of Cambridge
+H4247 1000005 An Act authorizing the select board of the town of Hull to establish a schedule of fines for parking violations
+H4402 1000005 An Act authorizing automated curb enforcement and improving parking violation procedures
+S2639 1000005 An Act authorizing automated curb enforcement and improving parking violation procedures
+S2235 1000005 An Act relative to towing protections
+S2779 1000005 An Act relative to towing protections
+S2273 1000005 An Act reducing administrative burden for government and industry
+S2428 1000005 An Act relative to handicap parking access for individuals with autism
+S2528 1000005 An Act authorizing the town of Marblehead to amend chapter 37 of the acts of 2004: Parking violations in the town of Marblehead
+S2577 1000005 An Act relative to parking fines in the town of Scituate
+
+# Ride-hailing, car sharing and self-driving cars
+H1166 1000006 An Act further regulating the rental of motor vehicles
+H1251 1000006 An Act relative to transportation network company fees
+H1280 1000006 An Act regulating insurance coverage for testing and deployment of autonomous vehicles and establishing school zone safety protocol
+H3634 1000006 An Act relative to providing multimodal transportation technologies
+S2379 1000006 An Act relative to providing multimodal transportation technologies
+H3649 1000006 An Act limiting autonomous driving capabilities to zero emission and electric vehicles
+H3659 1000006 An Act relative to peer-to-peer car sharing
+H3669 1000006 An Act relative to the safety of autonomous vehicles
+S2393 1000006 An Act relative to the safety of autonomous vehicles
+H3732 1000006 An Act relative to third party delivery data reporting
+S2355 1000006 An Act relative to third party delivery data reporting
+H3774 1000006 An Act relative to third party delivery fees
+S2236 1000006 An Act relative to delivery network companies
+S2253 1000006 An Act to reduce congestion and encourage shared rides
+S2265 1000006 An Act relative to ride share companies’ customer service
+S2356 1000006 An Act relative to third party delivery fees for transportation infrastructure
+S2402 1000006 An Act relative to peer to peer car sharing
+
+# Trucks and school buses
+H564 5294 An Act relative to improved special needs transportation and student safety, "John's Law"
+H4404 5294 An Act relative to improved special needs transportation and student safety, "John's Law"
+H736 5294 An Act to establish de-escalation training in student transportation
+S435 5294 An Act to establish de-escalation training in student transportation
+H2574 5294 An Act to require seat belts on school buses
+H2581 5294 An Act relative to school bus safety
+H2601 5294 An Act promoting passenger safety on motorcoaches
+H3627 5294 An Act to enhance agricultural operations
+H3629 5294 An Act facilitating cost efficient transportation
+H4428 5294 An Act relative to modernizing permitting for the transportation of certain loads
+S2350 5294 An Act facilitating cost efficient transportation
+S2409 5294 An Act to ensure financial viability in the transportation of farm goods
+S2420 5294 An Act reducing truck trips and emissions
+S2606 5294 An Act relative to modernizing permitting for the transportation of certain loads
+S2872 5294 An Act facilitating cost efficient transportation
+H3653 5294 An Act expanding truck safety requirements
+S2343 5294 An Act expanding truck safety requirements
+H3730 5294 An Act relative to training tomorrow’s trucking industry workforce
+S2361 5294 An Act relative to training tomorrow’s trucking industry workforce
+H3772 5294 An Act updating Massachusetts student transportation
+H3787 5294 An Act addressing the shortage of school bus drivers
+H3810 5294 An Act relative to loading and alighting vehicles from car carriers on public ways
+H5737 5294 An Act relative to loading and alighting vehicles from car carriers on public ways
+H4326 5294 An Act to ensure financial viability in the transportation of farm goods
+H5421 5294 An Act relative to the transportation of vessels in the villages of Marston Mills and Osterville in the town of Barnstable
+H5687 5294 An Act concerning school bus safety (Lens' Law)
+S1662 5294 An Act requiring seat belts on school buses
+S1748 5294 An Act relative to the safety of children in school buses
+S2370 5294 An Act adjusting school bus driver physical examinations
+S2611 5294 An Act promoting passenger safety on motorcoaches
+S2861 5294 An Act creating a special commission to examine school bus safety
+S3021 5294 An Act updating Massachusetts student transportation
+
+# Tolls and transportation funding
+H53 5407 An Act financing long-term improvements to municipal roads and bridges
+H4257 5407 An Act financing long-term improvements to municipal roads and bridges
+H4307 5407 An Act financing long-term improvements to municipal roads and bridges
+H3050 5407 An Act relative to regional ballot initiatives
+H3053 5407 An Act providing for a local option transportation excise tax on large employers
+H3633 5407 An Act relative to transit expansion, electrification and resiliency
+H3635 5407 An Act establishing senior citizen toll discount on the Massachusetts Turnpike, the Ted Williams Tunnel and the Tobin Bridge
+H3646 5407 An Act establishing the quarterly allocation of Chapter 90 funds for cities and towns
+H3647 5407 An Act promoting equitable distribution of Chapter 90 funds
+H3668 5407 An Act expanding certain discount tolls for private passenger vehicles
+H3709 5407 An Act to remove tolls
+H3717 5407 An Act to modernize and enhance the distribution of Chapter 90 funds
+S2437 5407 An Act to modernize and enhance the distribution of Chapter 90 funds
+H3756 5407 An Act reinvesting in transportation through assessments on parking
+H3788 5407 An Act to explore alternative funding sources to ensure safe and reliable transportation
+S2404 5407 An Act to explore alternative funding sources to ensure safe and reliable transportation
+H3795 5407 An Act to establish a monthly payment plan and protect motorists from excessive EZ-Pass fees and fines
+S2405 5407 An Act to establish a monthly payment plan and protect motorists from excessive EZ-Pass fees and fines
+H3805 5407 An Act relative to electronic toll payments
+H3997 5407 An Act establishing the suburban infrastructure fund to help municipalities pay for improvements and upgrades to town-owned roads, bridges and sidewalks
+H4219 5407 An Act establishing a transportation contribution from large employers
+H4547 5407 An Act relative to excise upon the transfer of parking spaces in the city of Salem
+H4987 5407 An Act financing long-term improvements to municipal roads and bridges
+H5279 5407 An Act financing long-term improvements to municipal roads and bridges
+H5375 5407 An Act financing long-term improvements to municipal roads and bridges
+S1423 5407 An Act to generate revenue to expand transit options
+S1925 5407 An Act imposing an in-state mileage-based road usage charge on the use of clean energy vehicles
+S1941 5407 An Act establishing a highway use tax for heavy trucks
+S2009 5407 An Act relative to regional transportation ballot initiatives
+S2353 5407 An Act establishing the Metropolitan Transportation Network
+S2354 5407 An Act establishing a regional equity and roadway board
+S2357 5407 An Act relative to tolls on the roadways of the commonwealth
+S2400 5407 An Act relative to equity in tolling
+S2417 5407 An Act to review the municipal Chapter 90 transportation funding program
+
+# Road work, highways and bridges
+H402 5454 An Act relative to the protection of open spaces
+H403 5454 An Act relative to billboard advertising in the Commonwealth
+H2248 5454 An Act relative to the building or rebuilding of bridges on land that falls under the jurisdiction of more than one municipality
+H2358 5454 An Act permitting municipal expenditures for the maintenance of private roads
+H3628 5454 An Act relative to unpaved roads
+H3652 5454 An Act to improve pedestrian and vehicular safety
+H3673 5454 An Act relative to interstate highway noise abatement in certain cities and towns
+H3689 5454 An Act relating to road building equipment classifications
+H3691 5454 An Act relative to roadways and road markings
+H3693 5454 An Act relative to roadway damage
+H3695 5454 An Act relative to littering
+H4976 5454 An Act relative to littering
+H3702 5454 An Act relative to excavation restoration on public ways
+H3726 5454 An Act aligning the Commonwealth's transportation plans with its climate goals
+H3734 5454 Resolve relative to a VFW Parkway master plan special commission
+S2439 5454 Resolve relative to a VFW Parkway master plan special commission
+H3751 5454 An Act to rehabilitate regional roadways
+H3752 5454 An Act relative to greener and healthier transportation corridors
+H3757 5454 An Act to promote transportation demand management
+H3770 5454 An Act authorizing the Department of Highways to acquire a certain dam in the town of Norwood
+H3999 5454 An Act relative to establishing accountability for stormwater runoff mitigation and watershed restoration
+H4083 5454 An Act relative to the replacement of the Bourne Bridge
+H4086 5454 An Act relative to a three year study for stormwater engineering to protect habitats along state highways
+H4130 5454 An Act relative to renewing and expanding the Accelerated Bridge Program
+H4166 5454 An Act to evaluate transportation resiliency and progress towards meeting carbon emissions reductions benchmarks
+H5400 5454 An Act authorizing the city of Boston Department of Parks and Recreation to grant permanent easements over certain land in the city of Woburn and town of Burlington for highway purposes
+H5541 5454 An Act authorizing the Massachusetts Department of Transportation to take easements over certain land located in the city of Woburn and the town of Burlington held in trust by the city of Boston for the Mary P. C. Cummings Testamentary Trust for highway purposes
+H5616 5454 An Act authorizing the Massachusetts Department of Transportation to take easements over certain land located in the city of Woburn and the town of Burlington held in trust by the city of Boston for the Mary P. C. Cummings Testamentary Trust for highway purposes
+S3169 5454 An Act authorizing the Massachusetts Department of Transportation to take easements over certain land located in the city of Woburn and the town of Burlington held in trust by the city of Boston for the Mary P. C. Cummings Testamentary Trust
+S3229 5454 An Act authorizing the Massachusetts Department of Transportation to take easements over certain land located in the city of Woburn and the town of Burlington held in trust by the city of Boston for the Mary P. C. Cummings Testamentary Trust
+H5504 5454 An Act authorizing the town of Hingham to grant to the Commonwealth of Massachusetts certain parcels of land in the town of Hingham for highway purposes
+H5640 5454 An Act authorizing the town of Hingham to grant to the commonwealth of Massachusetts certain parcels of land in the town of Hingham for highway purposes
+S2246 5454 An Act aligning the commonwealth's transportation plans with its mandates and goals for reducing emissions and vehicle miles traveled
+S2376 5454 An Act improving the Massachusetts Department of Transportation project efficiency
+S2377 5454 An Act expediting the Massachusetts Department of Transportation project delivery
+S2389 5454 Resolve directing the Massachusetts Department of Transportation to conduct a highway noise study in the town of Foxborough
+S2390 5454 Resolve establishing the roadside litter prevention and cleanup task force
+S2391 5454 An Act to remediate and reopen the visitor information center on I-95 in Northern Bristol County for traveler safety and convenience and to promote regional tourism and economic development
+S2414 5454 An Act establishing a tunnel to connect the campuses of Essex North Shore Agricultural and Technical school ("ENSATS”)
+S3011 5454 Resolve directing the Massachusetts Department of Transportation to study the feasibility of establishing a tunnel to connect the campuses of Essex North Shore Agricultural and Technical school ("ENSATS”)
+S2431 5454 An Act relative to billboard permitting
+S2596 5454 An Act relative to maintenance of private roads in the city of Gloucester
+
+# Naming roads and bridges
+H1069 1000007 An Act establishing memorial markers in the towns of Milton and Canton in memory of certain law enforcement officers killed in the line of duty
+S574 1000007 An Act establishing memorial markers in the towns of Milton and Canton in memory of certain law enforcement officers killed in the line of duty
+H3608 1000007 An Act designating a certain bridge in the town of Hopkinton as the Major General Frank D. Merrill memorial bridge
+H3645 1000007 An Act designating a portion of state highway Route 7A in the town of Lenox as the Ross B. Dindio Memorial highway
+H3682 1000007 An Act relative to a certain road in the city of Boston
+H3685 1000007 An Act designating historic routes
+H3711 1000007 An Act designating Marshfield the home of Senator Daniel Webster and Governor Edward Winslow
+H3727 1000007 An Act naming “The Bill Russell and Bob Cousy Highway”
+H5390 1000007 An Act naming "The Bill Russell and Bob Cousy Highway"
+H3785 1000007 An Act establishing a special commission to identify, preserve and commemorate historic roadways in Massachusetts
+H3790 1000007 An Act designating a certain intersection in the town of Pembroke as the Lavina A. Hatch corner
+S3276 1000007 Technical
+H4374 1000007 An Act designating a certain overpass in the town of Sandwich as the U.S. Marine Staff Sergeant Raymond G. Tourville Veterans Memorial Overpass
+H4723 1000007 An Act designating a certain bridge in the town of Chelmsford as the Ferreira Brothers Bridge
+H5162 1000007 An Act designating a segment of Route 20 as the Brodeur Curve
+H5430 1000007 An Act designating the Hyannis Transportation Center in the town of Hyannis as the Thomas S. Cahir Cape Cod Transportation Center
+S3089 1000007 An Act designating the Hyannis Transportation Center in the town of Hyannis as the Thomas S. Cahir Cape Cod Transportation Center
+H5503 1000007 An Act designating a certain bridge in the city of Gardner as the Representative Robert L. Rice, Jr. Bridge
+H5666 1000007 An Act designating a certain roundabout in the town of Uxbridge in honor of Officer Stephen A. LaPorta
+S2382 1000007 An Act relative to the Lafayette Trail
+S2383 1000007 An Act designating a certain bridge in the town of Princeton as the Captain Christopher J. Sullivan memorial bridge
+S2387 1000007 An Act erecting Clara Barton signs in the town of Oxford
+S2388 1000007 An Act relative to historic route designations
+S2407 1000007 An Act relative to naming the Winchester center station after Governor John A. Volpe
+S2425 1000007 An Act designating a certain bridge in the city of New Bedford in the memory of Silver Star recipient Corporal Francis J. McHugh
+
+# Drones and airports
+H1585 1000008 An Act relative to air traffic safety
+H2697 1000008 An Act relative to public safety around hospitals with air emergency helipads
+H3618 1000008 An Act regulating the flight of unmanned aircraft/drones in the airspace over all early, elementary and secondary education facilities in the Commonwealth
+H3663 1000008 An Act relative to the safe operation of drones in the Commonwealth
+H3713 1000008 An Act relative to noise report data and good neighbor policy at Beverly Regional Airport
+H5278 1000008 An Act relative to noise report data and good neighbor policy at Beverly Regional Airport
+H5708 1000008 An Act relative to noise report data and good neighbor policy at Beverly Regional Airport
+H3749 1000008 An Act relative to unmanned aerial systems
+H4546 1000008 An Act relative to unmanned aerial systems
+S2438 1000008 An Act relative to unmanned aerial systems
+S2454 1000008 An Act relative to unmanned aerial vehicles in the commonwealth
+S3008 1000008 relative to unmanned aerial vehicles in the commonwealth
+H3797 1000008 An Act providing for a MassPort airline regulation study
+H3800 1000008 An Act regulating drones

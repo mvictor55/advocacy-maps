@@ -274,8 +274,7 @@
         "neutral": "Neutral",
         "oppose": "Oppose"
       }
-    },
-    "goes_on": "Next session it goes on as “{{name}}”, and you'll keep following it there."
+    }
   },
   "trail": {
     "label": "Where this page is",
@@ -447,7 +446,7 @@
   "money": {
     "eyebrow": "{{session}} session",
     "title": "Budget, bond and omnibus bills",
-    "lead": "The bills that fund the government, and the bills that took in proposals heard separately. A proposal often ends up in one of these. They are found by the rules below, each from the Legislature's record, so a bill the rules miss is not here.",
+    "lead": "The bills that fund the government, and the bills that took in proposals heard separately. A proposal often ends up in one of these. Most are found by the rules below, each from the Legislature's record. A few the rules miss were found by reading them.",
     "none": "None found.",
     "numbers_one": "{{count}} bill number",
     "numbers_other": "{{count}} bill numbers",
@@ -467,6 +466,10 @@
       "title": "Other bills that took in many",
       "rule_one": "Any other bill, not itself heard at a hearing, that the record leads to from at least {{count}} bill that was. A bill that gave way to a later number is listed under that number.",
       "rule_other": "Any other bill, not itself heard at a hearing, that the record leads to from at least {{count}} bills that were. A bill that gave way to a later number is listed under that number."
+    },
+    "read": {
+      "title": "Others that cover many subjects",
+      "rule": "Bills no rule above finds, that MAPLE read and found to cover many unrelated subjects. They are in no part of any issue."
     }
   },
   "compare": {
@@ -558,9 +561,7 @@
     "all": "All proposals",
     "title": "By hearing",
     "rest_one": "{{count}} hearing with no subject named",
-    "rest_other": "{{count}} hearings with no subject named",
-    "follow": "Open one to follow its bills.",
-    "follow_part": "Follow one part of this issue"
+    "rest_other": "{{count}} hearings with no subject named"
   },
   "list": {
     "label": "Proposals",
@@ -617,8 +618,7 @@
     "hearings": "The hearings and their names are the committees' own. Hearings whose names give no subject, such as “Late Files”, are folded under the rest.",
     "unheard": "A bill whose committee has not heard it yet is listed under the issue that committee works on. It opens the bill's own page, and gets a page like the others once it is heard.",
     "limits": "This is a pilot. Hearings MAPLE has not recorded are missing.",
-    "sub_issues": "The parts of this issue are MAPLE's own list, drawn from what committees heard in the 2025–2026 session. Their names were drafted with AI, and MAPLE has not finished reviewing them. A new bill goes under one when it has the same title as a bill heard there last session, or when MAPLE places it by hand. The rest are marked as not sorted yet.",
-    "sorted": "Each proposal is sorted by what it would do, read from its text or MAPLE's summary of it, and goes in one part of one issue under every bill number it has. It is in this issue if that is its main subject, even where another committee heard it. MAPLE has not read every other committee's bills for this yet, so some may still be under another issue. One this issue's committee heard that is mainly about something else is listed here too, marked with the issue it is sorted under. A hearing often takes up several subjects, so bills heard together can be in different parts. One that fits no part is under “Other”. A new bill goes where a bill of the same title went last session, and is marked as not sorted until it has a place."
+    "sorted": "Each proposal is sorted by what it would do, read from its text or MAPLE's summary of it, and goes in one part of one issue under every bill number it has. It is in this issue if that is its main subject, even where another committee heard it. One this issue's committee heard that is mainly about something else is listed here too, marked with the issue it is sorted under. A hearing often takes up several subjects, so bills heard together can be in different parts. One that fits no part is under “Other”. Budget, bond and other bills that cover many subjects are in no part, and are marked. A new bill goes where a bill of the same title went last session, and is marked as not sorted until it has a place."
   },
   "session": {
     "label": "Session",
@@ -672,14 +672,14 @@
       "gained_other": "{{bills}} have been added since you followed this. You now follow them too."
     },
     "hearings": "Hearings on these proposals",
-    "before": "What was heard in {{session}}",
-    "before_lead": "Bills do not carry over from one session to the next, but many are filed again.",
     "menu": {
       "toggle_one": "Parts of this issue ({{count}})",
       "toggle_other": "Parts of this issue ({{count}})",
       "title": "Parts of this issue",
-      "follow": "Open one to follow it.",
-      "related": "See also"
+      "follow": "Open one to see its proposals or to follow it.",
+      "related": "See also",
+      "to_proposals_one": "See the {{count}} proposal",
+      "to_proposals_other": "See all {{count}} proposals"
     },
     "hearings_lead": "Open one for its video, a search of what was said, and every bill it heard.",
     "to_come": "Coming up: {{date}}",
@@ -693,6 +693,9 @@
       "lead": "MAPLE has not put these in a part of {{issue}} yet. They are in the full list too.",
       "all_one": "See the {{count}} proposal not sorted yet",
       "all_other": "See all {{count}} proposals not sorted yet"
+    },
+    "many": {
+      "name": "Covers many subjects"
     }
   },
   "sorted": {

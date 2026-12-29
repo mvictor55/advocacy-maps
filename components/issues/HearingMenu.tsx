@@ -1,6 +1,6 @@
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
-import { ReactNode, RefObject, useRef, useState } from "react"
+import { useState } from "react"
 import styled from "styled-components"
 import { timeZone } from "../db/events"
 import { useFlags } from "../featureFlags"
@@ -15,7 +15,6 @@ import {
   plainName
 } from "./hearingNames"
 import { formatDate } from "./IssueDetails"
-import { sessionOver } from "./session"
 
 /** Where an issue's pages set the menu beside the list rather than over
  * it. */
@@ -145,91 +144,6 @@ export const Items = styled.div`
   }
 `
 
-/** That a hearing, and not the issue, is what a reader follows. */
-export const Hint = styled.p`
-  margin: 0;
-  padding: 0 0.75rem 0.375rem;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--maple-text-muted);
-`
-
-/** Whether a phone's menu is open, where something outside the menu opens it
- * too (FollowAPart). */
-export type MenuOpen = {
-  open: boolean
-  setOpen: (open: boolean) => void
-  toggle: RefObject<HTMLButtonElement | null>
-}
-
-export const useMenuOpen = (): MenuOpen => {
-  const [open, setOpen] = useState(false)
-  const toggle = useRef<HTMLButtonElement>(null)
-  return { open, setOpen, toggle }
-}
-
-const Part = styled.p`
-  margin: 0.5rem 0 0;
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    text-align: left;
-    color: var(--maple-brand-primary);
-    background: none;
-    border: 0;
-  }
-  button::after {
-    content: "";
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin: 0 0 0.25rem 0.625rem;
-    border: solid currentColor;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-  }
-  button:focus-visible {
-    outline: 2px solid var(--maple-focus-ring);
-    outline-offset: 2px;
-  }
-  @media ${MENU_BESIDE} {
-    display: none;
-  }
-`
-
-/**
- * On a phone the menu is shut, and the line in it that says its parts can be
- * followed (Hint) is shut away with it. This says so under the issue's
- * description, and opens the menu. Beside the list the menu is open and says
- * it itself, so this is not shown there.
- */
-export function FollowAPart({
-  menu,
-  children
-}: {
-  menu: MenuOpen
-  children: ReactNode
-}) {
-  return (
-    <Part>
-      <button
-        type="button"
-        onClick={() => {
-          menu.setOpen(true)
-          menu.toggle.current?.focus()
-        }}
-      >
-        {children}
-      </button>
-    </Part>
-  )
-}
-
 const Fold = styled.details`
   summary {
     ${foldMark}
@@ -274,11 +188,6 @@ export const byBillCount = (hearings: CatalogHearing[]) =>
 const subject = (h: CatalogHearing) =>
   plainName(h.id) !== null || namesSubject(h.label, h.committee)
 
-/** Whether an issue's menu says its hearings can be followed: not once the
- * session is over. */
-export const hearingsToFollow = (court: number, hearings: CatalogHearing[]) =>
-  !sessionOver(court) && hearings.some(subject)
-
 /**
  * The hearings under an issue, beside its list of proposals. Each narrows the
  * list to what one committee heard on one day. The hearings with a plain
@@ -291,22 +200,18 @@ export function HearingMenu({
   court,
   issueKey,
   hearings,
-  current,
-  menu
+  current
 }: {
   court: number
   issueKey: string
   hearings: CatalogHearing[]
   /** The hearing whose page this is; none on the issue's own page. */
   current?: number
-  /** Given where the page opens the menu from outside it too. */
-  menu?: MenuOpen
 }) {
   const { t, i18n } = useTranslation("issues")
   const nameOf = useHearingName()
   const { plainHearingMenuLabel } = useFlags()
-  const own = useMenuOpen()
-  const { open, setOpen, toggle } = menu ?? own
+  const [open, setOpen] = useState(false)
   if (hearings.length === 0) return null
   const named = byBillCount(hearings.filter(subject))
   const rest = byBillCount(hearings.filter(h => !subject(h)))
@@ -337,7 +242,6 @@ export function HearingMenu({
   return (
     <Nav aria-label={t("menu.label")}>
       <Toggle
-        ref={toggle}
         type="button"
         aria-expanded={open}
         aria-controls="hearing-menu"
@@ -361,9 +265,6 @@ export function HearingMenu({
         {named.length > 0 && (
           <>
             <Label>{t("menu.title")}</Label>
-            {current === undefined && hearingsToFollow(court, hearings) && (
-              <Hint>{t("menu.follow")}</Hint>
-            )}
             <ul>{named.map(item)}</ul>
           </>
         )}

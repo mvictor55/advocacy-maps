@@ -1,7 +1,12 @@
 import { GroupRecord, SubIssue } from "../shared"
 import { planFollower, planNumbers, recordFor } from "./plan"
 
-const roofs: SubIssue = { id: 7, issue: "housing", name: "Roofs", from: [7] }
+const roofs: SubIssue = {
+  id: 7,
+  issue: "housing",
+  name: "Roofs",
+  covers: "Roofs of every kind."
+}
 const bill = (id: string) => ({ id, title: `An Act about ${id}` })
 const record: GroupRecord = {
   ...recordFor("u1", 195, roofs),
@@ -152,7 +157,7 @@ describe("planNumbers", () => {
       group: "hearing",
       // The plain name of hearing 5372, in the case the list writes it.
       header: "Home insurance",
-      path: "/issues/194/insurance/5372",
+      path: "/hearing/5372",
       billCount: 1
     })
   })

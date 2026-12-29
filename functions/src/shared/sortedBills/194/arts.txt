@@ -1,0 +1,65 @@
+# Libraries
+H638 5295 An Act to protect library patron privacy
+H3124 5295 An Act in aid of libraries
+H3591 5295 An Act ensuring our freedom to read in the Commonwealth
+H3594 5295 An Act regarding free expression
+H3598 5295 An Act protecting against attempts to ban, remove, or restrict library access to materials
+H5489 5295 An Act regarding free expression
+S2328 5295 An Act regarding free expression
+S2696 5295 An Act regarding free expression
+S2726 5295 An Act regarding free expression
+H3595 5295 An Act addressing challenges facing public libraries and digital resource collections
+S2330 5295 An Act addressing challenges facing public libraries and digital resource collections
+H4137 5295 An Act authorizing the town to establish a millennium fund of the Wayland Free Public Library
+H4154 5295 An Act relative to the town of Richmond Free Public Library
+H4174 5295 An Act relative to the Ayer Library
+H4207 5295 An Act relative to school library standards
+H5177 5295 An Act relative to school library standards
+S428 5295 An Act relative to school library standards
+S2865 5295 An Act relative to school library standards
+S2133 5295 An Act protecting the privacy of library user data
+S2338 5295 An Act honoring Mary McGrory
+S2710 5295 An Act addressing challenges facing public libraries and digital resource collections
+S3241 5295 An Act regarding free expression
+
+# Arts, culture and tourism
+H2724 5430 An Act establishing a special commission to ensure the safety and sustainability of non-profit public events
+H3031 5430 An Act to promote jobs and economic growth in tourism, visitation and hospitality
+S2003 5430 An Act to promote jobs and economic growth in tourism, visitation and hospitality
+H3091 5430 An Act establishing a tax credit for artist work space
+H3187 5430 An Act recognizing film production in Massachusetts
+H3586 5430 An Act relative to procurement services for artists
+H3587 5430 An Act to grow and maintain space in cities and towns for the creative economy
+S2334 5430 An Act to grow and maintain space in cities and towns for the creative economy
+H3588 5430 An Act relative to tourism and visitation marketing and promotion grants
+H4839 5430 An Act relative to tourism marketing and promotion grants
+H3589 5430 An Act establishing a choreographer laureate of the commonwealth
+S2337 5430 An Act establishing a choreographer laureate of the commonwealth
+S2741 5430 An Act establishing a choreographer laureate of the commonwealth
+H3590 5430 An Act relative to the position of poet laureate for the Commonwealth of Massachusetts
+H3593 5430 An Act relative to the position of poet laureate for the Commonwealth of Massachusetts
+H3592 5430 An Act establishing a program for local art and community engagement
+S2332 5430 An Act establishing a program for local art and community engagement
+H3596 5430 An Act related to local and regional cultural council membership
+H3600 5430 An Act relative to waiving costs related to the tourism trust fund
+H3602 5430 An Act creating a commission establishing a Massachusetts Caribbean American Cultural Center
+S1664 5430 Resolve establishing a special commission to ensure the safety and sustainability of non-profit public events
+S2169 5430 An Act clarifying eligibility to the Massachusetts Cultural Facilities Fund
+S2179 5430 An Act to sell naming rights to properties operated by the MCCA
+S2524 5430 An Act to sell naming rights to properties operated by the MCCA
+S2327 5430 Resolve increasing representation of all Massachusetts residents in the state house art collection
+S2329 5430 Resolve establishing a commission on artistic representation in the People’s House
+S2336 5430 Resolve relative to State House restoration and management commission
+S2740 5430 establishing a State House restoration and management commission
+S2333 5430 An Act relative to regional tourism councils
+
+# History and historic places
+H2259 1000009 An Act authorizing the Cotuit Fire District to raise and appropriate money for the Historical Society of Santuit and Cotuit
+H3390 1000009 An Act adding an indigenous member to the Massachusetts Historical Commission
+S2149 1000009 An Act adding an Indigenous member to the Massachusetts Historical Commission
+H3597 1000009 An Act to protect Native American heritage
+S2335 1000009 An Act to protect Native American heritage
+H3601 1000009 An Act to authorize the acquisition of land, the development and construction of an underground railroad, civil rights and black heritage museum and cultural center in Springfield
+H4840 1000009 An Act to study the development of an underground railroad, civil rights and black heritage museum and cultural center in Springfield
+S1428 1000009 An Act relative to historic districts and commissions
+S2074 1000009 An Act relative to the curatorship program

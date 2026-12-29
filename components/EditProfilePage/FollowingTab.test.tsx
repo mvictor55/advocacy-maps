@@ -132,7 +132,7 @@ describe("FollowingTab", () => {
         .getAllByRole("link", { name: "Home insurance" })
         .map(a => a.getAttribute("href"))
         .sort()
-    ).toEqual(["/issues/194/insurance/5372", "/issues/195/insurance/5372"])
+    ).toEqual(["/hearing/5372", "/issues/195/insurance/5372"])
     expect(screen.queryByText(/misc/)).not.toBeInTheDocument()
     expect(link("Primary care for you")).toHaveAttribute(
       "href",

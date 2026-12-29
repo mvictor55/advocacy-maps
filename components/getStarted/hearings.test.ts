@@ -4,7 +4,6 @@ import {
 } from "components/hearing/hearing"
 import {
   billIdsOf,
-  bySize,
   clockTime,
   countMentions,
   countUpcomingHearings,
@@ -260,16 +259,6 @@ describe("links and times", () => {
 describe("lists of hearings", () => {
   const hearing = (id: number, billIds: string[], startsAt = id) =>
     ({ id, billIds, startsAt } as TourHearing)
-
-  it("puts the hearings with the most bills first, the earlier among equals", () => {
-    expect(
-      bySize([
-        hearing(3, ["H1"]),
-        hearing(2, ["H1", "H2"]),
-        hearing(1, ["H3", "H4"])
-      ]).map(h => h.id)
-    ).toEqual([1, 2, 3])
-  })
 
   it("counts a bill heard twice once", () => {
     expect(

@@ -78,10 +78,10 @@ beforeAll(() => {
 
 type Doc = Record<string, any>
 const mockBills: Doc[] = [
-  ["H1", 194, ["housing", "housing/housing", "housing/housing/9001"]],
-  ["H2", 194, ["housing", "housing/housing", "housing/housing/9002"]],
+  ["H1", 194, ["housing", "housing/housing", "housing/housing/5474"]],
+  ["H2", 194, ["housing", "housing/housing", "housing/housing/5367"]],
   ["H3", 194, ["housing", "housing/housing"]],
-  ["H4", 194, ["work", "work/taxes", "work/taxes/9003"]],
+  ["H4", 194, ["work", "work/taxes", "work/taxes/5366"]],
   ["H5", 194, ["none"]],
   ["H6", 193, undefined],
   ["H7", 193, undefined]
@@ -247,12 +247,11 @@ describe("the bill search with the filter by issue on", () => {
     expect(chosen()).toEqual(["housing/housing"])
 
     await open("Housing")
-    // Two hearings with the one name are told apart by their days.
-    expect(box(/^Roofs \(Jun 2, 2025\)/)).toBeInTheDocument()
-    await userEvent.click(box(/^Roofs \(Jun 1, 2025\)/))
+    expect(box(/^Zoning and building more homes/)).toBeInTheDocument()
+    await userEvent.click(box(/^Rent, landlords and tenants/))
     await waitFor(() => expect(found()).toEqual(["H1"]))
-    expect(tags()).toContain("Part: Roofs (Jun 1, 2025)")
-    expect(chosen()).toEqual(["housing/housing/9001"])
+    expect(tags()).toContain("Part: Rent, landlords and tenants")
+    expect(chosen()).toEqual(["housing/housing/5474"])
     // What is over it shows that something in it is chosen.
     expect(box(/^Housing 3/)).toBePartiallyChecked()
     expect(box(/^Housing 3/)).not.toBeChecked()
@@ -269,13 +268,13 @@ describe("the bill search with the filter by issue on", () => {
     mockInline = false
     await visit({
       court: ["194"],
-      issues: ["housing/housing/9002", "work/taxes"]
+      issues: ["housing/housing/5367", "work/taxes"]
     })
     expect(found()).toEqual(["H2", "H4"])
     await waitFor(() =>
       expect(tags()).toEqual([
         "Issue: Taxes",
-        "Part: Roofs (Jun 2, 2025)",
+        "Part: Zoning and building more homes",
         "Session: 2025–2026"
       ])
     )

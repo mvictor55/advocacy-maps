@@ -14,15 +14,12 @@ import { namesOfHearing } from "./hearingNames"
 export const FollowHearing = ({
   hearing,
   heardCount,
-  ended,
-  also
+  ended
 }: {
   hearing: HearingRef
   /** How many bills it heard, as the page counts them. */
   heardCount: number
   ended?: boolean
-  /** What becomes of it next session, where it goes on. */
-  also?: string
 }) => (
   <FollowGroup
     words="hearing.follow"
@@ -35,7 +32,6 @@ export const FollowHearing = ({
     billIds={hearing.billIds}
     count={heardCount}
     ended={ended}
-    also={also}
     follow={uid => followHearing(uid, hearing)}
     unfollow={uid => unfollowHearing(uid, hearing)}
     catchUp={uid => catchUpHearing(uid, hearing)}

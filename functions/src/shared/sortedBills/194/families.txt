@@ -1,0 +1,232 @@
+# Foster care and child protection
+H8 5271 An Act creating an electronic backpack for foster children’s educational records
+H227 5271 An Act protecting benefits owed to foster children
+H234 5271 An Act relative to child fatality review
+H235 5271 An Act establishing a bill of rights for children in foster care
+H236 5271 An Act relative to training of mandated reporters
+H246 5271 An Act relative to bias-free child removals
+H249 5271 An Act relative to financial literacy
+H258 5271 An Act creating an electronic backpack for foster children’s educational records
+H259 5271 An Act relative to educational support for children in foster care
+H262 5271 An Act enhancing child welfare protections
+H265 5271 An Act regarding families and children in need of assistance
+H266 5271 An Act minimizing trauma to children and families
+H4416 5271 An Act enhancing child welfare protections
+H4599 5271 An Act establishing a bill of rights for children in foster care
+H4644 5271 An Act enhancing child welfare protections
+H4646 5271 An Act enhancing child welfare protections
+S105 5271 An Act protecting benefits owed to foster children
+S107 5271 An Act establishing a bill of rights for children in foster care
+S109 5271 An Act minimizing trauma to children and families
+S125 5271 An Act creating an electronic backpack for foster children’s educational records
+S127 5271 An Act authorizing the Commonwealth of Massachusetts to establish additional mandated reporters for the purpose of the protection and care of children
+S129 5271 An Act relative to training of mandated reporters
+S133 5271 An Act relative to child fatality review
+S141 5271 An Act regarding families and children in need of assistance
+S142 5271 An Act relative to bias-free child removals
+S148 5271 An Act enhancing child welfare protections
+S159 5271 An Act relative to supporting families dealing with sudden unexplained death in pediatrics
+S2585 5271 An Act establishing compliance with federal education reporting requirements for out of home placement students
+S2659 5271 An Act enhancing child welfare protections
+S3111 5271 An Act enhancing child welfare protections
+S3121 5271 An Act enhancing child welfare protections
+H197 5271 Resolve for a foster care liability insurance special commission
+H5024 5271 Resolve for a foster care and child care liability insurance special commission
+H199 5271 An Act to amend the safe haven law to extend the timeframe for voluntary placement of newborns
+H204 5271 An Act requiring the documentation of child counsel appointments
+H205 5271 An Act relating to background checks for kinship foster care
+H206 5271 An Act fast-tracking adoptions for children in DCF custody
+H218 5271 Resolve establishing the Harmony commission to study and make recommendations related to the welfare and best interests of children in care and protection cases
+S164 5271 Resolve establishing the Harmony commission to study and make recommendations related to the welfare and best interests of children in care and protection cases
+S2602 5271 Resolve establishing the Harmony commission to study and make recommendations related to the welfare and best interests of children in care and protection cases
+H228 5271 An Act transferring foster care review responsibilities to the Office of the Child Advocate
+S106 5271 An Act transferring foster care review responsibilities to the Office of the Child Advocate
+H230 5271 An Act empowering the office of the child advocate to enforce its statutory duties
+H233 5271 An Act relative to children’s advocacy centers and the Massachusetts children’s alliance
+H250 5271 An Act relative to foster care recruitment
+H267 5271 An Act to provide notice to counsel of changes in a child’s placement and other events
+H268 5271 An Act to keep siblings together in foster care
+H269 5271 An Act strengthening parenting time plans
+H270 5271 An Act relative to the consideration of a child’s racial, ethnic, cultural, religious, and linguistic identity
+H4656 5271 An Act to preserve family and sibling bonds for children in foster care
+H271 5271 An Act promoting the placement of foster children with family members and preventing discrimination against potential foster parents based on irrelevant convictions
+H273 5271 An Act relative to a maltreatment coding system
+S146 5271 An Act relative to a maltreatment coding system
+H294 5271 An Act to establish the Leslie law
+S103 5271 An Act to establish the Leslie law
+H1689 5271 An Act clarifying the child advocate’s authority to access juvenile records
+S1123 5271 An Act clarifying the child advocate’s authority to access juvenile records
+H1859 5271 An Act titled Justina's law
+H1885 5271 An Act improving legal and administrative proceedings for court-involved children and families
+H1887 5271 An Act to increase efficiency in custody determinations
+H1888 5271 An Act regarding the quantum of proof in care and protection and termination of parental rights cases
+H4065 5271 An Act relative to supporting survivors of domestic violence and enhancing child welfare
+H4216 5271 An Act to promote equitable hair care for children in state custody
+H5286 5271 An Act relative to specific medical diagnoses regarding the Department of Children and Families
+H5628 5271 An Act relative to specific medical diagnoses regarding the Department of Children and Families
+H5629 5271 An Act enhancing child welfare protections
+S112 5271 An Act relative to Children’s Advocacy Centers
+S114 5271 An Act to establish miranda rights for families under investigation by the department of children and families
+S145 5271 An Act relative to supporting survivors of domestic violence and enhancing child welfare
+S161 5271 An Act providing for a guaranteed cash stipend for young adults transitioning out of foster care
+S1280 5271 An Act clarifying insurance liability for foster care providers
+
+# Cash and food assistance
+H195 5353 An Act relative to state assistance for funeral expenses
+H209 5353 An Act relative to funeral assistance
+H196 5353 An Act maximizing participation in federal nutrition programs and improving customer service
+S167 5353 An Act to maximize participation in federal nutrition programs and improve customer service
+H201 5353 An Act to bring child support home
+H4910 5353 to bring child support home
+S110 5353 An Act to bring child support home
+H207 5353 An Act establishing basic needs assistance for residents
+H214 5353 An Act to lift kids out of deep poverty
+H254 5353 An Act to replace stolen benefits
+H281 5353 An Act relative to SNAP benefits for seniors and disabled individuals
+S118 5353 An Act lifting kids out of deep poverty
+S147 5353 An Act to replace stolen benefits
+H220 5353 An Act establishing a diaper benefits pilot program
+H221 5353 Resolve providing for an investigation by a special commission relative to the feasibility of a diaper allowance
+H295 5353 An Act relative to Department of Transitional Assistance benefits for diapers
+H4911 5353 An Act relative to a diaper allowance to meet early childhood needs
+S120 5353 Resolve providing for an investigation by a special commission relative to the feasibility of a diaper allowance
+S151 5353 An Act establishing a diaper benefits pilot program
+H239 5353 An Act establishing a welfare to work task force
+H241 5353 An Act relative to education or training activities for purposes of meeting the Department of Transitional Assistance work requirement
+H251 5353 An Act requiring an audit to review the utilization of welfare benefits out-of-state
+H252 5353 An Act to protect safety net access for Massachusetts residents
+S163 5353 An Act protecting safety net access for Massachusetts residents
+H263 5353 An Act relative to the utilization of the systematic alien verification for entitlements program by the Commonwealth
+H272 5353 An Act to protect maternal health
+H278 5353 An Act relative to assisting elders and people with disabilities in the Commonwealth
+S138 5353 An Act relative to assisting elders and people with disabilities in the Commonwealth
+H288 5353 An Act preventing funds deposited in children’s savings accounts from counting against cash assistance benefits
+H2374 5353 An Act relative to burial assistance
+H2390 5353 An Act expanding access to hygiene products
+H5085 5353 An Act significantly alleviating poverty
+H5594 5353 An Act significantly alleviating poverty
+S3095 5353 An Act significantly alleviating poverty
+S117 5353 An Act establishing basic needs assistance for Massachusetts immigrant residents
+S121 5353 An Act strengthening social security number verification for cash assistance eligibility
+S122 5353 An Act relative to the security of electronic benefit transfer cards
+S123 5353 An Act establishing a special commission to study the integrity of public assistance programs
+S140 5353 An Act concerning food insecurity and supporting the restaurant industry
+S171 5353 An Act to support maternal health
+S2032 5353 An Act related to a universal basic income pilot
+S2140 5353 An Act to SAVE tax dollars in the Commonwealth
+
+# Disability rights and accessibility
+H203 5377 An Act establishing a designation of a state protection and advocacy system
+S124 5377 An Act establishing a designation of a state protection and advocacy system
+H212 5377 An Act to promote employment for people with disabilities
+H224 5377 An Act improving accessibility in the creative economy
+H4912 5377 An Act improving accessibility in the creative economy
+S160 5377 An Act improving accessibility in the creative economy
+H232 5377 An Act relative to individuals with intellectual and developmental disabilities
+H4487 5377 An Act relative to individuals with intellectual or developmental disabilities
+H243 5377 An Act updating terminology and investigative practices related to the protection of persons with disabilities
+S139 5377 An Act updating terminology and investigative practices related to the protection of persons with disabilities
+H257 5377 An Act relative to public accommodations for individuals with verbal communication impairments
+H261 5377 An Act relative to supported decision-making agreements for certain adults
+H264 5377 An Act relative to supported decision making
+H4852 5377 An Act relative to supported decision-making agreements for certain adults
+H5644 5377 An Act relative to supported decision-making agreements for certain adults
+H287 5377 An Act relative to studying best practices for ensuring the safety of blind persons
+H1360 5377 An Act relative to preventing discrimination against persons with disabilities in the provision of health care
+S869 5377 An Act relative to preventing discrimination against persons with disabilities in the provision of health care
+H1686 5377 An Act relative to a commission to study the intentional misrepresentation of a service animal
+H4371 5377 An Act relative to a commission to study the intentional misrepresentation of a service animal
+H2066 5377 An Act to impose fines on transportation network drivers who discriminate against riders with disabilities who use service animals
+H2403 5377 An Act establishing the human service transportation (HST) consumer advisory board
+S1560 5377 An Act establishing the human service transportation (HST) consumer advisory board
+H2723 5377 An Act relative to American Sign Language training
+H3293 5377 An Act relative to the employment of persons with disabilities
+H4620 5377 An Act relative to the employment of persons with disabilities
+S2107 5377 An Act relative to the employment of persons with disabilities
+H5474 5377 An Act relative to individuals with intellectual or developmental disabilities
+S101 5377 An Act to require closed captioning in telecommunications in public areas
+H4704 5377 An Act relative to individuals with intellectual or developmental disabilities
+S137 5377 An Act dignifying individuals with intellectual or developmental disabilities.
+S2563 5377 An Act amending certain laws relative to individuals with disabilities
+S155 5377 An Act relative to authorizing supported decision-making agreements for certain adults with disabilities
+S158 5377 An Act increasing accessibility in restaurants for physically handicapped persons
+S165 5377 An Act to update Nicky's Law to protect individuals with disabilities in MassHealth day habilitation programs
+S172 5377 An Act relative to mandated reporters of disabled persons abuse
+S1254 5377 Resolve creating a commission to study the intentional misrepresentation of a service animal
+S1733 5377 An Act building a more accessible Massachusetts
+S2120 5377 An Act relative to removing the term hearing impaired from the general laws
+S3142 5377 An Act removing the term hearing impaired from the General Laws
+S2714 5377 An Act studying discrimination in public accommodation for individuals with service animals
+
+# Autism and developmental disabilities
+H198 5214 An Act relative to ensuring the safety of residents of facilities under the authority of the department of developmental services
+H231 5214 An Act to establish an acquired brain injury advisory board
+S134 5214 An Act to establish an acquired brain injury advisory board
+H240 5214 An Act requiring licensure for use of graduated electronic decelerators
+S126 5214 An Act requiring licensure for use of graduated electronic decelerators
+H242 5214 An Act to enhance standards of care for those with autism and intellectual and developmental disabilities
+S149 5214 An Act to enhance standards of care for those with autism and intellectual and developmental disabilities
+S3312 5214 An Act to enhance standards of care for those with autism and intellectual and developmental disabilities
+H245 5214 An Act regarding the use of aversive therapy
+H276 5214 An Act relative to persons with developmental disabilities
+S150 5214 An Act relative to persons with developmental disabilities
+H284 5214 An Act improving front-line service coordinators quality of care
+H286 5214 An Act relative to autism education reform
+H292 5214 Resolve establishing a special commission to review Department of Developmental Services regulations and practices
+H1687 5214 An Act relative to the Head Injury Treatment Services Trust Fund
+S1072 5214 An Act relative to the head injury treatment services trust fund
+H2686 5214 An Act relative to police interactions with persons on the autism spectrum
+S1741 5214 An Act relative to police interactions with persons on the autism spectrum
+H3655 5214 An Act facilitating better interactions between police officers and persons with autism spectrum disorder
+H5438 5214 An Act facilitating better interactions between police officers and persons with autism spectrum disorder.
+S2348 5214 An Act facilitating better interactions between police officers and persons with autism spectrum disorder
+S2558 5214 An Act facilitating better interactions between police officers and persons with autism spectrum disorder
+S2565 5214 An Act facilitating better interactions between police officers and persons with autism spectrum disorder
+H4180 5214 An Act relative to intellectual disabilities for DDS services
+S128 5214 Resolve to establish a commission to review Department of Developmental Services regulations and practices
+S156 5214 Resolve establishing a special commission on the treatment of intellectually and developmentally disabled offenders in the criminal justice system
+S1418 5214 An Act relative to fetal opioid drug exposure
+
+# Caregivers and human services workers
+H223 5432 An Act relative to a livable wage for human services workers
+S130 5432 An Act relative to a livable wage for human services workers
+H237 5432 An Act authorizing the Executive office of Health and Human Services to establish a direct care worker medication administration program registry
+S162 5432 An Act authorizing the Executive Office of Health and Human Services to establish a Direct Care Worker Medication Administration Program Registry
+H277 5432 An Act relative to cueing and supervision in the PCA program
+S153 5432 An Act relative to cueing and supervision in the PCA program
+H283 5432 An Act relative to a loan repayment program for human services workers
+H1394 5432 An Act relative to family members serving as caregivers
+S886 5432 An Act relative to family members serving as caregivers
+H2104 5432 An Act relative to meeting human service demand by modernizing incentives for the direct care workforce
+S1325 5432 An Act relative to meeting human service demand by modernizing incentives for the direct care workforce
+H3159 5432 An Act supporting family caregivers
+S1938 5432 An Act supporting family caregivers
+S3131 5432 An Act supporting family caregivers
+H4194 5432 An Act pertaining to the estimated rate of inflation for social service programs
+H4258 5432 An Act relative to allowing spouses to serve as paid caregivers
+H5025 5432 An Act relative to allowing spouses to serve as paid caregivers
+S119 5432 An Act establishing a loan repayment program for human services workers
+S914 5432 An Act relative to spouses as caregivers
+S1601 5432 An Act relative to the reform of the personal care attendant system
+
+# Services for children and parents
+H208 1000029 An Act providing for diaper changing stations in public buildings and accommodations
+H256 1000029 An Act requiring universal changing stations in public buildings
+H4851 1000029 An Act requiring universal changing stations in public buildings
+S102 1000029 An Act requiring universal changing stations in public buildings
+S170 1000029 An Act providing for diaper changing stations in public buildings and accommodations
+H217 1000029 An Act relative to ensuring resources and support for pregnant and parenting families
+H225 1000029 An Act to amend the structure of the Commission of Grandparents Raising Grandchildren
+H5610 1000029 An Act relative to the structure of the commission on the status of grandparents raising grandchildren
+H238 1000029 An Act to provide a pilot program for low interest loans to families with a child suffering from a terminal illness
+H285 1000029 An Act relative to health care quality for children and youth
+H5091 1000029 An Act relative to health care quality for children and youth
+S169 1000029 An Act relative to health care quality for children and youth
+H290 1000029 An Act allowing certain minors to consent to supportive services
+S132 1000029 An Act allowing certain minors to consent to supportive services
+H291 1000029 An Act establishing a special commission on two-generation approaches to childhood education
+H293 1000029 An Act to establish an office of youth development
+H2731 1000029 An Act relative to the availability of personal floatation devices at certain municipal and recreational programs and camps
+H3302 1000029 An Act to establish a Massachusetts children’s cabinet
+S115 1000029 An Act establishing a Massachusetts children’s cabinet
+S157 1000029 An Act establishing a commission on the status of children and youth

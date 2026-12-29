@@ -36,7 +36,6 @@ import type { HearingPageProps, ThreadView } from "./loadHearing"
 import { ProposalList } from "./ProposalList"
 import { SessionNote } from "./SessionNote"
 import { sessionOver } from "./session"
-import { goesOnAs } from "./subIssues"
 import { shortTitle } from "./shortTitle"
 import { foldLetters, LetterSent, TestimonyView } from "./testimony"
 import type { ThreadLink } from "./threads"
@@ -320,8 +319,6 @@ export function HearingThreads({
   // Named as the menu beside the list names it.
   const named = namesOfHearing({ id: hearing.eventId, label: name })
   const over = sessionOver(issue.court)
-  // Where the hearing's subject goes on, once its issue goes by sub-issues.
-  const next = goesOnAs(issue.court + 1, hearing.eventId)
   const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const date = hearing.startsAt
     ? formatDate(
@@ -389,9 +386,6 @@ export function HearingThreads({
             <FollowHearing
               ended={over}
               heardCount={billCount}
-              also={
-                next ? t("hearing.goes_on", { name: next.name }) : undefined
-              }
               hearing={{
                 court: issue.court,
                 issueId: issue.id,
@@ -404,12 +398,7 @@ export function HearingThreads({
           )}
         </Testify>
       </Top>
-      <SessionNote
-        court={issue.court}
-        hrefOf={
-          next ? other => partHref(other, next.issue, next.id) : undefined
-        }
-      />
+      <SessionNote court={issue.court} />
       {menu.length > 0 ? (
         <Beside>
           <HearingMenu

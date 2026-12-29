@@ -1,0 +1,103 @@
+# Cannabis licenses, sales and taxes
+H117 5118 An Act relative to hemp and hemp products in the Commonwealth
+H137 5118 An Act clarifying the definition of agriculture
+S70 5118 An Act clarifying the definition of agriculture
+H143 5118 An Act regulating the sale of hemp products to protect public health and support farmers
+H146 5118 An Act to create efficient cannabis testing standards
+H148 5118 An Act to create efficiencies in the cannabis employment process
+H149 5118 An Act related to cannabis retail licensees
+H155 5118 An Act establishing a special legislative commission to study the practice of lab shopping in the cannabis industry
+H156 5118 An Act relative to establishing a minimum age of entry for cannabis related events
+H158 5118 An Act for cannabis market modernization
+H160 5118 An Act to promote equity joint venture partnerships
+H162 5118 An Act relative to research by independent testing laboratories
+H163 5118 An Act to Modernize the Massachusetts Medical Marijuana Program
+H168 5118 An Act requiring the Cannabis Control Commission to regulate intoxicating hemp products
+H169 5118 An Act to study supply and demand for cannabis cultivation
+H170 5118 An Act addressing public health risks related to cannabis products
+H171 5118 An Act to modernize the cannabis regulatory environment
+H173 5118 An Act relative to the regulation of Delta-9 THC
+H174 5118 An Act relative to raising the standalone cap for marijuana establishments
+H179 5118 An Act relative to the regulation of CBD and hemp products
+H182 5118 An Act to create cannabis career pathways to incarcerated individuals
+H183 5118 An Act to increase the cannabis purchase and possession limits
+H192 5118 An Act relative to increased data collection
+H194 5118 An Act relative to the Massachusetts Cannabis Control Commission forming a department of workplace and consumer safety
+H4160 5118 An Act modernizing the commonwealth's cannabis laws
+H4187 5118 An Act modernizing the commonwealth’s cannabis laws
+H4206 5118 An Act modernizing the commonwealth’s cannabis laws
+S75 5118 An Act to modernize the cannabis regulatory environment
+S80 5118 An Act to create efficiencies in the cannabis employment process
+S99 5118 An Act for cannabis market modernization
+S100 5118 An Act to study supply and demand for cannabis cultivation
+S2722 5118 An Act modernizing the commonwealth’s cannabis laws
+S2749 5118 An Act modernizing the commonwealth’s cannabis laws
+H144 5118 An Act dedicating one-percent of the recreational marijuana excise tax to youth substance use prevention
+S93 5118 An Act dedicating one-percent of the recreational marijuana excise tax to youth substance use prevention
+H145 5118 An Act expanding access to legal, regulated cannabis delivery
+H4533 5118 An Act expanding access to legal, regulated cannabis delivery
+S89 5118 An Act expanding access to legal, regulated cannabis delivery
+H147 5118 An Act to modernize cannabis retail operations
+S81 5118 An Act to modernize cannabis retail operations
+H150 5118 An Act relative to seeds
+H151 5118 An Act relative to cannabis research
+H164 5118 An Act to clarify host community agreement retroactivity
+H165 5118 An Act relative to supporting sustainability in the cannabis industry
+H166 5118 An Act to eliminate excessive regulation of the cannabis industry
+H175 5118 An Act adding retail drive-up curbside pickup for marijuana establishments
+H177 5118 An Act establishing a local transaction fee on cannabis sales
+H178 5118 An Act establishing a local value added tax on cannabis cultivation sales
+H180 5118 An Act regularizing accounts receivable in the cannabis industry
+H4534 5118 An Act regularizing accounts receivable in the cannabis industry
+S82 5118 An Act regularizing accounts receivable in the cannabis industry
+H357 5118 An Act to regulate hemp-derived beverages like alcohol
+S222 5118 An Act to regulate Hemp-derived beverages like alcohol
+S2663 5118 An Act to regulate hemp-derived beverages like alcohol
+H4008 5118 An Act relative to increasing the local option tax in the city of Salem on the sale of marijuana and marijuana products
+H5002 5118 An Act to restore a sensible marijuana policy
+H5350 5118 An Act modernizing the commonwealth’s cannabis laws
+S54 5118 An Act regulating the sale of hemp products to protect public health
+S2800 5118 An act regulating the sale of hemp products to protect public health
+S90 5118 An Act establishing an internal special audit unit within the Cannabis Control Commission
+S91 5118 An Act establishing a temporary moratorium on the issuance of certain marijuana license types
+S2649 5118 An Act relative to host community agreements
+
+# Cannabis safety, labels and advertising
+H152 5165 An Act to study the impacts of cannabis
+H154 5165 An Act to protect children from the use of alcohol and marijuana
+H190 5165 An Act relative to fines for violations of cannabis advertising regulations
+H157 5165 An Act relative to prohibiting billboard advertisements of non-prescription marijuana
+H167 5165 An Act to create a competitive cannabis testing program
+H172 5165 An Act to expand access to cannabis beverage products
+H187 5165 An Act relative to cannabis marketing
+H188 5165 An Act relative to cannabis advertisements by out of state dispensaries
+H189 5165 An Act relative to billboard advertisements for cannabis
+H191 5165 An Act relative to limiting the potency of THC products
+H193 5165 An Act to improve warning labels on THC products
+S94 5165 An Act relative to prohibiting billboard advertisements of non-prescription marijuana
+S95 5165 An Act relative to the labeling of marijuana
+S96 5165 An Act relative to THC potency limits for types of marijuana
+S97 5165 An Act relative to the improvement of the data collection of adult and youth consumption of marijuana
+
+# Medical cannabis
+H153 1000074 An Act requiring informed consent for marijuana testing
+H176 1000074 An Act further defining eligibility for medical use marijuana
+H181 1000074 An Act relative to a medical marijuana pilot program
+H1241 1000074 An Act relative to fair access for qualifying patients
+H1300 1000074 An Act relative to cannabis for Medicare eligible patients
+S76 1000074 An Act relative to cannabis use by first responders
+S79 1000074 An Act further defining eligibility for medical use marijuana
+S83 1000074 An Act to modernize Massachusetts medical marijuana program
+S92 1000074 An Act relative to medical marijuana oversight
+
+# Cannabis equity and workers
+H161 5292 An Act to facilitate labor peace among the cannabis workforce
+S77 5292 An Act to facilitate labor peace among the cannabis workforce
+H184 5292 An Act delivering a fair share of cannabis revenue to communities harmed by the war on drugs
+S87 5292 An Act delivering a fair share of cannabis revenue to communities harmed by the war on drugs
+H185 5292 An Act to remove HCA real estate barriers to equitable participation in the cannabis industry
+S78 5292 An Act relative to economic opportunities in the cannabis industry
+S84 5292 An Act to create Cannabis career pathways for justice-involved individuals
+S85 5292 An Act enabling private donations to the cannabis social equity trust fund
+S86 5292 An Act to support cannabis equity businesses
+S88 5292 An Act protecting cannabis equity businesses by enforcing ownership limits

@@ -124,13 +124,6 @@ const toHearing = (record: HearingRecord): TourHearing => ({
 export const billIdsOf = (hearings: TourHearing[]) =>
   Array.from(new Set(hearings.flatMap(hearing => hearing.billIds)))
 
-/** Hearings with the most bills first, and the earlier first among equals:
- * a committee's main hearings come ahead of its handfuls of late bills. */
-export const bySize = (hearings: TourHearing[]) =>
-  [...hearings].sort(
-    (a, b) => b.billIds.length - a.billIds.length || a.startsAt - b.startsAt
-  )
-
 // The site's own search server, asked directly: the tour needs a hearing's
 // bills and a committee's hearings whole, not a page of results at a time.
 let client: SearchClient | undefined

@@ -1,32 +1,33 @@
 /**
- * Bills sorted one by one into the sub-issues of their issue
- * (../subIssues.ts), a file for each session and issue: 194/housing.ts.
+ * Bills sorted one by one, each into the issue it is about and that issue's
+ * part (../subIssueList.ts), a folder for each session.
  *
- * A file is a list to be read and changed by hand, a bill to a line: its
- * number, the number of its sub-issue (or "other"), and its title.
+ * What a person reads and changes is the lists, one for each issue
+ * (194/housing.txt), a bill to a line: its number, the number of its part
+ * (or "other"), and its title.
  *
  *     S993 5367 An Act accelerating housing production
  *
- * To move a bill, change the number in the middle, for every number of its
- * proposal. The title is the Legislature's, and next session's bill of the
+ * To move a bill within its issue, change the number in the middle, for every
+ * number of its proposal. To move it to another issue, move its lines to that
+ * issue's list. The title is the Legislature's, and next session's bill of the
  * same title is sorted by it, so leave it as it is. A line that starts with #
- * is a note.
+ * is a note. Then run
  *
- * A bill that is not in the file goes where its proposal does: a new draft
- * needs no line of its own. One whose proposal is not there either has not
- * been looked at, and shows as not sorted yet.
+ *     yarn index-sorted-bills
  *
- * A bill belongs to the issue it is about, whichever committee heard it
- * (homeOf in ../subIssues.ts). So a file has bills of other committees too,
- * and a bill its own committee heard may be in another issue's file. Where
- * that issue still goes by its hearings and has no file, the bill is in
- * 194/elsewhere.ts, with the issue's key for a sub-issue's number:
+ * which writes numbers.ts and titles.ts, the two files the site reads. They
+ * have what a page needs and no more: a session's lists come to most of a
+ * megabyte, and a reader's browser asks for these. The tests fail while they
+ * and the lists disagree (sorted.test.ts).
  *
- *     S2701 older-adults An Act to protect assisted living residents
+ * A bill belongs to the issue it is about, whichever committee heard it. One
+ * that is on no list goes where its proposal does: a new draft needs no line
+ * of its own. One whose proposal is not there either has not been looked at,
+ * and shows as not sorted yet.
  *
- * Adding a file here is what moves an issue from its hearings to its
- * sub-issues in that session. The files are loaded only when an issue is
- * asked for, so that a reader's browser fetches no more than it needs.
+ * Budget, bond and omnibus bills cover many subjects. They have a list too
+ * (194/many.txt, with no number in the middle), and are in no part.
  */
 
 /**
@@ -36,105 +37,111 @@
  *
  * It is not on the list of sub-issues, so nothing offers it to follow, and
  * the server has no sub-issue of this number to follow. Its name comes from
- * the issue's (issues.json). A file calls it "other".
+ * the issue's (issues.json). A list calls it "other".
  */
 export const OTHER_PART = 0
 
-export type SortedBill = {
-  id: string
-  title: string
+/** Stands for a part in the address of a bill that covers many subjects. It is
+ * none: no menu lists it, and its page is that of all such bills. */
+export const MANY_SUBJECTS = -1
+
+/** Where a bill was sorted. */
+export type SortedPlace = {
+  /** The key of the issue. */
+  issue: string
   /** The number of its sub-issue, or OTHER_PART. */
   part: number
 }
 
-/** A bill sorted into an issue: by its number, or by its title for a later
- * session's (homeOf in ../subIssues.ts). */
-export type HomedBill = { id: string; title: string; issue: string }
+/** What the lists of a session come to. */
+export type SortedIndex = {
+  /** By bill number. */
+  places: ReadonlyMap<string, SortedPlace>
+  /** The bills that cover many subjects. */
+  many: ReadonlySet<string>
+}
 
 type Load = () => Promise<{ default: string }>
 
-const FILES: Readonly<Record<number, Readonly<Record<string, Load>>>> = {
+const FILES: Readonly<Record<number, { numbers: Load; titles: Load }>> = {
   194: {
-    housing: () => import("./194/housing")
+    numbers: () => import("./194/numbers"),
+    titles: () => import("./194/titles")
   }
 }
 
-/** The bills that belong to an issue with no file, by session. */
-const ELSEWHERE: Readonly<Record<number, Load>> = {
-  194: () => import("./194/elsewhere")
+/** What numbers.ts and titles.ts call the bills that cover many subjects. */
+export const MANY = "many"
+
+/** The words of a title that tell one bill from another, or "" where there
+ * are too few to ("An Act relative to transportation" is a dozen bills). The
+ * House and Senate often file one bill as "to prevent" and "preventing". */
+export const titleKey = (title: string) => {
+  const words = title
+    .toLowerCase()
+    .replace(/^\s*(an act|resolves?)\s+/, "")
+    .replace(
+      /^(relative to|relating to|related to|concerning|regarding|to)\s+/,
+      ""
+    )
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .map(word => word.replace(/ing$/, "").replace(/e$/, ""))
+  return words.length > 1 ? words.join(" ") : ""
 }
 
-/** Every session and issue with a file. */
-export const SORTED: readonly { court: number; issue: string }[] =
-  Object.entries(FILES).flatMap(([court, issues]) =>
-    Object.keys(issues).map(issue => ({ court: Number(court), issue }))
-  )
+/** A short mark that stands for a title in titles.ts: the same for two titles
+ * of one key, and "" for a title too short to go by. Two of some 6,000 titles
+ * have the same by chance about once in 200 sets of them, which the tests
+ * would tell (sorted.test.ts). */
+export const titleMark = (title: string) => {
+  const key = titleKey(title)
+  if (!key) return ""
+  // FNV-1a, 32 bits.
+  let hash = 0x811c9dc5
+  for (let i = 0; i < key.length; i++)
+    hash = Math.imul(hash ^ key.charCodeAt(i), 0x01000193)
+  return (hash >>> 0).toString(36)
+}
 
-export const isSorted = (court: number, issue: string) =>
-  SORTED.some(file => file.court === court && file.issue === issue)
+/** Reads numbers.ts or titles.ts: a part to a line, with its issue, its
+ * number and what is in it. */
+export function readIndex(text: string): SortedIndex {
+  const places = new Map<string, SortedPlace>()
+  const many = new Set<string>()
+  for (const line of text.split("\n")) {
+    const [issue, part, ...items] = line.trim().split(" ")
+    if (issue === MANY) [part, ...items].forEach(item => many.add(item))
+    else if (issue) {
+      const place = { issue, part: Number(part) }
+      items.forEach(item => places.set(item, place))
+    }
+  }
+  return { places, many }
+}
 
-const LINE = /^([HS]D?\d+)\s+(\d+|other)\s+(\S.*)$/
+const EMPTY: SortedIndex = { places: new Map(), many: new Set() }
 
-const linesOf = (text: string) =>
-  text
-    .split("\n")
-    .map(line => line.trim())
-    .filter(line => line && !line.startsWith("#"))
-
-/** Reads a file. A line it can't read is an error, so that a slip of the hand
- * is found by the tests and not by a reader. */
-export const readSorted = (text: string): SortedBill[] =>
-  linesOf(text).map(line => {
-    const [, id, part, title] = LINE.exec(line) ?? []
-    if (!id) throw Error(`Can't read this line of sorted bills: ${line}`)
-    return { id, title, part: part === "other" ? OTHER_PART : Number(part) }
-  })
-
-const HOMED = /^([HS]D?\d+)\s+([a-z][a-z-]*)\s+(\S.*)$/
-
-/** Reads a list of bills that belong to issues with no file. */
-export const readElsewhere = (text: string): HomedBill[] =>
-  linesOf(text).map(line => {
-    const [, id, issue, title] = HOMED.exec(line) ?? []
-    if (!id) throw Error(`Can't read this line of sorted bills: ${line}`)
-    return { id, issue, title }
-  })
-
-const read = new Map<Load, Promise<unknown>>()
+const read = new Map<Load, Promise<SortedIndex>>()
 
 /** What a file holds, read once. One that could not be fetched is asked for
  * again next time. */
-function once<T>(load: Load, parse: (text: string) => T[]): Promise<T[]> {
-  let bills = read.get(load) as Promise<T[]> | undefined
-  if (!bills) {
-    bills = load().then(file => parse(file.default))
-    read.set(load, bills)
-    bills.catch(() => read.delete(load))
+function once(load: Load | undefined): Promise<SortedIndex> {
+  if (!load) return Promise.resolve(EMPTY)
+  let index = read.get(load)
+  if (!index) {
+    index = load().then(file => readIndex(file.default))
+    read.set(load, index)
+    index.catch(() => read.delete(load))
   }
-  return bills
+  return index
 }
 
-/** The bills of an issue sorted in a session; none where it has no file. */
-export const sortedBills = async (
-  court: number,
-  issue: string
-): Promise<SortedBill[]> =>
-  isSorted(court, issue) ? once(FILES[court][issue], readSorted) : []
+/** Where each bill of a session was sorted; nothing for a session whose bills
+ * nobody has sorted. */
+export const sortedByNumber = (court: number) => once(FILES[court]?.numbers)
 
-/** Every bill sorted in a session, with the issue it belongs to. */
-export async function homedBills(court: number): Promise<HomedBill[]> {
-  const elsewhere = ELSEWHERE[court]
-  const lists = await Promise.all([
-    ...SORTED.filter(file => file.court === court).map(async ({ issue }) =>
-      (
-        await sortedBills(court, issue)
-      ).map(({ id, title }) => ({
-        id,
-        title,
-        issue
-      }))
-    ),
-    elsewhere ? once(elsewhere, readElsewhere) : []
-  ])
-  return lists.flat()
-}
+/** Where the bills of each title were sorted, by its mark (titleMark). A title
+ * whose bills went to different places is not among them. */
+export const sortedByTitle = (court: number) => once(FILES[court]?.titles)

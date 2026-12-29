@@ -296,12 +296,7 @@ export const HearingDetails = ({
       </TopicHeader>
 
       <HearingIssueLink
-        hearing={{
-          billsInAgenda,
-          committeeCode,
-          generalCourtNumber,
-          hearingId
-        }}
+        hearing={{ committeeCode, generalCourtNumber, hearingId }}
       />
       <HearingConferenceLink conference={conference} />
 

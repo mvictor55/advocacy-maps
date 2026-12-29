@@ -6,7 +6,6 @@ import {
   NO_ISSUE,
   OTHER_PART,
   readIssueValue,
-  SORTED,
   subIssuesOf
 } from "functions/src/shared"
 
@@ -25,12 +24,9 @@ export type Choice = {
   under: Choice[]
 }
 
-/** Where a part comes in its issue's own list, for an issue whose bills are
- * sorted one by one: the bills that fit none last. A hearing of an earlier
- * session comes after those, and the parts of any other issue have no order
- * but by their bills. */
+/** Where a part comes in its issue's own list: the bills that fit none last.
+ * A hearing of an earlier session comes after those. */
 const placeInList = (issue: string, part: number) => {
-  if (!SORTED.some(file => file.issue === issue)) return 0
   const at = subIssuesOf(issue).findIndex(s => s.id === part)
   return at >= 0 ? at : part === OTHER_PART ? 1000 : 1001
 }

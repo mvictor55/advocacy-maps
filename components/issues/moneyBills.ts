@@ -1,3 +1,4 @@
+import { sortedByNumber } from "../../functions/src/shared"
 import { query } from "../getStarted/hearings"
 import { historiesFor, listCourtHearings } from "./catalog"
 import { readHistories } from "./histories"
@@ -93,6 +94,9 @@ export type MoneyPageProps = {
   appropriations: MoneyGroup[]
   bonds: MoneyGroup[]
   omnibus: MoneyBill[]
+  /** Those somebody read and found to cover many subjects, that no rule
+   * finds. */
+  read: MoneyGroup[]
 }
 
 /** For each bill some heard bill's lineage leads to, the heard bills that
@@ -213,7 +217,8 @@ type BillText = { number: string; title: string; body?: string }
  * the bills by title; their histories and those of every bill heard are
  * read as the catalog reads them. */
 export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
-  const [hearings, found, [withBonds]] = await Promise.all([
+  const [{ many: byHand }, hearings, found, [withBonds]] = await Promise.all([
+    sortedByNumber(court),
     listCourtHearings(court),
     query<{ number: string; title: string }>(
       SEARCHES.map(q => ({
@@ -250,7 +255,7 @@ export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
   }
 
   // By their text, those the titles did not give away.
-  const many = new Set<string>()
+  const many = new Set(byHand)
   const read = new Set<string>()
   const titles = new Set<string>()
   const readTexts = (found: { document: BillText }[]) => {
@@ -284,7 +289,7 @@ export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
 
   const heardBills = await historiesFor(court, held)
   const bills = new Map(heardBills ?? [])
-  const unread = [...kinds.keys()].filter(id => !bills.has(id))
+  const unread = [...kinds.keys(), ...byHand].filter(id => !bills.has(id))
   if (unread.length > 0)
     for (const [id, bill] of await readHistories(court, unread))
       bills.set(id, bill)
@@ -295,26 +300,34 @@ export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
         bills
       )
     : null
+  const marked = (id: string) => (many.has(id) ? { manySubjects: true } : {})
   const listed = (kind: MoneyKind) =>
     byTitle(
       [...kinds]
         .filter(([id, k]) => k === kind && bills.has(id))
         .map(([id]) => ({
           ...asMoneyBill(bills.get(id)!, into),
-          ...(kind === "bonds" && many.has(id) ? { manySubjects: true } : {})
+          ...marked(id)
         }))
     )
+  const omnibus = into
+    ? omnibusOf(
+        into,
+        bills,
+        new Set(held.flatMap(h => h.billIds)),
+        new Set(kinds.keys())
+      ).map(bill => ({ ...bill, ...marked(bill.id) }))
+    : []
+  const shown = new Set([...kinds.keys(), ...omnibus.map(bill => bill.id)])
   return {
     court,
     appropriations: listed("appropriations"),
     bonds: listed("bonds"),
-    omnibus: into
-      ? omnibusOf(
-          into,
-          bills,
-          new Set(held.flatMap(h => h.billIds)),
-          new Set(kinds.keys())
-        )
-      : []
+    omnibus,
+    read: byTitle(
+      [...byHand]
+        .filter(id => !shown.has(id) && bills.has(id))
+        .map(id => ({ ...asMoneyBill(bills.get(id)!, into), ...marked(id) }))
+    )
   }
 }

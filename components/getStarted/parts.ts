@@ -2,7 +2,7 @@ import { placeFromSearch } from "components/issues/placeFromSearch"
 import { readHomes } from "components/issues/sortedInto"
 import {
   goesBySubIssues,
-  sortedBills,
+  sortedByNumber,
   subIssueOf,
   subIssuesOf
 } from "functions/src/shared"
@@ -24,6 +24,8 @@ export type TourPart = {
   billIds: string[]
   /** Those and the numbers they moved to, to follow. */
   numbers: string[]
+  /** Whether its bills can only be followed one by one. */
+  apart?: true
 }
 
 /**
@@ -79,21 +81,21 @@ export async function loadParts(
   const { billIds: heard } = await listIssueBills(issue, court)
   const [placed, sorted] = await Promise.all([
     placeFromSearch(court, issue, heard),
-    sortedBills(court, issue)
+    sortedByNumber(court)
   ])
-  return subIssuesOf(issue).map(({ id, name, covers }) => {
+  const numbersOf = new Map<number, string[]>()
+  for (const [id, place] of sorted.places)
+    if (place.issue === issue)
+      numbersOf.set(place.part, [...(numbersOf.get(place.part) ?? []), id])
+  return subIssuesOf(issue).map(({ id, name, covers, apart }) => {
     const billIds = heard.filter(bill => placed.get(bill) === id)
     return {
       id,
       name,
       covers,
+      apart,
       billIds,
-      numbers: Array.from(
-        new Set([
-          ...billIds,
-          ...sorted.filter(s => s.part === id).map(s => s.id)
-        ])
-      )
+      numbers: Array.from(new Set([...billIds, ...(numbersOf.get(id) ?? [])]))
     }
   })
 }
@@ -102,6 +104,4 @@ export async function loadParts(
  * hearing: an old link can still name a hearing of an issue that has since
  * gone over to sub-issues. */
 export const isPart = (court: number, issue: IssueKey | null, id: number) =>
-  issue !== null &&
-  goesBySubIssues(court, issue) &&
-  subIssueOf(id)?.issue === issue
+  issue !== null && goesBySubIssues(court) && subIssueOf(id)?.issue === issue

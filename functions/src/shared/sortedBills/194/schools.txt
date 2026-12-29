@@ -1,0 +1,539 @@
+# Special education
+H200 5486 An Act establishing the deaf children's bill of rights
+H211 5486 An Act to support the transition to adult services for persons with disabilities
+H248 5486 An Act ensuring the appropriate and timely payment and residential service placement for children deemed to be a safety risk
+H505 5486 An Act providing state support for municipal private special education costs
+H511 5486 An Act ensuring language readiness in deaf, deafblind, and hard-of-hearing children entering kindergarten
+H514 5486 An Act to improve augmentative and alternative communication opportunities for children with disabilities
+S418 5486 An Act to improve augmentative and alternative communication opportunities for children with disabilities
+H602 5486 An Act concerning athletic activities of students with disabilities
+H607 5486 An Act relative to special education reimbursement programs
+H608 5486 An Act relative to independent child protection
+H654 5486 An Act relative to special education reimbursement
+H670 5486 An Act relative to special education finance
+H691 5486 An Act relative to the long-term fiscal health and sustainability of special education in the Commonwealth
+S383 5486 An Act to create a facilities loan program for private special education schools
+S430 5486 An Act relative to the long-term fiscal health and sustainability of special education in the Commonwealth
+S442 5486 Resolve establishing a special commission on special education funding
+S454 5486 An Act relative to conducting a study on the delivery of special education services
+S455 5486 An Act relative to special education
+S2864 5486 An Act relative to the long-term fiscal health and sustainability of special education in the Commonwealth
+H717 5486 An Act establishing a special commission on special education funding
+H752 5486 An Act strengthening transitional planning and increasing accountability for persons with disabilities and their families
+S313 5486 An Act strengthening transitional planning and increasing accountability for persons with disabilities and their families
+H2303 5486 An Act relative to special education reserve funds
+S1469 5486 An Act relative to special education reserve funds
+H4217 5486 An Act to ensure fair due process in special education disputes
+H4927 5486 An Act to relative to protecting access to applied behavior analysis services in schools
+S353 5486 An Act to prevent discrimination in interscholastic athletic and extracurricular activities
+S365 5486 An Act relative to video cameras required in certain special education classrooms
+
+# Child care and preschool
+H215 5335 An Act supporting the development of children experiencing homelessness
+H5090 5335 An Act supporting the development of children experiencing homelessness
+H255 5335 An Act relative to enabling access and empowering early educators
+H275 5335 An Act relative to child care cost transparency
+S113 5335 An Act relative to child care cost transparency
+H510 5335 An Act relative to changing the minimum age requirement for kindergarten
+H522 5335 An Act relative to compulsory full-day kindergarten
+H523 5335 An Act to achieve universal pre-kindergarten
+H542 5335 An Act expanding access to family, friend, and neighbor-provided childcare
+H5282 5335 An Act expanding access to family, friend, and neighbor-provided childcare
+S341 5335 An Act expanding access to family, friend, and neighbor-provided childcare
+S3239 5335 An Act establishing a special legislative commission to study and examine Family, Friend, and Neighbor-Provided Childcare in the Commonwealth
+H606 5335 An Act relative to universal prekindergarten access
+H615 5335 An Act to ensure the health and safety of children
+H618 5335 An Act relative to tuition-free universal full-day kindergarten
+H687 5335 An Act ensuring high quality pre-kindergarten education
+S339 5335 An Act ensuring high quality pre-kindergarten education
+H703 5335 An Act providing for universal pre-k for 3- to 5-year-olds
+H3086 5335 An Act providing tax credits to certain employers that provide affordable, on-site child-care for employees
+H3197 5335 An Act relative to the sustainability of the family child care sector
+H3265 5335 An Act to establish an employer-provided childcare tax credit pilot program
+S346 5335 Resolve establishing a commission to study the funding of high-quality early education and care in Massachusetts
+S357 5335 An Act relative to licensed care and financial resource information for new parents and guardians
+S372 5335 An Act creating a Disproportionate Share Childcare Provider Fund
+S1956 5335 An Act to incentivize employer-provided childcare
+S2019 5335 An Act relative to the sustainability of the family childcare sector
+S2521 5335 An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects
+
+# School funding and busing costs
+H513 5189 An Act requiring equitable funding for non-regional school districts with high transportation costs
+H517 5189 An Act to provide a sustainable future for rural schools
+S314 5189 An Act to provide a sustainable future for rural schools
+S2870 5189 An Act to provide a sustainable future for rural schools
+H531 5189 An Act supporting families of students with disabilities
+H536 5189 An Act relative to state aid for public schools
+H538 5189 An Act regarding school regionalization
+H544 5189 An Act to establish the Whole Child Grant Program
+H555 5189 An Act establishing a legislative commission to study and make recommendations regarding the chapter 70 funding formula
+H678 5189 An Act to fix the chapter 70 inflation adjustment
+H697 5189 An Act relative to full funding of regional school district transportation
+H702 5189 An Act establishing an elementary and secondary school robotics grant program
+H704 5189 An Act increasing the Commonwealth's share of the education foundation budget
+H714 5189 An Act to study raising the Chapter 70 inflation cap
+S328 5189 An Act relative to full funding of regional school district transportation
+S337 5189 An Act relative to school district funding
+S345 5189 An Act eliminating education funding inflation cap
+S348 5189 An Act providing in-district transportation funding
+S354 5189 An Act establishing funds to provide for increases in English language learners in school districts
+S369 5189 An Act to establish the Whole Child Grant Program
+S385 5189 Resolve to examine Chapter 70 funding
+S388 5189 An Act to fix the chapter 70 inflation adjustment
+S394 5189 An Act increasing the Commonwealth's share of the education foundation budget
+S400 5189 An Act to ensure adequate and equitable funding for public education
+S407 5189 An Act creating a special commission to examine regional school education finance reform
+S416 5189 An Act providing opportunity for youth with substance use disorder
+S440 5189 An Act relative to Chapter 70 inflation relief
+S460 5189 An Act establishing an elementary and secondary school robotics grant program
+H567 5189 An Act fairly reimbursing local school transportation of foster children
+H569 5189 An Act regarding school transportation funding
+H597 5189 An Act ensuring full reimbursement for in-district school transportation costs
+H610 5189 An Act relative to foundation budget review commission permanence
+H612 5189 An Act relative to an educational unfunded mandate task force
+H616 5189 An Act to allow for school districts to collect a fee associated with nonresident pupil transportation
+H617 5189 An Act establishing an educational mandate task force
+H642 5189 An Act changing regional school transportation reimbursement law
+H643 5189 An Act regional school transportation reimbursement bill
+H683 5189 An Act relative to inflation adjustments for education aid
+H709 5189 An Act increasing efficiency and sustainability of student transportation
+H2304 5189 An Act relative to a regional school assessment reserve fund
+S1468 5189 An Act relative to a regional school assessment reserve fund
+H3369 5189 An Act relative to school transportation contracts
+H3976 5189 An Act relative to competitive bidding for school transportation
+H4011 5189 An Act eliminating predatory transportation pricing of school districts
+H4038 5189 An Act relative to school transportation reimbursement
+H4198 5189 An Act to promote fairness between traditional public schools and regional vocational schools
+H4720 5189 An Act relative to the Athol-Royalston Regional School District Financial Stability Fund
+H5586 5189 An Act making appropriations for Fiscal Year 2027 to provide for supplementing certain existing appropriations and for certain other activities and projects
+S1451 5189 An Act providing for reserve funds for school districts
+S1456 5189 An Act relative to voting on regional planning board proposed regional agreements
+S3005 5189 An Act relative to voting on regional planning board proposed regional agreements
+S2682 5189 An Act requiring equitable funding for non-regional school districts with high transportation costs
+S2683 5189 An Act eliminating predatory transportation pricing of school districts
+H5658 5189 An Act providing equal opportunity for residents to vote on establishment of the Great River Regional School District
+S3026 5189 An Act providing equal opportunity for residents to vote on establishment of the Great River Regional School District
+S3181 5189 An Act providing equal opportunity for residents to vote on establishment of the Great River Regional School District
+
+# What schools teach
+H46 5362 An Act requiring financial education in schools
+H594 5362 An Act relative to personal financial literacy
+H627 5362 An Act relative to the strengthening of financial literacy throughout the commonwealth
+H636 5362 An Act requiring financial education in schools
+H4670 5362 An Act relative to personal financial literacy education
+S421 5362 An Act requiring financial education in schools
+H534 5362 An Act to expand access to computer science coursework
+S362 5362 An Act expanding access to computer science coursework
+H547 5362 An Act relative to providing health education in schools
+H5283 5362 An Act relative to providing health education in schools
+H550 5362 An Act relative to securing parental consent for human sexuality education
+H556 5362 An Act providing CPR and AED Education for All, AKA The CPR and AED Education for All Act
+H558 5362 An Act to promote the inclusion of American Sign Language in the Commonwealth’s public schools, AKA The American Sign Language Inclusion Act
+S425 5362 An Act to promote the inclusion of American Sign Language in the Commonwealth’s public schools, AKA The American Sign Language Inclusion Act
+S2866 5362 An Act to promote the inclusion of American Sign Language in the Commonwealth’s public schools, AKA The American Sign Language Inclusion Act
+H560 5362 An Act implementing elementary and secondary interdisciplinary climate literacy education
+S391 5362 An Act implementing elementary and secondary interdisciplinary climate literacy education
+S410 5362 An Act promoting scientific literacy in schools
+H561 5362 An Act advancing Massachusetts from STEM to STEAM
+H572 5362 An Act relative to cardiopulmonary resuscitation and automatic external defibrillator education in public schools
+H582 5362 An Act relative to school committee oversight
+H589 5362 An Act relative to science curriculum standards
+H599 5362 An Act relative to LGBTQ+ inclusive curriculum
+H656 5362 An Act relative to healthy youth
+H4665 5362 An Act relative to LGBTQ+ inclusive framework
+S336 5362 An Act relative to LGBTQ+ inclusive curriculum
+S340 5362 An Act relative to healthy youth
+H603 5362 An Act relative to enhancing civic education in Massachusetts public schools
+H604 5362 An Act concerning Asian Pacific Islander Desi American history education
+H605 5362 Resolve providing for a special commission to examine anti-slavery education in the Commonwealth of Massachusetts
+H613 5362 An Act providing curriculum transparency
+H621 5362 An Act relative to state engagement in the education of gifted and talented students
+H622 5362 An Act relative to an expert panel on the education of advanced and gifted students
+H663 5362 An Act relative to educational equity for gifted and beyond grade-level children
+H628 5362 An Act relative to celebrating and teaching Native American culture and history
+H649 5362 An Act providing for the creation of a permanent commission relative to the education of American Indian and Alaska Native residents of the Commonwealth
+H655 5362 An Act to promote comprehensive and inclusive curriculum in schools
+S322 5362 An Act promoting racially and culturally inclusive K-12 curriculum
+S371 5362 An Act to promote comprehensive and inclusive curriculum in schools
+S412 5362 An Act providing for the creation of a permanent commission relative to the education of American Indian and Alaska Native residents of the Commonwealth
+S444 5362 An Act relative to celebrating and teaching Native American culture and history
+S2689 5362 An Act to promote inclusive curriculum in schools
+H629 5362 An Act expanding student access to the state seal of biliteracy
+H4671 5362 An Act expanding student access to the state seal of biliteracy
+H646 5362 An Act relative to neurodiversity education
+H5285 5362 An Act relative to neurodiversity education
+H661 5362 An Act relative to equitable accelerated learning opportunities for public school students
+H669 5362 An Act relative to teacher preparation and student literacy
+H698 5362 An Act to promote high-quality early literacy instruction and improve student outcomes
+H4642 5362 An Act relative to teacher preparation and student literacy
+H4672 5362 An Act relative to teacher preparation and student literacy.
+H4683 5362 An Act relative to teacher preparation and student literacy
+S338 5362 An Act promoting high-quality comprehensive literacy instruction in all Massachusetts schools
+S2855 5362 An Act promoting high-quality comprehensive literacy instruction in all Massachusetts schools
+S2924 5362 An Act relative to teacher preparation and student literacy
+S2940 5362 An Act relative to teacher preparation and student literacy
+H682 5362 An Act to establish an integrated cultural studies curriculum in our schools
+H701 5362 An Act establishing a language education grant program
+H706 5362 An Act relative to geography education
+H723 5362 An Act concerning education in honor of Byron Rushing
+H725 5362 An Act teaching anti-racism in Massachusetts schools
+H883 5362 An Act relative to an emergency preparedness instructional awareness program
+H1331 5362 An Act to increase financial access for all
+H2552 5362 An Act relative to student heart health
+H2588 5362 An Act relative to fire safety education in schools and colleges
+S1708 5362 An Act relative to fire safety education in schools and colleges
+H4107 5362 An Act to require CPR training and promote careers in emergency medical services
+H4297 5362 An Act relative to the Lowell Mason Act to mandate a percentage of Chapter 70 funds for Arts Education Programs
+H5511 5362 An Act relative to teacher preparation and student literacy
+S396 5362 An Act for the end of Common Core, and establishing certain other curriculum standards
+S423 5362 An Act relative to student financial literacy
+S457 5362 An Act to establish the Middle School Innovation Fund
+S2862 5362 An Act to establish the Middle School Innovation Fund
+S462 5362 An Act establishing media literacy education in schools to ensure all children are learning to analyze, evaluate and responsibly use the media
+
+# Testing and graduation
+H525 1000023 An Act related to high school graduation
+H527 1000023 An Act developing a Portrait of a Graduate
+S431 1000023 An Act developing a Portrait of a Graduate
+H596 1000023 An Act to ensure that all students are prepared for future success
+S426 1000023 An Act to ensure that all students are prepared for future success
+H659 1000023 An Act relative to equity and inclusion in education
+H660 1000023 An Act concerning equitable state summative assessments of students
+H738 1000023 An Act relative to civic test requirements for graduation
+S374 1000023 An Act empowering students and schools to thrive
+S379 1000023 An Act relative to student assessment data
+S398 1000023 An Act to promote student college and career success and civic engagement
+
+# Phones, AI and student data
+H107 1000024 Resolve establishing a special commission to review advancements in educational technology, digital/online learning and related programs
+H549 1000024 An Act to regulate the use of mobile communication devices in educational institutions
+H574 1000024 An Act relative to the use of mobile devices in public school districts
+H666 1000024 An Act promoting safe technology use and distraction-free education for youth
+H696 1000024 An Act establishing a commission regarding phones in schools
+H715 1000024 An Act relative to phone-free schools
+H720 1000024 An Act prohibiting cell phone usage during the school day
+H4745 1000024 An Act promoting safe technology use and distraction-free education for youth
+H5349 1000024 An Act promoting safe technology use and distraction-free education for youth
+H5366 1000024 An Act promoting safe technology use and distraction-free education for youth
+S323 1000024 An Act providing for phone free schools
+S333 1000024 An Act to promote phone free schools
+S335 1000024 An Act promoting safe technology use and distraction-free education for youth
+S381 1000024 An Act limiting cell phones in classrooms
+S424 1000024 An Act to regulate the use of mobile communication devices in educational institutions
+S461 1000024 An Act to protect children's learning, focus, and emotional health during school hours
+S463 1000024 An Act regulating screen time and technology privacy in early and K-12 education
+S2549 1000024 An Act to promote student learning and mental health
+S2561 1000024 An Act to promote student learning and mental health
+S2581 1000024 An Act to promote student learning and mental health
+H559 1000024 Resolve providing for an investigation and study by a special commission relative to the consumer impacts of electronic textbooks
+H5340 1000024 Resolve providing for an investigation and study by a special commission relative to the consumer impacts of electronic textbooks
+H614 1000024 An Act relative to issuing guidance regarding setting policies for the use of AI in schools
+H633 1000024 An Act relative to student and educator data privacy
+H4405 1000024 An Act relative to student and educator data privacy
+H745 1000024 An Act establishing a grant program for school connectivity
+S364 1000024 An Act establishing privacy standards for student and educator data
+S408 1000024 An Act relative to best management practices for wireless in schools and public institutions of higher education
+S429 1000024 An Act to establish a commission to investigate AI in education
+S3315 1000024 An Act to promote student learning and mental health
+
+# Student health and school meals
+H539 5299 An Act relative to healthy school lunches
+H4562 5299 An Act relative to healthy school lunches
+S401 5299 An Act relative to healthy school lunches
+S2692 5299 An Act relative to healthy school lunches
+H553 5299 An Act relative to public health transparency in schools
+H565 5299 An Act establishing the Massachusetts farm to school program
+S311 5299 An Act establishing the Massachusetts farm to school program
+H566 5299 An Act relative to airway clearance devices
+H586 5299 An Act relative to type 1 diabetes informational materials for the parents and guardians of students
+H5092 5299 An Act relative to type 1 diabetes informational materials for the parents and guardians of students
+H590 5299 An Act relative to emergency stock supply of epinephrine in schools
+H611 5299 An Act relative to emergency stock epinephrine in schools
+H592 5299 An Act relative to school transportation personnel
+H600 5299 An Act relative to youth skin health
+H619 5299 An Act relative to youth skin health
+S334 5299 An Act relative to youth skin health
+S3307 5299 An Act promoting access to sunscreen in schools
+H635 5299 An Act relating to seizure disorders in schools
+H4641 5299 An Act relating to seizure disorders in schools
+S422 5299 An Act relating to seizure disorders in schools
+S2867 5299 An Act relating to seizure disorders in schools
+H644 5299 An Act updating the administration of medications in schools statute to include epilepsy
+H645 5299 An Act allowing the administration of antiseizure medication on school busses
+H652 5299 An Act providing for diabetes management in schools
+S342 5299 An Act providing for diabetes management in schools
+S363 5299 An Act increasing access to emergency diabetes management medication
+H671 5299 An Act relative to undesignated glucagon rescue therapies in schools
+H673 5299 An Act improving student access to life saving treatments
+H684 5299 An Act concerning disposable menstrual products in schools
+H700 5299 An Act to provide universal school meals to commonwealth virtual schools
+H735 5299 An Act to promote food literacy
+H742 5299 An Act to provide an option to opt out of free school lunch
+H2367 5299 An Act enabling trained school personnel to administer life saving epinephrine treatment
+H2500 5299 An Act relative to increasing access to epinephrine
+H2503 5299 An Act to reduce the risks associated with allergic reactions
+H4607 5299 An Act relative to increasing access to epinephrine
+H5443 5299 An Act relative to increasing access to epinephrine
+S1478 5299 An Act to reduce the risks associated with allergic reactions
+S1595 5299 An Act enabling trained school personnel to administer life saving epinephrine treatment
+H2526 5299 An Act relative to the provision and administration of bronchodilators, spacers, and nebulizers in schools
+H4059 5299 An Act relative to fresh fruits and vegetables in schools
+H5012 5299 An Act relative to students accessing food and nutritional information
+S2927 5299 An Act relative to students accessing food and nutritional information
+S392 5299 An Act relative to food literacy
+
+# School safety
+H516 5220 An Act establishing employee screening requirements in schools to prevent child sexual abuse
+H548 5220 An Act to promote safe firearm storage education and increase the well-being of students
+S397 5220 An Act to promote safe firearm storage education and increase the well-being of students
+H623 5220 An Act relative to equipping public elementary and secondary schools with panic alarms or emergency mechanisms
+H681 5220 An Act relative to combating violence in schools
+H710 5220 An Act establishing mandatory school emergency response drills in the Commonwealth
+H741 5220 An Act relative to alert systems in public schools
+H749 5220 An Act requiring critical incident drills in schools
+H753 5220 An Act relative to school security
+H754 5220 An Act relative to teacher certification
+H2579 5220 An Act establishing the Massachusetts school safety data grant program
+S1782 5220 An Act establishing the Massachusetts school safety data grant program
+H3942 5220 An Act relative to increasing the safety and security in schools
+H5157 5220 An Act relative to safer schools
+S355 5220 An Act reducing costs for teachers and school personnel
+S405 5220 An Act stopping harm inflicted by the exploitation of life and development
+S419 5220 An Act creating a school resource officer grant program and fund
+S445 5220 An Act relative to parental notification in public schools
+S450 5220 An Act relative to school safety issues
+S1166 5220 An Act relative to enhancing hiring practices to prevent sexual abuse
+
+# Discipline, bullying and attendance
+H210 5263 An Act to promote equity in school attendance requirements
+H507 5263 An Act relative to the enforcement of anti-bullying policies in our schools
+S434 5263 An Act relative to the enforcement of anti-bullying policies in our schools
+H524 5263 An Act to require school attendance up to age 18 or until graduation
+H541 5263 An Act enhancing learning in the early school years through a ban on school exclusion in public prekindergarten through 3rd grade
+H571 5263 An Act providing for alternatives to fines for failure to send
+H576 5263 An Act to reduce exclusionary discipline for violations of rules related to student grooming and dress
+H585 5263 Resolve authorizing a study of starting times and schedules
+H591 5263 An Act relative to school bullying
+H625 5263 An Act relative to corporal punishment
+H647 5263 An Act relative to school start times for middle and high school students
+S360 5263 An Act relative to school start times for middle and high school students
+H667 5263 An Act relative to school absences
+H705 5263 An Act to promote healthy culture and climate within schools
+H731 5263 An Act requiring accountability for inequities in suspension and expulsion or RAISE Act
+H748 5263 An Act to promote healthy culture and climate within schools
+S359 5263 An Act promoting healthy culture and climate within schools
+S368 5263 An Act to reduce exclusionary discipline for grooming and dress code violations
+S376 5263 An Act addressing school exclusion policies to remedy disparities in students' educational achievement
+S380 5263 An Act requiring accountability for inequities in suspension and expulsion or RAISE Act
+S387 5263 An Act relative to safer schools
+S2955 5263 An Act to reduce exclusionary discipline for grooming and dress code violations
+H712 5263 An Act relative to dropout prevention and student recovery
+S437 5263 An Act relative to dropout prevention and student recovery
+H713 5263 An Act relative to supporting student participation in 4-H programs
+S420 5263 An Act relative to supporting student participation in 4-H programs
+H718 5263 An Act to reduce out-of-school suspensions
+H730 5263 An Act addressing school exclusion policies to remedy disparities in educational achievement
+H3949 5263 An Act relative to teacher strikes
+S361 5263 An Act providing for a study of chronic student absences
+S373 5263 An Act enhancing learning in the early school years through a ban on school exclusion in pre-kindergarten through 3rd grade
+S399 5263 An Act to promote equity in school attendance requirements
+S453 5263 An Act relative to student absences based on religiously held beliefs
+
+# Charter schools and school choice
+H515 5396 An Act exempting Hancock schools
+H518 5396 An Act to facilitate homeschooling and encourage educational innovation
+H521 5396 An Act relative to transparency and accountability in charter school finance
+H540 5396 An Act relative to charter school caps
+H563 5396 An Act concerning the fiscal impact of charter schools on public education
+H577 5396 An Act honoring the Commonwealth’s commitment to public school districts
+H4511 5396 An Act reforming charter school funding in Massachusetts
+S378 5396 An Act relative to the financial impact of charter schools
+S389 5396 An Act honoring the commonwealth’s commitment to public school districts
+S393 5396 An Act relative to the net school spending cap
+S402 5396 An Act updating the charter net school spending cap
+S414 5396 An Act relative to local approval for charter schools
+S452 5396 An Act ensuring charter school integrity
+S2614 5396 An Act reforming charter school funding in Massachusetts
+S2691 5396 An Act updating the charter net school spending cap
+H581 5396 An Act relative to educational freedom
+H593 5396 An Act relative to charter school expansion
+H632 5396 An Act furthering enrollment preferences for high need students
+H5284 5396 An Act furthering enrollment preferences for high need students
+H634 5396 An Act to charter school renewals
+H653 5396 An Act to support community-based schools
+H657 5396 An Act to promote collaboration in Horace Mann and Innovation Schools
+H692 5396 An Act local approval for charter schools
+H728 5396 An Act relative to charter school fiscal impact and accountability
+H746 5396 An Act to ensure charter school transparency and public accountability
+H747 5396 An Act to expand virtual school eligibility for school choice students
+H751 5396 An Act exempting Warwick Schools
+H3257 5396 An Act to give tax relief to parents with children in private schools
+H3423 5396 An Act relative to charter school procurement
+H4867 5396 An Act relative to school choice
+H5502 5396 An Act relative to school choice
+H5632 5396 An Act relative to school choice
+S1984 5396 An Act establishing an empowerment scholarship tax credit to expand educational opportunities
+
+# Vocational schools and career training
+H519 1000025 An Act for equitable workforce development
+H528 1000025 An Act requiring food allergen certification in vocational schools
+H533 1000025 An Act to expand the use of career and academic plans
+H4366 1000025 An Act to expand the use of career and academic plans
+S438 1000025 An Act to expand the use of career and academic plans
+H578 1000025 An Act relative to vocational and trade school classes for public school students
+H601 1000025 An Act relative to creating a commercial driver’s license pilot program at Madison Park Technical Vocational High School
+H4903 1000025 An Act relative to creating a commercial driver’s license pilot program at Madison Park Technical Vocational High School
+H626 1000025 An Act to end discriminatory outcomes in vocational school admissions
+H651 1000025 An Act to improve access, opportunity, and capacity in Massachusetts vocational-technical education
+H5176 1000025 An Act to improve access, opportunity, and capacity in Massachusetts vocational-technical education
+S326 1000025 An Act to expand student opportunities in career technical education
+S329 1000025 An Act to construct vocational education annexes in gateway cities
+S330 1000025 An Act to end discriminatory outcomes in vocational school admissions
+S332 1000025 An Act to expand student opportunities in career technical education
+S358 1000025 An Act to improve access, opportunity, and capacity in Massachusetts vocational-technical education
+S384 1000025 Resolve establishing a commission to examine expanding vocational and technical high school access
+S2690 1000025 An Act to improve access, opportunity, and capacity in Massachusetts vocational-technical education
+H630 1000025 An Act establishing an education-to-career data center
+H631 1000025 An Act to increase student access to career technical education schools and programs which are aligned with regional labor market needs
+H5174 1000025 to increase student access to career technical education schools and programs which are aligned with regional labor market needs
+H637 1000025 An Act to create and expand student pathways to success
+H722 1000025 An Act to create and expand student pathways to success
+S325 1000025 An Act to create and expand student pathways to success
+H685 1000025 An Act relative to a green energy track in vocational schools
+H686 1000025 An Act incentivizing the awarding of industry-recognized credentials
+S321 1000025 An Act incentivizing the awarding of industry-recognized credentials
+H694 1000025 An Act to preserve local control of Chapter 74 admissions policies
+H727 1000025 An Act relative to student access and return on investment of college and career pathways programs
+S331 1000025 An Act relative to student access and return on investment of college and career pathways programs
+H732 1000025 An Act relative to high school professional development programs
+H3249 1000025 An Act relative to creating manufacturing and economic development in the Commonwealth
+H3895 1000025 An Act expanding career and technical education opportunities for Lynn students
+H4320 1000025 An Act establishing a vocational admissions task force
+S50 1000025 An Act establishing a career-to-education data center
+S427 1000025 An Act expanding high school student access to earn industry recognized credentials
+S458 1000025 An Act expanding high school student access to earn industry recognized credentials
+S439 1000025 An Act to enhance the alignment and career focus of college and career pathway programs
+
+# Teachers and school staff
+H532 5429 An Act relative to the teacher leadership program
+S375 5429 An Act relative to the teacher leadership program
+H579 5429 An Act relative to teaching certification
+H580 5429 An Act relative to wages for substitute teacher
+H587 5429 An Act to require mandatory training on microaggressions and implicit bias for staff members teaching extracurricular activities
+H624 5429 An Act relative to teacher pathways and educator diversity
+H658 5429 An Act relative to educator training to create educational equity for gifted and beyond grade-level children
+H664 5429 An Act adding paths to professional licensure for teachers
+H665 5429 An Act amending the professional licensure requirements for teachers
+H675 5429 An Act establishing the school supplies for teachers program
+S448 5429 An Act establishing the school supplies for teachers program
+H679 5429 An Act relative to student teacher pay
+H688 5429 An Act relative to public school workplace security
+H711 5429 An Act enabling all students to thrive: protecting a high quality, diverse educator workforce
+S327 5429 An Act enabling all students to thrive: protecting a high quality, diverse educator workforce
+H733 5429 An Act relative to educator pay
+S370 5429 An Act relative to educator pay
+H3064 5429 An Act relative to bilingual educators and dual language certification incentives
+S2067 5429 An Act relative to bilingual educators and dual language certification incentives
+S309 5429 An Act establishing a special commission on creating a more diversified teaching workforce in the commonwealth
+S316 5429 An Act to promote social-emotional learning
+S441 5429 An Act ensuring access to mental health supports in K-12 schools
+S2609 5429 An Act to promote social-emotional learning
+S386 5429 An Act addressing racial and cultural bias training in educator professional development
+S449 5429 An Act relative to educator license accountability
+S2054 5429 An Act establishing a tax credit for teachers purchasing supplies
+
+# School buildings
+H382 5168 An Act exempting public school stadiums from certain state regulations
+H509 5168 An Act relative to the safety of schools, residences, and public assemblies
+H512 5168 An Act to expand the Massachusetts School Building Authority and create a new program to assist public school districts with 21st century technology upgrades
+H526 5168 An Act modernizing school construction
+H739 5168 An Act relative to MSBA school funding
+S318 5168 An Act modernizing school construction
+S352 5168 An Act relative to MSBA school funding
+S366 5168 An Act studying the financing of chapter 74 vocational-technical and agricultural school capital improvements
+S390 5168 An Act to establishing a commission to study the Massachusetts School Building Authority
+S403 5168 An Act establishing a special commission to review the adequacy and equity of the Massachusetts school building program
+H529 5168 An Act to reduce waste in school cafeterias
+H583 5168 An Act to improve student and staff attendance and performance by ensuring air quality monitoring in schools throughout the commonwealth
+H609 5168 An Act to improve and enhance the Advisory Board to the Massachusetts School Building Authority
+H674 5168 An Act relative to the consideration of ergonomically designed school buildings
+H676 5168 An Act studying the financing of chapter 74 vocational-technical and agricultural school capital improvements
+H677 5168 An Act relative to increased access to safe swimming
+H690 5168 An Act relative to the Massachusetts School Building Authority
+H707 5168 An Act relative to public preschool facilities
+H991 5168 An Act ensuring safe drinking water in schools
+S631 5168 An Act ensuring safe drinking water in schools
+H2520 5168 An Act relative to improving asthma in schools
+H3476 5168 An Act relative to healthy and sustainable schools
+S2275 5168 An Act relative to healthy and sustainable schools
+S351 5168 An Act relative to air quality in public schools
+S451 5168 An Act to promote alternative dispute resolution for students
+S415 5168 Resolve creating a special commission to study classroom temperatures
+S542 5168 An Act to ensure the health and safety of the commonwealth’s students and educators
+
+# Equal access and integration in schools
+H520 1000026 An Act relative to the training, assessment, and assignment of qualified school interpreters in educational settings
+S320 1000026 An Act relative to the training, assessment, and assignment of qualified school interpreters in educational settings
+H546 1000026 An Act to ensure equitable access to education, including special education services, for all students in Massachusetts
+S317 1000026 An Act to ensure equitable access to education, including special education services, for all students in Massachusetts
+S2869 1000026 An Act to ensure equitable access to education, including special education services, for all students in Massachusetts
+H575 1000026 An Act prohibiting the use of Native American mascots by public schools in the Commonwealth
+S312 1000026 An Act prohibiting the use of Native American mascots by public schools in the Commonwealth
+H620 1000026 An Act to ensure educational rights are upheld for incarcerated youth
+H641 1000026 An Act relative to fair educational practices
+S349 1000026 An Act relative to fair educational practices
+H650 1000026 An Act relative to affirming and maintaining equal access to public education for all children
+S436 1000026 An Act relative to affirming and maintaining equal access to public education for all children
+S2557 1000026 An Act relative to affirming and maintaining equal access to public education for all children
+H662 1000026 An Act to prohibit age discrimination
+H721 1000026 An Act to assesses school integration within the Metropolitan Council for Educational Opportunity (METCO) program
+H724 1000026 An Act establishing a commission on school segregation
+H740 1000026 An Act relative to school mascot name changes
+S324 1000026 An Act promoting racially integrated schools
+S344 1000026 An Act enhancing the educational outcomes of expectant and parenting students
+S1721 1000026 An Act to ensure educational rights are upheld for incarcerated youth
+
+# School sports, recess and after-school programs
+H506 5141 An Act relative to youth and athletics
+H508 5141 An Act to prevent concussion and head injury
+H543 5141 An Act relative to recess for elementary and middle school students
+S417 5141 An Act relative to recess for elementary and middle school students
+H584 5141 An Act to ensure fairness and safety in school sports
+S350 5141 An Act to ensure fairness and safety in school sports
+H639 5141 An Act relative to recognizing cheerleading as a sport
+H689 5141 An Act to remodel public school athletics through social-emotional learning
+S315 5141 An Act to remodel public school athletics through social-emotional learning
+H695 5141 An Act relative to fees for student organizations
+H719 5141 An Act relative to fairness in high school athletics
+H737 5141 An Act relative to defending the autonomy and integrity of student athletes and coaches
+H744 5141 An Act relative to club sports coaching staff
+H2474 5141 An Act establishing a special commission to study the youth sports industry and other related matters
+H2508 5141 An Act promoting best practices in youth athletic coaching
+H4060 5141 An Act establishing a commission regarding school disciplinary policies and bullying
+S300 5141 An Act providing oversight of youth sports and combat sports in the Commonwealth
+S319 5141 An Act relative to access for after school and out-of-school time programs
+S446 5141 An Act relative to physical and social recess in schools
+
+# School boards, parents and students' voice
+H504 5459 An Act to ensure equitable representation of required parent advisory councils to school committees
+H535 5459 An Act relative to student voice
+H537 5459 An Act relative to school site councils and the district parent advisory council
+H551 5459 An Act Relative to Parental Rights in Education
+H552 5459 An Act parental rights legislation
+H568 5459 An Act relative to student representative voting rights
+H668 5459 An Act relative to the training of school committee members
+H693 5459 An Act ensuring student representation, Aidan's law
+S356 5459 An Act ensuring student representation, Aidan's Law
+H729 5459 An Act relative to the Board of Elementary and Secondary Education
+S377 5459 An Act relative to the board of elementary and secondary education
+S443 5459 An Act modernizing the board of elementary and secondary education
+S2868 5459 An Act relative to the board of elementary and secondary education
+H3941 5459 An Act relative to the department of elementary and secondary education visiting school districts
+H3980 5459 An Act establishing LGBTQIA+ parent advisory councils in the Commonwealth
+S367 5459 An Act relative to student representative relative to student representative voting rights
+
+# None of these
+H726 other An Act to establish a community schools special legislative commission
+S409 other An Act to establish a community schools special legislative commission
+H734 other An Act fulfilling the promise of education reform
+S343 other An Act fulfilling the promise of education reform

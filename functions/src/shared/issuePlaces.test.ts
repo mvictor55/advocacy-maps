@@ -63,8 +63,8 @@ describe("the values", () => {
     NO_ISSUE,
     ...new Set(ISSUES.map(({ topic }) => issueValue({ topic }))),
     ...ISSUES.map(({ topic, key }) => issueValue({ topic, issue: key })),
-    ...SUB_ISSUES.flatMap(({ issue, from }) =>
-      from.map(part => issueValue({ topic: issueOf(issue).topic, issue, part }))
+    ...SUB_ISSUES.map(({ issue, id }) =>
+      issueValue({ topic: issueOf(issue).topic, issue, part: id })
     )
   ]
 

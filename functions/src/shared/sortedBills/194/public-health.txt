@@ -1,0 +1,550 @@
+# Vaccines
+H760 5211 An Act to increase access to the flu vaccine for older adults
+H764 5211 An Act boosting flu prevention for seniors
+H5411 5211 An Act to increase access to the flu vaccine for older adults
+H1446 5211 An Act clarifying Meningococcal Vaccine Policy
+H2376 5211 An Act to protect medical freedom
+H2384 5211 An Act relative to provider choice
+H5381 5211 An Act relative to provider choice
+S1514 5211 An Act relative to provider choice
+H2431 5211 An Act prohibiting the requirement of a COVID-19 vaccine, mRNA vaccine, or gene-altering procedure
+H2463 5211 An Act relative to proper classification of health care workers during a public health emergency
+H2541 5211 An Act relative to the protection of medical exemptions for immunizations for school attendance
+H2554 5211 An Act relative to routine childhood immunizations
+H2974 5211 An Act relative to employee protections
+H3070 5211 An Act for a COVID-19 vaccination tax credit
+H3072 5211 An Act for an enabling authority - Vaccination Tax Credit
+S347 5211 An Act relative to the protection of medical exemptions for immunizations for school attendance
+S539 5211 An Act prohibiting COVID-19, mRNA vaccination and gene-altering procedures as a condition of entry
+S1557 5211 An Act relative to vaccines and preventing future disease outbreaks
+S1618 5211 An Act promoting community immunity
+S2623 5211 An Act promoting community immunity
+S3070 5211 An Act promoting community immunity
+
+# Abortion and reproductive care
+H1307 5268 An Act relative to testing for Factor V Leiden
+H1308 5268 An Act relative to protecting reproductive destiny
+H1389 5268 An Act relative to state funding of certain nonprofits
+H1662 5268 An Act relative to coerced abortion
+H1665 5268 An Act related to Down syndrome
+H1815 5268 An Act enhancing access to abortion
+H1991 5268 An Act relative to abortion care for young people
+H2370 5268 An Act prioritizing patient access to care
+H5595 5268 An Act prioritizing patient access to care
+S1563 5268 An Act prioritizing patient access to care
+H2428 5268 An Act protecting the health of the mother and a born alive fetus after the second trimester
+H2493 5268 An Act protecting pregnancy resource centers from taxpayer funded negative ad campaigns
+H2546 5268 An Act related to unborn victims of Down Syndrome
+H3185 5268 An Act relative to taxpayer conscience protection
+H4122 5268 An Act relative to deceptive trade practices
+S1244 5268 An Act enhancing access to abortion care
+S3125 5268 An Act enhancing hospital emergency services
+S1579 5268 An Act to eliminate barriers and expand abortion access
+H4271 5268 An Act strengthening health care protections in the Commonwealth
+H4294 5268 An Act strengthening health care protections in the Commonwealth
+S2522 5268 An Act strengthening health care protections in the Commonwealth
+S2538 5268 An Act strengthening health care protections in the Commonwealth
+S2543 5268 An Act strengthening health care protections in the Commonwealth
+
+# End-of-life choices and care
+H1591 5111 An Act relative to healthcare proxies
+H1692 5111 An Act improving medical decision making
+H1874 5111 An Act improving medical decision making
+H2045 5111 An Act relative to health care proxies
+H4329 5111 An Act improving medical decision making
+S1047 5111 An Act improving medical decision making
+H1736 5111 An Act relative to determining capacity and invoking the health care proxy
+H1816 5111 An Act relative to health care proxy storage and activation
+H2505 5111 An Act relative to end of life options
+S1486 5111 An Act relative to end of life options
+S1073 5111 An Act relative to capacity determination
+S1093 5111 An Act relative to health care proxy reform
+S1507 5111 An Act regarding the pediatric palliative care program
+S1585 5111 An Act expanding healthcare proxy access to medical records
+
+# Pregnancy, newborns and women's health
+H2375 1000010 An Act relative to menstrual product ingredient disclosure
+S1483 1000010 An Act relative to menstrual product ingredient disclosure
+S2641 1000010 An Act relative to menstrual product ingredient disclosure
+H2430 1000010 An Act including Krabbe Disease in newborn screening
+H2452 1000010 An Act improving maternal and child health related to Hyperemesis Gravidarum
+H2483 1000010 An Act to increase access to disposable menstrual products
+H4611 1000010 An Act to increase access to disposable menstrual products
+S1549 1000010 An Act to increase access to disposable menstrual products
+S2546 1000010 An Act to increase access to disposable menstrual products
+S2640 1000010 An Act to increase access to disposable menstrual products
+H2495 1000010 An Act relative to LSDs (Lysosomal Storage Disorders) in infants
+H2499 1000010 An Act pertaining to women’s health at midlife and public, medical and workplace awareness of the transitional stage of menopause and related chronic conditions
+H4838 1000010 An Act expanding access to perimenopause and menopause care
+H5303 1000010 An Act expanding access to perimenopause and menopause care
+H2527 1000010 An Act relative to the creation of an endometriosis task force
+H4612 1000010 An Act relative to the creation of an endometriosis task force
+S1564 1000010 An Act relative to the creation of an Endometriosis Task Force
+S1638 1000010 An Act relative to endometriosis awareness
+H3318 1000010 An Act to increase access to menstrual products in public buildings
+S2156 1000010 An Act to increase access to menstrual products in public buildings
+H4367 1000010 An Act relative to newborn screenings for congenital cytomegalovirus
+H5441 1000010 An Act relative to newborn screenings for congenital cytomegalovirus
+H5296 1000010 An Act relative to early intervention services for children with prenatal exposure to opioids
+S1492 1000010 An Act relative to newborn infant safe sleep practices
+S1530 1000010 An Act improving newborn screening tests
+S1552 1000010 An Act relative to expanding the newborn screening panel
+S1573 1000010 An Act relative to newborn screenings for congenital cytomegalovirus
+S1559 1000010 Resolve improving maternal and child health related to hyperemesis gravidarum
+
+# Tobacco, vaping and kratom
+H331 5288 An Act relative to certain hospitality venues
+S239 5288 An Act relative to certain hospitality venues
+H1631 5288 An Act relative to kratom sales in the Commonwealth
+H4394 5288 An Act relative to kratom sales in the Commonwealth
+H1680 5288 An Act relative to a ban on Kratom
+H2379 5288 An Act relative to tobacco harm-reduction
+S1498 5288 An Act relative to tobacco harm-reduction
+H2419 5288 An Act relative to local boards of health and the sale of legal tobacco products in the Commonwealth
+H2440 5288 An Act protecting children from harmful diet pills and muscle-building supplements
+H2530 5288 An Act protecting children from harmful diet pills and muscle-building supplements
+S1620 5288 An Act protecting children from harmful diet pills and muscle-building supplements
+H2443 5288 An Act to protect little lungs
+H2454 5288 An Act concerning the regulation of kratom
+H4261 5288 An Act regulating kratom sales in the Commonwealth (Ty's Bill)
+H5127 5288 An Act relative to kratom
+H2481 5288 An Act prohibiting the sale of dextromethorphan to minors
+S1617 5288 An Act prohibiting the sale of dextromethorphan to minors
+H2482 5288 An Act to ban internet tobacco sales
+H2562 5288 An Act to create a nicotine free generation
+S1568 5288 An Act to create a nicotine free generation
+H3207 5288 An Act to modify the revenue requirements for smoking bars
+S270 5288 An Act relative to small businesses and the sale of certain cultural products
+S2745 5288 An Act relative to small businesses and the sale of certain cultural products
+S1528 5288 An Act repealing the state menthol ban
+S1558 5288 An Act banning the sale of kratom
+S1567 5288 An Act to protect youth from the harms of tobacco and e-cigarette products
+S1586 5288 An Act relative to smoking cessation agents
+S1609 5288 An Act concerning the regulation of Kratom
+S3198 5288 An Act relative to the regulation of Kratom
+
+# Hospitals and clinics
+H85 5390 An Act relative to determination of need of new technology
+H766 5390 An Act relative to acute hospital and nursing home governance
+H2368 5390 An Act establishing a special commission to study the use, disposal, and potential re-use of durable medical equipment in hospitals and care facilities under the jurisdiction of the Commonwealth
+H2378 5390 An Act to increase patient access to certain health care services
+H2382 5390 An Act relative to office-based surgical centers
+H2395 5390 An Act relative to clinical laboratories
+H2439 5390 An Act relative to clinical laboratory testing
+H2445 5390 An Act preserving essential services in our hospitals
+H2469 5390 An Act relative to the closing of hospital essential services
+S1503 5390 An Act relative to the closing of hospital essential services
+S1626 5390 An Act to protect essential health services
+H2478 5390 An Act protecting the interests of patients in the event of the sale, relocation or closure of certain physician practices
+H2486 5390 An Act to protect the independence of clinical decision making
+S1534 5390 An Act to protect the independence of clinical decision making
+S1628 5390 An Act to protect the independence of clinical decision making
+H2497 5390 An Act relative to medical health and fitness facilities
+H4834 5390 An Act relative to medical health and fitness facilities
+H2507 5390 An Act assessing health care access
+H2524 5390 An Act protecting Norwood healthcare access
+H2525 5390 An Act establishing a Norwood hospital working group
+H2534 5390 An Act preserving access to hospital services
+S1574 5390 An Act preserving access to hospital services
+H2543 5390 An Act requiring hospital to maintain services
+H3410 5390 An Act authorizing the University of Massachusetts Building Authority to purchase and construct a hospital in the town of Norwood to be operated by UMass Memorial Health Care, Inc
+S2216 5390 An Act authorizing the University of Massachusetts Building Authority to purchase and construct a hospital in the town of Norwood to be operated by UMass Memorial Health Care, Inc
+H3956 5390 An Act exempting Fairview Hospital from determination of need requirements
+H3957 5390 An Act establishing a fund for the Western Massachusetts Hospital
+H4013 5390 An Act to improve healthcare and reduce consumer costs
+H4062 5390 An Act relative to essential services
+H5047 5390 An Act authorizing the division of capital asset management and maintenance to take by eminent domain certain land in the town of Norwood
+H5192 5390 An Act authorizing the division of capital asset management and maintenance to take by eminent domain certain land in the town of Norwood
+H5553 5390 An Act authorizing the division of capital asset management and maintenance to take by eminent domain certain land in the town of Norwood
+S3231 5390 Authorizing the division of capital asset management and maintenance to take by eminent domain certain land in the town of Norwood
+H5087 5390 An Act regulating the operation of medical spas
+H5455 5390 An Act regulating the operation of medical spas
+S873 5390 An Act relative to hospital closures and health planning
+S907 5390 An Act to protect Norwood healthcare access
+S1490 5390 An Act relative to modernizing the regulation of clinical laboratories
+S1515 5390 An Act relative to enhancing statewide hospital capacity coordination
+S1526 5390 An Act putting patients over profits in hospital licensure
+S1536 5390 Resolve addressing EMS and health care services shortfalls in southeastern Massachusetts
+S1553 5390 An Act relative to the determination of need of new technology
+S1572 5390 An Act relative to acute hospital governance
+S1610 5390 An Act assessing healthcare access
+S1622 5390 Resolve establishing a Norwood Hospital working group
+
+# Health care workers and staffing
+H359 5236 An Act relative to health equity and community health workers
+S251 5236 An Act relative to health equity and community health workers
+H1117 5236 An Act promoting and enhancing the sustainability of birth centers and the midwifery workforce
+H5016 5236 An Act promoting and enhancing the sustainability of birth centers and the midwifery workforce
+S784 5236 An Act promoting and enhancing the sustainability of birth centers and the midwifery workforce
+S3045 5236 An Act promoting and enhancing the sustainability of birth centers and the midwifery workforce
+H1333 5236 An Act to expand the doula workforce
+H5021 5236 An Act to expand the doula workforce
+H1380 5236 An Act relative to healthcare industry recruitment and education for the 21st Century
+H1393 5236 An Act to promote graduate medical education
+S882 5236 An Act to promote graduate medical education
+H2387 5236 An Act to encourage, and improve the level of availability of nursing staff
+H2388 5236 An Act to encourage, and improve the level of availability of physicians
+H2397 5236 An Act establishing a nursing workforce center
+S1543 5236 An Act establishing a nursing workforce center
+H2408 5236 An Act relative to staffing at home health and hospice agencies
+S1633 5236 An Act relative to staffing at home health and hospice agencies
+H2448 5236 An Act promoting patient safety and equitable access to care
+S1522 5236 An Act promoting patient safety and equitable access to care
+H2550 5236 An Act relative to culturally competent and effective health care
+H4613 5236 An Act relative to culturally competent and effective health care
+S1576 5236 An Act relative to culturally competent and effective health care
+S2588 5236 An Act relative to culturally competent and effective health care
+H3218 5236 An Act establishing tax credits for health care preceptorship
+S1960 5236 An Act establishing tax credits for health care preceptorship
+H4044 5236 An Act relative to tuition and student loan reimbursement in gateway cities
+S912 5236 An Act ensuring temporary nursing service agency quality
+S915 5236 An Act ensuring temporary nursing service agency quality
+S1480 5236 An Act relative to physician workforce data collection
+S1561 5236 An Act creating an OBGYN loan repayment grant program
+S1627 5236 An Act establishing a commission on quality patient outcomes and nurse staffing
+
+# Licenses for health professions
+H327 5357 An Act regulating surgical assistants
+S248 5357 An Act regulating surgical assistants
+S1511 5357 An Act regulating surgical assistants
+H338 5357 An Act relative to genetic counselors
+S208 5357 An Act relative to genetic counselors
+H427 5357 An Act relative to the occupational therapist interstate licensure compact
+S256 5357 An Act relative to the occupational therapist interstate licensure compact
+S2672 5357 An Act relative to the occupational therapist interstate licensure compact
+H444 5357 An Act enabling trained dental hygienists to administer dermal fillers and botox
+S284 5357 An Act enabling trained dental hygienists to administer dermal fillers and botox
+S2822 5357 An Act enabling trained dental hygienists to administer dermal fillers and botox.
+H453 5357 An Act relative to modernizing licensure of dietitians and nutritionists
+S253 5357 An Act relative to modernizing licensure of dietitians and nutritionists
+H455 5357 An Act relative to the dental licensure compact in Massachusetts
+S257 5357 An Act relative to the dental licensure compact in Massachusetts
+H459 5357 An Act enhancing podiatric profession's registration and oversight
+H465 5357 An Act relative to the licensing of limited registration dentists
+H4811 5357 An Act relative to the licensing of limited registration dentists
+H1362 5357 An Act relative to defining invasive surgical procedures
+H1400 5357 An Act relative to maintenance of certification
+H2371 5357 An Act removing barriers to care for physician assistants
+H2380 5357 An Act relative to updating the licensure of optometrists
+S1592 5357 An Act relative to updating the licensure of optometrists
+H2393 5357 An Act authorizing Massachusetts entry into the interstate medical licensure compact
+H2402 5357 An Act relative to the board of registration in naturopathy
+S1547 5357 An Act relative to the board of registration in naturopathy
+H2407 5357 An Act relative to the definition of podiatry
+S1510 5357 An Act relative to the definition of podiatry
+S1542 5357 An Act relative to the definition of podiatry
+H2410 5357 An Act to improve oral health for all Massachusetts residents
+H4869 5357 An Act to improve oral health for all Massachusetts residents
+S1569 5357 An Act to improve oral health for all Massachusetts residents
+S2854 5357 An Act to improve oral health for all Massachusetts residents
+H2415 5357 An Act relative to safer treatment
+H2425 5357 An Act relative to medical physics
+H2426 5357 An Act enabling registered dental hygienists to administer nitrous oxide
+H2465 5357 An Act relative to athletic training
+H2475 5357 An Act relative to student safety in interscholastic athletic activities
+S1533 5357 An Act relative to student safety in interscholastic athletic activities
+S1541 5357 An Act relative to athletic training
+H2470 5357 An Act relative to the continuing education of podiatrists
+S247 5357 An Act relative to the continuing education of podiatrists
+H2484 5357 An Act relative to anesthesiologist assistants
+S1499 5357 An Act relative to anesthesiologist assistants
+H2490 5357 An Act establishing a physical therapy licensure compact
+S1506 5357 An Act establishing a physical therapy licensure compact
+H2504 5357 An Act providing for consumer access to and the right to practice complementary and alternative health care services
+S1481 5357 An Act providing for consumer access to and the right to practice complementary and alternative health care services
+H2512 5357 An Act relative to truth in advertising
+H2513 5357 An Act relative to health care transparency
+S1500 5357 An Act relative to health care transparency
+H2531 5357 An Act relative to physician assistant interstate compact
+S1608 5357 An Act relative to physician assistant interstate compact
+H2536 5357 An Act relative to facilitating the utilization of psychologists on the health care team
+S1488 5357 An Act relative to facilitating the utilization of psychologists on the health care team
+H2563 5357 An Act establishing the dentist and dental hygienist compact
+S1494 5357 An Act establishing the dentist and dental hygienist compact
+S215 5357 An Act relative to physical therapy
+S227 5357 An Act expanding options for EMT paramedics
+S230 5357 An Act enhancing the podiatric profession's registration and oversight
+S242 5357 An Act to expand access to lactation care and services
+S710 5357 An Act relative to gender-affirming hair removal treatment
+S2882 5357 An Act relative to gender-affirming hair removal treatment
+S1496 5357 An Act relative to certainty of continuing education for chiropractors
+S1502 5357 An Act relative to removing barriers to care for physician assistants
+S1587 5357 An Act enabling registered dental hygienists to administer nitrous oxide
+
+# Patients' rights and safety
+H282 1000011 An Act to increase the safety of individuals with disabilities relying on life-support equipment
+S168 1000011 An Act to increase the safety of individuals with disabilities relying on life-support equipment
+H1353 1000011 Resolve establishing a report to analyze long hospital stays
+H1404 1000011 An Act to improve patient care through integrated electronic health records
+H1408 1000011 An Act making technical changes to the Betsy Lehman Center for patient safety and medical error reduction enabling statute
+S843 1000011 An Act making technical changes to the Betsy Lehman Center for patient safety and medical error reduction enabling statute
+H1412 1000011 An Act improving access to post acute services
+S903 1000011 An Act improving access to post acute services
+H1721 1000011 An Act for informed consent In public health
+H2011 1000011 An Act relative to bodily autonomy and family integrity
+S1227 1000011 An Act relative to bodily autonomy and family integrity
+H2222 1000011 An Act establishing a commission to study quality & accessibility to telehealth
+H2361 1000011 An Act relative to ensuring quality healthcare for children
+H2362 1000011 An Act relative to chaperones for medical exams
+H2401 1000011 An Act providing for safe and consensual sensitive examinations
+H4868 1000011 An Act relative to chaperones for medical exams
+S1485 1000011 An Act providing for safe and consensual sensitive examinations
+S1491 1000011 An Act relative to chaperones for medical exams
+S3197 1000011 An Act relative to medical chaperones and medical exams
+H2373 1000011 An Act relative to medical records requests
+S1519 1000011 An Act relative to medical records requests
+S1621 1000011 An Act relative to medical records requests
+H2421 1000011 An Act relative to patient access to information regarding breast reconstructive surgery
+H2459 1000011 An Act relative to informed consent for concurrent surgical procedures
+H2476 1000011 An Act to finance the Betsy Lehman Center’s statewide provider health care safety education pilot program
+H2477 1000011 An Act relative to patient access to certain health care services
+S1544 1000011 An Act relative to patient access to certain health care services
+H2492 1000011 An Act require a suitable ride home from the hospital for all cognitively impaired discharges
+H2553 1000011 An Act ensuring access to medical records
+S1634 1000011 An Act ensuring access to medical records
+H2558 1000011 An Act relative to prescription eyewear
+H2559 1000011 An Act to protect a patient’s right to a support person at health care facilities
+S1520 1000011 An Act to protect a patient’s right to a support person at health care facilities
+H4048 1000011 An Act to reduce infection rate post surgery
+H4077 1000011 An Act mandating retrofitting accessibility for all medical facilities
+H4078 1000011 An Act relative to establishing protocols for the early detection and treatment of patients with sepsis
+H4298 1000011 An Act relative to toxic-free medical devices
+H5382 1000011 An Act relative to toxic-free medical additives reforming your health
+S262 1000011 An Act to protect life-saving electronic health records from reckless corporate greed and corruption
+S793 1000011 An Act to save lives by preventing unscrupulous medical referral restrictions by profit-driven health care networks
+S890 1000011 An Act to study the prevalence and cause of long term acute hospital stays
+S1532 1000011 An Act relative to patient identity and privacy protection in waiting rooms
+S1581 1000011 An Act to combat V.I.P. syndrome to protect health care integrity and quality
+S1613 1000011 An Act to increase access to health transportation
+S1615 1000011 An Act to improve health care coordination and safe discharge
+S1624 1000011 An Act relative to personal health information portability and accessibility
+H5550 1000011 An Act relative to toxic-free medical devices
+S2579 1000011 An Act Toxic-Free Medical Devices Act of 2025
+S3106 1000011 An Act relative to toxic-free medical devices
+
+# Prescription drugs and pharmacies
+H774 1000012 An Act relative to prescription medication transfer and availability
+H1091 1000012 An Act relative to pharmacists as healthcare providers
+H4332 1000012 An Act relative to pharmacists as healthcare providers
+S800 1000012 An Act relative to pharmacists as healthcare providers
+H1212 1000012 An Act relative to emergency insulin access
+H4944 1000012 An Act relative to emergency insulin access
+H1322 1000012 An Act ensuring access to specialty medications
+H4497 1000012 An Act ensuring access to specialty medications
+S734 1000012 An Act ensuring access to specialty medications
+H1374 1000012 An Act establishing a state-wide drug repository program
+H1419 1000012 An Act relative to pharmacy deserts
+H1581 1000012 An Act specifying an electronic system to ensure that sales of certain products containing pseudoephedrine (PSE) do not exceed limits established under federal law
+S1243 1000012 An Act specifying an electronic system to ensure that sales of certain products containing pseudoephedrine (PSE) do not exceed limits established under federal law
+H1606 1000012 An Act relative to law enforcement access to prescription monitoring data
+H2200 1000012 An Act relative to the prescription monitoring program
+S1406 1000012 An Act relative to the prescription monitoring program
+H2212 1000012 An Act relative to patient opioid notification
+H2223 1000012 An Act relative to benzodiazepines and non-benzodiazepine hypnotics
+H2235 1000012 An Act ensuring safe disposal of hypodermic needles and lancets in the Commonwealth
+H2372 1000012 An Act relative to collaborative drug therapy management optimization
+H2377 1000012 An Act to improve patient access to prescription medication
+H2405 1000012 An Act to ensure safe medication administration
+S1525 1000012 An Act to ensure safe medication administration
+H2414 1000012 An Act relative to patient assessment and notification prior to prescribing certain medications
+H2417 1000012 An Act relative to medical sharps stewardship
+H2447 1000012 An Act authorizing a 90-day supply of medically necessary testosterone therapy medication
+H2472 1000012 An Act protecting patient safety regarding non-FDA approved drugs
+S1497 1000012 An Act protecting patient safety regarding non-FDA approved drugs
+S3068 1000012 An Act protecting patient safety regarding non-FDA approved drugs
+H2494 1000012 An Act relative to emergency room procedure for prescribing or dispensing pain medication to certain persons on probation
+H2502 1000012 An Act to clarify prescription monitoring program activities
+S1479 1000012 An Act to clarify prescription monitoring program activities
+H2509 1000012 An Act relative to the availability of prescription medication during an emergency
+S858 1000012 Resolve relative to pharmacy deserts
+S884 1000012 An Act to define modest meals and refreshments in prescriber education settings
+S1405 1000012 An Act repealing the sunset date for drug stewardship
+S1583 1000012 An Act to restore integrity in the marketing of pharmaceutical products and medical devices
+S1584 1000012 An Act to prevent undue influence on prescriber behavior
+
+# Disease prevention and screening
+H202 5221 An Act to close the achievement gap by addressing disparities in children's vision
+H280 5221 An Act providing for insurance coverage for vision screening for children
+H5089 5221 An Act to close the achievement gap by addressing disparities in children's vision
+S166 5221 An Act to close the achievement gap by addressing disparities in children's vision
+H371 5221 An Act relative to local boards of health and the sale of legal consumer products in the Commonwealth
+H1249 5221 An Act relative to PANDAS/PANS screening in medical/clinical settings
+H5040 5221 An Act relative to PANDAS/PANS screening in medical/clinical settings
+S805 5221 An Act relative to PANDAS/PANS screening in medical/clinical settings
+H1346 5221 An Act to improve sickle cell care
+H1347 5221 An Act to improve sickle cell care
+H4554 5221 An Act to improve sickle cell care
+H4555 5221 An Act to improve sickle cell care
+S788 5221 An Act to improve sickle cell care
+H2385 5221 An Act establishing a special commission on avian influenza (H5N1)
+H2399 5221 An Act to improve access to health care for people with Long COVID
+H2400 5221 An Act measuring the impact of Long COVID in the Commonwealth
+H4608 5221 An Act to improve access to health care for people with Long COVID
+H4609 5221 An Act measuring the impact of Long COVID in the Commonwealth
+S1577 5221 An Act to improve access to health care for people with Long COVID
+S1578 5221 An Act measuring the impact of Long COVID in the Commonwealth
+H2406 5221 An Act relative to health care worker and first responder safety
+H2412 5221 An Act to update postural screenings in schools
+H2517 5221 An Act to update postural screenings in schools
+S1501 5221 An Act to update postural screenings in schools
+H2422 5221 An Act relative to Parkinson's Disease public awareness and education
+H2423 5221 An Act relative to pupil dental health
+H2432 5221 An Act to reduce incidence and death from pancreatic cancer
+S1484 5221 An Act to reduce incidence and death from pancreatic cancer
+H2433 5221 An Act to establish an amputation prevention task force
+S1508 5221 An Act establishing an amputation prevention task force
+H2434 5221 An Act improving pediatric cancer research
+S1602 5221 An Act improving pediatric cancer research
+H2435 5221 An Act relative to APOL1 mediated kidney disease
+S1545 5221 An Act relative to APOL1 mediated kidney disease
+H2441 5221 An Act relative to diabetes prevention
+S1565 5221 An Act relative to diabetes prevention
+H2456 5221 An Act establishing a commission to study the encouragement of organ donation
+H2489 5221 An Act relative to including inflammatory breast cancer awareness in nursing education, Marnie's Law
+H2501 5221 An Act relative to LGBTQ+ health disparities
+S1505 5221 An Act relative to LGBTQ+ health disparities
+H2515 5221 An Act relative to the exposure of public safety officials to HIV
+H2518 5221 An Act relative to environmental public health
+S1625 5221 An Act relative to environmental public health
+H2519 5221 An Act promoting efficient environmental public health protections against cancer
+H2538 5221 An Act establishing a fetal alcohol spectrum disorders program
+H2547 5221 An Act ensuring municipal control in public health systems
+S1521 5221 An Act ensuring municipal control in public health systems
+H3269 5221 An Act establishing a transferable pediatric cancer research tax credit
+H3961 5221 An Act relative to education and prevention of sudden unexpected death in epilepsy and other related epilepsy mortalities
+H4622 5221 An Act to protect the lives of student athletes; Freddy’s law
+H5046 5221 An Act to protect the lives of student athletes; Freddy’s law
+H4686 5221 An Act relative to Topical Steroid Withdrawal Syndrome
+H5013 5221 An Act to establish a celiac disease screening pilot program
+S2928 5221 An Act to establish a celiac disease screening pilot program
+S1495 5221 An Act relative to healthcare worker and first responder safety
+S1550 5221 An Act related to the risk of getting cancer due to the consumption of alcohol
+S1554 5221 An Act to reduce lung cancer deaths
+S1582 5221 An Act improving Hepatitis C screening
+S1591 5221 An Act relative to stroke data reporting
+S1597 5221 An Act relative to a healthier, stronger Massachusetts
+S2852 5221 An Act relative to a healthier, stronger Massachusetts
+S1598 5221 An Act establishing a special commission to find the best practices to promote education, awareness, and prevention of Lyme disease
+S2064 5221 An Act establishing a living organ donor tax credit
+
+# Ambulances, defibrillators and emergency care
+H1962 5239 An Act relative to police use of epinephrine autoinjectors
+H2349 5239 An Act requiring automatic external defibrillators in Norfolk County public buildings
+S1473 5239 An Act requiring automatic external defibrillators in Norfolk County public buildings
+H2391 5239 An Act requiring automated external defibrillators at sporting events
+H4993 5239 An Act requiring automated external defibrillators at sporting events
+S1489 5239 An Act requiring automated external defibrillators at sporting events
+H2424 5239 An Act requiring automatic external defibrillator devices in health clubs
+H2473 5239 An Act relative to emergency medical services oversight
+S1604 5239 An Act relative to emergency medical services oversight
+H2485 5239 An Act concerning the cardiac health of children and student athletes
+H2491 5239 An Act establishing a task force to study the sustainability of emergency medical services
+S1513 5239 An Act establishing a task force to study the sustainability of emergency medical services
+H2510 5239 An Act to improve outcomes for sudden cardiac arrest
+H2556 5239 An Act relative to AEDs for athletic fields
+H2557 5239 An Act relative to requiring trauma kits in public buildings
+H4659 5239 An Act relative to requiring trauma kits in public buildings
+S1619 5239 An Act relative to requiring trauma kits in public buildings
+H2587 5239 An Act establishing a commission on municipal emergency medical service staffing levels and workforce development
+H2650 5239 An Act relative to medical services
+H4075 5239 An Act relative to enhancing emergency infant care response
+H4076 5239 An Act establishing a special commission on emergency medical services
+H4118 5239 An Act to establish an emergency medical services treatment-in-place (TIP) pilot program
+H4119 5239 An Act establishing an emergency medical services licensure compact
+H4120 5239 An Act to declare emergency medical services an essential service
+S1589 5239 An Act relative to improving outcomes for sudden cardiac arrest
+S1606 5239 An Act requiring AEDs in clubs and fraternal organizations
+S1631 5239 An Act relative to sudden cardiac arrest awareness
+S1682 5239 An Act to provide automated external defibrillators in all public safety vehicles
+S1701 5239 An Act transferring emergency medical services to the executive office of public safety and security
+
+# Fluoride, lead, mold and indoor air
+H361 1000013 An Act reducing electromagnetic radiation emitted by technology through settings, design, and specific limits
+H2411 1000013 An Act reducing non-ionizing radiation in early to higher education
+H2413 1000013 An Act recognizing EMS as a disease dangerous to the public health, requiring inclusion in MAVEN, establishing the Massachusetts EMS registry and requiring biennial reporting as part of population health trends
+H2427 1000013 An Act to improve indoor air quality for highly-impacted communities
+H4590 1000013 An Act to improve indoor air quality for highly-impacted communities
+S1546 1000013 An Act to improve indoor air quality for highly-impacted communities
+H2449 1000013 An Act providing municipalities to opt out of fluoridation treatments
+S1575 1000013 An Act providing municipalities to opt out of fluoridation treatments
+H2479 1000013 An Act relative to the Massachusetts lead law and promoting equal access to lead-free housing
+S1524 1000013 An Act relative to the Massachusetts lead law and promoting equal access to lead-free housing
+H2522 1000013 An Act to establish a division of indoor environments within the Department of Public Health
+H2523 1000013 An Act promoting radon testing
+H4729 1000013 An Act promoting radon testing
+H2548 1000013 An Act banning artificial fluoridation schemes
+S1517 1000013 An Act banning artificial fluoridation schemes
+H2549 1000013 An Act relative to fluoride in water warnings
+S1518 1000013 An Act relative to fluoride in water warnings
+H3484 1000013 An Act limiting tech radiation in anchor institutions
+H4023 1000013 An Act relative to mold inspection standards
+H4024 1000013 An Act relative to a study to determine standards of mold levels in multi-unit dwellings
+S216 1000013 Resolve relative to disclosure of radio frequency notifications
+S1516 1000013 An Act to improve indoor air quality
+S1556 1000013 An Act prohibiting the use of lead paint on outdoor structures
+S1630 1000013 An Act relative to opting out of fluoridation
+S1637 1000013 An Act wiring medical facilities, nursing homes, and medical training to support safer electromagnetic radiation exposures and to support reduction of other environmental hazards
+S2627 1000013 An Act allowing the town of Somerset to prohibit water fluoridation
+
+# Food safety and labeling
+H113 1000014 Resolve to make America healthy again
+H1908 1000014 An Act to prohibit the sale of "energy drinks" to persons under the age of 18
+H2418 1000014 An Act requiring identification of food allergens in eating establishments
+H2460 1000014 An Act decreasing food waste by standardizing the date labeling of food
+S1555 1000014 An Act decreasing food waste by standardizing the date labeling of food
+H2468 1000014 An Act for healthy kids, healthy futures
+S1571 1000014 An Act for healthy kids, healthy futures
+H2496 1000014 An Act prohibiting harmful food dyes in competitive school foods
+S1531 1000014 An Act prohibiting harmful food dyes in competitive school foods
+H2545 1000014 An Act relative to food labeling
+H2555 1000014 An Act relative to food truck licensure
+H3954 1000014 An Act relative to xylitol labeling
+H3958 1000014 An Act relative to expanding pathogen testing capabilities for aquaculture
+H3959 1000014 An Act promoting food safety by prohibiting harmful additives in food products
+H4070 1000014 An Act relative to food delivery transparency
+H5115 1000014 An Act establishing statewide food truck regulations
+S922 1000014 An Act relative to the Bean New Deal
+S1509 1000014 An Act regulating delivered food
+S1570 1000014 An Act relative to expanding access to healthy food choices in vending machines on state property
+S1605 1000014 An Act establishing statewide food truck regulations
+S1607 1000014 An Act establishing statewide food truck regulations
+
+# Funerals and burial
+H339 1000015 An Act relative to funeral directors
+H392 1000015 An Act relative to funeral homes and charitable foundations
+H1671 1000015 An Act designating right of disposition
+S1217 1000015 An Act designating right of disposition
+H2360 1000015 An Act relative to the operation of crematories by funeral establishments
+H2392 1000015 An Act relative to autopsy reports by the medical examiner
+H2436 1000015 An Act to eliminate fees for the removal of a child’s body by the Office of the Chief Medical Examiner
+H4833 1000015 An Act to eliminate fees for the removal of a child’s body by the Office of the Chief Medical Examiner
+H2444 1000015 An Act expanding after-death care options
+H2462 1000015 An Act to permit the scattering of unclaimed cremated remains at sea
+H2464 1000015 An Act relative to abandoned remains
+H5485 1000015 An Act authorizing the town of Wayland Select Board to grant permission to use land for green burials
+S1529 1000015 An Act authorizing Valley Chapel in the town of Uxbridge to construct and operate a columbarium for the disposition of ashes of certain community members
+S1611 1000015 An Act relative to natural organic reduction as an environmentally-friendly burial alternative
+S1612 1000015 An Act relative to alkaline hydrolysis as an environmentally-friendly burial alternative
+S1629 1000015 An Act relative to the theft of graves
+S2851 1000015 An Act establishing natural organic reduction in the Commonwealth
+
+# Birth, marriage and death records
+H1973 1000016 An Act protecting personal security
+H2359 1000016 An Act relative to timely issuance of death certificates to funeral directors
+H2383 1000016 An Act relative to social security numbers on death certificates
+H2438 1000016 An Act removing social security numbers from death certificates
+S1523 1000016 An Act removing social security numbers from death certificates
+H2511 1000016 An Act further protecting identities on death certificates
+H2560 1000016 An Act related to amending birth certificates
+H2561 1000016 An Act respecting autonomy in name choice for newly married partners
+H3393 1000016 An Act relative to restricted vital records
+H3955 1000016 An Act relative to birth certificate changes
+H4165 1000016 An Act relative to parent names on birth certificates
+H4249 1000016 An Act relative to vital statistics
+S1045 1000016 An Act protecting personal security
+S2615 1000016 An Act protecting personal security
+S1540 1000016 An Act protecting personal identifying information on records of death
+S2106 1000016 An Act relative to removing social security numbers from death certificates
+
+# None of these
+H2157 other An Act updating the Medical Society mission statement

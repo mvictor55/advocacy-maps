@@ -1,10 +1,11 @@
 import "@testing-library/jest-dom"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { TOPIC_KEYS } from "components/homepage/topicSubtopics"
 import { listIssueHearings, TourHearing } from "./hearings"
 import IssuePicker from "./IssuePicker"
 import { ISSUES, isIssue, issueOf, issuesOn } from "./issues"
-import { OTHER_PART, sortedBills } from "functions/src/shared"
+import { OTHER_PART } from "functions/src/shared"
+import { readLists } from "functions/src/shared/sortedBills/lists"
 
 // The hearings come from the search server; the rest of the file is used
 // as it is.
@@ -26,8 +27,6 @@ jest.mock("next-i18next", () => ({
         : key
   })
 }))
-
-const day = 24 * 60 * 60 * 1000
 
 const hearing = (
   id: number,
@@ -122,94 +121,6 @@ describe("IssuePicker", () => {
     expect(names()).toHaveLength(ISSUES.length)
   })
 
-  it("lists an issue's hearings as its parts, the largest first", async () => {
-    jest.mocked(listIssueHearings).mockResolvedValue({
-      own: [hearing(1, 2), hearing(2, 9), hearing(3, 5, { hasVideo: false })],
-      also: []
-    })
-    const { onHearing } = picker({ issue: "insurance" })
-    expect(listIssueHearings).toHaveBeenCalledWith(issueOf("insurance"), 194)
-    expect(
-      await screen.findByText("issue.lead(1,Joint Committee on Tests)")
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole("heading", { level: 3, name: "issues.insurance" })
-    ).toBeInTheDocument()
-    const parts = screen.getAllByRole("listitem")
-    expect(parts.map(part => part.querySelector(".name")?.textContent)).toEqual(
-      ["issue.all(issues.insurance)", "Hearing 2", "Hearing 3", "Hearing 1"]
-    )
-    // Every bill once, and how many hearings.
-    expect(parts[0]).toHaveTextContent("issue.allFacts(16,3)")
-    expect(parts[1]).toHaveTextContent("issue.heard(9,date(date)) issue.video")
-    expect(parts[2]).not.toHaveTextContent("issue.video")
-    fireEvent.click(within(parts[1]).getByRole("button"))
-    expect(onHearing).toHaveBeenCalledWith(2)
-    fireEvent.click(within(parts[0]).getByRole("button"))
-    expect(onHearing).toHaveBeenCalledWith("all")
-  })
-
-  it("lists a committee's main hearings first, and the rest on request", async () => {
-    jest.mocked(listIssueHearings).mockResolvedValue({
-      own: Array.from({ length: 9 }, (_, i) => hearing(i + 1, 20 - i)),
-      also: []
-    })
-    picker({ issue: "insurance" })
-    await screen.findByText("Hearing 1")
-    // The six largest, and everything heard.
-    expect(screen.getAllByRole("listitem")).toHaveLength(7)
-    expect(screen.queryByText("Hearing 7")).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "issue.more(3)" }))
-    expect(screen.getAllByRole("listitem")).toHaveLength(10)
-    expect(screen.queryByText("issue.more(3)")).not.toBeInTheDocument()
-  })
-
-  it("names the committee of a hearing another committee held", async () => {
-    jest.mocked(listIssueHearings).mockResolvedValue({
-      own: [hearing(1, 4)],
-      also: [
-        hearing(5366, 42, {
-          committee: "Joint Committee on Money",
-          committeeCode: "J26",
-          label: "Housing"
-        })
-      ]
-    })
-    const { onHearing } = picker({ issue: "insurance" })
-    expect(
-      await screen.findByRole("heading", { level: 4, name: "issue.also" })
-    ).toBeInTheDocument()
-    const parts = screen.getAllByRole("listitem")
-    // One hearing of its own is not also offered as "everything".
-    expect(parts).toHaveLength(2)
-    expect(parts[1]).toHaveTextContent("Joint Committee on Money")
-    expect(parts[0]).not.toHaveTextContent("Joint Committee on Tests")
-    fireEvent.click(within(parts[1]).getByRole("button"))
-    expect(onHearing).toHaveBeenCalledWith(5366)
-  })
-
-  it("says when a hearing is still to come, and names one left untitled", async () => {
-    jest.mocked(listIssueHearings).mockResolvedValue({
-      own: [hearing(1, 1, { startsAt: Date.now() + day, label: "" })],
-      also: []
-    })
-    picker({ issue: "insurance" })
-    expect(await screen.findByText("issue.unnamed")).toBeInTheDocument()
-    expect(screen.getByRole("listitem")).toHaveTextContent(
-      "issue.upcoming(1,date(date))"
-    )
-  })
-
-  it("gives no name to a hearing whose name is an agenda's column heading", async () => {
-    jest.mocked(listIssueHearings).mockResolvedValue({
-      own: [hearing(1, 3, { label: "Bill No" }), hearing(2, 2)],
-      also: []
-    })
-    picker({ issue: "insurance" })
-    expect(await screen.findByText("issue.unnamed")).toBeInTheDocument()
-    expect(screen.queryByText("Bill No")).not.toBeInTheDocument()
-  })
-
   it("says so when an issue has had no hearings, or they do not load", async () => {
     const { onIssue, onSearch } = picker({ issue: "arts" })
     expect(await screen.findByText("issue.none")).toBeInTheDocument()
@@ -229,9 +140,10 @@ describe("IssuePicker", () => {
   })
 
   it("lists the parts of an issue whose bills are sorted by subject", async () => {
-    const sorted = await sortedBills(194, "housing")
     const idsOf = (part: number) =>
-      sorted.filter(b => b.part === part).map(b => b.id)
+      readLists(194)
+        .filter(b => b.place?.issue === "housing" && b.place.part === part)
+        .map(b => b.id)
     jest.mocked(listIssueHearings).mockResolvedValue({
       own: [
         hearing(1, 0, { billIds: [...idsOf(5367).slice(0, 2)] }),
@@ -255,5 +167,9 @@ describe("IssuePicker", () => {
     ])
     fireEvent.click(screen.getByRole("button", { name: /^Zoning/ }))
     expect(onHearing).toHaveBeenCalledWith(5367)
+    // Every bill once, and how many hearings.
+    expect(screen.getByText("issue.allFacts(4,2)")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: /^issue\.all/ }))
+    expect(onHearing).toHaveBeenCalledWith("all")
   })
 })

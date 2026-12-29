@@ -1,4 +1,4 @@
-import { OTHER_PART, SortedBill } from "../shared"
+import { OTHER_PART } from "../shared"
 
 /**
  * Where a bill nobody has sorted might go, for the person who sorts it
@@ -12,7 +12,12 @@ import { OTHER_PART, SortedBill } from "../shared"
  * somebody has read.
  */
 
-export type LastBill = SortedBill & { sponsor?: string }
+export type LastBill = {
+  id: string
+  title: string
+  part: number
+  sponsor?: string
+}
 export type UnsortedBill = { id: string; title: string; sponsor?: string }
 export type SuggestedPlace = {
   part: number

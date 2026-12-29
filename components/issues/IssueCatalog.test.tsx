@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom"
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { IndexedHearing, placeHearings } from "./catalog"
 import { IssueCatalog, IssueOutline } from "./IssueCatalog"
 import type { Proposal } from "./proposals"
 import type { ProposalHit } from "./searchProposals"
+import type { SubIssueMenuRead } from "./subIssues"
 
 /**
  * The list of issues and an issue's page as the 2025–2026 session ends, with
@@ -113,11 +114,10 @@ describe("the list of issues as its session ends", () => {
 })
 
 describe("an issue's page as its session ends", () => {
-  it("offers its hearings to follow until the session's last minute", () => {
+  it("words what waits as waiting until the session's last minute", () => {
     clock.mockReturnValue(lastMinute)
     render(outline)
     expect(screen.queryByRole("note")).not.toBeInTheDocument()
-    expect(screen.getByText("menu.follow")).toBeInTheDocument()
     expect(screen.getByText("billStatus:waiting.heard")).toBeInTheDocument()
   })
 
@@ -127,10 +127,7 @@ describe("an issue's page as its session ends", () => {
     const note = screen.getByRole("note")
     expect(note).toHaveTextContent(ENDED)
     expect(note).toHaveTextContent("session.ended_more")
-    expect(screen.queryByText("menu.follow")).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole("button", { name: "menu.follow_part" })
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText("sub_issue.menu.follow")).not.toBeInTheDocument()
     // What was still waiting is worded as what it came to.
     expect(screen.getByText("billStatus:over.heard")).toBeInTheDocument()
     expect(
@@ -139,41 +136,68 @@ describe("an issue's page as its session ends", () => {
   })
 })
 
-describe("an issue's page on a phone, where its menu starts shut", () => {
-  const toggle = () =>
-    screen.getByRole("button", { name: 'menu.toggle {"count":1}' })
+describe("the parts of an issue", () => {
+  const menu: SubIssueMenuRead = {
+    entries: [
+      { id: 5474, issue: "housing", name: "Rent", count: 1 },
+      { id: 5419, issue: "housing", name: "Public housing", count: 0 }
+    ],
+    other: 2,
+    unsorted: 0,
+    related: [{ id: 5291, issue: "local-government", name: "Permits" }]
+  }
+  const page = (
+    <IssueOutline
+      court={194}
+      issue={housing}
+      proposals={[proposal, { ...proposal, id: "H2", billId: "H2" }]}
+      voices={null}
+      subIssues={menu}
+    />
+  )
 
-  it("says under the description that a part can be followed, and opens the menu", () => {
+  it("are one open list near the top, each with its proposals counted", () => {
     clock.mockReturnValue(lastMinute)
-    render(outline)
-    expect(toggle()).toHaveAttribute("aria-expanded", "false")
-    fireEvent.click(screen.getByRole("button", { name: "menu.follow_part" }))
-    expect(toggle()).toHaveAttribute("aria-expanded", "true")
-    expect(toggle()).toHaveFocus()
-    // The menu's own button still shuts it.
-    fireEvent.click(toggle())
-    expect(toggle()).toHaveAttribute("aria-expanded", "false")
+    render(page)
+    const parts = within(
+      screen.getByRole("region", { name: "sub_issue.menu.title" })
+    )
+    expect(
+      parts
+        .getAllByRole("listitem")
+        .map(item => [
+          item.textContent,
+          within(item).getByRole("link").getAttribute("href")
+        ])
+    ).toEqual([
+      ['Rentsub_issue.count {"count":1}', "/issues/194/housing/5474"],
+      ["Public housingsub_issue.none", "/issues/194/housing/5419"],
+      [
+        expect.stringMatching(/^sub_issue.other.name.*"count":2}$/),
+        "/issues/194/housing/other"
+      ]
+    ])
+    // Nothing is folded, and there is no second menu of the same parts.
+    expect(screen.queryByRole("button", { expanded: false })).toBeNull()
+    expect(
+      screen.queryByRole("navigation", { name: "sub_issue.menu.title" })
+    ).toBeNull()
+    expect(parts.getByText("sub_issue.menu.follow")).toBeInTheDocument()
+    expect(parts.getByRole("link", { name: "Permits" })).toHaveAttribute(
+      "href",
+      "/issues/194/local-government/5291"
+    )
   })
 
-  it("says nothing of following where no hearing names a subject", () => {
+  it("have the proposals a link away", () => {
     clock.mockReturnValue(lastMinute)
-    const late = placeHearings(194, [{ ...rents, label: "Late Files" }])
-    const issue = late.topics
-      .flatMap(topic => topic.issues)
-      .find(issue => issue.key === "housing")!
-    render(
-      <IssueOutline
-        court={194}
-        issue={issue}
-        proposals={[proposal]}
-        voices={null}
-        subIssues={null}
-      />
-    )
-    expect(screen.queryByText("menu.follow")).not.toBeInTheDocument()
+    const { container } = render(page)
+    const link = screen.getByRole("link", {
+      name: 'sub_issue.menu.to_proposals {"count":2}'
+    })
     expect(
-      screen.queryByRole("button", { name: "menu.follow_part" })
-    ).not.toBeInTheDocument()
+      container.querySelector(link.getAttribute("href")!)
+    ).toContainElement(screen.getByRole("list", { name: "list.label" }))
   })
 })
 

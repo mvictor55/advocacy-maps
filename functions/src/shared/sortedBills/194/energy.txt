@@ -1,0 +1,292 @@
+# Utility bills and help paying them
+H3098 5202 An Act relative to home heating oil deductions
+H3400 5202 An Act prohibiting the use of ratepayer funds for utility lobbying, promotions, or perks
+H3452 5202 An Act protecting consumers from unreasonable utility rate increases
+S2238 5202 An Act protecting consumers from unreasonable utility rate increases
+H3459 5202 An Act modernizing competitive energy supply
+H3469 5202 An Act relative to solar permitting
+H3475 5202 An Act promoting a just transition and clean energy workforce standards
+H3493 5202 An Act increasing opportunities for peak energy storage
+H3520 5202 An Act facilitating distributed energy resources in the commonwealth
+H3521 5202 An Act maximizing and optimizing small-scale assets in communities
+H3534 5202 An Act relative to electric ratepayer protections
+H3539 5202 An Act relative to a tactical transition to affordable, clean thermal energy
+H3542 5202 An Act advancing the clean energy transition
+H3549 5202 An Act to remove woody biomass from the greenhouse gas emissions standard for municipal lighting plants
+H3552 5202 An Act regarding the alternative energy portfolios standard
+H3555 5202 An Act relative to reporting on funds received from the Clean Energy Standard and future Clean Heat Standard program
+H3556 5202 An Act relative to current and future electric rates
+H4744 5202 An Act relative to energy affordability, clean power and economic competitiveness
+H5151 5202 An Act relative to energy affordability, clean power and economic competitiveness
+H5175 5202 An Act relative to energy affordability, clean power and economic competitiveness
+S2228 5202 An Act to set equal contracting conditions for electricity customers on basic service
+S2232 5202 An Act to exempt solar installations on federal military lands from renewable energy production caps
+S2239 5202 An Act prohibiting the use of ratepayer funds for utility lobbying, promotions or perks
+S2249 5202 An Act relative to a tactical transition to affordable, clean thermal energy
+S2255 5202 An Act relative to electric ratepayer protections
+S2262 5202 An Act relative to solar permitting
+S2269 5202 An Act facilitating distributed energy resources in the commonwealth
+S2270 5202 An Act maximizing and optimizing small-scale assets in communities
+S2276 5202 An Act promoting a just transition and clean energy workforce standards
+S2281 5202 An Act bringing Mass Save in line with climate mandates
+S2282 5202 An Act advancing the clean energy transition
+S2288 5202 An Act to remove woody biomass from the greenhouse gas emissions standard for municipal lighting plants
+S2311 5202 An Act modernizing competitive energy supply
+S2612 5202 An Act providing for utility shutoff protections during periods of extreme heat
+S2780 5202 An Act facilitating distributed energy resources in the commonwealth
+S3143 5202 An Act to save people money, repair the climate and grow the economy
+S3166 5202 An Act to save people money, repair the climate and grow the economy
+H3461 5202 An Act increasing service quality penalty against electric and gas companies
+H3468 5202 An Act relative to utility bills
+H3495 5202 An Act promoting resilience against the heat-related impacts of climate change
+S2244 5202 An Act promoting resilience against the heat-related impacts of climate change
+H3498 5202 An Act to expand the low income home energy assistance program
+S2289 5202 An Act to expand the low income home energy assistance program
+H3509 5202 An Act relative to automatic re-enrollment in the Low Income Home Energy Assistance Program (LIHEAP)
+H3537 5202 An Act ensuring ratepayer and community representation in utility company regulatory proceedings
+H3550 5202 An Act relative to increasing fuel assistance for low income individuals
+H3972 5202 An Act providing for utility shutoff protections during periods of extreme heat
+H4144 5202 An Act relative to energy affordability, independence and innovation
+H5161 5202 An Act to promote affordable utility services in the Commonwealth
+S2230 5202 An Act reducing the financial penalty imposed on customers who shift to heat pumps, electric appliances, and electric vehicles
+S2297 5202 An Act relative to fair and stable utility pricing
+S2305 5202 Resolve establishing a special commission to study the high cost of electricity delivery
+
+# Energy-efficient buildings and Mass Save
+H3199 5379 An Act to establish a sales tax exemption for earth day
+H3449 5379 An Act to further empower local climate action
+S2292 5379 An Act to further empower local climate action
+H3460 5379 An Act relative to energy efficiency education
+H3465 5379 An Act promoting the adoption of renewable energy for heating, cooling and hot water
+H3477 5379 An Act relative to clean lighting and appliance efficiency standards
+H3488 5379 An Act relative to tax incentives for building to NetZero Standards
+H3494 5379 An Act to improve outdoor lighting, conserve energy, and increase dark-sky visibility
+S2243 5379 An Act to improve outdoor lighting, conserve energy, and increase dark-sky visibility
+S3145 5379 An Act to improve outdoor lighting, conserve energy, and increase dark-sky visibility
+S3162 5379 An Act to improve outdoor lighting, conserve energy, and increase dark-sky visibility
+H3504 5379 An Act establishing the gateway cities renewable, efficient, and electrified neighborhoods initiative
+S2256 5379 An Act establishing the gateway cities renewable, efficient, and electrified neighborhoods initiative
+H3523 5379 An Act relative to the electrification of new and substantially remodeled or rehabilitated
+H3529 5379 An Act relative to building energy and decarbonization
+S2294 5379 An Act relative to building energy and decarbonization
+H3544 5379 An Act relative to energy efficiency funds generated by municipal light plants
+H3545 5379 An Act relative to energy conservation
+H3565 5379 An Act relative to Mass Save assessments
+S2247 5379 An Act relative to Mass Save assessments
+H3575 5379 An Act relative to the Mass Save program
+H3577 5379 An Act establishing a zero carbon renovation fund
+S2286 5379 An Act establishing a Zero Carbon Renovation Fund
+H3951 5379 An Act addressing the contradictory terms of 225 CMR 24.03
+H4035 5379 An Act authorizing the city of Somerville to establish a net zero emissions standard for new constructed buildings and major renovation projects
+H4036 5379 An Act authorizing the town of Brookline to adopt green zoning by-laws and regulations
+H4052 5379 An Act sparking the construction of 21st century buildings
+H5734 5379 Stretch and Specialized Code (225 CMR 22.00 and 23.00)
+S188 5379 An Act allowing the board of state examiners of plumbers and gas fitters to vary regulations to advance reductions in greenhouse gas emissions
+S2705 5379 An Act allowing the board of state examiners of plumbers and gas fitters to vary regulations to advance reductions in greenhouse gas emissions
+S1435 5379 An Act authorizing Barnstable County to establish an energy revolving loan fund
+S2231 5379 An Act to establish home energy efficiency ratings
+S2263 5379 An Act relative to the clean heat standard
+S2266 5379 An Act relative to the electrification of new and substantially remodeled or rehabilitated building
+S2299 5379 An Act relative to green jobs
+
+# Solar power
+H450 5411 An Act relative to protections for solar customers
+H2312 5411 An Act regarding municipal zoning powers
+H2331 5411 An Act allowing municipalities to reasonably regulate solar siting
+H3179 5411 An Act relative to clarifying property tax exemptions for solar and wind systems
+H3256 5411 An Act relative to the separation of agricultural land for renewable energy purposes
+H4295 5411 An Act relative to the separation of agricultural land for renewable energy purposes
+S1927 5411 An Act relative to the separation of agricultural land for renewable energy purposes
+S3150 5411 An Act relative to the separation of agricultural land for renewable energy purposes
+H3445 5411 An Act to promote solar panel installations on school property
+H3467 5411 An Act establishing solar neighborhoods
+H3496 5411 An Act ensuring solar energy access
+H3499 5411 An Act to promote low-income access to solar
+H5291 5411 An Act to promote low-income access to solar
+S2240 5411 An Act to promote low-income access to solar
+H3519 5411 An Act relative to a feasibility report on solar rooftop energy on new buildings
+H3526 5411 An Act relative to large-scale solar energy installations on agricultural or recreational land of the Commonwealth
+H3532 5411 An Act relative to renewable energy production technologies
+S2321 5411 An Act relative to renewable energy production technologies
+H3559 5411 An Act to encourage solar development on buildings and disturbed land
+H3560 5411 An Act to allow all green communities grants to be used for solar panels on municipal rooftops and land
+H3561 5411 An Act to establish group purchasing programs for solar, heat pumps, and insulation
+H3562 5411 An Act to study the feasibility of installing solar panels on municipal and state buildings and land
+H3567 5411 An Act relative to energy generation payments
+H3568 5411 An Act relative to prohibiting public utility and ratepayer funding of clearcutting forests and woodlands
+H5294 5411 An Act establishing a temporary moratorium on large scale ground-mounted solar photovoltaic installations and battery energy storage systems in the town of Worthington
+H5641 5411 An Act establishing a temporary moratorium on large scale photovoltaic installations and battery energy storage systems (BESS) in the town of Becket
+S2264 5411 An Act relative to consumer protection for residential solar customers
+S2267 5411 Resolve relative to a feasibility report on solar rooftop energy on new buildings
+S2274 5411 An Act relative to solar energy grants at posts of veterans' organizations
+S2296 5411 An Act to encourage solar development on built and disturbed land
+S2302 5411 An Act relative to solar for state agencies
+S2308 5411 An Act providing solar energy to state agencies
+S2317 5411 An Act relative to energy generation payments
+
+# Electric vehicles
+H14 5175 An Act relative to electric vehicles and charging infrastructure
+H3225 5175 An Act relative to sales tax exemption
+H3357 5175 An Act relative to responsibly reducing emissions in the transportation sector
+H3406 5175 An Act relative to responsibly reducing emissions in the transportation sector
+S2185 5175 An Act relative to responsibly reducing emissions in the transportation sector
+H3448 5175 An Act setting deadlines to electrify school buses and public fleets and establishing programs to encourage private fleet electrification
+H3455 5175 An Act relative to permitting of electric vehicle charging stations
+S2254 5175 An Act relative to permitting of electric vehicle charging stations
+H3490 5175 An Act relative to the sale of electric vehicles
+H3491 5175 An Act relative to electric vehicles
+H3535 5175 An Act relative to the sale of zero-emission vehicles
+H3572 5175 An Act relative to the sale of zero-emission vehicles
+H3558 5175 An Act relative to electric vehicle charging stations
+H3570 5175 An Act to update vehicle emissions standards
+S2326 5175 An Act to update vehicle emissions standards
+H3631 5175 An Act to build future-forward parking structures to promote EV equity and walkable downtowns
+S2362 5175 An Act to build future-forward parking structures to promote EV equity and walkable downtowns
+H3688 5175 An Act relative to electric vehicle charging stations
+H3700 5175 An Act promoting price transparency for electric vehicle charging stations
+H4722 5175 An Act promoting fair tax treatment for zero-emission vehicles
+H5733 5175 Submission of Amended Regulation Massachusetts Offers Rebates for Electric Vehicles
+S1926 5175 An Act exempting residential electric vehicle chargers from the sales tax
+S2092 5175 An Act relative to excise tax collections of electric motor vehicles
+S2234 5175 An Act aligning state electric vehicle charger reliability regulations with the national electric vehicle infrastructure program
+S2241 5175 An Act promoting access to zero-emission school buses
+S2242 5175 An Act relative to the purchase of zero-emission vehicles in green communities
+S2298 5175 An Act enabling clean energy transition
+S2316 5175 An Act establishing a resilient electric vehicle charging system pilot program and river restoration fund and veterans and emergency responders’ fund
+S2339 5175 An Act studying the advantages and disadvantages of transitioning certain government fleets to clean energy
+S2358 5175 An Act setting deadlines for school bus and public fleet electrification, and programs to encourage electrification of private fleets
+S2694 5175 An Act promoting fair tax treatment for zero-emission vehicles
+
+# Natural gas and heating fuels
+H3230 5467 An Act advancing renewable heating solutions for the Commonwealth
+S1998 5467 An Act advancing renewable heating solutions for the Commonwealth
+H3446 5467 An Act relative to municipal voices in gas utility work
+S2248 5467 An Act relative to municipal voices in gas utility work
+H3517 5467 An Act relative to replacement plans
+H3518 5467 An Act relative to the protection of propane gas ratepayers
+H3528 5467 An Act encouraging advanced leak repair technology and renewable thermal energy infrastructure
+H3530 5467 An Act to ensure safety and transparency in pipeline repair
+S2272 5467 An Act to ensure safety and transparency in pipeline repair
+H3531 5467 An Act providing for natural gas workforce safety
+S2300 5467 An Act providing for natural gas workforce safety
+H3533 5467 An Act for field safety in gas infrastructure
+H3543 5467 An Act relative to the protection and development of the thermal commons of the Commonwealth
+H3547 5467 An Act preventing gas expansion to protect climate, community health and safety
+S2290 5467 An Act preventing gas expansion to protect climate, community health and safety
+H3564 5467 An Act relative to infrastructure replacement projects
+H3580 5467 An Act creating pathways toward net-zero neighborhoods
+H3582 5467 An Act to put a moratorium on new gas system expansion
+H3583 5467 An Act to establishing a moratorium on new gas system expansion
+H3584 5467 An Act to prevent gas expansion to protect climate, community health and safety.
+S2062 5467 An Act relative to the taxation of natural gas infrastructure
+S2063 5467 An Act relative to the taxation of above ground conduits, wires, and pipes used in the transportation of natural gas
+S2271 5467 An Act relative to natural gas shut-off valves, gate boxes and public safety
+S2291 5467 An Act protecting ratepayers from gas pipeline expansion costs
+S2319 5467 An Act to reduce gas leaks
+
+# Wind, nuclear and battery storage
+H2488 5318 An Act relative to monitoring dry casks of spent nuclear fuel
+H4728 5318 An Act relative to monitoring dry casks of spent nuclear fuel
+S1596 5318 An Act relative to monitoring dry casks of spent nuclear fuel
+S2853 5318 An Act relative to monitoring dry casks of spent nuclear fuel
+H2661 5318 An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump sites
+H3454 5318 An Act relative to offshore wind
+H3479 5318 An Act relative to the onshore siting of infrastructure associated with offshore wind projects
+H3501 5318 An Act supporting climate progress through sustainably developed offshore wind
+S2279 5318 An Act supporting climate progress through sustainably developed offshore wind
+H3512 5318 An Act establishing a special legislative commission to study small modular reactors
+H3569 5318 An Act relative to carbon emission reduction and advanced nuclear energy generation
+H3571 5318 Resolve establishing a commission to consider the inclusion of nuclear energy in Massachusetts' future energy planning
+H3579 5318 An Act providing for a wind-farm study
+H3585 5318 An Act establishing a special commission to study the potential risks to cities and towns from the onshore electrical infrastructure supporting offshore wind energy generation projects
+H4040 5318 An Act preventing the discharge of radioactive materials
+H5148 5318 An Act preventing the discharge of radioactive materials
+H4685 5318 An Act requiring local approval for battery storage facility permitting
+H4689 5318 An Act establishing buffer zones for battery storage facilities
+H4690 5318 An Act establishing a temporary moratorium on the siting of lithium battery storage facilities
+S540 5318 Resolve preventing the discharge of radioactive materials
+S673 5318 An Act establishing the New England Fusion Research Compact
+S2237 5318 An Act defining clean energy
+S2258 5318 Resolve establishing a commission to consider the inclusion of nuclear energy in Massachusetts future energy planning
+S2304 5318 An Act strengthening offshore wind regulations
+S2325 5318 An Act relative to grid battery storage innovation study
+S2680 5318 An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump sites
+S3074 5318 An Act to improve public health and safety standards in communities around aging nuclear power plants and high-level nuclear waste dump sites
+
+# Power lines, utility poles and siting
+H3450 5420 An Act to establish municipal access to utility poles located in municipal rights-of-way
+H3458 5420 An Act relative to double poles
+H3462 5420 An Act relative to municipal authority in public rights of way
+S2250 5420 An Act relative to municipal authority in public rights of way
+H3472 5420 An Act relative to reasonable municipal expense reimbursement
+H3473 5420 An Act relative to the Energy Facilities Siting Board
+H3482 5420 An Act regulating the location of generation facilities
+H3487 5420 An Act establishing a special commission to investigate double utility poles
+H3975 5420 An Act relative to establishing a commission to address double utility poles in the Commonwealth
+S2315 5420 An Act establishing a special commission to investigate double utility poles
+H3500 5420 An Act to eliminate double utility poles and authorize municipal enforcement
+H3502 5420 An Act relative to grid optimization
+H3505 5420 An Act relative to construction for the installation or repair of utility lines
+H3513 5420 An Act to ensure notice to abutter communities of applications to the department of public utilities
+H3524 5420 An Act relative to transparency in private utility construction contracts
+S2307 5420 An Act relative to transparency in private utility construction contracts
+H3551 5420 An Act relative to smart meters
+H5292 5420 An Act relative to smart meters
+S2306 5420 An Act relative to smart meters
+H3557 5420 An Act relative to reporting on double poles
+H3566 5420 An Act relative to surety bonds
+S2284 5420 An Act relative to the failure to remove existing utility poles
+S2320 5420 An Act relative to electricity reliability and capacity
+
+# Municipal power and electricity suppliers
+H3330 5218 An Act relative to municipal light plants
+S2158 5218 An Act relative to municipal light plants
+H3456 5218 An Act to advance energy solutions
+H3457 5218 An Act relative to municipal light plants
+S2277 5218 An Act relative to municipal light plants
+H3466 5218 An Act facilitating public ownership of public utilities
+H3486 5218 An Act relative to municipal light plant emergency mutual aid
+S2252 5218 An Act relative to municipal light plant emergency mutual aid
+H3514 5218 An Act relative to the Massachusetts Municipal Wholesale Electric Company Board of Directors
+H3515 5218 An Act to enhance municipal choice and provide affordable electricity options
+S2257 5218 An Act to enhance municipal choice and provide affordable electricity options
+H3581 5218 An Act supporting electrical load aggregation programs in the Commonwealth
+H3973 5218 An Act relative to collective procurement of energy supply
+S2295 5218 An Act reforming the Massachusetts Municipal Wholesale Electric Company board of directors
+S2301 5218 An Act enabling municipal aggregation
+
+# Clean energy goals and carbon fees
+H15 5445 An Act relative to retail electricity suppliers
+H133 5445 An Act promoting dairy farms
+H463 5445 An Act to raise awareness of carbon dioxide emissions at gas stations
+H2409 5445 An Act prohibiting the burning of construction and demolition waste as fuel
+H3325 5445 An Act to create the buy clean Massachusetts program
+H3337 5445 An Act relating to embodied carbon emission reductions in state-funded projects
+S2127 5445 An Act relating to embodied carbon emission reductions in state-funded projects
+H3480 5445 An Act transferring the Massachusetts Community Climate Bank to the Massachusetts Clean Energy Technology Center
+S2280 5445 An Act transferring the Massachusetts Community Climate Bank to the Massachusetts Clean Energy Technology Center
+H3489 5445 An Act authorizing borrowing by cities and towns at zero percent from the Commonwealth for green energy sources
+H3497 5445 An Act relative to a renewable portfolio standard review
+H3522 5445 An Act to establish a clean fuel standard
+H3576 5445 An Act relative to a just transition to clean energy
+S2251 5445 An Act relative to a just transition to clean energy
+H3540 5445 An Act advancing clean energy equity
+S2303 5445 An Act advancing clean energy equity
+H3541 5445 An Act for greenhouse gas measuring and accounting truth
+H3548 5445 An Act limiting the eligibility of woody biomass as an alternative energy supply
+S2287 5445 An Act limiting the eligibility of woody biomass as an alternative energy supply
+H3553 5445 An Act regarding the reform of Class 2 regulations
+H3554 5445 An Act achieving a green future with infrastructure and workforce investments
+S2261 5445 An Act achieving a green future with infrastructure and workforce investments
+H3563 5445 An Act to establish a carbon fee and cash-back program
+H3574 5445 An Act to reimburse cities and towns affected by the decommissioning of power plants
+H3937 5445 An Act creating a climate bank in Massachusetts
+S786 5445 An Act creating a climate bank in Massachusetts
+S2090 5445 An Act relative to commercial renewable investments
+S2229 5445 An Act to expand carbon pricing in the commonwealth
+S2233 5445 An Act requiring an investigation of the advantages and disadvantages of participation by the commonwealth in multi-state or North American regional market-based compliance mechanisms, structures, or systems, including but not limited to the Western Climate Initiative
+S2268 5445 An Act relative to alternative portfolio standards
+S2278 5445 An Act relative to fuel standards
+S2293 5445 An Act to promote energy and economic resilience through clean energy education and job pathway programs
+S2322 5445 An Act to ensure adequate and affordable energy
+S2324 5445 An Act to reduce Emissions

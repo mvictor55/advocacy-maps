@@ -1,0 +1,666 @@
+# Divorce, custody and child support
+H244 5143 An Act relative to the family medical history of adopted children
+H1659 5143 An Act relative to determining the best interest of children in probate and family court
+S1157 5143 An Act relative to determining the best interest of children in probate and family court
+S1265 5143 An Act relative to determining the best interest of children in probate and family court
+H1661 5143 An Act to protect victims of rape and children conceived during the commission of said offense
+H1668 5143 An Act to enforce support orders for adult children in need of support
+H4327 5143 An Act to enforce support orders for adult children in need of support
+S1144 5143 An Act to enforce support orders for adult children in need of support
+H1674 5143 An Act protecting survivors of rape and their children
+S1069 5143 An Act protecting survivors of rape and their children
+H1679 5143 An Act to protect survivors of spousal abuse from alimony liability
+S1236 5143 An Act to protect survivors of spousal abuse from alimony liability
+H1698 5143 An Act permitting the adoption of embryos
+H1710 5143 An Act relative to shared parenting
+H1711 5143 An Act relative to child custody when either parent is on active military duty
+H1713 5143 An Act to protect victims of rape and children conceived during the commission of said offense
+H1714 5143 An Act increasing parental involvement with childcare
+H1716 5143 An Act prohibiting court ordered visitation rights to any persons convicted of criminal offenses against a minor
+H1720 5143 An Act relative to court approved parent education program
+H1722 5143 An Act repealing an ill-considered family law statute
+H1817 5143 An Act standardizing consideration of pets in divorce and separation
+S1206 5143 An Act standardizing consideration of pets in divorce and separation
+H1852 5143 An Act prohibiting discrimination against adults with disabilities in Family and Juvenile Court proceedings
+S1164 5143 An Act prohibiting discrimination against adults with disabilities in Family and Juvenile Court proceedings
+H1866 5143 An Act relative to the tax status of alimony
+H1925 5143 An Act to improve grandparent visitation rights
+H1940 5143 An Act to adopt the uniform family law arbitration act
+H1942 5143 An Act relative to the uniform child custody jurisdiction and enforcement act
+S1052 5143 An Act relative to the uniform child custody jurisdiction and enforcement act
+S2550 5143 An Act relative to the uniform child custody jurisdiction and enforcement act
+H1943 5143 An Act relative to the collateral consequences of alimony
+S1100 5143 An Act relative to the collateral consequences of alimony
+H1958 5143 An Act relative to advertising for justices of the peace
+H5061 5143 An Act relative to advertising for justices of the peace
+S1033 5143 An Act relative to advertising for justices of the peace
+H1963 5143 An Act relative to child custody
+H1975 5143 An Act relative to adoptions
+H2002 5143 An Act relative to parental visitation and custody for children of rape victims
+H2012 5143 An Act relative to child-centered family law
+S1032 5143 An Act relative to child-centered family law
+H2032 5143 An Act relative to grandparent visitation rights
+H2039 5143 An Act relative to judgment for alimony
+H2053 5143 An Act modernizing child support
+H4017 5143 An Act to eliminate parental alienation
+H4045 5143 An Act relative to establishing a special commission to study child support
+H4046 5143 An Act relative to establishing a special commission to study alimony
+S1046 5143 An Act relative to adoptions
+S1074 5143 An Act to update proof of age documentation
+S1099 5143 An Act reforming alimony in the Commonwealth
+S1154 5143 An Act relative to visitation and family court matters in domestic violence cases
+S1185 5143 An Act protecting victims of rape and their children
+S1191 5143 An Act protecting survivors of domestic abuse
+S1219 5143 An Act relative to visitation rights of grandparents
+
+# Domestic violence and crime victims
+H323 1000038 An Act to mandate domestic violence and sexual assault awareness education
+H4978 1000038 An Act to promote domestic violence and sexual assault awareness education and training in the field of cosmetology and barbering
+S200 1000038 An Act to mandate domestic violence and sexual assault awareness education
+H1587 1000038 An Act relative to justice for survivors
+S1256 1000038 An Act relative to justice for survivors
+H1594 1000038 An Act relative to controlling and abusive litigation
+S1205 1000038 An Act relative to controlling and abusive litigation
+S3158 1000038 An Act controlling and abusive litigation
+H1617 1000038 An Act relative to long-term protection of victims of violence
+H1640 1000038 An Act to modernize the roles and responsibilities of the victim and witness assistance board
+H1655 1000038 An Act to promote victim service funding
+H4466 1000038 An Act to modernize the roles and responsibilities of the victim and witness assistance board
+S1125 1000038 An Act to modernize the roles and responsibilities of the victim and witness assistance board
+H1654 1000038 An Act to enhance the rights of crime victims in the commonwealth
+S1063 1000038 An Act to enhance the rights of crime victims in the Commonwealth
+H1672 1000038 An Act to establish a program to improve communications between local law enforcement and crime victims in the Commonwealth of Massachusetts
+H1676 1000038 An Act to respect and protect domestic violence and sexual assault victims and survivors
+H1694 1000038 An Act providing civil legal remedies for victims of economic abuse
+S1147 1000038 An Act providing civil legal remedies for victims of economic abuse
+H1729 1000038 An Act relative to abuse prevention
+H1731 1000038 An Act amending the victim of violent crime compensation law
+H1750 1000038 An Act to protect victims of stalking in violation of harassment prevention orders
+H1789 1000038 An Act relative to profits from crime
+H1790 1000038 An Act protecting children from domestic violence
+H1818 1000038 An Act regarding on behalf orders
+H1822 1000038 An Act relative to harassment prevention orders
+H1826 1000038 An Act relative to the transfer of the Victim Compensation Fund
+H1838 1000038 An Act requiring the inclusion of certain civil rights offense information in the statewide domestic violence recordkeeping system
+H1999 1000038 An Act establishing a permanent commission to study the service standards for sexual assault and domestic violence service providers
+H2000 1000038 An Act establishing statewide standards for sexual assault and domestic violence service providers
+H2031 1000038 An Act relative to domestic violence reports and confidentiality
+S1281 1000038 An Act relative to domestic violence reports and confidentiality
+H2037 1000038 An Act relative to domestic abuse protection, "Katherine's Law"
+H2040 1000038 An Act relative to domestic violence Kianna's Law
+H2041 1000038 An Act to protect victims of stalking in violation of harassment prevention orders
+H2043 1000038 An Act to protect victims of stalking in violation of harassment prevention orders
+H4999 1000038 An Act to protect victims of stalking in violation of harassment prevention orders
+H2466 1000038 An Act supporting survivors through financial assistance
+S1562 1000038 An Act supporting survivors through financial assistance
+H4876 1000038 An Act relative to strengthening supports for overcomers of abuse
+S1055 1000038 An Act relative to the victim compensation program
+S1180 1000038 An Act expanding access to victim compensation
+S1201 1000038 An Act maintaining protective orders
+S1223 1000038 An Act to empower and protect survivors of domestic violence
+S1224 1000038 An Act establishing a domestic violence and sexual assault probation unit
+S1226 1000038 An Act to protect survivors of domestic violence
+S1283 1000038 An Act regarding on behalf of orders
+S1413 1000038 An Act to promote victim service funding
+S1537 1000038 An Act safeguarding victims of illicit drink spiking
+S1750 1000038 An Act relative to disclosures and the prevention of domestic violence
+S1751 1000038 Resolve establishing a commission to study the Commonwealth’s response to and resources for victims of domestic violence and sexual assault
+
+# Sexual assault and trafficking
+H346 5227 An Act relative to posting information about the National Human Trafficking Resource Center hotline
+H4270 5227 An Act relative to posting information about the National Human Trafficking Resource Center hotline
+H573 5227 An Act to protect children from adults in positions of authority or trust
+H1634 5227 An Act relative to sexual assaults by adults in positions of authority or trust
+H1733 5227 An Act relative to the age of consent in certain criminal prosecutions and civil actions for sexual assault and rape of a child
+H1734 5227 An Act relative to preventing educator sexual misconduct and abuse of children and youth
+H1832 5227 An Act relative to preventing the sexual abuse of children and youth
+H4538 5227 An Act relative to preventing educator sexual misconduct and abuse of children and youth
+S1163 5227 An Act relative to sexual assaults by adults in positions of authority or trust
+H1580 5227 An Act relative to the charitable immunity cap for cases involving sexual abuse
+H1639 5227 An Act relative to eliminating liability limits for abuse of a minor
+H1732 5227 An Act amending the statute of limitations relating to civil rights actions and criminal prosecutions for the sexual assault and rape of a child
+H1830 5227 An Act relative to governmental and charitable tort liability
+H1833 5227 An Act enhancing remedies for survivors of childhood sexual abuse
+H4539 5227 An Act enhancing remedies for survivors of childhood sexual abuse
+S1060 5227 An Act relative to the charitable immunity cap for cases involving sexual abuse
+S1169 5227 An Act enhancing remedies for survivors of childhood sexual abuse
+H1593 5227 An Act protecting minors from the creation of computer-generated child sexual abuse visual materials
+S1174 5227 An Act protecting minors from the creation of computer-generated child sexual abuse visual materials
+H1626 5227 An Act preventing rampant online technological exploitation and criminal trafficking
+H1633 5227 An Act updating and clarifying the statute relating to “upskirting”
+H1683 5227 An Act to strengthen justice and support for sex trade survivors
+S1116 5227 An Act to strengthen justice and support for sex trade survivors
+H1708 5227 An Act criminalizing sexual assault of a passenger by a rideshare operator
+S1247 5227 An Act criminalizing sexual assault of a passenger by a rideshare operator
+S3232 5227 An act promoting rideshare safety
+H1746 5227 An Act enhancing protections for sexual violence survivors
+H1777 5227 An Act relative to expanding protections against incest
+H1784 5227 An Act relative to the enticement of children online
+H1829 5227 An Act eliminating the statute of limitation in civil child sexual abuse cases
+H1831 5227 An Act to extend statute of limitations for incest
+H1835 5227 An Act supporting consenting young adults
+S1104 5227 An Act supporting consenting young adults
+H1896 5227 An Act providing for the allowance of early evidence kits
+S1079 5227 An Act providing for the allowance of early evidence kits
+H1917 5227 An Act to ensure fair access to compensation for victims of human trafficking and forced labor
+S1186 5227 An Act to ensure fair access to compensation for victims of human trafficking and forced labor
+H1931 5227 An Act to enhance protections against child exploitation and misuse of emerging technologies
+H1956 5227 An Act to define inducing a minor into prostitution
+H1980 5227 An Act to promote the health and safety of people in the sex trade
+H1987 5227 An Act to establish a DNA exception rule for victims of rape
+H4536 5227 An Act to establish a DNA exception rule for victims of rape
+H1997 5227 An Act relative to the protection of vulnerable adults from sexual assault committed by mandated reporters, persons in a position of trust, and providers of transportation
+H2004 5227 An Act prohibiting child sex dolls
+H2429 5227 An Act protecting victims of sexual assault
+H2446 5227 An Act relative to sexual assault counselor task force
+H2467 5227 An Act to study the decriminalization of sex work
+H4610 5227 An Act to study the decriminalization of sex work
+H2634 5227 An Act relative to sexual assault by an officer
+H2726 5227 An Act requiring human trafficking recognition training for certain hospitality workers
+H3402 5227 An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley
+H4360 5227 An Act requiring human trafficking recognition training for certain hospitality workers
+H4363 5227 An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley
+S1187 5227 An Act to prevent human trafficking through increased public awareness
+S1729 5227 An Act requiring human trafficking recognition training for certain hospitality workers
+S2724 5227 An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley
+H3796 5227 An Act relative to human trafficking awareness
+S2365 5227 An Act relative to human trafficking awareness
+H4199 5227 An Act protecting victims of childhood sexual abuse and holding perpetrators accountable
+S48 5227 An Act relative to AI-generated child sexual abuse material
+S2633 5227 relative to AI-generated child sexual abuse material
+S152 5227 An Act relative to preventing sexual abuse of children and youth by adults in positions of authority or trust
+S404 5227 An Act relative to supporting survivors of child sexual abuse
+S1040 5227 An Act relative to the statute of limitations in rape, assault and human trafficking crimes
+S1083 5227 An Act relative to rape by an officer
+S1085 5227 An Act relative to civil remedies for sexual assault by an officer
+S1153 5227 An Act relative to the protection of vulnerable adults from sexual assault committed by mandated reporters, persons in a position of trust and providers of transportation
+S1155 5227 An Act relative to extend the statute of limitations for human trafficking
+S1165 5227 An Act amending the statute of limitations regarding criminal prosecutions for the crimes of sexual assault and rape of a child
+S1192 5227 An Act to provide a DNA exception for statute of limitations on sex offenses
+S1197 5227 An Act to strengthen laws combatting human trafficking and protecting survivors of modern-day slavery
+S1213 5227 An Act relative to improving sexual violence survivor protections
+S1259 5227 An Act to recover assets used in the commission of sexual offenses
+S1590 5227 Resolve establishing a sexual assault counselor certification task force
+S1665 5227 An Act regulating access to the disclosure of certain police reports
+S3320 5227 An Act requiring human trafficking recognition training for certain hospitality workers
+
+# Crimes and penalties
+H1600 5153 An Act relative to criminal harassment against a sports official
+H1616 5153 An Act increasing penalties for certain violent acts
+H1625 5153 An Act relative to the assault on and aggravated harassment of sports officials
+H1663 5153 An Act relative to unborn victims of violence
+H1670 5153 An Act relative to the repeal or reform of certain unenforceable or unconstitutional archaic laws on religion, piety, and morality
+H1682 5153 An Act to prevent assaults on sports officials
+H1699 5153 An Act relative to throwing objects at motor vehicles
+H1704 5153 An Act to prevent aiding, supporting, or enticing a child to runaway
+H2035 5153 An Act to prevent aiding, supporting, or enticing a child to runaway
+H1718 5153 An Act relative to the concealment of the death of children and the penalties for the sale or purchase of minor children
+H1719 5153 An Act to further protect children
+H1748 5153 An Act relative to preventing suicide
+S1109 5153 An Act relative to preventing suicide
+S3027 5153 An Act criminalizing harassment resulting in serious bodily injury or death of another
+H1752 5153 An Act to protect children in extreme temperatures
+H1759 5153 An Act regarding joint venture
+H1760 5153 An Act to provide equitable sentencing for felony murder
+H1928 5153 An Act relative to accomplice and joint venture criminal liability
+H4997 5153 An Act relative to accomplice and joint venture criminal liability
+H1770 5153 An Act relative to aggressive panhandling on or adjacent to public ways
+H1782 5153 An Act relative to the protection of children
+H1793 5153 An Act relative to fetal homicide
+H1794 5153 An Act relative to school and public threats
+H1824 5153 An Act relative to the definition of attempted murder
+H1825 5153 An Act relative to employees of private railroads
+S1105 5153 An Act relative to employees of private railroads
+H1834 5153 An Act repealing homophobic and transphobic laws
+H1839 5153 An Act relative to the penalty for disorderly persons
+H1840 5153 An Act to enhance safety and security in courthouses
+H1841 5153 An Act relative to the intimidation of witnesses and interfering with justice
+H1849 5153 An Act relative to archaic laws
+H4396 5153 An Act relative to archaic laws
+H1854 5153 An Act relative to fires and explosions
+H1869 5153 An Act relative to solicitation of a juvenile under eighteen to commit murder
+H1877 5153 An Act relative to assault and battery upon a transit worker
+H4645 5153 An Act relative to assault and battery upon a transit worker
+S2531 5153 An Act relative to assault and battery upon a transit worker
+S2697 5153 An Act relative to assault and battery upon a transit worker
+H1893 5153 An Act to stop profiling transgender people and low-income women
+S1062 5153 An Act to stop profiling transgender people and low-income women
+H1907 5153 An Act relative to appealing a notice of disinvitation
+S1097 5153 An Act relative to appealing a notice of disinvitation
+H1910 5153 An Act regarding willful injury to public defenders and other court personnel
+H1969 5153 An Act concerning assault of a sports official
+H1977 5153 An Act relative to Proportionality in Joint Venture Sentencing
+S1179 5153 An Act relative to proportionality in joint venture sentencing
+H1998 5153 An Act establishing penalties for the filing of false reports against police officers
+H2001 5153 An Act relative to protecting domestic violence victims
+H2003 5153 An Act relative to possession of a dangerous weapon
+H2005 5153 An Act to promote correctional personnel safety
+H2010 5153 An Act repealing the criminalization of blasphemy
+S1034 5153 An Act relative to archaic laws
+S1251 5153 An Act repealing the criminalization of blasphemy
+S2564 5153 An Act amending certain archaic laws
+H2015 5153 An Act relative to false reporting of an emergency
+H2042 5153 An Act relative to child protection
+H2044 5153 An Act relative to petit treason
+S1070 5153 An Act relative to petit treason
+H2057 5153 An Act ensuring the safety and dignity of first responders (Halo Act)
+H2060 5153 An Act relative to assault and battery against healthcare personnel, school officials, and first responders
+H2063 5153 An Act relative to corrections officer safety
+H2702 5153 An Act to protect correctional officers
+H4064 5153 An Act to safeguard judicial integrity through enhanced witness protection
+H4412 5153 An Act relative to witness intimidation
+H5244 5153 An Act to repeal archaic laws criminalizing pregnancy
+H5437 5153 An Act to ensure appropriate and timely emergency medical response
+S1145 5153 An Act relative to the definition of strangulation
+S1150 5153 An Act providing protection from child enticement
+S1216 5153 An Act relative to the protection of police officers
+S1267 5153 An Act creating a law enforcement officer safety zone after warning
+S1769 5153 An Act prohibiting soliciting acts of terrorism
+
+# Theft, fraud and property damage
+H1584 1000078 An Act establishing a mandatory sentence for destruction, defacement or damage to burial tombs and grave markers
+H1607 1000078 An Act protecting bank employees and customers
+S1255 1000078 An Act protecting bank employees and customers
+H1611 1000078 An Act relative to gift card fraud
+H1644 1000078 An Act relative to the punishment of organized retail crimes
+H4996 1000078 An Act relative to the punishment of organized retail crimes
+H1717 1000078 An Act relative to the theft of bulk merchandise containers
+H1737 1000078 An Act relative to historic homes
+H1776 1000078 An Act to ban phishing
+H1799 1000078 An Act relative to check fraud prevention
+H1800 1000078 An Act establishing a special commission on check washing crimes
+H1862 1000078 An Act relative to car theft with digital devices
+S1214 1000078 An Act relative to car theft with digital devices
+H1906 1000078 An Act relative to felony threshold for multiple theft offenses
+S1089 1000078 An Act strengthening identity theft laws
+S1092 1000078 An Act relative to defacing property
+S1103 1000078 An Act relative to clarifying check fraud jurisdiction and enhancing check washing penalties
+S1209 1000078 An act relative to gift card tampering
+S1285 1000078 An Act ensuring an appropriate response to shoplifting
+
+# Drug laws and penalties
+H1701 1000039 An Act relative to drug distribution causing death
+H1880 1000039 An Act relative to illegal drug and firearm trafficking
+S1088 1000039 An Act relative to illegal drug and firearm trafficking
+H1909 1000039 An Act relative to landlords accountability with regard to drug houses
+H2013 1000039 An Act relative to drug induced homicide
+S1225 1000039 An Act relative to drug induced homicide
+H2023 1000039 An Act restoring judicial discretion in controlled substance cases
+H2033 1000039 An Act relative to pill press machines
+H2046 1000039 An Act relative to pill press machines
+H2047 1000039 An Act eliminating mandatory minimum sentences related to drug offenses
+H2225 1000039 An Act relative to harm reduction and racial justice
+S1391 1000039 An Act relative to harm reduction and racial justice
+S1233 1000039 An Act relative to setting proportionate penalties for the distribution of heroin, fentanyl, and carfentanil
+S1257 1000039 An Act relative to crimes relating to distribution of controlled substances causing death
+S1417 1000039 An Act establishing a special commission to study the prevention of heroin trafficking
+S1753 1000039 An Act strengthening synthetic drug laws in correctional facilities
+
+# Bail, evidence and criminal trials
+H1601 5358 An Act regarding conditions of release in Superior Court
+H4857 5358 An Act regarding conditions of release in Superior Court
+S1211 5358 An Act regarding conditions of release in Superior Court
+H1652 5358 An Act relative to reforming the competency to stand trial process
+H1690 5358 An Act relative to authorizing electronic signatures for criminal complaints
+S1135 5358 An Act relative to authorizing electronic signatures for criminal complaints
+H1747 5358 An Act relative to safe reporting
+H1774 5358 An Act relative to civil asset forfeiture improvements
+H1851 5358 An Act relative to forfeiture reform
+H1953 5358 An Act relative to civil asset forfeiture
+H4397 5358 An Act relative to civil asset forfeiture
+S1049 5358 An Act relative to forfeiture reform
+H1853 5358 An Act to enhance the availability of immunity to witnesses in the courts of the Commonwealth
+H1868 5358 An Act requiring only a justice to remove a trial default of a defendant who fails to appear at trial
+H1902 5358 An Act relative to the reliability of testifying informants
+H1924 5358 An Act relative to the well-being of new mothers and infants
+S1171 5358 An Act relative to the well-being of new mothers and infants
+H1937 5358 An Act relative to the Commonwealth’s right to appeal bail decisions
+H1976 5358 An Act to track the implementation of the Brangan ruling
+H1990 5358 An Act relative to civil asset forfeiture transparency and data reporting
+H2056 5358 An Act relative to fentanyl arrests (Tatiana's Law)
+H2059 5358 An Act relative to eliminating cashless bail
+H3297 5358 An Act relative to civil asset forfeiture data reporting
+H3303 5358 An Act establishing an office of restorative justice
+S2159 5358 An Act establishing an office of restorative justice
+H4016 5358 An Act regarding human nature
+S1090 5358 An Act relative to dangerousness hearings
+S1276 5358 An Act relative to dangerousness hearings
+S1094 5358 An Act relative to fentanyl arrests
+S1151 5358 Resolve for a commission to review, replace, and eliminate the Grand Jury System
+S1220 5358 An Act to protect victims of crimes and the public
+S1221 5358 An Act strengthening GPS tampering Laws
+S3159 5358 An Act strengthening GPS tampering Laws
+S1222 5358 An Act relative to GPS tampering
+S1270 5358 An Act relative to protecting the residents of the Commonwealth from dangerous persons
+S1271 5358 An Act relative to protecting the people of the Commonwealth from danger
+S1282 5358 An Act relative to repeat violent firearm offenders
+
+# Sentences and criminal records
+H1645 5201 An Act to update expungement
+H4858 5201 An Act to update expungement
+H1657 5201 An Act relative to expungement of juvenile and young adult records
+S1058 5201 An Act relative to expungement of juvenile and young adult records
+H1666 5201 An Act relative to capital punishment for the murder of law enforcement officers
+H1667 5201 An Act relative to safety and justice
+H1691 5201 An Act relative to certain offenses
+H1758 5201 An Act for fair compensation for erroneous felony conviction
+H1845 5201 An Act relative to GPS tampering
+H4860 5201 An Act relative to safety and justice
+H1693 5201 An Act to remove collateral consequences and protect the presumption of innocence
+H1755 5201 An Act for second look
+H1785 5201 An Act relative to CORI fees
+H1811 5201 An Act requiring clean slate automated record sealing
+H1867 5201 An Act relative to emerging adult life sentences for first-degree murder
+H1900 5201 An Act to prevent the imposition of mandatory minimum sentences based on juvenile adjudications
+S1081 5201 An Act to prevent the imposition of mandatory minimum sentences based on juvenile adjudications
+H1927 5201 An Act exonerating certain individuals accused of witchcraft in colonial Massachusetts
+H5154 5201 An Act exonerating certain individuals accused of witchcraft in colonial Massachusetts
+H1965 5201 An Act relative to compensation for victims of wrongful conviction
+S1132 5201 An Act relative to compensation for victims of wrongful conviction
+S3300 5201 An Act relative to compensation for victims of wrongful conviction
+H2019 5201 An Act ensuring equitable access to cannabis related expungement
+H2049 5201 An Act relative to expungement of certain past marijuana convictions
+H2050 5201 An Act removing barriers to the expungement of records
+H2722 5201 An Act relative to a fresh start
+S1754 5201 An Act relative to a fresh start
+S1095 5201 An Act relative to the expungement of non-convictions
+S1114 5201 An Act requiring clean slate automated record sealing
+S1124 5201 An Act to remove collateral consequences and protect the presumption of innocence
+S1161 5201 An Act relative to the expungement of convictions for marijuana possession
+S1198 5201 An Act to enhance the lives of survivors of human trafficking
+
+# Juvenile justice
+H247 5216 An Act updating the juvenile justice policy and data board
+H4417 5216 An Act updating the juvenile justice policy and data board
+S116 5216 An Act updating the juvenile justice policy and data board
+H1599 5216 An Act for the Youth Court Justice Fund
+H1618 5216 An Act relative to violent crimes
+H1658 5216 An Act to enhance fairness and increase positive outcomes for children
+S1050 5216 An Act to enhance fairness and increase positive outcomes for children
+H1660 5216 An Act relative to juvenile fines, fees, and restitution
+H1695 5216 An Act promoting diversion of juveniles to community supervision and services
+H4515 5216 An Act promoting diversion of juveniles to community supervision and services
+S1051 5216 An Act promoting diversion of juveniles to community supervision and services
+H1756 5216 An Act reforming juvenile offender law
+H1792 5216 An Act relative to juvenile restitution
+H1847 5216 An Act preventing false confessions
+S1136 5216 An Act preventing false confessions
+H1918 5216 An Act promoting fairness in youthful offender indictments
+S1240 5216 An Act promoting fairness in youthful offender indictments
+H1923 5216 An Act to promote public safety and better outcomes for youth
+H1929 5216 An Act to expand juvenile court justice access
+H1979 5216 An Act prohibiting deception in juvenile interrogations
+S1065 5216 An Act prohibiting deception in juvenile interrogations
+H1984 5216 An Act protecting youth during custodial interrogations
+H2017 5216 Resolve providing for an investigation and study by a special commission relative to gender-responsive programming for juvenile justice system involved girls
+H2028 5216 An Act improving juvenile justice data collection
+S1054 5216 An Act improving juvenile justice data collection
+H2048 5216 An Act decriminalizing non-violent and verbal student misconduct
+H2055 5216 An Act relative to pre-adjudication credit for juvenile offenders
+S1242 5216 An Act relative to pre-adjudication credit for juvenile offenders
+S108 5216 An Act protecting youth during custodial interrogations
+S1035 5216 An Act relative to increasing transparency in juvenile court proceedings
+S1061 5216 An Act to promote public safety and better outcomes for youths
+S1121 5216 An Act updating bail procedures for justice-involved youth
+S1131 5216 An Act relative to juvenile fees, fines, and restitution
+S1228 5216 An Act relative to juvenile offenders
+
+# Civil rights and hate crimes
+H1589 5494 An Act to amend the definition of hate crime
+S1056 5494 An Act to amend the definition of hate crime
+H1608 5494 An Act relative to restraining orders as they pertain to hate crimes
+H4633 5494 An Act relative to restraining orders as they pertain to hate crimes
+H1641 5494 An Act relative to civil rights
+H1675 5494 An Act to advance hate-crime protections for victims who are targeted due to their gender
+H4636 5494 An Act to advance hate-crime protections for victims who are targeted due to their gender
+H1684 5494 An Act to amend the civil rights law, in relation to reporting a non-emergency incident involving a member of a protected class
+H1696 5494 An Act to cure us of the liabilities that ultimately restricted equity
+H1753 5494 An Act establishing a commission to study reparations in Massachusetts
+S1181 5494 An Act establishing a commission to study reparations in Massachusetts
+H1763 5494 An Act relative to the International Holocaust Remembrance Alliance definition of antisemitism
+H1820 5494 An Act providing increased protections from harassment and discrimination on the basis of height
+H1889 5494 An Act to eliminate disparate impact
+S1064 5494 An Act to eliminate disparate impact
+S2991 5494 An Act to safeguard civil rights and civil liberties
+H1919 5494 An Act prohibiting body size discrimination
+S1249 5494 An Act prohibiting body size discrimination
+H1920 5494 An Act relative to combating hate in the Commonwealth
+S1126 5494 An Act relative to combating hate in the Commonwealth
+H1981 5494 An Act relative to the right to wear personal protective medical equipment
+H1995 5494 An Act regularizing sentencing for hate crimes
+H2098 5494 An Act codifying organizational standing
+H2596 5494 An Act further defining a hate crime
+H2617 5494 An Act further defining a hate crime
+H3109 5494 An Act relative to creating the massachusetts against discrimination fund
+S2014 5494 An Act relative to creating the Massachusetts Against Discrimination Fund
+S1041 5494 An Act relative to consumer protection and civil rights
+S1066 5494 An Act addressing discriminatory police reporting
+S1175 5494 An Act prohibiting injurious operations or offering services or products that discriminate against or injure protected classes
+S1246 5494 An Act to add sex and gender as protected classes for crime prosecutions
+S1248 5494 An Act codifying organizational standing to protect and promote civil rights
+S1262 5494 An Act relative to hate crimes
+S2976 5494 An Act relative to violations of the United States Constitution under color of law
+
+# Surveillance, doxing and personal privacy
+H74 5281 An Act relative to the contracting of digital replicas
+H4832 5281 An Act relative to the contracting of digital replicas
+H1615 5281 An Act preventing an individual’s image and voice from exploitation
+H1621 5281 An Act to assist the investigation of serious crimes
+H1688 5281 An Act relative to unmanned aerial vehicles
+H1978 5281 An Act to ensure the responsible use of advanced robotic technologies
+H4637 5281 An Act relative to civil rights and technology
+H5444 5281 An Act relative to civil rights and technology
+S1208 5281 An Act to ensure the responsible use of advanced robotic technologies
+H1751 5281 An Act concerning a right of publicity
+H1766 5281 An Act relative to judicial security
+H5059 5281 An Act relative to judicial security
+H1773 5281 An Act prohibiting motor vehicle tracking devices without consent
+H1775 5281 An Act establishing a self-defense exception
+H1873 5281 An Act relative to the interception of wire and oral communications
+S1284 5281 An Act relative to the interception of wire and oral communications
+H1879 5281 An Act to ensure backyard privacy
+H1904 5281 An Act relative to criminal investigations
+H1915 5281 An Act relative to the malicious doxing of personal information
+H1935 5281 An Act relative to wiretapping in the Commonwealth
+H1946 5281 An Act to implement the recommendations of the special commission on facial recognition technology
+H4640 5281 An Act to implement the recommendations of the special commission on facial recognition technology
+S1053 5281 An Act to implement the recommendations of the special commission on facial recognition technology
+H2027 5281 An Act to protect electronic privacy
+H2036 5281 An Act prohibiting electronic tracking of motor vehicles
+H2687 5281 An Act relative to protecting Massachusetts residents against federal government surveillance
+H3640 5281 An Act relative to private detectives and private investigators
+H3755 5281 An Act establishing driver privacy protections
+S32 5281 Resolve relative to digital impersonation and exploitation
+S1098 5281 An Act protecting real property from warrantless searches
+S1108 5281 An Act prohibiting the malicious doxing of personal information
+S1204 5281 An Act updating the Commonwealth's wiretap statutes
+S1210 5281 An Act concerning the disclosure of the home address and home contact information of certain public safety officials
+S1215 5281 An Act providing a defense to prosecution for violations of the wiretap law for interceptions made to make a record of threats, harassment or other crimes
+S1252 5281 An Act establishing a right to freedom from doxing
+S1266 5281 An Act updating the wiretap statutes in the commonwealth
+S1278 5281 An Act to establish the Massachusetts judicial security act
+S1731 5281 An Act to promote transparency of facial recognition and driver's license photos
+S2742 5281 An Act enhancing safety and security for candidates and professionals
+S2918 5281 An Act enhancing safety and security for candidates and professionals
+
+# Land, deeds and property rights
+H67 5434 Proposal for a legislative amendment to the Constitution prohibiting eminent domain takings
+H87 5434 An Act creating a pilot program to explore digital innovation in government
+H1602 5434 An Act relative to uniform real property electronic recordings
+H1762 5434 An Act for the removal of void restrictive covenants
+S1080 5434 An Act for the removal of void restrictive covenants
+H1787 5434 An Act relative to the defense of private property rights through the prevention of abusive eminent domain takings in the Commonwealth
+H1870 5434 An Act relative to notice of contract, dissolution of lien
+H1898 5434 An Act to further clear titles to real property affected by technical irregularities in recorded instruments
+H1939 5434 An Act to further clear titles to real property affected by technical irregularities in recorded instruments
+H5030 5434 An Act to further clear titles to real property affected by technical irregularities in recorded instruments
+S1203 5434 An Act to further clear titles to real property affected by technical irregularities in recorded instruments
+H1901 5434 An Act protecting titles to real estate in Massachusetts
+S1177 5434 An Act protecting titles to real estate in Massachusetts
+H1964 5434 An Act relative to uniform partition of heirs property
+S1239 5434 An Act relative to uniform partition of heirs property
+H3139 5434 An Act ensuring transparency in property deed requests
+H3321 5434 An Act modernizing microphotographic recording of documents
+H3377 5434 An Act relative to microfilm
+S2201 5434 An Act relative to microfilm
+H3599 5434 An Act relative to certain easements
+H5373 5434 An Act relative to certain easements
+H3971 5434 An Act directing a study on the feasibility of placing registries of deeds for county governments that have not been abolished under the oversight of the secretary of the Commonwealth
+S303 5434 An Act for Community Institution Stabilization
+S1030 5434 An Act to increase transparency in the Massachusetts land record systems to protect the property rights of homeowners and businesses
+S1170 5434 An Act relative to the partition of nominee trusts
+
+# Wills, estates and guardians
+H1772 1000040 An Act providing protections against predatory guardianship
+H1843 1000040 Resolve establishing a durable power of attorney review commission
+H1855 1000040 An Act for uniform fiduciary access to digital assets
+H1968 1000040 An Act relative to access to a decedent's electronic mail accounts
+H4639 1000040 An Act for uniform fiduciary access to digital assets
+H1856 1000040 An Act relative to the Massachusetts Uniform Trust Decanting Act
+H4330 1000040 An Act relative to the Massachusetts Uniform Trust Decanting Act
+H1911 1000040 An Act clarifying a right of a durable power of attorney
+S1138 1000040 An Act clarifying a right of a durable power of attorney
+S2969 1000040 An Act clarifying a right of a durable power of attorney
+H1944 1000040 An Act relative to the elective share of surviving spouses
+H1950 1000040 An Act relative to voluntary personal representatives
+S1048 1000040 An Act relative to access to a decedent's electronic mail accounts
+S1102 1000040 An Act establishing medical panels for the probate and family court department
+S1110 1000040 An Act clarifying the rights of fiduciaries to access digital assets
+S1112 1000040 An Act establishing the Massachusetts Uniform Trust Decanting Act
+S1133 1000040 An Act relative to caregiver authorization affidavits
+
+# Lawsuits and liability
+H73 1000041 An Act relative to filing slander against anonymous parties on the internet
+H401 1000041 An Act to protect innovation and entrepreneurship in the Commonwealth
+H1182 1000041 An Act relative to litigation financing
+H1592 1000041 An Act relative to the expansion of the Good Samaritan Law
+H1595 1000041 An Act to protect the confidentiality of journalistic news sources and information
+H1613 1000041 An Act permitting persons to bring car damage arising from a pothole against the public entity into small claims court
+H1627 1000041 An Act relative to strengthen the Commonwealth's Anti-SLAPP law
+H1629 1000041 An Act relative to the indemnity of public employees
+H1646 1000041 An Act to modify the rules for taking depositions outside the Commonwealth and to adopt the uniform interstate depositions and discovery act
+H1765 1000041 An Act establishing the uniform interstate depositions and discovery act
+H1857 1000041 An Act establishing the Massachusetts Interstate Depositions and Discovery Act
+H5056 1000041 An Act to modify the rules for taking depositions outside the Commonwealth and to adopt the uniform interstate depositions and discovery act
+H1705 1000041 An Act relative to patient care access
+H1706 1000041 An Act to encourage quality reviews and reduce costs in health care
+H1723 1000041 An Act to eliminate the charitable immunity cap
+H1724 1000041 An Act to modernize public liability
+H1738 1000041 An Act relative to the free flow of information
+H4638 1000041 An Act relative to the free flow of information
+H1740 1000041 An Act to simplify the administrative aspect of evidentiary use of medical information
+H4468 1000041 An Act to simplify the administrative aspect of evidentiary use of medical information
+H1742 1000041 An Act to clarify the charitable purposes of certain organizations
+H1767 1000041 An Act requiring the reporting of satisfaction of judgments awarding money damages
+H1795 1000041 An Act relative to prejudgment interest rates
+S1149 1000041 An Act relative to prejudgment interest rates
+H1850 1000041 An Act to address arbitration and litigation relief
+H1861 1000041 An Act providing transparency in third party litigation financing
+H1863 1000041 An Act relative to structured settlement payment protections
+H1905 1000041 An Act relative to civil liability for protecting one’s home
+H1966 1000041 An Act concerning equitable allocation of recovery proceeds for subrogation claims
+H5062 1000041 An Act concerning equitable allocation of recovery proceeds for subrogation claims
+H1967 1000041 An Act relative to tort actions for latent diseases
+H4676 1000041 An Act relative to tort actions for latent diseases
+H1971 1000041 An Act to restore the statute of limitations for wrongful death claims
+H1974 1000041 An Act relative to privileged communications in defamation actions
+S1143 1000041 An Act relative to privileged communications in defamation actions
+S3193 1000041 An Act relative to privileged communications in defamation actions
+H2100 1000041 An Act relative to snow removal service liability limitation
+S1370 1000041 An Act relative to snow removal service liability limitation
+H2514 1000041 An Act relative to the definition of disclosure, apology and early offer programs
+H3731 1000041 An Act to enhance pedestrian safety
+H3992 1000041 An Act relative to trials for personal injuries involving a motor vehicle accident
+H4018 1000041 An Act protecting assault survivors
+H4164 1000041 An Act relative to Anti-SLAPP law reforms
+S680 1000041 An Act to provide transparency in third party litigation financing
+S1036 1000041 An Act relative to liability for accidents and collisions with vulnerable road users involving large motor vehicles and trailers
+S1139 1000041 An Act to restore the statute of limitations for deaths due to tobacco use
+S1188 1000041 An Act extending the statute of limitations for certain actions involving international human rights abuses
+S1193 1000041 An Act removing the charitable immunity cap
+S1199 1000041 An Act to add law enforcement councils to the Massachusetts TORT Claims Act
+S1200 1000041 An Act extending the civil statute of limitations for child abuse
+S1218 1000041 An Act relative to protecting innocent sellers
+S1250 1000041 An Act strengthening the commonwealth's Anti-SLAPP law
+S1253 1000041 An Act to protect the free flow of information in Massachusetts
+S1261 1000041 An Act relative to strategic litigation against public participation
+S1269 1000041 An Act relative to the tracking of medical malpractice cases
+S1274 1000041 An Act to strengthen rules governing attorney conduct; penalties for misconduct
+S1426 1000041 An Act relative to damages from defective public ways
+
+# Courts, judges and juries
+H68 5229 Proposal for a legislative amendment to the Constitution relative to changing the mandatory age of retirement for judges
+H1582 5229 An Act relative to service of civil process fees
+S1183 5229 An Act relative to service of civil process fees
+H1583 5229 An Act relative to the deposit of civil process fees
+H1598 5229 An Act relative to transparency in clerk magistrate hearings
+H1603 5229 An Act providing equity within the Judicial Branch
+H5055 5229 An Act providing for equity within the Judicial Branch
+H1604 5229 An Act regarding district court jurisdiction of threats to use deadly weapons, explosives, chemical or biological agents, or other devices or substances capable of causing death, serious bodily injury or substantial property damage
+H1605 5229 An Act relative to juror comprehension
+H1612 5229 An Act relative to independent prepaid legal services plans
+H1619 5229 An Act relative to Trial Court data collection
+H1648 5229 An Act for providing for the training, continuing training, and education of judges, and other legal hearing officers
+H1649 5229 An Act concerning furnishing transcripts of notes and fees
+H4370 5229 An Act concerning furnishing transcripts of notes and fees
+S1168 5229 An Act concerning furnishing transcripts of notes and fees
+H1651 5229 An Act requiring the relocation of the Cambridge District Court
+H5057 5229 An Act requiring the relocation of the Cambridge District Court
+H1673 5229 An Act relative to the efficient management and operation of the registries of probate
+H4328 5229 An Act relative to the efficient management and operation of the registries of probate
+S1044 5229 An Act relative to the efficient management and operation of the registries of probate
+H1678 5229 An Act to ensure all Massachusetts litigants due process of law
+H1727 5229 An Act relative to increasing racial diversity among judges in Massachusetts
+H1735 5229 An Act increasing witness fees
+H1739 5229 An Act relative to the designation of jury clerk in the Haverhill District Court
+S1107 5229 An Act relative to the designation of Jury Clerk in the Haverhill District Court
+H1761 5229 An Act designating the Charlestown division of Boston Municipal Court as the George Lewis Ruffin Courthouse
+H5058 5229 An Act designating the Charlestown division of Boston Municipal Court as the George Lewis Ruffin Courthouse
+H1768 5229 An Act related to indigency
+H4372 5229 An Act related to indigency
+S1037 5229 An Act related to indigency
+H1769 5229 An Act relative to the safety of courthouses and remote court proceedings
+H1778 5229 An Act relative to juror service
+H1803 5229 An Act to improve the election of certain court clerks
+H1806 5229 An Act to expedite the transfer of cases to the permit session of land court
+H1819 5229 An Act relative to judicial compensation
+H1972 5229 An Act relative to judicial compensation
+H1821 5229 An Act relative to jury duty parking fees
+H1842 5229 An Act providing a stipend for first justices and regional administrative justices
+H1844 5229 An Act regulating fees for the registration of attorneys
+H1860 5229 An Act increasing the dispute limit for small claims court
+H1864 5229 An Act relative to district court jurisdiction
+H1876 5229 An Act addressing compensation rates for bar advocates
+H1881 5229 An Act granting Indian tribes access to the Massachusetts courts
+H1884 5229 An Act improving juror compensation
+S1028 5229 An Act improving juror compensation
+H1886 5229 An Act relative to privileged communications
+H1890 5229 An Act relative to equitable court staffing
+H5060 5229 An Act relative to equitable court staffing
+H1891 5229 An Act providing for a study on the trial court department
+H1892 5229 An Act improving access to the Housing Court
+H1903 5229 An Act addressing racial disparity in jury selection
+H1912 5229 An Act relative to the land court permit session
+H1941 5229 An Act relative to housing court jurisdiction
+H5031 5229 An Act relative to housing court jurisdiction
+H1945 5229 An Act establishing a commission to study judicial accountability in the Commonwealth
+H1947 5229 An Act relative to small landlords
+H1970 5229 An Act relative to transfer of actions to the housing court
+H1988 5229 An Act establishing a commission regarding the privacy of sensitive information in legal documents
+H1993 5229 An Act relative to court filing fees
+H2014 5229 An Act designating the Chelsea District Courthouse as The Kevin G. Murphy Judicial Center
+H2016 5229 An Act to designate the courthouse in the Roxbury section of the city of Boston as the Edward O. Gourdin Courthouse
+H5063 5229 An Act to designate the courthouse in the Roxbury section of the city of Boston as the Edward O. Gourdin Courthouse
+H2021 5229 An Act establishing a jury duty exemption for breastfeeding parents
+H2062 5229 An Act relative to Winchendon District Court
+H2279 5229 An Act relative to travel mileage rate fees for sheriffs, deputy sheriffs and constables
+H5116 5229 An Act designating the Dorchester division of the Boston municipal court as the Judge Leslie E. Harris courthouse
+S9 5229 Proposal for a legislative amendment to the Constitution for term renewal process
+S1029 5229 An Act to eliminate the public counsel fee
+S1067 5229 An Act clarifying the jurisdiction of the housing court department
+S1068 5229 An Act providing for equity within the judicial branch
+S1075 5229 An Act relative to Gardner District Court
+S1159 5229 An Act providing for the development of a graduate judicial training school
+S1160 5229 An Act providing for the improvement of required standards of Clerk Magistrates
+S1212 5229 An Act to enhance courthouse security
+S2637 5229 An Act increasing first assistant clerks in Berkshire County

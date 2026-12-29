@@ -71,15 +71,17 @@ describe("the daily job for bills' issues", () => {
         EventId: 9001,
         HearingHost: { CommitteeCode: "J14", GeneralCourtNumber: 194 },
         HearingAgendas: [
-          { DocumentsInAgenda: [{ BillNumber: "H1", Title: "Roofs" }] },
+          { DocumentsInAgenda: [{ BillNumber: "H5000", Title: "Roofs" }] },
           { DocumentsInAgenda: null }
         ]
       }
     })
     mockStore.set("events/session-1", { type: "session", content: {} })
-    file("H1", { hearingIds: ["hearing-9001"] })
-    file("H2", { currentCommittee: { id: "J26" } })
-    file("H3")
+    // Under no hearing's number, and sorted under zoning
+    // (functions/src/shared/sortedBills/194/housing.txt).
+    file("H5000", { hearingIds: ["hearing-9001"] })
+    file("H9002", { currentCommittee: { id: "J26" } })
+    file("H9003")
   })
   afterEach(() => {
     if (original === undefined) delete process.env.BILL_ISSUES
@@ -101,13 +103,16 @@ describe("the daily job for bills' issues", () => {
 
   it("stores each bill's places, and says so of a bill with none", async () => {
     await updateIssues(194)
-    expect(placesOf("H1")).toEqual([{ issue: "schools", part: 9001 }])
-    expect(placesOf("H2")).toEqual([{ issue: "taxes", part: null }])
+    expect(placesOf("H5000")).toEqual([
+      { issue: "housing", part: 5367 },
+      { issue: "schools", part: null }
+    ])
+    expect(placesOf("H9002")).toEqual([{ issue: "taxes", part: null }])
     // Looked at, and under no issue: not the same as not looked at yet.
-    expect(placesOf("H3")).toEqual([])
+    expect(placesOf("H9003")).toEqual([])
     // The rest of the bill is as it was.
-    expect(mockStore.get("generalCourts/194/bills/H1").content.Title).toBe(
-      "An Act about H1"
+    expect(mockStore.get("generalCourts/194/bills/H5000").content.Title).toBe(
+      "An Act about H5000"
     )
     expect(log).toHaveBeenCalledWith(
       "2 of 3 bills of the 194th session are under an issue " +
@@ -129,17 +134,17 @@ describe("the daily job for bills' issues", () => {
     await updateIssues(194)
     expect(await updatePlaces(194)).toMatchObject({ changed: 0 })
 
-    // H2's committee is done with it.
-    file("H2", { issuePlaces: placesOf("H2") })
+    // H9002's committee is done with it.
+    file("H9002", { issuePlaces: placesOf("H9002") })
     expect(await updatePlaces(194, { dryRun: true })).toEqual({
       bills: 3,
       placed: 1,
       withoutPart: 0,
       changed: 1
     })
-    expect(placesOf("H2")).toHaveLength(1)
+    expect(placesOf("H9002")).toHaveLength(1)
     expect(await updatePlaces(194)).toMatchObject({ changed: 1 })
-    expect(placesOf("H2")).toEqual([])
+    expect(placesOf("H9002")).toEqual([])
   })
 
   it("does not take a session the issues have not been read for", async () => {

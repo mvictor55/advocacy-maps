@@ -124,15 +124,16 @@ function Groups({ groups, court }: { groups: MoneyGroup[]; court: number }) {
 
 /**
  * The bills the issues don't hold well (moneyBills.ts): appropriations
- * bills and bond bills, each title with its bill numbers, and the other
- * bills that took in many bills heard at hearings. Each rule is said on
- * the page, with what it misses.
+ * bills and bond bills, each title with its bill numbers, the other bills
+ * that took in many bills heard at hearings, and those found by reading. Each
+ * rule is said on the page, with what it misses.
  */
 export function MoneyBills({
   court,
   appropriations,
   bonds,
-  omnibus
+  omnibus,
+  read
 }: MoneyPageProps) {
   const { t } = useTranslation("issues")
   return (
@@ -186,6 +187,13 @@ export function MoneyBills({
           <Line>{t("money.none")}</Line>
         )}
       </Section>
+      {read.length > 0 && (
+        <Section aria-labelledby="read-title">
+          <SectionTitle id="read-title">{t("money.read.title")}</SectionTitle>
+          <Line>{t("money.read.rule")}</Line>
+          <Groups groups={read} court={court} />
+        </Section>
+      )}
     </PageColumn>
   )
 }

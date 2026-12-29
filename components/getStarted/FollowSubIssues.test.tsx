@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom"
 import { render, screen, waitFor } from "@testing-library/react"
-import FollowSubIssues, { hearingsToOffer } from "./FollowSubIssues"
+import FollowSubIssues from "./FollowSubIssues"
 import type { TourHearing } from "./hearings"
-import { OTHER_PART, sortedBills, subIssuesOf } from "functions/src/shared"
+import { OTHER_PART, subIssuesOf } from "functions/src/shared"
+import { readLists } from "functions/src/shared/sortedBills/lists"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -60,76 +61,11 @@ const hearings = [
   hearing(4, "Condos and manufactured homes", 5)
 ]
 
-describe("hearingsToOffer", () => {
-  it("offers the hearings named for a subject, the fullest first", () => {
-    expect(hearingsToOffer(hearings, null).map(h => h.id)).toEqual([3, 4, 1])
-  })
-
-  it("puts the hearing a person picked first", () => {
-    expect(hearingsToOffer(hearings, 1).map(h => h.id)).toEqual([1, 3, 4])
-  })
-
-  it("offers no more than its limit", () => {
-    expect(hearingsToOffer(hearings, null, 2).map(h => h.id)).toEqual([3, 4])
-  })
-})
-
 describe("FollowSubIssues", () => {
   beforeEach(() => {
     followButton.mockClear()
     followHearing.mockClear()
     listIssueHearings.mockResolvedValue({ own: hearings, also: [] })
-  })
-
-  it("offers the parts of the chosen issue, each with the site's follow button", async () => {
-    render(<FollowSubIssues issue="insurance" court={194} chosen={1} />)
-
-    const zoning = await screen.findByRole("link", { name: "Zoning" })
-    expect(zoning).toHaveAttribute("href", "/issues/194/insurance/1")
-    expect(screen.getAllByRole("button").map(b => b.textContent)).toEqual([
-      "follow hearing-194-1",
-      "follow hearing-194-3",
-      "follow hearing-194-4"
-    ])
-    // "Late Files" names no subject, so it is not offered.
-    expect(screen.queryByText("Late Files")).toBeNull()
-    expect(
-      screen.getByRole("link", { name: /follow\.subIssuesAll/ })
-    ).toHaveAttribute("href", "/issues/194/insurance")
-  })
-
-  it("goes by a hearing's plain name, and gives the committee's title after it", async () => {
-    // 5291's plain name is in functions/src/shared/subIssues.ts.
-    listIssueHearings.mockResolvedValue({
-      own: [hearing(5291, "Late Files", 2)],
-      also: []
-    })
-    render(<FollowSubIssues issue="insurance" court={194} chosen={null} />)
-    expect(
-      await screen.findByRole("link", {
-        name: "Land use, zoning and permitting"
-      })
-    ).toBeInTheDocument()
-    expect(screen.getByText("Late Files")).toBeInTheDocument()
-  })
-
-  it("follows a hearing with the record its own page makes", async () => {
-    render(<FollowSubIssues issue="insurance" court={194} chosen={null} />)
-    await screen.findByRole("link", { name: "Rent and evictions" })
-
-    const first = followButton.mock.calls[0][0] as unknown as {
-      followAction: () => Promise<void>
-    }
-    await first.followAction()
-
-    expect(followHearing).toHaveBeenCalledWith("user-1", {
-      court: 194,
-      issueId: "insurance",
-      hearingId: 3,
-      name: "Rent and evictions",
-      startsAt: hearings[2].startsAt,
-      billIds: hearings[2].billIds
-    })
   })
 
   it("says so when the parts can't be loaded", async () => {
@@ -140,21 +76,13 @@ describe("FollowSubIssues", () => {
     ).toBeInTheDocument()
   })
 
-  it("shows nothing for an issue with no named hearings", async () => {
-    listIssueHearings.mockResolvedValue({
-      own: [hearing(2, "Late Files", 4)],
-      also: []
-    })
-    const { container } = render(
-      <FollowSubIssues issue="insurance" court={194} chosen={null} />
-    )
-    await waitFor(() => expect(container).toBeEmptyDOMElement())
-  })
-
-  it("offers every part of an issue that goes by sub-issues, and never Other", async () => {
-    const sorted = await sortedBills(194, "housing")
-    const rent = sorted.filter(b => b.part === 5474)
-    const other = sorted.filter(b => b.part === OTHER_PART)
+  it("offers every part of an issue, the one picked first, and never Other", async () => {
+    const under = (part: number) =>
+      readLists(194).filter(
+        b => b.place?.issue === "housing" && b.place.part === part
+      )
+    const rent = under(5474)
+    const other = under(OTHER_PART)
     listIssueHearings.mockResolvedValue({
       own: [
         { ...hearing(9, "Late Files", 0), billIds: [rent[0].id, other[0].id] }
@@ -186,5 +114,16 @@ describe("FollowSubIssues", () => {
       subIssueId: 5474
     })
     expect([...ref.billIds].sort()).toEqual(rent.map(b => b.id).sort())
+  })
+  it("does not offer bills that share a kind and no subject", async () => {
+    render(
+      <FollowSubIssues issue="public-employees" court={194} chosen={5163} />
+    )
+    await screen.findAllByRole("listitem")
+    expect(followButton.mock.calls.map(([props]) => props.topicName)).toEqual(
+      subIssuesOf("public-employees")
+        .filter(({ id }) => id !== 5163)
+        .map(({ id }) => `sub-issue-194-${id}`)
+    )
   })
 })

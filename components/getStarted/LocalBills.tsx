@@ -14,8 +14,8 @@ import {
   useYours,
   Yours
 } from "./closeToHome"
-import { BillRecord, billIdsOf, listBills, listIssueHearings } from "./hearings"
-import { IssueKey, issueOf } from "./issues"
+import { BillRecord, listBills } from "./hearings"
+import type { IssueKey } from "./issues"
 import { listIssueBills } from "./parts"
 
 /** How many bills each list shows at first, and adds at a time: they sit
@@ -134,14 +134,8 @@ export function LegislatorBills({
   const ranked = useAsync(async () => {
     if (!seatBills) return null
     if (!issue) return rankSeatBills(currentGeneralCourt, seatBills, topics)
-    const known = await listIssueHearings(issueOf(issue), currentGeneralCourt)
-    const { billIds } = await listIssueBills(issue, currentGeneralCourt, known)
-    return rankSeatBills(
-      currentGeneralCourt,
-      seatBills,
-      [],
-      new Set([...billIds, ...billIdsOf(known.also)])
-    )
+    const { billIds } = await listIssueBills(issue, currentGeneralCourt)
+    return rankSeatBills(currentGeneralCourt, seatBills, [], new Set(billIds))
   }, [seatBills, topics, issue])
   const ids = useMemo(
     () => ranked.result?.slice(0, shown) ?? [],
