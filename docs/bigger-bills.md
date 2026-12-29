@@ -1,5 +1,20 @@
 # Proposals inside bigger bills
 
+**This work is paused (December 2026).** Connecting proposals to budget, bond and
+economic development bills is a separate project that MAPLE will come back to.
+Until then, don't add bills, issues or matches. The pages stay off on the live
+site.
+
+- **Finished:** the comparison, the pages, the review page, the notices, and what
+  the pages say once a bill ends. Two bills are in: the economic development bill,
+  read for housing (21 possible matches), and the supplemental budget for 2025
+  (5).
+- **Open:** no person has confirmed any match, or any pair listed as "looked at,
+  and not matches". So nothing shows outside development, and no notice goes out.
+  The economic development bill had no final text when this was written.
+- **Still to do if that bill ends:** the steps in "The economic development bill"
+  below.
+
 A proposal that never gets its own vote can still become law as a section of a
 budget, a bond bill or an economic development bill. These pages show where that
 may have happened, and what became of it.
@@ -61,8 +76,8 @@ only, and nothing on the site links to it.
    cover those alone.
 
 A "no" stays in the file with `holds: false`, so that the same match isn't
-offered again. A whole match that is a "no" goes in `lookedAt`, with the reason,
-and is listed at the end of the bill on the review page. Neither shows to readers. AI must never fill in this line.
+offered again. A whole match that is a "no" goes in `lookedAt`, with the reason
+and whether a person or AI decided it, and is listed at the end of the bill on the review page. Neither shows to readers. AI must never fill in this line.
 
 ## Adding a bigger bill
 

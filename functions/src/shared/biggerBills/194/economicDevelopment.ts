@@ -823,7 +823,7 @@ export const economicDevelopment194: BiggerBill = {
       proposal: "H4411",
       version: "S3228",
       bigSection: "84",
-      why: "A person read both and said they are not a match. They share one table of payments. H.4411 would put it in chapter 40Y of the General Laws, and section 84 changes chapter 40R."
+      why: "AI compared the two texts and found they are not a match. No person has confirmed it. They share one table of payments. H.4411 would put it in chapter 40Y of the General Laws, and section 84 changes chapter 40R."
     }
   ],
   issues: {
