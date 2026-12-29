@@ -228,6 +228,10 @@ describe("an issue's bills, sorted one by one", () => {
       moved: "/issues/194/taxes/unsorted/H9004"
     })
     ;(getHearing as jest.Mock).mockResolvedValue(null)
+    // One that was sorted under another issue, before somebody moved it.
+    expect(await loadThreadAt(194, "schools", "5349", first)).toEqual({
+      moved: page
+    })
     expect(await loadThreadAt(194, "housing", "5131", "H99999")).toBeNull()
     expect(await loadThreadAt(194, "housing", "nowhere", first)).toBeNull()
   })

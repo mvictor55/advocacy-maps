@@ -276,6 +276,20 @@ async function underItsHearing(
   return there && { moved: there.href }
 }
 
+/** Where a proposal's page is that an address names under an issue without it:
+ * under the issue its bill is sorted into. Bills are sorted by hand and can be
+ * moved to another issue, and a link to where one was still leads to it. */
+async function underItsSubject(
+  court: number,
+  issueId: string,
+  billId: string
+): Promise<{ moved: string } | null> {
+  const home = await homeOf(court, { id: billId, title: "" })
+  if (!home || home === issueId) return null
+  const there = await findProposal(court, home, billId)
+  return there && { moved: there.href }
+}
+
 /**
  * A thread's page by its address: the part of the issue, as the address
  * writes it, and any bill of the thread. A thread has one address
@@ -304,7 +318,11 @@ export async function loadThreadAt(
     return there && { moved: there.href }
   }
   const found = await findProposal(court, issueId, billId)
-  if (!found) return underItsHearing(court, issueId, asked, billId)
+  if (!found)
+    return (
+      (await underItsHearing(court, issueId, asked, billId)) ??
+      underItsSubject(court, issueId, billId)
+    )
   const { href, page: at } = found
   if (!at || threadHref(court, issueId, asked, billId) !== href)
     return { moved: href }
