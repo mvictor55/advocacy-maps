@@ -57,6 +57,14 @@ where that helps. [issue-parts.md](issue-parts.md) says what each part covers.
 - **Government.** Resolutions to Congress and U.S. constitutional amendments: “Messages to Congress and the U.S. Constitution”. State constitution amendments: by subject. State investment in bitcoin, bond terms, treasury: State government, State budget part. Pension investments: Public employees and pensions “Pension fund investments and funding”. Cryptocurrency kiosks and rules: Insurance and banking “Financial fraud and new money services”.
 - **When a proposal joins two different bills** (a few do, by mistake in the public record): go by the first number, mark it doubtful, and write `joins different bills` as the reason.
 
+## A list to check the sorting by
+
+[hearing-review-list.csv](hearing-review-list.csv) is a place for a person to start. A committee usually hears bills on one subject together. So where a hearing had five or more sorted proposals and at least 70% of them are in one part, the list has the ones that are somewhere else. Being on it doesn't mean a proposal is in the wrong place: many hearings had two subjects.
+
+- `yarn hearing-review --court 194 --out docs/hearing-review-list.csv` makes the list again. It keeps what a person wrote in the last three columns.
+- "Rule that put it there" quotes this page. The sorting didn't note which rule settled each bill, so AI matched the rules to the list afterwards (`scripts/hearing-review/rules`). Where it is blank, no rule here names the subject, and the sorter went by what the part covers.
+- Nothing moves because of the list. A move is made by hand in `functions/src/shared/sortedBills`.
+
 ## Found while sorting (these settle what the sorters met)
 
 - One town's or county's staff moved to another retirement group: Public employees and pensions “Bills about one employee or department”, even when the bill edits the general law. Two or more named places: “Early retirement: public safety and courts”.
