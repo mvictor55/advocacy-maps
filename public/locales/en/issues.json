@@ -776,7 +776,9 @@
     "lead_similar": "The {{name}} has something similar to this proposal.",
     "possible": "Possible match. Not checked by a person.",
     "confirmed": "Checked by a person",
-    "as_bill": "As a bill",
+    "as_bill": "As {{bill}}",
+    "carried": "{{bill}} carries this proposal now.",
+    "carried_unread": "MAPLE hasn't compared its terms with those of {{bill}}.",
     "in_house": "In the House version",
     "in_senate": "In the Senate version",
     "in_final": "In the final version",
@@ -826,6 +828,7 @@
     "ai": "The summaries were written by AI from the bills' texts. No person has checked them.",
     "ai_label": "Written by AI",
     "apart": "This isn't part of the official record, and it doesn't change where the proposal stands. MAPLE found it by comparing the words of the two texts and the sections of law they change. It doesn't mean one was taken from the other.",
+    "apart_added": "This isn't part of the official record, and it doesn't change where the proposal stands. The two do much the same in mostly different words, so a person asked for this to be listed. It doesn't mean one was taken from the other.",
     "read_bill": "Read {{bill}}",
     "read_version": "Read the {{branch}} version, {{bill}}",
     "read_final": "Read the final version, {{bill}}",
@@ -860,6 +863,8 @@
       "lead_possible_other": "{{count}} proposals here may be like parts of the {{name}}. Possible matches. Not checked by a person.",
       "sections_one": "{{branch}} section {{list}}",
       "sections_other": "{{branch}} sections {{list}}",
+      "shares": "Shares wording with {{sections}}",
+      "similar": "Similar to {{sections}}",
       "all": "Show all {{count}}"
     },
     "review": {
@@ -879,7 +884,7 @@
       "text_of": "{{bill}}, section {{section}}",
       "text_of_whole": "{{bill}}",
       "texts": "Read both texts",
-      "looked": "Compared and not matched",
+      "looked": "Looked at, and not matches",
       "looked_pair": "{{number}}. {{bill}} and {{branch}} section {{big}}: {{title}}"
     },
     "end_page": {

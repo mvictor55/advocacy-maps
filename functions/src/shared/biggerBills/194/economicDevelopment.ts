@@ -27,8 +27,14 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 1,
       proposal: "H2347",
+      summarizes: "H2347",
       asBill:
         "Would allow apartments by right on land a religious group has owned for at least 3 years: up to 30 homes an acre if 20% are affordable, and up to 50 with more affordable homes. A city or town could exempt them from property tax.",
+      now: {
+        bill: "S3161",
+        differs:
+          "It does not allow the homes to be exempt from property tax. At least 25% of them would be for people with low incomes and at least 50% for people with middle incomes. It would also limit rent increases and start in 2028."
+      },
       inBigger: {
         House:
           "Much the same, but for no more than 4 acres, and not on land used or zoned for a school. A city or town could still exempt the homes from property tax."
@@ -63,6 +69,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 2,
       proposal: "H2298",
+      summarizes: "H2298",
       asBill:
         "Would set one set of rules for site plan review, the look a local board takes at a project's layout and safety: clear written standards, a decision within 90 days, and only a few grounds for saying no.",
       inBigger: {
@@ -136,12 +143,13 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 3,
       proposal: "S2835",
+      summarizes: "S2835",
       asBill:
         "A wide bill to speed up home building. It would set statewide rules for site plan review and time limits for zoning boards, let the state Housing Appeals Committee hear several cases at once, and favor some cities and towns for state grants.",
       inBigger: {
         House: "Only the rules for site plan review.",
         Senate:
-          "The rules for site plan review, the time limits for zoning boards, the change to the appeals committee, and a record of local wetlands rules stricter than the state's. Grants would favor places whose zoning encourages housing. In the bill, they would favor places that meet the state's affordable housing measure."
+          "The rules for site plan review, the time limits for zoning boards, the change to the appeals committee, and a record of local wetlands rules stricter than the state's. Both give a preference in state grants, but with a different test for which places get it: in the bill, meeting the state's affordable housing measure; here, zoning that encourages housing."
       },
       places: [
         {
@@ -178,7 +186,8 @@ export const economicDevelopment194: BiggerBill = {
           passage:
             "in consultation with the deputy commissioner of local services and the secretary of housing and livable communities, shall direct all departments, commissions, offices, boards, divisions, institutions",
           final: null,
-          checked: null
+          checked: null,
+          note: "Both give a preference in state grants, but with a different test for which places get it."
         },
         {
           kind: "shares",
@@ -257,6 +266,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 4,
       proposal: "H1544",
+      summarizes: "H1544",
       asBill:
         "Would let a city or town give tenants the first chance to buy their building when the owner sells. Tenants would have 30 days to make a first offer. People with fewer than 10 rental homes in the city or town would be exempt.",
       inBigger: {
@@ -281,8 +291,14 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 5,
       proposal: "S2002",
+      summarizes: "H3192",
       asBill:
-        "Would let people save for a first home in a special account and take what they put in off their state taxable income: up to $5,000 a year for one person in S.2002 and H.3192, and up to $10,000 in H.3041, for up to 15 years.",
+        "Would let people save for a first home in a special account and take what they put in off their state taxable income: up to $5,000 a year for one person, or $10,000 for a couple, for up to 15 years.",
+      now: {
+        bill: "S2002",
+        differs:
+          "Its terms are the same, but accounts could be opened from 2026, not 2024."
+      },
       inBigger: {
         Senate:
           "The same kind of account with higher limits: up to $25,000 a year for one person, $50,000 for a couple, and $250,000 in all. It adds a second account, for the first costs of renting."
@@ -305,8 +321,13 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 6,
       proposal: "H3040",
+      summarizes: "H3040",
       asBill:
         "Would let a city or town set up a program that pays for repairs to homes, such as roofs, flood protection and saving energy. The owner pays it back through a charge on the property.",
+      now: {
+        bill: "S1969",
+        differs: "Its terms are the same."
+      },
       inBigger: {
         Senate:
           "The same kind of program, in a shorter text. Its list of repairs also names concrete foundations."
@@ -329,11 +350,17 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 7,
       proposal: "S2827",
+      summarizes: "H309",
       asBill:
-        "Would double what the state pays a city or town that sets up a smart growth zoning district, to between $20,000 and $1.2 million, with $6,000 for each new home built there. S.2827 also lets part of the $6,000 be charged to developers.",
+        "Would double what the state pays a city or town that sets up a smart growth zoning district, to between $20,000 and $1.2 million, with $6,000 for each new home built there. After 10 years the payments would go back to what they were.",
+      now: {
+        bill: "S2827",
+        differs:
+          "It has the same payments, but they would not go back after 10 years, and developers could be charged for up to half of the $6,000."
+      },
       inBigger: {
         Senate:
-          "The same payments, nearly word for word as in H.309. It leaves out charging developers for part of them."
+          "The same payments, nearly word for word. They would not go back after 10 years, and developers would not be charged for part of them."
       },
       places: [
         {
@@ -353,11 +380,12 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 8,
       proposal: "S2959",
+      summarizes: "S2959",
       asBill:
-        "Would have people learn fair housing law to get or renew a real estate license, double the suspension for a second act of discrimination within two years to 180 days, and have the licensing board publish complaints and what it did about them.",
+        "Would have people learn fair housing law for 4 hours to get a real estate license and 2 hours to renew it, double the suspension for a second act of discrimination within two years to 180 days, and have the licensing board publish complaints and what it did about them at least once a year.",
       inBigger: {
         House:
-          "The same four changes. Training could be on fair housing or on diversity and inclusion. The board would publish its account at least once a year. H.431 says every three months."
+          "The same four changes. The hours could be on fair housing or on diversity and inclusion."
       },
       places: [
         {
@@ -413,8 +441,9 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 9,
       proposal: "H1572",
+      summarizes: "S2836",
       asBill:
-        "Would allow small apartment buildings wherever homes are allowed, up to 5 homes with public water and sewer and up to 3 without, as redrafted in S.2836. It would also end minimum lot sizes and allow apartments on religious groups' land.",
+        "Would allow small apartment buildings wherever homes are allowed, up to 5 homes with public water and sewer and up to 3 without. It would also end minimum lot sizes and allow apartments on religious groups' land.",
       inBigger: {
         House:
           "Only the part on religious groups' land, for no more than 4 acres and with limits on how many homes an acre.",
@@ -463,6 +492,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 10,
       proposal: "S2833",
+      summarizes: "S2833",
       asBill:
         "Would let a city or town start a five-year trial that gives tenants a chance to buy their building, in zip codes with many renters, many evictions and a high poverty rate. The city or town would report on how it went.",
       inBigger: {
@@ -485,10 +515,43 @@ export const economicDevelopment194: BiggerBill = {
       ]
     },
     {
+      number: 11,
+      proposal: "S981",
+      summarizes: "S981",
+      asBill:
+        "Would have the state housing office train everyone on a city or town board that deals with land use, such as planning and zoning boards. Members would have to finish within 6 months of joining and train again every 4 years, or lose their seat.",
+      inBigger: {
+        House:
+          "Also has the state housing office train planning and zoning board members, and consult the same four planning groups. Members would have to finish within 60 days of joining and train again every 2 years. They would not lose their seat."
+      },
+      places: [
+        {
+          kind: "similar",
+          bill: "S981",
+          section: "",
+          version: "H5576",
+          bigSection: "8",
+          law: null,
+          passage:
+            "Massachusetts Association of Regional Planning Agencies, the",
+          added: true,
+          note: "Both have the state housing office train planning and zoning board members, and consult the same planning groups.",
+          final: null,
+          checked: null
+        }
+      ]
+    },
+    {
       number: 12,
       proposal: "H305",
+      summarizes: "H305",
       asBill:
         "Would make several changes to zoning. One sets rules for site plan review: a simple majority of the planning board decides within 90 days, and only on set grounds can it say no. An approval would last at least 2 years.",
+      now: {
+        bill: "H4757",
+        differs:
+          "It leaves out the rules for site plan review, so nothing in it is like the sections listed here. It keeps the other changes to zoning."
+      },
       inBigger: {
         House:
           "Also a simple majority, 90 days and set grounds for saying no, mostly in other words. An approval would last at least 3 years.",
@@ -525,6 +588,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 13,
       proposal: "S176",
+      summarizes: "S176",
       asBill:
         "Would double what the state pays a city or town that sets up a smart growth zoning district, to between $20,000 and $1.2 million, with $6,000 for each new home built there.",
       inBigger: {
@@ -546,32 +610,9 @@ export const economicDevelopment194: BiggerBill = {
       ]
     },
     {
-      number: 14,
-      proposal: "H4411",
-      asBill:
-        "A wide bill about housing in seasonal communities, such as the Cape and Islands. One section sets out what the state would pay a city or town for a starter home zoning district.",
-      inBigger: {
-        Senate:
-          "Nearly the same table of payments, for smart growth districts too. One payment differs: $740,000, where H.4411 has $700,000."
-      },
-      places: [
-        {
-          kind: "shares",
-          bill: "H4411",
-          section: "12",
-          version: "S3228",
-          bigSection: "84",
-          law: null,
-          passage:
-            "The commonwealth shall pay from the trust fund or other funds from appropriations or other money authorized by the general court a zoning incentive payment, according to the following schedule:\nProjected Units of New Construction % Payment\nUp to 20% $20,000\n21 to 100% $150,000\n101 to 200% $400,000\n201 to 500",
-          final: null,
-          checked: null
-        }
-      ]
-    },
-    {
       number: 15,
       proposal: "S2089",
+      summarizes: "S2089",
       asBill:
         "Would let people save for a first home in a special account and take up to $5,000 a year off their state taxable income, or $10,000 for a couple, for up to 15 years.",
       inBigger: {
@@ -596,6 +637,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 16,
       proposal: "H890",
+      summarizes: "H890",
       asBill:
         "Would create a state fund to help homeowners repair foundations that are crumbling because of pyrite or pyrrhotite, and a working group to recommend what else to do.",
       inBigger: {
@@ -620,6 +662,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 17,
       proposal: "S3091",
+      summarizes: "S3091",
       asBill:
         "Would create a state fund to help homeowners replace crumbling foundations, and a program to run it at the Community Economic Development Assistance Corporation, a state agency.",
       inBigger: {
@@ -644,8 +687,13 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 18,
       proposal: "S642",
+      summarizes: "S642",
       asBill:
         "Would create a state fund to help homeowners with crumbling foundations, paid for in part by home insurers, and set rules for testing concrete and for home inspections.",
+      now: {
+        bill: "H983",
+        differs: "Its terms are the same."
+      },
       inBigger: {
         Senate:
           "The fund, without the payments from insurers. The rules for testing and inspections are not in this section."
@@ -668,8 +716,13 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 19,
       proposal: "H343",
+      summarizes: "H343",
       asBill:
         "Would have people learn about fair housing or diversity and inclusion to get a real estate license, and for at least 2 hours each time they renew it.",
+      now: {
+        bill: "S232",
+        differs: "Its terms are the same."
+      },
       inBigger: {
         House: "The same 2 hours at each renewal, in a reworded paragraph."
       },
@@ -691,6 +744,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 20,
       proposal: "H3910",
+      summarizes: "H3910",
       asBill:
         "Would let the city of Somerville give tenants, their groups or the city a chance to buy a building at the price another buyer has offered.",
       inBigger: {
@@ -715,11 +769,12 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 21,
       proposal: "H5464",
+      summarizes: "H5464",
       asBill:
         "A bill for Boston only. It would allow a fee on property sales above $2 million, and raise the property tax break for older homeowners with low incomes.",
       inBigger: {
         Senate:
-          "Only the tax break, with nearly the same new limits. Any city or town could choose it, for people 65 or older. There is no fee on sales."
+          "Only the property tax break for older homeowners is alike, with nearly the same new limits. Any city or town could choose it. The fee on property sales is not in the economic development bill."
       },
       places: [
         {
@@ -739,6 +794,7 @@ export const economicDevelopment194: BiggerBill = {
     {
       number: 22,
       proposal: "S2762",
+      summarizes: "S2762",
       asBill:
         "Would create a state program that helps build homes to be sold at prices kept affordable for good, in projects of 1 to 25 homes, for buyers with low and moderate incomes.",
       inBigger: {
@@ -763,11 +819,11 @@ export const economicDevelopment194: BiggerBill = {
   ],
   lookedAt: [
     {
-      number: 11,
-      proposal: "S981",
-      version: "H5576",
-      bigSection: "8",
-      why: "Both would have the state train members of planning and zoning boards. They share no run of words long enough to count, and they add to different chapters of the law."
+      number: 14,
+      proposal: "H4411",
+      version: "S3228",
+      bigSection: "84",
+      why: "A person read both and said they are not a match. They share one table of payments. H.4411 would put it in chapter 40Y of the General Laws, and section 84 changes chapter 40R."
     }
   ],
   issues: {

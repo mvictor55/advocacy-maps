@@ -26,6 +26,11 @@ export type MatchPlace = {
   law: string | null
   /** The longest run of words they share, as the bigger bill has it. */
   passage: string
+  /** How the two are alike, or differ, where the passage does not tell. */
+  note?: string
+  /** Whether a person asked for it. The comparison did not find these: they
+   * do much the same in words that are mostly their own. */
+  added?: true
   final: InFinal | null
   /** Null until a person has compared the two. Never filled in by AI. */
   checked: Check | null
@@ -37,9 +42,15 @@ export type BiggerMatch = {
   number: number
   /** Any bill number of the proposal, by which its page finds this. */
   proposal: string
-  /** What it would do as a bill, and in each version of the bigger one.
+  /** The bill of the proposal that `asBill` tells of, one of those the
+   * places compare. */
+  summarizes: string
+  /** What it would do as that bill, and in each version of the bigger one.
    * Written by AI from the two texts. */
   asBill: string
+  /** Where another bill carried the proposal when this was written: how its
+   * terms differ from those told of here. */
+  now?: { bill: string; differs: string }
   inBigger: { House?: string; Senate?: string; final?: string }
   places: MatchPlace[]
 }

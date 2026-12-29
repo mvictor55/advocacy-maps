@@ -28,6 +28,7 @@ export const supplementalBudget2025: BiggerBill = {
     {
       number: 23,
       proposal: "H341",
+      summarizes: "H341",
       asBill:
         "Would let horse racing tracks go on showing and taking bets on races run elsewhere until December 15, 2027. The law allowing it was to end in December 2025.",
       inBigger: {
@@ -55,6 +56,7 @@ export const supplementalBudget2025: BiggerBill = {
     {
       number: 24,
       proposal: "S238",
+      summarizes: "S238",
       asBill:
         "Would let horse racing tracks go on showing and taking bets on races run elsewhere until December 15, 2026. The law allowing it was to end in December 2025.",
       inBigger: {
@@ -82,6 +84,7 @@ export const supplementalBudget2025: BiggerBill = {
     {
       number: 25,
       proposal: "H3418",
+      summarizes: "H3418",
       asBill:
         "Would let the state give Framingham land on Concord Street that it bought for a courthouse, once a new justice center opens.",
       inBigger: {
@@ -109,6 +112,7 @@ export const supplementalBudget2025: BiggerBill = {
     {
       number: 26,
       proposal: "H3957",
+      summarizes: "H3957",
       asBill:
         "Would create a state fund that can only be spent on running the Western Massachusetts Hospital.",
       inBigger: {
@@ -136,6 +140,7 @@ export const supplementalBudget2025: BiggerBill = {
     {
       number: 27,
       proposal: "H4764",
+      summarizes: "H4764",
       asBill:
         "Would hold a company that takes over a brand of alcohol to the duties its earlier owner had toward the wholesalers who sold it.",
       inBigger: {

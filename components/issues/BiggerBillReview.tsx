@@ -9,7 +9,7 @@ import {
 } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
-import { BillLinks, Checked, CheckTag, Columns } from "./BiggerBills"
+import { AsBill, BillLinks, Checked, CheckTag, Columns } from "./BiggerBills"
 import { foldMark } from "./foldMark"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import type { Piece, ReviewPageProps, ReviewPlace } from "./loadBiggerBill"
@@ -101,6 +101,7 @@ function Place({
         })}{" "}
         · {t(`bigger.review.kind.${place.kind}`)}
       </summary>
+      {place.note && <Line>{place.note}</Line>}
       <Columns>
         <div>
           <h4>
@@ -182,10 +183,7 @@ export function BiggerBillReview({ court, bills }: ReviewPageProps) {
                   )}
                 />
                 <Columns>
-                  <div>
-                    <h4>{t("bigger.as_bill")}</h4>
-                    <p>{match.asBill}</p>
-                  </div>
+                  <AsBill match={match} as="h4" />
                   {(["House", "Senate", "final"] as const).map(
                     version =>
                       match.inBigger[version] && (

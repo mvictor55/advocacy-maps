@@ -6,6 +6,7 @@ import {
   endingOf,
   InFinal,
   isConfirmed,
+  MatchKind,
   matchesToShow,
   resultOf
 } from "../../functions/src/shared/biggerBills"
@@ -17,6 +18,7 @@ import { readWithLater } from "./histories"
 import type { IssueConference } from "./types"
 import type { Proposal } from "./proposals"
 import { sessionOver } from "./session"
+import { readHomes } from "./sortedInto"
 
 /**
  * Proposals inside bigger bills: what the pages show of the matches on file
@@ -117,6 +119,24 @@ export async function loadInBigger(
   )
 }
 
+/** The bigger bills a bill's proposal is in, and the issue it is under. */
+export type BillInBigger = { issue: IssueKey; found: InBigger[] }
+
+/** The same for a bill's own page, which has them where its proposal has no
+ * page: one that no committee has heard. */
+export async function loadBillInBigger(
+  court: number,
+  id: string
+): Promise<BillInBigger | null> {
+  if (!flags().biggerBills) return null
+  const listed = BIGGER_BILLS.some(
+    bill =>
+      bill.court === court && shown(bill).some(match => match.proposal === id)
+  )
+  const issue = listed ? (await readHomes(court)).get(id) : undefined
+  return issue ? { issue, found: await loadInBigger(court, issue, [id]) } : null
+}
+
 /** A proposal in a short list, with its sections in the bigger bill. */
 export type ListedMatch = {
   number: number
@@ -124,6 +144,8 @@ export type ListedMatch = {
   /** The proposal's bill numbers. */
   numbers: string[]
   href: string
+  /** How it is like them: "similar" where no section shares wording. */
+  kind: MatchKind
   sections: { branch: "House" | "Senate"; sections: string[] }[]
   confirmed: boolean
   result: InFinal["result"] | null
@@ -150,6 +172,9 @@ const listed = (
   title: proposal.title,
   numbers: proposal.numbers,
   href: proposalHref(court, issue, proposal),
+  kind: match.places.some(({ kind }) => kind === "shares")
+    ? "shares"
+    : "similar",
   sections: versions.flatMap(({ branch, bill }) => {
     const sections = match.places
       .filter(place => place.version === bill)

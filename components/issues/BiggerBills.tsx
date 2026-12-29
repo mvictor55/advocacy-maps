@@ -1,7 +1,10 @@
 import { TFunction, useTranslation } from "next-i18next"
 import { useState } from "react"
 import styled from "styled-components"
-import type { InFinal } from "../../functions/src/shared/biggerBills"
+import type {
+  BiggerMatch,
+  InFinal
+} from "../../functions/src/shared/biggerBills"
 import { DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
@@ -208,6 +211,41 @@ export const pageTitle = (
 export const inSentence = (name: string) =>
   name.replace(/\b[A-Z](?=[a-z])/g, letter => letter.toLowerCase())
 
+/** What a match's proposal would do as one of its bills, by that bill's
+ * number. Where another carries the proposal now, it says so, and how that
+ * one's terms differ. */
+export function AsBill({
+  match: { summarizes, asBill, now },
+  carrier = now?.bill,
+  as: Heading = "h3"
+}: {
+  match: Pick<BiggerMatch, "summarizes" | "asBill" | "now">
+  /** The bill that carries the proposal now; for a page that has not read
+   * its record, the one that did when the summary was written. */
+  carrier?: string
+  as?: "h3" | "h4"
+}) {
+  const { t } = useTranslation("issues")
+  return (
+    <div>
+      <Heading>
+        {t("bigger.as_bill", { bill: formatBillId(summarizes) })}
+      </Heading>
+      <p>{asBill}</p>
+      {carrier && carrier !== summarizes && (
+        <p>
+          <strong>
+            {t("bigger.carried", { bill: formatBillId(carrier) })}
+          </strong>{" "}
+          {now?.bill === carrier
+            ? now.differs
+            : t("bigger.carried_unread", { bill: formatBillId(summarizes) })}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /**
  * "Also in a bigger bill", on a proposal's page: which sections of each
  * version are like it, what it would do as a bill beside what they would, the
@@ -217,17 +255,21 @@ export const inSentence = (name: string) =>
 export function InBiggerBill({
   found: { bill, match, href, whole },
   issueId,
+  carrier,
   id = "bigger"
 }: {
   found: InBigger
   issueId: string
+  /** The bill that carries the proposal now. */
+  carrier: string
   /** What the page's menu calls it; a second one on a page has its own. */
   id?: string
 }) {
   const { t } = useTranslation("issues")
   const { name, court, versions } = bill
   const shares = match.places.some(place => place.kind === "shares")
-  const bills = [...new Set(match.places.map(place => place.bill))]
+  const added = match.places.every(place => place.added)
+  const bills = [...new Set([...match.places.map(p => p.bill), carrier])]
   return (
     <Section id={id} aria-labelledby={`${id}-title`}>
       <SectionTitle id={`${id}-title`}>{t("bigger.title")}</SectionTitle>
@@ -237,10 +279,7 @@ export function InBiggerBill({
         {endingWords(t, bill, "proposal", match.result)}
       </Line>
       <Columns>
-        <div>
-          <h3>{t("bigger.as_bill")}</h3>
-          <p>{match.asBill}</p>
-        </div>
+        <AsBill match={match} carrier={carrier} />
         {versions.map(({ branch }) => (
           <div key={branch}>
             <h3>{t(`bigger.in_${branch.toLowerCase()}`)}</h3>
@@ -270,7 +309,7 @@ export function InBiggerBill({
                 section: place.section,
                 bill: formatBillId(place.bill)
               })}{" "}
-              {place.law && lawWords(t, place.law)}{" "}
+              {place.law && lawWords(t, place.law)} {place.note}{" "}
               {place.final &&
                 t(`bigger.final.${place.final.result}`, {
                   section: place.final.section
@@ -297,7 +336,7 @@ export function InBiggerBill({
           </DottedInternal>
         </Links>
       )}
-      <Method>{t("bigger.apart")}</Method>
+      <Method>{t(added ? "bigger.apart_added" : "bigger.apart")}</Method>
     </Section>
   )
 }
@@ -337,16 +376,18 @@ const Show = styled.button`
   border: 0;
 `
 
-const sectionsIn = (t: TFunction, { sections }: ListedMatch) =>
-  sections
-    .map(({ branch, sections }) =>
-      t("bigger.list.sections", {
-        count: sections.length,
-        branch: t(`bigger.chamber.${branch}`),
-        list: sections.join(", ")
-      })
-    )
-    .join(" · ")
+const sectionsIn = (t: TFunction, { kind, sections }: ListedMatch) =>
+  t(`bigger.list.${kind}`, {
+    sections: sections
+      .map(({ branch, sections }) =>
+        t("bigger.list.sections", {
+          count: sections.length,
+          branch: t(`bigger.chamber.${branch}`),
+          list: sections.join(", ")
+        })
+      )
+      .join(", ")
+  })
 
 /** Proposals by name, each with its sections in a bigger bill. */
 export function MatchRows({

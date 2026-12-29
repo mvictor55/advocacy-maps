@@ -866,6 +866,7 @@ export function ThreadPage({
               id={i > 0 ? `bigger-${i + 1}` : undefined}
               found={found}
               issueId={issue.id}
+              carrier={thread.carriedBy.id}
             />
           ))}
           <Votes votes={votes} reports={reports} />

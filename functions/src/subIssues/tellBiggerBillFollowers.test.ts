@@ -128,7 +128,16 @@ const bigger = (
     ],
     final: null,
     compared: null,
-    matches: [{ number: 1, proposal: "H1", asBill: "", inBigger: {}, places }],
+    matches: [
+      {
+        number: 1,
+        proposal: "H1",
+        summarizes: "H1",
+        asBill: "",
+        inBigger: {},
+        places
+      }
+    ],
     lookedAt: [],
     issues: {},
     ...more
@@ -166,6 +175,19 @@ describe("telling followers of a proposal in a bigger bill", () => {
         day("2026-12-31")
       )
     expect(feed("u1")).toEqual([])
+  })
+
+  it("sends nothing of one that is only similar, though confirmed", async () => {
+    const similar = place({ kind: "similar" })
+    await tellBiggerBillFollowers(bigger([similar]), day("2026-12-31"))
+    expect(feed("u1")).toEqual([])
+    // Beside a section that shares wording, that one alone is told of.
+    await tellBiggerBillFollowers(
+      bigger([place(), place({ kind: "similar", version: "S200" })]),
+      day("2026-12-31")
+    )
+    expect(feed("u1")).toHaveLength(1)
+    expect(feed("u1")[0]).toMatchObject({ bills: [{ id: "H100" }] })
   })
 
   it("says nothing of what is on file today", async () => {

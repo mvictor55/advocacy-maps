@@ -23,10 +23,21 @@ describe("the matches on file", () => {
       for (const match of matches) {
         expect(match.places.length).toBeGreaterThan(0)
         expect(match.asBill).toBeTruthy()
+        // It is told of as a bill that was compared, and another that carries
+        // it is another.
+        expect(match.places.map(p => p.bill)).toContain(match.summarizes)
+        if (match.now) {
+          expect(match.now.differs).toBeTruthy()
+          expect(match.now.bill).not.toBe(match.summarizes)
+        }
         for (const place of match.places) {
           const version = versionOf(place.version)!
           expect(match.inBigger[version.branch]).toBeTruthy()
-          expect(place.passage.split(/\s+/).length).toBeGreaterThanOrEqual(9)
+          if (place.added) {
+            expect(place.kind).toBe("similar")
+            expect(place.note).toBeTruthy()
+          } else
+            expect(place.passage.split(/\s+/).length).toBeGreaterThanOrEqual(9)
           // Compared with the final text wherever there is one.
           expect(place.final?.bill ?? null).toBe(bill.final)
         }
@@ -61,7 +72,7 @@ describe("the matches on file", () => {
   })
 
   it("never calls a proposal an idea, or says where wording came from", () => {
-    expect(JSON.stringify(BIGGER_BILLS.map(b => [b.issues, b.lookedAt, b.matches.map(m => [m.asBill, m.inBigger])]))) // prettier-ignore
+    expect(JSON.stringify(BIGGER_BILLS.map(b => [b.issues, b.lookedAt, b.matches.map(m => [m.asBill, m.now, m.inBigger, m.places.map(p => p.note)])]))) // prettier-ignore
       .not.toMatch(/\bideas?\b|\b(?:came|taken|copied) from\b/i)
   })
 })
@@ -91,6 +102,7 @@ describe("which matches readers see", () => {
       {
         number: 1,
         proposal: "H1",
+        summarizes: "H1",
         asBill: "Would do it.",
         inBigger: { House: "The same.", Senate: "Less." },
         places: [
@@ -101,6 +113,7 @@ describe("which matches readers see", () => {
       {
         number: 2,
         proposal: "H2",
+        summarizes: "H2",
         asBill: "Would do that.",
         inBigger: { House: "The same." },
         places: [place({ checked: no })]

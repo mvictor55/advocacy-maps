@@ -73,7 +73,11 @@ export function checkBill(
           lawsOf(small[0].places).map(place => laws[place])
         )
       )
-      if (!pair) problems.push(`${at}: too little in common`)
+      if (place.added) {
+        // A person asked for it, so what is alike is in the note.
+        if (place.kind !== "similar" || !place.note)
+          problems.push(`${at}: added by a person, so similar, with a note`)
+      } else if (!pair) problems.push(`${at}: too little in common`)
       else if (pair.kind !== place.kind || pair.law !== place.law)
         problems.push(`${at}: should be ${pair.kind}, law ${pair.law}`)
       else if (pair.passage !== place.passage)

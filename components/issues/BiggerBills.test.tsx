@@ -3,7 +3,12 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { MatchPlace } from "../../functions/src/shared/biggerBills"
 import words from "../../public/locales/en/issues.json"
 import { BiggerBillPage } from "./BiggerBillPage"
-import type { BiggerBillNow, BiggerList, ListedMatch } from "./biggerBills"
+import type {
+  BiggerBillNow,
+  BiggerList,
+  ListedMatch,
+  MatchNow
+} from "./biggerBills"
 import { endingWords, InBiggerBill, InBiggerBills } from "./BiggerBills"
 
 /** The site's own words, so that a test reads what a reader does. */
@@ -59,10 +64,15 @@ const place: MatchPlace = {
 const t = say as unknown as Parameters<typeof endingWords>[0]
 
 describe("Also in a bigger bill", () => {
-  const show = (confirmed: boolean) =>
+  const show = (
+    confirmed: boolean,
+    carrier = "H2347",
+    more: Partial<MatchNow> = {}
+  ) =>
     render(
       <InBiggerBill
         issueId="housing"
+        carrier={carrier}
         found={{
           bill,
           href: "/issues/194/housing/bigger-bills/economic-development",
@@ -70,11 +80,13 @@ describe("Also in a bigger bill", () => {
           match: {
             number: 1,
             proposal: "H2347",
+            summarizes: "H2347",
             asBill: "Would allow apartments.",
             inBigger: { House: "Much the same." },
             places: [place],
             confirmed,
-            result: null
+            result: null,
+            ...more
           }
         }}
       />
@@ -106,6 +118,43 @@ describe("Also in a bigger bill", () => {
     expect(screen.getByText("Checked by a person")).toBeVisible()
     expect(screen.queryByText(/Possible match/)).toBeNull()
   })
+
+  it("names the bill it tells of", () => {
+    show(false)
+    expect(screen.getByRole("heading", { name: "As H.2347" })).toBeVisible()
+    expect(screen.queryByText(/carries this proposal now/)).toBeNull()
+  })
+
+  it("says where another carries the proposal, and how its terms differ", () => {
+    const now = { bill: "S3161", differs: "It allows no exemption." }
+    show(false, "S3161", { now })
+    expect(screen.getByText("S.3161 carries this proposal now.")).toBeVisible()
+    expect(screen.getByText(/It allows no exemption/)).toBeVisible()
+  })
+
+  it("claims nothing of the terms of one that was not compared", () => {
+    const now = { bill: "S3161", differs: "It allows no exemption." }
+    show(false, "H5700", { now })
+    expect(screen.getByText("H.5700 carries this proposal now.")).toBeVisible()
+    expect(screen.queryByText(/It allows no exemption/)).toBeNull()
+    expect(screen.getByText(/hasn't compared its terms with those of H\.2347/)).toBeVisible() // prettier-ignore
+  })
+
+  it("says of one a person asked for what is alike, and that it is similar", () => {
+    const added: MatchPlace = {
+      ...place,
+      kind: "similar",
+      section: "",
+      added: true,
+      note: "Both have the state train members."
+    }
+    show(true, "H2347", { places: [added] })
+    expect(
+      screen.getByText(/section 42\. Similar to H\.2347\./)
+    ).toHaveTextContent("Both have the state train members.")
+    expect(screen.getByText(/a person asked for this to be listed/)).toBeInTheDocument() // prettier-ignore
+    expect(screen.queryByText(/comparing the words/)).toBeNull()
+  })
 })
 
 const listed = (number: number): ListedMatch => ({
@@ -113,6 +162,7 @@ const listed = (number: number): ListedMatch => ({
   title: `An Act on homes ${number}`,
   numbers: [`H${number}`],
   href: `/issues/194/housing/1/H${number}`,
+  kind: number === 1 ? "shares" : "similar",
   sections: [{ branch: "House", sections: ["42", "62"] }],
   confirmed: false,
   result: null
@@ -132,7 +182,8 @@ describe("the short list on an issue", () => {
     render(<InBiggerBills court={194} issueKey="housing" lists={[list(6)]} />)
     expect(screen.getByText(/6 proposals here may be like parts/)).toBeVisible()
     expect(screen.getAllByRole("listitem")).toHaveLength(4)
-    expect(screen.getAllByText("H.1 · House sections 42, 62")).toHaveLength(1)
+    expect(screen.getAllByText("H.1 · Shares wording with House sections 42, 62")).toHaveLength(1) // prettier-ignore
+    expect(screen.getByText("H.2 · Similar to House sections 42, 62")).toBeVisible() // prettier-ignore
     fireEvent.click(screen.getByRole("button", { name: "Show all 6" }))
     expect(screen.getAllByRole("listitem")).toHaveLength(6)
   })

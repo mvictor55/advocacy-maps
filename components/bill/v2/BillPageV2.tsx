@@ -6,6 +6,8 @@ import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
+import { InBiggerBill } from "components/issues/BiggerBills"
+import type { BillInBigger } from "components/issues/biggerBills"
 import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
 import { keepsTopicTags } from "components/issues/threadOfBill"
 import { stageWords } from "components/bill/statusWords"
@@ -123,10 +125,13 @@ function truncate(text: string, max: number): string {
  */
 export function BillPageV2({
   bill,
-  conference
+  conference,
+  bigger
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
+  /** The bigger bills it may be in part of (issues/biggerBills.ts). */
+  bigger?: BillInBigger | null
 }) {
   const flags = useFlags()
   return (
@@ -135,17 +140,19 @@ export function BillPageV2({
       court={bill.court}
       billId={bill.id}
     >
-      <BillPageBody bill={bill} conference={conference} />
+      <BillPageBody bill={bill} conference={conference} bigger={bigger} />
     </BillLobbyingProvider>
   )
 }
 
 function BillPageBody({
   bill,
-  conference
+  conference,
+  bigger
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
+  bigger?: BillInBigger | null
 }) {
   const { t } = useTranslation(["common", "billPage"])
   const flags = useFlags()
@@ -252,15 +259,29 @@ function BillPageBody({
 
   const sections: Record<TabKey, ReactNode> = {
     overview: (
-      <OverviewTab
-        bill={bill}
-        draft={draft}
-        hearings={hearings}
-        heardAs={heardAs}
-        topics={topics}
-        filed={filed}
-        counts={counts}
-      />
+      <>
+        <OverviewTab
+          bill={bill}
+          draft={draft}
+          hearings={hearings}
+          heardAs={heardAs}
+          topics={topics}
+          filed={filed}
+          counts={counts}
+        />
+        {/* A proposal's own page has this where it has one. */}
+        {read &&
+          !thread &&
+          bigger?.found.map((found, i) => (
+            <InBiggerBill
+              key={found.bill.key}
+              id={i > 0 ? `bigger-${i + 1}` : undefined}
+              found={found}
+              issueId={bigger.issue}
+              carrier={bill.id}
+            />
+          ))}
+      </>
     ),
     testimony: (
       <TestimonyTab bill={bill} draft={draft} filed={filed} counts={counts} />

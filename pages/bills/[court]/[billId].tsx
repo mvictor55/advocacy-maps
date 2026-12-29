@@ -5,6 +5,8 @@ import { BallotRecordProvider } from "components/bill/v2/ballotRecord"
 import { dbService } from "components/db/api"
 import { getBallotRecord } from "components/db/ballotRecords"
 import { flags, useFlags } from "components/featureFlags"
+import type { BillInBigger } from "components/issues/biggerBills"
+import { loadBillInBigger } from "components/issues/biggerBills"
 import { BallotRecord, isInitiativePetition } from "functions/src/shared"
 import { GetServerSideProps } from "next"
 import { z } from "zod"
@@ -20,6 +22,7 @@ const Query = z.object({ court: z.coerce.number(), billId: z.string({}) })
 export default createPage<{
   bill: Bill
   conference: ConferenceSummary | null
+  bigger: BillInBigger | null
   ballot: BallotRecord | null
 }>({
   titleI18nKey: "titles.bill",
@@ -33,14 +36,14 @@ export default createPage<{
       description: t("head.bill_description", names)
     }
   },
-  Page: ({ bill, conference, ballot }) => {
+  Page: ({ bill, conference, bigger, ballot }) => {
     const { billPageV2 } = useFlags()
     return (
       <>
         <usePublishService.Provider />
         {billPageV2 ? (
           <BallotRecordProvider value={ballot}>
-            <BillPageV2 bill={bill} conference={conference} />
+            <BillPageV2 bill={bill} conference={conference} bigger={bigger} />
           </BallotRecordProvider>
         ) : (
           <BillDetails bill={bill} conference={conference} />
@@ -60,13 +63,16 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
 
   const query = Query.safeParse(ctx.query)
   if (!query.success) return { notFound: true }
-  const [bill, conference, translations] = await Promise.all([
+  const [bill, conference, bigger, translations] = await Promise.all([
     dbService().getBill(query.data),
     flags().conferences
       ? // The banner is secondary: a failed lookup must not fail the bill page.
         loadConferenceForBill(query.data.court, query.data.billId).catch(
           () => null
         )
+      : null,
+    flags().issuePages
+      ? loadBillInBigger(query.data.court, query.data.billId).catch(() => null)
       : null,
     serverSideTranslations(locale, [
       "auth",
@@ -94,6 +100,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
     props: {
       bill: JSON.parse(JSON.stringify(bill)),
       conference,
+      bigger,
       ballot,
       ...translations
     }

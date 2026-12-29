@@ -33,7 +33,9 @@ const daysSince = (day: string, today: string) =>
  * What the followers of a bigger bill's proposals are owed today, which is a
  * day in Massachusetts, "2027-01-08".
  *
- * - Only of matches a person has confirmed.
+ * - Only of matches a person has confirmed, and only of places that share
+ *   wording. One that is only similar can be on a page, labeled so, and no
+ *   notice is ever sent of it.
  * - That it is confirmed, while the bill is undecided; and how the bill ended,
  *   once it has. A match confirmed after that has the second alone.
  * - Of a bill that became law, once its final text has been compared: before
@@ -45,7 +47,12 @@ export function biggerNotices(
   today: string
 ): BiggerNotice[] {
   const { court, key, name, versions, final, compared } = bill
-  return matchesToShow(bill, false).flatMap(match => {
+  return matchesToShow(bill, false).flatMap(shown => {
+    const match = {
+      ...shown,
+      places: shown.places.filter(({ kind }) => kind === "shares")
+    }
+    if (match.places.length === 0) return []
     const confirmedOn = match.places
       .flatMap(({ checked }) => checked?.on ?? [])
       .sort()
