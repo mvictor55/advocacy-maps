@@ -276,7 +276,9 @@ export function EmailReview({
         )
       ) : (
         <div className="d-flex flex-column gap-3">
-          <p className="mb-0">{t("emails.intro")}</p>
+          {kinds.some(kind => plan[kind].ready) && (
+            <p className="mb-0">{t("emails.intro")}</p>
+          )}
           {kinds.includes("legislators") && (
             <Legislators emails={emails} disabled={disabled} />
           )}

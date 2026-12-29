@@ -3,7 +3,7 @@ import * as logger from "firebase-functions/logger"
 import { DateTime } from "luxon"
 import { uniq } from "lodash"
 import { buildLetterEmail } from "../conferenceLetters/letters"
-import { testimonyEmailsEnabled } from "../environment"
+import { isProduction, testimonyEmailsEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import { queueLegislatorEmail } from "../legislatorMail/queue"
 import { timeZone } from "../malegislature"
@@ -128,14 +128,17 @@ async function nextHearings(emails: Saved[], now: number) {
  * and stopped halfway leaves it queued under the same id, which a second try
  * finds and marks. */
 async function send(e: Saved, now: number) {
+  const email = buildLetterEmail({
+    letter: e.letter,
+    author: e.author,
+    fromAddress: process.env.LETTER_FROM ?? DEFAULT_FROM
+  })
   const outcome = await queueLegislatorEmail(
     e.id,
     e.addresses,
-    buildLetterEmail({
-      letter: e.letter,
-      author: e.author,
-      fromAddress: process.env.LETTER_FROM ?? DEFAULT_FROM
-    }),
+    // Outside production nobody but the test address gets one, the author's
+    // copy included.
+    isProduction() ? email : { ...email, cc: [] },
     {
       kind: "testimony",
       to: e.kind === "legislators" ? "legislators" : "committee",

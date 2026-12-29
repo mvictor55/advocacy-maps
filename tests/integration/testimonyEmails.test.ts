@@ -173,12 +173,10 @@ describe("approved testimony emails", () => {
       await mail(p, "legislators"),
       await mail(p, "committee")
     ]
+    // Not the author's copy either, outside production.
     for (const sent of [toOffices, toCommittee])
-      expect(sent).toMatchObject({
-        to: [TEST_RECIPIENT],
-        cc: [own],
-        replyTo: own
-      })
+      expect(sent).toMatchObject({ to: [TEST_RECIPIENT], cc: [], replyTo: own })
+    expect((await status(p, "committee"))!.letter.cc).toBe(own)
     expect(toOffices!.message.subject).toContain(
       `would have gone to: ${rep}@example.gov, ${sen}@example.gov —`
     )
@@ -397,15 +395,17 @@ describe("co-signs", () => {
 })
 
 describe("many emails to one office", () => {
-  const flood = async (billId: string, n: number) => {
-    const all: Posted[] = []
-    for (let i = 0; i < n; i++) {
-      const p = await publish(billId, {}, id(), { representativeId: rep })
-      await approve(p, ["legislators"], NOW + i)
-      all.push(p)
-    }
-    return all
-  }
+  /** `n` people's emails, approved a millisecond apart. */
+  const flood = (billId: string, n: number) =>
+    Promise.all(
+      Array.from({ length: n }, async (_, i) => {
+        const p = await publish(billId, {}, id(), { representativeId: rep })
+        await approve(p, ["legislators"], NOW + i)
+        return p
+      })
+    )
+  // They write a hundred documents and more, slow on a busy machine.
+  jest.setTimeout(30_000)
 
   it("are spread out, oldest first, when no hearing is near", async () => {
     const { billId } = await bill()
