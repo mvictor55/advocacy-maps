@@ -762,6 +762,10 @@ It is on in development so the emails and the job can be tried before launch.
 Development digests have "DEV:" in their subject and go to development
 accounts only.
 
+Notices about proposals inside bigger bills have a second setting,
+`BIGGER_BILLS`, which works only where this one is on too
+([bigger-bills.md](bigger-bills.md)).
+
 **To turn it on at launch:** change `ISSUE_UPDATES=off` to `ISSUE_UPDATES=on`
 in `functions/.env.digital-testimony-prod`, and merge that. It takes effect
 with the next production release, which deploys the functions with that file.
