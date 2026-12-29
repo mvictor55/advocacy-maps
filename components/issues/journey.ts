@@ -53,8 +53,9 @@ export type JourneyStep = {
   bills: string[]
   /** The chamber that acted, where the record names one of the two. */
   branch: "House" | "Senate" | null
-  /** The line as recorded; null for the hearing, which is the page's own. */
-  action: string | null
+  /** The lines as recorded, most often one; none for the hearing, which is
+   * the page's own. */
+  actions: string[]
   /** The roll call the line cites, as it gives the tally. */
   tally: { yeas: number; nays: number } | null
   /** For a move: the other bills its line names. For a step to study: the
@@ -111,16 +112,27 @@ const pair = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
  * `hearing` is the hearing the thread is
  * from, the day it was held and the bills it heard.
  *
- * Bills that took the same action on the same day share a step. A move is
- * told once: where two bills' records both tell it ("see S3116" on one,
- * "new draft for S867" on the other), the later line adds nothing and is
- * left out.
+ * Each step is told once, however many lines record it:
+ *
+ * - Bills that took the same action on the same day share a step.
+ * - A move that two bills' records both tell ("see S3116" on one, "new draft
+ *   for S867" on the other) is the first line's; the later adds nothing.
+ * - A committee's report is often two lines of a bill's record, "Reported from
+ *   the committee on ..." and "Bill reported favorably by committee and
+ *   referred to ...", on one day or a few days apart.
+ * - A bill sent to study has a line with no date, "will accompany a study
+ *   order", and then a dated one with the order. The date is the step's.
+ *
+ * A step made of several lines keeps them all, for the Legislature's words.
  */
 export function journeyOf(
   bills: { id: string; history: DatedAction[]; petition?: boolean }[],
   hearing: { date: string | null; heard: string[] }
 ): JourneyStep[] {
-  type Found = JourneyStep & { order: number }
+  type Found = Omit<JourneyStep, "actions"> & {
+    action: string | null
+    order: number
+  }
   const found: Found[] = []
   if (hearing.heard.length > 0)
     found.push({
@@ -178,17 +190,54 @@ export function journeyOf(
   )
 
   const steps: JourneyStep[] = []
-  for (const { order: _, ...step } of found) {
-    const same = steps.find(
-      s =>
-        s.date === step.date &&
-        s.kind === step.kind &&
-        s.action === step.action &&
-        s.branch === step.branch
-    )
-    if (same && step.action !== null) {
-      if (!same.bills.includes(step.bills[0])) same.bills.push(step.bills[0])
-    } else steps.push(step)
+  for (const { order: _, action, ...step } of found) {
+    const same = steps.find(s => action !== null && isSame(s, step, action))
+    if (!same) {
+      steps.push({ ...step, actions: action === null ? [] : [action] })
+      continue
+    }
+    if (!same.bills.includes(step.bills[0])) same.bills.push(step.bills[0])
+    if (!same.actions.includes(action!)) same.actions.push(action!)
+    same.tally ??= step.tally
+    same.names.push(...step.names.filter(name => !same.names.includes(name)))
   }
   return steps
+}
+
+/** The first line of a committee's report, and the one that says where the
+ * bill went, which can be entered some days later. */
+const REPORT_BEGINS = /^reported from the committee on/i
+const REPORT_GOES_ON = /^bill reported favorably by committee/i
+const DAYS_TO_GO_ON = 5
+
+const daysBetween = (a: string, b: string) =>
+  (Date.parse(b) - Date.parse(a)) / 86_400_000
+
+/** Whether a line records a step already found. The lines come by day, those
+ * without one last. */
+function isSame(
+  step: JourneyStep,
+  line: Omit<JourneyStep, "actions">,
+  action: string
+): boolean {
+  if (step.kind !== line.kind || step.branch !== line.branch) return false
+  if (line.date === step.date && step.actions.includes(action)) return true
+  if (!step.bills.includes(line.bills[0])) return false
+  switch (line.kind) {
+    case "moved":
+      return false
+    case "study":
+      return line.date === null || line.date === step.date
+    case "reported":
+      return (
+        line.date === step.date ||
+        (step.date !== null &&
+          line.date !== null &&
+          daysBetween(step.date, line.date) <= DAYS_TO_GO_ON &&
+          step.actions.every(said => REPORT_BEGINS.test(said)) &&
+          REPORT_GOES_ON.test(action))
+      )
+    default:
+      return line.date === step.date
+  }
 }

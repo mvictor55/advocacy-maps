@@ -98,20 +98,22 @@ describe("journeyOf, on the primary care thread", () => {
     const [senate, house] = steps.filter(s => s.kind === "passed")
     expect(senate).toMatchObject({
       branch: "Senate",
-      action: "Passed to be engrossed -see Roll Call #197 (Yeas 35 to Nays 4)",
+      actions: [
+        "Passed to be engrossed -see Roll Call #197 (Yeas 35 to Nays 4)"
+      ],
       tally: { yeas: 35, nays: 4 }
     })
     expect(house).toMatchObject({
       branch: "House",
       tally: { yeas: 158, nays: 0 }
     })
-    expect(steps[0]).toMatchObject({ action: null, tally: null, branch: null })
+    expect(steps[0]).toMatchObject({ actions: [], tally: null, branch: null })
     expect(steps[2].names).toEqual(["S3116"])
     expect(steps[1].names).toEqual([])
   })
 
   it("tells a move once, though both bills' records have it", () => {
-    const moves = steps.filter(s => s.kind === "moved").map(s => s.action)
+    const moves = steps.filter(s => s.kind === "moved").flatMap(s => s.actions)
     expect(moves).toEqual([
       "Committee recommended ought to pass with an amendment, substituting a new draft, see S3116",
       "Reprinted, as amended, see S3141",
@@ -157,7 +159,7 @@ describe("journeyOf", () => {
         kind: "moved",
         bills: ["H1", "H2"],
         branch: "House",
-        action: "Accompanied a new draft, see H9",
+        actions: ["Accompanied a new draft, see H9"],
         tally: null,
         names: ["H9"]
       }
@@ -180,12 +182,66 @@ describe("journeyOf", () => {
       ],
       { date: "2025-02-01T10:00:00", heard: ["H1"] }
     )
-    expect(steps.map(s => [s.date, s.kind, s.action])).toEqual([
-      ["2025-02-01", "hearing", null],
+    expect(steps.map(s => [s.date, s.kind, s.actions[0]])).toEqual([
+      ["2025-02-01", "hearing", undefined],
       ["2025-03-01", "reported", "Bill reported favorably by committee"],
       [null, "study", "Accompanied a study order, see H50"]
     ])
     // A step to study names its order.
     expect(steps[2].names).toEqual(["H50"])
+  })
+
+  const steps = (...history: ReturnType<typeof line>[]) =>
+    journeyOf([{ id: "H1", history }], { date: null, heard: [] }).map(s => [
+      s.date,
+      s.kind,
+      s.actions.length
+    ])
+
+  it("tells a committee's report once, though two lines record it", () => {
+    const from = "Reported from the committee on Housing"
+    const on =
+      "Bill reported favorably by committee and referred to the committee on Senate Ways and Means"
+    const days = (a: string, b: string) =>
+      steps(line(`${a}T09:07:49`, from), line(`${b}T11:24:23`, on))
+    expect(days("2026-07-13", "2026-07-13")).toEqual([
+      ["2026-07-13", "reported", 2]
+    ])
+    expect(days("2025-06-20", "2025-06-23")).toEqual([
+      ["2025-06-20", "reported", 2]
+    ])
+    // Long after, it is another committee's.
+    expect(days("2025-06-20", "2025-09-23")).toHaveLength(2)
+    // And so is one that comes after the bill was sent on.
+    expect(
+      steps(
+        line("2025-10-16T00:00:00", on),
+        line("2025-10-20T00:00:00", "Committee recommended ought to pass")
+      )
+    ).toHaveLength(2)
+  })
+
+  it("tells of a study once, by the day the record gives", () => {
+    const none = line(
+      null,
+      "Reported by committee to Clerk’s Office for processing, will accompany a study order"
+    )
+    expect(
+      steps(
+        none,
+        line("2026-04-13T16:27:55", "Accompanied a study order, see H5352")
+      )
+    ).toEqual([["2026-04-13", "study", 2]])
+    // With no order yet, the line without a date is all there is.
+    expect(steps(none)).toEqual([[null, "study", 1]])
+  })
+
+  it("keeps apart what the two chambers did on one day", () => {
+    expect(
+      steps(
+        line("2026-07-31T00:00:00", "Passed to be engrossed", "House"),
+        line("2026-07-31T00:00:00", "Passed to be engrossed", "Senate")
+      )
+    ).toHaveLength(2)
   })
 })

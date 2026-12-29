@@ -355,15 +355,16 @@ function Step({
               ` ${t("thread.step.with", { bills: billList(step.names) })}`
             ))}
         </Refs>
-        {step.action ? (
-          worded && (
-            <Words>
+        {step.actions.length > 0 ? (
+          worded &&
+          step.actions.map((action, line) => (
+            <Words key={line}>
               “
-              {splitTerms(step.action, seen).map((part, i) =>
+              {splitTerms(action, seen).map((part, i) =>
                 part.term ? (
                   <Term
                     key={i}
-                    id={`step-${step.date}-${step.bills[0]}-${part.term}`}
+                    id={`step-${step.date}-${step.bills[0]}-${line}-${part.term}`}
                     name={t(`glossary.${part.term}.term`)}
                     definition={t(`glossary.${part.term}.def`)}
                   >
@@ -375,7 +376,7 @@ function Step({
               )}
               ”
             </Words>
-          )
+          ))
         ) : (
           <Refs>
             <DottedInternal href={hearingLink}>
@@ -829,7 +830,7 @@ export function ThreadPage({
             )}
             {journey.length > 0 ? (
               <>
-                {journey.some(step => step.action) && (
+                {journey.some(step => step.actions.length > 0) && (
                   <Wording>
                     <input
                       type="checkbox"
