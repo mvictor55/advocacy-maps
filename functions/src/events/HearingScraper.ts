@@ -6,6 +6,7 @@ import { db, Timestamp } from "../firebase"
 import { DateTime } from "luxon"
 import * as api from "../malegislature"
 import { Hearing, HearingContent, HearingListItem, Video } from "./types"
+import { fullNotice } from "./fullNotice"
 import { isValidVideoUrl, removeCommonWords } from "./helpers"
 import { Committee } from "../committees/types"
 import { EventScraper } from "./EventScraper"
@@ -42,9 +43,29 @@ const loadCommitteeChairNames = async (
   }
 }
 
+const hearingPage = (EventId: number) =>
+  `https://malegislature.gov/Events/Hearings/Detail/${EventId}`
+
+/** The whole notice, from the hearing's page. A hearing is copied with or
+ * without it: where the page can't be read, the notice already kept stays. */
+async function loadNotice(EventId: number): Promise<string | undefined> {
+  try {
+    const page = await fetch(hearingPage(EventId), {
+      signal: AbortSignal.timeout(10_000)
+    })
+    if (!page.ok) throw Error(`HTTP ${page.status}`)
+    const notice = fullNotice(await page.text())
+    if (notice === undefined) throw Error("webpage format changed?")
+    return notice
+  } catch (error) {
+    logger.warn(`Couldn't read the notice of hearing ${EventId}`, error)
+    return undefined
+  }
+}
+
 export class HearingScraper extends EventScraper<HearingListItem, Hearing> {
   constructor() {
-    super("every 60 minutes", 120)
+    super("every 60 minutes", 540)
   }
 
   async listEvents() {
@@ -64,12 +85,17 @@ export class HearingScraper extends EventScraper<HearingListItem, Hearing> {
             host.CommitteeCode
           )
         : []
+    const notice = await loadNotice(EventId)
 
     return {
       id: `hearing-${EventId}`,
       type: "hearing",
       content,
       committeeChairs,
+      ...(notice !== undefined && {
+        notice,
+        noticeFetchedAt: Timestamp.now()
+      }),
       ...this.timestamps(content)
     } as Hearing
   }
@@ -249,9 +275,7 @@ export class HearingPostProcessor {
   async getHearingVideos(EventId: number): Promise<Video[]> {
     const hearingErr = `An error collecting videos for hearing ${EventId} (webpage format changed?)`
 
-    const req = await fetch(
-      `https://malegislature.gov/Events/Hearings/Detail/${EventId}`
-    )
+    const req = await fetch(hearingPage(EventId))
     const res = await req.text()
     if (!res) throw new Error(`${hearingErr}: No response for request`)
     const dom = new JSDOM(res)

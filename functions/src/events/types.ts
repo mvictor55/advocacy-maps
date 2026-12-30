@@ -114,7 +114,12 @@ export const Hearing = BaseEvent.extend({
   transcriptionIds: Optional(Array(String)),
   videos: Optional(Array(Video)),
   videosFetchedAt: Optional(InstanceOf(Timestamp)),
-  committeeChairs: Optional(Array(String))
+  committeeChairs: Optional(Array(String)),
+  /** The whole notice as text, from the hearing's page on the Legislature's
+   * site (fullNotice.ts). `content.Description` most often has the topic
+   * alone. Missing on hearings copied before this was kept. */
+  notice: Optional(String),
+  noticeFetchedAt: Optional(InstanceOf(Timestamp))
 })
 
 export type Event = Static<typeof Event>
