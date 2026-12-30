@@ -97,6 +97,45 @@ it("names a number MAPLE has no copy of", () => {
   expect(notLaw[0].wentOnAs).toEqual({ id: "S43", sent: true, known: false })
 })
 
+describe("a proposal the member filed under more than one number", () => {
+  const rows = (...bills: ThreadBill[]) =>
+    howTheyEnded(
+      bills.map(b => b.id),
+      among(...bills)
+    ).notLaw.map(b => [b.id, b.alsoNumbered])
+
+  it("is listed once, under the last, when a new draft took its place", () => {
+    expect(
+      rows(
+        bill("S1", "An Act on ponds", [HEARD, "New draft substituted, see S7"]),
+        bill("S7", "An Act on lakes", ["New draft of S1", "New draft, see S9"]),
+        bill("S9", "An Act on lakes", ["New draft of S7", FAVORABLE])
+      )
+    ).toEqual([["S9", ["S1", "S7"]]])
+  })
+
+  it("is listed once when one accompanied the other under the same title", () => {
+    expect(
+      rows(
+        bill("H1", "An Act on ponds", [HEARD, "Accompanied H2"]),
+        bill("H2", "An Act on ponds", [HEARD, "Accompanied by H1", FAVORABLE])
+      )
+    ).toEqual([["H2", ["H1"]]])
+  })
+
+  it("stays two where two bills with their own titles were taken up together", () => {
+    expect(
+      rows(
+        bill("H1", "An Act on ponds", [HEARD, "Accompanied H2"]),
+        bill("H2", "An Act on lakes", [HEARD, "Accompanied by H1", FAVORABLE])
+      )
+    ).toEqual([
+      ["H1", []],
+      ["H2", []]
+    ])
+  })
+})
+
 it("is about the newest session that is over, or the one now closing", () => {
   const during = Date.parse("2026-12-29")
   const after = Date.parse("2027-03-01")

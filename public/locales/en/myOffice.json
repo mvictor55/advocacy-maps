@@ -51,6 +51,7 @@
     "wentOn": "Went on as {{bill}}: {{status}}",
     "wentFurther": "Went further as {{bill}}: {{status}}",
     "wentOnUnknown": "Went on as {{bill}}. MAPLE has no copy of that bill.",
+    "also": "Also numbered {{bills}}",
     "last": "Last action {{date}}",
     "noAction": "No action on record",
     "brief": "Research brief",

@@ -193,7 +193,8 @@ describe("the Past bills tab", () => {
     last: "2026-03-03T00:00:00",
     ended: { stage: "hearing", end: "study" },
     wentOnAs: null,
-    alone: null
+    alone: null,
+    alsoNumbered: []
   }
 
   it("is not there for a member who filed nothing", async () => {
@@ -211,7 +212,7 @@ describe("the Past bills tab", () => {
   it("says how each bill ended, with its page and its brief", async () => {
     mockPast.mockResolvedValue({
       notLaw: [
-        { ...row, id: "S10" },
+        { ...row, id: "S10", alsoNumbered: ["S9"] },
         {
           ...row,
           id: "S30",
@@ -225,6 +226,8 @@ describe("the Past bills tab", () => {
     const [study, moved] = await screen.findAllByRole("listitem")
     expect(mockPast).toHaveBeenCalledWith(194, "S10 S200 S30")
     expect(study).toHaveTextContent("billStatus:stage.study")
+    expect(study).toHaveTextContent("past.also")
+    expect(moved).not.toHaveTextContent("past.also")
     expect(
       within(study)
         .getAllByRole("link")

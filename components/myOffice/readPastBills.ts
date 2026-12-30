@@ -45,20 +45,56 @@ export type PastBill = {
   wentOnAs: { id: string; sent: boolean; known: boolean } | null
   /** How this number ended by itself, where the record did not send it on. */
   alone: HowItEnded | null
+  /** The member's other numbers for the same proposal, which are not listed. */
+  alsoNumbered: string[]
 }
 
 /** What the Legislature files under a member's name that is not a bill. A
  * resolve and an amendment to the constitution go the way of one. */
 const BILLS = ["Bill", "Resolve", "Proposal for Constitutional Amendment"]
 
+/** The member's bills that the record sent on to another of theirs, each with
+ * the number that stands for both: a new draft in its place, or one filed
+ * under the same title. Two bills with titles of their own stay two, even
+ * where a committee took them up together. */
+function numberedAgain(rows: PastBill[], bills: Map<string, ThreadBill>) {
+  const listed = new Set(rows.map(row => row.id))
+  const next = new Map(
+    rows.flatMap(({ id, title }) => {
+      const on = onwardLinks(bills.get(id)!).find(
+        link =>
+          listed.has(link.to) &&
+          (link.kind === "title" ||
+            !/^accompanied/i.test(link.action) ||
+            bills.get(link.to)?.title === title)
+      )
+      return on ? [[id, on.to] as const] : []
+    })
+  )
+  const last = (id: string) => {
+    const seen = new Set([id])
+    for (let to = next.get(id); to && !seen.has(to); to = next.get(id)) {
+      seen.add(to)
+      id = to
+    }
+    return id
+  }
+  return new Map(
+    [...next.keys()].flatMap(id =>
+      last(id) === id ? [] : [[id, last(id)] as const]
+    )
+  )
+}
+
 /** How each of some bills ended, the furthest along first. Those that became
  * law under their own number are left out, and those whose proposal did under
- * another are apart. */
+ * another are apart. A proposal is listed once, under the member's last number
+ * for it. */
 export function howTheyEnded(ids: string[], bills: Map<string, ThreadBill>) {
   const numbersOf = numbersAmong(bills)
   const sentTo = lineageReach(bills, onwardLinks)
   const heard = (id: string) => wasHeard(bills.get(id)?.actions ?? [])
-  const rows = ids.flatMap((id): PastBill[] => {
+  const all = ids.flatMap((id): PastBill[] => {
     const bill = bills.get(id)
     if (!bill) return []
     const numbers = numbersOf(id)
@@ -91,10 +127,20 @@ export function howTheyEnded(ids: string[], bills: Map<string, ThreadBill>) {
           : lost
           ? { id: lost, sent: true, known: false }
           : null,
-        alone: moved && !sent ? own : null
+        alone: moved && !sent ? own : null,
+        alsoNumbered: []
       }
     ]
   })
+  const again = numberedAgain(all, bills)
+  const rows = all
+    .filter(({ id }) => !again.has(id))
+    .map(row => ({
+      ...row,
+      alsoNumbered: [...again].flatMap(([id, to]) =>
+        to === row.id ? [id] : []
+      )
+    }))
   const far = ({ ended }: PastBill) => STAGES.indexOf(ended.stage)
   rows.sort(
     (a, b) =>

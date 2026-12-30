@@ -80,7 +80,7 @@ function Row({
   briefs: boolean
 }) {
   const { t } = useTranslation(["myOffice", "billStatus"])
-  const { id, title, last, ended, wentOnAs, alone } = bill
+  const { id, title, last, ended, wentOnAs, alone, alsoNumbered } = bill
   const status = t(statusWords(ended.stage, ended.end, sessionOver(court)))
   const [before, after = ""] = wentOnAs
     ? t(
@@ -124,6 +124,13 @@ function Row({
       )}
       <p className="more">
         <span>{formatBillId(id)}</span>
+        {alsoNumbered.length > 0 && (
+          <span>
+            {t("past.also", {
+              bills: alsoNumbered.map(formatBillId).join(", ")
+            })}
+          </span>
+        )}
         <span>
           {last
             ? t("past.last", { date: formatHistoryDate(last) })
