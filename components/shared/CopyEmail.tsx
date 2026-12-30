@@ -50,6 +50,11 @@ const Tip = styled.span`
 /** The gap, in px, the tip keeps from the window's right edge. */
 const EDGE = 8
 
+/** The window's width, as the page is laid out in it. Not window.innerWidth:
+ * on a phone that grows with a page that runs past the screen, the unseen
+ * tip included, so a tip kept within it could still widen the page. */
+const windowWidth = () => document.documentElement.clientWidth
+
 /**
  * Keeps the tip in the window: where to the right of what copies it would
  * run off the window's right, moves it left by as much as it would, and no
@@ -61,7 +66,7 @@ function placeTip(wrap: HTMLElement | null, tip: HTMLElement | null) {
   delete tip.dataset.pointer
   tip.style.left = ""
   tip.style.top = ""
-  const over = tip.getBoundingClientRect().right - (window.innerWidth - EDGE)
+  const over = tip.getBoundingClientRect().right - (windowWidth() - EDGE)
   if (over > 0) tip.style.left = `calc(100% + 0.5rem - ${over}px)`
 }
 
@@ -83,7 +88,7 @@ function placeAtPointer(
   const box = wrap.getBoundingClientRect()
   const x = Math.min(
     e.clientX + POINTER_OFFSET.x,
-    window.innerWidth - EDGE - tip.offsetWidth
+    windowWidth() - EDGE - tip.offsetWidth
   )
   tip.dataset.pointer = "true"
   tip.style.left = `${x - box.left}px`
