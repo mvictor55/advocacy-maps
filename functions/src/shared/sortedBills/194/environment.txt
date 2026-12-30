@@ -56,6 +56,7 @@ S2517 5190 An Act dissolving the North Carver water district
 S2735 5190 An Act dissolving the North Carver water district
 S2652 5190 An Act authorizing the city of Taunton to establish a separate billing rate for water supplied to manufactured housing communities
 
+S3331 5190 An Act authorizing the Massachusetts Water Resources Authority to supply water to the town of Wayland
 # Sewers, septic systems and water pollution
 H136 1000030 An Act prohibiting the use and sale of toxic sludge
 H391 1000030 An Act relative to regulating the septic industry
