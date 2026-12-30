@@ -3,6 +3,7 @@ import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { StatewideLaws } from "components/laws/StatewideLaws"
 import { shortTitle } from "components/issues/shortTitle"
+import { useLanding } from "components/issues/useLanding"
 import { Internal, maple } from "components/links"
 import { sessionYears } from "components/issues/session"
 import { courtYears } from "components/lobbying/sessions"
@@ -130,6 +131,9 @@ export function Wrapped({
         .map(c => ({ key: c.key, label: issueName(c.key), count: c.count })),
     [laws, filters, issues, issueName]
   )
+
+  // An issue's "See them all" leads to the list below.
+  useLanding()
 
   /** Filters the list to `next` and brings it into view. */
   const showInList = (next: LawFilters) => {

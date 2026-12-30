@@ -925,13 +925,13 @@ export function IssueOutline({
           record={record}
         />
       )}
-      <LawsOfIssue court={court} issueKey={issue.key} laws={laws} />
       {voices && (
         <IssueVoices court={court} issueKey={issue.key} voices={voices} />
       )}
       <HowMade court={court} issueKey={issue.key} />
     </Listed>
   )
+  const made = <LawsOfIssue court={court} issueKey={issue.key} laws={laws} />
   return (
     <PageColumn>
       <Trail court={court} topic={issue.topic} />
@@ -965,20 +965,27 @@ export function IssueOutline({
             count={proposals?.length ?? 0}
           />
           <InBiggerBills court={court} issueKey={issue.key} lists={bigger} />
+          {made}
           {body}
         </>
       ) : issue.hearings.length > 0 ? (
-        <Beside>
-          <HearingMenu
-            court={court}
-            issueKey={issue.key}
-            hearings={issue.hearings}
-          />
-          {body}
-        </Beside>
+        <>
+          {made}
+          <Beside>
+            <HearingMenu
+              court={court}
+              issueKey={issue.key}
+              hearings={issue.hearings}
+            />
+            {body}
+          </Beside>
+        </>
       ) : (
         // Early in a session no hearing has been held to narrow the list by.
-        body
+        <>
+          {made}
+          {body}
+        </>
       )}
     </PageColumn>
   )
