@@ -4,12 +4,12 @@ import { useAuth } from "components/auth"
 import { getBill, getMember, Testimony, useProfile } from "components/db"
 import { loadDoc } from "components/db/common"
 import { loadCosignParent } from "components/testimony/cosign/loadCosignParent"
-import { useFlags } from "components/featureFlags"
 import { nameOf } from "functions/src/shared/names"
 import {
   authorName,
   EmailKind,
   EmailPlan,
+  noticeOf,
   PlanHearing,
   PlanMember,
   planTestimonyEmails
@@ -28,7 +28,7 @@ async function readHearing(id: string): Promise<PlanHearing | undefined> {
     status: data.content.Status,
     committee: data.content.Name ?? undefined,
     committeeCode: data.content.HearingHost?.CommitteeCode ?? undefined,
-    notice: data.content.Description ?? ""
+    notice: noticeOf({ notice: data.notice, content: data.content })
   }
 }
 
@@ -92,7 +92,6 @@ export function useTestimonyEmails(emailed?: Emailed) {
   const sending = useSending()
   const { user } = useAuth()
   const { profile, loading: profileLoading } = useProfile()
-  const { billCosigns } = useFlags()
   const e = sending === "off" ? undefined : emailed
   const pub = e?.publication
   // What is published is signed as it was published. Anything else is signed
@@ -144,9 +143,11 @@ export function useTestimonyEmails(emailed?: Emailed) {
     if (!e?.position || !user?.email || !verified || loading || failed)
       return undefined
     if (!bill.result || (e.cosigns && !parent.result)) return undefined
-    const onItsWay = (kind: EmailKind) =>
+    // One that still waits isn't sent once the testimony is edited, so it
+    // doesn't make the next an update. The server says the same (`hasGone`).
+    const hasGone = (kind: EmailKind) =>
       records!.some(
-        r => r.kind === kind && r.status !== "failed" && r.status !== "notSent"
+        r => r.kind === kind && (r.status === "queued" || r.status === "sent")
       )
     const { hearings, ...about } = bill.result
     return planTestimonyEmails({
@@ -168,10 +169,9 @@ export function useTestimonyEmails(emailed?: Emailed) {
       senator: members.result?.[1],
       hearings,
       earlier: {
-        legislators: onItsWay("legislators"),
-        committee: onItsWay("committee")
-      },
-      cosignsOn: billCosigns
+        legislators: hasGone("legislators"),
+        committee: hasGone("committee")
+      }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -188,8 +188,7 @@ export function useTestimonyEmails(emailed?: Emailed) {
     bill.result,
     members.result,
     parent.result,
-    records,
-    billCosigns
+    records
   ])
 
   // On to begin with for testimony not yet published. Once it has been, its
@@ -213,15 +212,7 @@ export function useTestimonyEmails(emailed?: Emailed) {
         billId: e.billId,
         approved: on.flatMap(kind => {
           const email = plan![kind]
-          return email.ready
-            ? [
-                {
-                  kind,
-                  letter: email.letter,
-                  cosignTotal: "cosignTotalAt" in email && !!email.cosignTotalAt
-                }
-              ]
-            : []
+          return email.ready ? [{ kind, letter: email.letter }] : []
         })
       })
       setPicked({})
@@ -243,6 +234,12 @@ export function useTestimonyEmails(emailed?: Emailed) {
     unverified: !!user && !verified,
     plan,
     records: records ?? [],
+    /** An email approved for what is published still waits, and publishing
+     * this change to it means it isn't sent. */
+    replacing:
+      !!pub &&
+      !e?.published &&
+      !!records?.some(r => r.status === "waiting" && r.version === version),
     /** An email of this kind on what is published was approved. */
     asked,
     isOn,

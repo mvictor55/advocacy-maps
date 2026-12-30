@@ -1,6 +1,5 @@
 import { onSchedule } from "firebase-functions/v2/scheduler"
 import * as logger from "firebase-functions/logger"
-import { DateTime } from "luxon"
 import { uniq } from "lodash"
 import { buildLetterEmail } from "../conferenceLetters/letters"
 import { isProduction, testimonyEmailsEnabled } from "../environment"
@@ -8,11 +7,9 @@ import { db, Timestamp } from "../firebase"
 import { queueLegislatorEmail } from "../legislatorMail/queue"
 import { timeZone } from "../malegislature"
 import { Testimony } from "../testimony/types"
-import { renderCosignTotalLetter } from "./letter"
 import { emailsToSend, officeKey, WaitingEmail } from "./pacing"
-import { cosignTotalAt, isCanceled, PlanHearing } from "./plan"
-import { readHearings } from "./store"
-import { NotSentReason, TestimonyEmail } from "./types"
+import { markNotSent, whyNotNow } from "./store"
+import { TestimonyEmail } from "./types"
 
 const DEFAULT_FROM = "notifications@mapletestimony.org"
 const HOUR = 60 * 60 * 1000
@@ -20,9 +17,6 @@ const HOUR = 60 * 60 * 1000
 type Saved = TestimonyEmail & { id: string }
 
 const refOf = ({ id }: { id: string }) => db.doc(`/testimonyEmails/${id}`)
-
-const notSent = (e: Saved, reason: NotSentReason) =>
-  refOf(e).update({ status: "notSent", reason })
 
 async function withStatus(status: TestimonyEmail["status"]) {
   const snap = await db
@@ -60,53 +54,22 @@ async function lastHour(now: number) {
   return counts
 }
 
-const publishedFor = async (e: Saved) =>
-  (
-    await db.doc(`/users/${e.uid}/publishedTestimony/${e.testimonyId}`).get()
-  ).data() as Testimony | undefined
-
-/** What a waiting co-sign total comes to: not yet, or an email ready to go,
- * or one that never will be. Nothing is sent where nobody co-signed. */
-async function dueTotal(
-  e: Saved,
-  hearing: PlanHearing | undefined,
-  now: number
-): Promise<Saved | undefined> {
-  if (!hearing || isCanceled(hearing)) {
-    await notSent(e, "hearingCanceled")
-    return undefined
-  }
-  // The hearing as it stands today: one that is moved moves this with it.
-  const deadline = e.deadline?.toMillis()
-  if (now < cosignTotalAt(hearing.startsAt, deadline)) return undefined
-  const neededBy = Math.min(hearing.startsAt, deadline ?? hearing.startsAt)
-  if (neededBy <= now) {
-    await notSent(e, "hearingOver")
-    return undefined
-  }
-  const pub = await publishedFor(e)
-  const cosigns = pub?.cosignCount ?? 0
-  const reason: NotSentReason | undefined = !pub
-    ? "withdrawn"
-    : pub.version !== e.version
-    ? "edited"
-    : !cosigns
-    ? "noCosigns"
-    : undefined
-  if (reason) {
-    await notSent(e, reason)
-    return undefined
-  }
-  return {
-    ...e,
-    neededBy: Timestamp.fromMillis(neededBy),
-    letter: renderCosignTotalLetter(e.letter, {
-      cosigns,
-      sentOn: DateTime.fromMillis(e.approvedAt.toMillis(), {
-        zone: timeZone
-      }).toFormat("LLLL d, yyyy")
-    })
-  }
+/** Those of these emails whose testimony stands as it was approved. The rest
+ * are marked as not sent. */
+async function stillApproved(emails: Saved[]) {
+  if (!emails.length) return []
+  const published = await db.getAll(
+    ...emails.map(e =>
+      db.doc(`/users/${e.uid}/publishedTestimony/${e.testimonyId}`)
+    )
+  )
+  const reasons = emails.map((e, i) =>
+    whyNotNow(e, published[i].data() as Testimony | undefined)
+  )
+  await Promise.all(
+    emails.map((e, i) => reasons[i] && markNotSent(e.id, reasons[i]!))
+  )
+  return emails.filter((_, i) => !reasons[i])
 }
 
 /** The next hearing on each email's bill, for one set since it was approved. */
@@ -152,11 +115,10 @@ async function send(e: Saved, now: number) {
       ...(e.campaignId && { campaignId: e.campaignId })
     }
   )
-  if (outcome === "noRecipients") return notSent(e, "noTestAddress")
+  if (outcome === "noRecipients") return markNotSent(e.id, "noTestAddress")
   return refOf(e).update({
     status: "queued",
-    queuedAt: Timestamp.fromMillis(now),
-    letter: e.letter
+    queuedAt: Timestamp.fromMillis(now)
   })
 }
 
@@ -164,25 +126,13 @@ async function send(e: Saved, now: number) {
  * (pacing.ts) lets go now. */
 export async function sendWaitingEmails(now = Date.now()) {
   await settle()
-  const waiting = await withStatus("waiting")
+  const waiting = await stillApproved(await withStatus("waiting"))
   if (!waiting.length) return []
 
-  const totals = waiting.filter(e => e.kind === "cosignTotal")
-  const hearings = new Map(
-    (await readHearings(uniq(totals.flatMap(e => e.hearingId ?? [])))).map(
-      h => [h.id, h]
-    )
-  )
-  const ready: Saved[] = waiting.filter(e => e.kind !== "cosignTotal")
-  for (const e of totals) {
-    const due = await dueTotal(e, hearings.get(e.hearingId ?? ""), now)
-    if (due) ready.push(due)
-  }
-
-  const next = await nextHearings(ready, now)
-  const byId = new Map(ready.map(e => [e.id, e]))
+  const next = await nextHearings(waiting, now)
+  const byId = new Map(waiting.map(e => [e.id, e]))
   const order = emailsToSend(
-    ready.map((e): WaitingEmail => {
+    waiting.map((e): WaitingEmail => {
       const dates = [
         e.neededBy?.toMillis(),
         next.get(`/generalCourts/${e.court}/bills/${e.billId}`)
@@ -203,11 +153,10 @@ export async function sendWaitingEmails(now = Date.now()) {
   for (const id of order) {
     const e = byId.get(id)!
     try {
-      if (!(await publishedFor(e))) await notSent(e, "withdrawn")
-      else {
-        await send(e, now)
-        sent.push(id)
-      }
+      // Read again, for an edit made since the run began.
+      if (!(await stillApproved([e])).length) continue
+      await send(e, now)
+      sent.push(id)
     } catch (err) {
       logger.error(`Testimony email ${id} failed`, err)
       failed.push(id)

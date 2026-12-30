@@ -27,23 +27,15 @@ export const ApprovedLetter = R({
 })
 
 export type TestimonyEmailKind = Static<typeof TestimonyEmailKind>
-export const TestimonyEmailKind = Union(
-  L("legislators"),
-  L("committee"),
-  /** The one more that tells the committee how many people co-signed. */
-  L("cosignTotal")
-)
+export const TestimonyEmailKind = Union(L("legislators"), L("committee"))
 
 /** Why an approved email was not sent. */
 export type NotSentReason = Static<typeof NotSentReason>
 export const NotSentReason = Union(
   L("withdrawn"),
-  /** The testimony was edited, and no updated email approved: the co-signers
-   * would be counted for words they didn't sign. */
+  /** The testimony was edited while this one waited. Its author can approve
+   * one with the new words. */
   L("edited"),
-  L("noCosigns"),
-  L("hearingCanceled"),
-  L("hearingOver"),
   /** Outside production, with no test address to send to. */
   L("noTestAddress")
 )
@@ -72,8 +64,6 @@ export const TestimonyEmail = R({
   hearingId: Optional(String),
   /** The hearing or deadline it must not miss. */
   neededBy: Optional(InstanceOf(Timestamp)),
-  /** The notice's own deadline, for the co-sign total. */
-  deadline: Optional(InstanceOf(Timestamp)),
   /** Waiting to be sent; handed to the mail service; sent; the mail service
    * could not send it; or not sent, for `reason`. */
   status: Union(

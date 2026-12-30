@@ -65,7 +65,7 @@ const MainPanel = styled(
               {t("cosign.panel.noNote")}
             </p>
           )}
-          <MyEmailStatuses testimonyId={publication.id} className="mt-3" />
+          <MyEmailStatuses testimony={publication} className="mt-3" />
           <RequestRemovalButton cosign={publication} />
         </div>
       )
@@ -97,7 +97,15 @@ const MainPanel = styled(
         ) : null}
         <TestimonyPreview type="draft" className="mb-2" />
         {!ballotQuestionId && (
-          <MyEmailStatuses testimonyId={publication?.id} className="mt-3" />
+          <MyEmailStatuses
+            testimony={publication}
+            approveUrl={
+              unpublishedDraft
+                ? undefined
+                : formUrl(bill.id, bill.court, "publish")
+            }
+            className="mt-3"
+          />
         )}
         {unpublishedDraft && (
           <div className="draft-badge">{t("yourTestimony.draft")}</div>

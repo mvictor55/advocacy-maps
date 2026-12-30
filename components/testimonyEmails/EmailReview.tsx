@@ -190,6 +190,28 @@ function SubmitItYourself({
   )
 }
 
+/** That the testimony is counted in the summary the committee gets before its
+ * hearing, whatever its author turns off here. */
+function InTheSummary({
+  emails,
+  cosign = false
+}: {
+  emails: TestimonyEmails
+  cosign?: boolean
+}) {
+  const { t } = useTranslation("testimony")
+  const summary = emails.plan!.summary
+  if (!summary) return null
+  return (
+    <p>
+      {t(`emails.summary.${summary}`)}{" "}
+      <strong>
+        {t(cosign ? "emails.summary.cosign" : "emails.summary.testimony")}
+      </strong>
+    </p>
+  )
+}
+
 function Committee({
   emails,
   testimony,
@@ -205,6 +227,7 @@ function Committee({
     return (
       <EmailCard emails={emails} kind="committee" disabled={disabled}>
         <p>{t(`emails.committee.why.${plan.why}`)}</p>
+        <InTheSummary emails={emails} />
         {plan.notice &&
           (plan.why === "hearingOver" || plan.why === "deadlinePassed" ? (
             <p>
@@ -217,7 +240,7 @@ function Committee({
           ))}
       </EmailCard>
     )
-  const { notice, addresses, cosignTotalAt } = plan
+  const { notice, addresses } = plan
   return (
     <EmailCard emails={emails} kind="committee" disabled={disabled}>
       <p>
@@ -229,11 +252,7 @@ function Committee({
           {t("emails.committee.deadline", { date: dateText(notice.deadline) })}
         </p>
       )}
-      {cosignTotalAt && (
-        <p>
-          <strong>{t("emails.committee.cosignTotal")}</strong>
-        </p>
-      )}
+      <InTheSummary emails={emails} />
     </EmailCard>
   )
 }
@@ -247,6 +266,7 @@ export function EmailReview({
   emails,
   testimony,
   kinds = ["legislators", "committee"],
+  cosign = false,
   disabled = false,
   className
 }: {
@@ -254,6 +274,8 @@ export function EmailReview({
   /** The author's words, to copy where they have to send them themselves. */
   testimony: string
   kinds?: EmailKind[]
+  /** The testimony is a co-sign, which has no email to the committee. */
+  cosign?: boolean
   disabled?: boolean
   className?: string
 }) {
@@ -276,6 +298,11 @@ export function EmailReview({
         )
       ) : (
         <div className="d-flex flex-column gap-3">
+          {emails.replacing && (
+            <Alert variant="warning" className="mb-0">
+              {t("emails.replacing")}
+            </Alert>
+          )}
           {kinds.some(kind => plan[kind].ready) && (
             <p className="mb-0">{t("emails.intro")}</p>
           )}
@@ -288,6 +315,11 @@ export function EmailReview({
               testimony={testimony}
               disabled={disabled}
             />
+          )}
+          {cosign && (
+            <div>
+              <InTheSummary emails={emails} cosign />
+            </div>
           )}
         </div>
       )}

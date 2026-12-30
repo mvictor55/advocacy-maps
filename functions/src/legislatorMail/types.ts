@@ -56,6 +56,18 @@ export const TestimonyEmailRecord = Record({
   campaignId: Optional(String)
 })
 
+/** The summary of public testimony sent to a committee before a hearing
+ * (testimonyEmails/). `memberCodes` is empty: it goes to the committee. */
+export type HearingSummaryRecord = Static<typeof HearingSummaryRecord>
+export const HearingSummaryRecord = Record({
+  kind: L("hearingSummary"),
+  ...Sent,
+  /** The event's document id, "hearing-5205". */
+  hearingId: String,
+  /** What it counted on each bill it lists. */
+  bills: Array(Record({ billId: String, testimony: Number, cosigns: Number }))
+})
+
 /** One conference's weekly update to its conferees. */
 export type ConferenceUpdateRecord = Static<typeof ConferenceUpdateRecord>
 export const ConferenceUpdateRecord = Record({
@@ -77,7 +89,8 @@ export type LegislatorMail = Static<typeof LegislatorMail>
 export const LegislatorMail = Union(
   LetterRecord,
   ConferenceUpdateRecord,
-  TestimonyEmailRecord
+  TestimonyEmailRecord,
+  HearingSummaryRecord
 )
 
 /** An email to legislators as the send-email extension takes it, before its

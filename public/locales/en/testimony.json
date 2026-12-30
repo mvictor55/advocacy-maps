@@ -456,13 +456,14 @@
   },
   "emails": {
     "title": "Your emails",
-    "intro": "These are the exact emails. Turn off any you don’t want sent. Replies go to you, and you get a copy. MAPLE sends them within minutes, or over a few hours when many people write to the same office at once. Emails about a hearing in the next day go first.",
+    "intro": "These are the exact emails. Turn off any you don’t want sent. Once an email is sent, it can’t be taken back. Replies go to you, and you get a copy. MAPLE sends them within minutes, or over a few hours when many people write to the same office at once. Emails about a hearing in the next day go first.",
     "loading": "Getting your emails ready…",
     "loadFailed": "MAPLE couldn’t load your emails. Your testimony isn’t affected. Reload the page to try again.",
     "unverified": "Verify your email address, and MAPLE can email your testimony for you.",
     "willSend": "On",
     "wontSend": "Off",
     "editNotice": "Editing your testimony sends nothing by itself. Turn on an email below to send the updated one.",
+    "replacing": "An email you approved for this testimony hasn’t been sent yet. If you publish this edit, MAPLE won’t send that one. To send your new words, read the new email below and turn it on.",
     "publishAndSend": "Publish and send emails",
     "publishNote": "“Publish and send emails” posts your testimony on MAPLE and sends the emails that are on. If both are off, it is only posted.",
     "send_one": "Send email",
@@ -486,7 +487,7 @@
       "preview": "The email to your representative and senator",
       "why": {
         "noName": "MAPLE doesn’t send email without a name on it.",
-        "noNote": "A co-sign without a note is counted, and no email is sent. Add a note and MAPLE can email it to your own legislators.",
+        "noNote": "Without a note, your co-sign is counted and no email is sent to your legislators. Add a note and MAPLE can email it to them.",
         "noLegislators": "MAPLE doesn’t know who your legislators are, so it can’t email them.",
         "noLegislatorEmail": "MAPLE has no email address for your legislators, so it can’t email them."
       },
@@ -501,7 +502,6 @@
       "address": "The hearing notice says to send testimony to {{address}}.",
       "readNotice": "Read the notice for the {{date}} hearing",
       "deadline": "The notice takes testimony until {{date}}.",
-      "cosignTotal": "If people co-sign this, MAPLE will send it to the committee once more before the hearing, with the number of co-signers.",
       "whatWeHave": "What MAPLE has of the notice:",
       "yourself": {
         "title": "You can still send your testimony to the committee yourself:",
@@ -512,7 +512,7 @@
       },
       "why": {
         "noName": "MAPLE doesn’t send email without a name on it.",
-        "noHearing": "This bill has no hearing notice yet, so there is no address to send testimony to. MAPLE will email only your own legislators. It won’t email the committee later unless you come back and approve it.",
+        "noHearing": "This bill has no hearing notice yet, so there is no address to send testimony to. MAPLE will email only your own legislators. It won’t send your testimony to the committee later unless you come back and approve it.",
         "noInstructions": "MAPLE won’t email the committee, because the notice it has for this hearing doesn’t say where to send testimony. The full notice on the Legislature’s website may.",
         "noAddress": "MAPLE won’t email the committee, because the hearing notice takes testimony by email but doesn’t give an address MAPLE can read.",
         "brokenAddress": "MAPLE won’t email the committee, because the address in the hearing notice looks mistyped.",
@@ -527,27 +527,30 @@
         "hearingOver": "The hearing has been held, and its notice doesn’t say the committee still takes testimony, so MAPLE won’t email it."
       }
     },
+    "summary": {
+      "planned": "Before the hearing, MAPLE plans to send the committee one summary of the public testimony and co-signs on each bill.",
+      "ifHearing": "If this bill gets a hearing, and the notice says where to send testimony, MAPLE plans to send the committee one summary of the public testimony and co-signs on each bill.",
+      "testimony": "Yours will be counted in it, even if you don’t send your own email to the committee.",
+      "cosign": "Yours will be counted in it."
+    },
     "status": {
       "title": "Where your emails are",
       "updated": "(updated)",
       "to": {
         "legislators": "To {{to}}",
-        "committee": "To the committee, {{to}}",
-        "cosignTotal": "To the committee, with the number of co-signers"
+        "committee": "To the committee, {{to}}"
       },
       "waiting": "Waiting to be sent",
-      "waitingTotal": "Waiting until shortly before the hearing. It is sent only if people co-sign.",
       "sent": "Sent",
       "failed": "Failed. MAPLE couldn’t send this email. You can send your testimony from your own email.",
       "notSent": {
         "withdrawn": "Not sent, because the testimony was withdrawn.",
-        "edited": "Not sent, because you edited the testimony and didn’t send the committee the updated one.",
-        "noCosigns": "Not sent, because nobody co-signed.",
-        "hearingCanceled": "Not sent, because the hearing was canceled.",
-        "hearingOver": "Not sent, because the hearing or its deadline had passed.",
+        "edited": "Not sent, because you edited your testimony first. To send your new words, read the new email and approve it.",
+        "replaced": "Not sent, because you edited your testimony first. You approved a new email instead.",
         "noTestAddress": "Not sent. This copy of MAPLE is for testing and doesn’t email legislators.",
         "unknown": "Not sent."
-      }
+      },
+      "approveNew": "Read and approve the new email"
     },
     "form": {
       "overview": "Your voice matters. And it's important that you share it. MAPLE helps you 1) write testimony, 2) publish it to our community, and 3) email it to your legislators and, where the hearing notice allows, to the committee. It's easy as 1-2-3!",
@@ -555,7 +558,7 @@
         "preview": "On the last step you’ll read the exact emails MAPLE will send, and you can turn any of them off. Nothing is sent until you approve it.",
         "who": "One email goes to your own representative and senator. A separate one goes to the committee, if its hearing notice says where to send testimony and MAPLE can meet what it asks for.",
         "replies": "Replies go to you, and you get a copy. Thank you for sharing your voice.",
-        "edits": "Editing your testimony doesn’t email anyone. You can approve an updated email when you publish the edit."
+        "edits": "Editing your testimony doesn’t email anyone. If an email you approved hasn’t been sent yet, it won’t be. You can approve an updated email when you publish the edit."
       }
     }
   }

@@ -29,8 +29,7 @@ jest.mock("next/compat/router", () => ({
 }))
 let mockSwitch: boolean
 jest.mock("components/featureFlags", () => ({
-  flags: () => ({ testimonyEmails: mockSwitch }),
-  useFlags: () => ({ billCosigns: true })
+  flags: () => ({ testimonyEmails: mockSwitch })
 }))
 let mockVerified: boolean
 jest.mock("components/auth", () => {
@@ -125,6 +124,7 @@ function Page({ emailed }: { emailed: Emailed }) {
         emails={emails}
         testimony={emailed.content}
         kinds={emailed.cosigns ? ["legislators"] : ["legislators", "committee"]}
+        cosign={!!emailed.cosigns}
       />
       <button onClick={() => void emails.approve()}>Publish</button>
       {emails.refused && "refused"}
@@ -200,14 +200,15 @@ describe("before testimony is published", () => {
     )
     expect(
       toCommittee().getByText(
-        "If people co-sign this, MAPLE will send it to the committee once more before the hearing, with the number of co-signers."
+        "Yours will be counted in it, even if you don’t send your own email to the committee."
       )
     ).toBeInTheDocument()
+    expect(screen.getByText(/it can’t be taken back/)).toBeInTheDocument()
     await publish()
     const { approved } = mockApprove.mock.calls[0][0] as any
-    expect(approved.map((a: any) => [a.kind, a.cosignTotal])).toEqual([
-      ["legislators", false],
-      ["committee", true]
+    expect(approved.map((a: any) => a.kind)).toEqual([
+      "legislators",
+      "committee"
     ])
     for (const { letter } of approved)
       expect(screen.getAllByText(letter.subject)).not.toHaveLength(0)
@@ -226,6 +227,9 @@ describe("before testimony is published", () => {
     mockHearings = []
     await show()
     expect(toCommittee().getByText(/no hearing notice yet/)).toBeInTheDocument()
+    expect(
+      toCommittee().getByText(/^If this bill gets a hearing/)
+    ).toBeInTheDocument()
     expect(toCommittee().queryByRole("checkbox")).toBeNull()
     await publish()
     const { approved } = mockApprove.mock.calls[0][0] as any
@@ -243,6 +247,14 @@ describe("before testimony is published", () => {
       "Please pass this."
     )
     expect(committee.queryByRole("checkbox")).toBeNull()
+    expect(committee.queryByText(/one summary/)).toBeNull()
+  })
+
+  it("promises no summary once its time has passed", async () => {
+    mockStarts = Date.now() + 60 * 60 * 1000
+    await show()
+    expect(toCommittee().getByRole("checkbox")).toBeChecked()
+    expect(screen.queryByText(/one summary/)).toBeNull()
   })
 
   it("leads to the profile where no legislators are saved", async () => {
@@ -269,10 +281,11 @@ describe("before testimony is published", () => {
     const cosigns = { id: "t-rosa", authorUid: "rosa" }
     const { unmount } = await show({ ...written, cosigns })
     expect(toLegislators().getByText(/by Rosa Quill/)).toBeInTheDocument()
+    expect(screen.getByText("Yours will be counted in it.")).toBeInTheDocument()
     unmount()
     await show({ ...written, content: "", cosigns })
     expect(
-      toLegislators().getByText(/without a note is counted/)
+      toLegislators().getByText(/^Without a note, your co-sign is counted/)
     ).toBeInTheDocument()
     await publish()
     expect(mockApprove).not.toHaveBeenCalled()
@@ -312,6 +325,23 @@ describe("an edit", () => {
     expect(approved).toHaveLength(1)
     expect(approved[0].letter.subject).toMatch(/\(updated\)$/)
   })
+
+  it("replaces one still waiting, and says so before it is published", async () => {
+    mockRecords = [sent({ status: "waiting" })]
+    const { unmount } = await show({ ...written, publication })
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "If you publish this edit, MAPLE won’t send that one."
+    )
+    fireEvent.click(toLegislators().getByRole("checkbox"))
+    await publish()
+    const { approved } = mockApprove.mock.calls[0][0] as any
+    // Nobody was sent the first, so nothing is updated.
+    expect(approved[0].letter.subject).toMatch(/An Act on tests$/)
+    unmount()
+
+    await show({ ...written, publication, published: true })
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
 })
 
 describe("where each email is", () => {
@@ -332,40 +362,63 @@ describe("where each email is", () => {
     const { container } = render(
       <EmailStatuses
         records={[
-          record("cosignTotal", { status: "notSent", reason: "noCosigns" }),
           record("committee", { status: "sent" }),
           record("legislators", { status: "queued" })
         ]}
       />
     )
-    const [a, b, c] = screen.getAllByRole("listitem")
+    const [a, b] = screen.getAllByRole("listitem")
     expect(a).toHaveTextContent("Waiting to be sent")
     expect(b).toHaveTextContent(/panel@example.gov.*Sent$/)
-    expect(c).toHaveTextContent("Not sent, because nobody co-signed.")
     expect(container).not.toHaveTextContent(/deliver|opened/i)
   })
 
   it("has words for every reason", () => {
-    for (const reason of [
-      "withdrawn",
-      "edited",
-      "noCosigns",
-      "hearingCanceled",
-      "hearingOver",
-      "noTestAddress"
-    ] as const)
+    for (const reason of ["withdrawn", "edited", "noTestAddress"] as const)
       render(
         <EmailStatuses
           records={[record("committee", { status: "notSent", reason })]}
         />
       )
-    expect(screen.getAllByText(/^Not sent/)).toHaveLength(6)
+    expect(screen.getAllByText(/^Not sent/)).toHaveLength(3)
+  })
+
+  it("asks for a new email once an edit stops one that waited", () => {
+    const old = record("committee", { id: "old" })
+    const page = (records: EmailRecord[], version: number) => (
+      <EmailStatuses
+        records={records}
+        version={version}
+        approveUrl="/approve"
+      />
+    )
+    const { rerender } = render(page([old], 1))
+    expect(screen.getByText("Waiting to be sent")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+
+    // Before the job that marks it has run, and after.
+    for (const e of [
+      old,
+      { ...old, status: "notSent", reason: "edited" } as const
+    ]) {
+      rerender(page([e], 2))
+      expect(
+        screen.getByText(/^Not sent, because you edited your testimony first/)
+      ).toHaveTextContent("read the new email and approve it")
+      expect(screen.getByRole("link")).toHaveAttribute("href", "/approve")
+    }
+    rerender(page([old, record("committee", { id: "new", version: 2 })], 2))
+    expect(
+      screen.getByText(/You approved a new email instead/)
+    ).toBeInTheDocument()
+    expect(screen.getByText("Waiting to be sent")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
   })
 
   it("isn't read on a bill's page while the switch is off", () => {
     mockSwitch = false
     mockRecords = [record("committee", {})]
-    const { container } = render(<MyEmailStatuses testimonyId="t1" />)
+    const { container } = render(<MyEmailStatuses testimony={publication} />)
     expect(container).toBeEmptyDOMElement()
     expect(mockRead).toHaveBeenCalledWith(undefined)
   })

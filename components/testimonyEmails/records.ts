@@ -57,7 +57,7 @@ export function useEmailRecords(testimonyId?: string) {
 type Approved = {
   court: number
   billId: string
-  approved: { kind: EmailKind; letter: Letter; cosignTotal: boolean }[]
+  approved: { kind: EmailKind; letter: Letter }[]
 }
 
 /** Hands MAPLE the emails their author approved. */

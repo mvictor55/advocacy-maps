@@ -7,12 +7,9 @@ const HOUR = 60 * 60 * 1000
 export const PACING = {
   /** The most emails one office gets in an hour, unless they are urgent. */
   perOfficePerHour: 20,
-  /** An email is urgent this long before the hearing, deadline or vote it has
-   * to reach the office for. Urgent ones go first, whatever the limit. */
-  urgentWithin: 24 * HOUR,
-  /** How long before the hearing or deadline, whichever is first, the
-   * committee is sent the number of co-signers. */
-  cosignTotalBefore: 3 * HOUR
+  /** An email is urgent this long before the hearing or deadline it has to
+   * reach the office for. Urgent ones go first, whatever the limit. */
+  urgentWithin: 24 * HOUR
 }
 
 export type WaitingEmail = {
@@ -21,7 +18,7 @@ export type WaitingEmail = {
   offices: string[]
   /** When its author approved it, in milliseconds. */
   approvedAt: number
-  /** The hearing, deadline or scheduled vote it must not miss. */
+  /** The hearing or deadline it must not miss. */
   neededBy?: number
 }
 

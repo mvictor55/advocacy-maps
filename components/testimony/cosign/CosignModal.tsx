@@ -442,6 +442,7 @@ export function CosignModalView({
                   emails={emails}
                   testimony={note}
                   kinds={["legislators"]}
+                  cosign
                   disabled={busy}
                   className="mb-3"
                 />

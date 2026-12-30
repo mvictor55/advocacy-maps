@@ -17,7 +17,7 @@ import {
   noticeText,
   readHearingNotice
 } from "./notice"
-import { PACING } from "./pacing"
+import { planSummary } from "./summaryPlan"
 
 export type EmailKind = "legislators" | "committee"
 
@@ -33,7 +33,7 @@ export type PlanHearing = {
   /** The committee holding it. */
   committee?: string
   committeeCode?: string
-  /** The notice as MAPLE has it: `content.Description`. */
+  /** The notice as MAPLE has it (`noticeOf`). */
   notice: string
 }
 
@@ -57,10 +57,8 @@ export type PlanInput = {
   senator?: PlanMember
   /** The hearings with the bill on their agenda. */
   hearings: PlanHearing[]
-  /** Who already has an email on this testimony, sent or on its way. */
+  /** Who already has an email on this testimony. */
   earlier?: { legislators?: boolean; committee?: boolean }
-  /** Whether bill testimony can be co-signed. */
-  cosignsOn?: boolean
 }
 
 export type WhyNotLegislators =
@@ -106,15 +104,16 @@ export type CommitteePlan =
       addresses: string[]
       notice: PlanNotice
       neededBy?: number
-      /** When the committee is sent the number of co-signers. Unset when
-       * there is no time for that before the hearing. */
-      cosignTotalAt?: number
     }
   | { ready: false; why: WhyNotCommittee; notice?: PlanNotice }
 
 export type EmailPlan = {
   legislators: LegislatorsPlan
   committee: CommitteePlan
+  /** Whether this testimony is still to be counted in the summary MAPLE sends
+   * the committee before the hearing: as things stand, or only if the bill
+   * gets a hearing. Unset where no summary is to come. */
+  summary?: "planned" | "ifHearing"
 }
 
 /** The name testimony is signed with, empty where its author has given none:
@@ -122,7 +121,15 @@ export type EmailPlan = {
 export const authorName = (fullName?: string | null) =>
   !fullName || fullName === "Anonymous" ? "" : fullName.trim()
 
-export const isCanceled = (h: PlanHearing) => /^cancel/i.test(h.status ?? "")
+/** All that MAPLE has of a hearing's notice. Hearings copied before the whole
+ * notice was kept have only what the Legislature's API gives of it. */
+export const noticeOf = (h: {
+  notice?: string
+  content: { Description?: string | null }
+}) => h.notice || h.content.Description || ""
+
+export const isCanceled = (h: Pick<PlanHearing, "status">) =>
+  /^cancel/i.test(h.status ?? "")
 
 /** The hearing that matters now: the next one, or else the last. */
 export function hearingFor(hearings: PlanHearing[], now: number) {
@@ -131,11 +138,6 @@ export function hearingFor(hearings: PlanHearing[], now: number) {
     .sort((a, b) => a.startsAt - b.startsAt)
   return held.find(h => h.startsAt > now) ?? held[held.length - 1]
 }
-
-/** When the co-sign total goes to the committee: a little before the hearing
- * or the deadline, whichever is first. */
-export const cosignTotalAt = (hearingAt: number, deadline?: number) =>
-  Math.min(hearingAt, deadline ?? hearingAt) - PACING.cosignTotalBefore
 
 function planCommittee(i: PlanInput, hearing?: PlanHearing): CommitteePlan {
   const no = (why: WhyNotCommittee, notice?: PlanNotice) =>
@@ -172,7 +174,6 @@ function planCommittee(i: PlanInput, hearing?: PlanHearing): CommitteePlan {
   if (over && !deadline && untilActedOn && !stillThere)
     return no("hearingOver", notice)
 
-  const totalAt = cosignTotalAt(hearing.startsAt, deadline?.at)
   const dates = [over ? undefined : hearing.startsAt, deadline?.at].filter(
     (d): d is number => d !== undefined
   )
@@ -187,8 +188,7 @@ function planCommittee(i: PlanInput, hearing?: PlanHearing): CommitteePlan {
     }),
     addresses: reading.to,
     notice,
-    ...(dates.length && { neededBy: Math.min(...dates) }),
-    ...(i.cosignsOn && !over && totalAt > now && { cosignTotalAt: totalAt })
+    ...(dates.length && { neededBy: Math.min(...dates) })
   }
 }
 
@@ -218,11 +218,22 @@ function planLegislators(i: PlanInput, hearing?: PlanHearing): LegislatorsPlan {
   }
 }
 
+function summaryAhead(
+  i: PlanInput,
+  hearing?: PlanHearing
+): EmailPlan["summary"] {
+  if (!hearing) return "ifHearing"
+  const plan = planSummary(hearing.notice, hearing.startsAt, [i.bill.id])
+  return plan.ready && plan.at > i.now ? "planned" : undefined
+}
+
 export function planTestimonyEmails(i: PlanInput): EmailPlan {
   const hearing = hearingFor(i.hearings, i.now)
+  const summary = summaryAhead(i, hearing)
   return {
     legislators: planLegislators(i, hearing),
-    committee: planCommittee(i, hearing)
+    committee: planCommittee(i, hearing),
+    ...(summary && { summary })
   }
 }
 

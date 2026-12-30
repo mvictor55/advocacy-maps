@@ -61,7 +61,8 @@ export const transcriptSegmentsEnabled = () =>
 /**
  * Whether MAPLE sends testimony on a bill by email for its author: to their
  * own legislators, and to the committee where its hearing notice gives an
- * address (testimonyEmails/, docs/testimony-emails.md). The website's switch
+ * address, which then also gets one summary before the hearing
+ * (testimonyEmails/, docs/testimony-emails.md). The website's switch
  * for the same is `testimonyEmails`. Set per project in
  * `functions/.env.<project>` as `TESTIMONY_EMAILS`; anything but "on" and
  * nothing is taken or sent.

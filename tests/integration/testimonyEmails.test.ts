@@ -4,8 +4,7 @@ import { firestore } from "../../components/firebase"
 import { Timestamp } from "../../functions/src/firebase"
 import {
   approveEmails,
-  approveTestimonyEmails,
-  cosignTotalId
+  approveTestimonyEmails
 } from "../../functions/src/testimonyEmails/approve"
 import { PACING } from "../../functions/src/testimonyEmails/pacing"
 import { planTestimonyEmails } from "../../functions/src/testimonyEmails/plan"
@@ -13,6 +12,11 @@ import {
   sendTestimonyEmails,
   sendWaitingEmails
 } from "../../functions/src/testimonyEmails/send"
+import {
+  sendDueSummaries,
+  sendHearingSummaries,
+  summaryId
+} from "../../functions/src/testimonyEmails/sendSummaries"
 import { readPlanInput } from "../../functions/src/testimonyEmails/store"
 import { Testimony } from "../../functions/src/testimony/types"
 import { testAuth, testDb } from "../testUtils"
@@ -31,7 +35,8 @@ const id = () => nanoid().replace(/[^a-zA-Z0-9]/g, "x")
 /** A bill of its own for each test, with a hearing unless `notice` is null. */
 const bill = async (
   notice: string | null = CLEAR,
-  startsAt = NOW + 5 * DAY
+  startsAt = NOW + 5 * DAY,
+  others: string[] = []
 ) => {
   const billId = `H${Math.floor(Math.random() * 1e9)}`
   const hearingId = `hearing-${id()}`
@@ -44,9 +49,20 @@ const bill = async (
       content: {
         Name: "Joint Committee on Tests",
         Status: "Confirmed",
-        Description: notice,
-        HearingHost: { CommitteeCode: "J99", GeneralCourtNumber: COURT }
-      }
+        // What the Legislature's API gives of a notice.
+        Description: "Tests and quizzes",
+        HearingHost: { CommitteeCode: "J99", GeneralCourtNumber: COURT },
+        HearingAgendas: [
+          {
+            DocumentsInAgenda: [billId, ...others].map(BillNumber => ({
+              BillNumber,
+              GeneralCourtNumber: COURT,
+              Title: `An Act on ${BillNumber}`
+            }))
+          }
+        ]
+      },
+      notice
     })
   await testDb.doc(`generalCourts/${COURT}/bills/${billId}`).set({
     id: billId,
@@ -101,7 +117,7 @@ const pubRef = ({ uid, testimonyId }: Posted) =>
 /** The emails the page shows this author now. */
 const planned = async (p: Posted, now = NOW) => {
   const pub = Testimony.checkWithDefaults((await pubRef(p).get()).data())
-  const input = await readPlanInput(pub, `${p.uid}@example.com`, now, true)
+  const input = await readPlanInput(pub, `${p.uid}@example.com`, now)
   return planTestimonyEmails(input!)
 }
 
@@ -114,7 +130,7 @@ const approve = async (
   const plan = await planned(p, now)
   const approved = kinds.flatMap(kind => {
     const e = plan[kind]
-    return e.ready ? [{ kind, letter: e.letter, cosignTotal: true }] : []
+    return e.ready ? [{ kind, letter: e.letter }] : []
   })
   await approveEmails(
     p.uid,
@@ -125,9 +141,7 @@ const approve = async (
 }
 
 const idOf = (p: Posted, kind: string, version = 1) =>
-  kind === "cosigns"
-    ? cosignTotalId(p.testimonyId)
-    : `testimony_${p.testimonyId}_v${version}_${kind}`
+  `testimony_${p.testimonyId}_v${version}_${kind}`
 const read = async (path: string) => (await testDb.doc(path).get()).data()
 const status = (p: Posted, kind: string, version = 1) =>
   read(`testimonyEmails/${idOf(p, kind, version)}`)
@@ -142,7 +156,6 @@ const clear = async () => {
 
 beforeAll(async () => {
   process.env.LETTER_TEST_RECIPIENT = TEST_RECIPIENT
-  process.env.BILL_COSIGNS = "on"
   await Promise.all(
     [rep, sen].map(code =>
       testDb.doc(`generalCourts/${COURT}/members/${code}`).set({
@@ -241,7 +254,7 @@ describe("approved testimony emails", () => {
         {
           court: COURT,
           billId: p.billId,
-          approved: [{ kind: "legislators", letter, cosignTotal: false }]
+          approved: [{ kind: "legislators", letter }]
         },
         NOW
       )
@@ -255,7 +268,6 @@ describe("approved testimony emails", () => {
       await approve(p)
       expect((await status(p, "legislators"))!.status).toBe("waiting")
       expect(await status(p, "committee")).toBeUndefined()
-      expect(await status(p, "cosigns")).toBeUndefined()
     }
   })
 
@@ -270,7 +282,6 @@ describe("approved testimony emails", () => {
     const p = await publish((await bill()).billId)
     await approve(p, ["legislators"])
     expect(await status(p, "committee")).toBeUndefined()
-    expect(await status(p, "cosigns")).toBeUndefined()
   })
 
   it("aren't sent once the testimony is withdrawn", async () => {
@@ -298,6 +309,30 @@ describe("approved testimony emails", () => {
       /An Act on tests \(updated\)$/
     )
     expect(await status(p, "committee", 2)).toBeUndefined()
+  })
+
+  it("aren't sent once the testimony is edited, and the next isn't an update", async () => {
+    const p = await publish((await bill()).billId)
+    await approve(p)
+    await pubRef(p).update({ version: 2, content: "Please pass this soon." })
+    // The author approves one of the two again before the job has run.
+    await approve(p, ["legislators"])
+    const notSent = { status: "notSent", reason: "edited" }
+    expect(await status(p, "legislators")).toMatchObject(notSent)
+    expect(await sendWaitingEmails(NOW)).toEqual([idOf(p, "legislators", 2)])
+    expect(await mail(p, "legislators")).toBeUndefined()
+    expect(await mail(p, "committee")).toBeUndefined()
+    expect(await status(p, "committee")).toMatchObject(notSent)
+    const { message } = (await mail(p, "legislators", 2))!
+    expect(message.subject).toMatch(/An Act on tests$/)
+    expect(message.text).toContain("Please pass this soon.")
+
+    // Or edits, approves nothing, and the job runs.
+    const q = await publish((await bill()).billId)
+    await approve(q, ["committee"])
+    await pubRef(q).update({ version: 2 })
+    expect(await sendWaitingEmails(NOW)).toEqual([])
+    expect(await status(q, "committee")).toMatchObject(notSent)
   })
 
   it("aren't sent outside production with no test address", async () => {
@@ -340,57 +375,106 @@ describe("co-signs", () => {
     expect(await status(withNote, "committee")).toBeUndefined()
     expect(await status(without, "legislators")).toBeUndefined()
   })
+})
 
-  /** The last run before the total is due, and the first after. */
-  const due = NOW + 5 * DAY - PACING.cosignTotalBefore
-
-  it("reach the committee once, as a number, before the hearing", async () => {
-    const p = await publish((await bill()).billId)
-    await approve(p)
-    await sendWaitingEmails(NOW)
-    await pubRef(p).update({ cosignCount: 14 })
-    expect(await sendWaitingEmails(due - HOUR)).toEqual([])
-    expect(await sendWaitingEmails(due)).toEqual([idOf(p, "cosigns")])
-    expect(await sendWaitingEmails(due + HOUR)).toEqual([])
-    const { message } = (await mail(p, "cosigns"))!
-    expect(message.subject).toMatch(/\(co-signed by 14 people\)$/)
-    expect(message.text).toContain("Please pass this.")
-    expect(message.text).not.toMatch(/constituent/i)
+describe("the summary for the committee", () => {
+  /** 9 a.m. on Friday, for the hearing at noon on Monday, May 17. */
+  const DUE = Date.parse("2032-05-14T13:00:00Z")
+  const summary = (hearingId: string) => read(`emails/${summaryId(hearingId)}`)
+  const cosigned = (by: Posted) => ({
+    cosignOfId: by.testimonyId,
+    cosignOfAuthorUid: by.uid,
+    cosignOfVersion: 1
+  })
+  // Nothing one test's hearing leaves due reaches the next.
+  beforeEach(async () => {
+    const all = await testDb.collection("events").get()
+    await Promise.all(
+      all.docs
+        .filter(d => d.data().content?.Name === "Joint Committee on Tests")
+        .map(d => d.ref.delete())
+    )
   })
 
-  it.each<[string, object | null, string]>([
-    ["nobody co-signed", {}, "noCosigns"],
-    ["the testimony was withdrawn", null, "withdrawn"],
-    ["it was edited since", { version: 2, cosignCount: 3 }, "edited"]
-  ])("send no total where %s", async (_, change, reason) => {
-    const p = await publish((await bill()).billId)
-    await approve(p)
-    await sendWaitingEmails(NOW)
-    if (change) await pubRef(p).set(change, { merge: true })
-    else await pubRef(p).delete()
-    expect(await sendWaitingEmails(due)).toEqual([])
-    expect(await mail(p, "cosigns")).toBeUndefined()
-    expect(await status(p, "cosigns")).toMatchObject({
-      status: "notSent",
-      reason
-    })
-  })
-
-  it("follow a hearing that is moved, and stop for one that is canceled", async () => {
-    const { billId, hearingId } = await bill()
+  it("goes once, for the bills with testimony, by position", async () => {
+    const other = `S${Math.floor(Math.random() * 1e9)}`
+    const { billId, hearingId } = await bill(CLEAR, undefined, [
+      other,
+      `H${Math.floor(Math.random() * 1e9)}`
+    ])
     const p = await publish(billId, { cosignCount: 2 })
-    await approve(p)
-    await sendWaitingEmails(NOW)
-    const event = testDb.doc(`events/${hearingId}`)
-    await event.update({ startsAt: Timestamp.fromMillis(NOW + 9 * DAY) })
-    expect(await sendWaitingEmails(due)).toEqual([])
-    expect((await status(p, "cosigns"))!.status).toBe("waiting")
-    await event.update({ "content.Status": "Canceled" })
-    await sendWaitingEmails(due)
-    expect(await status(p, "cosigns")).toMatchObject({
-      status: "notSent",
-      reason: "hearingCanceled"
+    await publish(billId, { ...cosigned(p), fullName: "Ben Cosigner" })
+    await publish(other, { position: "oppose", fullName: "Cy Opponent" })
+    await publish(other, { conferenceId: "c1", fullName: "Di Conference" })
+
+    expect(await sendDueSummaries(DUE - DAY)).toEqual([])
+    expect(await sendDueSummaries(DUE)).toEqual([hearingId])
+    expect(await sendDueSummaries(DUE + HOUR)).toEqual([])
+    const { to, message } = (await summary(hearingId))!
+    expect(to).toEqual([TEST_RECIPIENT])
+    expect(message.subject).toContain("panel@example.gov —")
+    expect(message.text.match(/^[HS]\.\d+: .*$/gm)).toEqual([
+      `H.${billId.slice(1)}: An Act on ${billId}`,
+      `S.${other.slice(1)}: An Act on ${other}`
+    ])
+    expect(message.text).toContain(
+      `In support: 1 testimony, 2 co-signs\n- Ada Lovelace (2 co-signs): https://mapletestimony.org/testimony/${p.uid}/${COURT}/${billId}`
+    )
+    expect(message.text).toContain("Opposed: 1 testimony\n- Cy Opponent:")
+    expect(message.text).not.toMatch(/Ben Cosigner|Di Conference/)
+    expect(await read(`legislatorMail/${summaryId(hearingId)}`)).toMatchObject({
+      kind: "hearingSummary",
+      hearingId,
+      bills: [
+        { billId, testimony: 1, cosigns: 2 },
+        { billId: other, testimony: 1, cosigns: 0 }
+      ]
     })
+  })
+
+  it("counts testimony whose author emails nobody", async () => {
+    const { billId, hearingId } = await bill()
+    await publish(billId)
+    expect(await sendDueSummaries(DUE)).toEqual([hearingId])
+  })
+
+  it("doesn't go with no testimony, an unclear notice or a canceled hearing", async () => {
+    await bill()
+    const unclear = await bill("Tests and quizzes")
+    const canceled = await bill()
+    await publish(unclear.billId)
+    await publish(canceled.billId)
+    await testDb
+      .doc(`events/${canceled.hearingId}`)
+      .update({ "content.Status": "Canceled" })
+    expect(await sendDueSummaries(DUE)).toEqual([])
+  })
+
+  it("goes by the notice's deadline, and by the hearing as it stands", async () => {
+    const early = await bill(
+      `${CLEAR} The deadline to submit written testimony is May 14, 2032 at 5 PM.`
+    )
+    await publish(early.billId)
+    expect(await sendDueSummaries(DUE)).toEqual([])
+    expect(await sendDueSummaries(DUE - DAY)).toEqual([early.hearingId])
+
+    const moved = await bill()
+    await publish(moved.billId)
+    await testDb
+      .doc(`events/${moved.hearingId}`)
+      .update({ startsAt: Timestamp.fromMillis(NOW + 6 * DAY) })
+    expect(await sendDueSummaries(DUE)).toEqual([])
+    expect(await sendDueSummaries(DUE + 3 * DAY)).toEqual([moved.hearingId])
+  })
+
+  it("isn't sent while the switch is off, on its own day or any", async () => {
+    // A hearing for which it would be due now, on whichever day this runs.
+    const soon = Array.from({ length: 6 }, (_, i) => Date.now() + i * DAY)
+    const all = await Promise.all(soon.map(at => bill(CLEAR, at)))
+    await Promise.all(all.map(b => publish(b.billId)))
+    await sendHearingSummaries.run({} as any)
+    for (const { hearingId } of all)
+      expect(await summary(hearingId)).toBeUndefined()
   })
 })
 
@@ -441,7 +525,7 @@ describe("the switch and the author's address", () => {
     const email = `${p.uid}@example.com`.toLowerCase()
     await testAuth.createUser({ uid: p.uid, email, emailVerified })
     const pub = Testimony.checkWithDefaults((await pubRef(p).get()).data())
-    const input = await readPlanInput(pub, email, Date.now(), true)
+    const input = await readPlanInput(pub, email, Date.now())
     const { legislators } = planTestimonyEmails(input!)
     if (!legislators.ready) throw Error("not ready")
     const request = {
@@ -449,13 +533,7 @@ describe("the switch and the author's address", () => {
       data: {
         court: COURT,
         billId: p.billId,
-        approved: [
-          {
-            kind: "legislators",
-            letter: legislators.letter,
-            cosignTotal: false
-          }
-        ]
+        approved: [{ kind: "legislators", letter: legislators.letter }]
       }
     }
     return {

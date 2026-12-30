@@ -3,8 +3,14 @@ import type { Hearing } from "../events/types"
 import { db } from "../firebase"
 import type { Testimony } from "../testimony/types"
 import { BillPosition } from "../testimony/types"
-import { authorName, PlanHearing, PlanInput, PlanMember } from "./plan"
-import { TestimonyEmail } from "./types"
+import {
+  authorName,
+  noticeOf,
+  PlanHearing,
+  PlanInput,
+  PlanMember
+} from "./plan"
+import { NotSentReason, TestimonyEmail } from "./types"
 
 /** The hearings with these ids, as the plan reads them. */
 export async function readHearings(ids: string[]): Promise<PlanHearing[]> {
@@ -13,14 +19,14 @@ export async function readHearings(ids: string[]): Promise<PlanHearing[]> {
   return docs
     .filter(d => d.exists)
     .map(d => {
-      const { content, startsAt } = d.data() as Hearing
+      const { content, startsAt, notice } = d.data() as Hearing
       return {
         id: d.id,
         startsAt: startsAt.toMillis(),
         status: content.Status,
         committee: content.Name ?? undefined,
         committeeCode: content.HearingHost?.CommitteeCode ?? undefined,
-        notice: content.Description ?? ""
+        notice: noticeOf({ notice, content })
       }
     })
 }
@@ -51,17 +57,38 @@ export async function emailsOf(testimonyId: string) {
   return snap.docs.map(d => ({ id: d.id, ...(d.data() as TestimonyEmail) }))
 }
 
-/** Whether an email has gone to these people, or will. */
-export const isOnItsWay = ({ status }: Pick<TestimonyEmail, "status">) =>
-  status === "waiting" || status === "queued" || status === "sent"
+/** Records that a waiting email won't be sent. One handed to the mail service
+ * in the meantime stays as it is. */
+export const markNotSent = (id: string, reason: NotSentReason) =>
+  db.runTransaction(async t => {
+    const ref = db.doc(`/testimonyEmails/${id}`)
+    const now = (await t.get(ref)).data() as TestimonyEmail | undefined
+    if (now?.status === "waiting") t.update(ref, { status: "notSent", reason })
+  })
+
+/** Why a waiting email mustn't go, by the testimony as it is published now:
+ * its author approved it for the words it was written from. */
+export const whyNotNow = (
+  { version }: Pick<TestimonyEmail, "version">,
+  published: Pick<Testimony, "version"> | undefined
+): NotSentReason | undefined =>
+  !published
+    ? "withdrawn"
+    : published.version !== version
+    ? "edited"
+    : undefined
+
+/** Whether these people have an email. One that still waits is not sent once
+ * the testimony is edited, so it doesn't make the next an update. */
+export const hasGone = ({ status }: Pick<TestimonyEmail, "status">) =>
+  status === "queued" || status === "sent"
 
 /** What the plan needs about published testimony on a bill, or undefined
  * where there is no such bill, or it is not testimony on a bill alone. */
 export async function readPlanInput(
   pub: Testimony,
   email: string,
-  now: number,
-  cosignsOn: boolean
+  now: number
 ): Promise<PlanInput | undefined> {
   if (pub.ballotQuestionId || pub.conferenceId) return undefined
   if (!BillPosition.guard(pub.position)) return undefined
@@ -103,9 +130,8 @@ export async function readPlanInput(
     senator,
     hearings: await readHearings(bill.hearingIds ?? []),
     earlier: {
-      legislators: earlier.some(e => e.kind === "legislators" && isOnItsWay(e)),
-      committee: earlier.some(e => e.kind === "committee" && isOnItsWay(e))
-    },
-    cosignsOn
+      legislators: earlier.some(e => e.kind === "legislators" && hasGone(e)),
+      committee: earlier.some(e => e.kind === "committee" && hasGone(e))
+    }
   }
 }

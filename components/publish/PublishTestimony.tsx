@@ -279,7 +279,7 @@ const EmailsToPublish = ({
       <SectionHead>
         <h3>{t("emails.title")}</h3>
       </SectionHead>
-      {publication && <p>{t("emails.editNotice")}</p>}
+      {publication && !emails.replacing && <p>{t("emails.editNotice")}</p>}
       <EmailReview
         emails={emails}
         testimony={content ?? ""}

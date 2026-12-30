@@ -62,7 +62,11 @@ export function PublishedEmails({
           {t("emails.refused")}
         </Alert>
       )}
-      <EmailStatuses records={emails.records} className="mb-4" />
+      <EmailStatuses
+        records={emails.records}
+        version={publication?.version}
+        className="mb-4"
+      />
       {left.length > 0 && (
         <>
           {canSend && emails.sending === "on" && <p>{t("emails.later")}</p>}

@@ -1,0 +1,52 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Public testimony before your hearing</title>
+  </head>
+
+  <body style="margin: 0; padding: 0; background: #EAE7E7; font-family: 'Nunito', Arial, sans-serif; color: #212529;">
+    <table role="presentation" width="100%" align="center" cellpadding="0" cellspacing="0" style="max-width: 700px; background: #ffffff; border: 1px solid #D8D5D5;">
+      <tr>
+        <td style="background: #000000; padding: 16px 22px;">
+          <img src="https://mapletestimony.org/email/images_no-svgs/Logo.png" alt="MAPLE" height="30" style="vertical-align: middle;" />
+          <span style="color: #ffffff; font-weight: 800; font-size: 15px; display: inline-block; vertical-align: middle; padding: 4px 0 4px 12px;">Public testimony before your hearing</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 16px 22px; border-bottom: 1px solid #E7E4E4; font-size: 13.5px; color: #5C6470; line-height: 1.6;">
+          <div><b style="color: #212529;">To:</b> {{committee}}</div>
+          <div><b style="color: #212529;">Hearing:</b> {{hearingLabel}} &nbsp;·&nbsp; <b style="color: #212529;">Sent:</b> {{sentLabel}}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 22px;">
+          <h1 style="font-size: 22px; line-height: 1.25; margin: 0 0 8px;">Public testimony on MAPLE before your hearing</h1>
+          <p style="color: #5C6470; margin: 0 0 18px; font-size: 15px;">MAPLE sends one summary before each hearing, on the bills to be heard. Everything in it is testimony posted publicly on MAPLE. Some of these authors may have written to you as well.</p>
+          <p style="background: #F8F9FA; border: 1px solid #D8D5D5; border-radius: 6px; padding: 10px 12px; margin: 0; font-size: 15px;"><b>In all:</b> {{total}}</p>
+
+          {{#each bills}}
+          <h2 style="font-size: 17px; line-height: 1.35; margin: 26px 0 4px;"><a href="{{url}}" style="color: #1A3185;">{{number}}</a>: {{title}}</h2>
+          <p style="font-size: 13.5px; color: #5C6470; margin: 0 0 8px;">{{count}}</p>
+          {{#each positions}}
+          <h3 style="font-size: 14.5px; margin: 12px 0 2px;">{{label}}: {{count}}</h3>
+          <ul style="margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.7;">
+            {{#each testimony}}
+            <li><a href="{{url}}" style="color: #1A3185;">{{author}}</a>{{#if cosigns}} ({{cosigns}}){{/if}}</li>
+            {{/each}}
+            {{#if more}}
+            <li><a href="{{../url}}" style="color: #1A3185;">{{more}}</a></li>
+            {{/if}}
+          </ul>
+          {{/each}}
+          {{/each}}
+        </td>
+      </tr>
+      <tr>
+        <td style="background: #1A3185; color: #D6DCF2; padding: 18px 22px; font-size: 12.5px; line-height: 1.55;">
+          <p style="margin: 0 0 6px;"><b style="color: #ffffff;">How this is compiled.</b> Counts and positions are from testimony posted on MAPLE when this was sent. A co-sign is a person who added their name to someone else's testimony. Positions are the authors' own, not MAPLE's view.</p>
+          <p style="margin: 0;"><b style="color: #ffffff;">MAPLE is nonpartisan</b> and takes no position on these or any bills. This went to the address in <a href="{{noticeUrl}}" style="color: #ffffff;">the hearing notice</a>. Questions, or a reply to this email: <a href="mailto:info@mapletestimony.org" style="color: #ffffff;">info@mapletestimony.org</a>.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

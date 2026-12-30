@@ -150,22 +150,3 @@ export function renderCommitteeLetter(
     }: ${publicAt(i)}`
   }
 }
-
-/** The one email more that tells the committee how many people co-signed: the
- * letter the author approved, as it was, under a line that gives the number. */
-export function renderCosignTotalLetter(
-  approved: Letter,
-  { cosigns, sentOn }: { cosigns: number; sentOn: string }
-): Letter {
-  const people = cosigns === 1 ? "1 person has" : `${cosigns} people have`
-  return {
-    ...approved,
-    subject: `${approved.subject} (co-signed by ${cosigns} ${
-      cosigns === 1 ? "person" : "people"
-    })`,
-    paragraphs: [
-      `I sent you this testimony on ${sentOn}. Since I published it, ${people} co-signed it on MAPLE.`,
-      ...approved.paragraphs
-    ]
-  }
-}

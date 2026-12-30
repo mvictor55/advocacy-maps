@@ -1,9 +1,6 @@
-import { PACING } from "./pacing"
 import { PlanInput, planTestimonyEmails } from "./plan"
-import { renderCosignTotalLetter } from "./letter"
 
-const HOUR = 60 * 60 * 1000
-const DAY = 24 * HOUR
+const DAY = 24 * 60 * 60 * 1000
 const NOW = Date.parse("2031-05-12T16:00:00Z")
 const CLEAR =
   "Written testimony can be submitted via email at panel@example.gov."
@@ -44,7 +41,6 @@ const input = (over: Partial<PlanInput> = {}): PlanInput => ({
     email: "sy@example.gov"
   },
   hearings: [hearing()],
-  cosignsOn: true,
   ...over
 })
 const plan = (over: Partial<PlanInput> = {}) => planTestimonyEmails(input(over))
@@ -230,11 +226,10 @@ describe("the email to the committee", () => {
         )
       ).toMatchObject({ ready: false, why: "deadlinePassed" })
     })
-    it("goes until the committee has acted, and sends no co-sign total", () => {
+    it("goes until the committee has acted", () => {
       const says = "Written testimony is accepted until the bill is acted upon."
       const p = after(says)
       expect(p).toMatchObject({ ready: true })
-      expect(p).not.toHaveProperty("cosignTotalAt")
       const bill = { ...input().bill, committeeCode: "S30" }
       expect(after(says, { bill })).toMatchObject({ why: "hearingOver" })
     })
@@ -248,34 +243,31 @@ describe("the email to the committee", () => {
   })
 })
 
-describe("the number of co-signers", () => {
-  it("goes before the hearing, or the deadline where that is sooner", () => {
-    expect(committee().cosignTotalAt).toBe(
-      NOW + 5 * DAY - PACING.cosignTotalBefore
+describe("the summary the committee gets", () => {
+  const summary = (over: Partial<PlanInput> = {}) => plan(over).summary
+
+  it("is promised until 9 a.m. on the business day before", () => {
+    // NOW is noon on Monday. The hearing is on Wednesday, then on Tuesday.
+    expect(summary({ hearings: [hearing({ startsAt: NOW + 2 * DAY })] })).toBe(
+      "planned"
     )
-    const notice = `${CLEAR} The deadline to submit written testimony is May 14, 2031 at 12 PM.`
-    expect(committee({ hearings: [hearing({ notice })] }).cosignTotalAt).toBe(
-      Date.parse("2031-05-14T16:00:00Z") - PACING.cosignTotalBefore
+    expect(
+      summary({ hearings: [hearing({ startsAt: NOW + DAY })] })
+    ).toBeUndefined()
+  })
+
+  it("is promised to those who sign or turn off nothing of their own", () => {
+    expect(summary({ author: "" })).toBe("planned")
+    expect(summary({ cosign: { author: "Rosa", content: "Hers." } })).toBe(
+      "planned"
     )
   })
 
-  it("isn't promised where there is no time, or no co-signing", () => {
-    const hearings = [hearing({ startsAt: NOW + HOUR })]
-    expect(committee({ hearings })).not.toHaveProperty("cosignTotalAt")
-    expect(committee({ cosignsOn: false })).not.toHaveProperty("cosignTotalAt")
-  })
-
-  it("comes with the testimony as it was approved", () => {
-    const approved = committee().letter
-    const total = (cosigns: number) =>
-      renderCosignTotalLetter(approved, { cosigns, sentOn: "May 12, 2031" })
-    expect(total(14).subject).toBe(
-      `${approved.subject} (co-signed by 14 people)`
-    )
-    expect(total(1).paragraphs).toEqual([
-      "I sent you this testimony on May 12, 2031. Since I published it, 1 person has co-signed it on MAPLE.",
-      ...approved.paragraphs
-    ])
+  it("may come where there is no hearing yet, and not for an unclear notice", () => {
+    expect(summary({ hearings: [] })).toBe("ifHearing")
+    expect(
+      summary({ hearings: [hearing({ notice: "Tests and quizzes" })] })
+    ).toBeUndefined()
   })
 })
 
