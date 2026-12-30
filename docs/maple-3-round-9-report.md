@@ -7,7 +7,7 @@ to merge.
 
 ## Since this report
 
-Matt answered its questions, and these changes followed. The sections below are
+Its questions were answered, and these changes followed. The sections below are
 updated to match.
 
 - **The full hearing notice is kept in a new field.** Built, not deployed.
