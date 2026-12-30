@@ -5,6 +5,24 @@ only fixes from here. Nothing was deployed, no database was written to, and no
 email was sent to anyone. The team's main code hadn't moved, so there was nothing
 to merge.
 
+## Since this report
+
+Matt answered its questions, and these changes followed. The sections below are
+updated to match.
+
+- **The full hearing notice is kept in a new field.** Built, not deployed.
+- **The co-sign emails are gone.** Each committee gets one summary before a hearing.
+  [How it works](testimony-emails.md#the-summary-for-the-committee).
+- **An email still waiting is dropped if its author edits the testimony.** They are
+  told, and asked to approve the new one. They are also told that a sent email can't
+  be taken back.
+- **Votes are out of the published sending rule.**
+- **H.1166, H.735 and S.392 stay where they are,** and the sorting rules now say why.
+  Three more rows of the review list name a rule, 73 in all.
+- **S.3331 is under Environment, "Drinking water."**
+- **Past bills lists a proposal once** when the member's own bill moved to a new
+  number. The pictures now show a made-up legislator.
+
 ## What changed
 
 **1. Every issue has the Housing and Taxes layout.** All 27 show what comes from the
@@ -17,15 +35,15 @@ way, in Courts, Schools, Consumers, Colleges and Technology. They are fixed too.
 
 **2. The hearing review list is ready:**
 [`hearing-review-list.csv`](https://github.com/mvictor55/advocacy-maps/blob/maple-3/docs/hearing-review-list.csv).
-It has 53 hearings and 139 proposals, which matches your rough count. 70 rows name
+It has 53 hearings and 139 proposals, which matches your rough count. 73 rows name
 the sorting rule that put the proposal there. The three columns for a person are
 empty, and nothing was moved.
 
 **3. The bigger-bill work is paused.** The note on H.4411 now says that AI compared
 the two texts and no person has confirmed it. No other note claims a person's check.
 
-**4. My office has a "Past bills" tab.** These are Senator Feeney's public bills,
-shown in a test copy. That office has no part in this and may have no account.
+**4. My office has a "Past bills" tab.** The pictures are from a
+test copy, with a made-up legislator and made-up bills.
 
 ![Past bills on a computer](images/my-office-past-bills.png)
 
@@ -67,11 +85,11 @@ because there are 29 switches to list.
 
 - **Past bills,** with three members' real records.
 - **Testimony emails, from start to finish,** on a sealed copy with made-up people and
-  no internet: publishing, a co-sign with a note, the co-sign total, an edit, and an
-  unclear notice. An account with an unverified email was refused. With the switch
+  no internet: publishing, a co-sign with a note, the summary for the committee, an
+  edit while an email was waiting, and an unclear notice. An account with an unverified email was refused. With the switch
   off, the form is as it was.
-- **Automated tests cover every case you listed.** All five checks pass: 2,071 website
-  tests and 789 server tests. Another 22 run the real sending job against a local
+- **Automated tests cover every case you listed.** All five checks pass: 2,077 website
+  tests and 803 server tests. Another 23 run the real sending job against a local
   test database.
 
 **What I couldn't test:** the preview while signed in, My office with a real office's
@@ -80,10 +98,9 @@ preview's bot check turns my browser away, so I looked at my own copy of the sit
 
 ## Hearing notices: the number that matters
 
-You asked me to use the notice text MAPLE has stored. **That text almost never says
-where to send testimony.** It is usually just the topic. The full notice is only on
-the Legislature's website, so I read those pages too. Of the 360 hearings that list
-bills:
+**The notice text MAPLE had stored almost never says where to send testimony.** It is
+usually just the topic. The full notice is on the Legislature's website, so I read
+those pages too. Of the 360 hearings that list bills:
 
 |                                           | MAPLE's copy | The Legislature's page |
 | ----------------------------------------- | -----------: | ---------------------: |
@@ -96,35 +113,20 @@ bills:
 | A subject line MAPLE can't write          |            0 |                      1 |
 | Page not found                            |            – |                      2 |
 
-So until MAPLE keeps the full notice, nearly every committee email would be "not
-sent", with the notice and instructions shown instead. The emails to people's own
-legislators don't depend on this.
+MAPLE's copy now keeps the full notice, once the team deploys that. Until then nearly
+every committee email would be "not sent", with the notice and instructions shown
+instead. The emails to people's own legislators don't depend on this.
 
 ## Before testimony emails can be tried
 
 1. Someone reads the wording and the sending rule.
-2. The team deploys the database rules and two server functions to development.
+2. The team deploys the database rules and four server functions to development.
 3. They turn on the server switch there, check the test address, then the page switch.
-4. They decide about keeping the full notice.
-5. Before the live site, someone asks committee staff if they accept these emails.
+4. Before the live site, someone asks committee staff if they accept these emails, and
+   if they want the summary.
 
-## Questions for you
+## One thing in the Legislature's own record
 
-1. **Should MAPLE's daily copy of hearings keep the full notice?** I'd say yes. It
-   changes what the team's job saves, so I didn't build it.
-2. **Should MAPLE ask people for a phone number or address when a notice wants one?**
-   It could open up to 80 more hearings. For now MAPLE doesn't send, and says why.
-3. **If an author edits testimony and doesn't approve a new email to the committee,
-   should the co-sign total still go?** For now it doesn't, and the author is told.
-4. **Is three hours before the hearing or deadline right for the co-sign total?**
-   That is what I used. An email counts as urgent within 24 hours.
-5. **"Withdraw" today means a moderator removes the testimony on request.** Authors
-   can't do it themselves. Is that enough? I stop the email when it is removed.
-6. **You asked for scheduled votes to go first. MAPLE has no list of them.** The rule
-   allows for votes, but only hearings and deadlines can trigger it today.
-7. **Three proposals look misplaced by our own rules.** H.1166 (rental cars) is in
-   Transportation, and the rule points to Consumers. H.735 and S.392 (food literacy)
-   are under school meals, and the rule points to what schools teach. I moved nothing.
-8. **S.3331 isn't sorted into any part of an issue.** It is shown as not sorted yet.
-9. **Still open from round 8: which bigger-bill matches do you confirm?** The numbers
-   were blank in your message. None is marked confirmed.
+Its history of S.3249 (Newton pension bonds) says it is a new draft of S.3094
+(Foxborough liquor licenses). It should say S.3092. So MAPLE's issue pages treat the
+two as one proposal. Nothing was changed for it.

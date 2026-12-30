@@ -57,16 +57,17 @@ server switches (in capitals) in `functions/.env.<project>`.
 
 ## What the team deploys
 
-| Piece                                         | What it does                                                                                                                                               |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `firestore.rules`                             | People can't change whose legislator page they manage. Only an author can read the status of their emails                                                  |
-| `firestore.indexes.json`                      | Five new indexes: two for committee pages, three for transcripts                                                                                           |
-| Functions: legislator accounts                | `requestLegislatorClaim`, `readLegislatorClaimLink`, `answerLegislatorClaimLink`, and a changed `finishSignupV2`. They confirm who speaks for a legislator |
-| Functions: news                               | `updateSubIssueFollowers`, `tellCosignersOfEdits`, and changes to the notification functions and email digest                                              |
-| Functions: co-signs                           | Changes to publishing testimony and to its search                                                                                                          |
-| Functions: search                             | `updateBillIssues`, `syncTranscriptSegmentToVectorIndex`, and new fields in bill search, so **its index rebuilds**                                         |
-| Functions: testimony emails                   | `approveTestimonyEmails` takes what an author approved. `sendTestimonyEmails` sends it, every five minutes                                                 |
-| `chat-agent` and `mcp-server`, deployed apart | Ask MAPLE's answer rules, and its hearing and transcript lookups                                                                                           |
+| Piece                                         | What it does                                                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `firestore.rules`                             | People can't change whose legislator page they manage. Only an author can read the status of their emails                                                                            |
+| `firestore.indexes.json`                      | Five new indexes: two for committee pages, three for transcripts                                                                                                                     |
+| Functions: legislator accounts                | `requestLegislatorClaim`, `readLegislatorClaimLink`, `answerLegislatorClaimLink`, and a changed `finishSignupV2`. They confirm who speaks for a legislator                           |
+| Functions: news                               | `updateSubIssueFollowers`, `tellCosignersOfEdits`, and changes to the notification functions and email digest                                                                        |
+| Functions: co-signs                           | Changes to publishing testimony and to its search                                                                                                                                    |
+| Functions: search                             | `updateBillIssues`, `syncTranscriptSegmentToVectorIndex`, and new fields in bill search, so **its index rebuilds**                                                                   |
+| Functions: testimony emails                   | `approveTestimonyEmails` takes what an author approved. `sendTestimonyEmails` sends it, every five minutes. `sendHearingSummaries` sends each committee one summary before a hearing |
+| Functions: hearings                           | `scrapeHearings` also keeps the full hearing notice, in a new field                                                                                                                  |
+| `chat-agent` and `mcp-server`, deployed apart | Ask MAPLE's answer rules, and its hearing and transcript lookups                                                                                                                     |
 
 ## What no person has checked
 
@@ -74,6 +75,6 @@ server switches (in capitals) in `functions/.env.<project>`.
   `hearing-review-list.csv` is a good place to start.
 - The words that say where a bill stands, beyond the bills looked at while building.
 - The 26 possible matches between proposals and bigger bills. None is confirmed.
-- How hearing notices are read for testimony emails, and the emails' wording.
+- How hearing notices are read for testimony emails, and the wording of the emails and the summary.
 - The facts in Legislature Wrapped, and the counts of community needs.
 - A real legislator's sign-up, and My office with a real legislator's account.
