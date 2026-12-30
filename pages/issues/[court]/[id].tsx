@@ -10,6 +10,7 @@ import { IssueOutline } from "components/issues/IssueCatalog"
 import { IssueDetails } from "components/issues/IssueDetails"
 import { loadIssuePage } from "components/issues/load"
 import { IssuePageProps } from "components/issues/types"
+import { IssueLaws, lawsOfIssue } from "components/laws/places"
 import { createPage } from "../../../components/page"
 
 const Query = z.object({ court: z.coerce.number(), id: z.string() })
@@ -23,6 +24,8 @@ type Props =
       court: number
       /** The issue's name, for the browser's tab. */
       title: string | null
+      /** The laws its bills became, where the law pages are on. */
+      laws: IssueLaws | null
     } & IssueOutlineRead)
 
 export default createPage<Props>({
@@ -47,6 +50,7 @@ export default createPage<Props>({
           subIssues={props.subIssues}
           record={props.record}
           bigger={props.bigger}
+          laws={props.laws}
         />
       )}
     </>
@@ -79,12 +83,16 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "common",
       "footer",
       "homepage",
-      "issues"
+      "issues",
+      ...(flags().legislatureWrapped ? ["laws"] : [])
     ])
   ])
   if (page) return { props: { view: "written", ...page, ...translations } }
 
-  const outline = await loadIssueOutline(court, id)
+  const [outline, laws] = await Promise.all([
+    loadIssueOutline(court, id),
+    flags().legislatureWrapped ? lawsOfIssue(court, id) : null
+  ])
   if (!outline) return { notFound: true }
   // A catalog issue's name is a translation. It is passed along so that the
   // page's head says nothing of its own for an issue that has no name.
@@ -93,6 +101,13 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       ?.issues ?? {}
   const title = typeof names[id] === "string" ? (names[id] as string) : null
   return {
-    props: { view: "outline", court, title, ...outline, ...translations }
+    props: {
+      view: "outline",
+      court,
+      title,
+      laws,
+      ...outline,
+      ...translations
+    }
   }
 }

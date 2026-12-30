@@ -10,6 +10,7 @@ import {
   searchProposals
 } from "components/issues/searchProposals"
 import { issueSessions } from "components/issues/session"
+import { sessionLawData } from "components/wrapped/data"
 import { createPage } from "../../components/page"
 
 export default createPage<{
@@ -18,12 +19,19 @@ export default createPage<{
   search: ProposalSearch | null
   /** The newest session, while its bills are awaited (opening.ts). */
   awaited: number | null
+  /** How many laws the session has made, where the law pages are on. */
+  laws: number | null
 }>({
   titleI18nKey: "titles.issues",
-  Page: ({ catalog, search, awaited }) => (
+  Page: ({ catalog, search, awaited, laws }) => (
     <>
       <IssueBetaBanner />
-      <IssueCatalog catalog={catalog} search={search} awaited={awaited} />
+      <IssueCatalog
+        catalog={catalog}
+        search={search}
+        awaited={awaited}
+        laws={laws}
+      />
     </>
   )
 })
@@ -61,8 +69,12 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "common",
       "footer",
       "homepage",
-      "issues"
+      "issues",
+      ...(flags().legislatureWrapped ? ["laws"] : [])
     ])
   ])
-  return { props: { catalog, search, awaited, ...translations } }
+  const laws = flags().legislatureWrapped
+    ? sessionLawData(court)?.laws.length ?? null
+    : null
+  return { props: { catalog, search, awaited, laws, ...translations } }
 }

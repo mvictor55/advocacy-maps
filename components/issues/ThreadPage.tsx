@@ -19,6 +19,8 @@ import {
 import { timeZone } from "../db/events"
 import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
+import { LawCallout } from "../laws/LawCallout"
+import type { LawRef } from "../laws/places"
 import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
 import { compareHref, partHref, threadHref } from "./address"
@@ -584,8 +586,12 @@ export function ThreadPage({
   biggerBills,
   testimonyListed,
   neighbors,
-  threadCount
-}: ThreadPageProps) {
+  threadCount,
+  laws
+}: ThreadPageProps & {
+  /** The laws its bills became, where the law pages are on. */
+  laws?: LawRef[]
+}) {
   const { t, i18n } = useTranslation("issues")
   const { lobbyingTable, formLetterGroups } = useFlags()
   useLanding()
@@ -776,6 +782,7 @@ export function ThreadPage({
           />
         </Testify>
       </Top>
+      <LawCallout court={issue.court} laws={laws} of="proposal" />
       {conference && <ConferenceCallout conference={conference} of="thread" />}
       {record && part && isIssue(issue.id) && (
         <ThreadRecord
@@ -787,7 +794,7 @@ export function ThreadPage({
           record={record}
         />
       )}
-      <Beside className={conference ? "mt-4" : undefined}>
+      <Beside className={conference || laws?.length ? "mt-4" : undefined}>
         <SectionMenu parts={parts} />
         <div>
           {summary && (

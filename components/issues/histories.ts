@@ -98,19 +98,19 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
 /** A bill's id as MAPLE writes it; anything else is not asked for. */
 const BILL_ID = /^[A-Za-z0-9]+$/
 
-/** The bills of a session by id, each with its title and history. A bill
- * MAPLE has no copy of is left out. */
-export async function readHistories(
+/** Some fields of the bills of a session, by id, a few hundred at a time. A
+ * bill MAPLE has no copy of is left out. */
+export async function readBillFields(
   court: number,
   ids: string[],
-  fieldPaths: string[] = FIELDS
-): Promise<Map<string, ThreadBill>> {
+  fieldPaths: string[]
+): Promise<RestDocument[]> {
   const { url, path } = database()
   const batches = chunk(
     Array.from(new Set(ids)).filter(id => BILL_ID.test(id)),
     BATCH
   )
-  const bills = new Map<string, ThreadBill>()
+  const documents: RestDocument[] = []
   for (const group of chunk(batches, AT_ONCE)) {
     const answers = await Promise.all(
       group.map(async batch => {
@@ -128,11 +128,22 @@ export async function readHistories(
         return (await res.json()) as Read[]
       })
     )
-    for (const { found } of answers.flat()) {
-      if (!found) continue
-      const bill = toThreadBill(found)
-      bills.set(bill.id, bill)
-    }
+    documents.push(...answers.flat().flatMap(({ found }) => found ?? []))
+  }
+  return documents
+}
+
+/** The bills of a session by id, each with its title and history. A bill
+ * MAPLE has no copy of is left out. */
+export async function readHistories(
+  court: number,
+  ids: string[],
+  fieldPaths: string[] = FIELDS
+): Promise<Map<string, ThreadBill>> {
+  const bills = new Map<string, ThreadBill>()
+  for (const document of await readBillFields(court, ids, fieldPaths)) {
+    const bill = toThreadBill(document)
+    bills.set(bill.id, bill)
   }
   await addBallotRecords(court, bills.values())
   return bills

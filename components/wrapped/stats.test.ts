@@ -1,4 +1,5 @@
 import {
+  countByIssue,
   countByMonth,
   countByPlace,
   countByType,
@@ -19,7 +20,10 @@ const law = (over: Partial<SessionLaw>): SessionLaw => ({
   approved: "2025-03-01",
   type: "local",
   places: [],
-  summary: "",
+  title: "",
+  bill: "H1",
+  numbers: ["H1"],
+  filed: "2025-01-15",
   ...over
 })
 
@@ -29,32 +33,32 @@ const laws: SessionLaw[] = [
     chapter: 1,
     approved: "2025-03-01",
     places: ["Testville"],
-    summary: "Amends town charter"
+    title: "Amends town charter"
   }),
   law({
     chapter: 2,
     approved: "2025-03-01",
     places: ["Testville"],
-    summary: "Adds a liquor license"
+    title: "Adds a liquor license"
   }),
   law({
     chapter: 3,
     approved: "2025-04-10",
     places: ["Exampleton", "Testville"],
-    summary: "Conveys land"
+    title: "Conveys land"
   }),
   law({
     chapter: 4,
     approved: "2025-04-11",
     type: "statewide",
-    summary: "Rules for widget safety"
+    title: "Rules for widget safety"
   }),
   law({
     year: 2026,
     chapter: 1,
     approved: "2026-01-05",
     type: "budget",
-    summary: "Supplemental spending"
+    title: "Supplemental spending"
   })
 ]
 
@@ -111,29 +115,63 @@ describe("counts", () => {
   })
 })
 
+/** Where the invented laws are among the issues. */
+const issues = {
+  "2025-1": "local-government",
+  "2025-2": "consumers",
+  "2025-3": "local-government",
+  "2025-4": null,
+  "2026-1": "many"
+}
+
+describe("countByIssue", () => {
+  it("counts the laws under each issue, most first, and leaves out the rest", () => {
+    expect(countByIssue(laws, issues)).toEqual([
+      { key: "local-government", count: 2 },
+      { key: "consumers", count: 1 },
+      { key: "many", count: 1 }
+    ])
+  })
+})
+
 describe("filterLaws", () => {
+  it("narrows the laws to an issue", () => {
+    const filters = { issue: "local-government" }
+    expect(filterLaws(laws, filters, issues)).toHaveLength(2)
+    expect(filterLaws(laws, filters, issues, "issue")).toHaveLength(5)
+  })
+
   it("applies every filter", () => {
-    expect(filterLaws(laws, { type: "local" })).toHaveLength(3)
-    expect(filterLaws(laws, { place: "Exampleton" })).toHaveLength(1)
-    expect(filterLaws(laws, { month: "2025-04" })).toHaveLength(2)
-    expect(filterLaws(laws, { type: "local", month: "2025-04" })).toHaveLength(
-      1
-    )
+    expect(filterLaws(laws, { type: "local" }, issues)).toHaveLength(3)
+    expect(filterLaws(laws, { place: "Exampleton" }, issues)).toHaveLength(1)
+    expect(filterLaws(laws, { month: "2025-04" }, issues)).toHaveLength(2)
+    expect(
+      filterLaws(laws, { type: "local", month: "2025-04" }, issues)
+    ).toHaveLength(1)
   })
 
   it("leaves out the filter a chart picks from", () => {
     const filters = { type: "statewide" as const, month: "2025-04" }
-    expect(filterLaws(laws, filters, "type")).toHaveLength(2)
-    expect(filterLaws(laws, filters, "month")).toHaveLength(1)
+    expect(filterLaws(laws, filters, issues, "type")).toHaveLength(2)
+    expect(filterLaws(laws, filters, issues, "month")).toHaveLength(1)
   })
 
-  it("finds every word, in any case, in the description, place or chapter", () => {
+  it("finds every word, in any case, in the title, place or chapter", () => {
     expect(matchesQuery(laws[1], "LIQUOR license")).toBe(true)
     expect(matchesQuery(laws[1], "liquor charter")).toBe(false)
     expect(matchesQuery(laws[2], "exampleton")).toBe(true)
     expect(matchesQuery(laws[4], "2026 c. 1")).toBe(true)
     expect(matchesQuery(laws[4], "chapter 1")).toBe(true)
-    expect(filterLaws(laws, { q: "widget" })).toHaveLength(1)
+    expect(filterLaws(laws, { q: "widget" }, issues)).toHaveLength(1)
+  })
+})
+
+describe("matchesQuery", () => {
+  it("finds a law by any bill number it had, written either way", () => {
+    const numbered = law({ numbers: ["H4646", "S3121"] })
+    expect(matchesQuery(numbered, "h.4646")).toBe(true)
+    expect(matchesQuery(numbered, "S3121")).toBe(true)
+    expect(matchesQuery(numbered, "H999")).toBe(false)
   })
 })
 
@@ -176,29 +214,40 @@ describe("parseQuery", () => {
           month: "2025-04",
           place: "Testville",
           q: "land",
+          issue: "consumers",
           sort: "oldest"
         },
-        ["Testville"]
+        ["Testville"],
+        ["consumers"]
       )
     ).toEqual({
       filters: {
         type: "local",
         month: "2025-04",
         place: "Testville",
+        issue: "consumers",
         q: "land"
       },
       sort: "oldest"
     })
     expect(
       parseQuery(
-        { type: "nonsense", month: "April", place: "Nowhere", q: "  " },
-        ["Testville"]
+        {
+          type: "nonsense",
+          month: "April",
+          place: "Nowhere",
+          issue: "nothing",
+          q: "  "
+        },
+        ["Testville"],
+        ["consumers"]
       )
     ).toEqual({
       filters: {
         type: undefined,
         month: undefined,
         place: undefined,
+        issue: undefined,
         q: undefined
       },
       sort: "newest"

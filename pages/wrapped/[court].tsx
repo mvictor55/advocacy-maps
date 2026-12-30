@@ -3,7 +3,8 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations"
 import { flags } from "components/featureFlags"
 import { createPage } from "components/page"
 import { sessionLawData } from "components/wrapped/data"
-import { loadWrappedConferences } from "components/wrapped/load"
+import { placesOfLaws } from "components/laws/places"
+import { loadBriefs, loadWrappedConferences } from "components/wrapped/load"
 import type { WrappedPageProps } from "components/wrapped/types"
 import { Wrapped } from "components/wrapped/Wrapped"
 
@@ -27,9 +28,18 @@ export const getServerSideProps: GetServerSideProps<
     "public, s-maxage=600, stale-while-revalidate=3600"
   )
   const locale = ctx.locale ?? ctx.defaultLocale ?? "en"
-  const [conferences, translations] = await Promise.all([
+  const [conferences, places, briefs, translations] = await Promise.all([
     loadWrappedConferences(court),
-    serverSideTranslations(locale, ["auth", "common", "footer", "wrapped"])
+    placesOfLaws(court, data.laws),
+    loadBriefs(court, data.laws),
+    serverSideTranslations(locale, [
+      "auth",
+      "common",
+      "footer",
+      "issues",
+      "laws",
+      "wrapped"
+    ])
   ])
-  return { props: { data, conferences, ...translations } }
+  return { props: { data, places, briefs, conferences, ...translations } }
 }

@@ -9,6 +9,8 @@ import { useFlags } from "components/featureFlags"
 import { InBiggerBill } from "components/issues/BiggerBills"
 import type { BillInBigger } from "components/issues/biggerMatches"
 import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
+import { LawCallout } from "components/laws/LawCallout"
+import type { LawOfBill } from "components/laws/places"
 import { keepsTopicTags } from "components/issues/threadOfBill"
 import { stageWords } from "components/bill/statusWords"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
@@ -126,8 +128,11 @@ function truncate(text: string, max: number): string {
 export function BillPageV2({
   bill,
   conference,
-  bigger
+  bigger,
+  laws
 }: {
+  /** The laws the record ties the bill to, where the law pages are on. */
+  laws?: LawOfBill[]
   bill: Bill
   conference?: ConferenceSummary | null
   /** The bigger bills it may be in part of (issues/biggerMatches.ts). */
@@ -140,7 +145,12 @@ export function BillPageV2({
       court={bill.court}
       billId={bill.id}
     >
-      <BillPageBody bill={bill} conference={conference} bigger={bigger} />
+      <BillPageBody
+        bill={bill}
+        conference={conference}
+        bigger={bigger}
+        laws={laws}
+      />
     </BillLobbyingProvider>
   )
 }
@@ -148,11 +158,13 @@ export function BillPageV2({
 function BillPageBody({
   bill,
   conference,
-  bigger
+  bigger,
+  laws
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
   bigger?: BillInBigger | null
+  laws?: LawOfBill[]
 }) {
   const { t } = useTranslation(["common", "billPage"])
   const flags = useFlags()
@@ -358,6 +370,7 @@ function BillPageBody({
         {/* The way back up to the bill's issue and the proposal it is one
             number of, as on the page this one replaces. */}
         {flags.issuePages && <PartOfThread bill={bill} thread={thread} />}
+        <LawCallout court={bill.court} laws={laws} of="bill" />
         {/* The jump links come before the testimony panel, and stay at the
             top of the window from there down. */}
         {long && <BillTabs tabs={tabs} />}

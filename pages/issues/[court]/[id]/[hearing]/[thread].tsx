@@ -7,6 +7,7 @@ import { threadHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { loadThreadAt, ThreadPageProps } from "components/issues/loadThread"
 import { ThreadPage, threadTitle } from "components/issues/ThreadPage"
+import { LawRef, lawsFrom } from "components/laws/places"
 import { createPage } from "../../../../../components/page"
 
 const Query = z.object({
@@ -19,7 +20,7 @@ const Query = z.object({
   thread: z.string().regex(/^[A-Za-z]+\d+$/)
 })
 
-export default createPage<ThreadPageProps>({
+export default createPage<ThreadPageProps & { laws: LawRef[] }>({
   titleI18nKey: "titles.issue",
   head: (props, t) => threadHead(threadTitle(props), props, t),
   Page: props => (
@@ -57,7 +58,8 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "common",
       "footer",
       "homepage",
-      "issues"
+      "issues",
+      ...(flags().legislatureWrapped ? ["laws"] : [])
     ])
   ])
   if (!page) return { notFound: true }
@@ -66,5 +68,12 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   if ("moved" in page)
     return { redirect: { destination: page.moved, permanent: false } }
 
-  return { props: { ...page, ...translations } }
+  const { heard, later } = page.thread
+  const laws = flags().legislatureWrapped
+    ? lawsFrom(
+        court,
+        [...heard, ...later].map(bill => bill.id)
+      )
+    : []
+  return { props: { ...page, laws, ...translations } }
 }

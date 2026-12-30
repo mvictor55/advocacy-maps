@@ -14,6 +14,8 @@ import { formatBillId } from "../formatting"
 import { goesBySubIssues, subIssuesOf } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { TopicKey, topics as TOPICS } from "../homepage/TopicChips"
+import { LawsOfIssue } from "../laws/LawCallout"
+import type { IssueLaws } from "../laws/places"
 import { Internal, maple } from "../links"
 import {
   Catalog,
@@ -644,9 +646,12 @@ function SearchResults({
 export function IssueCatalog({
   catalog,
   search = null,
-  awaited = null
+  awaited = null,
+  laws = null
 }: {
   catalog: Catalog
+  /** How many laws the session has made, where the law pages are on. */
+  laws?: number | null
   /** What was searched for, and found; null where nothing was. */
   search?: ProposalSearch | null
   /** The newest session, while its bills are awaited and the one before is
@@ -714,6 +719,18 @@ export function IssueCatalog({
       </section>
       {catalog.progress && catalog.billCount > 0 && (
         <HowFar progress={catalog.progress} scope="session" />
+      )}
+      {laws !== null && (
+        <Section aria-labelledby="laws-title">
+          <SectionTitle id="laws-title">{t("laws:issue.title")}</SectionTitle>
+          <Line>
+            <DottedInternal href={maple.laws({ court })}>
+              {t("laws:issue.count", { count: laws })}
+            </DottedInternal>
+            {". "}
+            {t("laws:issue.lead")}
+          </Line>
+        </Section>
       )}
       <Section aria-labelledby="other-title">
         <SectionTitle id="other-title">{t("catalog.other_title")}</SectionTitle>
@@ -862,10 +879,13 @@ export function IssueOutline({
   voices,
   subIssues,
   record,
-  bigger
+  bigger,
+  laws
 }: {
   court: number
   issue: CatalogIssue
+  /** The laws its bills became, where the law pages are on. */
+  laws?: IssueLaws | null
   /** Null where the issue goes by its hearings. */
   subIssues: SubIssueMenuRead | null
   /** The hearings the proposals were at; null where the issue's pages don't
@@ -905,6 +925,7 @@ export function IssueOutline({
           record={record}
         />
       )}
+      <LawsOfIssue court={court} issueKey={issue.key} laws={laws} />
       {voices && (
         <IssueVoices court={court} issueKey={issue.key} voices={voices} />
       )}

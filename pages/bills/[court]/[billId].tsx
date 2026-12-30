@@ -7,6 +7,7 @@ import { getBallotRecord } from "components/db/ballotRecords"
 import { flags, useFlags } from "components/featureFlags"
 import type { BillInBigger } from "components/issues/biggerMatches"
 import { loadBillInBigger } from "components/issues/biggerMatches"
+import { LawOfBill, lawsOfBill } from "components/laws/places"
 import { BallotRecord, isInitiativePetition } from "functions/src/shared"
 import { GetServerSideProps } from "next"
 import { z } from "zod"
@@ -24,6 +25,8 @@ export default createPage<{
   conference: ConferenceSummary | null
   bigger: BillInBigger | null
   ballot: BallotRecord | null
+  /** The laws the record ties the bill to, where the law pages are on. */
+  laws: LawOfBill[]
 }>({
   titleI18nKey: "titles.bill",
   head: ({ bill }, t) => {
@@ -36,14 +39,19 @@ export default createPage<{
       description: t("head.bill_description", names)
     }
   },
-  Page: ({ bill, conference, bigger, ballot }) => {
+  Page: ({ bill, conference, bigger, ballot, laws }) => {
     const { billPageV2 } = useFlags()
     return (
       <>
         <usePublishService.Provider />
         {billPageV2 ? (
           <BallotRecordProvider value={ballot}>
-            <BillPageV2 bill={bill} conference={conference} bigger={bigger} />
+            <BillPageV2
+              bill={bill}
+              conference={conference}
+              bigger={bigger}
+              laws={laws}
+            />
           </BallotRecordProvider>
         ) : (
           <BillDetails bill={bill} conference={conference} />
@@ -85,6 +93,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       "conferences",
       // The name of the bill's issue (components/issues/PartOfThread.tsx).
       ...(flags().issuePages ? ["issues"] : []),
+      ...(flags().legislatureWrapped ? ["laws"] : []),
       // The breadcrumb's label (components/learn/LearnBreadcrumb.tsx), and
       // the words for where a bill stands (components/bill/statusWords.ts).
       ...(flags().billPageV2 ? ["learn", "billStatus"] : [])
@@ -102,6 +111,9 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
       conference,
       bigger,
       ballot,
+      laws: flags().legislatureWrapped
+        ? lawsOfBill(query.data.court, bill.id)
+        : [],
       ...translations
     }
   }

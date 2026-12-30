@@ -1,7 +1,9 @@
-import { useMemo } from "react"
+import { useCallback, useMemo } from "react"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { maple } from "components/links"
+import { StatewideLaws } from "components/laws/StatewideLaws"
+import { shortTitle } from "components/issues/shortTitle"
+import { Internal, maple } from "components/links"
 import { sessionYears } from "components/issues/session"
 import { courtYears } from "components/lobbying/sessions"
 import { BarList } from "./BarList"
@@ -10,11 +12,14 @@ import { LawTable } from "./LawTable"
 import { MonthChart } from "./MonthChart"
 import {
   allPlaces,
+  countByIssue,
   countByMonth,
   countByPlace,
   countByType,
   filterLaws,
   hasFilters,
+  lawKey,
+  LawIssues,
   outsideSections,
   sessionMonths,
   sortLaws,
@@ -30,6 +35,7 @@ import {
 import { useLawFilters } from "./useLawFilters"
 
 const TOP_PLACES = 10
+const TOP_ISSUES = 10
 const LIST_ID = "laws"
 
 const STATUS_ORDER: WrappedConference["status"][] = [
@@ -41,40 +47,88 @@ const STATUS_ORDER: WrappedConference["status"][] = [
 
 /** A recap of the laws a session made: what kind, when, where, and every
  * law in a list that the charts and filters narrow. */
-export function Wrapped({ data, conferences }: WrappedPageProps) {
+export function Wrapped({
+  data,
+  places: lawPlaces,
+  briefs,
+  conferences
+}: WrappedPageProps) {
   const { t } = useTranslation("wrapped")
+  const { t: tIssues } = useTranslation("issues")
   const laws = data.laws
   const places = useMemo(() => allPlaces(laws), [laws])
   const months = useMemo(() => sessionMonths(laws), [laws])
   const summary = useMemo(() => summarize(laws), [laws])
-  const { filters, sort, setFilters, setFilter, setSort } =
-    useLawFilters(places)
+  const issues = useMemo(
+    (): LawIssues =>
+      Object.fromEntries(
+        Object.entries(lawPlaces).map(([key, place]) => [
+          key,
+          place === "many" ? place : place?.issue ?? null
+        ])
+      ),
+    [lawPlaces]
+  )
+  const issueName = useCallback(
+    (key: string) =>
+      key === "many" ? t("explore.many") : tIssues(`catalog.issues.${key}`),
+    [t, tIssues]
+  )
+  const issueKeys = useMemo(
+    () =>
+      countByIssue(laws, issues)
+        .map(c => c.key)
+        .sort((a, b) => issueName(a).localeCompare(issueName(b))),
+    [laws, issues, issueName]
+  )
+  const longest = useMemo(
+    () =>
+      laws.reduce(
+        (most, law) => (law.numbers.length > most.numbers.length ? law : most),
+        laws[0]
+      ),
+    [laws]
+  )
+  const { filters, sort, setFilters, setFilter, setSort } = useLawFilters(
+    places,
+    issueKeys
+  )
 
   const listed = useMemo(
-    () => sortLaws(filterLaws(laws, filters), sort),
-    [laws, filters, sort]
+    () => sortLaws(filterLaws(laws, filters, issues), sort),
+    [laws, filters, issues, sort]
   )
   const typeRows = useMemo(
     () =>
-      countByType(filterLaws(laws, filters, "type")).map(c => ({
+      countByType(filterLaws(laws, filters, issues, "type")).map(c => ({
         key: c.key,
         label: t(`types.${c.key}`),
         count: c.count
       })),
-    [laws, filters, t]
+    [laws, filters, issues, t]
   )
   const monthRows = useMemo(
-    () => countByMonth(filterLaws(laws, filters, "month"), months),
-    [laws, filters, months]
+    () => countByMonth(filterLaws(laws, filters, issues, "month"), months),
+    [laws, filters, issues, months]
   )
   const placeRows = useMemo(
     () =>
-      countByPlace(filterLaws(laws, filters, "place"), TOP_PLACES).map(c => ({
-        key: c.key,
-        label: c.key,
-        count: c.count
-      })),
-    [laws, filters]
+      countByPlace(filterLaws(laws, filters, issues, "place"), TOP_PLACES).map(
+        c => ({
+          key: c.key,
+          label: c.key,
+          count: c.count
+        })
+      ),
+    [laws, filters, issues]
+  )
+  const issueRows = useMemo(
+    () =>
+      countByIssue(filterLaws(laws, filters, issues, "issue"), issues)
+        // The issue chosen stays in view, wherever it comes.
+        .filter((c, i) => i < TOP_ISSUES || c.key === filters.issue)
+        .map(c => ({ key: c.key, label: issueName(c.key), count: c.count })),
+    [laws, filters, issues, issueName]
   )
 
   /** Filters the list to `next` and brings it into view. */
@@ -106,6 +160,10 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
 
   const chips: { key: keyof LawFilters; label: string }[] = [
     filters.type && { key: "type" as const, label: t(`types.${filters.type}`) },
+    filters.issue && {
+      key: "issue" as const,
+      label: issueName(filters.issue)
+    },
     filters.place && { key: "place" as const, label: filters.place },
     filters.month && {
       key: "month" as const,
@@ -196,12 +254,31 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
               </dd>
             </div>
           )}
+          {longest && longest.numbers.length > 1 && (
+            <div>
+              <dt>{t("highlights.longest")}</dt>
+              <dd>
+                <Internal href={maple.law({ court: data.court, ...longest })}>
+                  {shortTitle(longest.title)}
+                </Internal>
+                {", "}
+                {t("highlights.numbers", { count: longest.numbers.length })}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>{t("highlights.places")}</dt>
             <dd>{formatCount(summary.places)}</dd>
           </div>
         </Highlights>
       </section>
+
+      <StatewideLaws
+        court={data.court}
+        laws={laws}
+        places={lawPlaces}
+        briefs={briefs}
+      />
 
       <section aria-labelledby="explore">
         <h2 id="explore">{t("explore.title")}</h2>
@@ -231,6 +308,21 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
               {LAW_TYPES.map(type => (
                 <option key={type} value={type}>
                   {t(`types.${type}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>{t("explore.issue")}</span>
+            <select
+              className="form-select"
+              value={filters.issue ?? ""}
+              onChange={e => setFilter("issue", e.target.value || undefined)}
+            >
+              <option value="">{t("explore.anyIssue")}</option>
+              {issueKeys.map(key => (
+                <option key={key} value={key}>
+                  {issueName(key)}
                 </option>
               ))}
             </select>
@@ -287,6 +379,15 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
                 ))}
               </Definitions>
             </details>
+          </Card>
+          <Card className="issues">
+            <h3>{t("charts.issues")}</h3>
+            <BarList
+              rows={issueRows}
+              selected={filters.issue}
+              onSelect={key => setFilter("issue", key)}
+              empty={t("charts.noLaws")}
+            />
           </Card>
           <Card className="places">
             <h3>{t("charts.places")}</h3>
@@ -345,7 +446,12 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
           </label>
         </ListHead>
         <Card>
-          <LawTable laws={listed} />
+          <LawTable
+            court={data.court}
+            laws={listed}
+            issues={issues}
+            issueName={issueName}
+          />
           <Muted className="mt-3 mb-0">{t("table.note")}</Muted>
         </Card>
       </section>
@@ -434,6 +540,8 @@ export function Wrapped({ data, conferences }: WrappedPageProps) {
           </li>
           <li>{t("about.ai")}</li>
           <li>{t("about.crossCheck")}</li>
+          <li>{t("about.path")}</li>
+          <li>{t("about.issues")}</li>
           <li>{t("about.ballot")}</li>
           <li>
             {t("about.budgets")}{" "}
@@ -552,7 +660,7 @@ const FigureLabel = styled.span`
 const Highlights = styled.dl`
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.75rem 1.5rem;
 
   dt {
@@ -588,7 +696,7 @@ const Muted = styled.p`
 
 const Filters = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 1rem 0 1.25rem;
 
@@ -602,12 +710,12 @@ const Filters = styled.div`
     color: var(--maple-text-strong);
   }
 
+  .search {
+    grid-column: 1 / -1;
+  }
+
   @media (max-width: 48rem) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-    .search {
-      grid-column: 1 / -1;
-    }
   }
 `
 
@@ -615,10 +723,6 @@ const Charts = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
-
-  .months {
-    grid-column: 1 / -1;
-  }
 
   @media (max-width: 48rem) {
     grid-template-columns: minmax(0, 1fr);

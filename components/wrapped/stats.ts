@@ -8,7 +8,8 @@ import {
 } from "./types"
 
 /** A law's key, "2026-65", unique within a session. */
-export const lawKey = (law: SessionLaw) => `${law.year}-${law.chapter}`
+export const lawKey = (law: Pick<SessionLaw, "year" | "chapter">) =>
+  `${law.year}-${law.chapter}`
 
 /** The law's text on the Legislature's site. */
 export const lawUrl = (law: SessionLaw) =>
@@ -129,20 +130,37 @@ const normalize = (s: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
-/** Whether a law has every word of `q` in its description, places or
- * chapter ("2026 c. 65", "chapter 65"). */
+/** Whether a law has every word of `q` in its title, places, chapter ("2026
+ * c. 65", "chapter 65") or any bill number it had ("H.4646", "h4646"). */
 export function matchesQuery(law: SessionLaw, q: string): boolean {
   const words = normalize(q).split(" ").filter(Boolean)
   if (words.length === 0) return true
   const text = normalize(
     [
-      law.summary,
+      law.title,
       ...law.places,
       `${law.year} c. ${law.chapter}`,
-      `chapter ${law.chapter}`
+      `chapter ${law.chapter}`,
+      ...law.numbers.flatMap(id => [id, `${id[0]}.${id.slice(1)}`])
     ].join(" ")
   )
   return words.every(w => text.includes(w))
+}
+
+/** The issue each law is under, by law; "many" for one that covers many
+ * subjects. */
+export type LawIssues = Record<string, string | null>
+
+/** The issues with the most laws, most first, ties by key. */
+export function countByIssue(laws: SessionLaw[], issues: LawIssues): Count[] {
+  const counts = new Map<string, number>()
+  for (const law of laws) {
+    const issue = issues[lawKey(law)]
+    if (issue) counts.set(issue, (counts.get(issue) ?? 0) + 1)
+  }
+  return Array.from(counts, ([key, count]) => ({ key, count })).sort(
+    (a, b) => b.count - a.count || a.key.localeCompare(b.key)
+  )
 }
 
 /** The laws that pass every filter set, except any named in `except` (so a
@@ -150,12 +168,14 @@ export function matchesQuery(law: SessionLaw, q: string): boolean {
 export function filterLaws(
   laws: SessionLaw[],
   filters: LawFilters,
+  issues: LawIssues,
   except?: keyof LawFilters
 ): SessionLaw[] {
   const on = (k: keyof LawFilters) => k !== except && Boolean(filters[k])
   return laws.filter(
     law =>
       (!on("type") || law.type === filters.type) &&
+      (!on("issue") || issues[lawKey(law)] === filters.issue) &&
       (!on("place") || law.places.includes(filters.place!)) &&
       (!on("month") || monthOf(law) === filters.month) &&
       (!on("q") || matchesQuery(law, filters.q!))
@@ -179,4 +199,6 @@ export const outsideSections = (budget: SessionBudget) =>
   budget.lastSection - budget.firstSection + 1
 
 export const hasFilters = (filters: LawFilters) =>
-  Boolean(filters.type || filters.place || filters.month || filters.q)
+  Boolean(
+    filters.type || filters.issue || filters.place || filters.month || filters.q
+  )

@@ -107,6 +107,19 @@ export const maple = {
     `/conferences/${court}/${id}${
       cosign ? `?${new URLSearchParams({ cosign }).toString()}` : ""
     }`,
+  /** A law's page: chapter `chapter` of the Acts of `year`. */
+  law: ({
+    court,
+    year,
+    chapter
+  }: {
+    court: number
+    year: number
+    chapter: number
+  }) => `/laws/${court}/${year}-${chapter}`,
+  /** Every law of a session, narrowed to an issue's where one is given. */
+  laws: ({ court, issue }: { court: number; issue?: string }) =>
+    `/wrapped/${court}${issue ? `?issue=${issue}#laws` : ""}`,
   hearing: ({ eventId }: { eventId: number }) => `/hearing/${eventId}`,
   testimony: ({
     publishedId,

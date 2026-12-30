@@ -11,15 +11,18 @@ const one = (v: string | string[] | undefined) =>
  * anything the page doesn't know dropped. */
 export function parseQuery(
   query: Record<string, string | string[] | undefined>,
-  places: string[]
+  places: string[],
+  issues: string[] = []
 ): State {
   const type = one(query.type)
   const month = one(query.month)
   const place = one(query.place)
+  const issue = one(query.issue)
   const q = one(query.q)?.slice(0, 100)
   return {
     filters: {
       type: LAW_TYPES.includes(type as LawType) ? (type as LawType) : undefined,
+      issue: issue && issues.includes(issue) ? issue : undefined,
       month: month && /^\d{4}-\d{2}$/.test(month) ? month : undefined,
       place: place && places.includes(place) ? place : undefined,
       q: q?.trim() ? q : undefined
@@ -30,10 +33,10 @@ export function parseQuery(
 
 /** The explorer's filters and order, kept in the page's address so a
  * filtered view can be shared. */
-export function useLawFilters(places: string[]) {
+export function useLawFilters(places: string[], issues: string[]) {
   const router = useRouter()
   const [state, setState] = useState<State>(() =>
-    parseQuery(router.query, places)
+    parseQuery(router.query, places, issues)
   )
 
   const update = useCallback(
@@ -43,7 +46,7 @@ export function useLawFilters(places: string[]) {
       for (const [k, v] of Object.entries(router.query))
         if (
           typeof v === "string" &&
-          !["type", "month", "place", "q", "sort"].includes(k)
+          !["type", "issue", "month", "place", "q", "sort"].includes(k)
         )
           query[k] = v
       for (const [k, v] of Object.entries(next.filters)) if (v) query[k] = v

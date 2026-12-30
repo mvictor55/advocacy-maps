@@ -32,6 +32,7 @@
     "index-sorted-bills": "ts-node --swc -P tsconfig.script.json scripts/index-sorted-bills.ts",
     "bigger-bills": "ts-node --swc -P tsconfig.script.json scripts/bigger-bills",
     "hearing-review": "NODE_ENV=development ts-node --swc -P scripts/hearing-review/tsconfig.json scripts/hearing-review",
+    "session-laws": "NODE_ENV=development ts-node --swc -P scripts/session-laws/tsconfig.json scripts/session-laws",
     "fix": "next lint --fix && prettier --write .",
     "postinstall": "yarn --cwd functions install --frozen-lockfile --ignore-engines",
     "lint": "next lint",

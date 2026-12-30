@@ -1,5 +1,9 @@
 import { loadLandingAndRail } from "components/conference/load"
-import type { WrappedConference } from "./types"
+import { isStatewide } from "components/laws/places"
+import type { LawBrief } from "components/laws/StatewideLaws"
+import { summaryOf } from "components/laws/summaries"
+import { lawKey } from "./stats"
+import type { SessionLaw, WrappedConference } from "./types"
 
 /** How long the page waits on the conferences before going without them. */
 const CONFERENCE_WAIT_MS = 8000
@@ -30,4 +34,25 @@ export async function loadWrappedConferences(
   } finally {
     clearTimeout(timer)
   }
+}
+
+/** What each statewide law does, in the first line of its summary. */
+export async function loadBriefs(
+  court: number,
+  laws: SessionLaw[]
+): Promise<Record<string, LawBrief>> {
+  const entries = await Promise.all(
+    laws.filter(isStatewide).map(async law => {
+      const summary = await summaryOf(court, lawKey(law))
+      return summary
+        ? [
+            [
+              lawKey(law),
+              { text: summary.does[0].text, more: summary.does.length - 1 }
+            ] as const
+          ]
+        : []
+    })
+  )
+  return Object.fromEntries(entries.flat())
 }

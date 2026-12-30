@@ -1,9 +1,12 @@
 {
   "court": 194,
-  "readOn": "2026-12-11",
+  "readOn": "2026-12-30",
   "sources": {
     "2025": "https://malegislature.gov/Laws/SessionLaws/Acts/2025",
     "2026": "https://malegislature.gov/Laws/SessionLaws/Acts/2026"
+  },
+  "corrections": {
+    "2026-187": "2026-08-07"
   },
   "laws": [
     {
@@ -12,7 +15,10 @@
       "approved": "2025-02-28",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 spending"
+      "title": "An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H58",
+      "numbers": ["H58", "H57", "S17", "S16"],
+      "filed": "2025-02-06"
     },
     {
       "year": 2025,
@@ -20,7 +26,10 @@
       "approved": "2025-03-28",
       "type": "statewide",
       "places": [],
-      "summary": "Extends pandemic-era emergency measures"
+      "title": "An Act extending certain COVID-19 measures adopted during the state of emergency",
+      "bill": "H62",
+      "numbers": ["H62", "S2506"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2025,
@@ -28,7 +37,10 @@
       "approved": "2025-05-15",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 spending"
+      "title": "An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H4100",
+      "numbers": ["H4100"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2025,
@@ -36,7 +48,10 @@
       "approved": "2025-05-29",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 spending"
+      "title": "An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "S2521",
+      "numbers": ["S2521"],
+      "filed": "2025-05-27"
     },
     {
       "year": 2025,
@@ -44,7 +59,10 @@
       "approved": "2025-06-06",
       "type": "commemorative",
       "places": [],
-      "summary": "Tourette awareness day designation"
+      "title": "An Act designating June 7 as Tourette Syndrome Awareness Day",
+      "bill": "S2152",
+      "numbers": ["S2152"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -52,7 +70,11 @@
       "approved": "2025-06-11",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for court employee"
+      "title": "Sick leave bank for court employee",
+      "person": true,
+      "bill": "S2508",
+      "numbers": ["S2508"],
+      "filed": "2025-03-31"
     },
     {
       "year": 2025,
@@ -60,7 +82,11 @@
       "approved": "2025-06-24",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 spending"
+      "title": "An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H4227",
+      "numbers": ["H4227", "H4010", "H4005", "S2512", "S2514"],
+      "filed": "2025-04-07",
+      "conference": true
     },
     {
       "year": 2025,
@@ -68,7 +94,10 @@
       "approved": "2025-06-30",
       "type": "budget",
       "places": [],
-      "summary": "Interim fiscal 2026 appropriations"
+      "title": "An Act making certain appropriations for fiscal year 2026 before final action on the General Appropriation Bill",
+      "bill": "H4237",
+      "numbers": ["H4237"],
+      "filed": "2025-06-26"
     },
     {
       "year": 2025,
@@ -76,7 +105,11 @@
       "approved": "2025-07-04",
       "type": "budget",
       "places": [],
-      "summary": "Fiscal 2026 departmental maintenance funding"
+      "title": "An Act making appropriations for the fiscal year 2026 for the maintenance of the departments, boards, commissions, institutions and certain activities of the Commonwealth, for interest, sinking fund and serial bond requirements, and for certain permanent improvements",
+      "bill": "H4240",
+      "numbers": ["H4240", "H4001", "H4000", "S3", "S2525"],
+      "filed": "2025-04-17",
+      "conference": true
     },
     {
       "year": 2025,
@@ -84,7 +117,11 @@
       "approved": "2025-07-04",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for transportation employee"
+      "title": "Sick leave bank for transportation employee",
+      "person": true,
+      "bill": "H4182",
+      "numbers": ["H4182"],
+      "filed": "2025-05-15"
     },
     {
       "year": 2025,
@@ -92,7 +129,11 @@
       "approved": "2025-07-09",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for sheriff's employee"
+      "title": "Sick leave bank for sheriff's employee",
+      "person": true,
+      "bill": "H4103",
+      "numbers": ["H4103"],
+      "filed": "2025-05-01"
     },
     {
       "year": 2025,
@@ -100,7 +141,11 @@
       "approved": "2025-07-28",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for transportation employee"
+      "title": "Sick leave bank for transportation employee",
+      "person": true,
+      "bill": "H4161",
+      "numbers": ["H4161", "H4102"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2025,
@@ -108,7 +153,11 @@
       "approved": "2025-07-28",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for transportation employee"
+      "title": "Sick leave bank for transportation employee",
+      "person": true,
+      "bill": "H4104",
+      "numbers": ["H4104"],
+      "filed": "2025-05-05"
     },
     {
       "year": 2025,
@@ -116,7 +165,10 @@
       "approved": "2025-08-05",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 spending"
+      "title": "An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "S2575",
+      "numbers": ["S2575"],
+      "filed": "2025-07-31"
     },
     {
       "year": 2025,
@@ -124,7 +176,10 @@
       "approved": "2025-08-05",
       "type": "local",
       "places": ["Lynnfield"],
-      "summary": "Water supply to local district"
+      "title": "An Act authorizing the Massachusetts Water Resources Authority to supply water to the Lynnfield Center Water District within the town of Lynnfield",
+      "bill": "H972",
+      "numbers": ["H972"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -132,7 +187,10 @@
       "approved": "2025-08-07",
       "type": "statewide",
       "places": [],
-      "summary": "Expands statewide health care protections"
+      "title": "An Act strengthening health care protections in the Commonwealth",
+      "bill": "S2543",
+      "numbers": ["S2543", "S2538", "H4271", "H4294", "S2522"],
+      "filed": "2025-04-14"
     },
     {
       "year": 2025,
@@ -140,7 +198,10 @@
       "approved": "2025-08-08",
       "type": "borrowing",
       "places": [],
-      "summary": "Financing municipal road and bridge work"
+      "title": "An Act financing improvements to municipal roads and bridges",
+      "bill": "H4307",
+      "numbers": ["H4307", "H4257", "H53"],
+      "filed": "2025-01-27"
     },
     {
       "year": 2025,
@@ -148,7 +209,10 @@
       "approved": "2025-08-20",
       "type": "local",
       "places": ["Hardwick"],
-      "summary": "Validates a special election result"
+      "title": "An Act validating the results of a certain special election held in the town of Hardwick",
+      "bill": "H4004",
+      "numbers": ["H4004"],
+      "filed": "2025-04-03"
     },
     {
       "year": 2025,
@@ -156,7 +220,11 @@
       "approved": "2025-08-21",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for court employee"
+      "title": "Sick leave bank for court employee",
+      "person": true,
+      "bill": "S2580",
+      "numbers": ["S2580"],
+      "filed": "2025-07-17"
     },
     {
       "year": 2025,
@@ -164,7 +232,10 @@
       "approved": "2025-08-20",
       "type": "local",
       "places": ["Cheshire"],
-      "summary": "Rules on town special election"
+      "title": "An Act relative to the town of Cheshire's special election",
+      "bill": "H801",
+      "numbers": ["H801"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -172,7 +243,10 @@
       "approved": "2025-08-22",
       "type": "local",
       "places": ["Mattapoisett"],
-      "summary": "Changes size of select board"
+      "title": "An Act increasing the membership of the select board in the town of Mattapoisett",
+      "bill": "H4245",
+      "numbers": ["H4245"],
+      "filed": "2025-06-30"
     },
     {
       "year": 2025,
@@ -180,7 +254,11 @@
       "approved": "2025-09-05",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for transportation employee"
+      "title": "Sick leave bank for transportation employee",
+      "person": true,
+      "bill": "H4230",
+      "numbers": ["H4230"],
+      "filed": "2025-04-24"
     },
     {
       "year": 2025,
@@ -188,7 +266,11 @@
       "approved": "2025-09-05",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for corrections employee"
+      "title": "Sick leave bank for corrections employee",
+      "person": true,
+      "bill": "H4322",
+      "numbers": ["H4322", "S2562"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -196,7 +278,10 @@
       "approved": "2025-09-05",
       "type": "local",
       "places": ["Wellesley"],
-      "summary": "Dissolves local housing development corporation"
+      "title": "An Act dissolving the Wellesley Housing Development Corporation",
+      "bill": "H4139",
+      "numbers": ["H4139"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2025,
@@ -204,7 +289,11 @@
       "approved": "2025-09-11",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for state police employee"
+      "title": "Sick leave bank for state police employee",
+      "person": true,
+      "bill": "H4323",
+      "numbers": ["H4323"],
+      "filed": "2025-07-10"
     },
     {
       "year": 2025,
@@ -212,7 +301,10 @@
       "approved": "2025-09-11",
       "type": "local",
       "places": ["Bourne"],
-      "summary": "Land easements to a town"
+      "title": "An Act authorizing the commissioner of capital asset management and maintenance to grant certain easements to the town of Bourne",
+      "bill": "H4364",
+      "numbers": ["H4364", "H3435"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -220,7 +312,10 @@
       "approved": "2025-09-16",
       "type": "local",
       "places": ["Cambridge"],
-      "summary": "Establishes city charter"
+      "title": "An Act establishing a charter for the city of Cambridge",
+      "bill": "H4156",
+      "numbers": ["H4156", "S2598"],
+      "filed": "2025-05-27"
     },
     {
       "year": 2025,
@@ -228,7 +323,11 @@
       "approved": "2025-09-16",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for corrections employee"
+      "title": "Sick leave bank for corrections employee",
+      "person": true,
+      "bill": "H4427",
+      "numbers": ["H4427"],
+      "filed": "2025-08-11"
     },
     {
       "year": 2025,
@@ -236,7 +335,11 @@
       "approved": "2025-09-16",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for sheriff's employee"
+      "title": "Sick leave bank for sheriff's employee",
+      "person": true,
+      "bill": "S2560",
+      "numbers": ["S2560"],
+      "filed": "2025-05-21"
     },
     {
       "year": 2025,
@@ -244,7 +347,10 @@
       "approved": "2025-09-19",
       "type": "local",
       "places": ["Medford"],
-      "summary": "Establishes city charter"
+      "title": "An Act establishing a charter for the city of Medford",
+      "bill": "H4263",
+      "numbers": ["H4263", "H4146", "S2597"],
+      "filed": "2025-05-15"
     },
     {
       "year": 2025,
@@ -252,7 +358,10 @@
       "approved": "2025-09-19",
       "type": "local",
       "places": ["Somerville"],
-      "summary": "Establishes city charter"
+      "title": "An Act establishing a charter for the city of Somerville",
+      "bill": "H4445",
+      "numbers": ["H4445", "H4264", "S2604", "H4153"],
+      "filed": "2025-05-22"
     },
     {
       "year": 2025,
@@ -260,7 +369,10 @@
       "approved": "2025-09-19",
       "type": "commemorative",
       "places": [],
-      "summary": "Machado-Joseph disease awareness day"
+      "title": "An Act relative to Machado-Joseph Disease Awareness Day",
+      "bill": "H3298",
+      "numbers": ["H3298"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -268,7 +380,10 @@
       "approved": "2025-09-22",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 spending"
+      "title": "An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H4530",
+      "numbers": ["H4530"],
+      "filed": "2025-09-17"
     },
     {
       "year": 2025,
@@ -276,7 +391,10 @@
       "approved": "2025-09-23",
       "type": "statewide",
       "places": [],
-      "summary": "Sets 2026 primary election date"
+      "title": "An Act relative to the 2026 state primary election date",
+      "bill": "H4531",
+      "numbers": ["H4531"],
+      "filed": "2025-09-17"
     },
     {
       "year": 2025,
@@ -284,7 +402,10 @@
       "approved": "2025-09-26",
       "type": "local",
       "places": ["Melrose"],
-      "summary": "Means-tested senior property tax exemption"
+      "title": "An Act authorizing the City of Melrose to establish a means tested senior citizen property tax exemption",
+      "bill": "H3979",
+      "numbers": ["H3979"],
+      "filed": "2025-03-31"
     },
     {
       "year": 2025,
@@ -292,7 +413,10 @@
       "approved": "2025-09-26",
       "type": "local",
       "places": ["Lexington"],
-      "summary": "Additional alcohol licenses for town"
+      "title": "An Act authorizing the town of Lexington to grant 10 additional licenses for the sale of wine and malt beverages to be drunk on the premises",
+      "bill": "H3893",
+      "numbers": ["H3893"],
+      "filed": "2025-03-13"
     },
     {
       "year": 2025,
@@ -300,7 +424,10 @@
       "approved": "2025-09-26",
       "type": "local",
       "places": ["Ipswich"],
-      "summary": "Raises senior tax deferral income limit"
+      "title": "An Act to increase the income limit for the senior tax deferral program in the town of Ipswich",
+      "bill": "H3156",
+      "numbers": ["H3156"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -308,7 +435,10 @@
       "approved": "2025-10-08",
       "type": "local",
       "places": ["Weston"],
-      "summary": "Expands select board membership"
+      "title": "An Act expanding the select board of the town of Weston",
+      "bill": "H4158",
+      "numbers": ["H4158"],
+      "filed": "2025-05-27"
     },
     {
       "year": 2025,
@@ -316,7 +446,11 @@
       "approved": "2025-10-08",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for corrections employee"
+      "title": "Sick leave bank for corrections employee",
+      "person": true,
+      "bill": "H4426",
+      "numbers": ["H4426"],
+      "filed": "2025-08-11"
     },
     {
       "year": 2025,
@@ -324,7 +458,10 @@
       "approved": "2025-10-08",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Procurement exemption for Dorchester housing"
+      "title": "An Act exempting certain affordable housing and branch library space in the Dorchester section of the city of Boston from public procurement laws",
+      "bill": "H4532",
+      "numbers": ["H4532", "H3932"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2025,
@@ -332,7 +469,10 @@
       "approved": "2025-10-10",
       "type": "local",
       "places": ["Holyoke"],
-      "summary": "Regulates on-premises alcohol licenses"
+      "title": "An Act further regulating certain licenses for the sale of alcoholic beverages to be drunk on the premises in the city of Holyoke",
+      "bill": "H360",
+      "numbers": ["H360"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -340,7 +480,10 @@
       "approved": "2025-10-16",
       "type": "local",
       "places": ["Gloucester"],
-      "summary": "Further regulates fisheries commission"
+      "title": "An Act further regulating the Gloucester Fisheries Commission",
+      "bill": "S2566",
+      "numbers": ["S2566", "S2507"],
+      "filed": "2025-03-27"
     },
     {
       "year": 2025,
@@ -348,7 +491,10 @@
       "approved": "2025-10-16",
       "type": "local",
       "places": ["Maynard"],
-      "summary": "Additional alcohol license for town"
+      "title": "An Act authorizing the town of Maynard to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H4273",
+      "numbers": ["H4273", "H387"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -356,7 +502,10 @@
       "approved": "2025-10-17",
       "type": "local",
       "places": ["Berkley"],
-      "summary": "Creates appointed treasurer-collector position"
+      "title": "An Act establishing the position of appointed treasurer-collector in the town of Berkley",
+      "bill": "H2320",
+      "numbers": ["H2320"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -364,7 +513,10 @@
       "approved": "2025-10-17",
       "type": "local",
       "places": ["Leicester"],
-      "summary": "Regulates town stabilization funds"
+      "title": "An Act further regulating stabilization funds in the town of Leicester",
+      "bill": "H4136",
+      "numbers": ["H4136"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2025,
@@ -372,7 +524,11 @@
       "approved": "2025-10-24",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for court employee"
+      "title": "Sick leave bank for court employee",
+      "person": true,
+      "bill": "H1596",
+      "numbers": ["H1596"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -380,7 +536,10 @@
       "approved": "2025-10-24",
       "type": "local",
       "places": ["Swansea"],
-      "summary": "Additional alcohol licenses for town"
+      "title": "An Act re-authorizing the town of Swansea to issue additional licenses for the sale of all alcoholic beverages to be drunk on the premises",
+      "bill": "H4276",
+      "numbers": ["H4276", "H399"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -388,7 +547,10 @@
       "approved": "2025-10-29",
       "type": "borrowing",
       "places": [],
-      "summary": "Terms for Commonwealth bonds"
+      "title": "An Act providing for the terms of certain bonds to be issued by the Commonwealth",
+      "bill": "H4413",
+      "numbers": ["H4413"],
+      "filed": "2025-08-14"
     },
     {
       "year": 2025,
@@ -396,7 +558,10 @@
       "approved": "2025-10-29",
       "type": "local",
       "places": ["Wellesley"],
-      "summary": "Changes police and fire residency limits"
+      "title": "An Act authorizing the town of Wellesley to increase the residency limits for members of the police and fire departments",
+      "bill": "H4140",
+      "numbers": ["H4140"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2025,
@@ -404,7 +569,10 @@
       "approved": "2025-10-30",
       "type": "local",
       "places": ["Norton"],
-      "summary": "Authorizes town treasurer payments"
+      "title": "An Act authorizing the treasurer of the town of Norton to make certain payments",
+      "bill": "H4348",
+      "numbers": ["H4348"],
+      "filed": "2025-07-28"
     },
     {
       "year": 2025,
@@ -412,7 +580,10 @@
       "approved": "2025-10-30",
       "type": "local",
       "places": ["Lanesborough"],
-      "summary": "Adds seats to select board"
+      "title": "An Act increasing the membership of the select board of the town of Lanesborough",
+      "bill": "H4056",
+      "numbers": ["H4056"],
+      "filed": "2025-04-24"
     },
     {
       "year": 2025,
@@ -420,7 +591,10 @@
       "approved": "2025-10-30",
       "type": "local",
       "places": ["Hull"],
-      "summary": "Removes Hull from women's commission"
+      "title": "An Act removing the town of Hull from the Eastern Regional Commission on the Status of Women",
+      "bill": "H2313",
+      "numbers": ["H2313"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -428,7 +602,11 @@
       "approved": "2025-11-06",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4521",
+      "numbers": ["H4521"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2025,
@@ -436,7 +614,10 @@
       "approved": "2025-11-06",
       "type": "local",
       "places": ["Sharon"],
-      "summary": "Sewer service for Sharon parcel"
+      "title": "An Act authorizing the Massachusetts Water Resources Authority to provide sewer services to a certain parcel of land in the town of Sharon",
+      "bill": "H4009",
+      "numbers": ["H4009"],
+      "filed": "2025-03-31"
     },
     {
       "year": 2025,
@@ -444,7 +625,10 @@
       "approved": "2025-11-06",
       "type": "local",
       "places": ["Natick"],
-      "summary": "Exempts fire chief from civil service"
+      "title": "An Act exempting the position of assistant fire chief in the town of Natick from the civil service law",
+      "bill": "H3901",
+      "numbers": ["H3901"],
+      "filed": "2025-03-13"
     },
     {
       "year": 2025,
@@ -452,7 +636,10 @@
       "approved": "2025-11-10",
       "type": "local",
       "places": ["Conway"],
-      "summary": "Special fund for festival receipts"
+      "title": "An Act establishing a special fund for the festival of the hills receipts for the town of Conway",
+      "bill": "H2251",
+      "numbers": ["H2251"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -460,7 +647,11 @@
       "approved": "2025-11-10",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4514",
+      "numbers": ["H4514"],
+      "filed": "2025-09-04"
     },
     {
       "year": 2025,
@@ -468,7 +659,10 @@
       "approved": "2025-11-10",
       "type": "local",
       "places": ["Medford"],
-      "summary": "Updates development exaction program"
+      "title": "An Act updating the linkage exaction program in the city of Medford",
+      "bill": "H4252",
+      "numbers": ["H4252"],
+      "filed": "2025-07-07"
     },
     {
       "year": 2025,
@@ -476,7 +670,10 @@
       "approved": "2025-11-12",
       "type": "local",
       "places": ["Marblehead"],
-      "summary": "Sets parking violation fines"
+      "title": "An Act authorizing the town of Marblehead to establish fines related to parking violations",
+      "bill": "S2528",
+      "numbers": ["S2528"],
+      "filed": "2025-06-09"
     },
     {
       "year": 2025,
@@ -484,7 +681,10 @@
       "approved": "2025-11-12",
       "type": "local",
       "places": ["Watertown"],
-      "summary": "Leases city-owned property"
+      "title": "An Act authorizing the city of Watertown to lease property located at 124 Watertown Street",
+      "bill": "H4205",
+      "numbers": ["H4205"],
+      "filed": "2025-06-05"
     },
     {
       "year": 2025,
@@ -492,7 +692,10 @@
       "approved": "2025-11-12",
       "type": "local",
       "places": ["Holden"],
-      "summary": "Changes moderator's term length"
+      "title": "An Act changing the term of the elected office of moderator in the town of Holden",
+      "bill": "H4211",
+      "numbers": ["H4211"],
+      "filed": "2025-06-09"
     },
     {
       "year": 2025,
@@ -500,7 +703,10 @@
       "approved": "2025-11-18",
       "type": "local",
       "places": ["Sharon"],
-      "summary": "Sewer service for Sharon land"
+      "title": "An Act authorizing the Massachusetts Water Resources Authority to provide sewer services to a certain parcel of land in the town of Sharon",
+      "bill": "H1024",
+      "numbers": ["H1024"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -508,7 +714,10 @@
       "approved": "2025-11-18",
       "type": "local",
       "places": ["Swampscott"],
-      "summary": "Alternate conservation commission members"
+      "title": "An Act authorizing the appointment of alternate members to the conservation commission of the town of Swampscott",
+      "bill": "S23",
+      "numbers": ["S23"],
+      "filed": "2025-03-06"
     },
     {
       "year": 2025,
@@ -516,7 +725,11 @@
       "approved": "2025-11-19",
       "type": "local",
       "places": ["Brookfield"],
-      "summary": "Continues a named employee's job"
+      "title": "Continues a named employee's job",
+      "person": true,
+      "bill": "S1830",
+      "numbers": ["S1830"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -524,7 +737,10 @@
       "approved": "2025-11-19",
       "type": "local",
       "places": ["Marlborough"],
-      "summary": "Fills vacant ward council seat"
+      "title": "An Act providing for a filling of a vacancy in the office of ward 7 councilor in the city of Marlborough",
+      "bill": "H4170",
+      "numbers": ["H4170"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2025,
@@ -532,7 +748,10 @@
       "approved": "2025-11-19",
       "type": "commemorative",
       "places": [],
-      "summary": "Veterans suicide awareness day designation"
+      "title": "An Act designating September 22 as Military Service Members and Veterans Suicide Awareness and Remembrance Day",
+      "bill": "H3388",
+      "numbers": ["H3388", "S2189"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -540,7 +759,11 @@
       "approved": "2025-11-19",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H1590",
+      "numbers": ["H1590"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -548,7 +771,10 @@
       "approved": "2025-11-20",
       "type": "statewide",
       "places": [],
-      "summary": "Changes to vital records rules"
+      "title": "An Act relative to vital statistics",
+      "bill": "H4249",
+      "numbers": ["H4249"],
+      "filed": "2025-07-04"
     },
     {
       "year": 2025,
@@ -556,7 +782,10 @@
       "approved": "2025-11-20",
       "type": "local",
       "places": ["Arlington"],
-      "summary": "Makes town clerk an appointed post"
+      "title": "An Act establishing the position of appointed town clerk in the town of Arlington",
+      "bill": "H4135",
+      "numbers": ["H4135"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2025,
@@ -564,7 +793,10 @@
       "approved": "2025-11-24",
       "type": "local",
       "places": ["Lowell"],
-      "summary": "Land easements to city"
+      "title": "An Act authorizing the Division of Capital Asset Management and Maintenance to grant easements in certain parcels of land to the city of Lowell",
+      "bill": "H4772",
+      "numbers": ["H4772", "H4183"],
+      "filed": "2025-05-05"
     },
     {
       "year": 2025,
@@ -572,7 +804,10 @@
       "approved": "2025-11-24",
       "type": "local",
       "places": ["Ipswich"],
-      "summary": "Removes town manager residency requirement"
+      "title": "An Act amending the charter of the town of Ipswich to eliminate the residency requirement for the town manager",
+      "bill": "H4243",
+      "numbers": ["H4243", "S2719"],
+      "filed": "2025-06-30"
     },
     {
       "year": 2025,
@@ -580,7 +815,10 @@
       "approved": "2025-11-24",
       "type": "local",
       "places": ["Foxborough"],
-      "summary": "Changes Foxborough State Hospital use restrictions"
+      "title": "An Act relative to the release or amendment of certain use restrictions for the Foxborough State Hospital",
+      "bill": "S2141",
+      "numbers": ["S2141"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -588,7 +826,11 @@
       "approved": "2025-11-25",
       "type": "budget",
       "places": [],
-      "summary": "Supplemental fiscal 2025 appropriations"
+      "title": "An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H4761",
+      "numbers": ["H4761", "H4615", "H4601", "S2655", "S2670"],
+      "filed": "2025-10-14",
+      "conference": true
     },
     {
       "year": 2025,
@@ -596,7 +838,10 @@
       "approved": "2025-11-26",
       "type": "local",
       "places": ["Upton"],
-      "summary": "Disposes of conservation land parcels"
+      "title": "An Act authorizing the commonwealth to dispose of certain parcels of land in the town of Upton acquired for conservation and recreation purposes",
+      "bill": "S2576",
+      "numbers": ["S2576", "S2135"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -604,7 +849,10 @@
       "approved": "2025-11-26",
       "type": "local",
       "places": ["Westford"],
-      "summary": "Releases farmland preservation restrictions"
+      "title": "An Act authorizing the town of Westford to release agricultural preservation restrictions over land owned by Westford Gateway, LLC",
+      "bill": "H4362",
+      "numbers": ["H4362", "H3282", "S2723"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -612,7 +860,10 @@
       "approved": "2025-11-26",
       "type": "local",
       "places": ["Palmer"],
-      "summary": "Adds alcohol sale licenses"
+      "title": "An Act authorizing the city known as the town of Palmer to grant 5 additional licenses for the sale of all alcoholic beverages",
+      "bill": "H4282",
+      "numbers": ["H4282", "H466", "S2673"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -620,7 +871,11 @@
       "approved": "2025-11-26",
       "type": "local",
       "places": ["Lancaster"],
-      "summary": "Continues a firefighter's employment"
+      "title": "Continues a firefighter's employment",
+      "person": true,
+      "bill": "H2879",
+      "numbers": ["H2879"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -628,7 +883,10 @@
       "approved": "2025-11-26",
       "type": "statewide",
       "places": [],
-      "summary": "Car rental companies' liability insurance"
+      "title": "An Act relative to affordable car rentals",
+      "bill": "S2616",
+      "numbers": ["S2616", "S2603", "H4705", "S2367"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -636,7 +894,10 @@
       "approved": "2025-12-12",
       "type": "statewide",
       "places": [],
-      "summary": "Penalties for assaulting transit workers"
+      "title": "An Act relative to assault and battery upon a transit worker",
+      "bill": "H4645",
+      "numbers": ["H4645", "H1877", "S2697", "S2531"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -644,7 +905,10 @@
       "approved": "2025-12-04",
       "type": "local",
       "places": ["Acton"],
-      "summary": "Raises police and fire residency limit"
+      "title": "An Act authorizing the town of Acton to increase the residency limit for members of its police and fire departments",
+      "bill": "H4168",
+      "numbers": ["H4168"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2025,
@@ -652,7 +916,10 @@
       "approved": "2025-12-04",
       "type": "local",
       "places": ["Richmond"],
-      "summary": "Library investment authority"
+      "title": "An Act authorizing certain investments for the town of Richmond Free Public Library",
+      "bill": "H4154",
+      "numbers": ["H4154"],
+      "filed": "2025-05-22"
     },
     {
       "year": 2025,
@@ -660,7 +927,11 @@
       "approved": "2025-12-04",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4624",
+      "numbers": ["H4624"],
+      "filed": "2025-10-08"
     },
     {
       "year": 2025,
@@ -668,7 +939,10 @@
       "approved": "2025-12-04",
       "type": "local",
       "places": ["Newton"],
-      "summary": "Extends police and fire residency rules"
+      "title": "An Act extending residency requirements for members of the regular police and fire departments and fire alarm and wires division of the city of Newton",
+      "bill": "H2335",
+      "numbers": ["H2335"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -676,7 +950,10 @@
       "approved": "2025-12-09",
       "type": "local",
       "places": ["Lynn"],
-      "summary": "Revises city charter"
+      "title": "An Act revising the charter of the city of Lynn",
+      "bill": "H4149",
+      "numbers": ["H4149", "S2693"],
+      "filed": "2025-05-19"
     },
     {
       "year": 2025,
@@ -684,7 +961,10 @@
       "approved": "2025-12-10",
       "type": "local",
       "places": ["Marlborough"],
-      "summary": "Simplified subdivision road acceptance"
+      "title": "An Act providing a simplified procedure for the layout and acceptance of subdivision roads in the City of Marlborough",
+      "bill": "H4439",
+      "numbers": ["H4439"],
+      "filed": "2025-08-21"
     },
     {
       "year": 2025,
@@ -692,7 +972,10 @@
       "approved": "2025-12-10",
       "type": "local",
       "places": ["Somerset"],
-      "summary": "Adds wine and malt licenses"
+      "title": "An Act authorizing the town of Somerset to grant an additional license for the sale of wine and malt beverages not to be drunk on the premises",
+      "bill": "H4286",
+      "numbers": ["H4286", "H3906"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2025,
@@ -700,7 +983,11 @@
       "approved": "2025-12-10",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4587",
+      "numbers": ["H4587"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2025,
@@ -708,7 +995,10 @@
       "approved": "2025-12-12",
       "type": "local",
       "places": ["West Springfield"],
-      "summary": "Adds alcohol sale licenses"
+      "title": "An Act authorizing the city known as the town of West Springfield to grant 4 additional licenses for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H4287",
+      "numbers": ["H4287", "H4155"],
+      "filed": "2025-05-27"
     },
     {
       "year": 2025,
@@ -716,7 +1006,10 @@
       "approved": "2025-12-22",
       "type": "local",
       "places": ["Westfield"],
-      "summary": "Sets police officer age limit"
+      "title": "An Act authorizing the city of Westfield to establish an age limit for original appointment to the position of police officer",
+      "bill": "H3916",
+      "numbers": ["H3916"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2025,
@@ -724,7 +1017,10 @@
       "approved": "2025-12-18",
       "type": "local",
       "places": ["Marblehead"],
-      "summary": "Expands board of health membership"
+      "title": "An Act increasing the membership of the board of health of the town of Marblehead from three members to five",
+      "bill": "H3912",
+      "numbers": ["H3912"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2025,
@@ -732,7 +1028,11 @@
       "approved": "2025-12-19",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4647",
+      "numbers": ["H4647"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2025,
@@ -740,7 +1040,10 @@
       "approved": "2025-12-19",
       "type": "local",
       "places": ["Dalton"],
-      "summary": "Removes town manager residency requirement"
+      "title": "An Act removing the residency requirement for the town manager of the town of Dalton",
+      "bill": "H4210",
+      "numbers": ["H4210"],
+      "filed": "2025-06-09"
     },
     {
       "year": 2025,
@@ -748,7 +1051,10 @@
       "approved": "2025-12-22",
       "type": "local",
       "places": ["Acton"],
-      "summary": "Library board appointment rules"
+      "title": "An Act further regulating appointments to the Acton Memorial Library",
+      "bill": "H4173",
+      "numbers": ["H4173"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2025,
@@ -756,7 +1062,10 @@
       "approved": "2025-12-23",
       "type": "local",
       "places": ["Quincy"],
-      "summary": "Revenue bonds for telecom facilities"
+      "title": "An Act providing for the issuance of revenue bonds for the construction and reconstruction of telecommunications facilities by the city of Quincy",
+      "bill": "S2625",
+      "numbers": ["S2625", "S1450"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -764,7 +1073,10 @@
       "approved": "2025-12-31",
       "type": "local",
       "places": ["Millbury"],
-      "summary": "Validates town meeting proceedings"
+      "title": "An Act validating the proceedings at the town of Millbury annual town meeting",
+      "bill": "S2678",
+      "numbers": ["S2678"],
+      "filed": "2025-10-30"
     },
     {
       "year": 2025,
@@ -772,7 +1084,10 @@
       "approved": "2025-12-31",
       "type": "local",
       "places": ["Dartmouth"],
-      "summary": "Fire district appoints treasurer"
+      "title": "An Act authorizing the Dartmouth Fire District No. 1 prudential committee to appoint a treasurer",
+      "bill": "H3952",
+      "numbers": ["H3952"],
+      "filed": "2025-03-31"
     },
     {
       "year": 2025,
@@ -780,7 +1095,11 @@
       "approved": "2026-01-06",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4565",
+      "numbers": ["H4565"],
+      "filed": "2025-09-15"
     },
     {
       "year": 2025,
@@ -788,7 +1107,10 @@
       "approved": "2026-01-06",
       "type": "local",
       "places": ["Norwood"],
-      "summary": "Changes moderator's term rules"
+      "title": "An Act further regulating the term of the town moderator in the town of Norwood",
+      "bill": "H4381",
+      "numbers": ["H4381"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2025,
@@ -796,7 +1118,10 @@
       "approved": "2026-01-09",
       "type": "local",
       "places": ["Rochester"],
-      "summary": "Establishes select board-administrator government"
+      "title": "An Act establishing a select board-town administrator form of government in the town of Rochester",
+      "bill": "H4030",
+      "numbers": ["H4030"],
+      "filed": "2025-04-10"
     },
     {
       "year": 2025,
@@ -804,7 +1129,10 @@
       "approved": "2026-01-12",
       "type": "local",
       "places": ["Acushnet"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the charter of the town of Acushnet",
+      "bill": "H2341",
+      "numbers": ["H2341"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2025,
@@ -812,7 +1140,10 @@
       "approved": "2026-01-12",
       "type": "local",
       "places": ["Scituate"],
-      "summary": "Adds alcohol sale licenses"
+      "title": "An Act authorizing the town of Scituate to issue 4 additional licenses for the sale of all alcoholic beverages to be drunk on the premises",
+      "bill": "H4657",
+      "numbers": ["H4657", "H4184"],
+      "filed": "2025-06-02"
     },
     {
       "year": 2026,
@@ -820,7 +1151,10 @@
       "approved": "2026-01-15",
       "type": "local",
       "places": ["Malden"],
-      "summary": "Amends city charter"
+      "title": "An Act amending the charter of the city of Malden",
+      "bill": "H4233",
+      "numbers": ["H4233", "S2808"],
+      "filed": "2025-06-23"
     },
     {
       "year": 2026,
@@ -828,7 +1162,11 @@
       "approved": "2026-01-15",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "S2799",
+      "numbers": ["S2799", "S2651"],
+      "filed": "2025-07-24"
     },
     {
       "year": 2026,
@@ -836,7 +1174,10 @@
       "approved": "2026-01-21",
       "type": "local",
       "places": ["Athol"],
-      "summary": "Dissolves a special fund"
+      "title": "An Act dissolving a certain special fund in the town of Athol",
+      "bill": "H4401",
+      "numbers": ["H4401", "S2812"],
+      "filed": "2025-08-11"
     },
     {
       "year": 2026,
@@ -844,7 +1185,10 @@
       "approved": "2026-01-21",
       "type": "local",
       "places": ["Weston"],
-      "summary": "Raises age limit for special officers"
+      "title": "An Act increasing the age limit for retired police officers serving as special police officers in the town of Weston",
+      "bill": "H4031",
+      "numbers": ["H4031", "S2860"],
+      "filed": "2025-04-14"
     },
     {
       "year": 2026,
@@ -852,7 +1196,10 @@
       "approved": "2026-01-22",
       "type": "local",
       "places": ["Provincetown"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the charter of the town of Provincetown",
+      "bill": "H4175",
+      "numbers": ["H4175"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2026,
@@ -860,7 +1207,10 @@
       "approved": "2026-01-22",
       "type": "local",
       "places": ["Greenfield"],
-      "summary": "Amends city charter"
+      "title": "An Act amending the charter of the city of Greenfield",
+      "bill": "H4379",
+      "numbers": ["H4379"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2026,
@@ -868,7 +1218,10 @@
       "approved": "2026-01-29",
       "type": "local",
       "places": ["Billerica"],
-      "summary": "Police original appointment age limit"
+      "title": "An Act authorizing the town of Billerica to establish an age limit for original appointment to the position of police officer",
+      "bill": "H4632",
+      "numbers": ["H4632"],
+      "filed": "2025-10-20"
     },
     {
       "year": 2026,
@@ -876,7 +1229,10 @@
       "approved": "2026-01-29",
       "type": "local",
       "places": ["Seekonk"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the charter of the town of Seekonk",
+      "bill": "H4459",
+      "numbers": ["H4459", "H3913"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2026,
@@ -884,7 +1240,10 @@
       "approved": "2026-01-29",
       "type": "local",
       "places": ["Wellesley"],
-      "summary": "Conveys a parcel of land"
+      "title": "An Act authorizing the commissioner of capital asset management and maintenance to convey a certain parcel of land in the town of Wellesley",
+      "bill": "H4363",
+      "numbers": ["H4363", "H3402", "S2724"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -892,7 +1251,10 @@
       "approved": "2026-01-29",
       "type": "local",
       "places": ["Fall River"],
-      "summary": "Regulates police chief appointment"
+      "title": "An Act regulating the appointment of the police chief in the city of Fall River",
+      "bill": "H4214",
+      "numbers": ["H4214"],
+      "filed": "2025-06-09"
     },
     {
       "year": 2026,
@@ -900,7 +1262,10 @@
       "approved": "2026-01-29",
       "type": "commemorative",
       "places": [],
-      "summary": "Creates Tuskegee Airmen commemoration day"
+      "title": "An Act establishing the fourth Thursday in March as Tuskegee Airmen Commemoration Day",
+      "bill": "H3306",
+      "numbers": ["H3306", "S2153"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -908,7 +1273,10 @@
       "approved": "2026-01-30",
       "type": "local",
       "places": ["Provincetown"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the charter of the town of Provincetown",
+      "bill": "H4176",
+      "numbers": ["H4176"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2026,
@@ -916,7 +1284,10 @@
       "approved": "2026-01-30",
       "type": "local",
       "places": ["Avon"],
-      "summary": "Establishes appointed town clerk position"
+      "title": "An Act establishing the position of appointed town clerk in the town of Avon",
+      "bill": "H4556",
+      "numbers": ["H4556", "H2270"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -924,7 +1295,10 @@
       "approved": "2026-01-30",
       "type": "local",
       "places": ["Westwood"],
-      "summary": "Wine, malt and liquor licenses"
+      "title": "An Act authorizing the town of Westwood to reissue licenses for the sale of wine and malt beverages not to be drunk on the premises and grant licenses for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H4814",
+      "numbers": ["H4814", "H4188"],
+      "filed": "2025-06-04"
     },
     {
       "year": 2026,
@@ -932,7 +1306,10 @@
       "approved": "2026-02-04",
       "type": "local",
       "places": ["Milford"],
-      "summary": "Lets select board appoint highway surveyor"
+      "title": "An Act authorizing the Town of Milford Select Board to appoint a highway surveyor",
+      "bill": "H4663",
+      "numbers": ["H4663"],
+      "filed": "2025-10-27"
     },
     {
       "year": 2026,
@@ -940,7 +1317,10 @@
       "approved": "2026-02-06",
       "type": "local",
       "places": ["Hingham"],
-      "summary": "Municipal property for active living center"
+      "title": "An Act allowing the town of Hingham to use municipal property as the location for a center for active living",
+      "bill": "H4314",
+      "numbers": ["H4314"],
+      "filed": "2025-07-23"
     },
     {
       "year": 2026,
@@ -948,7 +1328,10 @@
       "approved": "2026-02-06",
       "type": "local",
       "places": ["Milford"],
-      "summary": "Town meeting member vacancies"
+      "title": "An Act further regulating vacancies among town meeting members in the town of Milford",
+      "bill": "H4171",
+      "numbers": ["H4171", "S2904"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2026,
@@ -956,7 +1339,10 @@
       "approved": "2026-02-11",
       "type": "local",
       "places": ["Ludlow"],
-      "summary": "Pays a certain unpaid bill"
+      "title": "An Act authorizing the town of Ludlow to pay a certain unpaid bill",
+      "bill": "H4589",
+      "numbers": ["H4589"],
+      "filed": "2025-10-06"
     },
     {
       "year": 2026,
@@ -964,7 +1350,10 @@
       "approved": "2026-02-11",
       "type": "local",
       "places": ["Great Barrington"],
-      "summary": "Regulates fire district"
+      "title": "An Act further regulating the Great Barrington Fire District",
+      "bill": "H924",
+      "numbers": ["H924"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -972,7 +1361,10 @@
       "approved": "2026-02-12",
       "type": "local",
       "places": ["Bridgewater"],
-      "summary": "Annual stipend for town council"
+      "title": "An Act establishing an annual stipend for the town council of the city known as the town of Bridgewater",
+      "bill": "H2268",
+      "numbers": ["H2268"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -980,7 +1372,10 @@
       "approved": "2026-02-12",
       "type": "local",
       "places": ["Bridgewater"],
-      "summary": "Town manager appointment powers"
+      "title": "An Act further regulating the town manager's powers of appointment in the city known as the town of Bridgewater",
+      "bill": "H4579",
+      "numbers": ["H4579"],
+      "filed": "2025-10-02"
     },
     {
       "year": 2026,
@@ -988,7 +1383,10 @@
       "approved": "2026-02-12",
       "type": "local",
       "places": ["Bridgewater"],
-      "summary": "Fills town manager temporary absence"
+      "title": "An Act providing for the filling of any temporary absence of the town manager in the city known as the town of Bridgewater",
+      "bill": "H4569",
+      "numbers": ["H4569", "H2269"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -996,7 +1394,10 @@
       "approved": "2026-02-13",
       "type": "local",
       "places": ["Sharon"],
-      "summary": "Provides for recall of officers"
+      "title": "An Act providing for the recall of elected officers of the town of Sharon",
+      "bill": "H862",
+      "numbers": ["H862"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1004,7 +1405,11 @@
       "approved": "2026-02-18",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "S27",
+      "numbers": ["S27"],
+      "filed": "2025-03-06"
     },
     {
       "year": 2026,
@@ -1012,7 +1417,11 @@
       "approved": "2026-02-18",
       "type": "local",
       "places": ["Rochester"],
-      "summary": "Continues fire chief's employment"
+      "title": "Continues fire chief's employment",
+      "person": true,
+      "bill": "H4235",
+      "numbers": ["H4235"],
+      "filed": "2025-06-23"
     },
     {
       "year": 2026,
@@ -1020,7 +1429,10 @@
       "approved": "2026-02-18",
       "type": "local",
       "places": ["Cambridge"],
-      "summary": "Establishes employment and training trust"
+      "title": "An Act establishing the city of Cambridge employment and job training trust",
+      "bill": "H4774",
+      "numbers": ["H4774", "H4134"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2026,
@@ -1028,7 +1440,11 @@
       "approved": "2026-02-18",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "S1907",
+      "numbers": ["S1907"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1036,7 +1452,10 @@
       "approved": "2026-02-19",
       "type": "local",
       "places": ["Arlington"],
-      "summary": "Ballot question on liquor licenses"
+      "title": "An Act authorizing the select board of the town of Arlington to place upon a town ballot a question to increase the number of licenses for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H4815",
+      "numbers": ["H4815", "H4473"],
+      "filed": "2025-09-04"
     },
     {
       "year": 2026,
@@ -1044,7 +1463,10 @@
       "approved": "2026-02-19",
       "type": "local",
       "places": ["Williamstown"],
-      "summary": "Expands senior property tax eligibility"
+      "title": "An Act authorizing the town of Williamstown to expand financial eligibility for senior property tax exemption",
+      "bill": "H3026",
+      "numbers": ["H3026"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1052,7 +1474,10 @@
       "approved": "2026-02-20",
       "type": "local",
       "places": ["Rockland"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the charter of the town of Rockland",
+      "bill": "S2716",
+      "numbers": ["S2716", "S2573", "H4866"],
+      "filed": "2025-07-31"
     },
     {
       "year": 2026,
@@ -1060,7 +1485,10 @@
       "approved": "2026-02-25",
       "type": "local",
       "places": ["Agawam"],
-      "summary": "Removes board of appeals reference"
+      "title": "An Act amending the charter of the city known as the town of Agawam to strike the reference to the board of appeals",
+      "bill": "H4380",
+      "numbers": ["H4380"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2026,
@@ -1068,7 +1496,10 @@
       "approved": "2026-02-26",
       "type": "local",
       "places": ["Swampscott"],
-      "summary": "Establishes fall town meeting"
+      "title": "An Act authorizing the town of Swampscott to establish a fall annual town meeting",
+      "bill": "H4438",
+      "numbers": ["H4438"],
+      "filed": "2025-08-25"
     },
     {
       "year": 2026,
@@ -1076,7 +1507,10 @@
       "approved": "2026-02-26",
       "type": "local",
       "places": ["Becket"],
-      "summary": "Conservation commission alternate members"
+      "title": "An Act authorizing alternate members for the conservation commission of the town of Becket",
+      "bill": "H3977",
+      "numbers": ["H3977"],
+      "filed": "2025-03-31"
     },
     {
       "year": 2026,
@@ -1084,7 +1518,10 @@
       "approved": "2026-03-05",
       "type": "local",
       "places": ["Plainville"],
-      "summary": "Appoints retired officers as special officers"
+      "title": "An Act authorizing the appointment of retired police officers as special police officers in the town of Plainville",
+      "bill": "S1898",
+      "numbers": ["S1898"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1092,7 +1529,10 @@
       "approved": "2026-03-05",
       "type": "local",
       "places": ["Orange"],
-      "summary": "Increases select board membership"
+      "title": "An Act authorizing the town of Orange to increase the membership of the Board of Selectmen",
+      "bill": "H4701",
+      "numbers": ["H4701"],
+      "filed": "2025-11-03"
     },
     {
       "year": 2026,
@@ -1100,7 +1540,10 @@
       "approved": "2026-03-05",
       "type": "local",
       "places": ["Hudson"],
-      "summary": "Grants additional wine and malt license"
+      "title": "An Act authorizing the town of Hudson to grant an additional license for the sale of wine and malt beverages not to be drunk on the premises",
+      "bill": "H4272",
+      "numbers": ["H4272", "H386"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1108,7 +1551,10 @@
       "approved": "2026-03-11",
       "type": "local",
       "places": ["Stoneham"],
-      "summary": "Conveys a parcel of land"
+      "title": "An Act authorizing the Massachusetts Department of Transportation to convey a certain parcel of land in the town of Stoneham",
+      "bill": "H4643",
+      "numbers": ["H4643", "H3312"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1116,7 +1562,10 @@
       "approved": "2026-03-12",
       "type": "local",
       "places": ["Arlington"],
-      "summary": "Amends town manager act"
+      "title": "An Act amending the town manager act of the town of Arlington",
+      "bill": "H4502",
+      "numbers": ["H4502"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -1124,7 +1573,10 @@
       "approved": "2026-03-12",
       "type": "local",
       "places": ["Natick"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the charter of the town of Natick",
+      "bill": "H3898",
+      "numbers": ["H3898"],
+      "filed": "2025-03-13"
     },
     {
       "year": 2026,
@@ -1132,7 +1584,11 @@
       "approved": "2026-03-20",
       "type": "local",
       "places": ["Revere"],
-      "summary": "Pays a sum to a widow"
+      "title": "Pays a sum to a widow",
+      "person": true,
+      "bill": "H2275",
+      "numbers": ["H2275"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1140,7 +1596,10 @@
       "approved": "2026-03-20",
       "type": "local",
       "places": ["Wellesley"],
-      "summary": "Changes senior tax deferment income threshold"
+      "title": "An Act authorizing the town of Wellesley to amend the income threshold for senior real property tax deferments",
+      "bill": "H4143",
+      "numbers": ["H4143"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2026,
@@ -1148,7 +1607,10 @@
       "approved": "2026-03-20",
       "type": "local",
       "places": ["Hopkinton"],
-      "summary": "Library trustees appointment powers"
+      "title": "An Act amending the charter of the town of Hopkinton to incorporate appointment powers of the board of library trustees",
+      "bill": "H4292",
+      "numbers": ["H4292"],
+      "filed": "2025-07-17"
     },
     {
       "year": 2026,
@@ -1156,7 +1618,11 @@
       "approved": "2026-03-25",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H4142",
+      "numbers": ["H4142"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2026,
@@ -1164,7 +1630,10 @@
       "approved": "2026-03-25",
       "type": "local",
       "places": ["Bourne"],
-      "summary": "Validates annual election results"
+      "title": "An Act validating the results of the annual election held in the town of Bourne on May 20, 2025",
+      "bill": "H4763",
+      "numbers": ["H4763"],
+      "filed": "2025-11-18"
     },
     {
       "year": 2026,
@@ -1172,7 +1641,10 @@
       "approved": "2026-03-25",
       "type": "local",
       "places": ["Cotuit Fire District"],
-      "summary": "Funds for historical society"
+      "title": "An Act authorizing the Cotuit Fire District to raise and appropriate money for the Historical Society of Santuit and Cotuit, Inc.",
+      "bill": "H2259",
+      "numbers": ["H2259"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1180,7 +1652,10 @@
       "approved": "2026-03-25",
       "type": "local",
       "places": ["Salem"],
-      "summary": "Licensing board composition"
+      "title": "An Act further regulating the composition of the licensing board for the city of Salem",
+      "bill": "H4007",
+      "numbers": ["H4007"],
+      "filed": "2025-04-07"
     },
     {
       "year": 2026,
@@ -1188,7 +1663,10 @@
       "approved": "2026-03-25",
       "type": "local",
       "places": ["Cotuit Fire District"],
-      "summary": "Water board powers"
+      "title": "An Act enhancing certain powers of the board of water commissioners of the Cotuit Fire District",
+      "bill": "H2258",
+      "numbers": ["H2258"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1196,7 +1674,11 @@
       "approved": "2026-03-26",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H4349",
+      "numbers": ["H4349"],
+      "filed": "2025-07-28"
     },
     {
       "year": 2026,
@@ -1204,7 +1686,11 @@
       "approved": "2026-03-26",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H4962",
+      "numbers": ["H4962"],
+      "filed": "2025-12-15"
     },
     {
       "year": 2026,
@@ -1212,7 +1698,11 @@
       "approved": "2026-03-30",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H4740",
+      "numbers": ["H4740"],
+      "filed": "2025-11-10"
     },
     {
       "year": 2026,
@@ -1220,7 +1710,11 @@
       "approved": "2026-03-30",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H4572",
+      "numbers": ["H4572"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2026,
@@ -1228,7 +1722,11 @@
       "approved": "2026-03-30",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police age waiver for one individual"
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H3925",
+      "numbers": ["H3925"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2026,
@@ -1236,7 +1734,10 @@
       "approved": "2026-04-01",
       "type": "local",
       "places": ["Brockton"],
-      "summary": "Conveys parcels of land"
+      "title": "An Act authorizing the Division of Capital Asset Management and Maintenance to convey certain parcels of land in the city of Brockton",
+      "bill": "H4768",
+      "numbers": ["H4768", "H4296", "S2970", "H3324"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1244,7 +1745,10 @@
       "approved": "2026-04-03",
       "type": "local",
       "places": ["Nantucket"],
-      "summary": "Makes county charter gender neutral"
+      "title": "An Act making the charter of the county of Nantucket gender neutral",
+      "bill": "H4504",
+      "numbers": ["H4504"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -1252,7 +1756,10 @@
       "approved": "2026-04-06",
       "type": "budget",
       "places": [],
-      "summary": "FY2026 supplemental appropriations"
+      "title": "An Act making appropriations for the fiscal year 2026 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H5348",
+      "numbers": ["H5348"],
+      "filed": "2026-04-06"
     },
     {
       "year": 2026,
@@ -1260,7 +1767,10 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Chicopee"],
-      "summary": "Makes city charter gender neutral"
+      "title": "An Act making the charter of the city of Chicopee gender neutral",
+      "bill": "H4542",
+      "numbers": ["H4542", "H2244"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1268,7 +1778,11 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Firefighter age exemption for one person"
+      "title": "Firefighter age exemption for one person",
+      "person": true,
+      "bill": "H2985",
+      "numbers": ["H2985"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1276,7 +1790,11 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Firefighter age exemption for one person"
+      "title": "Firefighter age exemption for one person",
+      "person": true,
+      "bill": "H2986",
+      "numbers": ["H2986"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1284,7 +1802,11 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Firefighter age exemption for one person"
+      "title": "Firefighter age exemption for one person",
+      "person": true,
+      "bill": "H2987",
+      "numbers": ["H2987"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1292,7 +1814,11 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Police officer age exemption for one person"
+      "title": "Police officer age exemption for one person",
+      "person": true,
+      "bill": "H2988",
+      "numbers": ["H2988"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1300,7 +1826,10 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Williamsburg"],
-      "summary": "Renames board of selectmen"
+      "title": "An Act changing the name of the board of selectmen in the town of Williamsburg to select board",
+      "bill": "H4524",
+      "numbers": ["H4524"],
+      "filed": "2025-09-15"
     },
     {
       "year": 2026,
@@ -1308,7 +1837,10 @@
       "approved": "2026-04-10",
       "type": "local",
       "places": ["Sandwich"],
-      "summary": "Names overpass for a veteran"
+      "title": "An Act designating a certain overpass in the town of Sandwich as the United States Marine Corps Staff Sergeant Raymond G. Tourville Veterans Memorial Overpass",
+      "bill": "H4374",
+      "numbers": ["H4374"],
+      "filed": "2025-07-17"
     },
     {
       "year": 2026,
@@ -1316,7 +1848,10 @@
       "approved": "2026-04-16",
       "type": "local",
       "places": ["Springfield"],
-      "summary": "Funds to help residents pay local taxes"
+      "title": "An Act authorizing the city of Springfield to appropriate funds to help certain residents meet their local tax obligations",
+      "bill": "H3213",
+      "numbers": ["H3213"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1324,7 +1859,10 @@
       "approved": "2026-04-16",
       "type": "local",
       "places": ["Sandwich"],
-      "summary": "Amending the town charter"
+      "title": "An Act amending the charter of the town of Sandwich",
+      "bill": "S2859",
+      "numbers": ["S2859", "S24", "S25"],
+      "filed": "2025-03-06"
     },
     {
       "year": 2026,
@@ -1332,7 +1870,39 @@
       "approved": "2026-04-19",
       "type": "statewide",
       "places": [],
-      "summary": "Changes to state cannabis laws"
+      "title": "An Act modernizing the commonwealth’s cannabis laws",
+      "bill": "H5350",
+      "numbers": [
+        "H5350",
+        "H4206",
+        "H4187",
+        "S2722",
+        "S2749",
+        "H4160",
+        "H143",
+        "H146",
+        "H148",
+        "H149",
+        "H155",
+        "H156",
+        "H158",
+        "H160",
+        "H162",
+        "H163",
+        "H168",
+        "H169",
+        "H170",
+        "H171",
+        "H173",
+        "H174",
+        "H179",
+        "H182",
+        "H183",
+        "H192",
+        "H194"
+      ],
+      "filed": "2025-02-27",
+      "conference": true
     },
     {
       "year": 2026,
@@ -1340,7 +1910,10 @@
       "approved": "2026-04-19",
       "type": "local",
       "places": ["Boylston"],
-      "summary": "Renaming selectmen board to select board"
+      "title": "An Act changing the name of the board of selectmen in the town of Boylston to select board",
+      "bill": "H4621",
+      "numbers": ["H4621", "S2648"],
+      "filed": "2025-10-14"
     },
     {
       "year": 2026,
@@ -1348,7 +1921,10 @@
       "approved": "2026-04-29",
       "type": "local",
       "places": ["Marblehead"],
-      "summary": "Means-tested senior property tax exemption"
+      "title": "An Act authorizing the town of Marblehead to establish a means-tested senior citizen property tax exemption",
+      "bill": "H4225",
+      "numbers": ["H4225"],
+      "filed": "2025-06-16"
     },
     {
       "year": 2026,
@@ -1356,7 +1932,10 @@
       "approved": "2026-04-29",
       "type": "local",
       "places": ["Malden"],
-      "summary": "Regulating special police officer appointments"
+      "title": "An Act further regulating the appointment of special police officers in the city of Malden",
+      "bill": "H4584",
+      "numbers": ["H4584"],
+      "filed": "2025-10-02"
     },
     {
       "year": 2026,
@@ -1364,15 +1943,21 @@
       "approved": "2026-04-29",
       "type": "local",
       "places": ["Monson"],
-      "summary": "Increasing select board membership"
+      "title": "An Act increasing the membership of the select board of the town of Monson",
+      "bill": "H4602",
+      "numbers": ["H4602"],
+      "filed": "2025-10-14"
     },
     {
       "year": 2026,
       "chapter": 70,
       "approved": "2026-04-29",
       "type": "local",
-      "places": [],
-      "summary": "Renaming Weider Park tennis courts"
+      "places": ["Boston"],
+      "title": "An Act designating the Weider Park tennis courts as the Kim O'Connell tennis courts",
+      "bill": "H4259",
+      "numbers": ["H4259"],
+      "filed": "2025-05-22"
     },
     {
       "year": 2026,
@@ -1380,7 +1965,10 @@
       "approved": "2026-05-04",
       "type": "local",
       "places": ["Fairhaven"],
-      "summary": "Relative to town charter"
+      "title": "An Act relative to the charter of the town of Fairhaven",
+      "bill": "H4232",
+      "numbers": ["H4232", "S3059"],
+      "filed": "2025-06-23"
     },
     {
       "year": 2026,
@@ -1388,7 +1976,10 @@
       "approved": "2026-05-08",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Expanding health board from three to five"
+      "title": "An Act increasing the membership of the Haverhill Board of Health from 3 members to 5 members",
+      "bill": "H4057",
+      "numbers": ["H4057"],
+      "filed": "2025-04-24"
     },
     {
       "year": 2026,
@@ -1396,7 +1987,11 @@
       "approved": "2026-05-08",
       "type": "local",
       "places": ["Attleboro"],
-      "summary": "Retirement for former fire department member"
+      "title": "Retirement for former fire department member",
+      "person": true,
+      "bill": "S1859",
+      "numbers": ["S1859", "H5331"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1404,7 +1999,10 @@
       "approved": "2026-05-08",
       "type": "local",
       "places": ["Middleton"],
-      "summary": "Amending the town charter"
+      "title": "An Act amending the charter of the town of Middleton",
+      "bill": "H4399",
+      "numbers": ["H4399", "S3053"],
+      "filed": "2025-08-11"
     },
     {
       "year": 2026,
@@ -1412,7 +2010,10 @@
       "approved": "2026-05-08",
       "type": "local",
       "places": ["Gloucester"],
-      "summary": "Maintaining private roads in city"
+      "title": "An Act enabling the maintenance of private roads in the city of Gloucester",
+      "bill": "S2596",
+      "numbers": ["S2596"],
+      "filed": "2025-09-02"
     },
     {
       "year": 2026,
@@ -1420,7 +2021,10 @@
       "approved": "2026-05-12",
       "type": "local",
       "places": ["Dedham Westwood Water District"],
-      "summary": "Creditable service for district employees"
+      "title": "An Act further regulating creditable service for employees of the Dedham Westwood Water District",
+      "bill": "H2917",
+      "numbers": ["H2917"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1428,7 +2032,10 @@
       "approved": "2026-05-12",
       "type": "local",
       "places": ["Lancaster"],
-      "summary": "Dissolving animal control commission"
+      "title": "An Act authorizing the town of Lancaster to dissolve its animal control commission",
+      "bill": "H4212",
+      "numbers": ["H4212"],
+      "filed": "2025-06-09"
     },
     {
       "year": 2026,
@@ -1436,7 +2043,10 @@
       "approved": "2026-05-12",
       "type": "local",
       "places": ["Orange"],
-      "summary": "Setting annual town meeting date"
+      "title": "An Act setting a date for the annual town meeting for the town of Orange",
+      "bill": "H4717",
+      "numbers": ["H4717"],
+      "filed": "2025-11-06"
     },
     {
       "year": 2026,
@@ -1444,7 +2054,10 @@
       "approved": "2026-05-13",
       "type": "local",
       "places": ["Rutland"],
-      "summary": "Providing for recall elections"
+      "title": "An Act providing for recall elections in the town of Rutland",
+      "bill": "S2789",
+      "numbers": ["S2789"],
+      "filed": "2025-12-04"
     },
     {
       "year": 2026,
@@ -1452,7 +2065,10 @@
       "approved": "2026-05-14",
       "type": "local",
       "places": ["Taunton"],
-      "summary": "Separate water billing for manufactured housing"
+      "title": "An Act authorizing the city of Taunton to establish a separate billing rate for water supplied to manufactured housing communities",
+      "bill": "S2652",
+      "numbers": ["S2652"],
+      "filed": "2025-10-16"
     },
     {
       "year": 2026,
@@ -1460,7 +2076,10 @@
       "approved": "2026-05-14",
       "type": "local",
       "places": ["Hopedale"],
-      "summary": "Providing for a town administrator"
+      "title": "An Act providing for a town administrator in the town of Hopedale",
+      "bill": "H4784",
+      "numbers": ["H4784"],
+      "filed": "2025-11-24"
     },
     {
       "year": 2026,
@@ -1468,7 +2087,11 @@
       "approved": "2026-05-14",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H5245",
+      "numbers": ["H5245"],
+      "filed": "2026-03-05"
     },
     {
       "year": 2026,
@@ -1476,7 +2099,10 @@
       "approved": "2026-05-19",
       "type": "local",
       "places": ["Andover"],
-      "summary": "Petition threshold for special town meeting"
+      "title": "An Act regulating the number of registered voters who may petition for a special town meeting in the town of Andover",
+      "bill": "S2544",
+      "numbers": ["S2544"],
+      "filed": "2025-06-30"
     },
     {
       "year": 2026,
@@ -1484,7 +2110,10 @@
       "approved": "2026-05-19",
       "type": "local",
       "places": ["Lexington"],
-      "summary": "Clarifying housing assistance board organization"
+      "title": "An Act to clarify the organization of the Lexington Housing Assistance Board",
+      "bill": "H4842",
+      "numbers": ["H4842"],
+      "filed": "2025-12-15"
     },
     {
       "year": 2026,
@@ -1492,7 +2121,10 @@
       "approved": "2026-05-21",
       "type": "local",
       "places": ["Pembroke"],
-      "summary": "Additional alcohol license"
+      "title": "An Act authorizing the town of Pembroke to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H4817",
+      "numbers": ["H4817", "H4570"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2026,
@@ -1500,7 +2132,10 @@
       "approved": "2026-05-21",
       "type": "local",
       "places": ["Plymouth"],
-      "summary": "Amending town charter"
+      "title": "An Act amending the town charter of the town of Plymouth",
+      "bill": "H4501",
+      "numbers": ["H4501"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -1508,7 +2143,10 @@
       "approved": "2026-05-26",
       "type": "local",
       "places": ["Westwood"],
-      "summary": "Relative to town charter"
+      "title": "An Act relative to the charter of the town of Westwood",
+      "bill": "H4753",
+      "numbers": ["H4753"],
+      "filed": "2025-11-17"
     },
     {
       "year": 2026,
@@ -1516,7 +2154,10 @@
       "approved": "2026-05-26",
       "type": "local",
       "places": ["Dartmouth"],
-      "summary": "Additional alcohol license"
+      "title": "An Act authorizing the town of Dartmouth to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H4006",
+      "numbers": ["H4006"],
+      "filed": "2025-04-07"
     },
     {
       "year": 2026,
@@ -1524,7 +2165,10 @@
       "approved": "2026-05-28",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Easements and takings of city parcels"
+      "title": "An Act authorizing the city of Boston to grant easements in or takings of certain parcels of land to the city of Boston",
+      "bill": "H5317",
+      "numbers": ["H5317", "S3033"],
+      "filed": "2026-03-26"
     },
     {
       "year": 2026,
@@ -1532,7 +2176,10 @@
       "approved": "2026-05-29",
       "type": "local",
       "places": ["Fairhaven"],
-      "summary": "Appointing retired officers as special officers"
+      "title": "An Act providing for the appointment of retired police officers as special police officers in the town of Fairhaven",
+      "bill": "H4234",
+      "numbers": ["H4234"],
+      "filed": "2025-06-23"
     },
     {
       "year": 2026,
@@ -1540,7 +2187,10 @@
       "approved": "2026-06-05",
       "type": "local",
       "places": ["Tewksbury"],
-      "summary": "Changing town manager residency requirement"
+      "title": "An Act amending the charter of the town of Tewksbury to modify the residency requirement for the town manager",
+      "bill": "S1446",
+      "numbers": ["S1446"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1548,7 +2198,10 @@
       "approved": "2026-06-05",
       "type": "local",
       "places": ["Newton"],
-      "summary": "Police maximum age requirement"
+      "title": "An Act relative to the maximum age requirement for police officers in the city of Newton",
+      "bill": "H4718",
+      "numbers": ["H4718"],
+      "filed": "2025-11-06"
     },
     {
       "year": 2026,
@@ -1556,7 +2209,11 @@
       "approved": "2026-06-05",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Exempting officer candidate from age limit"
+      "title": "Exempting officer candidate from age limit",
+      "person": true,
+      "bill": "H4442",
+      "numbers": ["H4442"],
+      "filed": "2025-08-21"
     },
     {
       "year": 2026,
@@ -1564,7 +2221,10 @@
       "approved": "2026-06-05",
       "type": "local",
       "places": ["Stoneham"],
-      "summary": "Waiving police age requirement"
+      "title": "An Act authorizing the town of Stoneham to waive the maximum age requirement for original appointment of police officers in the town",
+      "bill": "H2800",
+      "numbers": ["H2800"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1572,7 +2232,11 @@
       "approved": "2026-06-05",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Exempting officer candidate from age limit"
+      "title": "Exempting officer candidate from age limit",
+      "person": true,
+      "bill": "H4390",
+      "numbers": ["H4390"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2026,
@@ -1580,7 +2244,10 @@
       "approved": "2026-06-08",
       "type": "statewide",
       "places": [],
-      "summary": "Pilot extending liquor hours and public consumption"
+      "title": "An Act authorizing municipalities to opt-in to a temporary pilot to extend the hours of liquor licenses and to allow for public consumption in designated districts in summer 2026",
+      "bill": "H5478",
+      "numbers": ["H5478", "H5471", "S3114", "S3115", "H5465"],
+      "filed": "2026-05-11"
     },
     {
       "year": 2026,
@@ -1588,7 +2255,10 @@
       "approved": "2026-06-10",
       "type": "local",
       "places": ["Berkley"],
-      "summary": "Providing for recall of officials"
+      "title": "An Act authorizing the town of Berkley to recall elected officials",
+      "bill": "S3018",
+      "numbers": ["S3018", "S2552"],
+      "filed": "2025-07-10"
     },
     {
       "year": 2026,
@@ -1596,7 +2266,10 @@
       "approved": "2026-06-10",
       "type": "local",
       "places": ["Milton"],
-      "summary": "Extending school construction appropriation deadline"
+      "title": "An Act extending the deadline for the town of Milton to appropriate money for the construction of a new school on certain land acquired for conservation purposes",
+      "bill": "S2963",
+      "numbers": ["S2963"],
+      "filed": "2026-02-19"
     },
     {
       "year": 2026,
@@ -1604,7 +2277,10 @@
       "approved": "2026-06-10",
       "type": "local",
       "places": ["Lexington"],
-      "summary": "Exchanging park land"
+      "title": "An Act providing for the exchange of certain park land in the town of Lexington",
+      "bill": "H4843",
+      "numbers": ["H4843"],
+      "filed": "2025-12-15"
     },
     {
       "year": 2026,
@@ -1612,7 +2288,10 @@
       "approved": "2026-06-11",
       "type": "borrowing",
       "places": [],
-      "summary": "Financing municipal road and bridge improvements"
+      "title": "An Act financing long-term improvements to municipal roads and bridges",
+      "bill": "H5375",
+      "numbers": ["H5375", "H5279", "H4987"],
+      "filed": "2026-01-27"
     },
     {
       "year": 2026,
@@ -1620,7 +2299,11 @@
       "approved": "2026-06-12",
       "type": "budget",
       "places": [],
-      "summary": "FY2026 supplemental appropriations"
+      "title": "An Act making appropriations for the fiscal year 2026 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "bill": "H5470",
+      "numbers": ["H5470", "H5280", "H5264", "S3041", "S3054"],
+      "filed": "2026-03-18",
+      "conference": true
     },
     {
       "year": 2026,
@@ -1628,7 +2311,10 @@
       "approved": "2026-06-12",
       "type": "statewide",
       "places": [],
-      "summary": "Updates language on intellectual and developmental disabilities"
+      "title": "An Act relative to individuals with intellectual or developmental disabilities",
+      "bill": "S2563",
+      "numbers": ["S2563", "S137", "H4704"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1636,7 +2322,10 @@
       "approved": "2026-06-17",
       "type": "local",
       "places": ["North Attleborough"],
-      "summary": "Means-tested senior property tax exemption"
+      "title": "An Act authorizing the city known as the town of North Attleborough to establish a means-tested senior citizen property tax exemption",
+      "bill": "H5392",
+      "numbers": ["H5392", "H4526"],
+      "filed": "2025-09-15"
     },
     {
       "year": 2026,
@@ -1644,7 +2333,10 @@
       "approved": "2026-06-17",
       "type": "local",
       "places": ["Holyoke"],
-      "summary": "Regulating special city council meetings"
+      "title": "An Act further regulating special meetings of the Holyoke City Council",
+      "bill": "H4738",
+      "numbers": ["H4738"],
+      "filed": "2025-11-10"
     },
     {
       "year": 2026,
@@ -1652,7 +2344,10 @@
       "approved": "2026-06-17",
       "type": "local",
       "places": ["Reading"],
-      "summary": "Amending town charter"
+      "title": "An Act amending the charter of the town of Reading",
+      "bill": "H5102",
+      "numbers": ["H5102"],
+      "filed": "2026-02-11"
     },
     {
       "year": 2026,
@@ -1660,7 +2355,10 @@
       "approved": "2026-06-22",
       "type": "local",
       "places": ["Falmouth"],
-      "summary": "Appointed town clerk position"
+      "title": "An Act providing for the appointed position of town clerk in the town of Falmouth",
+      "bill": "H5412",
+      "numbers": ["H5412", "H5107"],
+      "filed": "2026-02-12"
     },
     {
       "year": 2026,
@@ -1668,7 +2366,10 @@
       "approved": "2026-06-22",
       "type": "local",
       "places": ["Longmeadow"],
-      "summary": "Amending town charter"
+      "title": "An Act amending the charter of the town of Longmeadow",
+      "bill": "H4312",
+      "numbers": ["H4312"],
+      "filed": "2025-07-23"
     },
     {
       "year": 2026,
@@ -1676,7 +2377,10 @@
       "approved": "2026-06-22",
       "type": "local",
       "places": ["Stow"],
-      "summary": "Validating special town meeting actions"
+      "title": "An Act validating certain actions taken at the special town meeting held in the town of Stow",
+      "bill": "H5129",
+      "numbers": ["H5129"],
+      "filed": "2026-02-17"
     },
     {
       "year": 2026,
@@ -1684,7 +2388,11 @@
       "approved": "2026-06-22",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Death benefits for firefighter's surviving spouse"
+      "title": "Death benefits for firefighter's surviving spouse",
+      "person": true,
+      "bill": "S2574",
+      "numbers": ["S2574"],
+      "filed": "2025-05-01"
     },
     {
       "year": 2026,
@@ -1692,7 +2400,10 @@
       "approved": "2026-06-25",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Procurement exemption for Brighton projects"
+      "title": "An Act exempting certain affordable housing and cultural space projects in the Brighton section of the city of Boston from public procurement laws",
+      "bill": "H5442",
+      "numbers": ["H5442", "H4415"],
+      "filed": "2025-08-14"
     },
     {
       "year": 2026,
@@ -1700,7 +2411,10 @@
       "approved": "2026-06-25",
       "type": "local",
       "places": ["Reading"],
-      "summary": "Means-tested senior tax exemption"
+      "title": "An Act authorizing the town of Reading to establish a means tested senior citizen property tax exemption",
+      "bill": "H5103",
+      "numbers": ["H5103"],
+      "filed": "2026-02-11"
     },
     {
       "year": 2026,
@@ -1708,7 +2422,10 @@
       "approved": "2026-06-25",
       "type": "statewide",
       "places": [],
-      "summary": "Police interactions with people on the autism spectrum"
+      "title": "An Act facilitating better interactions between police officers and persons with autism spectrum disorder",
+      "bill": "S2565",
+      "numbers": ["S2565", "S2558", "H5438", "S2348"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1716,7 +2433,22 @@
       "approved": "2026-06-26",
       "type": "statewide",
       "places": [],
-      "summary": "Teacher preparation and student literacy"
+      "title": "An Act relative to teacher preparation and student literacy",
+      "bill": "H5511",
+      "numbers": [
+        "H5511",
+        "H4683",
+        "H4672",
+        "S2855",
+        "S2924",
+        "S2940",
+        "H4642",
+        "S338",
+        "H669",
+        "H698"
+      ],
+      "filed": "2025-02-27",
+      "conference": true
     },
     {
       "year": 2026,
@@ -1724,7 +2456,10 @@
       "approved": "2026-06-26",
       "type": "statewide",
       "places": [],
-      "summary": "Hot work regulation violations"
+      "title": "An Act relative to violation of regulation regarding hot work processes",
+      "bill": "S1646",
+      "numbers": ["S1646", "H5488"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1732,7 +2467,10 @@
       "approved": "2026-06-30",
       "type": "budget",
       "places": [],
-      "summary": "FY2027 interim appropriations"
+      "title": "An Act making certain appropriations for fiscal year 2027 before final action on the General Appropriation Bill",
+      "bill": "H5534",
+      "numbers": ["H5534"],
+      "filed": "2026-06-24"
     },
     {
       "year": 2026,
@@ -1740,7 +2478,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["Orange"],
-      "summary": "Establishing town charter"
+      "title": "An Act establishing a charter for the town of Orange",
+      "bill": "H5053",
+      "numbers": ["H5053", "S3135"],
+      "filed": "2026-02-02"
     },
     {
       "year": 2026,
@@ -1748,7 +2489,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["North Adams"],
-      "summary": "Appointing retired officers for paid details"
+      "title": "An Act authorizing the city of North Adams to appoint retired North Adams police officers as special police officers within said city for paid detail assignments",
+      "bill": "H4141",
+      "numbers": ["H4141"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2026,
@@ -1756,7 +2500,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["Worcester"],
-      "summary": "Police maximum age requirement"
+      "title": "An Act regulating the maximum age requirement for original appointment as a police officer for the city of Worcester",
+      "bill": "H3929",
+      "numbers": ["H3929"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2026,
@@ -1764,7 +2511,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["Wayland"],
-      "summary": "Establishing library millennium fund"
+      "title": "An Act authorizing the town of Wayland to establish a millennium fund of the Wayland Free Public Library",
+      "bill": "H4137",
+      "numbers": ["H4137"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2026,
@@ -1772,7 +2522,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["Southbridge"],
-      "summary": "Extending additional alcohol license timeframe"
+      "title": "An Act extending the timeframe within which the town of Southbridge may grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises",
+      "bill": "H5096",
+      "numbers": ["H5096", "H4588"],
+      "filed": "2025-10-06"
     },
     {
       "year": 2026,
@@ -1780,7 +2533,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Election of candidates"
+      "title": "An Act providing for the election of candidates in the city of Haverhill",
+      "bill": "H4203",
+      "numbers": ["H4203"],
+      "filed": "2025-06-05"
     },
     {
       "year": 2026,
@@ -1788,7 +2544,10 @@
       "approved": "2026-06-30",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Election of candidates"
+      "title": "An Act providing for the election of candidates in the city of Haverhill",
+      "bill": "H4204",
+      "numbers": ["H4204"],
+      "filed": "2025-06-05"
     },
     {
       "year": 2026,
@@ -1796,7 +2555,11 @@
       "approved": "2026-07-07",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "S2908",
+      "numbers": ["S2908"],
+      "filed": "2025-12-22"
     },
     {
       "year": 2026,
@@ -1804,7 +2567,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Berkley"],
-      "summary": "Increasing selectmen board membership"
+      "title": "An Act authorizing the town of Berkley to increase the membership of the board of selectmen",
+      "bill": "S2897",
+      "numbers": ["S2897"],
+      "filed": "2026-01-07"
     },
     {
       "year": 2026,
@@ -1812,7 +2578,11 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police maximum age waiver"
+      "title": "Police maximum age waiver",
+      "person": true,
+      "bill": "H3926",
+      "numbers": ["H3926"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2026,
@@ -1820,7 +2590,11 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police officer maximum age for one person"
+      "title": "Waives police officer maximum age for one person",
+      "person": true,
+      "bill": "H3928",
+      "numbers": ["H3928"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2026,
@@ -1828,7 +2602,11 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police officer maximum age for one person"
+      "title": "Waives police officer maximum age for one person",
+      "person": true,
+      "bill": "H3927",
+      "numbers": ["H3927"],
+      "filed": "2025-03-20"
     },
     {
       "year": 2026,
@@ -1836,7 +2614,11 @@
       "approved": "2026-07-07",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for one employee"
+      "title": "Sick leave bank for one employee",
+      "person": true,
+      "bill": "S3031",
+      "numbers": ["S3031"],
+      "filed": "2026-03-12"
     },
     {
       "year": 2026,
@@ -1844,7 +2626,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Plainville"],
-      "summary": "Changes town charter provisions"
+      "title": "An Act amending the town charter of the town of Plainville",
+      "bill": "H4805",
+      "numbers": ["H4805", "H4382", "H4383", "H4384", "H4385", "H4386"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2026,
@@ -1852,7 +2637,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Hudson"],
-      "summary": "Changes town charter provisions"
+      "title": "An Act amending the charter of the town of Hudson",
+      "bill": "H4782",
+      "numbers": ["H4782", "H4503"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -1860,7 +2648,11 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police officer maximum age for one person"
+      "title": "Waives police officer maximum age for one person",
+      "person": true,
+      "bill": "H4254",
+      "numbers": ["H4254"],
+      "filed": "2025-07-07"
     },
     {
       "year": 2026,
@@ -1868,7 +2660,11 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police officer maximum age for one person"
+      "title": "Waives police officer maximum age for one person",
+      "person": true,
+      "bill": "H4255",
+      "numbers": ["H4255"],
+      "filed": "2025-07-07"
     },
     {
       "year": 2026,
@@ -1876,7 +2672,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Plymouth"],
-      "summary": "Special revenue account for land purchases"
+      "title": "An Act authorizing the town of Plymouth to establish a special revenue account for land acquisition",
+      "bill": "H4887",
+      "numbers": ["H4887"],
+      "filed": "2025-12-24"
     },
     {
       "year": 2026,
@@ -1884,7 +2683,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Randolph"],
-      "summary": "Council pay and multi-member body meetings"
+      "title": "An Act amending the charter of the city known as the town of Randolph regarding compensation of town council and school committee members and meetings of multiple-member bodies",
+      "bill": "H4891",
+      "numbers": ["H4891", "H4400"],
+      "filed": "2025-08-11"
     },
     {
       "year": 2026,
@@ -1892,7 +2694,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Bridgewater"],
-      "summary": "Gender-neutral charter language update"
+      "title": "An Act authorizing the city known as the town of Bridgewater to amend its charter to include gender neutral language",
+      "bill": "H4781",
+      "numbers": ["H4781", "H4578"],
+      "filed": "2025-10-02"
     },
     {
       "year": 2026,
@@ -1900,7 +2705,10 @@
       "approved": "2026-07-08",
       "type": "local",
       "places": ["Falmouth"],
-      "summary": "Funding for low-pressure sewer pump costs"
+      "title": "An Act authorizing the town of Falmouth to expend funds to offset certain costs associated with the installation of low pressure pumps on private property in future sewer service areas",
+      "bill": "H5109",
+      "numbers": ["H5109"],
+      "filed": "2026-02-12"
     },
     {
       "year": 2026,
@@ -1908,7 +2716,11 @@
       "approved": "2026-07-09",
       "type": "budget",
       "places": [],
-      "summary": "Fiscal 2027 state departmental appropriations"
+      "title": "An Act making appropriations for the fiscal year 2027 for the maintenance of the departments, boards, commissions, institutions, and certain activities of the commonwealth, for interest, sinking fund, and serial bond requirements, and for certain permanent improvements",
+      "bill": "H5555",
+      "numbers": ["H5555", "H5501", "H5500", "S4", "S3100"],
+      "filed": "2026-04-15",
+      "conference": true
     },
     {
       "year": 2026,
@@ -1916,7 +2728,10 @@
       "approved": "2026-07-14",
       "type": "local",
       "places": ["Bridgewater"],
-      "summary": "Issues an extra liquor license"
+      "title": "An Act authorizing the city known as the town of Bridgewater to issue an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5342",
+      "numbers": ["H5342", "H4748"],
+      "filed": "2025-11-13"
     },
     {
       "year": 2026,
@@ -1924,7 +2739,11 @@
       "approved": "2026-07-14",
       "type": "local",
       "places": ["Arlington"],
-      "summary": "Firefighter exam despite maximum age rule"
+      "title": "Firefighter exam despite maximum age rule",
+      "person": true,
+      "bill": "H4507",
+      "numbers": ["H4507"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -1932,7 +2751,10 @@
       "approved": "2026-07-07",
       "type": "local",
       "places": ["Cambridge"],
-      "summary": "Rules for parking enforcement"
+      "title": "An Act relative to parking enforcement in the city of Cambridge",
+      "bill": "H4231",
+      "numbers": ["H4231", "S3105"],
+      "filed": "2025-06-23"
     },
     {
       "year": 2026,
@@ -1940,7 +2762,10 @@
       "approved": "2026-07-14",
       "type": "local",
       "places": ["Salem"],
-      "summary": "Grants an extra liquor license"
+      "title": "An Act authorizing the city of Salem to grant an additional license for the sale of all alcoholic beverages to be drunk on the premises",
+      "bill": "H5098",
+      "numbers": ["H5098", "H4662"],
+      "filed": "2025-10-27"
     },
     {
       "year": 2026,
@@ -1948,7 +2773,10 @@
       "approved": "2026-07-14",
       "type": "local",
       "places": ["Milford"],
-      "summary": "Converts wine and malt license to full"
+      "title": "An Act authorizing the town of Milford to convert a license for the sale of wine and malt beverages into a license for the sale of all alcoholic beverages not to be consumed on the premises",
+      "bill": "H4359",
+      "numbers": ["H4359", "H4169", "S2893"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2026,
@@ -1956,7 +2784,10 @@
       "approved": "2026-07-15",
       "type": "commemorative",
       "places": [],
-      "summary": "Honors Blue Star Families"
+      "title": "An Act honoring Blue Star Families",
+      "bill": "S2903",
+      "numbers": ["S2903", "S2449", "H5439"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1964,15 +2795,21 @@
       "approved": "2026-07-17",
       "type": "local",
       "places": ["Hanson"],
-      "summary": "Amends a conservation restriction"
+      "title": "An Act further regulating the amendment of a conservation restriction in the town of Hanson",
+      "bill": "S2895",
+      "numbers": ["S2895", "S1425"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
       "chapter": 145,
       "approved": "2026-07-17",
-      "type": "statewide",
-      "places": [],
-      "summary": "Culvert and dam ownership and upkeep"
+      "type": "local",
+      "places": ["Everett", "Malden", "Revere"],
+      "title": "An Act providing for the ownership and maintenance of the Town Line Brook and Linden Brook culverts and dams",
+      "bill": "S2967",
+      "numbers": ["S2967", "S620", "H5490"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1980,7 +2817,10 @@
       "approved": "2026-07-17",
       "type": "local",
       "places": ["Bolton"],
-      "summary": "Regulates local alcohol license issuance"
+      "title": "An Act regulating the issuance of licenses for the sale of alcoholic beverages in the town of Bolton",
+      "bill": "S2628",
+      "numbers": ["S2628", "H5494"],
+      "filed": "2025-10-06"
     },
     {
       "year": 2026,
@@ -1988,7 +2828,10 @@
       "approved": "2026-07-25",
       "type": "local",
       "places": ["Whately"],
-      "summary": "Dissolves a local water district"
+      "title": "An Act dissolving the Whately Water District",
+      "bill": "H2250",
+      "numbers": ["H2250"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -1996,7 +2839,10 @@
       "approved": "2026-07-25",
       "type": "local",
       "places": ["Scituate"],
-      "summary": "Increases local parking fine amounts"
+      "title": "An Act increasing the amount of parking fines in the town of Scituate",
+      "bill": "S2577",
+      "numbers": ["S2577"],
+      "filed": "2025-07-31"
     },
     {
       "year": 2026,
@@ -2004,7 +2850,10 @@
       "approved": "2026-07-25",
       "type": "statewide",
       "places": [],
-      "summary": "Toxic-free medical device requirements"
+      "title": "An Act relative to toxic-free medical devices",
+      "bill": "S3106",
+      "numbers": ["S3106", "S2579", "H5550"],
+      "filed": "2025-04-24"
     },
     {
       "year": 2026,
@@ -2012,7 +2861,11 @@
       "approved": "2026-07-28",
       "type": "local",
       "places": ["Dalton"],
-      "summary": "Continues interim fire chief's employment"
+      "title": "Continues interim fire chief's employment",
+      "person": true,
+      "bill": "H4321",
+      "numbers": ["H4321"],
+      "filed": "2025-03-27"
     },
     {
       "year": 2026,
@@ -2020,7 +2873,10 @@
       "approved": "2026-07-28",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Dedicates park and field space"
+      "title": "An Act dedicating certain park and field space in the South Boston section of the city of Boston",
+      "bill": "H899",
+      "numbers": ["H899", "S545"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2028,7 +2884,10 @@
       "approved": "2026-07-31",
       "type": "local",
       "places": ["North Carver"],
-      "summary": "Dissolves a local water district"
+      "title": "An Act dissolving the North Carver water district",
+      "bill": "S2735",
+      "numbers": ["S2735", "S2517"],
+      "filed": "2025-05-15"
     },
     {
       "year": 2026,
@@ -2036,7 +2895,10 @@
       "approved": "2026-07-31",
       "type": "local",
       "places": ["Marion"],
-      "summary": "Transfers land between town bodies"
+      "title": "An Act authorizing the transfer of a certain parcel of land in the town of Marion from the Marion Open Space Acquisition Commission to the Marion Select Board",
+      "bill": "H5388",
+      "numbers": ["H5388"],
+      "filed": "2026-04-23"
     },
     {
       "year": 2026,
@@ -2044,7 +2906,10 @@
       "approved": "2026-07-31",
       "type": "local",
       "places": ["Carlisle"],
-      "summary": "Sets town administrator's powers"
+      "title": "An Act providing for the powers of the town administrator of the town of Carlisle",
+      "bill": "H5308",
+      "numbers": ["H5308", "H4414"],
+      "filed": "2025-08-14"
     },
     {
       "year": 2026,
@@ -2052,7 +2917,10 @@
       "approved": "2026-07-31",
       "type": "local",
       "places": ["Milton"],
-      "summary": "Grants extra on-premises liquor licenses"
+      "title": "An Act authorizing the town of Milton to grant additional licenses for the sale of all alcoholic beverages to be drunk on the premises",
+      "bill": "H4813",
+      "numbers": ["H4813", "H4089"],
+      "filed": "2025-05-05"
     },
     {
       "year": 2026,
@@ -2060,7 +2928,10 @@
       "approved": "2026-07-31",
       "type": "local",
       "places": ["Leominster"],
-      "summary": "Exempts police ranks from civil service"
+      "title": "An Act exempting the positions of police lieutenant and police sergeant in the city of Leominster from the civil service law",
+      "bill": "H4702",
+      "numbers": ["H4702"],
+      "filed": "2025-11-03"
     },
     {
       "year": 2026,
@@ -2068,7 +2939,10 @@
       "approved": "2026-07-31",
       "type": "local",
       "places": ["Watertown"],
-      "summary": "Property tax classifications for FY2027"
+      "title": "An Act further regulating property tax classifications in the city of Watertown for fiscal year 2027 and subsequent fiscal years",
+      "bill": "H5569",
+      "numbers": ["H5569", "H4687"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2026,
@@ -2076,7 +2950,10 @@
       "approved": "2026-08-04",
       "type": "local",
       "places": ["New Salem"],
-      "summary": "Validates annual town election actions"
+      "title": "An Act validating the actions taken at the New Salem annual town election",
+      "bill": "H4224",
+      "numbers": ["H4224"],
+      "filed": "2025-06-16"
     },
     {
       "year": 2026,
@@ -2084,7 +2961,10 @@
       "approved": "2026-08-04",
       "type": "local",
       "places": ["Marlborough"],
-      "summary": "Fills ward councilor vacancies"
+      "title": "An Act further regulating the filling of vacancies in the office of ward councilor in the city of Marlborough",
+      "bill": "H5227",
+      "numbers": ["H5227"],
+      "filed": "2026-03-09"
     },
     {
       "year": 2026,
@@ -2092,7 +2972,10 @@
       "approved": "2026-08-04",
       "type": "local",
       "places": ["Millis"],
-      "summary": "Changes town charter provisions"
+      "title": "An Act amending the charter of the town of Millis",
+      "bill": "H3911",
+      "numbers": ["H3911", "S3013"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2026,
@@ -2100,7 +2983,11 @@
       "approved": "2026-08-04",
       "type": "local",
       "places": ["Conway"],
-      "summary": "Continues a fire department member's employment"
+      "title": "Continues a fire department member's employment",
+      "person": true,
+      "bill": "H4506",
+      "numbers": ["H4506"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -2108,7 +2995,11 @@
       "approved": "2026-08-04",
       "type": "local",
       "places": ["Conway"],
-      "summary": "Continues a police department member's employment"
+      "title": "Continues a police department member's employment",
+      "person": true,
+      "bill": "H4525",
+      "numbers": ["H4525"],
+      "filed": "2025-09-15"
     },
     {
       "year": 2026,
@@ -2116,7 +3007,23 @@
       "approved": "2026-08-05",
       "type": "statewide",
       "places": [],
-      "summary": "Rule of law and constitutional oversight"
+      "title": "An Act promoting rule of law, oversight, trust and equal constitutional treatment",
+      "bill": "H5620",
+      "numbers": [
+        "H5620",
+        "H5316",
+        "H5305",
+        "S1059",
+        "S1122",
+        "S1127",
+        "S2665",
+        "S3072",
+        "S3086",
+        "H5293",
+        "H5158"
+      ],
+      "filed": "2025-02-27",
+      "conference": true
     },
     {
       "year": 2026,
@@ -2124,7 +3031,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Andover"],
-      "summary": "Lets state acquire interests in town land"
+      "title": "An Act authorizing the Massachusetts Department of Transportation to acquire interests in certain portions of land owned by the town of Andover",
+      "bill": "S3230",
+      "numbers": ["S3230", "H5635"],
+      "filed": "2026-07-01"
     },
     {
       "year": 2026,
@@ -2132,7 +3042,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Holmes Park"],
-      "summary": "Dissolves a local water district"
+      "title": "An Act relative to the dissolution of the Holmes Park Water District",
+      "bill": "S3160",
+      "numbers": ["S3160", "S2505"],
+      "filed": "2025-01-21"
     },
     {
       "year": 2026,
@@ -2140,7 +3053,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Dighton"],
-      "summary": "Allows conservation land for public way"
+      "title": "An Act authorizing the town of Dighton to use a portion of conservation land for public way purposes",
+      "bill": "S3052",
+      "numbers": ["S3052", "S2961"],
+      "filed": "2026-02-17"
     },
     {
       "year": 2026,
@@ -2148,7 +3064,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Lawrence"],
-      "summary": "Changes use of a city park portion"
+      "title": "An Act authorizing a change of use to a portion of James J. O'Neill Park in the city of Lawrence",
+      "bill": "H5531",
+      "numbers": ["H5531", "H4614"],
+      "filed": "2025-10-15"
     },
     {
       "year": 2026,
@@ -2156,7 +3075,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Billerica"],
-      "summary": "Transfers land control for bike path"
+      "title": "An Act authorizing the town of Billerica to transfer control of certain land in the town of Billerica for the Yankee Doodle Bike Path",
+      "bill": "H5492",
+      "numbers": ["H5492", "H4440"],
+      "filed": "2025-08-21"
     },
     {
       "year": 2026,
@@ -2164,7 +3086,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Weston"],
-      "summary": "Transfers parcels between town boards"
+      "title": "An Act authorizing the transfer of certain parcels of land in the town of Weston from the Weston Conservation Commission to the Weston Select Board",
+      "bill": "H5467",
+      "numbers": ["H5467"],
+      "filed": "2026-06-01"
     },
     {
       "year": 2026,
@@ -2172,7 +3097,10 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Middleton"],
-      "summary": "Releases land from conservation restriction"
+      "title": "An Act releasing or excluding certain portions of land from a conservation restriction in the town of Middleton",
+      "bill": "H5463",
+      "numbers": ["H5463"],
+      "filed": "2026-05-28"
     },
     {
       "year": 2026,
@@ -2180,7 +3108,11 @@
       "approved": "2026-08-05",
       "type": "local",
       "places": ["Springfield"],
-      "summary": "Disability pension for one retiree"
+      "title": "Disability pension for one retiree",
+      "person": true,
+      "bill": "H5391",
+      "numbers": ["H5391", "H2939", "S3185"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2188,7 +3120,10 @@
       "approved": "2026-08-06",
       "type": "local",
       "places": ["West Brookfield"],
-      "summary": "Disposition of town land"
+      "title": "An Act further providing for the disposition of certain land in the town of West Brookfield",
+      "bill": "H5379",
+      "numbers": ["H5379"],
+      "filed": "2026-04-15"
     },
     {
       "year": 2026,
@@ -2196,7 +3131,10 @@
       "approved": "2026-08-06",
       "type": "local",
       "places": ["Woburn", "Burlington"],
-      "summary": "State highway easements over trust land"
+      "title": "An Act authorizing the Massachusetts Department of Transportation to take easements over certain land located in the city of Woburn and the town of Burlington held in trust by the city of Boston for the Mary P. C. Cummings Testamentary Trust for highway purposes",
+      "bill": "H5616",
+      "numbers": ["H5616", "H5541", "S3229", "H5400", "S3169"],
+      "filed": "2026-04-21"
     },
     {
       "year": 2026,
@@ -2204,7 +3142,10 @@
       "approved": "2026-08-06",
       "type": "local",
       "places": ["Norton"],
-      "summary": "Transfers certain state land parcels"
+      "title": "An Act authorizing the commissioner of capital asset management and maintenance to transfer certain parcels of land in the town of Norton",
+      "bill": "H5561",
+      "numbers": ["H5561", "H4660", "H3352"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2212,7 +3153,10 @@
       "approved": "2026-08-06",
       "type": "local",
       "places": ["Bourne"],
-      "summary": "Conveys certain land parcels"
+      "title": "An Act providing for the conveyance of certain parcels of land in the town of Bourne",
+      "bill": "H4992",
+      "numbers": ["H4992", "H2351"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2220,7 +3164,10 @@
       "approved": "2026-08-06",
       "type": "local",
       "places": ["Deerfield"],
-      "summary": "Releases land from conservation restrictions"
+      "title": "An Act authorizing the release or exclusion of certain land from conservation restrictions in the town of Deerfield",
+      "bill": "H5614",
+      "numbers": ["H5614", "H4483"],
+      "filed": "2025-08-21"
     },
     {
       "year": 2026,
@@ -2228,7 +3175,10 @@
       "approved": "2026-08-06",
       "type": "borrowing",
       "places": [],
-      "summary": "Terms of transportation bonds"
+      "title": "An Act providing for the terms of certain bonds for transportation purposes to be issued by the Commonwealth",
+      "bill": "H5568",
+      "numbers": ["H5568", "H5519"],
+      "filed": "2026-06-22"
     },
     {
       "year": 2026,
@@ -2236,7 +3186,10 @@
       "approved": "2026-08-06",
       "type": "local",
       "places": ["Norwood"],
-      "summary": "State eminent domain taking of land"
+      "title": "An Act authorizing the division of capital asset management and maintenance to take by eminent domain certain land in the town of Norwood",
+      "bill": "H5553",
+      "numbers": ["H5553", "H5192", "S3231", "H5047"],
+      "filed": "2026-01-15"
     },
     {
       "year": 2026,
@@ -2244,7 +3197,21 @@
       "approved": "2026-08-06",
       "type": "statewide",
       "places": [],
-      "summary": "Child welfare protections"
+      "title": "An Act enhancing child welfare protections",
+      "bill": "H5629",
+      "numbers": [
+        "H5629",
+        "H4646",
+        "H4644",
+        "S2659",
+        "S3111",
+        "S3121",
+        "H4416",
+        "H227",
+        "H262"
+      ],
+      "filed": "2025-02-27",
+      "conference": true
     },
     {
       "year": 2026,
@@ -2252,7 +3219,20 @@
       "approved": "2026-08-06",
       "type": "statewide",
       "places": [],
-      "summary": "Home care services"
+      "title": "An Act to improve Massachusetts home care",
+      "bill": "H5627",
+      "numbers": [
+        "H5627",
+        "H4706",
+        "H4306",
+        "S2645",
+        "S3170",
+        "S3183",
+        "H789",
+        "S476"
+      ],
+      "filed": "2025-02-27",
+      "conference": true
     },
     {
       "year": 2026,
@@ -2260,7 +3240,10 @@
       "approved": "2026-08-07",
       "type": "local",
       "places": ["Nantucket"],
-      "summary": "Conveys conservation parcel to land bank"
+      "title": "An Act authorizing the Nantucket Conservation Commission to convey a certain parcel of land to the Nantucket Islands Land Bank",
+      "bill": "H5639",
+      "numbers": ["H5639", "H4523"],
+      "filed": "2025-09-15"
     },
     {
       "year": 2026,
@@ -2268,7 +3251,10 @@
       "approved": "2026-08-07",
       "type": "local",
       "places": ["Bourne"],
-      "summary": "Conveys right-of-way and easement"
+      "title": "An Act authorizing the town of Bourne to convey a right-of-way and easement",
+      "bill": "S3237",
+      "numbers": ["S3237", "S3144", "H5638"],
+      "filed": "2026-06-23"
     },
     {
       "year": 2026,
@@ -2276,7 +3262,10 @@
       "approved": "2026-08-07",
       "type": "local",
       "places": ["Buzzards Bay"],
-      "summary": "Non-exclusive easements over district land"
+      "title": "An Act authorizing the Buzzards Bay Water District to convey non-exclusive easements over a certain parcel of land",
+      "bill": "S3188",
+      "numbers": ["S3188", "H5634"],
+      "filed": "2026-06-23"
     },
     {
       "year": 2026,
@@ -2284,7 +3273,10 @@
       "approved": "2026-08-07",
       "type": "local",
       "places": ["Milton"],
-      "summary": "State permanent highway easements"
+      "title": "An Act authorizing the division of capital asset management and maintenance to grant permanent easements over certain land in the town of Milton for highway purposes",
+      "bill": "S2968",
+      "numbers": ["S2968", "S2657", "H5633"],
+      "filed": "2025-06-26"
     },
     {
       "year": 2026,
@@ -2292,7 +3284,10 @@
       "approved": "2026-08-07",
       "type": "local",
       "places": ["Hingham"],
-      "summary": "Transfers park land for highway"
+      "title": "An Act authorizing the town of Hingham to transfer to the commonwealth for highway purposes certain parcels of park land in the town of Hingham for highway purposes",
+      "bill": "H5640",
+      "numbers": ["H5640", "H5504"],
+      "filed": "2026-06-08"
     },
     {
       "year": 2026,
@@ -2300,15 +3295,21 @@
       "approved": "2026-08-07",
       "type": "local",
       "places": ["Bourne"],
-      "summary": "Conveys easements over state land"
+      "title": "An Act authorizing the Department of Fish and Game to convey easements over certain parcels of land in the town of Bourne",
+      "bill": "S3236",
+      "numbers": ["S3236", "S3189", "H5637"],
+      "filed": "2026-06-23"
     },
     {
       "year": 2026,
       "chapter": 187,
-      "approved": "2026-08-10",
+      "approved": "2026-08-07",
       "type": "statewide",
       "places": [],
-      "summary": "Insurance claims handling"
+      "title": "An Act further regulating insurance claims",
+      "bill": "S785",
+      "numbers": ["S785"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2316,7 +3317,10 @@
       "approved": "2026-08-10",
       "type": "statewide",
       "places": [],
-      "summary": "Patient access to care"
+      "title": "An Act prioritizing patient access to care",
+      "bill": "H5595",
+      "numbers": ["H5595", "H2370"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2324,7 +3328,10 @@
       "approved": "2026-08-10",
       "type": "statewide",
       "places": [],
-      "summary": "Free expression"
+      "title": "An Act regarding free expression",
+      "bill": "S2726",
+      "numbers": ["S2726", "S2696", "H5489", "S2328"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2332,7 +3339,11 @@
       "approved": "2026-08-21",
       "type": "local",
       "places": ["Wrentham"],
-      "summary": "Tax exemption for officer's widow"
+      "title": "Tax exemption for officer's widow",
+      "person": true,
+      "bill": "H4269",
+      "numbers": ["H4269"],
+      "filed": "2025-07-14"
     },
     {
       "year": 2026,
@@ -2340,7 +3351,10 @@
       "approved": "2026-08-21",
       "type": "local",
       "places": ["Hopkinton"],
-      "summary": "Economic development revenue account"
+      "title": "An Act establishing an economic development special revenue account for the town of Hopkinton",
+      "bill": "H4293",
+      "numbers": ["H4293"],
+      "filed": "2025-07-17"
     },
     {
       "year": 2026,
@@ -2348,7 +3362,10 @@
       "approved": "2026-08-21",
       "type": "local",
       "places": ["Medford"],
-      "summary": "Police leadership exempt from civil service"
+      "title": "An Act exempting the positions of police chief and deputy police chief in the city of Medford from the civil service law",
+      "bill": "H5380",
+      "numbers": ["H5380"],
+      "filed": "2026-04-15"
     },
     {
       "year": 2026,
@@ -2356,7 +3373,10 @@
       "approved": "2026-08-25",
       "type": "local",
       "places": ["Great River Regional School District"],
-      "summary": "Public vote on district formation"
+      "title": "An Act providing equal opportunity for residents to vote on establishment of the Great River Regional School District",
+      "bill": "S3181",
+      "numbers": ["S3181", "S3026", "H5658"],
+      "filed": "2026-02-02"
     },
     {
       "year": 2026,
@@ -2364,7 +3384,10 @@
       "approved": "2026-08-26",
       "type": "local",
       "places": ["North Attleborough"],
-      "summary": "Town charter amendment"
+      "title": "An Act amending the charter of the city known as the town of North Attleborough",
+      "bill": "H5426",
+      "numbers": ["H5426"],
+      "filed": "2026-05-14"
     },
     {
       "year": 2026,
@@ -2372,7 +3395,10 @@
       "approved": "2026-08-26",
       "type": "statewide",
       "places": [],
-      "summary": "Credit union director pay"
+      "title": "An Act allowing fair compensation of credit union directors",
+      "bill": "H1338",
+      "numbers": ["H1338", "S821"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2380,7 +3406,10 @@
       "approved": "2026-08-26",
       "type": "local",
       "places": ["Bolton", "Lancaster"],
-      "summary": "Land conveyance to towns"
+      "title": "An Act authorizing the Division of Capital Asset Management and Maintenance to convey certain parcels of land to the town of Bolton, the town of Lancaster or a municipal utility serving the town of Bolton or the town of Lancaster",
+      "bill": "H5440",
+      "numbers": ["H5440", "H3346"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2388,7 +3417,10 @@
       "approved": "2026-08-26",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Sewer easement release in West Roxbury"
+      "title": "An Act authorizing the division of capital asset management and maintenance to release a certain sewer line easement in the West Roxbury section of the city of Boston",
+      "bill": "H5304",
+      "numbers": ["H5304", "H4368"],
+      "filed": "2025-03-27"
     },
     {
       "year": 2026,
@@ -2396,7 +3428,10 @@
       "approved": "2026-08-26",
       "type": "local",
       "places": ["Swampscott"],
-      "summary": "Property tax exemption for disabled residents"
+      "title": "An Act providing for a real property exemption for persons with disabilities in the town of Swampscott",
+      "bill": "H4444",
+      "numbers": ["H4444"],
+      "filed": "2025-08-25"
     },
     {
       "year": 2026,
@@ -2404,7 +3439,11 @@
       "approved": "2026-08-28",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Firefighter exam age waiver"
+      "title": "Firefighter exam age waiver",
+      "person": true,
+      "bill": "H4573",
+      "numbers": ["H4573"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2026,
@@ -2412,7 +3451,10 @@
       "approved": "2026-08-28",
       "type": "local",
       "places": ["Westfield"],
-      "summary": "Firefighter age limit setting"
+      "title": "An Act authorizing the City of Westfield to establish an age limit for original appointment to the position of firefighter",
+      "bill": "H5288",
+      "numbers": ["H5288", "H4315"],
+      "filed": "2025-07-23"
     },
     {
       "year": 2026,
@@ -2420,7 +3462,10 @@
       "approved": "2026-08-28",
       "type": "local",
       "places": ["Lynnfield"],
-      "summary": "Golf fund transfer to stabilization fund"
+      "title": "An Act authorizing the town of Lynnfield to appropriate funds from the Golf Enterprise Fund to the Recreation Capital Trust Stabilization Fund",
+      "bill": "H5416",
+      "numbers": ["H5416"],
+      "filed": "2026-05-07"
     },
     {
       "year": 2026,
@@ -2428,7 +3473,10 @@
       "approved": "2026-09-04",
       "type": "local",
       "places": ["Marion"],
-      "summary": "Additional liquor license"
+      "title": "An Act authorizing the town of Marion to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5451",
+      "numbers": ["H5451", "H5378"],
+      "filed": "2026-04-15"
     },
     {
       "year": 2026,
@@ -2436,7 +3484,10 @@
       "approved": "2026-09-04",
       "type": "local",
       "places": ["Weston"],
-      "summary": "Additional liquor license"
+      "title": "An Act authorizing the town of Weston to grant an additional license for sale of all alcoholic beverages to be drunk on the premises",
+      "bill": "H5548",
+      "numbers": ["H5548", "H5461"],
+      "filed": "2026-05-28"
     },
     {
       "year": 2026,
@@ -2444,7 +3495,10 @@
       "approved": "2026-09-04",
       "type": "local",
       "places": ["Belmont"],
-      "summary": "Removing liquor license seating requirements"
+      "title": "An Act removing the seating capacity requirements for licenses for the sale of alcoholic beverages to be drunk on the premises in the town of Belmont",
+      "bill": "H5344",
+      "numbers": ["H5344", "H5051"],
+      "filed": "2026-02-02"
     },
     {
       "year": 2026,
@@ -2452,7 +3506,10 @@
       "approved": "2026-09-04",
       "type": "statewide",
       "places": [],
-      "summary": "Quabbin watershed committee membership"
+      "title": "An Act amending the membership of the Quabbin watershed advisory committee",
+      "bill": "S3133",
+      "numbers": ["S3133", "S652"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2460,7 +3517,10 @@
       "approved": "2026-09-04",
       "type": "local",
       "places": ["Wakefield"],
-      "summary": "Means-tested senior tax exemption"
+      "title": "An Act authorizing the town of Wakefield to establish a means tested senior citizen property tax exemption",
+      "bill": "H5418",
+      "numbers": ["H5418"],
+      "filed": "2026-05-07"
     },
     {
       "year": 2026,
@@ -2468,7 +3528,11 @@
       "approved": "2026-09-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Police exam age waiver"
+      "title": "Police exam age waiver",
+      "person": true,
+      "bill": "H4879",
+      "numbers": ["H4879"],
+      "filed": "2025-12-22"
     },
     {
       "year": 2026,
@@ -2476,7 +3540,11 @@
       "approved": "2026-09-10",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for employee"
+      "title": "Sick leave bank for employee",
+      "person": true,
+      "bill": "H5528",
+      "numbers": ["H5528"],
+      "filed": "2026-06-17"
     },
     {
       "year": 2026,
@@ -2484,7 +3552,11 @@
       "approved": "2026-09-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Firefighter exam age waiver"
+      "title": "Firefighter exam age waiver",
+      "person": true,
+      "bill": "H4477",
+      "numbers": ["H4477"],
+      "filed": "2025-09-04"
     },
     {
       "year": 2026,
@@ -2492,7 +3564,11 @@
       "approved": "2026-09-10",
       "type": "local",
       "places": ["Haverhill"],
-      "summary": "Firefighter exam age waiver"
+      "title": "Firefighter exam age waiver",
+      "person": true,
+      "bill": "H4476",
+      "numbers": ["H4476"],
+      "filed": "2025-09-04"
     },
     {
       "year": 2026,
@@ -2500,7 +3576,10 @@
       "approved": "2026-09-10",
       "type": "local",
       "places": ["Topsfield"],
-      "summary": "Converting wine and malt licenses"
+      "title": "An Act authorizing the town of Topsfield to convert 4 licenses for sale of wine and malt beverages not to be drunk on the premises to 4 licenses for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "S2526",
+      "numbers": ["S2526", "H5650"],
+      "filed": "2025-06-02"
     },
     {
       "year": 2026,
@@ -2508,7 +3587,10 @@
       "approved": "2026-09-10",
       "type": "commemorative",
       "places": [],
-      "summary": "Domestic workers' rights day"
+      "title": "An Act designating Domestic Workers' Rights Day",
+      "bill": "H3417",
+      "numbers": ["H3417"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2516,7 +3598,10 @@
       "approved": "2026-09-10",
       "type": "statewide",
       "places": [],
-      "summary": "Charity alcohol auctions"
+      "title": "An Act authorizing charity alcohol auctions",
+      "bill": "H5351",
+      "numbers": ["H5351", "H442", "S3252", "H37", "H440"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2524,7 +3609,10 @@
       "approved": "2026-09-16",
       "type": "local",
       "places": ["Conway"],
-      "summary": "Town election rules"
+      "title": "An Act regulating elections in the town of Conway",
+      "bill": "H4498",
+      "numbers": ["H4498"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -2532,7 +3620,10 @@
       "approved": "2026-09-16",
       "type": "local",
       "places": ["Raynham"],
-      "summary": "Additional liquor license"
+      "title": "An Act authorizing the town of Raynham to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5099",
+      "numbers": ["H5099", "H4877"],
+      "filed": "2025-12-22"
     },
     {
       "year": 2026,
@@ -2540,7 +3631,10 @@
       "approved": "2026-09-16",
       "type": "local",
       "places": ["Salem"],
-      "summary": "Seasonal to annual liquor licenses"
+      "title": "An Act authorizing the city of Salem to convert seasonal licenses for the sale of alcoholic beverages to be drunk on the premises to annual licenses for the sale of alcoholic beverages to be drunk on the premises",
+      "bill": "H5097",
+      "numbers": ["H5097", "H4661"],
+      "filed": "2025-10-27"
     },
     {
       "year": 2026,
@@ -2548,7 +3642,10 @@
       "approved": "2026-09-16",
       "type": "local",
       "places": ["Westfield"],
-      "summary": "Traffic commission changes"
+      "title": "An Act amending the traffic commission in the city of Westfield",
+      "bill": "H5449",
+      "numbers": ["H5449"],
+      "filed": "2026-05-21"
     },
     {
       "year": 2026,
@@ -2556,7 +3653,11 @@
       "approved": "2026-09-22",
       "type": "local",
       "places": ["Beverly"],
-      "summary": "Police chief employment continuation"
+      "title": "Police chief employment continuation",
+      "person": true,
+      "bill": "H5248",
+      "numbers": ["H5248"],
+      "filed": "2026-03-12"
     },
     {
       "year": 2026,
@@ -2564,7 +3665,10 @@
       "approved": "2026-09-22",
       "type": "local",
       "places": ["Bellingham"],
-      "summary": "Finance director serving as accountant"
+      "title": "An Act amending the charter of the town of Bellingham to allow the Director of Finance to serve as the Town Accountant",
+      "bill": "H5564",
+      "numbers": ["H5564"],
+      "filed": "2026-07-06"
     },
     {
       "year": 2026,
@@ -2572,7 +3676,11 @@
       "approved": "2026-09-24",
       "type": "local",
       "places": ["Monterey"],
-      "summary": "Police officer employment continuation"
+      "title": "Police officer employment continuation",
+      "person": true,
+      "bill": "H4862",
+      "numbers": ["H4862", "H4387"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2026,
@@ -2580,7 +3688,10 @@
       "approved": "2026-09-30",
       "type": "local",
       "places": ["Walpole"],
-      "summary": "Sewer and water advisory board"
+      "title": "An Act establishing a sewer and water advisory board in the town of Walpole",
+      "bill": "S3087",
+      "numbers": ["S3087"],
+      "filed": "2026-05-14"
     },
     {
       "year": 2026,
@@ -2588,7 +3699,10 @@
       "approved": "2026-09-30",
       "type": "local",
       "places": ["Nantucket"],
-      "summary": "School Street conveyance"
+      "title": "An Act authorizing the county of Nantucket to convey School Street in the town and county of Nantucket",
+      "bill": "H4505",
+      "numbers": ["H4505"],
+      "filed": "2025-09-11"
     },
     {
       "year": 2026,
@@ -2596,7 +3710,10 @@
       "approved": "2026-09-30",
       "type": "local",
       "places": ["Edgartown"],
-      "summary": "Affordable housing trust spending"
+      "title": "An Act authorizing the Edgartown Affordable Housing Trust Fund to expend funds for certain community housing purposes",
+      "bill": "H4186",
+      "numbers": ["H4186"],
+      "filed": "2025-06-02"
     },
     {
       "year": 2026,
@@ -2604,7 +3721,10 @@
       "approved": "2026-09-30",
       "type": "local",
       "places": ["West Tisbury"],
-      "summary": "Affordable housing trust spending"
+      "title": "An Act enabling expenditures from the affordable housing trust fund of the town of West Tisbury",
+      "bill": "H4378",
+      "numbers": ["H4378"],
+      "filed": "2025-08-07"
     },
     {
       "year": 2026,
@@ -2612,7 +3732,10 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Hull"],
-      "summary": "Parking fine schedule"
+      "title": "An Act authorizing the select board of the town of Hull to establish a schedule of fines for parking violations",
+      "bill": "H4247",
+      "numbers": ["H4247"],
+      "filed": "2025-06-30"
     },
     {
       "year": 2026,
@@ -2620,7 +3743,10 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Bourne"],
-      "summary": "Additional liquor license"
+      "title": "An Act authorizing the town of Bourne to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5347",
+      "numbers": ["H5347", "H5084"],
+      "filed": "2026-02-09"
     },
     {
       "year": 2026,
@@ -2628,7 +3754,10 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Southborough"],
-      "summary": "Additional liquor license"
+      "title": "An Act authorizing the town of Southborough to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5546",
+      "numbers": ["H5546", "H5425"],
+      "filed": "2026-05-14"
     },
     {
       "year": 2026,
@@ -2636,7 +3765,10 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Arlington"],
-      "summary": "Senior tax exemption amendment"
+      "title": "An Act amending the town of Arlington's means tested senior citizen property tax exemption",
+      "bill": "H4575",
+      "numbers": ["H4575"],
+      "filed": "2025-09-29"
     },
     {
       "year": 2026,
@@ -2644,7 +3776,10 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Dracut"],
-      "summary": "Water sales to customers"
+      "title": "An Act authorizing the Dracut Water Supply District to supply and sell water to certain customers in the town of Dracut",
+      "bill": "H4101",
+      "numbers": ["H4101"],
+      "filed": "2025-03-27"
     },
     {
       "year": 2026,
@@ -2652,7 +3787,11 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Natick"],
-      "summary": "Police chief employment beyond 65"
+      "title": "Police chief employment beyond 65",
+      "person": true,
+      "bill": "H5427",
+      "numbers": ["H5427"],
+      "filed": "2026-05-14"
     },
     {
       "year": 2026,
@@ -2660,7 +3799,11 @@
       "approved": "2026-10-01",
       "type": "local",
       "places": ["Natick"],
-      "summary": "Deputy police chief employment"
+      "title": "Deputy police chief employment",
+      "person": true,
+      "bill": "H5428",
+      "numbers": ["H5428"],
+      "filed": "2026-05-14"
     },
     {
       "year": 2026,
@@ -2668,7 +3811,10 @@
       "approved": "2026-10-05",
       "type": "local",
       "places": ["Milford"],
-      "summary": "Town meeting nomination process"
+      "title": "An Act relative to the nomination process for candidates for town meeting in Milford",
+      "bill": "H4185",
+      "numbers": ["H4185", "S3233"],
+      "filed": "2025-06-02"
     },
     {
       "year": 2026,
@@ -2676,7 +3822,10 @@
       "approved": "2026-10-05",
       "type": "local",
       "places": ["Beverly"],
-      "summary": "Fire alarm operator reclassification"
+      "title": "An Act reclassifying fire alarm operators in the city of Beverly",
+      "bill": "S1876",
+      "numbers": ["S1876"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2684,7 +3833,10 @@
       "approved": "2026-10-05",
       "type": "local",
       "places": ["Groton"],
-      "summary": "Town charter amendment"
+      "title": "An Act amending the charter for the town of Groton",
+      "bill": "H4795",
+      "numbers": ["H4795"],
+      "filed": "2025-11-26"
     },
     {
       "year": 2026,
@@ -2692,7 +3844,11 @@
       "approved": "2026-10-09",
       "type": "employee",
       "places": [],
-      "summary": "Retirement injury benefits for officer"
+      "title": "Retirement injury benefits for officer",
+      "person": true,
+      "bill": "H3915",
+      "numbers": ["H3915"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2026,
@@ -2700,7 +3856,11 @@
       "approved": "2026-10-09",
       "type": "local",
       "places": ["Petersham"],
-      "summary": "Police employment continuation"
+      "title": "Police employment continuation",
+      "person": true,
+      "bill": "H5110",
+      "numbers": ["H5110"],
+      "filed": "2026-02-12"
     },
     {
       "year": 2026,
@@ -2708,7 +3868,10 @@
       "approved": "2026-10-09",
       "type": "local",
       "places": ["Williamstown"],
-      "summary": "Library trustee term lengths"
+      "title": "An Act revising the term length of certain members of the board of library trustees of the town of Williamstown",
+      "bill": "H4347",
+      "numbers": ["H4347", "S3264"],
+      "filed": "2025-07-28"
     },
     {
       "year": 2026,
@@ -2716,7 +3879,10 @@
       "approved": "2026-10-09",
       "type": "local",
       "places": ["Chelmsford"],
-      "summary": "Bridge renamed in honor"
+      "title": "An Act designating a certain bridge in the town of Chelmsford as the Ferreira Brothers Bridge",
+      "bill": "H4723",
+      "numbers": ["H4723"],
+      "filed": "2025-10-15"
     },
     {
       "year": 2026,
@@ -2724,7 +3890,10 @@
       "approved": "2026-10-09",
       "type": "local",
       "places": ["Lenox"],
-      "summary": "Highway section named for honoree"
+      "title": "An Act designating a portion of state highway Route 7A in the town of Lenox as the Ross B. Dindio Memorial highway",
+      "bill": "H3645",
+      "numbers": ["H3645"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2732,7 +3901,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Oxford"],
-      "summary": "Town manager residency removed"
+      "title": "An Act amending the charter of the town of Oxford to remove the residency requirement for the town manager position",
+      "bill": "H5261",
+      "numbers": ["H5261"],
+      "filed": "2026-03-16"
     },
     {
       "year": 2026,
@@ -2740,7 +3912,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Boylston"],
-      "summary": "Employment contract authorization"
+      "title": "An Act authorizing a certain employment contract for the town of Boylston",
+      "bill": "S3088",
+      "numbers": ["S3088"],
+      "filed": "2026-05-14"
     },
     {
       "year": 2026,
@@ -2748,7 +3923,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Auburn"],
-      "summary": "Small property tax abatements"
+      "title": "An Act expanding small property tax abatements in the town of Auburn",
+      "bill": "H4754",
+      "numbers": ["H4754"],
+      "filed": "2025-11-17"
     },
     {
       "year": 2026,
@@ -2756,7 +3934,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Falmouth"],
-      "summary": "Land acquisition and disposal"
+      "title": "An Act authorizing the town of Falmouth to acquire and dispose of certain land",
+      "bill": "H5108",
+      "numbers": ["H5108"],
+      "filed": "2026-02-12"
     },
     {
       "year": 2026,
@@ -2764,7 +3945,11 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Holbrook"],
-      "summary": "Firefighter appointment age waiver"
+      "title": "Firefighter age waiver for one individual",
+      "person": true,
+      "bill": "S3165",
+      "numbers": ["S3165"],
+      "filed": "2026-07-02"
     },
     {
       "year": 2026,
@@ -2772,7 +3957,11 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Upton"],
-      "summary": "Fire chief employment continuation"
+      "title": "Fire chief employment continuation",
+      "person": true,
+      "bill": "H5389",
+      "numbers": ["H5389"],
+      "filed": "2026-04-23"
     },
     {
       "year": 2026,
@@ -2780,7 +3969,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Grafton"],
-      "summary": "Means-tested senior tax exemption"
+      "title": "An Act authorizing the town of Grafton to establish a means tested senior tax exemption",
+      "bill": "H5035",
+      "numbers": ["H5035"],
+      "filed": "2026-01-29"
     },
     {
       "year": 2026,
@@ -2788,7 +3980,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Hopkinton"],
-      "summary": "Bridge renamed in honor"
+      "title": "An Act designating a certain bridge in the town of Hopkinton as the Major General Frank D. Merrill memorial bridge",
+      "bill": "H3608",
+      "numbers": ["H3608"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2796,7 +3991,10 @@
       "approved": "2026-10-14",
       "type": "local",
       "places": ["Berlin"],
-      "summary": "Recall election provisions"
+      "title": "An Act providing for recall elections in the town of Berlin",
+      "bill": "H3896",
+      "numbers": ["H3896"],
+      "filed": "2025-03-13"
     },
     {
       "year": 2026,
@@ -2804,7 +4002,11 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Police officer age requirement waiver"
+      "title": "Police officer age requirement waiver",
+      "person": true,
+      "bill": "S3017",
+      "numbers": ["S3017"],
+      "filed": "2026-03-12"
     },
     {
       "year": 2026,
@@ -2812,7 +4014,10 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Berlin"],
-      "summary": "Enlarges town select board"
+      "title": "An Act relative to increasing the membership of the select board of the town of Berlin",
+      "bill": "H4580",
+      "numbers": ["H4580", "S2626"],
+      "filed": "2025-10-02"
     },
     {
       "year": 2026,
@@ -2820,7 +4025,10 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Provincetown"],
-      "summary": "Housing trust gets occupancy restrictions"
+      "title": "An Act authorizing the Provincetown year-round market rate rental housing trust to acquire year-round housing occupancy restrictions",
+      "bill": "H3909",
+      "numbers": ["H3909"],
+      "filed": "2025-03-17"
     },
     {
       "year": 2026,
@@ -2828,7 +4036,10 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Easthampton"],
-      "summary": "Extends license issuance deadline"
+      "title": "An Act extending the timeframe for the issuance of licenses granted pursuant to Chapter 46 of the Acts of 2020 in the city of Easthampton",
+      "bill": "H5547",
+      "numbers": ["H5547", "H5445"],
+      "filed": "2026-05-20"
     },
     {
       "year": 2026,
@@ -2836,7 +4047,10 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Holyoke"],
-      "summary": "Amends city charter"
+      "title": "An Act amending the charter of the city of Holyoke",
+      "bill": "H5171",
+      "numbers": ["H5171"],
+      "filed": "2026-02-26"
     },
     {
       "year": 2026,
@@ -2844,7 +4058,10 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Sudbury"],
-      "summary": "Changes senior property tax exemption"
+      "title": "An Act amending the means tested senior citizen property tax exemption in the town of Sudbury",
+      "bill": "H4755",
+      "numbers": ["H4755", "S3270"],
+      "filed": "2025-11-17"
     },
     {
       "year": 2026,
@@ -2852,7 +4069,11 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Dudley"],
-      "summary": "Waives firefighter maximum age for one person"
+      "title": "Waives firefighter maximum age for one person",
+      "person": true,
+      "bill": "H5520",
+      "numbers": ["H5520"],
+      "filed": "2026-06-22"
     },
     {
       "year": 2026,
@@ -2860,7 +4081,10 @@
       "approved": "2026-10-21",
       "type": "local",
       "places": ["Barnstable"],
-      "summary": "Vessel transport in two villages"
+      "title": "An Act relative to the transportation of vessels in the villages of Marston Mills and Osterville in the city known as the town of Barnstable",
+      "bill": "H5421",
+      "numbers": ["H5421"],
+      "filed": "2026-05-04"
     },
     {
       "year": 2026,
@@ -2868,7 +4092,10 @@
       "approved": "2026-10-26",
       "type": "local",
       "places": ["Auburn"],
-      "summary": "Expands senior property tax abatements"
+      "title": "An Act authorizing the town of Auburn to offer expanded senior property tax abatements",
+      "bill": "H4585",
+      "numbers": ["H4585"],
+      "filed": "2025-10-02"
     },
     {
       "year": 2026,
@@ -2876,7 +4103,11 @@
       "approved": "2026-10-27",
       "type": "local",
       "places": ["Medfield"],
-      "summary": "Continues deputy fire chief's employment"
+      "title": "Continues deputy fire chief's employment",
+      "person": true,
+      "bill": "S3139",
+      "numbers": ["S3139"],
+      "filed": "2026-06-23"
     },
     {
       "year": 2026,
@@ -2884,7 +4115,10 @@
       "approved": "2026-10-27",
       "type": "local",
       "places": ["Ayer"],
-      "summary": "Further regulates Ayer library"
+      "title": "An Act further regulating the Ayer Library",
+      "bill": "H4174",
+      "numbers": ["H4174"],
+      "filed": "2025-05-29"
     },
     {
       "year": 2026,
@@ -2892,7 +4126,10 @@
       "approved": "2026-10-27",
       "type": "local",
       "places": ["Hyannis"],
-      "summary": "Renames transportation center after a person"
+      "title": "An Act designating the Hyannis Transportation Center in the town of Hyannis as the Thomas S. Cahir Cape Cod Transportation Center",
+      "bill": "H5430",
+      "numbers": ["H5430", "S3089"],
+      "filed": "2025-11-03"
     },
     {
       "year": 2026,
@@ -2900,7 +4137,10 @@
       "approved": "2026-10-30",
       "type": "local",
       "places": ["Dennis"],
-      "summary": "Amends waterways improvement fund"
+      "title": "An Act amending the waterways capital improvement fund in the town of Dennis",
+      "bill": "S3097",
+      "numbers": ["S3097"],
+      "filed": "2026-05-28"
     },
     {
       "year": 2026,
@@ -2908,7 +4148,11 @@
       "approved": "2026-10-30",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for an employee"
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "H5685",
+      "numbers": ["H5685"],
+      "filed": "2026-09-28"
     },
     {
       "year": 2026,
@@ -2916,7 +4160,10 @@
       "approved": "2026-10-30",
       "type": "local",
       "places": ["Dalton"],
-      "summary": "Changes fire district water board size"
+      "title": "An Act increasing the membership of the board of water commissioners of the Dalton Fire District",
+      "bill": "H4721",
+      "numbers": ["H4721"],
+      "filed": "2025-10-08"
     },
     {
       "year": 2026,
@@ -2924,7 +4171,10 @@
       "approved": "2026-10-30",
       "type": "local",
       "places": ["Pittsfield"],
-      "summary": "Amends city charter"
+      "title": "An Act amending the charter of the city of Pittsfield",
+      "bill": "H4716",
+      "numbers": ["H4716"],
+      "filed": "2025-11-06"
     },
     {
       "year": 2026,
@@ -2932,7 +4182,10 @@
       "approved": "2026-11-05",
       "type": "local",
       "places": ["Westford"],
-      "summary": "Grants extra off-premises alcohol license"
+      "title": "An Act authorizing the town of Westford to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5345",
+      "numbers": ["H5345", "H5075"],
+      "filed": "2026-02-05"
     },
     {
       "year": 2026,
@@ -2940,7 +4193,10 @@
       "approved": "2026-11-05",
       "type": "local",
       "places": ["Plymouth"],
-      "summary": "Amends town charter"
+      "title": "An Act amending the town charter for the town of Plymouth",
+      "bill": "H5497",
+      "numbers": ["H5497"],
+      "filed": "2026-06-11"
     },
     {
       "year": 2026,
@@ -2948,7 +4204,10 @@
       "approved": "2026-11-11",
       "type": "local",
       "places": ["Worcester"],
-      "summary": "Defines retirement advisory council quorum"
+      "title": "An Act further defining a quorum of the Worcester Regional Retirement System Board Advisory Council",
+      "bill": "H2926",
+      "numbers": ["H2926"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2956,7 +4215,11 @@
       "approved": "2026-11-11",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for an employee"
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "H5399",
+      "numbers": ["H5399"],
+      "filed": "2026-01-23"
     },
     {
       "year": 2026,
@@ -2964,7 +4227,10 @@
       "approved": "2026-11-11",
       "type": "local",
       "places": ["Newton"],
-      "summary": "Allows liens for unpaid municipal charges"
+      "title": "An Act authorizing the city of Newton to place municipal charges liens on property in the city of Newton for nonpayment of any local charge, fee or fine",
+      "bill": "H5358",
+      "numbers": ["H5358"],
+      "filed": "2026-04-08"
     },
     {
       "year": 2026,
@@ -2972,7 +4238,11 @@
       "approved": "2026-11-11",
       "type": "local",
       "places": ["Topsfield"],
-      "summary": "Continues police chief's employment"
+      "title": "Continues police chief's employment",
+      "person": true,
+      "bill": "H5435",
+      "numbers": ["H5435"],
+      "filed": "2026-05-18"
     },
     {
       "year": 2026,
@@ -2980,7 +4250,10 @@
       "approved": "2026-11-17",
       "type": "local",
       "places": ["Barre"],
-      "summary": "Changes public works department"
+      "title": "relative to the department of public works in the town of Barre",
+      "bill": "H5601",
+      "numbers": ["H5601", "H5577"],
+      "filed": "2026-07-13"
     },
     {
       "year": 2026,
@@ -2988,7 +4261,10 @@
       "approved": "2026-11-17",
       "type": "local",
       "places": ["Revere"],
-      "summary": "Releases state land use restrictions"
+      "title": "An Act releasing certain land use restrictions held by the commonwealth in a certain parcel of land in the city of Revere",
+      "bill": "H5552",
+      "numbers": ["H5552", "H5190", "H3420"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -2996,7 +4272,10 @@
       "approved": "2026-11-24",
       "type": "local",
       "places": ["Wellesley"],
-      "summary": "Allows print-free digital legal notices"
+      "title": "An Act authorizing print-free digital legal notices in the town of Wellesley",
+      "bill": "H4138",
+      "numbers": ["H4138", "S3272"],
+      "filed": "2025-05-12"
     },
     {
       "year": 2026,
@@ -3004,7 +4283,10 @@
       "approved": "2026-11-24",
       "type": "local",
       "places": ["Shrewsbury"],
-      "summary": "Raises estate value limit for abatements"
+      "title": "An Act authorizing the town of Shrewsbury to increase the value of estates eligible for certain abatements",
+      "bill": "H5515",
+      "numbers": ["H5515"],
+      "filed": "2026-06-17"
     },
     {
       "year": 2026,
@@ -3012,7 +4294,11 @@
       "approved": "2026-11-24",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for an employee"
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "S3296",
+      "numbers": ["S3296", "S3263"],
+      "filed": "2026-07-13"
     },
     {
       "year": 2026,
@@ -3020,7 +4306,11 @@
       "approved": "2026-11-24",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police maximum age for one person"
+      "title": "Waives police maximum age for one person",
+      "person": true,
+      "bill": "H4741",
+      "numbers": ["H4741"],
+      "filed": "2025-11-10"
     },
     {
       "year": 2026,
@@ -3028,7 +4318,11 @@
       "approved": "2026-11-24",
       "type": "employee",
       "places": [],
-      "summary": "Sick leave bank for an employee"
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "H5686",
+      "numbers": ["H5686"],
+      "filed": "2026-10-05"
     },
     {
       "year": 2026,
@@ -3036,7 +4330,10 @@
       "approved": "2026-11-24",
       "type": "commemorative",
       "places": [],
-      "summary": "Designates April 5 awareness day"
+      "title": "An Act designating April 5 as Okur-Chung Neurodevelopmental Syndrome Awareness Day",
+      "bill": "H3366",
+      "numbers": ["H3366"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -3044,7 +4341,11 @@
       "approved": "2026-12-01",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police maximum age for one person"
+      "title": "Waives police maximum age for one person",
+      "person": true,
+      "bill": "H4267",
+      "numbers": ["H4267"],
+      "filed": "2025-07-14"
     },
     {
       "year": 2026,
@@ -3052,7 +4353,11 @@
       "approved": "2026-12-01",
       "type": "local",
       "places": ["Boston"],
-      "summary": "Waives police maximum age for one person"
+      "title": "Waives police maximum age for one person",
+      "person": true,
+      "bill": "H4604",
+      "numbers": ["H4604"],
+      "filed": "2025-10-14"
     },
     {
       "year": 2026,
@@ -3060,7 +4365,10 @@
       "approved": "2026-12-01",
       "type": "statewide",
       "places": [],
-      "summary": "Updates the move over law"
+      "title": "An Act updating the Move Over Law",
+      "bill": "S2653",
+      "numbers": ["S2653", "S2642", "H5622", "S2547", "S2352"],
+      "filed": "2025-02-27"
     },
     {
       "year": 2026,
@@ -3068,7 +4376,10 @@
       "approved": "2026-11-03",
       "type": "ballot",
       "places": [],
-      "summary": "Election day registration"
+      "title": "An Act relative to election day registration",
+      "bill": "H5001",
+      "numbers": ["H5001"],
+      "filed": "2026-02-05"
     },
     {
       "year": 2026,
@@ -3076,7 +4387,10 @@
       "approved": "2026-11-03",
       "type": "ballot",
       "places": [],
-      "summary": "Labor relations for public counsel employees"
+      "title": "An Act relative to Labor Relations Policies for Committee for Public Counsel Services Employees",
+      "bill": "H5009",
+      "numbers": ["H5009"],
+      "filed": "2026-02-05"
     },
     {
       "year": 2026,
@@ -3084,7 +4398,10 @@
       "approved": "2026-11-03",
       "type": "ballot",
       "places": [],
-      "summary": "Public records access"
+      "title": "An Act to improve access to public records",
+      "bill": "H5004",
+      "numbers": ["H5004"],
+      "filed": "2026-02-05"
     },
     {
       "year": 2026,
@@ -3092,7 +4409,170 @@
       "approved": "2026-11-03",
       "type": "ballot",
       "places": [],
-      "summary": "Water and nature protection"
+      "title": "An Act to protect water and nature",
+      "bill": "H5005",
+      "numbers": ["H5005"],
+      "filed": "2026-02-05"
+    },
+    {
+      "year": 2026,
+      "chapter": 286,
+      "approved": "2026-12-03",
+      "type": "local",
+      "places": ["Millis"],
+      "title": "An Act authorizing the town of Millis to establish a means-tested senior citizen property tax exemption for school building construction projects",
+      "bill": "H4605",
+      "numbers": ["H4605", "S3274"],
+      "filed": "2025-10-14"
+    },
+    {
+      "year": 2026,
+      "chapter": 287,
+      "approved": "2026-12-03",
+      "type": "local",
+      "places": ["Webster"],
+      "title": "An Act authorizing the town of Webster to grant an additional license for the sale of all alcoholic beverages not to be drunk on the premises",
+      "bill": "H5689",
+      "numbers": ["H5689", "H5583"],
+      "filed": "2026-07-16"
+    },
+    {
+      "year": 2026,
+      "chapter": 288,
+      "approved": "2026-12-03",
+      "type": "local",
+      "places": ["Westborough"],
+      "title": "An Act amending the charter of the town of Westborough",
+      "bill": "H4751",
+      "numbers": ["H4751", "S3302"],
+      "filed": "2025-11-17"
+    },
+    {
+      "year": 2026,
+      "chapter": 289,
+      "approved": "2026-12-14",
+      "type": "local",
+      "places": ["South Hadley"],
+      "title": "An Act authorizing the town of South Hadley to grant 6 additional licenses for the sale of all alcoholic beverages",
+      "bill": "H5343",
+      "numbers": ["H5343", "H4964"],
+      "filed": "2026-01-15"
+    },
+    {
+      "year": 2026,
+      "chapter": 290,
+      "approved": "2026-12-14",
+      "type": "local",
+      "places": ["Boxford"],
+      "title": "An Act extending the time for the town of Boxford to grant 2 additional licenses for the sale of alcoholic beverages to be drunk on the premises",
+      "bill": "S2913",
+      "numbers": ["S2913"],
+      "filed": "2026-01-15"
+    },
+    {
+      "year": 2026,
+      "chapter": 291,
+      "approved": "2026-12-03",
+      "type": "local",
+      "places": ["Boston"],
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H4246",
+      "numbers": ["H4246"],
+      "filed": "2025-06-30"
+    },
+    {
+      "year": 2026,
+      "chapter": 292,
+      "approved": "2026-12-03",
+      "type": "local",
+      "places": ["Boston"],
+      "title": "Police age waiver for one individual",
+      "person": true,
+      "bill": "H4256",
+      "numbers": ["H4256"],
+      "filed": "2025-07-07"
+    },
+    {
+      "year": 2026,
+      "chapter": 293,
+      "approved": "2026-12-11",
+      "type": "local",
+      "places": ["Chelmsford"],
+      "title": "Injury compensation for one firefighter",
+      "person": true,
+      "bill": "H5698",
+      "numbers": ["H5698", "H5429", "S3291"],
+      "filed": "2026-05-14"
+    },
+    {
+      "year": 2026,
+      "chapter": 294,
+      "approved": "2026-12-11",
+      "type": "local",
+      "places": ["Middleton"],
+      "title": "An Act amending the charter of the town of Middleton",
+      "bill": "H5684",
+      "numbers": ["H5684", "H5462"],
+      "filed": "2026-05-28"
+    },
+    {
+      "year": 2026,
+      "chapter": 295,
+      "approved": "2026-12-14",
+      "type": "employee",
+      "places": [],
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "S3279",
+      "numbers": ["S3279"],
+      "filed": "2026-09-10"
+    },
+    {
+      "year": 2026,
+      "chapter": 296,
+      "approved": "2026-12-14",
+      "type": "employee",
+      "places": [],
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "H5695",
+      "numbers": ["H5695"],
+      "filed": "2026-10-05"
+    },
+    {
+      "year": 2026,
+      "chapter": 297,
+      "approved": "2026-12-14",
+      "type": "employee",
+      "places": [],
+      "title": "Sick leave bank for an employee",
+      "person": true,
+      "bill": "H5713",
+      "numbers": ["H5713"],
+      "filed": "2026-10-22"
+    },
+    {
+      "year": 2026,
+      "chapter": 298,
+      "approved": "2026-12-14",
+      "type": "local",
+      "places": ["Boston"],
+      "title": "An Act authorizing the relocation of a portion of a certain parcel of land within a designated port area in the Charlestown section of the city of Boston",
+      "bill": "S3137",
+      "numbers": ["S3137"],
+      "filed": "2026-04-16"
+    },
+    {
+      "year": 2026,
+      "chapter": 299,
+      "approved": "2026-12-14",
+      "type": "local",
+      "places": ["Salem"],
+      "title": "An Act establishing a board of election commissioners in the city of Salem",
+      "bill": "H3907",
+      "numbers": ["H3907"],
+      "filed": "2025-03-17"
     }
   ],
   "budgets": [
