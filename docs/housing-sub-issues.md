@@ -1,4 +1,9 @@
-# The parts of Housing: a draft for review
+# The sub-issues of Housing: a draft for review
+
+This is a record of how Housing was first sorted, in December 2026, when a proposal
+had one sub-issue. Its counts do not follow the lists; those in
+[issue-parts.md](issue-parts.md) do. The rules in use now are in
+[sorting-rules.md](sorting-rules.md).
 
 **AI proposed the nine subjects below, wrote their descriptions and sorted the
 bills.** One person at MAPLE approved the first version, which had seven. Nobody
@@ -11,17 +16,17 @@ filed twice, once in the House and once in the Senate, or rewritten later under
 a new number. MAPLE joins those into one **proposal**.
 
 People follow a subject, not a committee's calendar. So each proposal is sorted
-by what it is about, whichever committee heard it, and is in one of the nine
-parts below. Readers can follow a part from one session to the next. For the
+by what it is about, whichever committee heard it, and has one or more of the nine sub-issues below. People can follow a
+sub-issue from one session to the next. For the
 two-year session of 2025–2026 there are 358 housing proposals, under 461 bill
 numbers. The legislature's housing committee heard 185 of them, 168 went to other
 committees, and 5 have no committee on record. The full list is in
 [housing-bills.md](housing-bills.md).
 
-Housing was the first of MAPLE's 27 issues to be sorted this way. The parts of
-the others are in [issue-parts.md](issue-parts.md).
+Housing was the first of MAPLE's 27 issues to be sorted this way. The sub-issues
+of the others are in [issue-parts.md](issue-parts.md).
 
-## The nine parts
+## The nine sub-issues
 
 ### 1. Rent, landlords and tenants
 
@@ -30,8 +35,8 @@ the others are in [issue-parts.md](issue-parts.md).
 - **Covers:** the rules between a landlord and a tenant: rent limits, fees,
   evictions, the right to a lawyer, a tenant's right to buy, conditions such as
   heat and window guards, pets in rentals, and broker fees.
-- **Does not cover:** money to help pay the rent (part 2), rules inside public
-  housing (part 4), or lots rented in a mobile home park (part 5).
+- **Does not cover:** money to help pay the rent (sub-issue 2), rules inside public
+  housing (sub-issue 4), or lots rented in a mobile home park (sub-issue 5).
 - **Examples:** a ballot question to limit rent increases (H.5008); free
   lawyers for people facing eviction (S.968); who pays a rental broker's fee
   (H.449).
@@ -44,8 +49,8 @@ the others are in [issue-parts.md](issue-parts.md).
   emergency rent help (a state program called RAFT), help leaving or avoiding
   shelter (HomeBASE), supportive housing, help with utility bills, and tax
   breaks for renters.
-- **Does not cover:** the shelter system itself (part 3), money to build homes
-  (parts 7 and 8), or money to repair them (part 9).
+- **Does not cover:** the shelter system itself (sub-issue 3), money to build homes
+  (sub-issues 7 and 8), or money to repair them (sub-issue 9).
 - **Examples:** putting the state's rental voucher program into law (S.2826);
   short-term rent help for people over 60 at risk of eviction (H.4015); a
   larger tax credit for renters (S.1970).
@@ -56,7 +61,7 @@ the others are in [issue-parts.md](issue-parts.md).
 
 - **Covers:** the state's shelter system: who qualifies, security, where
   shelters go, and what they cost.
-- **Does not cover:** HomeBASE, which pays rent rather than shelter (part 2).
+- **Does not cover:** HomeBASE, which pays rent rather than shelter (sub-issue 2).
 - **Examples:** six months' residency to qualify (H.1505); background checks
   for people entering shelter (S.976); after-school programs for children who
   live in one (S.2818).
@@ -68,8 +73,8 @@ the others are in [issue-parts.md](issue-parts.md).
 - **Covers:** state and local housing authorities, waiting lists and the common
   application for them (CHAMP), and the rights of residents. Subsidized
   buildings for older and disabled people are here too, pets included.
-- **Does not cover:** vouchers used in a private apartment (part 2), or what
-  the zoning laws ask of housing authorities (part 6).
+- **Does not cover:** vouchers used in a private apartment (sub-issue 2), or what
+  the zoning laws ask of housing authorities (sub-issue 6).
 - **Examples:** who can sit on a town's housing authority (H.5554); keeping
   tenants' rights when public housing is rebuilt (H.1521); putting local
   residents ahead on the waiting list (H.1491).
@@ -82,7 +87,7 @@ the others are in [issue-parts.md](issue-parts.md).
   their associations and elections, who runs them, and how they are taxed. Rent
   in a mobile home park is here.
 - **Does not cover:** whether a mobile home counts as affordable housing, or
-  where small movable houses may go (both part 6).
+  where small movable houses may go (both sub-issue 6).
 - **Examples:** a state office to settle condo disputes (H.1523); online
   meetings and votes for condo owners (H.1522); a commission, rent boards and a
   right to buy for mobile home parks (S.2828).
@@ -97,8 +102,8 @@ the others are in [issue-parts.md](issue-parts.md).
   local zoning in towns with few affordable homes; Chapter 40R, which pays towns
   to allow denser housing; and the MBTA Communities law, which makes towns near
   public transit allow apartments.
-- **Does not cover:** money to build (parts 7 and 8), how long a home stays
-  affordable once it is built (part 7), or zoning for every kind of building (another
+- **Does not cover:** money to build (sub-issues 7 and 8), how long a home stays
+  affordable once it is built (sub-issue 7), or zoning for every kind of building (another
   issue, Cities and towns).
 - **Examples:** a ballot question to allow houses on small lots (H.5000);
   duplexes in most areas (H.1572); repeal of the MBTA Communities law (H.2343).
@@ -114,9 +119,9 @@ the others are in [issue-parts.md](issue-parts.md).
   builders, limits that keep a home affordable, fair housing, co-ops,
   homesharing, homes for people with disabilities, and seasonal communities,
   which are the vacation towns where year-round homes are scarce.
-- **Does not cover:** help with rent (part 2), the rules on what may be built
-  (part 6), local fees and trusts that pay for homes (part 8), or help to buy or
-  fix one's own home (part 9).
+- **Does not cover:** help with rent (sub-issue 2), the rules on what may be built
+  (sub-issue 6), local fees and trusts that pay for homes (sub-issue 8), or help to buy or
+  fix one's own home (sub-issue 9).
 - **Examples:** a fund to build starter homes (S.2832); homesharing (H.1473); an
   end to discrimination in housing (H.431).
 
@@ -146,8 +151,8 @@ the others are in [issue-parts.md](issue-parts.md).
 - **Examples:** a tax credit for first-time buyers (H.3180); help with home
   repairs (H.1571); limits on large investors that own homes (H.3121).
 
-Parts 7, 8 and 9 were one part, "Affordable housing and homeownership". It was
-too large to follow. Its number, and anyone who followed it, stayed with part 7.
+Sub-issues 7, 8 and 9 were one sub-issue, "Affordable housing and homeownership". It was
+too large to follow. Its number, and anyone who followed it, stayed with sub-issue 7.
 
 ## Other housing bills
 
@@ -176,38 +181,38 @@ and on what terms. It does not matter which committee heard it.
   are not here, unless the bill is about what renters pay an agent or about
   discrimination in housing.
 
-Then, which part?
+Then, which sub-issue?
 
 1. Go by what the bill would do, read from its text or a summary of it. A title
    can mislead.
 2. Each proposal goes in one place, under all of its bill numbers. If it does
    two things, go by its main change.
 3. A bill about one city or town goes by its subject, like any other.
-4. Vouchers and help with rent are in part 2, whoever they are for. So are tax
+4. Vouchers and help with rent are in sub-issue 2, whoever they are for. So are tax
    breaks for renters, or for landlords who charge less. HomeBASE is help with
    rent.
-5. Who qualifies for emergency shelter is in part 3. Fines for sleeping outside
-   are in part 2.
-6. State money to build homes is in part 7, tax credits and their conditions
-   included. A local fee, tax, trust or land bank that pays for homes is in part
+5. Who qualifies for emergency shelter is in sub-issue 3. Fines for sleeping outside
+   are in sub-issue 2.
+6. State money to build homes is in sub-issue 7, tax credits and their conditions
+   included. A local fee, tax, trust or land bank that pays for homes is in sub-issue
    8, and so is a fee on property sales anywhere. Money to buy or fix one's own
-   home is in part 9. Rules on what may be built are in part 6, and so is
+   home is in sub-issue 9. Rules on what may be built are in sub-issue 6, and so is
    training for the people who approve it.
 7. Under Chapter 40B, how a project is approved and what counts toward a town's
-   target are in part 6. How long a home stays affordable is in part 7. Freeing
-   an owner from the price limit is in part 9. What a town may require of new developments,
-   such as a share of affordable homes, is in part 6.
-8. A change to the MBTA Communities law is in part 6, whoever it is for. So is a
+   target are in sub-issue 6. How long a home stays affordable is in sub-issue 7. Freeing
+   an owner from the price limit is in sub-issue 9. What a town may require of new developments,
+   such as a share of affordable homes, is in sub-issue 6.
+8. A change to the MBTA Communities law is in sub-issue 6, whoever it is for. So is a
    bill about which grants depend on it.
-9. Anything about living in a mobile home park is in part 5, rent and tax
+9. Anything about living in a mobile home park is in sub-issue 5, rent and tax
    credits included. So is what a condo or homeowners' association may forbid,
    and how a condo is taxed.
-10. Anything about a housing authority or its buildings is in part 4, money for
+10. Anything about a housing authority or its buildings is in sub-issue 4, money for
     repairs included, unless rule 8 applies.
 11. A study goes with the subject it studies. A study of all housing policy goes
-    in part 6.
+    in sub-issue 6.
 12. Who pays a rental broker, who may act as one, and what else renters are
-    charged, is in part 1.
+    charged, is in sub-issue 1.
 13. Assisted living is a care service with a law of its own, not a rental. It
     goes under another issue, Older adults.
 
@@ -249,6 +254,6 @@ were.
 
 - Would you look for something under housing that none of the nine names?
 - Is any name unclear to someone who does not work on housing?
-- Are any two parts really one subject? Would parts 7, 8 and 9 be easier
+- Are any two sub-issues really one subject? Would sub-issues 7, 8 and 9 be easier
   to use as one or two?
 - Do the 31 at the top of the table look right to you?

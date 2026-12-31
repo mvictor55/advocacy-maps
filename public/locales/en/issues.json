@@ -223,16 +223,16 @@
     "unplaced_lead": "These hearings had bills on their agendas, but the committee that held them is not assigned to an issue.",
     "about": {
       "summary": "How this list was made",
-      "issues": "The committee a bill was sent to sets its issue, and the issues follow the subjects those committees work on. Committees that take bills on every subject, such as Ways and Means, don't count. The issues' names and the line under each were drafted with AI, and MAPLE has not finished reviewing them.",
+      "issues": "The Legislature sends a bill to a committee, and MAPLE matches committees to issues. AI drafted that list of matches, and no person has checked it. Committees that take bills on every subject, such as Ways and Means, don't count. AI also drafted the issues' names and the line under each, and MAPLE has not finished reviewing them.",
       "hearings": "The hearings, their names and their bills are the Legislature's. MAPLE did not write or choose them.",
-      "proposals": "A proposal is followed across every bill number the Legislature's record gives it: a redraft, a substitute, a House bill and its Senate companion.",
-      "limits": "This is a draft for review. A bill is listed once it is sent to a committee. Bills on many subjects at once, such as budgets, are in no part of an issue. Hearings MAPLE has not recorded are missing.",
-      "parts": "The parts of each issue are MAPLE's own. AI drafted their names and sorted the bills into them by reading what each would do. A bill's part can be in another issue than its committee's, and then it is on both issues' pages. MAPLE has not finished reviewing the names or the sorting."
+      "proposals": "Bills are one proposal when at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another: a new draft is a proposal of its own, and its page links to what it replaced.",
+      "limits": "This is a draft for review. A bill is listed once it is sent to a committee. Bills on many subjects at once, such as budgets, have no sub-issue. Hearings MAPLE has not recorded are missing.",
+      "sub_issues": "Each issue has sub-issues, which are MAPLE's own. AI drafted their names, and picks a proposal's by what its bills would do. A proposal can have several, all equal. Where one is another issue's, the proposal is on both issues' pages. A person has checked only those that say so."
     },
-    "all_parts_one": "The {{count, number}} part of the issues",
-    "all_parts_other": "All {{count, number}} parts of the issues",
-    "parts_one": "{{count}} part",
-    "parts_other": "{{count}} parts"
+    "all_sub_issues_one": "The {{count, number}} sub-issue",
+    "all_sub_issues_other": "All {{count, number}} sub-issues",
+    "sub_issues_one": "{{count}} sub-issue",
+    "sub_issues_other": "{{count}} sub-issues"
   },
   "hearing": {
     "eyebrow": "Hearing · {{issue}}",
@@ -240,11 +240,6 @@
     "no_bills": "MAPLE has no bills on record for this hearing.",
     "watch": "Watch it or read the transcript",
     "said": "What was said",
-    "heard_here": "Heard at this hearing",
-    "later_numbers": "Later bill numbers",
-    "why": "Why these are grouped",
-    "why_title": "{{from}} and {{to}} were filed under the same title.",
-    "why_lineage": "{{from}}: “{{action}}”",
     "your": {
       "title": "Have your say",
       "body": "Open a proposal to read what it would do and write testimony on it. Each one can be followed from its own page.",
@@ -253,7 +248,6 @@
     "write": "Write testimony on {{bill}}",
     "testimony": {
       "title": "Testimony on MAPLE",
-      "lead": "Testimony filed on any of the proposal's bill numbers, newest first. A text filed on several numbers is shown once. Positions are not added up across bill numbers, because each position is on one bill's text.",
       "unread": "MAPLE could not load the testimony list just now. Each bill's own page has its testimony.",
       "filed_on": "Filed on {{bills}}",
       "read": "Read the full testimony",
@@ -339,7 +333,7 @@
     "votes": {
       "title": "Votes",
       "lead": "The roll calls the record cites on these bills. MAPLE has the count; how each member voted is in the Legislature's roll call.",
-      "none": "No roll call is on record for these bills. A chamber can pass a bill on a voice vote, which leaves no count.",
+      "none": "No roll call is on record. A chamber can pass a bill on a voice vote, which leaves no count.",
       "line": "{{chamber}}: {{question}}",
       "tally": "{{yeas}} yeas, {{nays}} nays",
       "roll_call": "Roll call {{number}} (PDF)",
@@ -354,7 +348,7 @@
       "no_transcript": "MAPLE has no transcript of this hearing yet."
     },
     "others": {
-      "in_part": "More in “{{part}}”"
+      "in_sub_issue": "More in “{{subIssue}}”"
     },
     "reports": {
       "title": "In committee",
@@ -380,7 +374,7 @@
       "lead": "Lobbyists report the bills they worked on, by bill number, to the Secretary of the Commonwealth. These are the disclosures that name any of these bills. A lobbyist who worked on two of them is counted under each.",
       "reading": "Reading the lobbying disclosures.",
       "unread": "The lobbying disclosures could not be read just now.",
-      "none": "No lobbying disclosure names any of these bills.",
+      "none": "No lobbying disclosure on this proposal is on record.",
       "count_one": "{{bill}}: {{count}} disclosure, for {{clients}} clients",
       "count_other": "{{bill}}: {{count}} disclosures, for {{clients}} clients",
       "positions": "{{support}} in support, {{oppose}} opposed, {{neutral}} neutral, {{none}} gave no position.",
@@ -390,7 +384,6 @@
       "lead": "A bill's text does not change once it is filed; a change arrives as a new bill. MAPLE has matched the sections of one text to the other's by their wording. It is a mechanical comparison of the texts as MAPLE has them: it shows which words differ, not what the difference means.",
       "pair": "{{from}} and {{to}}",
       "counts": "{{to}} has {{total, number}} sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
-      "words": "Words: {{before, number}} in the first, {{after, number}} in the second.",
       "compare": "Compare the two texts"
     },
     "follow": {
@@ -481,10 +474,9 @@
       "to_be_heard": "to hear {{bills}}",
       "unread": "MAPLE could not read the hearings on these bills just now. Please try again in a minute."
     },
-    "your": "Your testimony goes on {{bill}}.",
     "your_one_of": "Your testimony goes on {{bill}}, the furthest along of these bills.",
     "your_moved": "Your testimony goes on {{bill}}, the bill that has this proposal now.",
-    "all_in_part": "See all of them",
+    "all_in_sub_issue": "See all of them",
     "follow_subjects": {
       "lead_one": "This proposal combines others. To hear about every proposal on the same subject, follow its sub-issue:",
       "lead_other": "This proposal combines others. To hear about every proposal on the same subjects, follow its sub-issues:",
@@ -517,7 +509,7 @@
     },
     "read": {
       "title": "Others that cover many subjects",
-      "rule": "Bills no rule above finds, that MAPLE read and found to cover many unrelated subjects. They are in no part of any issue."
+      "rule": "Bills no rule above finds, that MAPLE read and found to cover many unrelated subjects. They have no sub-issue."
     }
   },
   "compare": {
@@ -604,8 +596,8 @@
     "label": "Hearings on this issue",
     "toggle_one": "Narrow by hearing ({{count}})",
     "toggle_other": "Narrow by hearing ({{count}})",
-    "toggle_plain_one": "Parts of this issue ({{count}})",
-    "toggle_plain_other": "Parts of this issue ({{count}})",
+    "toggle_plain_one": "Hearings on this issue ({{count}})",
+    "toggle_plain_other": "Hearings on this issue ({{count}})",
     "all": "All proposals",
     "title": "By hearing",
     "rest_one": "{{count}} hearing with no subject named",
@@ -660,16 +652,16 @@
   },
   "made": {
     "summary": "How this page was made",
-    "proposal": "A proposal is followed across every bill number the Legislature's record gives it. Two bills are joined when an action in one's history names the other as its new draft, its substitute or the bill it accompanied, or when they were filed under the same title. MAPLE did not decide which bills belong together.",
+    "proposal": "MAPLE puts bills together by a fixed rule: at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another. Bills for different towns, or about different people, are always kept apart. AI or a person at MAPLE can take a bill out of a proposal, and the proposal's page then says so.",
     "standing": "Where a proposal stands is read from the wording of the Legislature's actions on its bills. Only settled wordings are read, so a proposal can be further along than shown.",
     "local": "A proposal is about one city or town where the Legislature lists it under one, or its title names a city, town or county.",
     "hearings": "The hearings and their names are the committees' own. Hearings whose names give no subject, such as “Late Files”, are folded under the rest.",
-    "unheard": "A bill is listed once it is sent to a committee. Until a committee hears it, it opens the bill's own page. After that it gets a page like the others.",
+    "unheard": "A bill is listed once it is sent to a committee.",
     "limits": "This is a pilot. Hearings MAPLE has not recorded are missing.",
-    "committee": "The committee a bill was sent to sets its issue. That is the Legislature's record, not MAPLE's choice, and a proposal always stays on that issue's page. Ways and Means, Rules and other committees that take bills on every subject don't count.",
-    "sorted": "On top of that, MAPLE sorts each proposal into one part of one issue, under every bill number it has. AI drafted this sorting by reading what each bill would do, from its text or MAPLE's summary of it. A part can be in another issue than the committee's, and then the proposal is on both issues' pages. One that fits no part is under “Other”. Budget, bond and other bills that cover many subjects are in no part, and are marked.",
-    "unsorted": "A new bill goes in the part that a bill of the same title had last session. Any other is marked “Not sorted yet” until it has one.",
-    "record": "Beside each proposal, who heard it and “their topic” are the Legislature's own words. “Sorted by MAPLE” is MAPLE's work. “Also in” names a second issue, where people would look for the proposal too. A person at MAPLE approves each kind of second place. A proposal has at most three places, and an issue's total counts it once."
+    "committee": "The Legislature sends a bill to a committee, and MAPLE matches committees to issues. AI drafted that list of matches, and no person has checked it. A proposal is always on the page of its committee's issue. Ways and Means, Rules and other committees that take bills on every subject don't count.",
+    "sorted": "AI also picks each proposal's sub-issues, by reading what its bills would do. Most have one and some have several, all equal. Where one is another issue's, the proposal is on both issues' pages. A proposal that fits none is under “Other”. Budget, bond and other bills that cover many subjects have no sub-issue, and neither does a bill about one named person. A person has checked only the picks that say so.",
+    "unsorted": "Until a new bill's own sub-issues are picked, it has those of the bill that had the same title last session. Where there was none, it is marked “Not sorted yet”.",
+    "record": "Beside each proposal, who heard it and “their topic” are the Legislature's own words. “Also in” names the other issues it is on the page of. An issue's total counts a proposal once."
   },
   "session": {
     "label": "Session",
@@ -680,9 +672,9 @@
     "ending": "The {{session}} session ends {{date}}. The {{next}} session begins the next day.",
     "awaited": "The {{session}} session's bills are not on MAPLE yet, so this page opens on {{shown}} until they are.",
     "new": "The {{session}} session's bills are not on MAPLE yet.",
-    "new_more": "They are listed here as committees get them. Open an issue and follow a part of it now, and new bills will reach you as committees get them.",
+    "new_more": "They are listed here as committees get them. Open an issue and follow one of its sub-issues now, and MAPLE will tell you as new bills come.",
     "follow": "Follow this in the {{session}} session",
-    "follow_issue": "See this issue in the {{session}} session, and follow the parts of it you care about",
+    "follow_issue": "See this issue in the {{session}} session, and follow the sub-issues you care about",
     "follow_all": "Go to the {{session}} session, where you can follow what you care about"
   },
   "voices": {
@@ -699,7 +691,7 @@
     "rest_label": "More proposals with testimony"
   },
   "sub_issue": {
-    "eyebrow": "Part of {{issue}}",
+    "eyebrow": "Sub-issue of {{issue}}",
     "count_one": "{{count}} proposal",
     "count_other": "{{count}} proposals",
     "none": "No bills yet",
@@ -718,7 +710,7 @@
       "following": "Following",
       "none": "You'll be told when bills are added here. After that, when any of them moves or gets testimony, it shows in your newsfeed and your email updates.",
       "note_one": "When its bills move or get testimony, or a new one is added, it shows in your newsfeed and your email updates.",
-      "note_other": "When any of these {{count}} proposals moves or gets testimony, or a new one is added, it shows in your newsfeed and your email updates.",
+      "note_other": "When any of these proposals moves or gets testimony, or a new one is added, it shows in your newsfeed and your email updates.",
       "gained_one": "{{bills}} has been added since you followed this. You now follow it too.",
       "gained_other": "{{bills}} have been added since you followed this. You now follow them too."
     },
@@ -736,12 +728,12 @@
     "to_come": "Coming up: {{date}}",
     "other": {
       "name": "Other {{issue}} bills",
-      "lead": "Bills under {{issue}} that fit none of its other parts. They have little to do with each other, so there is no way to follow them together."
+      "lead": "Bills under {{issue}} that fit none of its sub-issues. They have little to do with each other, so there is no way to follow them together."
     },
     "unsorted": {
       "name": "Not sorted yet",
       "title": "Not sorted yet ({{count}})",
-      "lead": "MAPLE has not put these in a part of {{issue}} yet. They are in the full list too.",
+      "lead": "MAPLE has not picked sub-issues for these yet. They are in the full list too.",
       "all_one": "See the {{count}} proposal not sorted yet",
       "all_other": "See all {{count}} proposals not sorted yet"
     },
@@ -750,7 +742,7 @@
     }
   },
   "sorted": {
-    "note": "This is a draft. MAPLE sorted these bills by subject, and AI helped draft the names and the sorting.",
+    "note": "This is a draft. AI picked these sub-issues and drafted their names.",
     "write": "If a bill is in the wrong place, write to"
   },
   "record": {
@@ -767,16 +759,16 @@
       "chosen": "Chosen by a person at MAPLE",
       "rule": "By a fixed rule"
     },
-    "added": "Added by a person",
-    "added_lead_one": "This has no sub-issue of {{issue}}, and none of its committees has it. A person at MAPLE lists it here too, for what else it would do.",
-    "added_lead_other": "These have no sub-issue of {{issue}}, and none of its committees has them. A person at MAPLE lists them here too, for what else they would do.",
+    "added": "Also listed here",
+    "added_lead_one": "This has no sub-issue of {{issue}}, and none of its committees has it. It is here for what else it would do.",
+    "added_lead_other": "These have no sub-issue of {{issue}}, and none of its committees has them. They are here for what else they would do.",
     "added_see_one": "See the proposal",
     "added_see_other": "See all {{count}} proposals",
     "showing_chosen": "Added to this page by a person at MAPLE.",
     "elsewhere": "Sub-issues in other issues",
     "elsewhere_lead": "The Legislature sent these to a committee that MAPLE matches to {{issue}}, so they are on this page. Their sub-issues are other issues'.",
     "showing": "With sub-issues of {{issue}}.",
-    "showing_part": "{{issue}}: {{part}}.",
+    "showing_sub_issue": "{{issue}}: {{subIssue}}.",
     "filter": {
       "label": "Heard by",
       "any": "Any committee",
@@ -786,6 +778,7 @@
     },
     "box": {
       "title": "From the Legislature",
+      "official_title": "Title",
       "lead": "The official record. Nothing here comes from AI.",
       "committee": "Committee",
       "hearing": "See the hearing's official page",
@@ -795,8 +788,8 @@
     },
     "places": {
       "title": "Where to find it on MAPLE",
-      "part": "{{issue}}: {{part}}",
-      "how": "The Legislature sends a bill to a committee, and MAPLE matches committees to issues. AI drafted that list of matches, and no person has checked it.",
+      "sub_issue": "{{issue}}: {{subIssue}}",
+      "how": "AI drafted the list that matches committees to issues, and no person has checked it.",
       "report": "Report a wrong place",
       "none": "No issue yet: MAPLE has not picked its sub-issues, and no committee that works on one issue has it."
     },

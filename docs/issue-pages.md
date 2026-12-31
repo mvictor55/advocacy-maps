@@ -140,34 +140,34 @@ bills that move together.
 - **`/issues`** is the way in (`IssueCatalog.tsx`): a search across every
   issue, then the issues under their topics, each with a line on what it
   covers (`catalog.hints` in `issues.json`, drafted with AI from the names of
-  its parts and not yet reviewed; the page says so). On a phone the topics are
+  its sub-issues and not yet reviewed; the page says so). On a phone the topics are
   folded. Under those are how far the session's bills got, the budget page, and
-  every part by its issue, folded. The issues and which committee each one is come from the
-  guided sign-up's list (`components/getStarted/issues.ts`, copied here from
+  every sub-issue by its issue, folded. The issues, and which committee is matched to
+  each, come from the guided sign-up's list (`components/getStarted/issues.ts`, copied here from
   that branch unchanged, with `hearings.ts`). The hearings, their names and
   their bills are read from the hearings search index.
-- **`/issues/[court]/[id]`** is an issue. Its parts come first, in one open list,
+- **`/issues/[court]/[id]`** is an issue. Its sub-issues come first, in one open list,
   each with its number of proposals (`IssueParts.tsx`). Under them is every
   proposal, as one list to search and filter, with a link to it from the top,
   and then the testimony on MAPLE across all of it (`IssueVoices.tsx`). An issue
   written by hand in `issues.ts` keeps its fuller page.
-- **`/issues/[court]/[id]/[part]`** is the same page narrowed to one part
-  (`SubIssuePage.tsx`), with the other parts beside it. A part is a sub-issue
-  ("Sub-issues", below).
+- **`/issues/[court]/[id]/[part]`** is the same page narrowed to one sub-issue
+  (`SubIssuePage.tsx`), with the others beside it ("Sub-issues", below).
 
-Sessions before the 194th have no sorted bills, and their parts would be their
+Sessions before the 194th have no sorted bills, and their sub-issues would be their
 committees' hearings (`loadHearing.ts`, `HearingThreads.tsx`). No link leads
 there now, since the issue pages begin with the 194th (`issueSessions`). The code
 is kept for the day somebody adds an earlier session.
 
 ### The words on the pages
 
-A reader needs three words: **issue**, **proposal** (a thread, in the code) and
-**bill**. A sub-issue goes by its own name and, where a general word is needed,
-by "part of this issue". The pages never say "sub-issue" or "thread": both had
-to be explained before they helped anyone. The code and this document keep
-them, and the hierarchy is the same: topic, issue, sub-issue or hearing,
-thread, bill.
+One name for each level, on every page and in every doc: **topic, issue, sub-issue,
+proposal, bill**. A sub-issue is never called a "part" or a "tag". A proposal's
+sub-issues are all equal, so none is "main" or "extra". The code has older names:
+`part` is a sub-issue and `thread` is a proposal.
+
+Wherever a page shows a choice, it says who made it: the Legislature, a fixed rule,
+AI (and whether a person checked it), or a person at MAPLE (`FromTag.tsx`).
 
 **Hearing** is only ever the event: a committee, a date, a list of bills.
 
@@ -176,7 +176,7 @@ folded under them (`Method` in `parts.tsx`, `HowMade.tsx`).
 
 ### The list of proposals
 
-An issue's page and a part's page show the same list with the same tools
+An issue's page and a sub-issue's page show the same list with the same tools
 (`proposals.ts`, `ProposalList.tsx`), so it is learned once.
 
 - **Each idea once, at its newest version.** Phones in schools was S.2549, then
@@ -285,17 +285,17 @@ Until then the pages say which session a reader is looking at
 The tests add the next session themselves (`sessions.fixture.ts`), so they
 read the same before and after it is added to `generalCourts`.
 
-### The menu of parts
+### The menu of sub-issues
 
-On a part's page the issue's other parts are beside the list, in their own order
+On a sub-issue's page the issue's others are beside the list, in their own order
 (`SubIssueMenu.tsx`), folded on a phone. The issue's page has them open at the
 top instead (`IssueParts.tsx`). Both read the same menu (`subIssues.ts`), so the
 numbers agree.
 
-An issue's number of proposals can be larger than its parts' together. The rest
-are proposals its committee heard that are sorted under another issue. The page
-says how many, and the list marks each. They are a group of their own ("The record
-sets the issue", below).
+An issue's number of proposals is not its sub-issues' added up. A proposal with two
+of them is counted under both and once in the total. The total also has the proposals
+its committee was sent whose sub-issues are another issue's. Those are a group of
+their own ("What puts a proposal under an issue", below).
 
 ### Searching every issue
 
@@ -508,17 +508,20 @@ each means and who put it there.
 #### Sorted bills
 
 `functions/src/shared/sortedBills/194/` has a list for each issue, such as
-`housing.txt`. A line is a bill: its number, its part's number, its title.
+`housing.txt`. A line is a bill: its number, its sub-issue's number, its title. A
+proposal with several sub-issues has a line for each, in the list of that
+sub-issue's issue. After the number, `?` means AI was unsure and `*` that a person
+checked it. The site shows the check, and never shows the doubt.
 
 **To move a proposal:**
 
 1. In its list, change the number in the middle, on the line of every bill number
    it has. To move it to another issue, move those lines to that issue's list and
-   give them a part of that issue.
+   give them a sub-issue of that issue. To add a second sub-issue, add lines instead.
 2. Run `yarn index-sorted-bills`. It writes `numbers.ts` and `titles.ts`, the
    short copies the site reads.
-3. Run `yarn test`. It fails if a bill is in two places or in none, if a
-   part does not exist, if a proposal is split, or if step 2 was skipped
+3. Run `yarn test`. It fails if a bill has the same sub-issue twice or has none, if
+   a sub-issue does not exist, if a proposal is split, or if step 2 was skipped
    (`sorted.test.ts`).
 
 The daily jobs bring its followers and the search filter up to date the next
@@ -537,71 +540,69 @@ morning. Old links to it lead to its new place.
 - **`194/proposals.txt`** is what the tests check against: which bill numbers were
   one proposal on December 29, 2026.
 
-#### The record sets the issue, and MAPLE adds the part
+#### What puts a proposal under an issue
 
-The committee a bill was sent to sets its issue. That is the Legislature's
-record. MAPLE's sorting adds the part, and the pages always say which is which.
+A proposal's issues are its committee's issue and the issue of each of its
+sub-issues (`placesOf` in `functions/src/shared/issueRecord.ts`). Each listing says
+which of the two it is.
 
-- **A proposal stays on its committee's issue page**, also when its part is in
-  another issue. Then it is on both pages: 1,417 of the 5,842 sorted proposals
-  were heard only by another issue's committee.
+- **Its committee's issue.** The Legislature sends a bill to a committee. MAPLE
+  matches committees to issues (`ISSUE_COMMITTEES`). AI drafted that list of matches,
+  and no person has checked it.
+- **Its sub-issues' issues.** AI picks sub-issues by what the proposal would change,
+  whichever committee has it. The pages say so, and say it where a person has checked
+  one.
+
+Then:
+
 - **Committees that take every subject don't count**: Ways and Means, Rules,
-  Steering and the like are no issue's in `ISSUE_COMMITTEES`.
-- **Its page has one address**, with no issue or part in it. The search filter
-  finds it under each issue that lists it.
+  Steering and the like are matched to no issue.
+- **A proposal's page has one address**, with no issue or sub-issue in it. The search
+  filter finds it under each issue that lists it.
 - **`also` and `seeAlso`** (`functions/src/shared/issues.ts`). `also` is hearings
   no issue's committee held that are wholly on the issue: for Housing, the two on
-  ballot questions. `seeAlso` is parts of other issues on a neighboring subject,
+  ballot questions. `seeAlso` is sub-issues of other issues on a neighboring subject,
   which the issue's page links to.
-- **In a later session** a bill takes the part of last session's bill of the same
-  title, and its own committee sets its issue. One with no such bill is "Not
-  sorted yet" under its committee's issue, with its record.
+- **In a later session** a bill's sub-issues come from the first of the sources under
+  "AI sub-issues for new bills" (below) that has an answer. One with none is "Not
+  sorted yet" under its committee's issue.
 
-Every issue shows all of this beside each proposal. **To switch one off, leave its
-key out of `RECORD_ISSUES`** in `functions/src/shared/issueRecord.ts`. Nothing else
-changes. The pages have:
+**To switch these lines off for an issue**, leave its key out of `RECORD_ISSUES` in
+`functions/src/shared/issueRecord.ts`. Nothing else changes. The pages have:
 
 - **On each row** (`RecordLines.tsx`): every committee that heard it, the day,
   and the committee's own topic or, before a hearing, the committee it was sent
   to. The topic is the agenda's (`officialTopic` in `hearingNames.ts`), never one
   of the names MAPLE drafted. One that says nothing, like "Bill No" or "Hearing
-  2", is left out. Then where MAPLE sorted it, said to be MAPLE's.
+  2", is left out. Then its sub-issues and who picked them, and why it is on this page.
 - **A filter by who heard it** (`heardByChoices` in `record.ts`): the issue's own
   committee, any other with ten or more, then "Other committees" and, where there
   are any, "Not heard yet". A choice that would show nothing is left out, and so is the
   filter where only one is left.
-- **Two groups at the top** (`IssueParts.tsx`): "Mainly about taxes" has the
-  issue's parts. "Also in another issue" has what its committee heard that is
-  mainly about something else. Each of those narrows the list below
-  (`?mainly=housing&part=5240`).
+- **Groups at the top** (`IssueParts.tsx`): the issue's sub-issues, then "Sub-issues in
+  other issues" for what its committee was sent that is about something else, then
+  bills about one person, then "Also listed here". Each narrows the list below.
 - **Two boxes on a proposal's page** (`ProposalRecord.tsx`): "From the Legislature"
   holds nothing AI wrote or picked. "Where to find it on MAPLE" gives each place,
-  why, and whose word it is. A proposal's page has them where any issue it is in
-  is switched on.
+  why, and who decided it.
 
-**Second places** are what "Also in" names, on every issue's lists. Where another
-issue's committee heard a proposal, that issue's page lists it, so its row says
-"Also in Taxes. From the official record" with no one having to say so (`alsoIn`,
-`withPlaces`). In 2025-2026 that is 1,420 places. One no committee has heard goes by
-the committee it was sent to. MAPLE chose 38 more, each with a person's yes
-(`CHOSEN` in `issueRecord.ts`, [also-in.md](also-in.md)). Those say "MAPLE's choice"
-everywhere, and the other issue's page counts them in a group of its own, "Added by
-MAPLE" (`?mainly=maple`). A proposal has at
-most three places (`placesOf`), an issue's total counts it once, and only the part
-it is sorted into can be followed, so nobody hears of one update twice.
+**"Also in"** on a row names the other issues that list the proposal, and says why.
+A person at MAPLE added 36 listings that neither a committee nor a sub-issue gives
+(`CHOSEN` in `issueRecord.ts`, [also-in.md](also-in.md)). Those say "Chosen by a
+person at MAPLE". An issue's total counts a proposal once. Only its sub-issues can be
+followed, not an "Also in" listing.
 
-**An address with a part of the page in it** (`/issues/194/taxes?mainly=housing#proposals`)
-lands there when opened directly too (`useLanding.ts`).
+**An address that points inside a page** (`#proposals`) lands there when opened
+directly too (`useLanding.ts`).
 
-**A person's check** of where a proposal is goes in `CHECKED_PLACES`, by bill
-number. Its page then says a person checked it. None has been checked.
+**A person's check** of a sub-issue is the `*` after its number in the list ("Sorted
+bills", above). The pages then say a person checked it.
 
 #### Bills that cover many subjects
 
-57 budget, bond and omnibus bills are in no part. They are in `many.txt`, which
-has no part numbers. An issue whose committee heard one lists it, marked "Covers
-many subjects", and it is on the page for budget and bond bills. Its own page is
-under `many-subjects`, where the parts would be.
+Budget, bond and omnibus bills on many subjects have no sub-issue. They are in
+`many.txt`, which has no numbers. An issue whose committee heard one lists it, marked "Covers
+many subjects", and it is on the page for budget and bond bills.
 
 #### The laws a bill would change
 
@@ -615,7 +616,7 @@ a law that many bills would change, such as the MBTA Communities law
 #### Other, and not sorted yet
 
 - **"Other housing bills"** is for bills somebody read that fit no sub-issue.
-  It is part 0 in the code (`OTHER_PART`) and `/issues/194/housing/other` on
+  It is number 0 in the code (`OTHER_PART`) and `/issues/194/housing/other` on
   the site. Five issues have one, with eight proposals in all. It comes last and shows only where it has
   bills. It can't be followed, since a follower would get news of unrelated
   bills: the pages have no button for it, the guided sign-up leaves it out, and
@@ -632,14 +633,14 @@ a law that many bills would change, such as the MBTA Communities law
 tenants". The same goes for every issue. Every older address still leads somewhere (`partMoved` in
 `catalog.ts`, `redirects` in `next.config.js`):
 
-| Older address                         | Leads to                                       |
-| ------------------------------------- | ---------------------------------------------- |
-| A hearing whose number a part kept    | The part with that number                      |
-| Any other hearing                     | MAPLE's page of the hearing, `/hearing/5131`   |
-| A part, under the wrong issue         | Its one page                                   |
-| An issue that was closed, or below it | The same place under the issue that took it in |
-| A proposal under any hearing or part  | Its one page, `/issues/194/proposals/H1744`    |
-| A number that is nothing now          | The issue's page                               |
+| Older address                             | Leads to                                       |
+| ----------------------------------------- | ---------------------------------------------- |
+| A hearing whose number a sub-issue kept   | The sub-issue with that number                 |
+| Any other hearing                         | MAPLE's page of the hearing, `/hearing/5131`   |
+| A sub-issue, under the wrong issue        | Its one page                                   |
+| An issue that was closed, or below it     | The same place under the issue that took it in |
+| A proposal under any hearing or sub-issue | Its one page, `/issues/194/proposals/H1744`    |
+| A number that is nothing now              | The issue's page                               |
 
 What a hearing's page under an issue offered is in these places now:
 
@@ -744,7 +745,7 @@ bill it replaced.
 The issue of small businesses joined Economy and small business in December 2026,
 and Emergency preparedness joined Public safety. To close another:
 
-1. Move its parts as above. Delete its list, and run `yarn index-sorted-bills`.
+1. Move its sub-issues as above. Delete its list, and run `yarn index-sorted-bills`.
 2. Take it out of `ISSUES` (`issues.ts`), and add it to `CLOSED_ISSUES` with the
    issue that takes it in. Old links, saved searches and legislators' saved
    priorities then lead there. Never use its key again.
@@ -900,15 +901,15 @@ sent to the voters, decided.
 ### The issue filter in bill search
 
 Behind the `issueFilter` flag, off everywhere. The bill search (`/bills`) can be
-narrowed to a topic, an issue, a part of an issue, or "No issue yet", in place
+narrowed to a topic, an issue, a sub-issue, or "No issue yet", in place
 of the older Topics filter.
 
 - **Where a bill is** follows the rules its own page uses
   (`functions/src/shared/threadOfBill.ts`): the hearing that heard it, or that
-  heard the bill it came from, and otherwise the committee that has it. A part
-  is a sub-issue. "Other housing bills" can be chosen too. A bill with an issue and no hearing yet is under the issue
-  alone. A bill that
-  was sorted under another issue than its committee's is under each, as those pages list it.
+  heard the bill it came from, and otherwise the committee that has it. A bill is
+  under its committee's issue and under each of its sub-issues, as those pages list
+  it. "Other housing bills" can be chosen too. One with no sub-issue yet is under the
+  issue alone.
 - **It is stored on the bill** as `issuePlaces`, by a daily job
   (`functions/src/billIssues`) at 6:43 AM. An empty list is a bill that was
   looked at and is under no issue; no field at all is a bill not looked at.
@@ -965,7 +966,7 @@ In development:
 3. **Give the index ten minutes** to take the changes, a bill at a time.
 4. **Look before switching it on**: `/bills?issueFilter=enabled` on the
    development site. The filter list starts with Issues, "No issue yet" has the
-   number from step 2, and Housing opens to its parts. If it still says
+   number from step 2, and Housing opens to its sub-issues. If it still says
    Topics, the index has no places: go back to step 1.
 5. **Switch it on**: in `components/featureFlags.ts`, set `issueFilter: true`
    under `development`, and merge.
@@ -980,7 +981,7 @@ In production:
    (`updateBillIssues`, in the Google Cloud console) has a line such as "8638
    of 9072 bills of the 194th session are under an issue". Production's
    database lacks some hearings (Known gaps, below): fill those first, or more
-   bills will be under their issue with no part, or under none.
+   bills will be under their issue with no sub-issue, or under none.
 3. In `components/featureFlags.ts`, set `issueFilter: true` under
    `production`, and release. Look at `/bills`. Do not try it from the address
    on the live site before that: the page loads the issues' names only where
@@ -1005,7 +1006,7 @@ the development database on December 28, 2026:
 | Bills whose history has a hearing MAPLE does not have | 2               | 1,358           | 6,634           |
 | Under an issue by today's rules, as they are          | 8,638           | 107             | 160             |
 | Under an issue with the two steps below               |                 | 7,820           | 8,105           |
-| Under a part, with the hearings MAPLE has             | 8,624           | 6,279           | 426             |
+| Under a sub-issue, with the hearings MAPLE has        | 8,624           | 6,279           | 426             |
 
 - **For the issues**, two steps in code. Read a bill's hearings from the
   agendas, since these sessions' records name none. And where a bill has no
@@ -1018,7 +1019,7 @@ the development database on December 28, 2026:
   Covid-19 and Emergency Preparedness (J35; 36 in the 192nd). A person decides
   where they go. In the 192nd, agriculture was part of the environment
   committee, so Farming would have almost nothing.
-- **For the parts**, fetch the hearings MAPLE lacks. The Legislature's service
+- **For the sub-issues**, fetch the hearings MAPLE lacks. The Legislature's service
   still gives them by number: of a sample asked for, those from 2021 and June
   2023 came back with their agendas and bills. The 193rd is missing mostly
   June 2023; the 192nd everything before March 11, 2022.
@@ -1056,7 +1057,8 @@ the development database on December 28, 2026:
   request. The catalog reads the history
   of every bill heard in the session on each request the CDN does not answer.
   A job that stores each bill's proposal and where it went would replace both.
-- A new session's bills are placed only by title until somebody sorts the rest.
+- A new session's bills are placed only by title until `AI_SORTING` is on or somebody
+  sorts the rest.
 
 ### Testimony synthesis on a thread
 

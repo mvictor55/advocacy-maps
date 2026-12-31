@@ -1,50 +1,70 @@
 # MAPLE 3.0: a guide for reviewers
 
-MAPLE 3.0 follows a proposal, not a bill number. Bills that say the same thing are
-one proposal, sorted under 27 issues, with where each stands, what people said and
-who heard it. It also adds a new bill page, co-signing, legislator accounts and
+MAPLE 3.0 follows a proposal, not a bill number. Bills whose text is at least 95% the
+same are one proposal. Each proposal has a page of its own, under its committee's issue
+and under each of its sub-issues, with where each bill stands, what people said and who
+heard it. It also adds a new bill page, co-signing, legislator accounts and
 committee pages. It is on the branch `maple-3` of `mvictor55/advocacy-maps`, frozen
 except for fixes. See it on the
 [preview](https://maple-challenge-git-maple-3-mvictor55s-projects.vercel.app), where
 most of it is on. Add `?billPageV2=disabled`, or any other switch, to an address to
 see a page without it.
 
+## How bills are organized
+
+There is one name for each level: **topic, issue, sub-issue, proposal, bill**.
+
+| What                                    | Who decides it                                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Which bills are one proposal            | A fixed rule: their texts are at least 95% the same. Titles don't count. Bills for different towns or people stay apart   |
+| Taking a bill out of a proposal         | AI may suggest it where the main point differs. If it is unsure, a person decides                                         |
+| Which proposals are combined            | The Legislature: a new draft that replaced two or more, or a bill others were attached to                                 |
+| A proposal's sub-issues, one or more    | AI, by what it would change. A replacement keeps those of what it replaced                                                |
+| A proposal's issues                     | Its committee's issue, and the issue of each sub-issue. The Legislature picks the committee; MAPLE matches it to an issue |
+| The labels "Home rule" and "One person" | "Home rule": a fixed rule reads the Legislature's note. "One person": AI                                                  |
+| Where each bill stands                  | The Legislature's record, read by a fixed rule                                                                            |
+
+People can follow a sub-issue, a proposal or a bill, and move along with it when it is
+replaced or attached to another. The details are in [issue-pages.md](issue-pages.md).
+
 ## The switches
 
 All are **off on the live site**. Page switches are in `components/featureFlags.ts`,
-server switches (in capitals) in `functions/.env.<project>`.
+server switches (in capitals) in `functions/.env.<project>`. `AI_SORTING` is in
+`llm/.env.<project>`, and is off in development too.
 
-| Switch                                | Turns on                                               | Alone?           | Needs first                                                                                         |
-| ------------------------------------- | ------------------------------------------------------ | ---------------- | --------------------------------------------------------------------------------------------------- |
-| `billPageV2`                          | The new bill page                                      | Yes              |                                                                                                     |
-| `billPageJumpLinks`, `oneBillTracker` | One long page on phones; one tracker                   | No               | `billPageV2`                                                                                        |
-| `billVotes`                           | How each member voted                                  | No               | Vote records in the live database                                                                   |
-| `issuePages`                          | Issues and proposals                                   | Yes              | The hearings missing from the live database (98 when last counted); a look at the names and sorting |
-| `issuesEverywhere`                    | Issues in place of the old topics                      | No               | `issuePages`                                                                                        |
-| `issueNeeds`                          | What communities say they need                         | No               | `issuePages`; its counts checked                                                                    |
-| `plainHearingMenuLabel`               | A plainer button on phones                             | No               | `issuePages`                                                                                        |
-| `issueFilter`                         | Bill search by issue                                   | No               | `BILL_ISSUES` on, the search index rebuilt, one daily run                                           |
-| `biggerBills`                         | Proposals inside bigger bills                          | No, it is paused | See `bigger-bills.md`                                                                               |
-| `legislators` (older)                 | Legislators' pages and sign-up                         | Yes              | Functions and rules deployed together                                                               |
-| `districtProfile`                     | "About This District"                                  | No               | `legislators`; the Census script run                                                                |
-| `myOffice`                            | Tools for a legislator's account, with Past bills      | No               | `legislators`; `legislatorBrief` and `askMaple` for two tabs; a decision on what is private         |
-| `committeePages`                      | A page for each committee                              | Yes              | The two new `events` indexes deployed. Its issue links need `issuePages`                            |
-| `guidedSignUp`                        | A tour that ends in an account                         | Yes              | Its issue links need `issuePages`                                                                   |
-| `signInResume`                        | Sign in and return to what you were doing              | Yes              |                                                                                                     |
-| `legislatorAddressLookup`             | Find your legislators by address                       | Yes              |                                                                                                     |
-| `billCosigns`                         | Co-signing testimony on bills                          | No               | `BILL_COSIGNS` on                                                                                   |
-| `followOnTestify`                     | Follow a proposal as you testify                       | No               | `notifications`; `issuePages` to follow more than the bill                                          |
-| `formLetterGroups`                    | A form letter listed once                              | No               | `billPageV2` or `issuePages`                                                                        |
-| `testimonyEmails`                     | MAPLE emails testimony                                 | No               | `TESTIMONY_EMAILS` on, and the steps in `testimony-emails.md`. **Off in development too**           |
-| `legislatureWrapped`                  | A recap of the laws a session made                     | Yes              | Its facts checked                                                                                   |
-| `livePagePolish`                      | Small fixes to today's pages                           | Yes              |                                                                                                     |
-| `ISSUE_UPDATES`                       | News of bills and proposals in the emails; a daily job | Yes              | `issuePages`, for its links to open                                                                 |
-| `BILL_COSIGNS`                        | The server accepts co-signs on bills                   | Yes              |                                                                                                     |
-| `BILL_ISSUES`                         | A daily job that stores each bill's issues             | Yes              |                                                                                                     |
-| `TRANSCRIPT_SEGMENTS`                 | Hearing transcripts searchable by meaning              | Yes              | The `transcriptSegments` indexes                                                                    |
-| `TESTIMONY_EMAILS`                    | The server sends testimony                             | No               | The team's review                                                                                   |
-| `AI_SORTING`                          | AI picks new bills' sub-issues                         | No               | `PROPOSALS` on, and its score on 40 checked proposals seen                                          |
-| `BIGGER_BILLS`                        | News of bigger bills                                   | No, it is paused | `ISSUE_UPDATES`, and a match a person confirmed                                                     |
+| Switch                                | Turns on                                                                                           | Alone?           | Needs first                                                                                         |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
+| `billPageV2`                          | The new bill page                                                                                  | Yes              |                                                                                                     |
+| `billPageJumpLinks`, `oneBillTracker` | One long page on phones; one tracker                                                               | No               | `billPageV2`                                                                                        |
+| `billVotes`                           | How each member voted                                                                              | No               | Vote records in the live database                                                                   |
+| `issuePages`                          | Issues and proposals                                                                               | Yes              | The hearings missing from the live database (98 when last counted); a look at the names and sorting |
+| `issuesEverywhere`                    | Issues in place of the old topics                                                                  | No               | `issuePages`                                                                                        |
+| `issueNeeds`                          | What communities say they need                                                                     | No               | `issuePages`; its counts checked                                                                    |
+| `plainHearingMenuLabel`               | A plainer button on phones                                                                         | No               | `issuePages`                                                                                        |
+| `issueFilter`                         | Bill search by issue                                                                               | No               | `BILL_ISSUES` on, the search index rebuilt, one daily run                                           |
+| `biggerBills`                         | Proposals inside bigger bills                                                                      | No, it is paused | See `bigger-bills.md`                                                                               |
+| `legislators` (older)                 | Legislators' pages and sign-up                                                                     | Yes              | Functions and rules deployed together                                                               |
+| `districtProfile`                     | "About This District"                                                                              | No               | `legislators`; the Census script run                                                                |
+| `myOffice`                            | Tools for a legislator's account, with Past bills                                                  | No               | `legislators`; `legislatorBrief` and `askMaple` for two tabs; a decision on what is private         |
+| `committeePages`                      | A page for each committee                                                                          | Yes              | The two new `events` indexes deployed. Its issue links need `issuePages`                            |
+| `guidedSignUp`                        | A tour that ends in an account                                                                     | Yes              | Its issue links need `issuePages`                                                                   |
+| `signInResume`                        | Sign in and return to what you were doing                                                          | Yes              |                                                                                                     |
+| `legislatorAddressLookup`             | Find your legislators by address                                                                   | Yes              |                                                                                                     |
+| `billCosigns`                         | Co-signing testimony on bills                                                                      | No               | `BILL_COSIGNS` on                                                                                   |
+| `followOnTestify`                     | Follow a proposal as you testify                                                                   | No               | `notifications`; `issuePages` to follow more than the bill                                          |
+| `formLetterGroups`                    | A form letter listed once                                                                          | No               | `billPageV2` or `issuePages`                                                                        |
+| `testimonyEmails`                     | MAPLE emails testimony                                                                             | No               | `TESTIMONY_EMAILS` on, and the steps in `testimony-emails.md`. **Off in development too**           |
+| `legislatureWrapped`                  | A recap of the laws a session made                                                                 | Yes              | Its facts checked                                                                                   |
+| `livePagePolish`                      | Small fixes to today's pages                                                                       | Yes              |                                                                                                     |
+| `ISSUE_UPDATES`                       | News of bills and proposals in the emails; a daily job that moves followers along with their bills | Yes              | `issuePages`, for its links to open                                                                 |
+| `BILL_COSIGNS`                        | The server accepts co-signs on bills                                                               | Yes              |                                                                                                     |
+| `BILL_ISSUES`                         | A daily job that stores each bill's issues                                                         | Yes              |                                                                                                     |
+| `TRANSCRIPT_SEGMENTS`                 | Hearing transcripts searchable by meaning                                                          | Yes              | The `transcriptSegments` indexes                                                                    |
+| `TESTIMONY_EMAILS`                    | The server sends testimony                                                                         | No               | The team's review                                                                                   |
+| `PROPOSALS`                           | A daily job that works out which new bills are one proposal                                        | Yes              | A new session with bills                                                                            |
+| `AI_SORTING`                          | AI picks new bills' sub-issues                                                                     | No               | `PROPOSALS` on, and its score on 40 checked proposals seen                                          |
+| `BIGGER_BILLS`                        | News of bigger bills                                                                               | No, it is paused | `ISSUE_UPDATES`, and a match a person confirmed                                                     |
 
 ## What changes on the live site with every switch off
 
@@ -64,6 +84,7 @@ server switches (in capitals) in `functions/.env.<project>`.
 | `firestore.indexes.json`                      | Five new indexes: two for committee pages, three for transcripts                                                                                                                     |
 | Functions: legislator accounts                | `requestLegislatorClaim`, `readLegislatorClaimLink`, `answerLegislatorClaimLink`, and a changed `finishSignupV2`. They confirm who speaks for a legislator                           |
 | Functions: news                               | `updateSubIssueFollowers`, `tellCosignersOfEdits`, and changes to the notification functions and email digest                                                                        |
+| Functions: proposals                          | `updateProposals`, and in `llm/` a new daily `check_same_proposals` and a change to the job that reads each new bill. All do nothing until their switch is on                        |
 | Functions: co-signs                           | Changes to publishing testimony and to its search                                                                                                                                    |
 | Functions: search                             | `updateBillIssues`, `syncTranscriptSegmentToVectorIndex`, and new fields in bill search, so **its index rebuilds**                                                                   |
 | Functions: testimony emails                   | `approveTestimonyEmails` takes what an author approved. `sendTestimonyEmails` sends it, every five minutes. `sendHearingSummaries` sends each committee one summary before a hearing |
@@ -72,8 +93,9 @@ server switches (in capitals) in `functions/.env.<project>`.
 
 ## What no person has checked
 
-- The AI's sorting of more than 5,800 proposals, and the names of the parts of issues.
+- The AI's sorting of more than 5,800 proposals, and the names of the sub-issues.
   `hearing-review-list.csv` is a good place to start.
+- The list that matches committees to issues, and the list of bills about one person.
 - The words that say where a bill stands, beyond the bills looked at while building.
 - The 26 possible matches between proposals and bigger bills. None is confirmed.
 - How hearing notices are read for testimony emails, and the wording of the emails and the summary.

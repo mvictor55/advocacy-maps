@@ -594,8 +594,8 @@ export function ProposalList({
   proposals: Proposal[]
   /** The hearings they were at, in an issue whose pages show the record. */
   record?: RecordHearings | null
-  /** The part whose page the list is on, which its rows then need not name;
-   * none on the issue's. */
+  /** The sub-issue whose page the list is on, which its rows then need not
+   * name; none on the issue's. */
   inPart?: PartId
 }) {
   const { t } = useTranslation("issues")
@@ -832,9 +832,9 @@ export function ProposalList({
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}
               {sorted &&
                 (sorted !== MANY && part && aboutPart !== undefined
-                  ? t("record.showing_part", {
+                  ? t("record.showing_sub_issue", {
                       issue: aboutIssue,
-                      part: partName(
+                      subIssue: partName(
                         sorted,
                         aboutPart,
                         aboutPart ? subIssueOf(aboutPart)?.name : null

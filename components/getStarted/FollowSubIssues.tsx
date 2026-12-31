@@ -56,9 +56,9 @@ const Section = styled.section`
   margin-bottom: 1rem;
 `
 
-/** The parts of an issue the tour offers to follow, the one picked first. Not
- * offered are the few that are no subject, whose bills can only be followed
- * one by one (`apart` in functions/src/shared/subIssues.ts). */
+/** The sub-issues of an issue the tour offers to follow, the one picked first.
+ * Not offered are the few that are no subject, whose bills can only be
+ * followed one by one (`apart` in functions/src/shared/subIssues.ts). */
 async function loadOffers(
   issue: IssueKey,
   court: number,
@@ -72,9 +72,9 @@ async function loadOffers(
 }
 
 /**
- * The parts of the chosen issue, each to follow as one: every bill under it,
- * now and as they move. The part a person picked earlier in the tour comes
- * first. Following is the site's own, the same record a sub-issue's page
+ * The sub-issues of the chosen issue, each to follow as one: every bill under
+ * it, now and as they move. The sub-issue a person picked earlier in the tour
+ * comes first. Following is the site's own, the same record a sub-issue's page
  * makes, so it shows on the Following tab and can be undone there.
  */
 export default function FollowSubIssues({
@@ -84,7 +84,7 @@ export default function FollowSubIssues({
 }: {
   issue: IssueKey
   court: number
-  /** The part picked earlier in the tour, if one was. */
+  /** The sub-issue picked earlier in the tour, if one was. */
   chosen: number | null
 }) {
   const { t } = useTranslation("getStarted")
@@ -129,7 +129,9 @@ export default function FollowSubIssues({
                   </Internal>
                   <span className="facts">
                     {part.billIds.length > 0
-                      ? t("follow.partBills", { count: part.billIds.length })
+                      ? t("follow.subIssueBills", {
+                          count: part.billIds.length
+                        })
                       : t("follow.subIssueFacts")}
                   </span>
                 </span>

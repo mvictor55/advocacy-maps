@@ -1,18 +1,18 @@
 import type { IssueName } from "./subIssues"
 
 /**
- * The parts of the 27 issues, by the names readers see. What each one covers
- * is in subIssueCovers.ts, by the same numbers.
+ * The sub-issues of the 27 issues, by the names readers see. What each one
+ * covers is in subIssueCovers.ts, by the same numbers.
  *
- * The names and descriptions are drafts, written with AI, for MAPLE to
- * review. docs/issue-parts.md lists them for a reader, and docs/issue-bills
- * has the bills under each.
+ * The names and descriptions are drafts, written with AI, for MAPLE to review.
+ * docs/issue-parts.md lists them for a reader, and docs/issue-bills has the
+ * bills under each.
  *
- * The number (`id`) is in the part's address and in its followers' records,
- * so never change one or use one again. A new part takes the next of MAPLE's
- * own (OWN_NUMBERS in subIssues.ts). To close a part, delete its entry here and there: its
- * followers are told, by the name they followed it under. The order here is
- * the order readers see.
+ * The number (`id`) is in the sub-issue's address and in its followers' records, so
+ * never change one or use one again. A new sub-issue takes the next of MAPLE's
+ * own (OWN_NUMBERS in subIssues.ts). To close a sub-issue, delete its entry
+ * here and there: its followers are told, by the name they followed it under.
+ * The order here is the order readers see.
  */
 export type SubIssueEntry = {
   id: number

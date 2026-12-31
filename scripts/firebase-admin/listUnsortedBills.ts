@@ -51,7 +51,7 @@ const sponsorsOf = async (db: Context["db"], court: number, ids: string[]) => {
  * The list for whoever sorts an issue's bills: each bill nobody has sorted,
  * with a place to consider and the reason for it
  * (functions/src/subIssues/suggestPlaces.ts). It only suggests. A person reads
- * the bill and decides, by the rules in docs/issue-parts.md.
+ * the bill and decides, by the rules in docs/sorting-rules.md.
  *
  * It reads, and never writes.
  *
@@ -133,7 +133,7 @@ export const script: Script = async ({ args, db }) => {
       `(${other} of them under "Other"), ${unsorted.length} are not sorted yet`
   )
   if (unsorted.length === 0) return
-  console.log("\nThe parts, with the number to sort by:")
+  console.log("\nThe sub-issues, with the number to sort by:")
   names.forEach((name, id) => console.log(`  ${id} ${name}`))
   console.log("  other, where it fits none of them\n")
   for (const { id, title } of unsorted) {

@@ -33,14 +33,14 @@ const byNumber = (a: BillRecord, b: BillRecord) =>
   a.number.localeCompare(b.number, undefined, { numeric: true })
 
 /**
- * The bills of one part of an issue: those a committee heard together at one
- * hearing, those on one subject whenever they were heard (./parts.ts), or
+ * The bills of one sub-issue: those a committee heard together at
+ * one hearing, those on one subject whenever they were heard (./parts.ts), or
  * every bill the issue's committees heard this session.
  *
- * The bills come from the bill search, by the numbers on the hearings'
- * agendas. For a single hearing the tour also reads the transcript of its
- * video and counts how often each bill was named, which is a measure of what
- * the room talked about that does not depend on anyone having used MAPLE.
+ * The bills come from the bill search, by the numbers on the hearings' agendas.
+ * For a single hearing the tour also reads the transcript of its video and
+ * counts how often each bill was named, which is a measure of what the room
+ * talked about that does not depend on anyone having used MAPLE.
  */
 export default function HearingBills({
   issue,
@@ -160,7 +160,7 @@ export default function HearingBills({
   ) {
     // All of an issue whose committees have held no hearing yet this session
     // is nothing to list, which is not a failure: the search has its bills.
-    // Nor is a part of it with none.
+    // Nor is a sub-issue of it with none.
     const none = !group.error && (hearing === "all" || Boolean(part))
     return (
       <>
@@ -186,7 +186,7 @@ export default function HearingBills({
   const names = single && namesOfHearing(single)
   const list = new Intl.ListFormat(i18n.language, { type: "conjunction" })
   const lead = part
-    ? t("group.leadPart", {
+    ? t("group.leadSubIssue", {
         count: bills.length,
         issue: issue ? t(`issues.${issue}`) : ""
       })

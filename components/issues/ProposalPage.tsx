@@ -959,6 +959,23 @@ export function ProposalPage({
   const nameOfWhy = t(
     bills.length > 1 ? "proposal.nav.why" : "proposal.nav.why_alone"
   )
+  // What a reader can do about it. For one bill that has it still, the button
+  // says it all.
+  const yours =
+    petition && petition.standing !== "before"
+      ? `thread.your_petition.${petition.standing}`
+      : dead
+      ? // The Governor can sign a bill for some days after the end.
+        ["passedBoth", "conference", "toGovernor"].includes(stage)
+        ? "thread.your_over_passed"
+        : "thread.your_over"
+      : standing === "law" || standing === "aside"
+      ? `thread.your_${standing}`
+      : movedOn
+      ? "proposal.your_moved"
+      : bills.length > 1
+      ? "proposal.your_one_of"
+      : null
   // Each term is explained once on the page.
   const seen = new Set<string>()
   // Its sub-issues are all equal, so the trail goes no further than what they
@@ -1010,7 +1027,6 @@ export function ProposalPage({
             {t("thread.eyebrow", { session: sessionYears(court) })}
           </Eyebrow>
           <Title>{name}</Title>
-          {title && <Line>{title}</Line>}
           <Labels labels={labels} />
           {combines > 0 && (
             <Line>
@@ -1047,30 +1063,15 @@ export function ProposalPage({
         </div>
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
-          {t(
-            petition && petition.standing !== "before"
-              ? `thread.your_petition.${petition.standing}`
-              : dead
-              ? // The Governor can sign a bill for some days after the end.
-                ["passedBoth", "conference", "toGovernor"].includes(stage)
-                ? "thread.your_over_passed"
-                : "thread.your_over"
-              : standing === "law" || standing === "aside"
-              ? `thread.your_${standing}`
-              : movedOn
-              ? "proposal.your_moved"
-              : bills.length > 1
-              ? "proposal.your_one_of"
-              : "proposal.your",
-            {
+          {yours &&
+            t(yours, {
               bill: carried,
               year: petition?.year,
               session: sessionYears(court),
               ended: lastDayOf(court)
                 ?.setLocale(i18n.language)
                 .toLocaleString(DateTime.DATE_FULL)
-            }
-          )}
+            })}
           {standing !== "law" && !dead && !petitionOver && (
             <div>
               <Primary href={testifyHref(carrier)}>
@@ -1130,6 +1131,7 @@ export function ProposalPage({
         parts={parts}
         billId={id}
         name={name}
+        title={title}
         record={record}
         labels={labels}
       />
@@ -1402,8 +1404,8 @@ export function ProposalPage({
               aria-labelledby={`others-${part.id}`}
             >
               <SectionTitle id={`others-${part.id}`}>
-                {t("thread.others.in_part", {
-                  part: partName(part.issue, part.id, part.name)
+                {t("thread.others.in_sub_issue", {
+                  subIssue: partName(part.issue, part.id, part.name)
                 })}
               </SectionTitle>
               {proposals.length > 0 && (
@@ -1422,7 +1424,7 @@ export function ProposalPage({
               )}
               <Line>
                 <DottedInternal href={partHref(court, part.issue, part.id)}>
-                  {t("proposal.all_in_part")}
+                  {t("proposal.all_in_sub_issue")}
                 </DottedInternal>
               </Line>
             </Section>

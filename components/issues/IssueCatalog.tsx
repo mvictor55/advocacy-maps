@@ -724,7 +724,7 @@ export function IssueCatalog({
         </Line>
         <Fold>
           <summary>
-            {t("catalog.all_parts", { count: catalog.partCount })}
+            {t("catalog.all_sub_issues", { count: catalog.partCount })}
           </summary>
           {issues.map(issue => (
             <Fold key={issue.key}>
@@ -732,7 +732,7 @@ export function IssueCatalog({
                 {t(`catalog.issues.${issue.key}`)}
                 <span>
                   {bySubIssues(issue)
-                    ? t("catalog.parts", {
+                    ? t("catalog.sub_issues", {
                         count: subIssuesOf(issue.key).length
                       })
                     : t("catalog.hearings", { count: issue.hearings.length })}
@@ -764,7 +764,7 @@ export function IssueCatalog({
         <About>
           <summary>{t("catalog.about.summary")}</summary>
           <p>{t("catalog.about.issues")}</p>
-          <p>{t("catalog.about.parts")}</p>
+          <p>{t("catalog.about.sub_issues")}</p>
           {!issues.every(bySubIssues) && <p>{t("catalog.about.hearings")}</p>}
           <p>{t("catalog.about.proposals")}</p>
           <p>{t("catalog.about.limits")}</p>
@@ -783,7 +783,7 @@ const Head = styled(Header)`
 const UNSORTED_SHOWN = 5
 
 /** Under the full list, the proposals nobody has sorted yet, so that what a
- * reader may have looked for in a part is in plain view. */
+ * reader may have looked for in a sub-issue is in plain view. */
 function Unsorted({
   court,
   issueKey,
@@ -847,9 +847,9 @@ const Named = styled.div`
 
 /**
  * An issue's page: everything proposed under it this session, as one list to
- * search and filter, with its parts over it to narrow the list by, and under
- * it the testimony on MAPLE across all of it. The parts are its sub-issues or,
- * where it goes by its hearings, those, beside the list. A part's own page
+ * search and filter, with its sub-issues over it to narrow the list by (or,
+ * where it goes by its hearings, those, beside the list), and under it the
+ * testimony on MAPLE across all of it. The page of a sub-issue or a hearing
  * (SubIssuePage.tsx, HearingThreads.tsx) is the same page, narrowed.
  */
 export function IssueOutline({

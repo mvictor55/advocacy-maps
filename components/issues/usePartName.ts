@@ -12,7 +12,7 @@ import type { PartId } from "./address"
 export const inSentence = (name: string) =>
   name.charAt(0).toLowerCase() + name.slice(1)
 
-/** The name of a part of an issue: its own or, for the bills that fit no
+/** The name of a sub-issue: its own or, for the bills that fit no
  * sub-issue, those that cover many subjects and those not sorted yet, the
  * site's words. */
 export const usePartName = () => {

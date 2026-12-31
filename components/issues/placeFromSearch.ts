@@ -22,10 +22,9 @@ async function readTitles(court: number, ids: string[]) {
 }
 
 /**
- * Which part of an issue each of some bills is under, in an issue that goes by
- * sub-issues (functions/src/shared/subIssues.ts). For what runs in a reader's
- * browser, the tour and a legislator's page: it reads the search index, where
- * the issue pages read the bills themselves.
+ * Which of an issue's sub-issues each of some bills is under (functions/src/shared/subIssues.ts). For what runs in a
+ * reader's browser, the tour and a legislator's page: it reads the search
+ * index, where the issue pages read the bills themselves.
  */
 export async function placeFromSearch(
   court: number,

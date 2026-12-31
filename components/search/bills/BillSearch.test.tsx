@@ -232,7 +232,7 @@ beforeEach(() => {
 })
 
 describe("the bill search with the filter by issue on", () => {
-  it("filters by a topic, by an issue and by a part of it", async () => {
+  it("filters by a topic, by an issue and by a sub-issue of it", async () => {
     await visit()
     expect(heading("Issues")).toBeInTheDocument()
     expect(heading("Topics")).not.toBeInTheDocument()
@@ -250,7 +250,7 @@ describe("the bill search with the filter by issue on", () => {
     expect(box(/^Zoning and building more homes/)).toBeInTheDocument()
     await userEvent.click(box(/^Rent, landlords and tenants/))
     await waitFor(() => expect(found()).toEqual(["H1"]))
-    expect(tags()).toContain("Part: Rent, landlords and tenants")
+    expect(tags()).toContain("Sub-issue: Rent, landlords and tenants")
     expect(chosen()).toEqual(["housing/housing/5474"])
     // What is over it shows that something in it is chosen.
     expect(box(/^Housing 3/)).toBePartiallyChecked()
@@ -274,8 +274,8 @@ describe("the bill search with the filter by issue on", () => {
     await waitFor(() =>
       expect(tags()).toEqual([
         "Issue: Taxes",
-        "Part: Zoning and building more homes",
-        "Session: 2025–2026"
+        "Session: 2025–2026",
+        "Sub-issue: Zoning and building more homes"
       ])
     )
     await userEvent.click(screen.getByRole("button", { name: "Remove Taxes" }))

@@ -62,7 +62,7 @@ export const billIdFrom = (value: unknown) =>
     ? value.toUpperCase()
     : null
 
-/** The part of an issue named in the address: a hearing, by the
+/** The sub-issue named in the address: a hearing, by the
  * Legislature's number for it, or "all" for every bill heard on the issue. */
 export const hearingFrom = (value: unknown): number | "all" | null =>
   value === "all"
@@ -509,7 +509,7 @@ export type GuidedSignUpViewProps = {
    * in its address. */
   step: Step
   topic: TopicKey | null
-  /** The issue chosen and the part of it: a hearing, by its number, or
+  /** The issue chosen and the sub-issue of it: a hearing, by its number, or
    * "all" of the issue's. Both are kept in the address too. */
   issue?: IssueKey | null
   hearing?: number | "all" | null
@@ -525,11 +525,11 @@ export type GuidedSignUpViewProps = {
     hearing?: number | "all" | null
     bill?: string | null
   }) => void
-  /** The issues and their parts to choose from. */
+  /** The issues and their sub-issues to choose from. */
   issuePicker?: ReactNode
-  /** The bills of the chosen part of an issue, shown while no bill is. */
+  /** The bills of the chosen sub-issue, shown while no bill is. */
   hearingBills?: ReactNode
-  /** The bill search, shown while neither a part nor a bill is chosen. */
+  /** The bill search, shown while neither a sub-issue nor a bill is chosen. */
   billPicker: ReactNode
   /** What was said about the chosen bill at its committee hearing. */
   hearingVoices?: ReactNode
@@ -578,17 +578,17 @@ export type GuidedSignUpViewProps = {
 
 /**
  * The guided sign-up, a step at a time. It starts from what a person cares
- * about, not from the process: an issue, and the part of it they mean, which
- * is a group of bills a committee heard together; a bill from the group,
+ * about, not from the process: an issue, and the sub-issue of it they mean,
+ * which is a group of bills a committee heard together; a bill from the group,
  * with where it stands, what was said about it at the hearing and who is
  * weighing in on MAPLE; how a bill is decided and what a person can do along
- * the way; their own testimony on the bill; then the account, their
- * legislators and where those stand on the bill, and what to follow. Its
- * stages of the process come from the Learn page's text (learn.json), the
- * topics its issues are listed under from the homepage's, and its privacy
- * lines from the sign-up's (auth.json), so there is one copy of each.
- * Creating the account opens the site's own sign-up, and the testimony is
- * added on the bill's own page; this view only leads to them.
+ * the way; their own testimony on the bill; then the account, their legislators
+ * and where those stand on the bill, and what to follow. Its stages of the
+ * process come from the Learn page's text (learn.json), the topics its issues
+ * are listed under from the homepage's, and its privacy lines from the
+ * sign-up's (auth.json), so there is one copy of each. Creating the account
+ * opens the site's own sign-up, and the testimony is added on the bill's own
+ * page; this view only leads to them.
  */
 export function GuidedSignUpView({
   step,
@@ -648,7 +648,7 @@ export function GuidedSignUpView({
   const index = steps.indexOf(step)
   const numbered = numberedSteps.indexOf(step)
   const go = (to: Step) => onChange({ step: to })
-  // Continue from the issues with one chosen and none of its parts is the
+  // Continue from the issues with one chosen and none of its sub-issues is the
   // same as choosing all of them ("Everything heard on Housing"): the bills
   // that follow are that issue's, not the whole state's.
   const wholeIssue = step === "topic" && issue !== null && !hearing
@@ -1008,7 +1008,7 @@ export function GuidedSignUpView({
                   ? t("bill.headingIssue", { issue: issueName })
                   : t("bill.heading")
               )}
-              {/* A part of an issue introduces its own bills. */}
+              {/* A sub-issue introduces its own bills. */}
               {(onBill || !hearing) && (
                 <p className="lead-text">
                   {onBill
@@ -1169,7 +1169,7 @@ export function GuidedSignUpView({
                     </p>
                   )}
                   {legislatorBills}
-                  {/* The person's own choice, the part of an issue or the
+                  {/* The person's own choice, the sub-issue or the
                       search, with a heading of its own when lists about
                       them come first. */}
                   {legislatorBills && !hearing && (
@@ -1814,8 +1814,8 @@ export function GuidedSignUp() {
   // address or anywhere else: a reload forgets it. Only the two legislators
   // are ever saved, to the profile, once there is an account.
   const [home, setHome] = useState<LegislatorLookupResult | null>(null)
-  // Whether the person has been to that step: a part of an issue leads there
-  // first, and straight to its bills after.
+  // Whether the person has been to that step: a sub-issue leads
+  // there first, and straight to its bills after.
   const [homeVisited, setHomeVisited] = useState(false)
   useEffect(() => {
     if (step === "home") setHomeVisited(true)
@@ -1826,7 +1826,7 @@ export function GuidedSignUp() {
   // The code of the next two steps is asked for while the person is still on
   // this one, so a step does not open empty while its own code arrives. Two,
   // since the step that asks where a person lives is often passed straight
-  // through, and a part of an issue can lead past it.
+  // through, and a sub-issue can lead past it.
   useEffect(() => {
     const steps = stepsOf(legislatorAddressLookup)
     const at = steps.indexOf(step)
@@ -1909,15 +1909,15 @@ export function GuidedSignUp() {
       : []
   })
 
-  // The step, the topic, the issue and its part, and the bill are kept in the
-  // address. A new step is a new entry in the browser's history, so Back and
-  // Forward move a step at a time rather than out of the tour; a reload stays
-  // where it is; and the link in the verification email, which leads back to
-  // the address it was sent from, returns to the account step. A facilitator
+  // The step, the topic, the issue and its sub-issue, and the bill are kept in
+  // the address. A new step is a new entry in the browser's history, so Back
+  // and Forward move a step at a time rather than out of the tour; a reload
+  // stays where it is; and the link in the verification email, which leads back
+  // to the address it was sent from, returns to the account step. A facilitator
   // can share a link that names the session's issue, hearing and bill
-  // (?issue=housing&hearing=5367&bill=H1234). Whatever else the address
-  // carries (such as ?guidedSignUp=enabled, or the profiles to suggest
-  // following, ?follow=…) is kept.
+  // (?issue=housing&hearing=5367&bill=H1234). Whatever else the address carries
+  // (such as ?guidedSignUp=enabled, or the profiles to suggest following,
+  // ?follow=…) is kept.
   const change: GuidedSignUpViewProps["onChange"] = to => {
     const toStep = to.step ?? step
     const toTopic = to.topic === undefined ? topic : to.topic
@@ -1954,7 +1954,7 @@ export function GuidedSignUp() {
         <IssuePicker
           topic={topic}
           issue={issue}
-          // Another issue, or another part of one, is a fresh start on its
+          // Another issue, or another sub-issue of one, is a fresh start on its
           // bills.
           onIssue={key => change({ issue: key, hearing: null, bill: null })}
           onHearing={id =>

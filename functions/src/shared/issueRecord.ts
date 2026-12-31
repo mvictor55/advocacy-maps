@@ -84,15 +84,15 @@ export const chosenIn = (
     .filter(([, bills]) => numbers.some(id => bills.includes(id)))
     .map(([issue]) => issue)
 
-/** Whether an issue's page opens another's proposals to that issue's parts:
- * Taxes does Housing's, having many. */
+/** Whether an issue's page opens another's proposals to that issue's
+ * sub-issues: Taxes does Housing's, having many. */
 export const opensTo = (issue: string, about: string) =>
   issue === "taxes" && about === "housing"
 
 /** One place a proposal is found on MAPLE, and what puts it there. */
 export type IssuePlaceOf = {
   issue: IssueKey
-  /** Its part of the issue, for a place MAPLE sorted it into: null where
+  /** Its sub-issue, for a place MAPLE sorted it into: null where
    * nobody has sorted it yet. Absent for a place by the record. */
   part?: number | null
   /** Whether a person has checked that place. */

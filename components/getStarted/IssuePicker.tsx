@@ -83,7 +83,7 @@ const Parts = styled.div`
   }
 `
 
-/** One part of an issue, as a button that chooses its bills. */
+/** One sub-issue, as a button that chooses its bills. */
 export function PartChoice({
   part,
   onChoose
@@ -103,12 +103,12 @@ export function PartChoice({
 }
 
 /**
- * The first choice in the guided sign-up: an issue, then a part of it.
+ * The first choice in the guided sign-up: an issue, then a sub-issue of it.
  *
  * The issues are the subjects the Legislature's committees work on, listed
- * under the homepage's topics (./issues.ts). An issue's parts are the subjects
- * its bills are sorted into, whenever they were heard (./parts.ts), and the
- * one chosen here is where the tour looks next.
+ * under the homepage's topics (./issues.ts). An issue's sub-issues are the
+ * subjects its bills are sorted into, whenever they were heard (./parts.ts),
+ * and the one chosen here is where the tour looks next.
  */
 export default function IssuePicker({
   topic,
@@ -122,8 +122,8 @@ export default function IssuePicker({
   topic: TopicKey | null
   issue: IssueKey | null
   onIssue: (issue: IssueKey | null) => void
-  /** Called with the number of a part, or "all" for every bill on the issue
-   * that a committee has heard. */
+  /** Called with the number of a sub-issue, or "all" for every bill on the
+   * issue that a committee has heard. */
   onHearing: (hearing: number | "all") => void
   /** Leaves for the bill search. */
   onSearch: () => void
@@ -202,7 +202,7 @@ export default function IssuePicker({
         <>
           {committees.length > 0 && (
             <p>
-              {t("issue.leadParts", {
+              {t("issue.leadSubIssues", {
                 count: committees.length,
                 committees: new Intl.ListFormat(i18n.language, {
                   type: "conjunction"

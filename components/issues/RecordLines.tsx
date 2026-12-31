@@ -125,7 +125,7 @@ export function SubIssuesLine({
   court: number
   issueKey: string
   proposal: Proposal
-  /** The part whose page the list is on; none on the issue's. */
+  /** The sub-issue whose page the list is on; none on the issue's. */
   part?: PartId
 }) {
   const { t } = useTranslation("issues")

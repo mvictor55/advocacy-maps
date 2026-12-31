@@ -75,7 +75,7 @@ export const FeatureFlags = z.object({
    * (components/auth/signInResume.ts). Off, the log-in page is as before. */
   signInResume: z.boolean().default(false),
   /** A proposed plainer label for the button that opens an issue's menu of
-   * hearings on a phone: "Parts of this issue" for "Narrow by hearing".
+   * hearings on a phone: "Hearings on this issue" for "Narrow by hearing".
    * Needs issuePages. */
   plainHearingMenuLabel: z.boolean().default(false),
   /** The Community Health page opens with what communities say they need,
@@ -87,9 +87,9 @@ export const FeatureFlags = z.object({
    * text, the hearing page's title and bill numbers, and a page-not-found
    * page with ways on. Off there until they are released. */
   livePagePolish: z.boolean().default(false),
-  /** Filter the bill search by topic, issue and part of an issue, in place of
-   * the older topic tags, for the sessions whose bills have been placed among
-   * the issues. The search index has to hold their places first
+  /** Filter the bill search by topic, issue and sub-issue, in place
+   * of the older topic tags, for the sessions whose bills have been placed
+   * among the issues. The search index has to hold their places first
    * (docs/issue-pages.md, "The issue filter in bill search"); until it does
    * the search keeps the Topics filter, on or off. */
   issueFilter: z.boolean().default(false),

@@ -1,7 +1,7 @@
 /**
- * What each part of an issue covers, by its number in subIssueList.ts: what a
- * bill is sorted by, and what readers see under the part's name on its page. A
- * change here can mean that some bills belong elsewhere.
+ * What each sub-issue covers, by its number in subIssueList.ts:
+ * what a bill is sorted by, and what readers see under the sub-issue's name on its
+ * page. A change here can mean that some bills belong elsewhere.
  *
  * Drafted with AI, for MAPLE to review. It is a file of its own because the
  * names go to every page of the site and these to a few (coversOf in
@@ -260,7 +260,7 @@ const COVERS: Readonly<Record<number, string>> = {
     "The state flag, official symbols such as a state fish or song, and memorials, portraits and names at the State House.",
   5469: "Resolutions that ask Congress or the president to act, votes on amending the U.S. Constitution, and calls for a constitutional convention.",
   // local-government
-  5291: "How zoning works for buildings and land of every kind: variances, special permits, subdivisions, votes to change zoning, the exemption for schools and nonprofits (the Dover Amendment), planning boards, plans for large institutions and developers' fees to a town.",
+  5291: "How zoning works for buildings and land of every kind: variances, special permits, subdivisions, votes to change zoning, the exemption for schools and nonprofits (the Dover Amendment), where group homes open and notice to neighbors, planning boards, plans for large institutions and developers' fees to a town.",
   1000050:
     "Selling, leasing, swapping or changing the use of land and buildings that a city, town, county or local district owns, including conservation land, parks, old schools and easements.",
   5238: "How cities and towns pay their bills: state aid, costs the state puts on them without paying (unfunded mandates), bonds, reserve and special funds, fees for public improvements, unpaid charges, and help paying for town buildings.",

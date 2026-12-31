@@ -152,9 +152,9 @@ describe("IssuePicker", () => {
       also: []
     })
     const { onHearing } = picker({ issue: "housing" })
-    expect(await screen.findByText(/^issue\.leadParts/)).toBeInTheDocument()
+    expect(await screen.findByText(/^issue\.leadSubIssues/)).toBeInTheDocument()
     // In the issue's own order, without the hearings or the bills that fit
-    // no part, and none with nothing to choose from.
+    // no sub-issue, and none with nothing to choose from.
     expect(
       screen
         .getAllByRole("button")

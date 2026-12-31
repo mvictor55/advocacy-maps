@@ -2,13 +2,13 @@ import { OTHER_PART } from "../shared"
 
 /**
  * Where a bill nobody has sorted might go, for the person who sorts it
- * (scripts/firebase-admin/listUnsortedBills.ts). Nothing on the site uses
- * this, and nothing is placed by it: words in a title are a hint and no more,
- * and a guess would be sent to a part's followers.
+ * (scripts/firebase-admin/listUnsortedBills.ts). Nothing on the site uses this,
+ * and nothing is placed by it: words in a title are a hint and no more, and a
+ * guess would be sent to a sub-issue's followers.
  *
- * There are two hints: a bill of last session's by the same sponsor whose
- * title shares its less common words, and a hearing where most of the bills
- * already sorted are in one part. "Other" is never suggested. It is for a bill
+ * There are two hints: a bill of last session's by the same sponsor whose title
+ * shares its less common words, and a hearing where most of the bills already
+ * sorted are in one sub-issue. "Other" is never suggested. It is for a bill
  * somebody has read.
  */
 
@@ -45,9 +45,9 @@ export function suggestPlaces(
     placed,
     hearings
   }: {
-    /** Last session's bills, each with its part. */
+    /** Last session's bills, each with its sub-issue. */
     last: LastBill[]
-    /** This session's bills that have a part. */
+    /** This session's bills that have a sub-issue. */
     placed: Map<string, number>
     /** This session's hearings, with the bills on their agendas. */
     hearings: { eventId: number; bills: { id: string }[] }[]

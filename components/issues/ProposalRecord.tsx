@@ -108,6 +108,7 @@ export function ProposalRecord({
   parts,
   billId,
   name,
+  title,
   record,
   labels
 }: {
@@ -118,6 +119,8 @@ export function ProposalRecord({
   billId: string
   /** What the proposal is called, for a report of a wrong place. */
   name: string
+  /** Its title in the Legislature's words, where MAPLE has it. */
+  title?: string | null
   record: ProposalRecordRead
   labels: Label[]
 }) {
@@ -154,6 +157,12 @@ export function ProposalRecord({
         <CardTitle id="record-title">{t("record.box.title")}</CardTitle>
         <Note>{t("record.box.lead")}</Note>
         <dl>
+          {title && (
+            <>
+              <dt>{t("record.box.official_title")}</dt>
+              <dd>{title}</dd>
+            </>
+          )}
           <dt>{t("record.box.committee")}</dt>
           {hearings.map(hearing => (
             <dd key={hearing.id}>
@@ -210,9 +219,9 @@ export function ProposalRecord({
             ) : (
               <li key={`${part.issue} ${part.id}`}>
                 <DottedInternal href={partHref(court, place.issue, part.id)}>
-                  {t("record.places.part", {
+                  {t("record.places.sub_issue", {
                     issue: issueName,
-                    part: partName(place.issue, part.id, part.name)
+                    subIssue: partName(place.issue, part.id, part.name)
                   })}
                 </DottedInternal>
                 {part.id !== null && (
@@ -225,7 +234,8 @@ export function ProposalRecord({
         </Places>
         <LabelsExplained labels={labels} />
         <Note>
-          {places.length > 0 && `${t("record.places.how")} `}
+          {places.some(place => place.committeeCode) &&
+            `${t("record.places.how")} `}
           <a href={report}>{t("record.places.report")}</a>
         </Note>
       </Box>

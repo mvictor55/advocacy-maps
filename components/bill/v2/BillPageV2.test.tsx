@@ -1334,10 +1334,9 @@ describe("BillPageV2", () => {
       expect(screen.getByTestId("part-of-thread")).toBeInTheDocument()
       expect(tag()).not.toBeInTheDocument()
       expect(screen.queryByText("text.topics")).not.toBeInTheDocument()
-      // The summary stays, and its source names the summary alone.
+      // The summary stays, under its own word that AI wrote it.
       expect(screen.getByText("What the bill would do.")).toBeInTheDocument()
-      expect(screen.getByText("source.aiSummary")).toBeInTheDocument()
-      expect(screen.queryByText("source.ai")).not.toBeInTheDocument()
+      expect(screen.queryByText(/^source\.ai/)).not.toBeInTheDocument()
       first.unmount()
 
       // The Summary and text tab leaves them out too.
@@ -1355,7 +1354,6 @@ describe("BillPageV2", () => {
       }
       renderPage(tagged(newDraft))
       expect(tag()).not.toBeInTheDocument()
-      expect(screen.getByText("source.aiSummary")).toBeInTheDocument()
     })
 
     it("stay on a bill with no issue, once its proposal has been looked for", () => {

@@ -231,11 +231,11 @@ function BillOrganizations({
 }
 
 /**
- * What the tour offers to follow once a person has an account: the chosen
- * bill, the parts of the chosen issue (where issue pages are on), the people
- * or organizations a facilitator's link suggests, and the organizations that
- * testified on the bill. Following is the site's own,
- * through the same buttons as a bill's page and a profile.
+ * What the tour offers to follow once a person has an account: the chosen bill,
+ * the sub-issues of the chosen issue (where issue pages are on), the people or
+ * organizations a facilitator's link suggests, and the organizations that
+ * testified on the bill. Following is the site's own, through the same buttons
+ * as a bill's page and a profile.
  */
 export default function FollowPicker({
   bill,
@@ -244,7 +244,7 @@ export default function FollowPicker({
 }: {
   bill: FollowBill | null
   suggested: string[]
-  /** The issue chosen in the tour, whose parts are offered to follow, and
+  /** The issue chosen in the tour, whose sub-issues are offered to follow, and
    * the hearing picked under it, if one was. Left out where issue pages
    * are off or no issue was chosen. */
   subIssues?: { issue: IssueKey; court: number; chosen: number | null }

@@ -988,12 +988,12 @@ describe("the rest of the record", () => {
         ]
       })
     )
-    const others = region(/^thread\.others\.in_part/)
+    const others = region(/^thread\.others\.in_sub_issue/)
     expect(
       others.getByRole("link", { name: "Hospital pricing" })
     ).toHaveAttribute("href", "/issues/194/proposals/H1370")
     expect(
-      others.getByRole("link", { name: "proposal.all_in_part" })
+      others.getByRole("link", { name: "proposal.all_in_sub_issue" })
     ).toHaveAttribute("href", "/issues/194/housing/5474")
   })
 })

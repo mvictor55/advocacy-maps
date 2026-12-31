@@ -10,6 +10,7 @@ import {
 import { readLists } from "../../functions/src/shared/sortedBills/lists"
 import { issueNamesFile } from "../../scripts/name-issues"
 import { subIssueGuide } from "../../scripts/sub-issue-guide"
+import { SUB_ISSUES_PAGE, subIssuesPage } from "../../scripts/sub-issue-tables"
 import { getHearing, query } from "../getStarted/hearings"
 import { movedWithIssue } from "./address"
 import { loadIssueOutline, loadSubIssuePage, partMoved } from "./catalog"
@@ -35,7 +36,7 @@ jest.mock("./histories", () => ({
 }))
 
 const [own, other] = subIssuesOf("insurance")
-/** Titles of last session's under a part, one for each proposal. */
+/** Titles of last session's under a sub-issue, one for each proposal. */
 const titleUnder = (part: number) =>
   readLists(194).find(b => b.place?.part === part)!.title
 
@@ -256,7 +257,7 @@ describe("an issue's bills, sorted one by one", () => {
       H56: [{ issue: "taxes", part: MANY_SUBJECTS }]
     })
     expect(page.subIssues!.unsorted).toBe(1)
-    // No part holds such bills; they have a page of their own.
+    // No sub-issue holds such bills; they have a page of their own.
     expect(await partMoved(194, "taxes", MANY_SUBJECTS)).toBe(
       "/issues/194/budget-and-bonds"
     )
@@ -388,4 +389,9 @@ it("has given AI the rules in docs/sorting-rules.md and every sub-issue", () => 
   expect(
     readFileSync(join(__dirname, "../../llm/sub_issue_guide.md"), "utf8")
   ).toBe(subIssueGuide())
+})
+
+it("lists every sub-issue, with its proposals, in docs/issue-parts.md", async () => {
+  // `yarn index-sorted-bills` writes it again.
+  expect(readFileSync(SUB_ISSUES_PAGE, "utf8")).toBe(await subIssuesPage())
 })

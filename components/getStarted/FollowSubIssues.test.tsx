@@ -93,7 +93,9 @@ describe("FollowSubIssues", () => {
       ...names.filter(n => n !== "Zoning and building more homes"),
       expect.stringContaining("follow.subIssuesAll")
     ])
-    expect(screen.getByText('follow.partBills {"count":1}')).toBeInTheDocument()
+    expect(
+      screen.getByText('follow.subIssueBills {"count":1}')
+    ).toBeInTheDocument()
 
     // Following it follows every number sorted there, at once.
     const button = followButton.mock.calls

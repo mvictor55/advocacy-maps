@@ -7,10 +7,10 @@ import { listParts, SubIssueMenuRead } from "./subIssues"
 import { usePartName } from "./usePartName"
 
 /**
- * The parts of an issue, beside the proposals of one of them: the way to the
- * others and back to the whole issue. On a phone it is folded over the list,
- * since the reader has picked a part by then. The issue's own page has them
- * open (IssueParts.tsx).
+ * An issue's sub-issues, beside the proposals of one of them: the way to
+ * the others and back to the whole issue. On a phone it is folded over the
+ * list, since the reader has picked a sub-issue by then. The issue's own page
+ * has them open (IssueParts.tsx).
  */
 export function SubIssueMenu({
   court,
@@ -21,7 +21,7 @@ export function SubIssueMenu({
   court: number
   issueKey: string
   menu: SubIssueMenuRead
-  /** The part whose page this is. */
+  /** The sub-issue whose page this is. */
   current: PartId
 }) {
   const { t } = useTranslation("issues")

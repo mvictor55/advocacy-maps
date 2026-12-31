@@ -3,8 +3,9 @@
 For anyone who picks a proposal's sub-issues, or asks why one has those it has.
 AI gets the sections between the two lines below, with the list of sub-issues, in
 one file: `llm/sub_issue_guide.md`. `yarn index-sorted-bills` writes it from this
-page. MAPLE's own AI tool reads that file, and so did the AI that sorted the
-2025–2026 session.
+page. MAPLE's own AI tool reads that file. The 2025–2026 session was sorted by an
+earlier version of these rules, which gave each proposal one sub-issue. It is to be
+sorted again by these.
 
 AI drafted these rules while it sorted the 2025–2026 session, and one person at
 MAPLE has decided the ones under "How to pick". Nobody has checked the long list

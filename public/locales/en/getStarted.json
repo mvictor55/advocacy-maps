@@ -97,8 +97,8 @@
     "search": "Search every bill instead",
     "choose_one": "See this bill",
     "choose_other": "See these bills",
-    "leadParts_one": "Most bills on this go to the {{committees}}. MAPLE has sorted them by subject, with some that other committees heard. Pick a subject to see its bills.",
-    "leadParts_other": "Most bills on this go to the {{committees}}. MAPLE has sorted them by subject, with some that other committees heard. Pick a subject to see its bills.",
+    "leadSubIssues_one": "Most bills on this go to the {{committees}}. MAPLE has sorted them by subject, with some that other committees heard. Pick a subject to see its bills.",
+    "leadSubIssues_other": "Most bills on this go to the {{committees}}. MAPLE has sorted them by subject, with some that other committees heard. Pick a subject to see its bills.",
     "chooseCount_one": "See this bill",
     "chooseCount_other": "See these {{count}} bills"
   },
@@ -235,8 +235,8 @@
     "more_other": "Show more ({{count}} bills not shown)",
     "note": "Summaries are written by AI and may not be accurate.",
     "change": "Pick a different group of bills",
-    "leadPart_one": "This is the {{count}} bill on this part of {{issue}} this session.",
-    "leadPart_other": "These are the {{count}} bills on this part of {{issue}} this session, whenever they were heard."
+    "leadSubIssue_one": "This is the {{count}} bill on this sub-issue of {{issue}} this session.",
+    "leadSubIssue_other": "These are the {{count}} bills on this sub-issue of {{issue}} this session, whenever they were heard."
   },
   "hearing": {
     "heading": "What Was Said at Its Hearing",
@@ -335,11 +335,11 @@
     "lead": "You don't have to keep checking. Follow a bill, and MAPLE tells you when it moves. Follow an organization or a person, and MAPLE tells you when they publish testimony.",
     "billHeading": "Your Bill",
     "billFacts": "Updates when it moves",
-    "subIssues": "Parts of {{issue}} You Can Follow",
+    "subIssues": "Sub-issues of {{issue}} You Can Follow",
     "subIssueFacts": "No bills yet. Follow this to hear when there are.",
     "subIssuesNote": "Following one of these follows every bill under it, so you don't have to pick them one by one.",
     "subIssuesAll": "See everything under {{issue}}",
-    "subIssuesFailed": "MAPLE could not load the parts of this issue. You can follow them later from the Issues page.",
+    "subIssuesFailed": "MAPLE could not load the sub-issues of this issue. You can follow them later from the Issues page.",
     "suggested": "Suggested for This Session",
     "suggestedMissing": "MAPLE could not load the organizations this link suggests. You can follow them later from their profile pages.",
     "organizations": "Organizations That Testified on {{bill}}",
@@ -351,8 +351,8 @@
     "where": "Updates appear on your Newsfeed and in an email, weekly unless you change it in your profile settings.",
     "anyTime": "Following is optional. You can follow or unfollow any bill from its page, and any person or organization from their profile, at any time.",
     "needAccount": "Create an account or sign in to follow bills and organizations.",
-    "partBills_one": "{{count}} bill now. Updates when it moves, or a new one is added.",
-    "partBills_other": "{{count}} bills now. Updates when any of them moves, or a new one is added."
+    "subIssueBills_one": "{{count}} bill now. Updates when it moves, or a new one is added.",
+    "subIssueBills_other": "{{count}} bills now. Updates when any of them moves, or a new one is added."
   },
   "done": {
     "heading": "You're Set Up",

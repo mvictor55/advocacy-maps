@@ -106,8 +106,7 @@ export type Correction = Pick<
   "bill" | "line" | "names" | "means" | "why"
 >
 
-/** One of its sub-issues, or the part of its committee's issue for those that
- * have none. */
+/** One of its sub-issues, or its committee's issue for those that have none. */
 export type ProposalPart = {
   issue: IssueKey
   /** No name for the bills that fit no sub-issue and those not sorted yet,

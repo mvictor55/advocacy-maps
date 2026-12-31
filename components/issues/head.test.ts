@@ -60,13 +60,13 @@ describe("what a shared link to an issue page shows", () => {
     })
   })
 
-  it("names a sub-issue and the issue it is part of", () => {
+  it("names a sub-issue and its issue", () => {
     expect(
       subIssueHead({ court: 194, name: "Pond keeping", issue: "Housing" }, t)
     ).toEqual({
       title: "Pond keeping",
       description:
-        "Pond keeping, part of Housing in the 2025–2026 session. See its proposals and where each stands.",
+        "Pond keeping, a sub-issue of Housing, in the 2025–2026 session. See its proposals and where each stands.",
       image: LOGO
     })
   })

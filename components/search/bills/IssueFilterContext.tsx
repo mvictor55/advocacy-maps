@@ -193,7 +193,7 @@ type Item = ReturnType<typeof useCurrentRefinements>["items"][number]
 type Transform = NonNullable<UseCurrentRefinementsProps["transformItems"]>
 
 /** The chosen values in the row of current filters, a group for each level in
- * plain words: "Issue: Housing", "Part: Zoning and Chapter 40B". */
+ * plain words: "Issue: Housing", "Sub-issue: Zoning and building more homes". */
 export const issueTags =
   (t: TFunction, nameOf: ReturnType<typeof useIssueNames>) =>
   (items: Item[]): Item[] =>

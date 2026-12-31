@@ -2,10 +2,9 @@
 
 A proposal can be shown in a second issue as "Also in", with a link.
 
-**Groups 1 and 2 need no decision any more.** Where the Legislature sent a proposal
-to another issue's committee and that committee heard it, the proposal is on that
-issue's page already, and "Also in" now says so by itself, as from the official
-record. That is so in every issue, whatever is suggested below.
+**Groups 1 and 2 need no decision any more.** A proposal is on the page of its
+committee's issue and of each of its sub-issues' issues, and "Also in" says so by
+itself. That is so in every issue, whatever is suggested below.
 
 **Groups 3 to 5 are decided.** In December 2026 Matt said yes to the 44 suggested
 there, and to H.2569 in Children, families and disability services. Of those 45:
@@ -15,6 +14,8 @@ there, and to H.2569 in Children, families and disability services. Of those 45:
   in Taxes.
 - **38 are MAPLE's choice**, and say so, on both issues' pages and on the
   proposal's own.
+  In round 10, two were taken off the list, S.1733 in Housing and H.2569 in Children,
+  families and disability services. They are one proposal now, with a sub-issue in each.
 
 The ones marked "No" are not shown anywhere as second places.
 
@@ -41,8 +42,9 @@ covering many subjects are too.
 **To add or take away one**: change the list `CHOSEN` in
 `functions/src/shared/issueRecord.ts`, with every bill number the proposal has. If a
 committee of that issue hears the proposal later, its page says so instead, with no
-change to the list. A proposal never has more than three places. Whoever follows the
-second issue isn't told of its updates, so nobody hears of one twice.
+change to the list. The same goes for one that gets a sub-issue of that issue: its
+listing here can then be deleted. Nobody can follow a listing, only a sub-issue, so
+nobody hears of one proposal twice.
 
 ## 1. Heard by the Revenue committee, and mainly about something else
 
@@ -464,20 +466,20 @@ These are not on the Housing page now.
 
 ### No
 
-**Not in Housing.** It is about zoning or permits in general. The Housing page already links to that part of Cities and towns.
+**Not in Housing.** It is about zoning or permits in general. The Housing page already links to that sub-issue of Cities and towns.
 
 - H.2263, Relative to public hearing notification for variances from the terms of the applicable zoning ordinance or… (Cities and towns)
 - H.2315, Relative to municipal publication of zoning by-law procedures (Cities and towns)
 - H.2317, Relative to zoning (Cities and towns)
 - H.3359, Relative to the state property zoning exemption (Cities and towns)
 
-**Not in Housing.** It is about real estate agents' own rules. The Housing page already links to that part.
+**Not in Housing.** It is about real estate agents' own rules. The Housing page already links to that sub-issue.
 
 - S.268, Prohibiting real estate dual agency transactions (Consumer protection)
 - H.1996, Relative to written real estate service agreements (Consumer protection)
 - S.231, Further regulating the continuing education requirements for real estate brokers and salespersons (Consumer protection)
 
-**Not in Housing.** It is about home insurance in general. The Housing page already links to that part.
+**Not in Housing.** It is about home insurance in general. The Housing page already links to that sub-issue.
 
 - H.1097, Relative to homeowners’ insurance (Insurance and banking)
 - H.1175, To provide homeowners with fair insurance premiums (Insurance and banking)

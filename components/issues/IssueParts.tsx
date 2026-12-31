@@ -201,10 +201,10 @@ function Elsewhere({
 export const PROPOSALS = "proposals"
 
 /**
- * The parts of an issue that goes by sub-issues, near the top of its page:
+ * An issue's sub-issues, near the top of its page:
  * the one list of them, open on a phone and a wide screen alike, each with how
  * many proposals it holds. It is how a reader narrows the issue, and where
- * they find a part to follow. The proposals are below, a link away.
+ * they find a sub-issue to follow. The proposals are below, a link away.
  *
  * On a part's own page the others are beside the list (SubIssueMenu.tsx).
  */

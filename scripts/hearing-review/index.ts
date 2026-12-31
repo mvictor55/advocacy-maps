@@ -24,7 +24,7 @@ import {
 
 /**
  * A list for a person to check MAPLE's sorting by, from the hearings: where
- * most of a hearing's proposals are in one part, those that are elsewhere.
+ * most of a hearing's proposals are in one sub-issue, those that are elsewhere.
  *
  *   yarn hearing-review --court 194 --out docs/hearing-review-list.csv
  *   yarn hearing-review --court 194             (prints the numbers alone)

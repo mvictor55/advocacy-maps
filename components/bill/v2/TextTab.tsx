@@ -113,7 +113,9 @@ export function SummaryPanel({
         ? (summary || bill.topics?.length) && (
             <SourceNote>{t("source.ai")}</SourceNote>
           )
-        : summary && <SourceNote>{t("source.aiSummary")}</SourceNote>}
+        : // Over any other summary the disclaimer says it already.
+          summary &&
+          isBallotMeasure && <SourceNote>{t("source.aiSummary")}</SourceNote>}
     </PanelSection>
   )
 }

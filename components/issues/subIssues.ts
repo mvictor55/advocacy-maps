@@ -43,7 +43,7 @@ export type SubIssueMenuRead = {
   other: number
   /** How many nobody has looked at. Null where that could not be told. */
   unsorted: number | null
-  /** Other issues' parts that bear on this one (`seeAlso` in
+  /** Other issues' sub-issues that bear on this one (`seeAlso` in
    * functions/src/shared/issues.ts), with no count: this page does not read
    * their bills. */
   related: { id: number; issue: IssueKey; name: string }[]
@@ -56,8 +56,8 @@ export type SubIssueMenuRead = {
   chosen: number
   /** How many are about one named person, and so have no sub-issue. */
   onePerson: number
-  /** How many are in any of its parts, each counted once: one can have two of
-   * its sub-issues. */
+  /** How many are in any of its sub-issues, each counted once: one can have two
+   * of its sub-issues. */
   own: number
 }
 
@@ -65,10 +65,11 @@ export type SubIssueMenuRead = {
  * sub-issues of two others is in the entry of each. */
 export type ElsewhereEntry = {
   /** The other issue; null for bills that cover many subjects, which are in
-   * no issue's part. */
+   * no issue's sub-issue. */
   issue: IssueKey | null
   count: number
-  /** The other issue's parts they are in, where this page opens to them. */
+  /** The other issue's sub-issues they are in, where this page opens to
+   * them. */
   parts: { part: PartId; name?: string; count: number }[]
 }
 
@@ -158,7 +159,7 @@ export function elsewhereIn(
     )
 }
 
-/** An issue's parts, for the menu beside its pages. `sorted` is null where
+/** An issue's sub-issues, for the menu beside its pages. `sorted` is null where
  * its proposals could not be sorted. */
 export function subIssueMenu(
   key: IssueKey,
@@ -188,7 +189,7 @@ export function subIssueMenu(
   }
 }
 
-/** An issue's parts as its pages list them: its sub-issues in the order of
+/** An issue's sub-issues as its pages list them: in the order of
  * their own list, whatever each holds, since one with no bills yet can be
  * followed; then the bills that fit none and those not sorted yet, where there
  * are any. */

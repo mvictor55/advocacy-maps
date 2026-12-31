@@ -120,7 +120,7 @@ describe("SubIssuePage", () => {
       expect(
         screen.queryByRole("button", { name: /follow/ })
       ).not.toBeInTheDocument()
-      // Bills nobody has sorted are in no part of the issue.
+      // Bills nobody has sorted have no sub-issue.
       expect(screen.queryAllByText(/^sub_issue.eyebrow/)).toHaveLength(
         part === 0 ? 1 : 0
       )

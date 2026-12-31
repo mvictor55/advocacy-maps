@@ -90,7 +90,7 @@ export type PlacesReport = {
   bills: number
   /** Those under an issue. */
   placed: number
-  /** Those under an issue and no part of it. */
+  /** Those under an issue and none of its sub-issues. */
   withoutPart: number
   changed: number
 }

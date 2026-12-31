@@ -91,7 +91,7 @@
     "chairNames": "Chair",
     "topic": "Topic",
     "issue": "Issue",
-    "part": "Part",
+    "part": "Sub-issue",
     "hasVideo_yes": "Has video",
     "hasVideo_no": "No video"
   }

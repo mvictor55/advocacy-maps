@@ -427,7 +427,7 @@ describe("GuidedSignUpView", () => {
     click(HEARING)
     // The step says whose bills these are.
     expect(stepHeading("bill.headingIssue(issues.housing)")).toBeInTheDocument()
-    // The part introduces its own bills.
+    // The sub-issue introduces its own bills.
     expect(screen.queryByText("bill.lead")).not.toBeInTheDocument()
     expect(screen.queryByText(PICK)).not.toBeInTheDocument()
     click(HEARD)
@@ -436,7 +436,7 @@ describe("GuidedSignUpView", () => {
     ).toBeInTheDocument()
     // A bill has its own heading: it may have come from another list.
     expect(stepHeading("bill.heading")).toBeInTheDocument()
-    // Another bill is chosen from the same part.
+    // Another bill is chosen from the same sub-issue.
     click("bill.change")
     expect(screen.getByText(HEARD)).toBeInTheDocument()
   })
@@ -673,7 +673,7 @@ describe("GuidedSignUpView", () => {
     )
     expect(screen.getByTestId("hearing")).toBeInTheDocument()
     unmount()
-    // A bill that has had no hearing has no such part.
+    // A bill that has had no hearing has no such sub-issue.
     render(view({ step: "bill", bill: BILL }))
     expect(screen.queryByText("hearing.heading")).not.toBeInTheDocument()
   })
@@ -1401,7 +1401,7 @@ describe("GuidedSignUp", () => {
     const { push } = address({ step: "topic", issue: "taxes", bill: "H100" })
     render(<GuidedSignUp />)
     click(HEARING)
-    // The bill chosen before belonged to another part.
+    // The bill chosen before belonged to another sub-issue.
     expect(push).toHaveBeenCalledWith(
       {
         pathname: "/get-started",
@@ -1791,7 +1791,7 @@ describe("GuidedSignUp", () => {
         undefined,
         quietly
       )
-      // Once the person has been there, a part of an issue goes straight
+      // Once the person has been there, a sub-issue goes straight
       // to its bills.
       go({ step: "home", issue: "housing", hearing: "5367" })
       const back = go({ step: "topic", issue: "housing" })

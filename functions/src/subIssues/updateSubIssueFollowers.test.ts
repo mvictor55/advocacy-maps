@@ -12,7 +12,8 @@ const file = (id: string, title: string, committee: string | null) =>
     ...(committee ? { currentCommittee: { id: committee } } : {})
   })
 
-/** The bills of a part of Housing's last session, and a title of its own. */
+/** The bills of a sub-issue of Housing's last session, and a title of its
+ * own. */
 const RENT = 5474
 const under = (part: number) =>
   readLists(194).filter(
@@ -152,7 +153,7 @@ describe("updateFollowers", () => {
 
     it("tells one who follows parts of both its issues of it once", async () => {
       // A housing proposal the Revenue committee heard is in Housing and in
-      // Taxes, and is sorted into one part of one of them.
+      // Taxes, and is sorted into one sub-issue of one of them.
       filed(rent)
       follow(194, RENT)
       follow(194, 5234, "taxes")
@@ -246,7 +247,7 @@ describe("updateFollowers", () => {
     })
 
     it("never follows bills that have only their kind in common, even for a made-up record", async () => {
-      // The bills that fit no part of housing, and those about one named
+      // The bills that fit no sub-issue of housing, and those about one named
       // public employee.
       const other = under(OTHER_PART)[0]
       const named = readLists(194).find(b => b.place?.part === 5163)!

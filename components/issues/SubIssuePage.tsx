@@ -62,15 +62,15 @@ function HearingLinks({ hearings }: { hearings: CatalogHearing[] }) {
 }
 
 /**
- * The page of a part of an issue that goes by sub-issues: the issue's page
- * (IssueCatalog.tsx) narrowed to the proposals sorted into it, what it
- * covers, and the button to follow it. Early in a session it can have none,
- * and says so.
+ * The page of a sub-issue: its issue's page
+ * (IssueCatalog.tsx) narrowed to the proposals sorted into it, what it covers,
+ * and the button to follow it. Early in a session it can have none, and says
+ * so.
  *
  * The bills that fit no sub-issue, and those not sorted yet, have a page like
- * it with no button, and so do the few parts that are no subject (`apart` in
- * functions/src/shared/subIssues.ts): following unrelated bills together would
- * bring news nobody asked for. Each of them can be followed on its own.
+ * it with no button, and so do the few sub-issues that are no subject (`apart`
+ * in functions/src/shared/subIssues.ts): following unrelated bills together
+ * would bring news nobody asked for. Each of them can be followed on its own.
  */
 export function SubIssuePage({
   court,
@@ -91,10 +91,11 @@ export function SubIssuePage({
   const issueName = t(`catalog.issues.${issueKey}`)
   const count = proposals?.length ?? 0
   const session = sessionYears(court)
-  // Some parts are bills with nothing in common but their kind, such as those
-  // about one named public employee.
+  // Some sub-issues are bills with nothing in common but their kind, such as
+  // those about one named public employee.
   const followed = part ? subIssueToFollow(part) : undefined
-  // The same part in another session, or the issue where it goes by hearings.
+  // The same sub-issue in another session, or the issue where it goes by
+  // hearings.
   const elsewhere = (other: number) =>
     goesBySubIssues(other)
       ? partHref(other, issueKey, part)
@@ -108,7 +109,7 @@ export function SubIssuePage({
       />
       <Top as="header">
         <div>
-          {/* Bills nobody has sorted are in no part of the issue. */}
+          {/* Bills nobody has sorted have no sub-issue. */}
           <Eyebrow>
             {part === null
               ? issueName

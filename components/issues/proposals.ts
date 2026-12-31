@@ -36,7 +36,7 @@ export type ProposalBills = {
   testimony: number
 }
 
-/** A sub-issue a proposal has, or the part of an issue for those with none. */
+/** A sub-issue a proposal has, or the issue's place for those with none. */
 export type SortedUnder = {
   issue: IssueKey
   part: PartId

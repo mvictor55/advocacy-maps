@@ -2,7 +2,7 @@ import type { Proposal, SortedUnder } from "../../components/issues/proposals"
 
 /** A hearing with fewer sorted proposals than this says nothing. */
 export const FEWEST_SORTED = 5
-/** The share of them one part has to hold. */
+/** The share of them one sub-issue has to hold. */
 export const MOSTLY = 0.7
 
 type Hearing = { id: number; startsAt: number; billIds: string[] }
@@ -31,8 +31,8 @@ const placeKey = ({ issue, part }: SortedUnder) => `${issue}/${part}`
 /**
  * The proposals to look at. A proposal counts once at a hearing, however many
  * of its bill numbers were on the agenda, and has one row, however many
- * hearings it stands apart at. The part number 0, "Other", is no subject, so
- * a hearing never leans to it.
+ * hearings it stands apart at. The sub-issue number 0, "Other", is no subject,
+ * so a hearing never leans to it.
  */
 export function reviewRows<H extends Hearing, P extends Sorted>(
   hearings: H[],

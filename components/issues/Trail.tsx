@@ -68,8 +68,8 @@ export const topicHref = (court: number, topic: TopicKey) =>
 
 /**
  * Where a page sits in the hierarchy: the levels above it, each a link. All
- * issues, the topic, on the page of a part the issue, and on a proposal's
- * page the part too. The page itself is its title, just below, so the
+ * issues, the topic, on the page of a sub-issue the issue, and on a proposal's
+ * page the sub-issue too. The page itself is its title, just below, so the
  * trail does not repeat it. An issue written by hand has no topic, so its
  * trail leaves that out.
  */
@@ -83,7 +83,7 @@ export function Trail({
   topic: TopicKey | null
   /** The issue above the page; none on the issue's own page. */
   issue?: { id: string; name: string }
-  /** The part of the issue above a proposal's page. */
+  /** The sub-issue above a proposal's page. */
   part?: { id: PartId; name: string }
 }) {
   const { t } = useTranslation("issues")

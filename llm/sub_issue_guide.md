@@ -355,7 +355,7 @@ Under each issue, with its short name: the number of each sub-issue, its name, a
 
 ### Cities and towns (local-government)
 
-- 5291 Zoning, permits and development: How zoning works for buildings and land of every kind: variances, special permits, subdivisions, votes to change zoning, the exemption for schools and nonprofits (the Dover Amendment), planning boards, plans for large institutions and developers' fees to a town.
+- 5291 Zoning, permits and development: How zoning works for buildings and land of every kind: variances, special permits, subdivisions, votes to change zoning, the exemption for schools and nonprofits (the Dover Amendment), where group homes open and notice to neighbors, planning boards, plans for large institutions and developers' fees to a town.
 - 1000050 Town land and buildings: Selling, leasing, swapping or changing the use of land and buildings that a city, town, county or local district owns, including conservation land, parks, old schools and easements.
 - 5238 Local budgets, borrowing and state aid: How cities and towns pay their bills: state aid, costs the state puts on them without paying (unfunded mandates), bonds, reserve and special funds, fees for public improvements, unpaid charges, and help paying for town buildings.
 - 1000051 Legal notices and local newspapers: How a city or town must publish official notices, in print newspapers, on news websites or on its own website, including one town's request to publish online only.
