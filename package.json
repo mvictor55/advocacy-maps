@@ -29,6 +29,7 @@
     "compose": "docker compose -f infra/docker-compose.yml",
     "dev:functions": "yarn --cwd functions dev",
     "export-test-data": "firebase --project demo-dtp emulators:export --only firestore,storage tests/integration/exportedTestData",
+    "group-bills": "ts-node --swc -P tsconfig.script.json scripts/group-bills.ts",
     "index-sorted-bills": "ts-node --swc -P tsconfig.script.json scripts/index-sorted-bills.ts",
     "bigger-bills": "ts-node --swc -P tsconfig.script.json scripts/bigger-bills",
     "hearing-review": "NODE_ENV=development ts-node --swc -P scripts/hearing-review/tsconfig.json scripts/hearing-review",

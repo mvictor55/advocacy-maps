@@ -40,6 +40,15 @@ export const biggerBillsEnabled = () =>
 export const billIssuesEnabled = () => process.env.BILL_ISSUES === "on"
 
 /**
+ * Whether the daily job works out which bills of a session are one proposal,
+ * by their texts, and stores it on them (proposals/updateProposals.ts). The
+ * pages show each bill of a new session by itself until it has run. Set per
+ * project in `functions/.env.<project>` as `PROPOSALS`; anything but "on" and
+ * the job reads and writes nothing.
+ */
+export const proposalsEnabled = () => process.env.PROPOSALS === "on"
+
+/**
  * Whether a person may cosign testimony on a bill, as they already can on a
  * committee of conference. The website's feature flags do not reach Cloud
  * Functions, so this is set per project in `functions/.env.<project>` as

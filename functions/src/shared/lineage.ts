@@ -42,6 +42,9 @@ export type ThreadBill = {
   /** For an initiative petition, the record of its ballot question, where
    * read and where MAPLE has one. */
   ballot?: BallotRecord | null
+  /** The bills whose text is nearly the same as this one's, itself among them,
+   * by number (proposals/). One that says nothing is a proposal by itself. */
+  proposal?: readonly string[] | null
 }
 
 /** Why two bills are in one thread. A lineage link quotes the action that

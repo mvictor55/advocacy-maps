@@ -73,6 +73,7 @@ export {
 } from "./subscriptions"
 export { updateSubIssueFollowers } from "./subIssues"
 export { updateBillIssues } from "./billIssues"
+export { updateProposals } from "./proposals"
 export {
   compileConferenceUpdates,
   recordConferenceInput

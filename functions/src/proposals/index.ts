@@ -1,0 +1,1 @@
+export { updateProposals } from "./updateProposals"
