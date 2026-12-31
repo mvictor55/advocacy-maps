@@ -1,5 +1,5 @@
 import { progressReader } from "./progress"
-import type { ThreadBill } from "./threads"
+import type { ThreadBill } from "../../functions/src/shared"
 
 const bill = (id: string, history: [string, string][]): ThreadBill => ({
   id,

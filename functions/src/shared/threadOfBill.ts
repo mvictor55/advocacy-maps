@@ -1,27 +1,22 @@
-import { threadPath } from "./followedGroups"
 import { issueOfCommittee, issuesHolding, IssueKey } from "./issues"
 import { lineageRefs } from "./lineage"
 import { homeOf } from "./subIssues"
 
 /**
- * Where a bill's thread is, for the bill's own page.
+ * The issue a bill is in, by the hearing it was at, for the bill's own page.
  *
- * A thread belongs to a hearing (threads.ts), and a bill heard there has the
- * hearing's id on its record (or should: see placed). A later bill number
- * was never heard: its record says which bill it came from ("New draft of
- * S867"), so the bills it names are read, and the bills those name, until
- * one was heard. The thread's page is then under that hearing, by the heard
- * bill; the page redirects to the thread's own address if that bill is not
- * its first.
+ * A bill that was heard has the hearing's id on its record (or should: see
+ * placed). A later bill number was never heard: its record says which bill it
+ * came from ("New draft of S867"), so the bills it names are read, and the
+ * bills those name, until one was heard.
  *
  * A bill someone sorted belongs to the issue it was sorted into, whichever
  * committee heard it (homeOf in subIssues.ts). For any other the hearing
  * says: it sits under an issue by its committee, or because the issue lists
- * it (issueHolds). A hearing no issue holds has no other thread page.
+ * it (issueHolds).
  *
- * In an issue that goes by sub-issues a thread's page is under one of those
- * and not under the hearing (placeOf in subIssues.ts), and the address made
- * here leads on to it.
+ * Its proposal's page is no part of this: that goes by the bill alone
+ * (proposalPath in followedGroups.ts).
  */
 
 /** As much of a bill as finding its thread takes. */
@@ -36,7 +31,6 @@ export type BillForThread = {
 }
 
 export type ThreadPointer = {
-  href: string
   issueKey: IssueKey
   eventId: number
   /** The bill heard at the hearing: the asked bill, or the one it was
@@ -110,7 +104,6 @@ const under = (
   home: IssueKey | null
 ): ThreadPointer[] => {
   const at = (issueKey: IssueKey): ThreadPointer => ({
-    href: threadPath(court, issueKey, eventId, billId),
     issueKey,
     eventId,
     heard: billId

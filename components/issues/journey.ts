@@ -1,7 +1,11 @@
 import { isRollCall, parseRollCallLine } from "../bill/rollCalls"
 import { oneLineActionText } from "../bill/v2/actionText"
 import { becameLaw, CONFERENCE, ENGROSSED, REPORTED } from "./stage"
-import { lineageRefs, studyOrderRefs } from "./threads"
+import {
+  corrected,
+  lineageRefs,
+  studyOrderRefs
+} from "../../functions/src/shared"
 
 /**
  * A thread's record in date order: the actions on any of its bill numbers
@@ -61,7 +65,12 @@ export type JourneyStep = {
   /** For a move: the other bills its line names. For a step to study: the
    * study order. Empty otherwise. */
   names: string[]
+  /** For a hearing, the Legislature's number for it. */
+  hearing?: number
 }
+
+/** A hearing, the day it was held and the bills of the journey it heard. */
+export type HearingHeld = { id: number; date: string | null; heard: string[] }
 
 /** A chamber's last vote on a bill, after both passed it to be engrossed. */
 const ENACTED = /^(?:re-)?enacted|^again enacted|^resolve passed/i
@@ -109,8 +118,7 @@ const pair = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
 /**
  * The journey of a thread's bills. `bills` are the thread's, in its order,
  * each with its history as recorded and whether it is an initiative petition;
- * `hearing` is the hearing the thread is
- * from, the day it was held and the bills it heard.
+ * `hearings` are those held on any of them.
  *
  * Each step is told once, however many lines record it:
  *
@@ -127,18 +135,19 @@ const pair = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
  */
 export function journeyOf(
   bills: { id: string; history: DatedAction[]; petition?: boolean }[],
-  hearing: { date: string | null; heard: string[] }
+  hearings: HearingHeld[]
 ): JourneyStep[] {
   type Found = Omit<JourneyStep, "actions"> & {
     action: string | null
     order: number
   }
   const found: Found[] = []
-  if (hearing.heard.length > 0)
+  for (const { id, date, heard } of hearings)
     found.push({
-      date: day(hearing.date),
+      date: day(date),
       kind: "hearing",
-      bills: hearing.heard,
+      hearing: id,
+      bills: [...heard],
       branch: null,
       action: null,
       tally: null,
@@ -155,7 +164,7 @@ export function journeyOf(
       const text = oneLineActionText(line.action)
       const names = (
         kind === "moved"
-          ? lineageRefs(text)
+          ? corrected(bill.id, text, lineageRefs(text))
           : kind === "study"
           ? studyOrderRefs(text)
           : []

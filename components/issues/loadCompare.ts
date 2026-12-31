@@ -1,21 +1,12 @@
-import { goesBySubIssues, homeOf, subIssueOf } from "../../functions/src/shared"
 import { getBill } from "../db/bills"
-import { loadDoc } from "../db/common"
-import { hearingLabel } from "../getStarted/hearings"
-import { isIssue } from "../getStarted/issues"
-import { partSegment } from "./address"
-import { PartId, readPart } from "./address"
-import { agendaBills } from "./grouping"
-import type { HearingDoc } from "./load"
-import { HearingPageProps, issueOfHearing } from "./loadHearing"
-import { findProposal } from "./loadThread"
+import { readWithLater } from "./histories"
+import { versionsOf } from "./proposals"
 import {
   compareTexts,
   DiffPart,
   TextComparison,
   wordChanges
 } from "./textChanges"
-import { lineageRefs } from "./threads"
 
 /** A section of the comparison, as the page shows it. */
 export type CompareSection =
@@ -33,16 +24,9 @@ export type CompareSection =
   | { kind: "removed"; fromNumber: string; text: string }
 
 export type ComparePageProps = {
-  issue: HearingPageProps["issue"]
-  /** The part of the issue the proposal is under, with no name for a hearing
-   * the committee gave none, the bills that fit no sub-issue and those not
-   * sorted yet. */
-  part: { id: PartId; name: string | null; isHearing: boolean }
-  /** Whether the part is a hearing the issue doesn't have: another committee
-   * heard the proposal, and it was sorted under the issue. */
-  outside: boolean
-  /** The thread the comparison was opened from, by its first bill heard. */
-  thread: string
+  court: number
+  /** The proposal the comparison was opened from, by its first bill. */
+  proposal: string
   from: { id: string; title: string }
   to: { id: string; title: string }
   counts: TextComparison["counts"]
@@ -58,114 +42,42 @@ const MARKED_UP_TO = 700_000
 const textOf = (bill: { content?: { DocumentText?: string } } | undefined) =>
   bill?.content?.DocumentText ?? ""
 
-/** The comparison by its address, whose part is a hearing or a sub-issue, or
- * whatever once named the proposal's part (loadThread.ts). */
-export async function loadCompareAt(
-  court: number,
-  issueId: string,
-  segment: string,
-  thread: string,
-  fromId: string,
-  toId: string
-): Promise<ComparePageProps | null> {
-  const asked = readPart(segment)
-  if (asked === undefined) return null
-  if (!isIssue(issueId) || !goesBySubIssues(court)) {
-    // One sorted under another issue since has its page there.
-    const home = isIssue(issueId)
-      ? await homeOf(court, { id: thread, title: "" }).catch(() => null)
-      : null
-    if (home && home !== issueId)
-      return loadCompareAt(court, home, segment, thread, fromId, toId)
-    return asked
-      ? loadComparePage(court, issueId, asked, thread, fromId, toId, {
-          sorted: home === issueId
-        })
-      : null
-  }
-  const found = await findProposal(court, issueId, thread)
-  if (found?.home) {
-    const { issue, eventId, billId } = found.home
-    return loadCompareAt(
-      court,
-      issue,
-      partSegment(eventId),
-      billId,
-      fromId,
-      toId
-    )
-  }
-  if (!found) {
-    // One moved to another issue since the link was shared.
-    const home = await homeOf(court, { id: thread, title: "" }).catch(
-      () => null
-    )
-    return home && home !== issueId
-      ? loadCompareAt(court, home, segment, thread, fromId, toId)
-      : null
-  }
-  const at = found.page
-  if (!at) return null
-  const page = await loadComparePage(
-    court,
-    issueId,
-    at.eventId,
-    at.billId,
-    fromId,
-    toId,
-    { sorted: true }
-  )
-  return (
-    page && {
-      ...page,
-      outside: false,
-      part: {
-        id: at.part,
-        name: (at.part && subIssueOf(at.part)?.name) || null,
-        isHearing: false
-      }
-    }
-  )
-}
-
 /**
- * The comparison of two bills' texts, opened from a thread's page. Null
- * where the hearing isn't the issue's, unless the thread was `sorted` under
- * the issue, the thread's bill wasn't heard there, MAPLE lacks either text, or the record doesn't tie the two bills:
- * the page compares what a thread ties, not any two bills.
+ * The comparison of two bills' texts, opened from a proposal's page. Null where
+ * MAPLE lacks either text, or neither the proposal nor the record ties the two:
+ * the page compares the bills of one proposal, and those that lead from one to
+ * another, not any two bills.
  */
 export async function loadComparePage(
   court: number,
-  issueId: string,
-  eventId: number,
-  thread: string,
+  proposal: string,
   fromId: string,
-  toId: string,
-  { sorted = false }: { sorted?: boolean } = {}
+  toId: string
 ): Promise<ComparePageProps | null> {
-  const doc = (await loadDoc(`events/hearing-${eventId}`)) as
-    | HearingDoc
-    | undefined
-  if (!doc) return null
-  const listed = issueOfHearing(
-    court,
-    issueId,
-    eventId,
-    doc.content?.HearingHost?.CommitteeCode ?? null
-  )
-  const issue = listed ?? (sorted ? { id: issueId, court, name: null } : null)
-  if (!issue) return null
-  if (!agendaBills(doc.content?.HearingAgendas).some(b => b.id === thread))
-    return null
-
-  const [from, to] = await Promise.all([
+  const [bills, from, to] = await Promise.all([
+    readWithLater(court, [proposal]),
     getBill(court, fromId),
     getBill(court, toId)
   ])
+  const versions = versionsOf(bills, [])
+  if (!bills.has(proposal)) return null
+  const own = versions.numbersOf(proposal)
+  const ties = [
+    ...own.flatMap(id => [
+      ...versions.movesInto(id),
+      ...versions.movesFrom(id)
+    ]),
+    ...versions.billsBefore(own).flatMap(id => versions.movesInto(id))
+  ]
+  const tied =
+    (own.includes(fromId) && own.includes(toId)) ||
+    ties.some(
+      tie =>
+        (tie.from === fromId && tie.to === toId) ||
+        (tie.from === toId && tie.to === fromId)
+    )
+  if (!tied) return null
   if (!from || !to || !textOf(from).trim() || !textOf(to).trim()) return null
-  const names = (bill: typeof from, other: string) =>
-    (bill.history ?? []).some(h => lineageRefs(h.Action).includes(other))
-  if (!names(from, toId) && !names(to, fromId)) return null
 
   const compared = compareTexts(textOf(from), textOf(to))
   const marked = textOf(from).length + textOf(to).length <= MARKED_UP_TO
@@ -197,18 +109,8 @@ export async function loadComparePage(
   })
 
   return {
-    issue,
-    outside: !listed,
-    part: {
-      id: eventId,
-      isHearing: true,
-      name:
-        hearingLabel(
-          (doc.content?.HearingAgendas ?? []).map(a => a.Topic ?? ""),
-          doc.content?.Description ?? undefined
-        ) || null
-    },
-    thread,
+    court,
+    proposal: versions.leadOf(proposal),
     from: { id: fromId, title: from.content?.Title?.trim() ?? "" },
     to: { id: toId, title: to.content?.Title?.trim() ?? "" },
     counts: compared.counts,

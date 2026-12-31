@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react"
 import type { SubIssuePageProps } from "./catalog"
 import type { Proposal } from "./proposals"
 import { SubIssuePage } from "./SubIssuePage"
+import { aProposal } from "./proposal.fixture"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -31,22 +32,14 @@ jest.mock("../hearing/hearing", () => ({
   formatTotalSeconds: () => "0"
 }))
 
-const roofs: Proposal = {
+const roofs = aProposal({
   id: "H1",
   hearingId: null,
-  billId: "H1",
   title: "An Act insuring old roofs",
-  heardAs: [],
   numbers: ["H1", "S1"],
-  heardCount: 2,
   hearings: [],
-  stage: "filed",
-  end: null,
-  local: false,
-  last: "",
-  testimony: 0,
-  cosigns: 0
-}
+  stage: "filed"
+})
 const page: SubIssuePageProps = {
   court: 195,
   issueKey: "insurance",
@@ -78,7 +71,7 @@ describe("SubIssuePage", () => {
     // Not heard yet, so it opens the bill's own page.
     expect(
       screen.getByRole("link", { name: /Insuring old roofs/ })
-    ).toHaveAttribute("href", "/bills/195/H1")
+    ).toHaveAttribute("href", "/issues/195/proposals/H1")
     const menu = within(
       screen.getByRole("navigation", { name: "sub_issue.menu.title" })
     )

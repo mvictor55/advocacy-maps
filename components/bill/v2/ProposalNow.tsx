@@ -1,39 +1,36 @@
-import { statusWords } from "components/issues/standing"
+import { fateOf } from "components/issues/fates"
 import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { sessionOver } from "components/issues/session"
 import { ProposalNow, readProposalNow } from "components/issues/proposalNow"
-import type { ThreadPointer } from "components/issues/threadOfBill"
 import { useTranslation } from "next-i18next"
 import { useEffect, useState } from "react"
 import styled from "styled-components"
 import { formatHistoryDate } from "./dates"
 
 /**
- * The proposal the bill is one number of, read in the browser once the bill's
- * thread is known. Null until it has been read, and where the bill has no
- * proposal page or it can't be read: the page then says only where the bill
- * itself is, as it does for a bill of no proposal.
+ * The proposal the bill is of, read in the browser after the page has loaded.
+ * Null until it has been read, and where the bill has none (`enabled`) or it
+ * can't be read: the page then says only where the bill itself is.
  */
 export function useProposalNow(
   court: number,
   billId: string,
-  thread: ThreadPointer | null
+  enabled: boolean
 ): ProposalNow | null {
   const [state, setState] = useState<{ of: string; is: ProposalNow | null }>()
-  const eventId = thread?.eventId
-  const of = `${court}/${billId}/${eventId}`
+  const of = `${court}/${billId}`
   useEffect(() => {
-    if (eventId === undefined) return
+    if (!enabled) return
     let current = true
-    readProposalNow(court, eventId, billId)
+    readProposalNow(court, billId)
       .catch(() => null)
       .then(is => current && setState({ of, is }))
     return () => {
       current = false
     }
-  }, [court, billId, eventId, of])
-  return state?.of === of ? state.is : null
+  }, [court, billId, enabled, of])
+  return enabled && state?.of === of ? state.is : null
 }
 
 const Lines = styled.dl`
@@ -78,8 +75,9 @@ const Lines = styled.dl`
 `
 
 /**
- * For a bill whose proposal has moved on under another number: where this
- * number officially sits, and where the proposal is now, a line each.
+ * For a bill that went into another, or one with the same text is further
+ * along: where this one officially sits, and where that one stands, a line
+ * each.
  */
 export function ProposalNowLines({
   billId,
@@ -91,10 +89,12 @@ export function ProposalNowLines({
   stands: string
   proposal: ProposalNow
 }) {
-  const { t } = useTranslation("billPage")
-  const [before, after = ""] = t("header.proposalNow", {
-    bill: formatBillId(proposal.billId)
-  }).split(formatBillId(proposal.billId))
+  const { t, i18n } = useTranslation("billPage")
+  const { now } = proposal
+  const [before, after = ""] = t(
+    proposal.sameText ? "header.sameText" : "header.proposalNow",
+    { bill: formatBillId(now.id) }
+  ).split(formatBillId(now.id))
   return (
     <Lines data-testid="proposal-now">
       <div>
@@ -104,22 +104,12 @@ export function ProposalNowLines({
       <div>
         <dt>
           {before}
-          <Internal
-            href={maple.bill({ court: proposal.court, id: proposal.billId })}
-          >
-            {formatBillId(proposal.billId)}
+          <Internal href={maple.bill({ court: proposal.court, id: now.id })}>
+            {formatBillId(now.id)}
           </Internal>
           {after}
         </dt>{" "}
-        <dd>
-          {t(
-            statusWords(
-              proposal.stage,
-              proposal.end,
-              sessionOver(proposal.court)
-            )
-          )}
-        </dd>
+        <dd>{fateOf(t, i18n.language, now, sessionOver(proposal.court))}</dd>
         {proposal.last && (
           <span className="when"> · {formatHistoryDate(proposal.last)}</span>
         )}
@@ -128,10 +118,12 @@ export function ProposalNowLines({
   )
 }
 
-/** The bill testimony on a proposal goes to, where that isn't the one whose
- * page this is: the number that carries it, while there is still something
- * to say on it. */
+/** The bill testimony goes to, where that isn't the one whose page this is:
+ * the one that has the proposal now, while there is still something to say on
+ * it. */
 export const writesOn = (proposal: ProposalNow | null) =>
-  proposal?.moved && proposal.stage !== "law" && !sessionOver(proposal.court)
-    ? { id: proposal.billId, court: proposal.court }
+  proposal?.moved &&
+  proposal.now.stage !== "law" &&
+  !sessionOver(proposal.court)
+    ? { id: proposal.now.id, court: proposal.court }
     : undefined

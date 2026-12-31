@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import { ProposalList } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { RecordHearings } from "./record"
+import { aProposal } from "./proposal.fixture"
 
 const replace = jest.fn()
 let query: Record<string, string> = {}
@@ -22,25 +23,11 @@ jest.mock("../hearing/hearing", () => ({
   fetchTranscriptionData: jest.fn()
 }))
 
-const proposal = (n: number, over: Partial<Proposal> = {}): Proposal => ({
-  id: `H${n}`,
-  hearingId: 1,
-  billId: `H${n}`,
-  title: `An Act relative to pond ${n}`,
-  heardAs: [],
-  numbers: [`H${n}`],
-  heardCount: 1,
-  hearings: [1],
-  stage: "hearing",
-  end: null,
-  local: false,
-  last: "",
-  testimony: 0,
-  cosigns: 0,
-  ...over
-})
+type Over = Omit<Parameters<typeof aProposal>[0], "id">
+const proposal = (n: number, over: Over = {}) =>
+  aProposal({ id: `H${n}`, title: `An Act relative to pond ${n}`, ...over })
 
-const many = (count: number, over: Partial<Proposal> = {}) =>
+const many = (count: number, over: Over = {}) =>
   Array.from({ length: count }, (_, i) => proposal(i + 1, over))
 
 const show = (proposals: Proposal[]) =>
@@ -66,9 +53,9 @@ describe("ProposalList", () => {
   it("lists a few proposals plainly, each opening its page", () => {
     show(many(3))
     expect(rows().map(a => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Pond 1", "/issues/194/environment/1/H1"],
-      ["Pond 2", "/issues/194/environment/1/H2"],
-      ["Pond 3", "/issues/194/environment/1/H3"]
+      ["Pond 1", "/issues/194/proposals/H1"],
+      ["Pond 2", "/issues/194/proposals/H2"],
+      ["Pond 3", "/issues/194/proposals/H3"]
     ])
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
   })
@@ -151,9 +138,9 @@ describe("ProposalList", () => {
     expect(rows().map(a => a.textContent)).toEqual(["Pond 50"])
   })
 
-  it("opens a proposal no committee has heard on its bill's page", () => {
+  it("opens a proposal no committee has heard on its page too", () => {
     show([proposal(7, { hearingId: null, hearings: [], stage: "filed" })])
-    expect(rows()[0]).toHaveAttribute("href", "/bills/194/H7")
+    expect(rows()[0]).toHaveAttribute("href", "/issues/194/proposals/H7")
     expect(
       screen.getByText("billStatus:waiting.inCommittee")
     ).toBeInTheDocument()
@@ -165,6 +152,55 @@ describe("ProposalList", () => {
     expect(screen.getAllByText("billStatus:over.heard")).toHaveLength(12)
     fireEvent.click(screen.getByRole("button", { name: /over\.waiting/ }))
     expect(screen.getByText(/list\.means_over\.waiting/)).toBeInTheDocument()
+  })
+
+  describe("where a proposal's bills fared differently", () => {
+    const child = proposal(1744, {
+      numbers: ["H1744", "S1196"],
+      billId: "S1196",
+      stage: "reported",
+      bills: [{ id: "H1744", stage: "hearing", end: "study" }, { id: "S1196" }]
+    })
+
+    it("says what happened to each", () => {
+      show([child])
+      const row = screen.getByRole("listitem")
+      expect(row).toHaveTextContent("H.1744, S.1196")
+      expect(row).toHaveTextContent(
+        /S\.1196 billStatus:short\.reported.* · H\.1744 billStatus:short\.study/
+      )
+    })
+
+    it("finds it under either status, and says the counts are of bills", () => {
+      show([...many(12), child])
+      const at = (name: RegExp) => screen.getByRole("button", { name })
+      expect(at(/^13/)).toBeInTheDocument()
+      expect(screen.getByText("list.counts_bills")).toBeInTheDocument()
+      for (const name of [/group\.advanced/, /group\.aside/]) {
+        expect(at(name)).toHaveTextContent(/^1/)
+        fireEvent.click(at(name))
+        expect(rows().map(a => a.textContent)).toEqual(["Pond 1744"])
+        fireEvent.click(screen.getByRole("button", { name: "list.clear" }))
+      }
+    })
+  })
+
+  it("folds under an idea the versions before it, and does not count them", () => {
+    const earlier = [
+      { id: "S2561", title: "Phones", numbers: ["S2561"], testimony: 0 },
+      { id: "S2549", title: "Phones", numbers: ["S2549"], testimony: 0 }
+    ]
+    show([proposal(3315, { earlier })])
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(1)
+    const fold = screen
+      .getByText('list.earlier {"count":2}')
+      .closest("details")!
+    expect(fold).not.toHaveAttribute("open")
+    expect(
+      within(fold)
+        .getAllByRole("link", { hidden: true })
+        .map(a => a.getAttribute("href"))
+    ).toEqual(["/issues/194/proposals/S2561", "/issues/194/proposals/S2549"])
   })
 
   it("shows a long list a part at a time", () => {

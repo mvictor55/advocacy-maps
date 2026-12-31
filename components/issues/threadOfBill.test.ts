@@ -26,7 +26,6 @@ describe("threadOfBill", () => {
     const heard = { id: "S9867", hearingIds: ["hearing-5162"], history: [] }
     const read = readers([], { 5162: committee })
     expect(await threadOfBill(194, heard, read)).toEqual({
-      href: `/issues/194/${issue.key}/5162/S9867`,
       issueKey: issue.key,
       eventId: 5162,
       heard: "S9867"
@@ -52,10 +51,7 @@ describe("threadOfBill", () => {
       later,
       readers(bills, { 5162: committee })
     )
-    // Under the hearing, by the bill heard there: the thread's page takes it
-    // from that bill to its own address.
-    expect(found?.href).toBe(`/issues/194/${issue.key}/5162/S9867`)
-    expect(found?.heard).toBe("S9867")
+    expect(found).toMatchObject({ eventId: 5162, heard: "S9867" })
   })
 
   it("has none where no issue holds the hearing, or MAPLE has no record of it", async () => {
@@ -94,9 +90,7 @@ describe("threadOfBill", () => {
       hearingIds: ["hearing-4626", "hearing-5114"],
       history: []
     }
-    expect((await threadOfBill(194, both, read(194)))?.href).toBe(
-      `/issues/194/${issue.key}/5114/H9078`
-    )
+    expect((await threadOfBill(194, both, read(194)))?.eventId).toBe(5114)
     const unsessioned = { id: "H9009", hearingIds: ["hearing-77"], history: [] }
     expect((await threadOfBill(194, unsessioned, read(194)))?.eventId).toBe(77)
   })
@@ -118,7 +112,6 @@ describe("threadOfBill", () => {
       // 4626 was another session's: no committee is given for it.
       const read = { ...readers([], {}), heardAt }
       expect(await threadOfBill(194, stale, read)).toEqual({
-        href: `/issues/194/${issue.key}/5114/H9078`,
         issueKey: issue.key,
         eventId: 5114,
         heard: "H9078"
@@ -133,8 +126,7 @@ describe("threadOfBill", () => {
         ...readers([stale], {}),
         heardAt
       })
-      expect(found?.href).toBe(`/issues/194/${issue.key}/5114/H9078`)
-      expect(found?.heard).toBe("H9078")
+      expect(found).toMatchObject({ eventId: 5114, heard: "H9078" })
       // A bill whose record names no hearing was not heard: nothing to ask.
       expect(heardAt.mock.calls).toEqual([["H9078"]])
     })
@@ -198,7 +190,6 @@ describe("the issue a bill's page names, and its topic tags", () => {
   const inIssue = { currentCommittee: { id: committee } }
   const elsewhere = { currentCommittee: { id: "NOT-A-COMMITTEE" } }
   const thread = {
-    href: `/issues/194/${issue.key}/5114/H9078`,
     issueKey: issue.key,
     eventId: 5114,
     heard: "H9078"

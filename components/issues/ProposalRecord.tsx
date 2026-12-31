@@ -1,43 +1,33 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import {
-  MANY_SUBJECTS,
-  OTHER_PART,
-  placesOf,
-  showsRecord
-} from "../../functions/src/shared"
+import { MANY_SUBJECTS, OTHER_PART, placesOf } from "../../functions/src/shared"
 import { noticeUrl } from "../committees/official"
 import { Card, CardTitle, DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import type { IssueKey } from "../getStarted/issues"
 import { External, siteUrl } from "../links"
 import { FEEDBACK_EMAIL } from "../shared/CopyEmail"
-import { issueHref, PartId, partHref, threadHref } from "./address"
+import { issueHref, partHref, proposalHref } from "./address"
 import { FromTag } from "./FromTag"
+import type { ProposalPart } from "./loadProposal"
 import { RecordHearing, recordDay, SentTo } from "./record"
 import { HeardLine } from "./RecordLines"
 import { usePartName } from "./usePartName"
 
 /** What the Legislature's record says of a proposal, for its page. Nothing in
  * it is written or picked by AI. */
-export type ThreadRecordRead = {
+export type ProposalRecordRead = {
   /** Every hearing any of its bills was at, the earliest first. */
   hearings: (RecordHearing & { id: number })[]
   /** The committee it was sent to, where it has had no hearing. */
   sentTo: SentTo | null
-  /** Its bill numbers, the one that carries it first, and who filed each. */
+  /** Its bills, the furthest along first, and who filed each. */
   bills: { id: string; sponsor: string | null }[]
-  /** The latest action on the bill that carries it, as the record words
-   * it. */
-  latest: { date: string | null; action: string } | null
   /** The issues MAPLE chose to list it under as well. */
   chosen: IssueKey[]
   /** Whether a person has checked where MAPLE sorted it (CHECKED_PLACES). */
   checked: boolean
 }
-
-/** How many bill numbers the box names; the page's own list has them all. */
-const BILLS_NAMED = 5
 
 const Boxes = styled.div`
   display: grid;
@@ -110,50 +100,33 @@ const Places = styled.ul`
   }
 `
 
-/** Where a proposal is found, given its record and where MAPLE sorted it. */
-export const threadPlaces = (
-  record: Pick<ThreadRecordRead, "hearings" | "chosen">,
-  issue: IssueKey,
-  part: PartId
-) =>
-  placesOf(
-    record.hearings.map(({ code }) => code),
-    { issue, part },
-    record.chosen
-  )
-
-/** Whether a proposal's page has the two boxes: where any issue it is in
- * shows the record. */
-export const hasRecord = (
-  record: Pick<ThreadRecordRead, "hearings" | "chosen">,
-  issue: IssueKey,
-  part: PartId
-) => threadPlaces(record, issue, part).some(place => showsRecord(place.issue))
-
 /** The record of a proposal, and beside it every place it is on MAPLE, each
  * with what put it there. */
-export function ThreadRecord({
+export function ProposalRecord({
   court,
-  issue,
   part,
   billId,
   name,
   record
 }: {
   court: number
-  /** The issue the page is under, and the part MAPLE sorted it into. */
-  issue: IssueKey
-  part: { id: PartId; name: string | null; covers?: string | null }
+  /** Where MAPLE sorted it; null for one in no issue. */
+  part: ProposalPart | null
   /** The bill the page's address names. */
   billId: string
   /** What the proposal is called, for a report of a wrong place. */
   name: string
-  record: ThreadRecordRead
+  record: ProposalRecordRead
 }) {
   const { t } = useTranslation("issues")
   const partName = usePartName()
-  const { hearings, sentTo, bills, latest, checked } = record
-  const placeWhy = (): string =>
+  const { hearings, sentTo, bills, checked } = record
+  const places = placesOf(
+    hearings.map(({ code }) => code),
+    part && { issue: part.issue, part: part.id },
+    record.chosen
+  )
+  const placeWhy = (part: ProposalPart): string =>
     part.id === null
       ? t("record.why.unsorted")
       : part.id === MANY_SUBJECTS
@@ -167,7 +140,7 @@ export function ThreadRecord({
     hearings.find(hearing => hearing.code === code)
   const report = `mailto:${FEEDBACK_EMAIL}?${new URLSearchParams({
     subject: t("record.report_subject", { bill: formatBillId(billId) }),
-    body: `${name}\n${siteUrl(threadHref(court, issue, part.id, billId))}\n\n`
+    body: `${name}\n${siteUrl(proposalHref(court, billId))}\n\n`
   })
     .toString()
     // A mail program reads a plus sign as one.
@@ -200,7 +173,7 @@ export function ThreadRecord({
             </dd>
           )}
           <dt>{t("record.box.bills")}</dt>
-          {bills.slice(0, BILLS_NAMED).map(({ id, sponsor }) => (
+          {bills.map(({ id, sponsor }) => (
             <dd key={id}>
               <External href={`https://malegislature.gov/Bills/${court}/${id}`}>
                 {formatBillId(id)}
@@ -208,30 +181,16 @@ export function ThreadRecord({
               {sponsor && t("record.box.sponsor", { sponsor })}
             </dd>
           ))}
-          {bills.length > BILLS_NAMED && (
-            <dd>
-              <DottedInternal href="#bills">
-                {t("record.box.more", { count: bills.length - BILLS_NAMED })}
-              </DottedInternal>
-            </dd>
-          )}
-          {latest && (
-            <>
-              <dt>{t("record.box.latest")}</dt>
-              <dd>
-                {latest.date && `${recordDay(latest.date)}: `}“{latest.action}”
-              </dd>
-            </>
-          )}
         </dl>
       </Box>
       <Box as="section" aria-labelledby="places-title">
         <CardTitle id="places-title">{t("record.places.title")}</CardTitle>
+        {places.length === 0 && <Note>{t("record.places.none")}</Note>}
         <Places>
-          {threadPlaces(record, issue, part.id).map(place => {
+          {places.map(place => {
             const issueName = t(`catalog.issues.${place.issue}`)
             const hearing = place.committeeCode && heardBy(place.committeeCode)
-            return place.part === undefined ? (
+            return place.part === undefined || !part ? (
               <li key={place.issue}>
                 <DottedInternal href={issueHref(court, place.issue)}>
                   {issueName}
@@ -256,13 +215,14 @@ export function ThreadRecord({
                   })}
                 </DottedInternal>
                 <FromTag by="maple" />
-                <p>{placeWhy()}</p>
+                <p>{placeWhy(part)}</p>
               </li>
             )
           })}
         </Places>
         <Note>
-          {part.id !== null &&
+          {part &&
+            part.id !== null &&
             `${t(
               checked ? "record.places.checked" : "record.places.unchecked"
             )} `}

@@ -8,7 +8,12 @@ import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
 import { InBiggerBill } from "components/issues/BiggerBills"
 import type { BillInBigger } from "components/issues/biggerMatches"
-import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
+import { proposalHref } from "components/issues/address"
+import {
+  PartOfThread,
+  useHasProposal,
+  useThreadRead
+} from "components/issues/PartOfThread"
 import { keepsTopicTags } from "components/issues/threadOfBill"
 import { stageWords } from "components/bill/statusWords"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
@@ -217,9 +222,13 @@ function BillPageBody({
   const topics = keepsTopicTags(flags, bill, thread, read)
   const heardAs =
     thread && thread.heard !== bill.id
-      ? { billId: thread.heard, href: thread.href }
+      ? {
+          billId: thread.heard,
+          href: proposalHref(bill.court, thread.heard)
+        }
       : undefined
-  const proposal = useProposalNow(bill.court, bill.id, thread)
+  const hasProposal = useHasProposal(bill, flags.issuePages)
+  const proposal = useProposalNow(bill.court, bill.id, hasProposal)
 
   const { tab: requested, filters, rollCallId, setTab } = useBillUrlState()
   const tab: TabKey =

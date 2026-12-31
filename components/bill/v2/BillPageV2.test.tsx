@@ -56,13 +56,13 @@ jest.mock("components/bill/SmartDisclaimer", () => ({
 // test that needs a thread sets it here, and one that needs the reading
 // still under way says so; both are put back after each test.
 let mockThread: {
-  href: string
   heard: string
   issueKey?: string
   eventId?: number
 } | null = null
 let mockThreadRead = true
 jest.mock("components/issues/PartOfThread", () => ({
+  useHasProposal: (_bill: unknown, enabled: boolean) => enabled,
   useThreadRead: (_bill: unknown, enabled: boolean) => ({
     thread: enabled && mockThreadRead ? mockThread : null,
     read: enabled && mockThreadRead
@@ -72,9 +72,9 @@ jest.mock("components/issues/PartOfThread", () => ({
     thread
   }: {
     bill: { id: string }
-    thread?: { href: string } | null
+    thread?: { heard: string } | null
   }) => (
-    <p data-testid="part-of-thread" data-thread={thread?.href}>
+    <p data-testid="part-of-thread" data-thread={thread?.heard}>
       {bill.id}
     </p>
   )
@@ -166,7 +166,8 @@ jest.mock("./BillTestimonyCard", () => ({
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
-      opts && "count" in opts ? `${key}:${opts.count}` : key
+      opts && "count" in opts ? `${key}:${opts.count}` : key,
+    i18n: { language: "en" }
   })
 }))
 
@@ -899,12 +900,12 @@ describe("BillPageV2", () => {
   })
 
   describe("a bill with no hearing of its own", () => {
-    const proposal = "/issues/194/technology/5114/H78"
+    const proposal = "/issues/194/proposals/H78"
     const heardAs = () => screen.queryAllByTestId("heard-as")
 
     it("says the proposal's hearing was under another number, and opens the proposal", () => {
       mockFlags.issuePages = true
-      mockThread = { href: proposal, heard: "H78" }
+      mockThread = { heard: "H78" }
       const overview = renderPage(newDraft)
       expect(heardAs()).toHaveLength(1)
       expect(
@@ -915,7 +916,7 @@ describe("BillPageV2", () => {
       // The trail is given the same thread: it is read once.
       expect(screen.getByTestId("part-of-thread")).toHaveAttribute(
         "data-thread",
-        proposal
+        "H78"
       )
       overview.unmount()
 
@@ -931,14 +932,14 @@ describe("BillPageV2", () => {
       unread.unmount()
 
       mockFlags.issuePages = false
-      mockThread = { href: proposal, heard: "H78" }
+      mockThread = { heard: "H78" }
       renderPage(newDraft, "hearing")
       expect(heardAs()).toHaveLength(0)
     })
 
     it("counts a heard bill's own hearings, whatever proposal it is part of", () => {
       mockFlags.issuePages = true
-      mockThread = { href: proposal, heard: "H78" }
+      mockThread = { heard: "H78" }
       renderPage(heard, "hearing")
       expect(tabOf("hearing")).toHaveTextContent("tabs.hearing1")
       expect(heardAs()).toHaveLength(0)
@@ -948,20 +949,18 @@ describe("BillPageV2", () => {
   describe("a bill whose proposal has moved on", () => {
     const now = {
       court: 194,
-      hearingId: 5114,
-      id: "H78",
-      billId: "S2619",
+      id: "H4746",
       title: "An Act establishing the Massachusetts data privacy act",
-      numbers: ["H78", "H4746", "S2619"],
-      stage: "conference",
-      end: null,
+      own: ["H4746"],
+      numbers: ["H4746", "S2619"],
+      now: { id: "S2619", stage: "conference", end: null, went: [] },
       last: "2026-06-17T00:00:00",
-      moved: true
+      moved: true,
+      sameText: false
     }
     beforeEach(() => {
       mockFlags.issuePages = true
       mockThread = {
-        href: "/issues/194/technology/5114/H78",
         heard: "H78",
         eventId: 5114
       }
@@ -988,8 +987,16 @@ describe("BillPageV2", () => {
       expect(screen.getByText("panel.writesOn.signIn")).toBeInTheDocument()
     })
 
+    it("says so where it is one with the same text that went further", async () => {
+      mockProposal = { ...now, sameText: true }
+      renderPage(newDraft)
+      expect(await screen.findByTestId("proposal-now")).toHaveTextContent(
+        "header.sameText"
+      )
+    })
+
     it("stops pointing at a number that became law", async () => {
-      mockProposal = { ...now, stage: "law" }
+      mockProposal = { ...now, now: { ...now.now, stage: "law" } }
       renderPage(newDraft)
       expect(await screen.findByTestId("proposal-now")).toHaveTextContent(
         "billStatus:stage.law"
@@ -1343,7 +1350,6 @@ describe("BillPageV2", () => {
       mockFlags.issuePages = true
       mockFlags.issuesEverywhere = true
       mockThread = {
-        href: "/issues/194/technology/5114/H78",
         heard: "H78",
         issueKey: "technology"
       }

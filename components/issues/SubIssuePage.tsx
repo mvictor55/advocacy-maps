@@ -188,9 +188,7 @@ export function SubIssuePage({
             )
           )}
           <InBiggerBills court={court} issueKey={issueKey} lists={bigger} />
-          {voices && (
-            <IssueVoices court={court} issueKey={issueKey} voices={voices} />
-          )}
+          {voices && <IssueVoices court={court} voices={voices} />}
           {hearings.length > 0 && (
             <Section aria-labelledby="hearings-title" className="mt-4 mb-0">
               <SectionTitle id="hearings-title">

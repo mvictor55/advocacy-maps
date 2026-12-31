@@ -1,0 +1,592 @@
+import {
+  Apart,
+  BillStatus,
+  byNumber,
+  CHECKED_PLACES,
+  chosenIn,
+  correctionOf,
+  coversOf,
+  issueOfCommittee,
+  MANY_SUBJECTS,
+  Move,
+  numbersWith,
+  Petition,
+  RECORD_CORRECTIONS,
+  RecordCorrection,
+  savedProposals,
+  subIssueOf,
+  ThreadBill,
+  Versions
+} from "../../functions/src/shared"
+import { Bill, getBill } from "../db/bills"
+import { loadDoc } from "../db/common"
+import { listHearingsWith, TourHearing } from "../getStarted/hearings"
+import type { IssueKey } from "../getStarted/issues"
+import type { CommitteeRecommendation } from "../hearing/hearing"
+import { maple } from "../links"
+import { PartId, proposalHref } from "./address"
+import { InBigger, loadInBigger } from "./biggerMatches"
+import { conferenceOn } from "./conferenceOn"
+import type { BillFate } from "./fates"
+import { hasProposal } from "./hasProposal"
+import { readHistories, readWithLater } from "./histories"
+import { DatedAction, JourneyStep, journeyOf } from "./journey"
+import { LineageChart, lineageChartOf } from "./lineageChart"
+import { billView, HearingDoc, transcriptsOf } from "./load"
+import { Neighbor, readNeighbors } from "./neighbors"
+import { petitionOf } from "./petition"
+import type { ProposalRecordRead } from "./ProposalRecord"
+import { billFate, proposalBills, toProposal, versionsOf } from "./proposals"
+import { recordHearing, sentTo } from "./record"
+import { codesIn, reportsOf, ThreadReport } from "./reports"
+import { placeOfProposal } from "./subIssues"
+import { SynthesisRecord, synthesisFor } from "./synthesis"
+import { listTestimony, rollUp, TestimonyView } from "./testimony"
+import { compareTexts, TextComparison } from "./textChanges"
+import type { IssueBill, IssueConference, IssueHearing } from "./types"
+import { ThreadVote, votesOf } from "./votes"
+
+/**
+ * Everything a proposal's page shows, by any of its bills.
+ *
+ * A proposal is the bills with the same text. What came before it and after it
+ * are proposals of their own, with their own pages and testimony; the page says
+ * how the record leads from one to the next (functions/src/shared/proposals).
+ */
+
+/** One of the proposal's bills: what MAPLE has of it, and where it stands. */
+export type ProposalBill = IssueBill &
+  Pick<BillFate, "stage" | "end" | "went"> & {
+    /** The last thing done to it, in the Legislature's words. */
+    latest: BillStatus["latest"]
+  }
+
+/** A proposal another page is about. */
+export type ProposalRef = { id: string; title: string }
+
+/** The record's line that leads from one bill to another. */
+export type MoveLine = Pick<Move, "how" | "action" | "on" | "date">
+
+/** A bill that went into one of the proposal's. */
+export type CameFrom = {
+  bill: string
+  /** Which of the proposal's bills it went into. */
+  to: string
+  /** The proposal it is a bill of, which keeps its own page. */
+  proposal: ProposalRef
+  line: MoveLine
+  /** The testimony on that proposal, which stays there. */
+  testimony: number
+}
+
+/** Where one of the proposal's bills went. */
+export type WentTo = {
+  bill: string
+  to: string
+  /** Null for a bill MAPLE has no copy of. */
+  proposal: ProposalRef | null
+  line: MoveLine
+  /** Whether that is one of the proposal's own: the same text under a new
+   * number. */
+  within: boolean
+  /** How many other bills were rewritten as the same new draft, or attached to
+   * the same bill, with it. */
+  others: number
+  /** The bill that has the idea now and where it stands: the same one, or a
+   * later one it went into in turn. */
+  now: { proposal: ProposalRef; fate: BillFate } | null
+}
+
+/** A mistake in the record that MAPLE has put right, as the page tells it
+ * (functions/src/shared/recordCorrections.ts). */
+export type Correction = Pick<
+  RecordCorrection,
+  "bill" | "line" | "names" | "means" | "why"
+>
+
+/** A place among the issues that MAPLE sorted it into. */
+export type ProposalPart = {
+  issue: IssueKey
+  /** No name for the bills that fit no sub-issue and those not sorted yet,
+   * which go by the site's words. */
+  id: PartId
+  name: string | null
+  covers: string | null
+}
+
+/** Two bills whose texts can be compared, and what differs (textChanges.ts):
+ * two the record ties, `to` being the later; or two of the proposal's own. */
+export type TextPair = {
+  from: string
+  to: string
+  same: boolean
+  counts: TextComparison["counts"]
+  words: TextComparison["words"]
+}
+
+/** A hearing on the proposal, or on a bill that went into it. */
+export type ProposalHearing = IssueHearing & {
+  bills: string[]
+  held: boolean
+}
+
+export type ProposalPageProps = {
+  court: number
+  /** The first of its bills by number, which its address names. */
+  id: string
+  /** The title of the bill furthest along. */
+  title: string
+  /** Its bills, the furthest along first. */
+  bills: ProposalBill[]
+  /** The bill that has the idea now: the furthest along of its own or, where
+   * those went into others, of the newest of those. */
+  now: { proposal: ProposalRef; fate: BillFate }
+  petition: Petition | null
+  parts: ProposalPart[]
+  came: CameFrom[]
+  went: WentTo[]
+  corrections: Correction[]
+  /** Its bills and those they went into, which its followers follow. */
+  numbers: string[]
+  /** What the Legislature combined in it, as bill numbers. */
+  combined: { replaced: string[]; attached: string[] }
+  /** Bills with nearly the same text that were told apart from it. */
+  apart: (Pick<Apart, "by" | "checked" | "who" | "why"> & { bill: string })[]
+  record: ProposalRecordRead
+  /** What it would do, as MAPLE's summary of one of its bills has it; or of the
+   * one bill it replaced, for a new draft without a summary. */
+  summary: { billId: string; text: string } | null
+  /** Its record in date order, with that of the bills before and after it. */
+  journey: JourneyStep[]
+  /** The same bills over time; null where none has a dated history. */
+  chart: LineageChart | null
+  hearings: ProposalHearing[]
+  /** False where the hearings search could not be reached. */
+  hearingsListed: boolean
+  votes: ThreadVote[]
+  reports: ThreadReport[]
+  synthesis: { record: SynthesisRecord; eventId: number } | null
+  texts: TextPair[]
+  conference: IssueConference | null
+  /** The bigger bills it may be in (biggerMatches.ts). */
+  biggerBills: InBigger[]
+  /** The testimony on its own bills. */
+  testimony: TestimonyView[]
+  /** False where the testimony search could not be reached. */
+  testimonyListed: boolean
+  /** Others of each sub-issue it is in. */
+  neighbors: { part: ProposalPart; proposals: Neighbor[] }[]
+}
+
+/** The most bills before and after that are read whole. */
+const READ_WHOLE = 24
+/** The most of its own bills to compare with the first. */
+const COMPARED = 4
+const NEIGHBORS = 6
+
+/**
+ * The names behind the committee and member codes in the reports. A
+ * committee's record lists its members by code and name; a member who has
+ * left the committee since is read from the member's own record. A name
+ * that can't be read is left out, and the page shows the code.
+ */
+async function namesFor(
+  court: number,
+  codes: { committees: string[]; members: string[] }
+) {
+  const read = (path: string) => loadDoc(path).catch(() => undefined)
+  const committees = new Map<string, string>()
+  const members = new Map<string, string>()
+  await Promise.all(
+    codes.committees.map(async code => {
+      const doc = await read(`generalCourts/${court}/committees/${code}`)
+      const name = doc?.content?.FullName
+      if (typeof name === "string") committees.set(code, name)
+      for (const m of (doc?.members ?? []) as { id?: string; name?: string }[])
+        if (m.id && m.name) members.set(m.id, m.name)
+    })
+  )
+  await Promise.all(
+    codes.members
+      .filter(code => !members.has(code))
+      .map(async code => {
+        const doc = await read(`generalCourts/${court}/members/${code}`)
+        const name = doc?.content?.Name
+        if (typeof name === "string") members.set(code, name)
+      })
+  )
+  return {
+    committee: (code: string) => committees.get(code),
+    member: (code: string) => members.get(code)
+  }
+}
+
+/** The day in Massachusetts, where the hearings are. */
+const dayOf = (time: number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(
+    new Date(time)
+  )
+
+const historyOf = (bill: ThreadBill | undefined): DatedAction[] =>
+  (bill?.actions ?? []).map((action, i) => ({
+    action,
+    branch: bill?.branches?.[i] ?? "",
+    date: bill?.dates?.[i] ?? null
+  }))
+
+const textOf = (bill: Bill | undefined) =>
+  bill?.content?.DocumentText?.trim() ?? ""
+
+/** The corrections to the record that bear on some bills. */
+const correctionsOn = (
+  own: readonly string[],
+  bills: ReadonlyMap<string, ThreadBill>
+): Correction[] =>
+  RECORD_CORRECTIONS.filter(
+    ({ bill, means }) =>
+      (own.includes(bill) || own.includes(means)) &&
+      // The same numbers are other bills in another session.
+      bills.get(bill)?.actions.some(action => correctionOf(bill, action))
+  ).map(({ bill, line, names, means, why }) => ({
+    bill,
+    line,
+    names,
+    means,
+    why
+  }))
+
+/** Who filed a bill. A conference committee's report has the end of its own
+ * title there. */
+const sponsorOf = (bill: Bill | undefined) => {
+  const name = bill?.content?.PrimarySponsor?.Name?.trim()
+  return name && !bill?.content?.Title?.includes(name) ? name : null
+}
+
+const lineOf = ({ how, action, on, date }: Move): MoveLine => ({
+  how,
+  action,
+  on,
+  date
+})
+
+/** The issue of the committee that heard a proposal first or, before any did,
+ * of the one that has it. */
+const ownerOf = (
+  hearings: TourHearing[],
+  bills: (ThreadBill | undefined)[]
+): IssueKey | null => {
+  for (const code of [
+    ...hearings.map(({ committeeCode }) => committeeCode),
+    ...bills.map(bill => bill?.committee ?? null)
+  ]) {
+    const issue = issueOfCommittee(code)
+    if (issue) return issue
+  }
+  return null
+}
+
+/** Where a proposal is among the issues: none for one nobody has sorted whose
+ * committee works on no one issue. */
+export async function readParts(
+  court: number,
+  owner: IssueKey | null,
+  proposal: Parameters<typeof placeOfProposal>[2],
+  titleOf: (id: string) => string
+): Promise<ProposalPart[]> {
+  const { issue, part } = await placeOfProposal(court, owner, proposal, titleOf)
+  if (!issue) return []
+  const sorted = part ? subIssueOf(part) : undefined
+  return [
+    {
+      issue,
+      id: part,
+      name: sorted?.name ?? null,
+      covers: sorted ? (await coversOf())[sorted.id] ?? null : null
+    }
+  ]
+}
+
+const refOf = (
+  versions: Versions,
+  bills: ReadonlyMap<string, ThreadBill>,
+  id: string
+): ProposalRef => {
+  const { id: lead, title } = proposalBills(
+    versions,
+    bills,
+    versions.leadOf(id)
+  )
+  return { id: lead, title }
+}
+
+/**
+ * A proposal's page by any of its bills. One asked for by another than the
+ * first comes back as `{ moved }`, the address to send the reader to, and so
+ * does an order or a report, which has a bill's page alone. Null for a bill
+ * MAPLE has no copy of.
+ */
+export async function loadProposal(
+  court: number,
+  asked: string
+): Promise<ProposalPageProps | { moved: string } | null> {
+  const bills = await readWithLater(court, [asked])
+  if (!bills.has(asked)) {
+    // The first of a proposal's bills names it, whether MAPLE has a copy or
+    // not: its page is then by the first it does have.
+    const others = await numbersWith(court, asked)
+    const known = await readHistories(court, [...others])
+    const instead = others.find(id => known.has(id))
+    return instead ? { moved: proposalHref(court, instead) } : null
+  }
+  const first = versionsOf(bills, [])
+  const own = first.numbersOf(asked).filter(id => bills.has(id))
+  const [lead] = own
+  if (lead !== asked) return { moved: proposalHref(court, lead) }
+
+  const before = first.billsBefore(own)
+  const after = first.billsAfter(own).filter(id => bills.has(id))
+  const line = [...own, ...before]
+  const next = own.flatMap(id => first.movesFrom(id).map(({ to }) => to))
+
+  const [docs, found] = await Promise.all([
+    Promise.all(
+      Array.from(new Set([...line.slice(0, READ_WHOLE), ...next])).map(
+        async id => [id, await getBill(court, id)] as const
+      )
+    ).then(read => new Map(read)),
+    listHearingsWith(court, line).catch(() => null)
+  ])
+  const document = docs.get(asked)
+  if (document && !(await hasProposal({ ...document, court, id: asked })))
+    return { moved: maple.bill({ court, id: asked }) }
+
+  const heardAt = (found ?? []).filter(hearing => hearing.court === court)
+  const now = Date.now()
+  const versions = versionsOf(bills, heardAt, now)
+  const proposal = toProposal(versions, bills, lead, heardAt, now)
+  const titleOf = (id: string) => bills.get(id)?.title ?? ""
+
+  const view = (id: string): ProposalBill => ({
+    ...billView({ id, court, title: titleOf(id) }, docs.get(id)),
+    ...billFate(versions, bills, id, now),
+    latest: versions.statusOf(id).latest
+  })
+  const ranked = [
+    proposal.billId,
+    ...own.filter(id => id !== proposal.billId)
+  ].map(view)
+
+  const movesIn = own.flatMap(id => versions.movesInto(id))
+  const movesOut = own.flatMap(id => versions.movesFrom(id))
+  const standsAt = (id: string) => ({
+    proposal: refOf(versions, bills, id),
+    fate: billFate(versions, bills, id, now)
+  })
+
+  const eventsOf = async (hearing: TourHearing): Promise<ProposalHearing> => {
+    const doc = (await loadDoc(`events/hearing-${hearing.id}`).catch(
+      () => undefined
+    )) as HearingDoc | undefined
+    return {
+      id: `hearing-${hearing.id}`,
+      eventId: hearing.id,
+      startsAt: hearing.startsAt,
+      committeeName: hearing.committee,
+      transcripts: doc ? transcriptsOf(doc) : [],
+      bills: line.filter(id => hearing.billIds.includes(id)),
+      held: hearing.startsAt < now
+    }
+  }
+
+  const recommended = line.map(id => ({
+    id,
+    recommendations: (
+      docs.get(id)?.content as
+        | { CommitteeRecommendations?: CommitteeRecommendation[] }
+        | undefined
+    )?.CommitteeRecommendations
+  }))
+  const everything = [...line, ...after]
+  const owner = ownerOf(
+    heardAt,
+    line.map(id => bills.get(id))
+  )
+  const parts = await readParts(court, owner, proposal, titleOf)
+  const [
+    filed,
+    conference,
+    names,
+    hearings,
+    biggerBills,
+    { apart },
+    neighbors
+  ] = await Promise.all([
+    listTestimony(
+      court,
+      own.filter(id => (bills.get(id)?.testimony ?? 0) > 0)
+    ).catch(() => null),
+    conferenceOn(court, everything),
+    namesFor(court, codesIn(recommended)),
+    Promise.all(heardAt.map(eventsOf)),
+    loadInBigger(court, parts[0]?.issue ?? "", line),
+    savedProposals(court),
+    Promise.all(
+      parts
+        .filter(({ id }) => id && id !== MANY_SUBJECTS)
+        .map(async part => ({
+          part,
+          proposals: await readNeighbors(
+            court,
+            part,
+            everything,
+            NEIGHBORS
+          ).catch(() => [])
+        }))
+    )
+  ])
+
+  // In the order the record leads: what came before, its own, what came after.
+  // A new draft has a higher number than any bill it replaced.
+  const inOrder = [
+    ...[...before].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))),
+    ...[...own].sort(byNumber),
+    ...after
+  ]
+  const dated = inOrder.map(id => {
+    const history = historyOf(bills.get(id))
+    return { id, history, petition: petitionOf(bills.get(id)) !== null }
+  })
+  const chart = lineageChartOf(
+    dated,
+    inOrder.flatMap(id => versions.movesFrom(id))
+  )
+
+  const compared = (from: string, to: string, same: boolean): TextPair[] => {
+    const [one, other] = [textOf(docs.get(from)), textOf(docs.get(to))]
+    if (!one || !other) return []
+    const { counts, words } = compareTexts(one, other)
+    return [{ from, to, same, counts, words }]
+  }
+  const texts = [
+    ...own
+      .filter(id => id !== lead)
+      .slice(0, COMPARED)
+      .flatMap(id => compared(lead, id, true)),
+    // What changed as it went into one bill or another, or came from one.
+    ...[...movesIn, ...movesOut].flatMap(({ from, to }) =>
+      compared(from, to, false)
+    )
+  ]
+
+  const summaryOf = (id: string) => {
+    const text = docs.get(id)?.summary?.trim()
+    return text ? { billId: id, text } : null
+  }
+  const only = new Set(movesIn.map(({ from }) => versions.leadOf(from)))
+  const synthesis = heardAt
+    .flatMap(({ id: eventId }) =>
+      line.map(bill => ({
+        eventId,
+        record: synthesisFor(court, eventId, bill)
+      }))
+    )
+    .find(({ record }) => record !== null)
+
+  return {
+    court,
+    id: lead,
+    title: proposal.title,
+    bills: ranked,
+    now: standsAt(versions.furthest(own.map(versions.nowAt))),
+    petition: petitionOf(bills.get(proposal.billId), now),
+    parts,
+    came: movesIn.map(move => {
+      const from = versions.leadOf(move.from)
+      const { testimony } = proposalBills(versions, bills, from)
+      return {
+        bill: move.from,
+        to: move.to,
+        proposal: refOf(versions, bills, move.from),
+        line: lineOf(move),
+        testimony
+      }
+    }),
+    went: movesOut.map(move => ({
+      bill: move.from,
+      to: move.to,
+      proposal: bills.has(move.to) ? refOf(versions, bills, move.to) : null,
+      line: lineOf(move),
+      within: own.includes(move.to),
+      others: versions
+        .movesInto(move.to)
+        .filter(
+          ({ from, how, drafted }) =>
+            !own.includes(from) &&
+            (how === "attached" ? move.how === how : drafted && move.drafted)
+        ).length,
+      now: bills.has(move.to) ? standsAt(versions.nowAt(move.to)) : null
+    })),
+    corrections: correctionsOn(own, bills),
+    numbers: [...own, ...after],
+    combined: versions.combinedIn(lead),
+    apart: apart.flatMap(({ bills: pair, by, checked, who, why }) => {
+      const other = pair.find(id => !own.includes(id))
+      return other && pair.some(id => own.includes(id))
+        ? [{ bill: other, by, checked, who, why }]
+        : []
+    }),
+    record: {
+      hearings: heardAt.flatMap(hearing => {
+        const told = recordHearing(hearing)
+        return told ? [{ id: hearing.id, ...told }] : []
+      }),
+      sentTo:
+        heardAt.length > 0
+          ? null
+          : sentTo(line.flatMap(id => bills.get(id) ?? [])),
+      bills: ranked.map(({ id }) => ({
+        id,
+        sponsor: sponsorOf(docs.get(id))
+      })),
+      chosen: chosenIn(court, line),
+      checked: line.some(id => CHECKED_PLACES.has(`${court}-${id}`))
+    },
+    summary:
+      ranked.map(({ id }) => summaryOf(id)).find(Boolean) ??
+      // What it was before, where that was one thing.
+      (only.size === 1
+        ? movesIn.map(({ from }) => summaryOf(from)).find(Boolean)
+        : null) ??
+      null,
+    journey: journeyOf(
+      dated,
+      heardAt
+        .filter(({ startsAt }) => startsAt < now)
+        .map(({ id, startsAt, billIds }) => ({
+          id,
+          date: dayOf(startsAt),
+          heard: inOrder.filter(bill => billIds.includes(bill))
+        }))
+    ),
+    chart,
+    hearings,
+    hearingsListed: found !== null,
+    votes: votesOf(
+      court,
+      line.map(id => ({ id, history: docs.get(id)?.history ?? [] }))
+    ),
+    // Of what came before, the votes: where each bill went is said above.
+    reports: reportsOf(recommended, names).filter(
+      ({ bill, votes }) => own.includes(bill) || votes.length > 0
+    ),
+    synthesis: synthesis?.record
+      ? { record: synthesis.record, eventId: synthesis.eventId }
+      : null,
+    texts,
+    conference,
+    biggerBills,
+    testimony: rollUp(filed ?? []),
+    testimonyListed: filed !== null,
+    neighbors
+  }
+}

@@ -81,7 +81,15 @@ module.exports = {
         source: "/policies/privacy-policy",
         destination: "/policies/privacy",
         permanent: false
-      }
+      },
+      // A proposal's address had its issue and the part it was sorted into, or
+      // a hearing (components/issues/address.ts). Not permanent while the
+      // address may change.
+      ...["", "/compare"].map(page => ({
+        source: `/issues/:court(\\d+)/:issue/:part/:bill([HShs][Dd]?\\d+)${page}`,
+        destination: `/issues/:court/proposals/:bill${page}`,
+        permanent: false
+      }))
     ]
   },
   async rewrites() {

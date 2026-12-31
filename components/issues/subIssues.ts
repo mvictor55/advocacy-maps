@@ -1,6 +1,5 @@
 import {
   coversMany,
-  goesBySubIssues,
   MANY_SUBJECTS,
   OTHER_PART,
   opensTo,
@@ -11,7 +10,7 @@ import {
 } from "../../functions/src/shared"
 import { IssueKey, issueOf } from "../getStarted/issues"
 import type { PartId } from "./address"
-import type { Proposal } from "./proposals"
+import { everyNumber, Proposal } from "./proposals"
 
 /**
  * The sub-issues of an issue that goes by them in a session
@@ -57,17 +56,17 @@ export type ElsewhereEntry = {
   parts: { part: PartId; name?: string; count: number }[]
 }
 
-/** Where a proposal's page is: under the issue it was sorted into and its part
- * there or, where nobody has sorted it, under the issue of the committee that
- * heard it. `owner` is that issue, and `hearingId` the hearing, which is the
- * part in a session that goes by hearings. */
-export const placeOfProposal = async (
+/** Where a proposal is sorted: under the issue and the part any of its bills
+ * was or, where none was, one of the versions before it, since a new draft is
+ * about what it replaced. One nobody has sorted is under the issue of its
+ * committee (`owner`), if that is any one's. */
+export const placeOfProposal = async <Owner extends IssueKey | null>(
   court: number,
-  owner: IssueKey,
-  { numbers, hearingId }: Pick<Proposal, "numbers" | "hearingId">,
+  owner: Owner,
+  proposal: Pick<Proposal, "numbers" | "earlier">,
   titleOf: (id: string) => string
-): Promise<{ issue: IssueKey; part: PartId }> => {
-  if (!goesBySubIssues(court)) return { issue: owner, part: hearingId }
+): Promise<{ issue: IssueKey | Owner; part: PartId }> => {
+  const numbers = everyNumber(proposal)
   const place = await placeOfAny(
     court,
     numbers.map(id => ({ id, title: titleOf(id) }))
@@ -80,8 +79,7 @@ export const placeOfProposal = async (
 }
 
 /**
- * An issue's proposals, each with the part it is under (`under`). A proposal
- * is under a sub-issue if any of its bill numbers is.
+ * An issue's proposals, each with the part it is under (`under`).
  *
  * An issue also lists what its committees heard that is sorted under another
  * issue, each with where its page is.

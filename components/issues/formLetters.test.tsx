@@ -124,7 +124,6 @@ describe("IssueVoices", () => {
     render(
       <IssueVoices
         court={194}
-        issueKey="environment"
         voices={{
           count: entries.length,
           latest: [

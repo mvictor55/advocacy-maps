@@ -54,16 +54,15 @@ has checked it.
 ## How Past bills reads the record
 
 - **How a bill ended** comes from the shared rules in
-  `functions/src/shared/stands.ts`, read from every number the proposal has.
-  Until the session is over the page says when it ends, and that things can still
-  change.
+  `functions/src/shared/proposals/versions.ts`. Until the session is over the page
+  says when it ends, and that things can still change.
 - **A bill that went on under another number** says so, with a link: "Went on as
-  S.2945". Where the record didn't send it on, but a bill with the same title got
-  further, it says "Went further as" and how this number ended by itself.
+  S.2945". Where the record didn't send it on, but a bill with the same text got
+  further, it says "Went further as" and how this bill ended by itself.
 - **A proposal is listed once** when the member's own bill moved to a new number:
   under the last number, with "Also numbered" for the others. That covers a new draft
-  in its place, and two of their bills with the same title. Two of their bills with
-  different titles stay two, even where a committee took them up together.
+  in its place, and two of their bills with the same text. Two of their bills with
+  different texts stay two, even where a committee took them up together.
 - **One that became law under another number** is in a list of its own at the end,
   which says MAPLE hasn't checked how much of the bill is in the law.
 - **Left out:** orders, resolutions and amendments, which aren't bills.

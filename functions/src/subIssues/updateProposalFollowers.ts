@@ -1,4 +1,4 @@
-import { chunk, memoize } from "lodash"
+import { chunk } from "lodash"
 import { issueUpdatesEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import {
@@ -6,8 +6,7 @@ import {
   currentGeneralCourt,
   GROUP_TYPES,
   GroupRecord,
-  lineageReach,
-  onwardLinks
+  readVersions
 } from "../shared"
 import { BATCH, followersOf } from "./followers"
 import { PlacedBill, planNumbers } from "./plan"
@@ -21,7 +20,7 @@ import { readWithLater } from "./readBills"
  * A proposal moves on under new bill numbers: a committee's new draft, a
  * substitute, the bill it was folded into. The record of each bill a reader
  * follows it by is read forward to the numbers that record sends it on to,
- * by the lineage the issue pages read (shared/lineage.ts). Numbers the
+ * by the moves the issue pages read (shared/proposals/moves.ts). Numbers the
  * reader's record did not have are followed for them, and they are told
  * once, whatever else of theirs gained the same number.
  *
@@ -57,10 +56,10 @@ export async function updateProposalFollowers(court = currentGeneralCourt) {
   const bills = await readWithLater(court, [
     ...new Set(found.flatMap(record => record.billIds))
   ])
-  const reach = memoize(lineageReach(bills, onwardLinks))
-  /** The bills a record's own were sent on to, of those MAPLE has. */
+  const versions = readVersions(bills)
+  /** The bills a record's own went into, of those MAPLE has. */
   const numbersOf = (record: GroupRecord): PlacedBill[] =>
-    [...new Set(record.billIds.flatMap(reach))].flatMap(id => {
+    versions.billsAfter(record.billIds).flatMap(id => {
       const bill = bills.get(id)
       return bill ? [{ id, title: bill.title }] : []
     })

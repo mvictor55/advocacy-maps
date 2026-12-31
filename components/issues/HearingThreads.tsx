@@ -14,16 +14,13 @@ import { formatBillId } from "../formatting"
 import { isIssue, issueOf } from "../getStarted/issues"
 import { Internal, maple } from "../links"
 import { SentBy } from "../testimony/SentBy"
-import { partHref, threadHref } from "./address"
+import { proposalHref } from "./address"
 import { FollowHearing } from "./FollowHearing"
-import { splitTerms } from "./glossary"
 import { Beside, HearingMenu, MENU_BESIDE, useHearingName } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
 import { HearingSearch } from "./HearingSearch"
 import { HowMade } from "./HowMade"
 import {
-  BillLine,
-  Bills,
   formatDate,
   Group,
   Groups,
@@ -32,13 +29,12 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
-import type { HearingPageProps, ThreadView } from "./loadHearing"
+import type { HearingPageProps } from "./loadHearing"
 import { ProposalList } from "./ProposalList"
 import { SessionNote } from "./SessionNote"
 import { sessionOver } from "./session"
 import { shortTitle } from "./shortTitle"
 import { foldLetters, LetterSent, TestimonyView } from "./testimony"
-import type { ThreadLink } from "./threads"
 import { Trail } from "./Trail"
 import type { IssueBill } from "./types"
 
@@ -127,52 +123,8 @@ export const Facts = styled.span`
   color: var(--maple-text-muted);
 `
 
-export const nameOf = (thread: Pick<ThreadView, "carriedBy">) =>
-  thread.carriedBy.title
-    ? shortTitle(thread.carriedBy.title)
-    : formatBillId(thread.carriedBy.id)
-
 export const testifyHref = (bill: Pick<IssueBill, "id" | "court">) =>
   `/submit-testimony?billId=${bill.id}&court=${bill.court}`
-
-export function BillList({
-  bills,
-  seen
-}: {
-  bills: IssueBill[]
-  seen: Set<string>
-}) {
-  return (
-    <Bills>
-      {bills.map(bill => (
-        <BillLine
-          key={bill.id}
-          bill={bill}
-          action={
-            bill.latestAction ? splitTerms(bill.latestAction.action, seen) : []
-          }
-        />
-      ))}
-    </Bills>
-  )
-}
-
-export function LinkLine({ link }: { link: ThreadLink }) {
-  const { t } = useTranslation("issues")
-  return (
-    <li>
-      {link.kind === "title"
-        ? t("hearing.why_title", {
-            from: formatBillId(link.from),
-            to: formatBillId(link.to)
-          })
-        : t("hearing.why_lineage", {
-            from: formatBillId(link.from),
-            action: link.action
-          })}
-    </li>
-  )
-}
 
 /** What an entry says of a filing: the bills it was on and when. */
 function useFiledOn() {
@@ -260,11 +212,11 @@ export function Entries({ entries }: { entries: TestimonyView[] }) {
 function Testimony({
   voices,
   listed,
-  hrefOf
+  court
 }: {
   voices: HearingPageProps["voices"]
   listed: boolean
-  hrefOf: (id: string) => string
+  court: number
 }) {
   const { t } = useTranslation("issues")
   if (listed && voices.length === 0) return null
@@ -284,7 +236,7 @@ function Testimony({
           {voices.map(({ id, title, testimony }) => (
             <Group key={id}>
               <GroupTitle>
-                <DottedInternal href={hrefOf(id)}>
+                <DottedInternal href={proposalHref(court, id)}>
                   {title ? shortTitle(title) : formatBillId(id)}
                 </DottedInternal>
               </GroupTitle>
@@ -327,8 +279,6 @@ export function HearingThreads({
         DateTime.DATE_FULL
       )
     : null
-  const hrefOf = (id: string) =>
-    threadHref(issue.court, issue.id, hearing.eventId, id)
   const list = (
     <div>
       {proposals.length > 0 ? (
@@ -340,7 +290,7 @@ export function HearingThreads({
       ) : (
         <Line>{t("hearing.no_bills")}</Line>
       )}
-      <Testimony voices={voices} listed={testimonyListed} hrefOf={hrefOf} />
+      <Testimony voices={voices} listed={testimonyListed} court={issue.court} />
       {hearing.transcripts.length > 0 && (
         <Section id="said" aria-labelledby="said-title" className="mt-4 mb-0">
           <SectionTitle id="said-title">{t("hearing.said")}</SectionTitle>

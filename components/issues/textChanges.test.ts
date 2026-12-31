@@ -113,4 +113,25 @@ describe("wordChanges", () => {
         .join("")
     ).toBe("fenced on all four sides by its owner")
   })
+  it("marks two long texts with little in common, and soon", () => {
+    const text = (word: string, from: number) =>
+      Array.from({ length: 9000 }, (_, i) =>
+        // A run of words both have, now and then, among their own.
+        i % 300 < 10 ? `shared${i}` : `${word}${(i * 7919 + from) % 5000}`
+      ).join(" ")
+    const [was, is] = [text("pond", 1), text("lake", 2)]
+    const start = Date.now()
+    const parts = wordChanges(was, is)
+    expect(Date.now() - start).toBeLessThan(3000)
+    const without = (kind: string) =>
+      parts
+        .filter(p => p.kind !== kind)
+        .map(p => p.text)
+        .join("")
+    expect(without("removed")).toBe(is)
+    expect(without("added")).toBe(was)
+    expect(
+      parts.filter(p => p.kind === "kept" && p.text.includes("shared300 "))
+    ).toHaveLength(1)
+  })
 })

@@ -6,7 +6,7 @@ import {
   omnibusOf,
   takenIn
 } from "./loadMoneyBills"
-import type { ThreadBill } from "./threads"
+import type { ThreadBill } from "../../functions/src/shared"
 
 describe("moneyKindOf", () => {
   it("reads an appropriations bill and a bond bill by its title", () => {

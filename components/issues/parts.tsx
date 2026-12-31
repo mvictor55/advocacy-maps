@@ -60,7 +60,14 @@ const Sticky = styled(Nav)`
 
 /** A long page's sections: beside them on a wide window, and one button
  * that opens them on a phone. */
-export function SectionMenu({ parts }: { parts: [string, number | null][] }) {
+export function SectionMenu({
+  parts,
+  nameOf = () => undefined
+}: {
+  parts: [string, number | null][]
+  /** What a section is called, where that is not its usual name. */
+  nameOf?: (part: string) => string | undefined
+}) {
   const { t } = useTranslation("issues")
   const [open, setOpen] = useState(false)
   return (
@@ -78,7 +85,7 @@ export function SectionMenu({ parts }: { parts: [string, number | null][] }) {
           {parts.map(([part, count]) => (
             <li key={part}>
               <Internal href={`#${part}`} onClick={() => setOpen(false)}>
-                {t(`thread.nav.${part}`)}
+                {nameOf(part) ?? t(`thread.nav.${part}`)}
                 {count !== null && <span>{count}</span>}
               </Internal>
             </li>

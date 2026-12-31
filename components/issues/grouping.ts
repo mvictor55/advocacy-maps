@@ -1,4 +1,4 @@
-import { filedTitleKey } from "../../functions/src/shared"
+import { numbersWith } from "../../functions/src/shared"
 
 /** A document on a hearing's agenda, as the legislature's API gives it. */
 export type AgendaDocument = {
@@ -66,17 +66,17 @@ const byChamberThenNumber = (a: { id: string }, b: { id: string }) => {
 }
 
 /**
- * Bills gathered by title, so a House bill sits with its Senate companion.
- * Groups keep the order their first bill had; a group shows the title as that
- * first bill spells it.
+ * Bills gathered by proposal, so two with the same text sit together
+ * (functions/src/shared/proposals). Groups keep the order their first bill had;
+ * a group shows the title of that first bill.
  */
-export function groupByTitle<T extends { id: string; title: string }>(
-  bills: T[]
-): { title: string; bills: T[] }[] {
+export async function groupByProposal<
+  T extends { id: string; court: number; title: string }
+>(bills: T[]): Promise<{ title: string; bills: T[] }[]> {
   const groups = new Map<string, { title: string; bills: T[] }>()
   for (const bill of bills) {
-    // Bills MAPLE has no title for have nothing in common.
-    const key = filedTitleKey(bill.title) || bill.id
+    const [lead] = await numbersWith(bill.court, bill.id)
+    const key = `${bill.court}-${lead}`
     const group = groups.get(key)
     if (group) group.bills.push(bill)
     else groups.set(key, { title: bill.title, bills: [bill] })

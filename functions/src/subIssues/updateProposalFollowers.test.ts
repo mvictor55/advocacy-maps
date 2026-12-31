@@ -201,7 +201,7 @@ describe("updateProposalFollowers", () => {
         header: roofs,
         bodyText: "",
         court: "194",
-        path: "/issues/194/insurance/7000/H1",
+        path: "/issues/194/proposals/H1",
         bills: [{ id: "H40", title: "An Act to insure roofs of any age" }],
         billCount: 1,
         timestamp: "now",

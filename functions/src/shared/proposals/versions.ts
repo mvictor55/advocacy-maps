@@ -71,11 +71,14 @@ export function readVersions(
     push(into, move.to, move)
   }
 
-  /** The bills of the proposal a bill is in, by number. */
-  const numbersOf = (id: string): readonly string[] => {
-    const bill = bills.get(id)
-    return bill ? proposalOf(bill) : [id]
+  // By every bill of them, for one MAPLE has no copy of can be the first.
+  const proposals = new Map<string, readonly string[]>()
+  for (const bill of bills.values()) {
+    const all = proposalOf(bill)
+    for (const id of all) proposals.set(id, all)
   }
+  /** The bills of the proposal a bill is in, by number. */
+  const numbersOf = (id: string) => proposals.get(id) ?? [id]
   /** The first of them, which names the proposal. */
   const leadOf = (id: string) => numbersOf(id)[0]
 
@@ -212,6 +215,65 @@ export function readVersions(
   /** The versions after one, the nearest first. */
   const laterOf = (lead: string): string[] => reachedFrom(lead, nextOf).slice(1)
 
+  /** The bill that has a bill's idea now: itself or, where it went into others,
+   * the furthest along of the newest versions its record leads to. */
+  const nowAt = (id: string): string => {
+    const next = wentFrom(id).flatMap(m => (bills.has(m.to) ? [m.to] : []))
+    return next.length === 0
+      ? id
+      : furthest(Array.from(new Set(next.flatMap(newestOf).flatMap(numbersOf))))
+  }
+
+  /**
+   * The bill to go by now for one: itself or, where it went into others, the
+   * bill that has its idea now. Bills with one text are both the proposal until
+   * one gets further, or another is set aside: then it is the one still going.
+   * A bill that became law is where it ended, whatever was filed after it.
+   */
+  const goesOnAs = (id: string): string => {
+    const itself = statusOf(id)
+    if (itself.stage === "law") return id
+    if (itself.went.length > 0) return nowAt(id)
+    const next = nowAt(furthest(numbersOf(id).filter(own => bills.has(own))))
+    const { stage, end } = statusOf(next)
+    return !end &&
+      (itself.end || STAGES.indexOf(stage) > STAGES.indexOf(itself.stage))
+      ? next
+      : id
+  }
+
+  /** The moves that lead to a bill, by the bill each came from. */
+  const intoOf = (id: string): Move[] =>
+    (into.get(id) ?? [])
+      .filter(move => wentFrom(move.from).includes(move))
+      .sort((a, b) => byNumber(a.from, b.from))
+
+  /** The bills some bills came from, or went into, step by step, the nearest
+   * first and none of their own. */
+  const along = (ids: readonly string[], step: (id: string) => string[]) => {
+    const all = [...ids]
+    for (let at = 0; at < all.length; at++)
+      for (const next of step(all[at])) if (!all.includes(next)) all.push(next)
+    return all.slice(ids.length)
+  }
+
+  /**
+   * The bills the Legislature combined in a proposal: those a new draft
+   * replaced, where they were two proposals or more, and those a committee
+   * attached to a bill whose text it left as it was. A new draft of one
+   * proposal combines nothing.
+   */
+  const combinedIn = (lead: string) => {
+    const own = numbersOf(lead)
+    const moves = own.flatMap(intoOf).filter(({ from }) => !own.includes(from))
+    const from = (those: Move[]) => Array.from(new Set(those.map(m => m.from)))
+    const replaced = from(moves.filter(({ drafted }) => drafted))
+    return {
+      replaced: new Set(replaced.map(leadOf)).size > 1 ? replaced : [],
+      attached: from(moves.filter(({ how }) => how === "attached"))
+    }
+  }
+
   return {
     moves,
     numbersOf,
@@ -224,12 +286,16 @@ export function readVersions(
     newestOf,
     earlierOf,
     laterOf,
+    nowAt,
+    goesOnAs,
     /** The moves that send a bill on, and those that lead to it. */
     movesFrom: (id: string) => wentFrom(id),
-    movesInto: (id: string) =>
-      (into.get(id) ?? [])
-        .filter(move => wentFrom(move.from).includes(move))
-        .sort((a, b) => byNumber(a.from, b.from))
+    movesInto: intoOf,
+    billsBefore: (ids: readonly string[]) =>
+      along(ids, id => intoOf(id).map(move => move.from)),
+    billsAfter: (ids: readonly string[]) =>
+      along(ids, id => wentFrom(id).map(move => move.to)),
+    combinedIn
   }
 }
 

@@ -6,16 +6,18 @@ import { isIssue, MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
 import { groupWords } from "../bill/statusWords"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
-import { partSegment, readPart } from "./address"
-import { proposalHref } from "./catalog"
+import { partSegment, proposalHref, readPart } from "./address"
 import { AlsoInLine, ChosenLine, RecordLine, SortedLine } from "./RecordLines"
 import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
+import { foldMark } from "./foldMark"
+import { standingOfBill } from "./fates"
 import {
   countStandings,
+  hasStanding,
   matchedAs,
   matches,
   Proposal,
-  standingOfProposal
+  ProposalBills
 } from "./proposals"
 import { sessionOver } from "./session"
 import { shortTitle } from "./shortTitle"
@@ -133,8 +135,9 @@ const Over = styled.div`
   margin-bottom: 1rem;
 `
 
-/** Where the proposals stand, as a row of counts that are also the filter:
- * the same five in the same order on every page. */
+/** Where the proposals' bills stand, as a row of counts that are also the
+ * filter: the same five in the same order on every page. The counts are of
+ * bills, which are decided one by one, and the line under them says so. */
 const Standings = styled.div<{ $groups: number }>`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -319,11 +322,80 @@ export const Empty = styled.p`
   border-radius: var(--maple-radius-xl);
 `
 
-/** One proposal, as every list of them shows it. */
+/** The versions before a proposal, folded under it. The row's own link lies
+ * over the row, and these over that. */
+const Earlier = styled.details`
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.875rem;
+  color: var(--maple-text-body);
+
+  summary {
+    ${foldMark}
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--maple-brand-primary);
+    cursor: pointer;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.25rem;
+  }
+  li {
+    padding: 0.375rem 0;
+    line-height: 1.45;
+  }
+`
+
+const billNumbers = ({ numbers }: Pick<ProposalBills, "numbers">) =>
+  numbers.map(formatBillId).join(", ")
+
+function EarlierVersions({
+  court,
+  proposal: { earlier, combines }
+}: {
+  court: number
+  proposal: Pick<Proposal, "earlier" | "combines">
+}) {
+  const { t } = useTranslation("issues")
+  if (earlier.length === 0) return null
+  return (
+    <Earlier>
+      <summary>
+        {combines
+          ? t("proposal.combines", { count: combines })
+          : t("list.earlier", { count: earlier.length })}
+      </summary>
+      <ul>
+        {earlier.map(before => (
+          <li key={before.id}>
+            <Internal href={proposalHref(court, before.id)}>
+              {billNumbers(before)}
+            </Internal>
+            {[
+              before.title && shortTitle(before.title),
+              before.testimony > 0 &&
+                t("testimony_count", { count: before.testimony })
+            ]
+              .filter(Boolean)
+              .map(text => ` · ${text}`)}
+          </li>
+        ))}
+      </ul>
+    </Earlier>
+  )
+}
+
+/** One proposal, as every list of them shows it: its newest version, with
+ * those before it folded under it. */
 export function ProposalRow({
   court,
   proposal,
-  href,
   over = false,
   found = "",
   issue,
@@ -332,7 +404,6 @@ export function ProposalRow({
 }: {
   court: number
   proposal: Proposal
-  href: string
   /** Whether its session is over. */
   over?: boolean
   /** The words searched for, to say why a proposal is among the results. */
@@ -351,7 +422,7 @@ export function ProposalRow({
     <Row>
       <div>
         <Name>
-          <Internal href={href}>
+          <Internal href={proposalHref(court, proposal.id)}>
             {proposal.title
               ? shortTitle(proposal.title)
               : formatBillId(proposal.billId)}
@@ -365,10 +436,7 @@ export function ProposalRow({
             </>
           )}
           {[
-            formatBillId(proposal.billId),
-            proposal.heardCount > 1
-              ? t("list.combines", { count: proposal.heardCount })
-              : null,
+            billNumbers(proposal),
             proposal.testimony > 0
               ? t("testimony_count", { count: proposal.testimony })
               : null,
@@ -388,7 +456,7 @@ export function ProposalRow({
         {as && (
           <Meta>
             {t("list.includes", {
-              bill: formatBillId(as.id),
+              bill: billNumbers(as),
               title: shortTitle(as.title)
             })}
           </Meta>
@@ -401,8 +469,14 @@ export function ProposalRow({
           <AlsoInLine court={court} also={proposal.alsoChosen} by="chosen" />
         )}
         {proposal.chosen && <ChosenLine />}
+        <EarlierVersions court={court} proposal={proposal} />
       </div>
-      <StandingMark stage={proposal.stage} end={proposal.end} over={over} />
+      <StandingMark
+        stage={proposal.stage}
+        end={proposal.end}
+        bills={proposal.bills}
+        over={over}
+      />
     </Row>
   )
 }
@@ -410,7 +484,6 @@ export function ProposalRow({
 export function ProposalRows({
   court,
   proposals,
-  hrefOf,
   issueOf,
   sortedUnder,
   factsOf,
@@ -419,7 +492,6 @@ export function ProposalRows({
 }: {
   court: number
   proposals: Proposal[]
-  hrefOf: (proposal: Proposal) => string
   /** The name of each proposal's issue, where the list crosses issues. */
   issueOf?: (proposal: Proposal) => string
   /** The name of the issue a proposal is sorted under, where that is not the
@@ -436,10 +508,9 @@ export function ProposalRows({
       {proposals.map(proposal => (
         <ProposalRow
           court={court}
-          key={`${proposal.hearingId}-${proposal.id}`}
+          key={proposal.id}
           proposal={proposal}
           over={over}
-          href={hrefOf(proposal)}
           found={found}
           issue={issueOf?.(proposal)}
           sortedUnder={sortedUnder?.(proposal)}
@@ -561,7 +632,7 @@ export function ProposalList({
   const inPlace = (p: Proposal) => !place || p.local === (place === "local")
   const placed = found.filter(inPlace)
   const counts = countStandings(placed)
-  const list = at ? placed.filter(p => standingOfProposal(p) === at) : placed
+  const list = at ? placed.filter(p => hasStanding(p, at)) : placed
   const elsewhere = found.length - placed.length
 
   const choose = (next: Partial<Chosen>) => {
@@ -629,7 +700,6 @@ export function ProposalList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen])
 
-  const hrefOf = (p: Proposal) => proposalHref(court, issueKey, p)
   const over = sessionOver(court)
   /** What a group means; a session that is over has left "yet" behind. */
   const meaningOf = (standing: Standing) =>
@@ -641,13 +711,11 @@ export function ProposalList({
   const aboutPart = readPart(part)
   // Early in a session nothing has moved, and a row of zeros says little.
   const spread =
-    at !== null || new Set(proposals.map(standingOfProposal)).size > 1
+    at !== null ||
+    new Set(proposals.flatMap(p => p.bills.map(standingOfBill))).size > 1
   // Few lists have an initiative petition, so only those name the group.
   const groups = STANDINGS.filter(
-    s =>
-      s !== "petition" ||
-      at === s ||
-      proposals.some(p => standingOfProposal(p) === s)
+    s => s !== "petition" || at === s || proposals.some(p => hasStanding(p, s))
   )
 
   return (
@@ -745,6 +813,7 @@ export function ProposalList({
               ))}
             </Standings>
           )}
+          {spread && <Showing>{t("list.counts_bills")}</Showing>}
           {(at || find || heard || mainly) && (
             <Showing role="status">
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}
@@ -786,7 +855,6 @@ export function ProposalList({
         <ProposalRows
           court={court}
           proposals={list.slice(0, shown)}
-          hrefOf={hrefOf}
           factsOf={
             record
               ? proposal => (

@@ -1,10 +1,10 @@
 import { query } from "../getStarted/hearings"
-import { homeOf, issuesHolding } from "../../functions/src/shared"
+import { homeOf, issuesHolding, ThreadBill } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import { IndexedHearing, issueOfCommittee, toIndexed } from "./catalog"
 import type { HearingRecord } from "./catalog"
-import { readFiledAs, readWithLater } from "./histories"
-import { listProposals, Proposal } from "./proposals"
+import { readWithLater } from "./histories"
+import { everyNumber, listProposals, Proposal } from "./proposals"
 import { searchesFor } from "./searchWords"
 import type { Homes } from "./sortedInto"
 import { placeOfProposal } from "./subIssues"
@@ -17,9 +17,9 @@ import { placeOfProposal } from "./subIssues"
  * without the small ones, and then the words that mean the same
  * (searchWords.ts). A summary is written by AI and mentions much that a bill
  * is not about, so what only a summary matches is kept apart. Each bill
- * found is then followed to the proposal it is part of, under whatever
- * number that proposal has now (threads.ts), to the hearing that heard it,
- * and to the issue it was sorted into or, if nobody sorted it, the hearing's.
+ * found is then followed to its proposal's newest version (proposals.ts), to
+ * the hearing that heard it, and to the issue it was sorted into or, if nobody
+ * sorted it, the hearing's.
  * A bill no committee has heard is under the issue of the committee that has
  * it; one no issue's committee has is listed apart.
  */
@@ -73,47 +73,30 @@ export function proposalsFound(
   court: number,
   found: string[],
   heard: IndexedHearing[],
-  bills: Parameters<typeof listProposals>[1],
+  bills: Map<string, ThreadBill>,
   /** Of those found, the bills whose number or title matched. */
   named = new Set(found),
   homes: Homes = new Map()
 ): ProposalHit[] {
   const at = new Map(found.map((id, i) => [id, i]))
-  const placed = heard.flatMap(hearing => {
-    const [issue] = issuesHolding(hearing)
-    const billIds = hearing.billIds.filter(
-      id => bills.has(id) && (issue || homes.has(id))
-    )
-    return billIds.length > 0
-      ? [{ issueKey: issue?.key, hearing: { ...hearing, billIds } }]
-      : []
-  })
-  const issueOfHearing = new Map(placed.map(p => [p.hearing.id, p.issueKey]))
   const best = (p: Proposal) =>
-    Math.min(...p.numbers.map(id => at.get(id) ?? Infinity))
-  const issueWaiting = (id: string) =>
-    homes.get(id) ?? issueOfCommittee(bills.get(id)?.committee)
-  return listProposals(
-    placed.map(p => p.hearing),
-    bills,
-    { inCommittee: found.filter(issueWaiting) }
-  )
+    Math.min(...everyNumber(p).map(id => at.get(id) ?? Infinity))
+  const issueOf = (id: string) =>
+    homes.get(id) ??
+    heard
+      .filter(hearing => hearing.billIds.includes(id))
+      .flatMap(hearing => issuesHolding(hearing))[0]?.key ??
+    issueOfCommittee(bills.get(id)?.committee)
+  return listProposals(heard, bills, { others: found })
     .filter(p => best(p) < Infinity)
     .sort((a, b) => best(a) - best(b))
     .flatMap(proposal => {
+      const numbers = everyNumber(proposal)
       const issueKey =
-        proposal.numbers.map(id => homes.get(id)).find(Boolean) ??
-        (proposal.hearingId === null
-          ? issueWaiting(proposal.id)
-          : issueOfHearing.get(proposal.hearingId))
+        numbers.map(id => homes.get(id)).find(Boolean) ??
+        numbers.map(issueOf).find(Boolean)
       return issueKey
-        ? [
-            {
-              proposal,
-              issueKey,
-              named: proposal.numbers.some(id => named.has(id))
-            }
-          ]
+        ? [{ proposal, issueKey, named: numbers.some(id => named.has(id)) }]
         : []
     })
 }
@@ -123,7 +106,7 @@ export function proposalsFound(
 const withPart = async (
   court: number,
   hit: ProposalHit,
-  bills: Parameters<typeof listProposals>[1]
+  bills: Map<string, ThreadBill>
 ): Promise<ProposalHit> => {
   const under = await placeOfProposal(
     court,
@@ -137,7 +120,7 @@ const withPart = async (
 /** The issue each of some bills was sorted into, of those that were. */
 async function homesAmong(
   court: number,
-  bills: Parameters<typeof listProposals>[1]
+  bills: Map<string, ThreadBill>
 ): Promise<Homes> {
   const homes = new Map<string, IssueKey>()
   for (const { id, title } of bills.values()) {
@@ -196,16 +179,7 @@ export async function searchProposals(
     ]
     if (found.length === 0) return none
     const ids = found.map(bill => bill.number)
-    // With the bills filed under the same titles, so a proposal found by one
-    // of its numbers is read from all of them.
-    const known = await readWithLater(
-      court,
-      ids,
-      await readFiledAs(
-        court,
-        found.map(bill => bill.title.trim()).filter(Boolean)
-      ).catch(() => undefined)
-    )
+    const known = await readWithLater(court, ids)
     const [hearings] = await query<HearingRecord>([
       {
         collection: "hearings",
@@ -229,7 +203,7 @@ export async function searchProposals(
     const hits = await Promise.all(
       matched.map(hit => withPart(court, hit, known))
     )
-    const placed = new Set(hits.flatMap(hit => hit.proposal.numbers))
+    const placed = new Set(hits.flatMap(hit => everyNumber(hit.proposal)))
     return {
       q,
       hits,

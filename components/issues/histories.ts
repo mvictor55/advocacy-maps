@@ -2,13 +2,14 @@ import { chunk } from "lodash"
 import { app } from "../firebase"
 import { addBallotRecords } from "./petition"
 import {
+  addProposals,
   aliveAs,
-  filedTitleKey,
   lastDone,
+  nextToRead,
   setAsideBy,
-  titleSpellings
+  STEPS_TO_READ,
+  ThreadBill
 } from "../../functions/src/shared"
-import { ThreadBill, unknownRefs } from "./threads"
 
 /**
  * The titles and histories of many bills, read a few hundred at a time.
@@ -27,17 +28,13 @@ const FIELDS = [
   "testimonyCount",
   "cosignCount",
   "city",
-  "currentCommittee.id"
+  "currentCommittee.id",
+  "proposal"
 ]
 
 /** Bills to a request, and requests in flight at once. */
 const BATCH = 200
 const AT_ONCE = 8
-
-/** How many times lineage is followed on to bills not yet read: enough for a
- * bill redrafted in committee, again in Ways and Means and again on the
- * floor (loadHearing.ts follows a hearing's as far). */
-const MAX_STEPS = 5
 
 /** A field as the REST API writes it; only the kinds read here. */
 export type Value = {
@@ -91,7 +88,11 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     testimony: Number(doc.fields?.testimonyCount?.integerValue ?? 0),
     cosigns: Number(doc.fields?.cosignCount?.integerValue ?? 0),
     city: doc.fields?.city?.stringValue ?? null,
-    committee: field(doc.fields?.currentCommittee, "id") ?? null
+    committee: field(doc.fields?.currentCommittee, "id") ?? null,
+    proposal:
+      doc.fields?.proposal?.arrayValue?.values?.flatMap(
+        value => value.stringValue ?? []
+      ) ?? null
   }
 }
 
@@ -134,7 +135,10 @@ export async function readHistories(
       bills.set(bill.id, bill)
     }
   }
-  await addBallotRecords(court, bills.values())
+  await Promise.all([
+    addBallotRecords(court, bills.values()),
+    addProposals(court, bills.values())
+  ])
   return bills
 }
 
@@ -142,34 +146,6 @@ export async function readHistories(
  * which nothing else is asked. */
 export const readTitles = (court: number, ids: string[]) =>
   readHistories(court, ids, ["id", "content.Title"])
-
-/** The bills of a session under one title, each with its history. The record
- * writes a title now and then with a space or a period after it, so every
- * title that begins the same is read and the caller compares them. */
-export async function readTitled(
-  court: number,
-  title: string
-): Promise<Map<string, ThreadBill>> {
-  const field = { fieldPath: "content.Title" }
-  const where = (op: string, stringValue: string) => ({
-    fieldFilter: { field, op, value: { stringValue } }
-  })
-  return queryBills(court, {
-    where: {
-      compositeFilter: {
-        op: "AND",
-        filters: [
-          where("GREATER_THAN_OR_EQUAL", title),
-          where("LESS_THAN", `${title}\uf8ff`)
-        ]
-      }
-    },
-    limit: MAX_TITLED
-  })
-}
-
-/** More bills than have one title; a guard, not a limit. */
-const MAX_TITLED = 50
 
 /** The bills of a session a query finds, with the fields threads read. */
 async function queryBills(
@@ -190,13 +166,11 @@ async function queryBills(
   })
   if (!res.ok) throw Error(`Finding bills: ${res.status}`)
   const answers = (await res.json()) as { document?: RestDocument }[]
-  return new Map(
-    answers.flatMap(({ document }) => {
-      if (!document) return []
-      const bill = toThreadBill(document)
-      return [[bill.id, bill] as const]
-    })
+  const bills = answers.flatMap(({ document }) =>
+    document ? [toThreadBill(document)] : []
   )
+  await addProposals(court, bills)
+  return new Map(bills.map(bill => [bill.id, bill]))
 }
 
 /** More bills than a committee is sent in a session; a guard, not a limit. */
@@ -271,23 +245,23 @@ export async function countInCommittee(
 }
 
 /**
- * The heard bills and the bills their lineage leads to, read a step at a
- * time (threads.ts). A bill MAPLE has no copy of is skipped; whatever names
- * it still counts it, by number.
+ * Some bills with the rest of their proposals and every version before and
+ * after them, read a step at a time (functions/src/shared/proposals). A bill
+ * MAPLE has no copy of is skipped.
  */
 export async function readWithLater(
   court: number,
-  heard: string[],
-  /** Bills already read, whose lineage is to be followed too. */
+  ids: string[],
+  /** Bills already read, whose proposals are to be followed too. */
   read: Map<string, ThreadBill> = new Map()
 ): Promise<Map<string, ThreadBill>> {
   const known = new Map(read)
-  const unread = heard.filter(id => !read.has(id))
+  const unread = ids.filter(id => !read.has(id))
   for (const [id, bill] of await readHistories(court, unread))
     known.set(id, bill)
-  const tried = new Set([...heard, ...read.keys()])
-  for (let step = 0; step < MAX_STEPS; step++) {
-    const next = unknownRefs(known).filter(id => !tried.has(id))
+  const tried = new Set([...ids, ...read.keys()])
+  for (let step = 0; step < STEPS_TO_READ; step++) {
+    const next = nextToRead(known).filter(id => !tried.has(id))
     if (next.length === 0) break
     next.forEach(id => tried.add(id))
     for (const [id, bill] of await readHistories(court, next))
@@ -296,32 +270,21 @@ export async function readWithLater(
   return known
 }
 
-/** The most values the API's IN takes, in whole titles. */
-const TITLES_AT_ONCE = 10
-
-/** The bills of a session filed under any of some titles. */
-export async function readFiledAs(court: number, titles: string[]) {
-  const found = await Promise.all(
-    chunk(Array.from(new Set(titles)), TITLES_AT_ONCE).map(some =>
-      queryBills(court, {
-        where: {
-          fieldFilter: {
-            field: { fieldPath: "content.Title" },
-            op: "IN",
-            value: {
-              arrayValue: {
-                values: some
-                  .flatMap(titleSpellings)
-                  .map(stringValue => ({ stringValue }))
-              }
-            }
-          }
-        },
-        limit: MAX_TITLED * some.length
-      })
-    )
+/**
+ * Of some bills, those that were set aside while their proposal goes on as
+ * another bill, each with that one (functions/src/shared/aliveAs.ts). `bills`
+ * are the ones asked about, with the actions the page has read.
+ */
+export async function readAliveAs(
+  court: number,
+  bills: { id: string; actions: string[] }[]
+): Promise<Map<string, string>> {
+  const aside = bills.flatMap(({ id, actions }) =>
+    setAsideBy(lastDone(actions)) ? [id] : []
   )
-  return new Map(found.flatMap(bills => [...bills]))
+  return aside.length === 0
+    ? new Map()
+    : aliveAs(aside, await readWithLater(court, aside))
 }
 
 /** Documents by path with some of their fields. */
@@ -342,86 +305,4 @@ export async function readFields(paths: string[], fieldPaths: string[]) {
     })
   )
   return answers.flat().flatMap(({ found }) => (found ? [found] : []))
-}
-
-/** The hearings some bills were at, by the ids on their records. */
-const readHearingIds = async (court: number, ids: string[]) =>
-  (
-    await readFields(
-      ids.map(id => `generalCourts/${court}/bills/${id}`),
-      ["hearingIds"]
-    )
-  ).flatMap(doc =>
-    (doc.fields?.hearingIds?.arrayValue?.values ?? []).flatMap(
-      value => value.stringValue ?? []
-    )
-  )
-
-/** The bills on some hearings' agendas, with their titles there. */
-const readAgendas = async (court: number, hearings: string[]) =>
-  (
-    await readFields(
-      hearings.map(id => `events/${id}`),
-      ["content.HearingAgendas"]
-    )
-  ).flatMap(doc =>
-    (
-      doc.fields?.content?.mapValue?.fields?.HearingAgendas?.arrayValue
-        ?.values ?? []
-    )
-      .flatMap(
-        agenda =>
-          agenda.mapValue?.fields?.DocumentsInAgenda?.arrayValue?.values ?? []
-      )
-      .flatMap(value => {
-        const bill = value.mapValue?.fields
-        const id = bill?.BillNumber?.stringValue?.trim()
-        const of = Number(bill?.GeneralCourtNumber?.integerValue)
-        return id && of === court
-          ? [{ id, title: bill?.Title?.stringValue ?? "" }]
-          : []
-      })
-  )
-
-/** Some bills with the ones filed under their titles and what the records of
- * all of them lead to: what tells the proposal each is a number of
- * (functions/src/shared/aliveAs.ts). */
-export async function readWithProposals(
-  court: number,
-  bills: { id: string; title: string }[]
-): Promise<Map<string, ThreadBill>> {
-  const ids = bills.map(bill => bill.id)
-  const [titled, own] = await Promise.all([
-    readFiledAs(
-      court,
-      bills.map(bill => bill.title.trim())
-    ),
-    readHearingIds(court, ids).then(hearings => readAgendas(court, hearings))
-  ])
-  // The House and Senate can write one title differently. The agendas of the
-  // hearings these bills were at have both.
-  const keys = new Set(bills.map(bill => filedTitleKey(bill.title)))
-  const together = own.flatMap(({ id, title }) =>
-    keys.has(filedTitleKey(title)) && !titled.has(id) ? [id] : []
-  )
-  return readWithLater(court, [...ids, ...together], titled)
-}
-
-/**
- * Of some bills, those that were set aside while their proposal goes on under
- * another number, each with that number (functions/src/shared/aliveAs.ts).
- * `bills` are the ones asked about, as far as the page has read them.
- */
-export async function readAliveAs(
-  court: number,
-  bills: { id: string; title: string; actions: string[] }[]
-): Promise<Map<string, string>> {
-  const aside = bills.filter(
-    ({ title, actions }) => title && setAsideBy(lastDone(actions))
-  )
-  if (aside.length === 0) return new Map()
-  return aliveAs(
-    aside.map(bill => bill.id),
-    await readWithProposals(court, aside)
-  )
 }

@@ -544,8 +544,6 @@ function SearchResults({
   const issueOf = new Map(
     hits.map(hit => [hit.proposal, hit.issueKey] as const)
   )
-  const hrefOf = (proposal: Proposal) =>
-    proposalHref(court, issueOf.get(proposal) as IssueKey, proposal)
   const issueNameOf = (proposal: Proposal) =>
     t(`catalog.issues.${issueOf.get(proposal)}`)
   // What only the summaries match is the answer where no title matches.
@@ -578,7 +576,6 @@ function SearchResults({
         <ProposalRows
           court={court}
           proposals={byName.map(hit => hit.proposal)}
-          hrefOf={hrefOf}
           issueOf={issueNameOf}
           found={q}
           label={t("list.label")}
@@ -590,7 +587,6 @@ function SearchResults({
           <ProposalRows
             court={court}
             proposals={mentions.map(hit => hit.proposal)}
-            hrefOf={hrefOf}
             issueOf={issueNameOf}
             label={t("search.mentions_label")}
           />
@@ -604,7 +600,6 @@ function SearchResults({
             <ProposalRows
               court={court}
               proposals={mentions.map(hit => hit.proposal)}
-              hrefOf={hrefOf}
               issueOf={issueNameOf}
               label={t("search.mentions_label")}
             />
@@ -816,7 +811,6 @@ function Unsorted({
         <ProposalRows
           court={court}
           proposals={proposals.slice(0, UNSORTED_SHOWN)}
-          hrefOf={proposal => proposalHref(court, issueKey, proposal)}
           factsOf={
             record
               ? proposal => <RecordLine proposal={proposal} hearings={record} />
@@ -905,9 +899,7 @@ export function IssueOutline({
           record={record}
         />
       )}
-      {voices && (
-        <IssueVoices court={court} issueKey={issue.key} voices={voices} />
-      )}
+      {voices && <IssueVoices court={court} voices={voices} />}
       <HowMade court={court} issueKey={issue.key} />
     </Listed>
   )

@@ -1,24 +1,39 @@
+import { movesAmong } from "../../functions/src/shared"
 import { daysOnOneLine, lineageChartOf, scaleOf } from "./lineageChart"
 import { PRIMARY_CARE } from "./primaryCare.fixture"
 
+/** The moves among them, as movesAmong reads them from the record. */
+const MOVES = movesAmong(
+  new Map(
+    PRIMARY_CARE.map(({ id, history }) => [
+      id,
+      {
+        id,
+        title: "",
+        actions: history.map(h => h.action),
+        branches: history.map(h => h.branch),
+        dates: history.map(h => h.date)
+      }
+    ])
+  )
+)
+
 describe("lineageChartOf, on the primary care thread", () => {
-  const chart = lineageChartOf(PRIMARY_CARE)!
+  const chart = lineageChartOf(PRIMARY_CARE, MOVES)!
 
   it("runs each bill number from its first recorded day to its last", () => {
     expect(chart.rows).toEqual([
-      { id: "S867", heard: true, start: "2025-02-27", end: "2026-06-18" },
-      { id: "S3116", heard: false, start: "2026-06-11", end: "2026-06-18" },
-      { id: "S3141", heard: false, start: "2026-06-18", end: "2026-07-31" },
-      { id: "H5618", heard: false, start: "2026-07-30", end: "2026-07-30" },
-      { id: "H5630", heard: false, start: "2026-07-30", end: "2026-07-30" }
+      { id: "S867", start: "2025-02-27", end: "2026-06-18" },
+      { id: "S3116", start: "2026-06-11", end: "2026-06-18" },
+      { id: "S3141", start: "2026-06-18", end: "2026-07-31" },
+      { id: "H5618", start: "2026-07-30", end: "2026-07-30" },
+      { id: "H5630", start: "2026-07-30", end: "2026-07-30" }
     ])
     expect([chart.from, chart.to]).toEqual(["2025-02-27", "2026-07-31"])
   })
 
   it("ties each pair once, on the first day a record ties them", () => {
-    expect(
-      chart.ties.map(t => `${t.date} ${t.from}>${t.to}${t.directed ? "" : "?"}`)
-    ).toEqual([
+    expect(chart.ties.map(t => `${t.date} ${t.from}>${t.to}`)).toEqual([
       "2026-06-11 S867>S3116",
       "2026-06-18 S3116>S3141",
       "2026-07-30 H5618>H5630",
@@ -63,75 +78,39 @@ describe("lineageChartOf", () => {
     action
   })
 
-  it("points a tie two records turn on each other at the later bill", () => {
-    const chart = lineageChartOf([
-      {
-        id: "H4206",
-        heard: false,
-        history: [
-          line(
-            "2025-06-01",
-            "Read; and referred to the committee on Senate Ways and Means"
-          ),
-          line(
-            "2025-07-10",
-            "Committee recommended ought to pass with an amendment striking out all after the enacting clause and inserting in place thereof the text of S2722"
-          )
-        ]
-      },
-      {
-        id: "S2722",
-        heard: false,
-        history: [line("2025-07-10", "Substituted, as amended for H4206")]
-      }
-    ])!
-    expect(chart.ties).toEqual([
-      expect.objectContaining({
-        from: "H4206",
-        to: "S2722",
-        directed: true,
-        date: "2025-07-10"
-      })
-    ])
+  const move = (from: string, to: string, date: string | null) => ({
+    from,
+    to,
+    first: { action: `Accompanied a new draft,<br>see ${to}`, date }
   })
 
-  it("gives no direction where they turn on each other and began together", () => {
-    const chart = lineageChartOf([
-      {
-        id: "S868",
-        heard: true,
-        history: [line("2025-02-27", "Accompanied by S904")]
-      },
-      {
-        id: "S904",
-        heard: true,
-        history: [line("2025-02-27", "Accompanied by S868")]
-      }
-    ])!
+  it("draws a move only between bills of the chart, one with no day last", () => {
+    const history = [line("2025-03-01", "Accompanied a new draft, see H9")]
+    const chart = lineageChartOf(
+      [
+        { id: "H1", history },
+        { id: "H2", history },
+        { id: "H9", history }
+      ],
+      [
+        move("H1", "H9", null),
+        move("H2", "H9", "2025-03-01T00:00:00"),
+        move("H9", "H50", "2025-04-01T00:00:00")
+      ]
+    )!
     expect(chart.ties).toEqual([
-      expect.objectContaining({ from: "S868", to: "S904", directed: false })
-    ])
-  })
-
-  it("leaves out a bill named that is not the thread's, and a study order's line", () => {
-    const chart = lineageChartOf([
       {
-        id: "H1",
-        heard: true,
-        history: [
-          line("2025-03-01", "Accompanied a study order, see H50"),
-          line("2025-03-01", "Accompanied a new draft, see H9")
-        ]
-      }
-    ])!
-    expect(chart.ties).toEqual([])
-    expect(chart.rows).toEqual([
-      { id: "H1", heard: true, start: "2025-03-01", end: "2025-03-01" }
+        from: "H2",
+        to: "H9",
+        date: "2025-03-01",
+        action: "Accompanied a new draft, see H9"
+      },
+      expect.objectContaining({ from: "H1", to: "H9", date: null })
     ])
   })
 
   it("draws nothing where no bill has a dated history", () => {
-    expect(lineageChartOf([{ id: "H1", heard: true, history: [] }])).toBeNull()
+    expect(lineageChartOf([{ id: "H1", history: [] }], [])).toBeNull()
   })
 
   it("puts a chart of one day in the middle, and shares room among many days", () => {
@@ -146,8 +125,7 @@ describe("lineageChartOf", () => {
         date,
         from: "H1",
         to: "H2",
-        action: "",
-        directed: true
+        action: ""
       }))
     })
     expect(busy.knots).toHaveLength(11)
@@ -163,7 +141,7 @@ describe("daysOnOneLine, the dates a phone has room for", () => {
     days.map(d => (d.year ? d.date : d.date.slice(5)))
 
   it("labels the first and last days of a thread of a few, each with its year", () => {
-    const chart = lineageChartOf(PRIMARY_CARE)!
+    const chart = lineageChartOf(PRIMARY_CARE, MOVES)!
     const { knots } = scaleOf(chart, ["2025-05-12"])
     // Six marked days: on a phone there is no room between the two ends,
     // not even for the hearing's.

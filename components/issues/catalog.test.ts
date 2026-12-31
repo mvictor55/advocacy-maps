@@ -1,12 +1,12 @@
 import { ISSUES } from "../getStarted/issues"
+import { compareHref, proposalHref } from "./address"
 import { subIssuesOf } from "../../functions/src/shared"
 import {
   hearingHref,
   IndexedHearing,
   issueHolds,
   issueHref,
-  placeHearings,
-  threadHref
+  placeHearings
 } from "./catalog"
 import { issueOf } from "../getStarted/issues"
 
@@ -219,10 +219,11 @@ describe("links", () => {
   })
 })
 
-describe("threadHref", () => {
-  it("puts a thread under its hearing, by its first bill heard", () => {
-    expect(threadHref(194, "health-costs", 5162, "S867")).toBe(
-      "/issues/194/health-costs/5162/S867"
+describe("a proposal's address", () => {
+  it("says nothing of the issue it is in", () => {
+    expect(proposalHref(194, "S867")).toBe("/issues/194/proposals/S867")
+    expect(compareHref(194, "S867", "S867", "S3141")).toBe(
+      "/issues/194/proposals/S867/compare?from=S867&to=S3141"
     )
   })
 })

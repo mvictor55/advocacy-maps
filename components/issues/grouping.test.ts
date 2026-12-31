@@ -1,4 +1,4 @@
-import { agendaBills, groupByTitle, hearingTopic } from "./grouping"
+import { agendaBills, groupByProposal, hearingTopic } from "./grouping"
 
 const doc = (BillNumber: string | null, Title: string) => ({
   BillNumber,
@@ -57,68 +57,40 @@ describe("hearingTopic", () => {
   })
 })
 
-describe("groupByTitle", () => {
-  it("does not join bills MAPLE has no title for", () => {
-    expect(
-      groupByTitle([
-        { id: "H1", title: "" },
-        { id: "H2", title: "" }
-      ])
-    ).toHaveLength(2)
+describe("groupByProposal", () => {
+  const bill = (id: string, title = "An Act about ponds", court = 194) => ({
+    id,
+    court,
+    title
   })
+  const ids = async (...bills: ReturnType<typeof bill>[]) =>
+    (await groupByProposal(bills)).map(g => g.bills.map(b => b.id))
 
-  const bill = (id: string, title: string) => ({ id, title })
-
-  it("puts a House bill with its Senate companion, Senate first", () => {
-    const groups = groupByTitle([
-      bill("H10", "An Act about ponds"),
-      bill("H12", "An Act about rivers"),
-      bill("S20", "An Act about ponds")
-    ])
-    expect(groups.map(g => g.bills.map(b => b.id))).toEqual([
-      ["S20", "H10"],
+  it("puts bills with the same text together, the Senate's first", async () => {
+    // H.80 and S.33 have the same text (the saved result for this session).
+    expect(await ids(bill("H80"), bill("H12"), bill("S33"))).toEqual([
+      ["S33", "H80"],
       ["H12"]
     ])
   })
 
-  it("matches titles that differ only in case and spacing", () => {
-    const groups = groupByTitle([
-      bill("H10", "An Act about ponds"),
-      bill("S20", "an act  about Ponds ")
-    ])
-    expect(groups).toHaveLength(1)
-    expect(groups[0].title).toBe("An Act about ponds")
-  })
-
-  it("matches titles that differ only in the form of their verbs", () => {
-    const groups = groupByTitle([
-      bill("H10", "An Act to preserve and protect ponds by restoring dams"),
-      bill("S20", "An Act preserving and protecting ponds by restoring dams"),
-      bill("H11", "An Act to promote pond safety"),
-      bill("S21", "An Act promoting pond safety")
-    ])
-    expect(groups.map(g => g.bills.map(b => b.id))).toEqual([
-      ["S20", "H10"],
-      ["S21", "H11"]
+  it("does not go by the title", async () => {
+    // One title, and two texts: one gives six months, the other three.
+    expect(await ids(bill("H1505"), bill("H1536"))).toEqual([
+      ["H1505"],
+      ["H1536"]
     ])
   })
 
-  it("keeps titles apart that differ in any other word", () => {
-    const groups = groupByTitle([
-      bill("H10", "An Act to protect ponds in the state park program"),
-      bill("S20", "An Act to protect ponds in the town park program"),
-      bill("H11", "An Act relative to pond safety"),
-      bill("S21", "An Act to provide pond safety")
+  it("names a group by its first bill, and keeps two sessions apart", async () => {
+    const groups = await groupByProposal([
+      bill("H80", "One title"),
+      bill("S33", "Another"),
+      bill("H80", "One title", 193)
     ])
-    expect(groups).toHaveLength(4)
-  })
-
-  it("orders bills in a group by number within a chamber", () => {
-    const [group] = groupByTitle([
-      bill("H200", "t"),
-      bill("H30", "t"),
-      bill("S9", "t")
+    expect(groups.map(g => [g.title, g.bills.length])).toEqual([
+      ["One title", 2],
+      ["One title", 1]
     ])
-    expect(group.bills.map(b => b.id)).toEqual(["S9", "H30", "H200"])
   })
 })

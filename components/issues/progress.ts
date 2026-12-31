@@ -1,12 +1,11 @@
 import {
-  aliveAs,
   approvedByVoters,
-  lastDone,
-  setAsideBy
+  lineageReach,
+  readVersions,
+  ThreadBill
 } from "../../functions/src/shared"
 import { petitionOf } from "./petition"
 import { STAGES, Stage, stageOf } from "./stage"
-import { lineageReach, ThreadBill } from "./threads"
 
 /**
  * How far the bills heard got: of the bills on a set of agendas, how many
@@ -32,9 +31,8 @@ export type Progress = {
   /** Both chambers did; it may then have gone to a conference committee. */
   passedBoth: number
   law: number
-  /** Sent to a study order and still there, with no other number of its
-   * proposal alive: a way a bill ends, not a step, so it is counted beside the
-   * steps. */
+  /** Sent to a study order and still there: a way a bill ends, not a step, so
+   * it is counted beside the steps. */
   study: number
 }
 
@@ -53,11 +51,7 @@ export function progressReader(bills: Map<string, ThreadBill>) {
       branch: bill?.branches?.[i] ?? ""
     }))
   }
-  const studied = [...bills.values()].flatMap(({ id, actions }) =>
-    setAsideBy(lastDone(actions)) === "study" ? [id] : []
-  )
-  const alive = aliveAs(studied, bills)
-  const inStudy = new Set(studied.filter(id => !alive.has(id)))
+  const { statusOf } = readVersions(bills)
   /** How far the Legislature took a bill, and whether the voters made it
    * law. */
   type Read = { stage: Stage; byVoters: boolean }
@@ -91,7 +85,7 @@ export function progressReader(bills: Map<string, ThreadBill>) {
       passedOne: reached("passedOne"),
       passedBoth: reached("passedBoth"),
       law: reached("law"),
-      study: heard.filter(id => inStudy.has(id)).length
+      study: heard.filter(id => statusOf(id).end === "study").length
     }
   }
 }

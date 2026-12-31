@@ -93,14 +93,12 @@ describe("planFollower", () => {
 describe("planNumbers", () => {
   const proposal: GroupRecord = {
     type: "thread",
-    topicName: "thread-194-5372-H1",
+    topicName: "thread-194-H1",
     uid: "u1",
     billIds: ["H1", "S1"],
     added: ["H1", "S1"],
     threadLookup: {
       court: 194,
-      issueId: "insurance",
-      hearingId: 5372,
       billId: "H1",
       title: "An Act to insure old roofs"
     }
@@ -144,7 +142,7 @@ describe("planNumbers", () => {
       header: "An Act to insure old roofs",
       bodyText: "",
       court: "194",
-      path: "/issues/194/insurance/5372/H1",
+      path: "/issues/194/proposals/H1",
       bills: [bill("H40"), bill("S50")],
       billCount: 2
     })

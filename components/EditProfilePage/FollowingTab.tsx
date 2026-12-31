@@ -5,7 +5,7 @@ import { formatBillId } from "components/formatting"
 import { Internal, maple } from "components/links"
 import { conferenceName, isShown } from "components/conference/types"
 import { getConference } from "components/db/conferences"
-import { partHref, threadHref } from "components/issues/address"
+import { partHref, proposalHref } from "components/issues/address"
 import { namesOfHearing } from "components/issues/hearingNames"
 import { readProposalNow } from "components/issues/proposalNow"
 import { sessionYears } from "components/issues/session"
@@ -13,7 +13,6 @@ import { shortTitle } from "components/issues/shortTitle"
 import {
   billTopicName,
   hearingTopicName,
-  threadTopicName,
   unfollowHearing,
   unfollowSubIssue,
   unfollowThread
@@ -265,7 +264,10 @@ function useTopicSubscription<T extends object>(
       ),
       snap =>
         setState({
-          items: snap.docs.map(doc => doc.data()[topicKey]),
+          items: snap.docs.map(doc => ({
+            ...doc.data()[topicKey],
+            topicName: doc.id
+          })),
           loading: false,
           error: null
         }),
@@ -391,43 +393,36 @@ function FollowedHearingCard(hearing: {
   )
 }
 
-/** A followed thread: a proposal across its bill numbers, with the number that
- * carries it now. Unfollowing it here takes away the numbers the thread
- * added. */
-function FollowedThreadCard(thread: {
+/** A followed proposal, with the bill that has it now. Unfollowing it here
+ * takes away the bills that following it added. `topicName` is the record's
+ * own: one from before proposals had one address is named another way. */
+function FollowedThreadCard({
+  court,
+  billId,
+  title,
+  topicName
+}: {
   court: number
-  issueId: string
-  hearingId: number
   billId: string
   title: string
+  topicName: string
 }) {
   const uid = useAuth().user?.uid
   const { following, toggle } = useFollowTopic(
-    threadTopicName(thread),
+    topicName,
     async () => undefined,
-    () => unfollowThread(uid, thread)
+    () => unfollowThread(uid, { court, topicName })
   )
-  const { loading, result: now } = useAsync(readProposalNow, [
-    thread.court,
-    thread.hearingId,
-    thread.billId
-  ])
+  const { loading, result } = useAsync(readProposalNow, [court, billId])
   if (!following) return null
   return (
     <FollowedItemRow
       lead={
-        <Internal
-          href={threadHref(
-            thread.court,
-            thread.issueId,
-            thread.hearingId,
-            thread.billId
-          )}
-        >
-          {shortTitle(thread.title) || formatBillId(thread.billId)}
+        <Internal href={proposalHref(court, billId)}>
+          {shortTitle(title) || formatBillId(billId)}
         </Internal>
       }
-      title={loading ? undefined : formatBillId(now?.billId ?? thread.billId)}
+      title={loading ? undefined : formatBillId(result?.now.id ?? billId)}
       action={<UnfollowGroup onClick={() => toggle()} />}
     />
   )

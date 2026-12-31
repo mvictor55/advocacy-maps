@@ -45,8 +45,8 @@ const bill = (billId: string) => ({
 // The number that carries each followed proposal now, by its first.
 const mockNow: Record<string, string> = { S3: "H4001" }
 jest.mock("components/issues/proposalNow", () => ({
-  readProposalNow: async (_court: number, _hearing: number, id: string) =>
-    mockNow[id] ? { billId: mockNow[id] } : null
+  readProposalNow: async (_court: number, id: string) =>
+    mockNow[id] ? { now: { id: mockNow[id] } } : null
 }))
 
 /** What the reader follows: a hearing that brought two bills, a proposal that
@@ -141,7 +141,7 @@ describe("FollowingTab", () => {
     expect(screen.queryByText(/misc/)).not.toBeInTheDocument()
     expect(link("Primary care for you")).toHaveAttribute(
       "href",
-      "/issues/194/health-costs/5162/S3"
+      "/issues/194/proposals/S3"
     )
     expect(link("H.4")).toHaveAttribute("href", "/bills/194/H4")
     for (const name of ["H.1", "H.2", "S.3"])

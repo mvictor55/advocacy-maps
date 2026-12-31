@@ -1,7 +1,7 @@
 import { BillStatusKey, JOURNEY_STEPS } from "functions/src/shared"
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
-import { useState } from "react"
+import { ReactNode, useState } from "react"
 import styled from "styled-components"
 import {
   lawByVotersWords,
@@ -17,25 +17,21 @@ import {
   Title
 } from "../conference/styles"
 import { timeZone } from "../db/events"
+import { useFlags } from "../featureFlags"
 import { formatBillId } from "../formatting"
-import { isIssue, issueOf } from "../getStarted/issues"
+import { issueOf } from "../getStarted/issues"
 import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
-import { compareHref, partHref, threadHref } from "./address"
-import { useFlags } from "../featureFlags"
+import { compareHref, partHref, proposalHref } from "./address"
 import { InBiggerBill } from "./BiggerBills"
-import { fatesOf } from "./fates"
+import { allAlike, fateOf, fatesOf } from "./fates"
 import { foldMark } from "./foldMark"
 import { FollowThread } from "./FollowThread"
 import { splitTerms } from "./glossary"
+import { Beside } from "./HearingMenu"
 import { HearingSearch } from "./HearingSearch"
-import { Beside, useHearingName } from "./HearingMenu"
-import { namesOfHearing } from "./hearingNames"
 import {
-  BillList,
   Entries,
-  LinkLine,
-  nameOf,
   Part,
   Primary,
   Testify,
@@ -51,30 +47,47 @@ import {
 } from "./IssueDetails"
 import type { JourneyStep } from "./journey"
 import { LineagePicture } from "./LineagePicture"
-import type { ThreadPageProps } from "./loadThread"
+import type {
+  CameFrom,
+  MoveLine,
+  ProposalBill,
+  ProposalPageProps,
+  ProposalRef,
+  WentTo
+} from "./loadProposal"
 import { Method, SectionMenu, Why } from "./parts"
+import { ProposalRecord } from "./ProposalRecord"
 import type { NamedMember, ThreadReport } from "./reports"
 import { lastDayOf, sessionOver, sessionYears } from "./session"
 import { shortTitle } from "./shortTitle"
-import { endOf, standingOf, statusWords } from "./standing"
+import { standingOf } from "./standing"
 import { StandingTrack } from "./StandingMark"
 import { Term } from "./Term"
-import { ThreadLobbying } from "./ThreadLobbying"
-import { ThreadRecord } from "./ThreadRecord"
-import { ThreadSynthesis } from "./ThreadSynthesis"
 import { foldLetters, sendersOf } from "./testimony"
+import { ThreadLobbying } from "./ThreadLobbying"
+import { ThreadSynthesis } from "./ThreadSynthesis"
 import { Trail } from "./Trail"
 import { useLanding } from "./useLanding"
 import { usePartName } from "./usePartName"
 import type { ThreadVote } from "./votes"
 
-/** Where the proposal stands, in words, under the steps it took. */
-const Standing = styled.p`
+/** Where each of its bills stands, under the steps. */
+const Statuses = styled.ul`
+  list-style: none;
   margin: 0.875rem 0 0;
-  font-size: 1.125rem;
-  line-height: 1.4;
+  padding: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--maple-text-body);
 
+  > li + li {
+    margin-top: 0.75rem;
+  }
+  p {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
   strong {
     color: var(--maple-text-strong);
   }
@@ -115,7 +128,7 @@ const Small = styled.p`
   color: var(--maple-text-muted);
 `
 
-/** The thread's record in date order: a rule down the side, a mark at each
+/** The proposal's record in date order: a rule down the side, a mark at each
  * step. A step that passed a vote or made law has a filled mark. */
 const Steps = styled.ol`
   list-style: none;
@@ -233,6 +246,21 @@ const Split = styled.span<{ $share: number }>`
   }
 `
 
+/** Bills that went into this one, or that this one went into. */
+const Linked = styled.ul`
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+
+  > li {
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--maple-surface-border);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--maple-text-body);
+  }
+`
+
 const Fold = styled.details`
   margin: 0.5rem 0 0;
 
@@ -294,13 +322,11 @@ const billList = (ids: string[]) => ids.map(formatBillId).join(", ")
 function Step({
   step,
   court,
-  hearingLink,
   worded,
   seen
 }: {
   step: JourneyStep
   court: number
-  hearingLink: string
   /** Whether to quote the Legislature's wording of the step. */
   worded: boolean
   seen: Set<string>
@@ -379,9 +405,11 @@ function Step({
           ))
         ) : (
           <Refs>
-            <DottedInternal href={hearingLink}>
-              {t("heard.link")}
-            </DottedInternal>
+            {step.hearing !== undefined && (
+              <DottedInternal href={maple.hearing({ eventId: step.hearing })}>
+                {t("heard.link")}
+              </DottedInternal>
+            )}
           </Refs>
         )}
       </div>
@@ -430,7 +458,7 @@ const SIDES = [
 const memberList = (members: NamedMember[]) =>
   members.map(m => m.name ?? m.code).join(", ")
 
-/** A committee's report on one of the thread's bills, and how its members
+/** A committee's report on one of the proposal's bills, and how its members
  * voted on it where the record says. */
 function Report({ report }: { report: ThreadReport }) {
   const { t, i18n } = useTranslation("issues")
@@ -554,179 +582,438 @@ function Votes({
   )
 }
 
+/** The record's own words for a move, and their day. */
+function RecordWords({ line }: { line: MoveLine }) {
+  const { t, i18n } = useTranslation("issues")
+  const date =
+    line.date &&
+    formatDate(DateTime.fromISO(line.date), i18n.language, DateTime.DATE_MED)
+  return (
+    <Words>
+      {t(date ? "proposal.record_line" : "proposal.record_line_undated", {
+        bill: formatBillId(line.on),
+        action: line.action,
+        date
+      })}
+    </Words>
+  )
+}
+
+const ProposalLink = ({
+  court,
+  proposal: { id },
+  bill,
+  children
+}: {
+  court: number
+  proposal: ProposalRef
+  bill?: string
+  children?: ReactNode
+}) => (
+  <DottedInternal href={proposalHref(court, id)}>
+    {children ?? formatBillId(bill ?? id)}
+  </DottedInternal>
+)
+
+/** Where one of the proposal's bills stands: in plain words, with the
+ * Legislature's own under them. One that went into another says where that is
+ * now: it is not dead while the bill it went into goes on. */
+function BillStands({
+  court,
+  bill,
+  went,
+  over,
+  words,
+  alone
+}: {
+  court: number
+  bill: ProposalBill
+  went: WentTo[]
+  over: boolean
+  /** Said in place of the bill's own status, for a petition. */
+  words?: string
+  alone: boolean
+}) {
+  const { t, i18n } = useTranslation("issues")
+  const latest = bill.latest
+  const date =
+    latest?.date &&
+    formatDate(DateTime.fromISO(latest.date), i18n.language, DateTime.DATE_MED)
+  return (
+    <li>
+      <p>
+        <DottedInternal href={maple.bill({ court, id: bill.id })}>
+          {formatBillId(bill.id)}
+        </DottedInternal>
+        {" · "}
+        <strong>{words ?? fateOf(t, i18n.language, bill, over)}</strong>
+      </p>
+      {went.length > 0
+        ? went.map(({ to, proposal, line, within, others, now }) => (
+            <div key={to}>
+              {(others > 0 || line.how === "attached") && (
+                <span>
+                  {others > 0
+                    ? t(`proposal.with_others.${line.how}`, {
+                        count: others,
+                        to: formatBillId(to)
+                      })
+                    : t("proposal.attached_alone", {
+                        to: formatBillId(to)
+                      })}{" "}
+                </span>
+              )}
+              {within ? null : now && proposal ? (
+                <span>
+                  {t(
+                    now.fate.id === to
+                      ? "proposal.stands_now"
+                      : "proposal.stands_now_later",
+                    {
+                      bill: formatBillId(now.fate.id),
+                      status: fateOf(t, i18n.language, now.fate, over)
+                    }
+                  )}{" "}
+                  <ProposalLink court={court} proposal={now.proposal}>
+                    {t("proposal.see", { bill: formatBillId(now.fate.id) })}
+                  </ProposalLink>
+                </span>
+              ) : (
+                <span>{t("proposal.no_copy", { bill: formatBillId(to) })}</span>
+              )}
+              <RecordWords line={line} />
+            </div>
+          ))
+        : latest && (
+            <Words>
+              “{latest.action}”{date && ` · ${date}`}
+            </Words>
+          )}
+      {!alone && bill.counts && bill.counts.total > 0 && (
+        <Words>{t("testimony_count", { count: bill.counts.total })}</Words>
+      )}
+    </li>
+  )
+}
+
+/** The bills that went into this one: what the Legislature combined, or the
+ * one bill a new draft was written from. */
+function CameFromSection({
+  court,
+  came,
+  combined,
+  hasTexts
+}: Pick<ProposalPageProps, "court" | "came" | "combined"> & {
+  hasTexts: boolean
+}) {
+  const { t } = useTranslation("issues")
+  const count = combined.replaced.length + combined.attached.length
+  const by = (how: MoveLine["how"]) =>
+    came.filter(({ line }) => line.how === how)
+  const [replaced, attached, texts] = [
+    by("replaced"),
+    by("attached"),
+    by("text")
+  ]
+  const list = (own: CameFrom[]) => (
+    <Linked>
+      {own.map(({ bill, to, proposal, line, testimony }) => (
+        <li key={`${bill}-${to}`}>
+          <ProposalLink court={court} proposal={proposal} bill={bill} />
+          {proposal.title && ` · ${shortTitle(proposal.title)}`}
+          {testimony > 0 &&
+            ` · ${t("proposal.came.testimony", { count: testimony })}`}
+          <RecordWords line={line} />
+        </li>
+      ))}
+    </Linked>
+  )
+  return (
+    <Section id="came" aria-labelledby="came-title">
+      <SectionTitle id="came-title">
+        {count > 0 ? t("proposal.combines", { count }) : t("proposal.nav.came")}
+      </SectionTitle>
+      {replaced.length > 0 && (
+        <>
+          <Line>
+            {combined.replaced.length > 0
+              ? t("proposal.came.rewrote")
+              : t("proposal.came.one", {
+                  bill: formatBillId(replaced[0].to),
+                  from: replaced
+                    .map(({ bill }) => formatBillId(bill))
+                    .join(", ")
+                })}{" "}
+            {hasTexts && (
+              <DottedInternal href="#text">
+                {t("proposal.came.see_text")}
+              </DottedInternal>
+            )}
+          </Line>
+          {list(replaced)}
+        </>
+      )}
+      {attached.length > 0 && (
+        <>
+          <Line>
+            {t("proposal.came.attached", {
+              count: attached.length,
+              bill: formatBillId(attached[0].to)
+            })}
+          </Line>
+          {list(attached)}
+        </>
+      )}
+      {texts.length > 0 && (
+        <>
+          <Line>{t("proposal.came.texts", { count: texts.length })}</Line>
+          {list(texts)}
+        </>
+      )}
+      <Method>{t("proposal.came.who")}</Method>
+    </Section>
+  )
+}
+
+/** Where MAPLE read a mistake in the record another way, and why. */
+function Corrected({ corrections }: Pick<ProposalPageProps, "corrections">) {
+  const { t } = useTranslation("issues")
+  return (
+    <>
+      {corrections.map(({ bill, line, means, why }) => (
+        <div key={bill}>
+          <Part as="h3">{t("proposal.correction.title")}</Part>
+          <Line>
+            {t("proposal.correction.what", {
+              bill: formatBillId(bill),
+              line,
+              means: formatBillId(means)
+            })}{" "}
+            {why}
+          </Line>
+          <Small>{t("proposal.correction.who")}</Small>
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** Why its bills are one proposal, and which bills like them are not. */
+function WhyOne({
+  title,
+  court,
+  bills,
+  apart,
+  texts
+}: Pick<ProposalPageProps, "court" | "bills" | "apart" | "texts"> & {
+  title: string
+}) {
+  const { t } = useTranslation("issues")
+  const same = texts.filter(pair => pair.same)
+  return (
+    <Section id="why" aria-labelledby="why-title">
+      <SectionTitle id="why-title">{title}</SectionTitle>
+      {bills.length > 1 && (
+        <Line>{t("proposal.why.same", { count: bills.length })}</Line>
+      )}
+      {same.length > 0 && (
+        <VoteList aria-label={t("proposal.why.compare_label")}>
+          {same.map(({ from, to }) => (
+            <li key={to}>
+              <DottedInternal href={compareHref(court, bills[0].id, from, to)}>
+                {t("proposal.why.compare", {
+                  from: formatBillId(from),
+                  to: formatBillId(to)
+                })}
+              </DottedInternal>
+            </li>
+          ))}
+        </VoteList>
+      )}
+      {apart.map(({ bill, by, checked, why }) => (
+        <div key={bill}>
+          <Part as="h3">
+            {t("proposal.why.apart", { bill: formatBillId(bill) })}
+          </Part>
+          <Line>
+            {why}{" "}
+            <DottedInternal href={proposalHref(court, bill)}>
+              {t("proposal.see", { bill: formatBillId(bill) })}
+            </DottedInternal>
+          </Line>
+          <Small>
+            {t(
+              by === "person"
+                ? "proposal.why.by_person"
+                : checked
+                ? "proposal.why.by_ai_checked"
+                : "proposal.why.by_ai"
+            )}
+          </Small>
+        </div>
+      ))}
+      <Method>{t("proposal.why.rule")}</Method>
+    </Section>
+  )
+}
+
 /**
- * A proposal's page: one idea, followed across the bill numbers the
- * legislature's record ties together (threads.ts). The pages say "proposal"
- * for what the code calls a thread.
+ * A proposal's page: the bills with one text (functions/src/shared/proposals).
  *
- * At its head, what it is called now, where it stands and what a reader can
- * do about it. Then what it would do, how it moved, the votes on it, what
- * people said, and the record behind all of that. Each part gives its facts
- * first and folds how they were read under them.
+ * At its head, what it is called, where each of its bills stands and what a
+ * reader can do about it. Then what it would do, what the Legislature combined
+ * in it, how it moved, the votes on it, what people said, and the record behind
+ * all of that. Each section gives its facts first and folds how they were read
+ * under them.
  */
-export function ThreadPage({
-  issue,
-  hearing,
-  hearingName,
-  part,
+export function ProposalPage({
+  court,
+  id,
+  title,
+  bills,
+  now,
+  petition,
+  parts,
+  came,
+  went,
+  corrections,
+  numbers,
+  combined,
+  apart,
   record,
-  outside,
-  held,
-  thread,
   summary,
   journey,
   chart,
+  hearings,
+  hearingsListed,
   votes,
   reports,
-  texts,
   synthesis,
+  texts,
   conference,
   biggerBills,
+  testimony,
   testimonyListed,
-  neighbors,
-  threadCount
-}: ThreadPageProps) {
+  neighbors
+}: ProposalPageProps) {
   const { t, i18n } = useTranslation("issues")
   const { lobbyingTable, formLetterGroups } = useFlags()
   useLanding()
-  const letters = formLetterGroups ? sendersOf(thread.testimony) : null
-  const titleOf = useHearingName()
   const partName = usePartName()
   const [worded, setWorded] = useState(false)
-  const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
-  const { carriedBy, heard, later, links } = thread
-  const now = formatBillId(carriedBy.id)
-  const starts = hearing.startsAt
-    ? DateTime.fromMillis(hearing.startsAt, { zone: timeZone })
-    : null
-  const hearingDate = starts
-    ? formatDate(starts, i18n.language, DateTime.DATE_MED)
-    : null
-  const end = endOf(thread)
-  const standing = standingOf(thread.stage, end)
+  const letters = formLetterGroups ? sendersOf(testimony) : null
+  const name = proposalTitle({ id, title })
+  const carrier = { court, id: now.fate.id }
+  const carried = formatBillId(carrier.id)
+  const { stage, end } = now.fate
+  const standing = standingOf(stage, end)
   // What did not become law ends with its session.
-  const over = sessionOver(issue.court)
-  const fates = fatesOf(t, i18n.language, {
-    aside: thread.aside,
-    carriedBy: carriedBy.id,
-    standing,
-    over
-  })
-  const petition = thread.petition ?? null
-  const approvalDated = journey.some(step => step.kind === "law")
-  // The voters' decision is a later step than any on the bill's own record,
-  // unless that is where it is.
-  const decidedElsewhere =
-    petition !== null && petition.standing !== "before" && !approvalDated
-  const asked =
-    petition && (petition.question !== null || !approvalDated)
-      ? questionWords(t, petition)
-      : null
+  const over = sessionOver(court)
+  const dead = over && standing !== "law" && standing !== "petition"
+  const asked = petition && questionWords(t, petition)
   // One the Legislature is done with, whatever its session.
   const petitionOver =
     petition !== null &&
     ["rejected", "notOnBallot", "noResult"].includes(petition.standing)
-  const dead = over && standing !== "law" && standing !== "petition"
-  // Where a bill of it was set aside and it was not, the latest step is the
-  // latest on the bill that carries it.
-  const lastDay =
-    (fates.length > 0 &&
-      standing !== "aside" &&
-      carriedBy.latestAction?.date?.slice(0, 10)) ||
-    journey.reduce(
-      (last, step) => (step.date && step.date > last ? step.date : last),
-      ""
-    )
-  const latest = lastDay
-    ? formatDate(DateTime.fromISO(lastDay), i18n.language, DateTime.DATE_MED)
-    : null
-  const numbers = heard.length + later.length
-  // Filed under the same title, and not a number it moved to.
-  const alsoFiled = later.filter(({ id }) =>
-    links.every(l => l.kind === "title" || (l.from !== id && l.to !== id))
-  )
+  const movedOn = !bills.some(bill => bill.id === carrier.id)
+  const combines = combined.replaced.length + combined.attached.length
+  const moved = texts.filter(pair => !pair.same)
   // The picture shows each move from number to number, so the steps leave
   // those out until every step is asked for.
   const drawn = chart !== null && chart.ties.length > 0
   const steps =
     worded || !drawn ? journey : journey.filter(step => step.kind !== "moved")
-  const hearingLink = maple.hearing(hearing)
-  // The part above the page, named as its own page names it. A proposal
-  // another committee heard has none where its issue goes by hearings.
-  const above = part
-    ? { id: part.id, name: partName(issue.id, part.id, part.name) }
-    : {
-        id: hearing.eventId,
-        name:
-          namesOfHearing({ id: hearing.eventId, label: hearingName }).name ??
-          titleOf(hearingName, hearing.startsAt)
-      }
+  const heldDays = hearings.flatMap(({ held, startsAt }) =>
+    held && startsAt
+      ? DateTime.fromMillis(startsAt, { zone: timeZone }).toISODate() ?? []
+      : []
+  )
+  // The testimony on what came before, by proposal.
+  const earlier = came.filter(
+    ({ testimony, proposal }, i) =>
+      testimony > 0 && came.findIndex(c => c.proposal.id === proposal.id) === i
+  )
+  // A bill by itself, told apart from none, has nothing to explain.
+  const explained = bills.length > 1 || apart.length > 0
+  const nameOfWhy = t(
+    bills.length > 1 ? "proposal.nav.why" : "proposal.nav.why_alone"
+  )
   // Each term is explained once on the page.
   const seen = new Set<string>()
-  const billsSeen = new Set<string>()
-  const parts: [string, number | null][] = [
+  const [main] = parts
+  const sections: [string, number | null][] = [
     ...(summary ? [["summary", null] as [string, null]] : []),
+    ...(came.length > 0 ? [["came", came.length] as [string, number]] : []),
     ["path", null],
-    ...(biggerBills?.length ? [["bigger", null] as [string, null]] : []),
+    ...(biggerBills.length > 0 ? [["bigger", null] as [string, null]] : []),
     [
       "votes",
       votes.filter(v => !v.onAmendment).length +
         reports.filter(r => r.votes.length > 0).length || null
     ],
-    ["testimony", testimonyListed ? thread.testimony.length || null : null],
+    ["testimony", testimonyListed ? testimony.length || null : null],
     ...(synthesis ? [["said", null] as [string, null]] : []),
-    ["hearing", null],
-    ...(texts.length > 0 ? [["text", null] as [string, null]] : []),
+    ...(hearings.length > 0 || !hearingsListed
+      ? [["hearing", null] as [string, null]]
+      : []),
+    ...(moved.length > 0 ? [["text", null] as [string, null]] : []),
     ...(lobbyingTable ? [["lobbying", null] as [string, null]] : []),
-    ["bills", numbers]
+    ...(explained ? [["why", null] as [string, null]] : [])
   ]
   return (
     <PageColumn>
       <Trail
-        court={issue.court}
-        topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
-        issue={{ id: issue.id, name: issueName }}
-        part={outside ? undefined : above}
+        court={court}
+        topic={main ? issueOf(main.issue).topic : null}
+        issue={
+          main && { id: main.issue, name: t(`catalog.issues.${main.issue}`) }
+        }
+        part={
+          main && {
+            id: main.id,
+            name: partName(main.issue, main.id, main.name)
+          }
+        }
       />
       <Top as="header">
         <div>
           <Eyebrow>
-            {t("thread.eyebrow", { session: sessionYears(issue.court) })}
+            {t("thread.eyebrow", { session: sessionYears(court) })}
           </Eyebrow>
-          <Title>{nameOf(thread)}</Title>
-          <Line>
-            <DottedInternal href={maple.bill(carriedBy)}>{now}</DottedInternal>
-            {carriedBy.title && `, ${carriedBy.title}`}
-          </Line>
-          <StandingTrack stage={thread.stage} end={end} over={over} />
-          <Standing>
-            <strong>
-              {petition?.standing === "approved"
-                ? t(lawByVotersWords)
-                : t(statusWords(thread.stage, end, over))}
-            </strong>
-            {asked && ` · ${asked}`}
-            {latest &&
-              !decidedElsewhere &&
-              ` · ${t("thread.latest", { date: latest })}`}
-          </Standing>
-          {fates.length > 0 && <Line>{fates.join(" ")}</Line>}
+          <Title>{name}</Title>
+          {title && <Line>{title}</Line>}
+          {combines > 0 && (
+            <Line>
+              <DottedInternal href="#came">
+                {t("proposal.combines", { count: combines })}
+              </DottedInternal>
+            </Line>
+          )}
+          <StandingTrack stage={stage} end={end} over={over} />
+          {(movedOn || (bills.length > 1 && !allAlike(bills))) && (
+            <Small>{t("proposal.track", { bill: carried })}</Small>
+          )}
+          <Statuses aria-label={t("proposal.statuses")}>
+            {bills.map(bill => (
+              <BillStands
+                key={bill.id}
+                court={court}
+                bill={bill}
+                went={went.filter(({ bill: from }) => from === bill.id)}
+                over={over}
+                alone={bills.length === 1}
+                words={
+                  petition?.standing === "approved" && bill.id === bills[0].id
+                    ? t(lawByVotersWords)
+                    : undefined
+                }
+              />
+            ))}
+          </Statuses>
+          {asked && <Line>{asked}</Line>}
           {petition?.standing === "noResult" && (
             <Line>{t(petitionUnknownWords)}</Line>
           )}
-          <Line>
-            {t(held ? "thread.heard" : "thread.to_be_heard", {
-              count: heard.length,
-              bills: billList(heard.map(b => b.id)),
-              date: hearingDate
-            })}
-            {alsoFiled.length > 0 &&
-              ` ${t("thread.also_filed", {
-                bills: billList(alsoFiled.map(b => b.id))
-              })}`}
-            {later.length > alsoFiled.length &&
-              ` ${t("thread.renumbered", { count: numbers, bill: now })}`}
-          </Line>
         </div>
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
@@ -735,27 +1022,29 @@ export function ThreadPage({
               ? `thread.your_petition.${petition.standing}`
               : dead
               ? // The Governor can sign a bill for some days after the end.
-                ["passedBoth", "conference", "toGovernor"].includes(
-                  thread.stage
-                )
+                ["passedBoth", "conference", "toGovernor"].includes(stage)
                 ? "thread.your_over_passed"
                 : "thread.your_over"
               : standing === "law" || standing === "aside"
               ? `thread.your_${standing}`
-              : "thread.your",
+              : movedOn
+              ? "proposal.your_moved"
+              : bills.length > 1
+              ? "proposal.your_one_of"
+              : "proposal.your",
             {
-              bill: now,
+              bill: carried,
               year: petition?.year,
-              session: sessionYears(issue.court),
-              ended: lastDayOf(issue.court)
+              session: sessionYears(court),
+              ended: lastDayOf(court)
                 ?.setLocale(i18n.language)
                 .toLocaleString(DateTime.DATE_FULL)
             }
           )}
           {standing !== "law" && !dead && !petitionOver && (
             <div>
-              <Primary href={testifyHref(carriedBy)}>
-                {t("hearing.write", { bill: now })}
+              <Primary href={testifyHref(carrier)}>
+                {t("hearing.write", { bill: carried })}
               </Primary>
             </div>
           )}
@@ -766,29 +1055,42 @@ export function ThreadPage({
               petition?.standing === "notOnBallot"
             }
             thread={{
-              court: issue.court,
-              issueId: issue.id,
-              hearingId: hearing.eventId,
-              billId: thread.id,
-              title: carriedBy.title,
-              billIds: [...heard, ...later].map(b => b.id)
+              court,
+              billId: id,
+              title,
+              own: bills.map(bill => bill.id),
+              billIds: numbers
             }}
           />
         </Testify>
       </Top>
-      {conference && <ConferenceCallout conference={conference} of="thread" />}
-      {record && part && isIssue(issue.id) && (
-        <ThreadRecord
-          court={issue.court}
-          issue={issue.id}
-          part={part}
-          billId={thread.id}
-          name={nameOf(thread)}
-          record={record}
+      {conference && (
+        <ConferenceCallout
+          conference={conference}
+          of="thread"
+          done={["toGovernor", "law"].includes(stage)}
         />
       )}
+      <ProposalRecord
+        court={court}
+        part={main ?? null}
+        billId={id}
+        name={name}
+        record={record}
+      />
       <Beside className={conference ? "mt-4" : undefined}>
-        <SectionMenu parts={parts} />
+        <SectionMenu
+          parts={sections}
+          nameOf={section =>
+            section === "came" && combines > 0
+              ? t("proposal.nav.combines")
+              : section === "came"
+              ? t("proposal.nav.came")
+              : section === "why"
+              ? nameOfWhy
+              : undefined
+          }
+        />
         <div>
           {summary && (
             <Section id="summary" aria-labelledby="summary-title">
@@ -798,10 +1100,13 @@ export function ThreadPage({
               <Summary>{summary.text}</Summary>
               <Small>
                 {t(
-                  summary.billId === carriedBy.id
-                    ? "thread.summary.of_now"
-                    : "thread.summary.of_earlier",
-                  { bill: formatBillId(summary.billId), now }
+                  bills.some(bill => bill.id === summary.billId)
+                    ? "proposal.summary.of_own"
+                    : "proposal.summary.of_earlier",
+                  {
+                    bill: formatBillId(summary.billId),
+                    now: formatBillId(bills[0].id)
+                  }
                 )}{" "}
                 {t("thread.summary.ai")}{" "}
                 <DottedInternal href="/about/how-maple-uses-ai">
@@ -810,22 +1115,26 @@ export function ThreadPage({
               </Small>
             </Section>
           )}
+          {came.length > 0 && (
+            <CameFromSection
+              court={court}
+              came={came}
+              combined={combined}
+              hasTexts={moved.length > 0}
+            />
+          )}
           <Section id="path" aria-labelledby="path-title">
             <SectionTitle id="path-title">{t("thread.nav.path")}</SectionTitle>
             {drawn ? (
               <LineagePicture
                 chart={chart}
-                court={issue.court}
-                carriedBy={carriedBy.id}
-                hearingDay={held && starts ? starts.toISODate() : null}
+                court={court}
+                carriedBy={carrier.id}
+                hearingDays={heldDays}
               />
             ) : (
               <Line>
-                {t(
-                  numbers > 1
-                    ? "thread.path.same_title"
-                    : "thread.path.one_number"
-                )}
+                {t("proposal.path.not_moved", { count: bills.length })}
               </Line>
             )}
             {journey.length > 0 ? (
@@ -845,8 +1154,7 @@ export function ThreadPage({
                     <Step
                       key={i}
                       step={step}
-                      court={issue.court}
-                      hearingLink={hearingLink}
+                      court={court}
                       worded={worded}
                       seen={seen}
                     />
@@ -856,17 +1164,18 @@ export function ThreadPage({
             ) : (
               <Line>{t("thread.path.no_steps")}</Line>
             )}
+            <Corrected corrections={corrections} />
             <Method>
-              {t("thread.path.lead")} {t("thread.path.note")}
+              {t("proposal.path.lead")} {t("thread.path.note")}
             </Method>
           </Section>
-          {biggerBills?.map((found, i) => (
+          {biggerBills.map((found, i) => (
             <InBiggerBill
               key={found.bill.key}
               id={i > 0 ? `bigger-${i + 1}` : undefined}
               found={found}
-              issueId={issue.id}
-              carrier={thread.carriedBy.id}
+              issueId={main?.issue ?? ""}
+              carrier={bills[0].id}
             />
           ))}
           <Votes votes={votes} reports={reports} />
@@ -876,58 +1185,116 @@ export function ThreadPage({
             </SectionTitle>
             {!testimonyListed ? (
               <Line>{t("hearing.testimony.unread")}</Line>
-            ) : thread.testimony.length === 0 ? (
-              <Line>{t("thread.testimony.none")}</Line>
+            ) : testimony.length === 0 ? (
+              <Line>
+                {t(
+                  earlier.length > 0
+                    ? "proposal.testimony.none_here"
+                    : "thread.testimony.none"
+                )}
+              </Line>
             ) : (
               <>
                 {letters && (
                   <Line>
                     <LetterSummary
                       letters={
-                        foldLetters(thread.testimony).filter(e => e.sent).length
+                        foldLetters(testimony).filter(e => e.sent).length
                       }
                       sentBy={letters.sentBy}
                       atLeast={letters.atLeast}
                     />
                   </Line>
                 )}
-                <Entries entries={thread.testimony} />
-                <Method>{t("hearing.testimony.lead")}</Method>
+                <Entries entries={testimony} />
+                <Method>{t("proposal.testimony.lead")}</Method>
               </>
+            )}
+            {earlier.length > 0 && (
+              <Line>
+                {t("proposal.testimony.earlier")}{" "}
+                {earlier.map(({ bill, proposal, testimony }, i) => (
+                  <span key={proposal.id}>
+                    {i > 0 && ", "}
+                    <DottedInternal
+                      href={`${proposalHref(court, proposal.id)}#testimony`}
+                    >
+                      {formatBillId(bill)}
+                    </DottedInternal>{" "}
+                    ({testimony})
+                  </span>
+                ))}
+              </Line>
             )}
           </Section>
           {synthesis && (
-            <ThreadSynthesis record={synthesis} eventId={hearing.eventId} />
+            <ThreadSynthesis
+              record={synthesis.record}
+              eventId={synthesis.eventId}
+            />
           )}
-          <Section id="hearing" aria-labelledby="hearing-title">
-            <SectionTitle id="hearing-title">
-              {t("thread.nav.hearing")}
-            </SectionTitle>
-            <Line>
-              {[hearing.committeeName, hearingDate].filter(Boolean).join(" · ")}{" "}
-              <DottedInternal href={hearingLink}>
-                {t("heard.link")}
-              </DottedInternal>
-            </Line>
-            {hearing.transcripts.length > 0 ? (
-              <HearingSearch
-                hearing={hearing}
-                inputId="thread-said"
-                suggestions={heard
-                  .slice(0, 4)
-                  .map(b => b.id.replace(/\D/g, ""))}
-              />
-            ) : (
-              <Line>{t("thread.hearing.no_transcript")}</Line>
-            )}
-          </Section>
-          {texts.length > 0 && (
+          {(hearings.length > 0 || !hearingsListed) && (
+            <Section id="hearing" aria-labelledby="hearing-title">
+              <SectionTitle id="hearing-title">
+                {t("thread.nav.hearing")}
+              </SectionTitle>
+              {!hearingsListed && <Line>{t("proposal.hearing.unread")}</Line>}
+              {hearings.map((hearing, i) => {
+                const date = hearing.startsAt
+                  ? formatDate(
+                      DateTime.fromMillis(hearing.startsAt, {
+                        zone: timeZone
+                      }),
+                      i18n.language,
+                      DateTime.DATE_MED
+                    )
+                  : null
+                return (
+                  <div key={hearing.id} className={i > 0 ? "mt-4" : undefined}>
+                    <Line>
+                      {[
+                        hearing.committeeName,
+                        date,
+                        t(
+                          hearing.held
+                            ? "proposal.hearing.heard"
+                            : "proposal.hearing.to_be_heard",
+                          { bills: billList(hearing.bills) }
+                        )
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}{" "}
+                      <DottedInternal href={maple.hearing(hearing)}>
+                        {t("heard.link")}
+                      </DottedInternal>
+                    </Line>
+                    {hearing.transcripts.length > 0 ? (
+                      <HearingSearch
+                        hearing={hearing}
+                        inputId={
+                          i > 0 ? `said-${hearing.eventId}` : "thread-said"
+                        }
+                        suggestions={hearing.bills
+                          .slice(0, 4)
+                          .map(bill => bill.replace(/\D/g, ""))}
+                      />
+                    ) : (
+                      hearing.held && (
+                        <Line>{t("thread.hearing.no_transcript")}</Line>
+                      )
+                    )}
+                  </div>
+                )
+              })}
+            </Section>
+          )}
+          {moved.length > 0 && (
             <Section id="text" aria-labelledby="text-title">
               <SectionTitle id="text-title">
                 {t("thread.nav.text")}
               </SectionTitle>
               <VoteList aria-label={t("thread.nav.text")}>
-                {texts.map(pair => {
+                {moved.map(pair => {
                   const names = {
                     from: formatBillId(pair.from),
                     to: formatBillId(pair.to)
@@ -947,14 +1314,7 @@ export function ThreadPage({
                       </Words>
                       <Refs>
                         <DottedInternal
-                          href={compareHref(
-                            issue.court,
-                            issue.id,
-                            above.id,
-                            thread.id,
-                            pair.from,
-                            pair.to
-                          )}
+                          href={compareHref(court, id, pair.from, pair.to)}
                         >
                           {t("thread.text.compare")}
                         </DottedInternal>
@@ -968,82 +1328,53 @@ export function ThreadPage({
           )}
           {lobbyingTable && (
             <ThreadLobbying
-              court={issue.court}
-              ids={[...heard, ...later].map(b => b.id)}
+              court={court}
+              ids={[...bills.map(b => b.id), ...came.map(c => c.bill)]}
             />
           )}
-          <Section id="bills" aria-labelledby="bills-title">
-            <SectionTitle id="bills-title">
-              {t("thread.nav.bills")}
-            </SectionTitle>
-            <Part as="h3">{t("hearing.heard_here")}</Part>
-            <BillList bills={heard} seen={billsSeen} />
-            {later.length > 0 && (
-              <>
-                <Part as="h3">{t("hearing.later_numbers")}</Part>
-                <BillList bills={later} seen={billsSeen} />
-              </>
-            )}
-            {links.length > 0 ? (
-              <Why>
-                <summary>{t("hearing.why")}</summary>
-                <ul>
-                  {links.map((link, i) => (
-                    <LinkLine key={i} link={link} />
-                  ))}
-                </ul>
-              </Why>
-            ) : (
-              <Line>{t("thread.bills.alone")}</Line>
-            )}
-          </Section>
-          {!outside && (
-            <Section aria-labelledby="others-title">
-              <SectionTitle id="others-title">
-                {part
-                  ? t("thread.others.in_part", { part: above.name })
-                  : t("thread.others.title")}
+          {explained && (
+            <WhyOne
+              title={nameOfWhy}
+              court={court}
+              bills={bills}
+              apart={apart}
+              texts={texts}
+            />
+          )}
+          {neighbors.map(({ part, proposals }) => (
+            <Section key={part.id} aria-labelledby={`others-${part.id}`}>
+              <SectionTitle id={`others-${part.id}`}>
+                {t("thread.others.in_part", {
+                  part: partName(part.issue, part.id, part.name)
+                })}
               </SectionTitle>
-              {neighbors.length > 0 && (
+              {proposals.length > 0 && (
                 <Others>
-                  {neighbors.map(other => (
+                  {proposals.map(other => (
                     <li key={other.id}>
-                      <DottedInternal
-                        href={threadHref(
-                          issue.court,
-                          issue.id,
-                          above.id,
-                          other.id
-                        )}
-                      >
-                        {other.title
-                          ? shortTitle(other.title)
-                          : formatBillId(other.billId)}
+                      <DottedInternal href={proposalHref(court, other.id)}>
+                        {proposalTitle(other)}
                       </DottedInternal>
                       <span>
-                        {t(statusWords(other.stage, other.end, over))}
+                        {fatesOf(t, i18n.language, other.bills, over)}
                       </span>
                     </li>
                   ))}
                 </Others>
               )}
               <Line>
-                <DottedInternal
-                  href={partHref(issue.court, issue.id, above.id)}
-                >
-                  {t(part ? "thread.others.all_in_part" : "thread.others.all", {
-                    count: threadCount
-                  })}
+                <DottedInternal href={partHref(court, part.issue, part.id)}>
+                  {t("proposal.all_in_part")}
                 </DottedInternal>
               </Line>
             </Section>
-          )}
+          ))}
         </div>
       </Beside>
     </PageColumn>
   )
 }
 
-/** The page's title in the browser's tab. */
-export const threadTitle = (props: Pick<ThreadPageProps, "thread">) =>
-  nameOf(props.thread)
+/** What a proposal is called: a short form of its furthest bill's title. */
+export const proposalTitle = ({ id, title }: ProposalRef) =>
+  title ? shortTitle(title) : formatBillId(id)

@@ -8,14 +8,14 @@ jest.mock("next-i18next/serverSideTranslations", () => ({
 jest.mock("../page", () => ({ createPage: () => () => null }))
 jest.mock("./IssueBetaBanner", () => ({ IssueBetaBanner: () => null }))
 jest.mock("./TextCompare", () => ({ TextCompare: () => null }))
-const mockLoadCompareAt = jest.fn()
+const mockLoadComparePage = jest.fn()
 jest.mock("./loadCompare", () => ({
-  loadCompareAt: (...args: unknown[]) => mockLoadCompareAt(...args)
+  loadComparePage: (...args: unknown[]) => mockLoadComparePage(...args)
 }))
 
-import { getServerSideProps } from "../../pages/issues/[court]/[id]/[hearing]/[thread]/compare"
+import { getServerSideProps } from "../../pages/issues/[court]/proposals/[bill]/compare"
 
-const path = { court: "194", id: "housing", hearing: "5419", thread: "S1022" }
+const path = { court: "194", bill: "S1022" }
 const open = (query: Record<string, string>) =>
   getServerSideProps({
     query,
@@ -24,13 +24,13 @@ const open = (query: Record<string, string>) =>
   } as any)
 const toProposal = {
   redirect: {
-    destination: "/issues/194/housing/5419/S1022",
+    destination: "/issues/194/proposals/S1022",
     permanent: false
   }
 }
 
 beforeEach(() => {
-  mockLoadCompareAt.mockReset()
+  mockLoadComparePage.mockReset()
   mockFlags.issuePages = true
 })
 
@@ -43,43 +43,32 @@ describe("a proposal's compare page", () => {
     expect(await open({ ...path, from: "S1022", to: "the-next" })).toEqual(
       toProposal
     )
-    expect(mockLoadCompareAt).not.toHaveBeenCalled()
+    expect(mockLoadComparePage).not.toHaveBeenCalled()
   })
 
   it("compares the two bills an address names", async () => {
-    mockLoadCompareAt.mockResolvedValue({ thread: "S1022" })
+    mockLoadComparePage.mockResolvedValue({ proposal: "S1022" })
     expect(await open({ ...path, from: "S1022", to: "S2720" })).toEqual({
-      props: { thread: "S1022" }
+      props: { proposal: "S1022" }
     })
-    expect(mockLoadCompareAt).toHaveBeenCalledWith(
+    expect(mockLoadComparePage).toHaveBeenCalledWith(
       194,
-      "housing",
-      "5419",
       "S1022",
       "S1022",
       "S2720"
     )
   })
 
-  it("keeps the part's name in the address back to the proposal", async () => {
-    expect(await open({ ...path, hearing: "other" })).toEqual({
-      redirect: {
-        destination: "/issues/194/housing/other/S1022",
-        permanent: false
-      }
-    })
-  })
-
   it("is not found where the two bills are not the proposal's to compare", async () => {
-    mockLoadCompareAt.mockResolvedValue(null)
+    mockLoadComparePage.mockResolvedValue(null)
     expect(await open({ ...path, from: "S1022", to: "H1" })).toEqual({
       notFound: true
     })
   })
 
   it("is not found where the address names no proposal, or the pages are off", async () => {
-    expect(await open({ ...path, hearing: "soon" })).toEqual({ notFound: true })
-    expect(await open({ ...path, thread: "compare" })).toEqual({
+    expect(await open({ ...path, court: "soon" })).toEqual({ notFound: true })
+    expect(await open({ ...path, bill: "compare" })).toEqual({
       notFound: true
     })
     mockFlags.issuePages = false

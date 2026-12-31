@@ -1,7 +1,6 @@
-import type { IssueKey } from "../getStarted/issues"
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
-import { hasRecord, ThreadRecord, ThreadRecordRead } from "./ThreadRecord"
+import { ProposalRecord, ProposalRecordRead } from "./ProposalRecord"
 
 jest.mock("next-i18next", () => ({
   useTranslation: () => ({
@@ -16,7 +15,7 @@ jest.mock("../hearing/hearing", () => ({
   fetchTranscriptionData: jest.fn()
 }))
 
-const record: ThreadRecordRead = {
+const record: ProposalRecordRead = {
   hearings: [
     {
       id: 5366,
@@ -31,19 +30,18 @@ const record: ThreadRecordRead = {
     { id: "H1", sponsor: "Ada Pond" },
     { id: "S1", sponsor: null }
   ],
-  latest: { date: "2026-03-02T10:00:00", action: "Accompanied H9" },
   chosen: [],
   checked: false
 }
 const show = (
-  over: Partial<ThreadRecordRead> = {},
+  over: Partial<ProposalRecordRead> = {},
   part: number | null = 5240
 ) =>
   render(
-    <ThreadRecord
+    <ProposalRecord
       court={194}
-      issue="housing"
       part={{
+        issue: "housing",
         id: part,
         name: part ? "Affordable homes" : null,
         covers: "Homes."
@@ -56,7 +54,7 @@ const show = (
 const box = (name: string) => within(screen.getByRole("region", { name }))
 
 describe("the Legislature's box", () => {
-  it("has the committee, the day, its topic, the bills, who filed them and the latest action", () => {
+  it("has the committee, the day, its topic, the bills and who filed them", () => {
     show()
     const legislature = box("record.box.title")
     expect(
@@ -70,9 +68,6 @@ describe("the Legislature's box", () => {
       "https://malegislature.gov/Bills/194/S1"
     ])
     expect(legislature.getByText(/Ada Pond/)).toBeInTheDocument()
-    expect(legislature.getByText(/March 2, 2026/)).toHaveTextContent(
-      "“Accompanied H9”"
-    )
   })
 })
 
@@ -114,14 +109,24 @@ describe("the places on MAPLE", () => {
     const url = new URL(link.getAttribute("href")!)
     expect(url.protocol).toBe("mailto:")
     expect(url.searchParams.get("body")).toMatch(
-      /^An Act on homes\n.*\/issues\/194\/housing\/5240\/H1/
+      /^An Act on homes\n.*\/issues\/194\/proposals\/H1/
     )
   })
 })
 
-it("shows the boxes where any issue a proposal is in shows the record", () => {
-  expect(hasRecord(record, "energy", 1)).toBe(true)
-  const none = { hearings: [], chosen: [] }
-  expect(hasRecord(none, "no-issue" as IssueKey, 1)).toBe(false)
-  expect(hasRecord({ hearings: [], chosen: [] }, "housing", 1)).toBe(true)
+describe("a proposal in no issue", () => {
+  it("still has the Legislature's record, and says it is in none", () => {
+    render(
+      <ProposalRecord
+        court={194}
+        part={null}
+        billId="H1"
+        name="An Act on homes"
+        record={{ ...record, hearings: [] }}
+      />
+    )
+    expect(box("record.box.title").getByText(/Ada Pond/)).toBeInTheDocument()
+    expect(screen.getByText("record.places.none")).toBeInTheDocument()
+    expect(screen.queryByText(/record\.places\.(un)?checked/)).toBeNull()
+  })
 })

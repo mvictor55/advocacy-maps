@@ -59,6 +59,13 @@ jest.mock("./issues", () => {
   }
 })
 
+// H10 and S20 have the same text, by the rule or by hand.
+jest.mock("../../functions/src/shared", () => ({
+  ...jest.requireActual("../../functions/src/shared"),
+  numbersWith: async (_court: number, id: string) =>
+    ["H10", "S20"].includes(id) ? ["H10", "S20"] : [id]
+}))
+
 const hearing = (EventId: number, bills: [string, string][]) => ({
   content: {
     EventId,

@@ -2,9 +2,9 @@ import type { TFunction } from "next-i18next"
 import { SITE_PICTURE } from "../common"
 import { formatBillId } from "../formatting"
 import type { HeadMeta } from "../PageHead"
-import type { ThreadPageProps } from "./loadThread"
+import type { ProposalPageProps } from "./loadProposal"
 import { sessionOver, sessionYears } from "./session"
-import { endOf, statusWords } from "./standing"
+import { statusWords } from "./standing"
 
 /**
  * What a link to one of the issue pages shows where it is pasted: a text
@@ -67,21 +67,19 @@ export const subIssueHead = (
   image: SITE_PICTURE
 })
 
-/** A proposal: its name, where it stands and the bill that carries it now.
- * `name` is the page's title (ThreadPage's threadTitle). */
-export const threadHead = (
+/** A proposal: its name, where it stands now and the bill that says so.
+ * `name` is the page's title (ProposalPage's proposalTitle). */
+export const proposalHead = (
   name: string,
-  { issue, thread }: Pick<ThreadPageProps, "issue" | "thread">,
+  { court, now: { fate } }: Pick<ProposalPageProps, "court" | "now">,
   t: TFunction
 ): HeadMeta => ({
   title: name,
   description: t("head.proposal_description", {
     name,
-    session: sessionYears(issue.court),
-    status: t(
-      statusWords(thread.stage, endOf(thread), sessionOver(issue.court))
-    ),
-    bill: formatBillId(thread.carriedBy.id)
+    session: sessionYears(court),
+    status: t(statusWords(fate.stage, fate.end, sessionOver(court))),
+    bill: formatBillId(fate.id)
   }),
   image: SITE_PICTURE
 })

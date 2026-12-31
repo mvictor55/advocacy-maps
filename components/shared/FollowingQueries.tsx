@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  DocumentData,
   getDoc,
   getDocs,
   onSnapshot,
@@ -151,8 +152,8 @@ export const followsTopic = async (
 ) => !!uid && (await getDoc(getTopicRef(uid, topicName))).exists()
 
 /**
- * Following many bills as one thing: a thread (one proposal across the bill
- * numbers it has had), a hearing (everything it heard) or a sub-issue (the
+ * Following many bills as one thing: a proposal (the bills with one text, and
+ * those they go on to), a hearing (everything it heard) or a sub-issue (the
  * bills placed under it, functions/src/shared/subIssues.ts).
  *
  * MAPLE sends updates by bill number, so following one follows each of its
@@ -264,32 +265,64 @@ const catchUpGroup = async (uid: string, group: Group): Promise<string[]> => {
   return gained
 }
 
-/** A thread (components/issues/threads.ts), as following it needs it, with
- * every bill number it has now. */
-export type ThreadRef = ThreadLookup & { billIds: string[] }
+/** A proposal (functions/src/shared/proposals), as following it needs it: its
+ * own bills, and all that a follower gets news of, which has the bills those
+ * went into too. */
+export type ThreadRef = ThreadLookup & { own: string[]; billIds: string[] }
 
-export const threadTopicName = (
-  thread: Pick<ThreadRef, "court" | "hearingId" | "billId">
-) => `thread-${thread.court}-${thread.hearingId}-${thread.billId}`
+export const threadTopicName = (thread: Pick<ThreadRef, "court" | "billId">) =>
+  `thread-${thread.court}-${thread.billId}`
 
-const threadGroup = ({ billIds, ...lookup }: ThreadRef): Group => ({
+const threadGroup = (
+  { own, billIds, ...lookup }: ThreadRef,
+  topicName: string
+): Group => ({
   type: "thread",
-  topicName: threadTopicName(lookup),
+  topicName,
   court: lookup.court,
   lookup,
   billIds
 })
 
+/** The record of following a proposal. Its topic is named by the proposal's
+ * first bill; one from before proposals were made from their text is named by a
+ * hearing, and by any of its bills. */
+const threadRecord = (
+  mine: Map<string, DocumentData>,
+  { court, billId, own }: Pick<ThreadRef, "court" | "billId" | "own">
+) =>
+  mine.get(threadTopicName({ court, billId })) ??
+  [...mine.values()].find(
+    ({ type, threadLookup }) =>
+      type === "thread" &&
+      threadLookup?.court === court &&
+      own.includes(threadLookup.billId)
+  )
+
+/** The topic a reader follows a proposal under: that of the record they have
+ * or, where they have none, the one a new record gets. */
+export const threadTopicOf = async (
+  uid: string | undefined,
+  thread: ThreadRef
+): Promise<string> =>
+  (uid && threadRecord(await subscriptionsOf(uid), thread)?.topicName) ||
+  threadTopicName(thread)
+
 export const followThread = async (
   uid: string | undefined,
   thread: ThreadRef
 ) => {
-  if (uid) await addToGroup(uid, threadGroup(thread), thread.billIds)
+  if (uid)
+    await addToGroup(
+      uid,
+      threadGroup(thread, threadTopicName(thread)),
+      thread.billIds
+    )
 }
 
-/** Whether someone follows a proposal already: itself, or through a hearing
- * or a sub-issue that holds `now`, the number that carries it, and gains the
- * ones it moves to. Following a number of it on its own is not that. */
+/** Whether someone follows a proposal already: itself, or through a sub-issue
+ * that holds `now`, the bill that has its idea, and gains the ones it goes on
+ * to. Following a bill of it on its own is not that. */
 export const followsThread = async (
   uid: string | undefined,
   thread: ThreadRef,
@@ -297,7 +330,7 @@ export const followsThread = async (
 ) => {
   if (!uid) return false
   const mine = await subscriptionsOf(uid)
-  if (mine.has(threadTopicName(thread))) return true
+  if (threadRecord(mine, thread)) return true
   return [...mine.values()].some(
     d =>
       (GROUP_TYPES as readonly string[]).includes(d.type) &&
@@ -306,21 +339,19 @@ export const followsThread = async (
   )
 }
 
+/** Unfollows a proposal, by the topic it is followed under. */
 export const unfollowThread = async (
   uid: string | undefined,
-  thread: Pick<ThreadRef, "court" | "hearingId" | "billId">
+  { court, topicName }: { court: number; topicName: string }
 ) => {
-  if (uid)
-    await unfollowGroup(uid, {
-      topicName: threadTopicName(thread),
-      court: thread.court
-    })
+  if (uid) await unfollowGroup(uid, { topicName, court })
 }
 
 export const catchUpThread = async (
   uid: string | undefined,
-  thread: ThreadRef
-) => (uid ? catchUpGroup(uid, threadGroup(thread)) : [])
+  thread: ThreadRef,
+  topicName = threadTopicName(thread)
+) => (uid ? catchUpGroup(uid, threadGroup(thread, topicName)) : [])
 
 /** A hearing, with every bill number its proposals have now. In the 194th
  * session these are the sub-issues. */

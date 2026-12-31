@@ -96,7 +96,8 @@ describe("toThreadBill", () => {
       testimony: 0,
       cosigns: 0,
       city: null,
-      committee: null
+      committee: null,
+      proposal: null
     })
   })
 
@@ -111,7 +112,8 @@ describe("toThreadBill", () => {
       testimony: 0,
       cosigns: 0,
       city: null,
-      committee: null
+      committee: null,
+      proposal: null
     })
   })
 
@@ -126,6 +128,13 @@ describe("toThreadBill", () => {
         }
       })
     ).toMatchObject({ testimony: 3, cosigns: 7, city: "Millbrook" })
+  })
+
+  it("reads the bills with its text, where the daily job has saved them", () => {
+    const saved = { arrayValue: { values: [text("H8"), text("S3")] } }
+    expect(
+      toThreadBill({ name: "a/b/H8", fields: { proposal: saved } }).proposal
+    ).toEqual(["H8", "S3"])
   })
 })
 
@@ -148,7 +157,8 @@ describe("readHistories", () => {
           "testimonyCount",
           "cosignCount",
           "city",
-          "currentCommittee.id"
+          "currentCommittee.id",
+          "proposal"
         ]
       }
     })
@@ -207,6 +217,21 @@ describe("readWithLater", () => {
     const bills = await readWithLater(194, ["H1", "H2"])
     expect([...bills.keys()]).toEqual(["H1", "H2", "H4", "H5"])
     expect(asked()).toEqual([["H1", "H2"], ["H4"], ["H5"]])
+  })
+
+  it("reads the rest of a proposal, and goes back to what it came from", async () => {
+    // A new session's, where each bill's document says what has its text.
+    const pair = doc("S8", "An Act about bridges", [])
+    Object.assign(pair.fields, {
+      proposal: { arrayValue: { values: [text("H8"), text("S8")] } }
+    })
+    store.set("S8", pair)
+    store.set("H8", doc("H8", "Bridges", [["2027-06-01", "New draft of H1"]]))
+    const bills = await readWithLater(195, ["S8"])
+    expect([...bills.keys()].sort()).toEqual(["H1", "H4", "H5", "H8", "S8"])
+    expect(asked().slice(0, 3)).toEqual([["S8"], ["H8"], ["H1"]])
+    store.delete("S8")
+    store.delete("H8")
   })
 
   it("does not ask twice for a bill MAPLE has no copy of", async () => {

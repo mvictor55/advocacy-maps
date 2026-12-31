@@ -3,7 +3,7 @@ import { query } from "../getStarted/hearings"
 import { historiesFor, listCourtHearings } from "./catalog"
 import { readHistories } from "./histories"
 import { Stage, stageOf } from "./stage"
-import { lineageReach, ThreadBill } from "./threads"
+import { lineageReach, ThreadBill } from "../../functions/src/shared"
 
 /**
  * The bills the issues don't hold well: the ones that fund the government,

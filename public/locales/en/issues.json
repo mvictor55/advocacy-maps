@@ -289,23 +289,6 @@
   },
   "thread": {
     "eyebrow": "Proposal · {{session}} session",
-    "heard_one": "Heard as {{bills}} on {{date}}.",
-    "heard_other": "Heard as {{bills}} on {{date}}.",
-    "also_filed": "Also filed as {{bills}}.",
-    "to_be_heard_one": "On the agenda as {{bills}} for {{date}}.",
-    "to_be_heard_other": "On the agenda as {{bills}} for {{date}}.",
-    "fates": {
-      "study_one": "{{bills}} was sent to study.",
-      "study_other": "{{bills}} were sent to study.",
-      "adverse": "A committee recommended against {{bills}}.",
-      "onFile_one": "{{bills}} was placed on file.",
-      "onFile_other": "{{bills}} were placed on file.",
-      "more": "{{count}} more",
-      "alive": "{{bill}} is still alive.",
-      "law": "{{bill}} became law.",
-      "went_on": "{{bill}} went further."
-    },
-    "your": "Your testimony goes on {{bill}}, the bill that carries this proposal now.",
     "your_over": "The {{session}} session ended {{ended}}, so this proposal can no longer move. If it is filed again, it will have a new bill number and need new testimony.",
     "your_over_passed": "The {{session}} session ended {{ended}}. Unless the Governor signs this proposal, it would have to be filed again, with a new bill number and new testimony.",
     "nav": {
@@ -314,34 +297,29 @@
       "votes": "Votes",
       "testimony": "Testimony",
       "hearing": "At the hearing",
-      "bills": "Bill numbers",
       "lobbying": "Lobbying",
       "text": "What changed in the text",
       "said": "What witnesses said",
       "bigger": "Also in a bigger bill"
     },
     "summary": {
-      "of_now": "MAPLE's summary of {{bill}}, the bill that carries this proposal now.",
-      "of_earlier": "MAPLE's summary of {{bill}} as it was heard. MAPLE has no summary of {{now}}, which carries the proposal now, and the text may have changed on the way.",
       "ai": "It was written with AI and may not match the bill exactly.",
       "ai_link": "How MAPLE uses AI"
     },
     "path": {
-      "lead": "A proposal often changes bill number as it moves: a committee redrafts it, a chamber substitutes its own text, an amended bill is reprinted. Every step here is from the Legislature's record of these bills.",
-      "same_title": "These bills were filed under the same title. Nothing in the record has moved either of them to another bill number.",
-      "one_number": "This proposal has kept one bill number. Nothing in the record has moved it to another.",
       "steps": "The record in date order",
       "no_steps": "MAPLE has no dated actions for these bills yet.",
       "note": "Only the actions that moved the proposal on or set it aside are listed. Each bill's own page has its full history.",
       "wording": "Show every step, in the Legislature's words"
     },
     "picture": {
-      "label": "The proposal's bill numbers over time",
+      "label": "These bills over time",
       "row": "on record from {{from}} to {{to}}.",
       "row_unknown": "no dated record on MAPLE.",
-      "row_now": "Carries the proposal now.",
-      "caption": "Each bar is a bill number, from its first recorded action to its latest. A line with an arrowhead marks the day the proposal moved from one number to another; a line without one joins two numbers the record ties both ways. The bar ending in a ringed dot carries the proposal now.",
-      "caption_hearing": "The dashed line is the hearing.",
+      "row_now": "Has the proposal now.",
+      "caption": "Each bar is a bill, from its first recorded action to its latest. A line with an arrowhead marks the day the record moved one bill to another. The bar ending in a ringed dot has the proposal now.",
+      "caption_hearing_one": "The dashed line is the hearing.",
+      "caption_hearing_other": "The dashed lines are the hearings.",
       "caption_scale": "The days are not evenly spaced: steps that fell close together are spread apart so each can be seen.",
       "caption_slide": "The picture opens at its latest day. Slide it sideways to see the start.",
       "how": "How to read this picture"
@@ -357,7 +335,7 @@
       "Senate": "Senate"
     },
     "kind": {
-      "moved_plain": "Moved between bill numbers",
+      "moved_plain": "Moved from one bill to another",
       "enacted": "Final vote in the {{chamber}}",
       "enacted_plain": "Final vote",
       "conference": "The {{chamber}} named its members of a conference committee",
@@ -368,7 +346,7 @@
     },
     "votes": {
       "title": "Votes",
-      "lead": "The roll calls the record cites on any of this proposal's bill numbers. MAPLE has the count; how each member voted is in the Legislature's roll call.",
+      "lead": "The roll calls the record cites on these bills. MAPLE has the count; how each member voted is in the Legislature's roll call.",
       "none": "No roll call is on record for these bills. A chamber can pass a bill on a voice vote, which leaves no count.",
       "line": "{{chamber}}: {{question}}",
       "tally": "{{yeas}} yeas, {{nays}} nays",
@@ -383,20 +361,12 @@
     "hearing": {
       "no_transcript": "MAPLE has no transcript of this hearing yet."
     },
-    "bills": {
-      "alone": "Nothing in the Legislature's record connects this bill to another bill from its hearing."
-    },
     "others": {
-      "title": "More from this hearing",
-      "all_one": "See the hearing's {{count}} proposal",
-      "all_other": "See all {{count}} proposals from this hearing",
-      "in_part": "More in “{{part}}”",
-      "all_in_part_one": "See the {{count}} proposal in this part of the issue",
-      "all_in_part_other": "See all {{count}} proposals in this part of the issue"
+      "in_part": "More in “{{part}}”"
     },
     "reports": {
       "title": "In committee",
-      "lead": "Each committee's recommendation on one of this proposal's bills, as the Legislature labels it. Where members' votes are recorded, they are votes on the recommendation, not on the bill: a favorable vote on a study order sends the bill to study.",
+      "lead": "Each committee's recommendation on one of these bills, as the Legislature labels it. Where members' votes are recorded, they are votes on the recommendation, not on the bill: a favorable vote on a study order sends the bill to study.",
       "line": "{{committee}}: {{action}}",
       "unnamed": "Committee {{code}}",
       "no_vote": "No vote of the members is on record.",
@@ -415,17 +385,17 @@
     },
     "lobbying": {
       "title": "Lobbying",
-      "lead": "Lobbyists report the bills they worked on, by bill number, to the Secretary of the Commonwealth. These are the disclosures that name any of this proposal's numbers. A lobbyist who worked on the proposal under two numbers is counted under each.",
+      "lead": "Lobbyists report the bills they worked on, by bill number, to the Secretary of the Commonwealth. These are the disclosures that name any of these bills. A lobbyist who worked on two of them is counted under each.",
       "reading": "Reading the lobbying disclosures.",
       "unread": "The lobbying disclosures could not be read just now.",
-      "none": "No lobbying disclosure names any of this proposal's bill numbers.",
+      "none": "No lobbying disclosure names any of these bills.",
       "count_one": "{{bill}}: {{count}} disclosure, for {{clients}} clients",
       "count_other": "{{bill}}: {{count}} disclosures, for {{clients}} clients",
       "positions": "{{support}} in support, {{oppose}} opposed, {{neutral}} neutral, {{none}} gave no position.",
       "open": "See them in the Lobbying Explorer"
     },
     "text": {
-      "lead": "A bill's text does not change once it is filed; a change arrives as a new bill number. For each two numbers the record ties, MAPLE has matched the sections of one text to the other's by their wording. It is a mechanical comparison of the texts as MAPLE has them: it shows which words differ, not what the difference means.",
+      "lead": "A bill's text does not change once it is filed; a change arrives as a new bill. MAPLE has matched the sections of one text to the other's by their wording. It is a mechanical comparison of the texts as MAPLE has them: it shows which words differ, not what the difference means.",
       "pair": "{{from}} and {{to}}",
       "counts": "{{to}} has {{total, number}} sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
       "words": "Words: {{before, number}} in the first, {{after, number}} in the second.",
@@ -435,13 +405,10 @@
       "follow": "Follow this proposal",
       "following": "Following",
       "note_one": "When its bill moves or gets testimony, it shows in your newsfeed and your email updates.",
-      "note_other": "When any of its {{count}} bill numbers moves or gets testimony, it shows in your newsfeed and your email updates.",
-      "gained_one": "This proposal has moved to {{bills}} since you followed it. You now follow that number too.",
-      "gained_other": "This proposal has moved to {{bills}} since you followed it. You now follow those numbers too."
+      "note_other": "When any of its {{count}} bills moves or gets testimony, it shows in your newsfeed and your email updates.",
+      "gained_one": "This proposal has moved to {{bills}} since you followed it. You now follow that bill too.",
+      "gained_other": "This proposal has moved to {{bills}} since you followed it. You now follow those bills too."
     },
-    "latest": "latest step {{date}}",
-    "renumbered_one": "It has had {{count}} bill number and is now {{bill}}.",
-    "renumbered_other": "It has had {{count}} bill numbers and is now {{bill}}.",
     "your_aside": "This was set aside, so it is unlikely to move this session. You can still write testimony on {{bill}}, or follow it in case it comes back.",
     "your_law": "This is now law. You can follow it for anything the Legislature records next.",
     "your_petition": {
@@ -451,6 +418,81 @@
       "notOnBallot": "This did not go on the ballot, so voters did not decide it. If it is proposed again, it will have a new bill number and need new testimony.",
       "noResult": "The Legislature is done with this, and MAPLE doesn't have the result. You can follow it for anything the Legislature records next."
     }
+  },
+  "proposal": {
+    "combines_one": "Combines {{count}} bill",
+    "combines_other": "Combines {{count}} bills",
+    "statuses": "Where each bill stands",
+    "track": "The steps are those of {{bill}}.",
+    "record_line": "“{{action}}” · {{bill}}, {{date}}",
+    "record_line_undated": "“{{action}}” · {{bill}}",
+    "with_others": {
+      "replaced_one": "A committee rewrote it with {{count}} other bill as {{to}}, so some of its ideas may not be there.",
+      "replaced_other": "A committee rewrote it with {{count}} other bills as {{to}}, so some of its ideas may not be there.",
+      "attached_one": "{{to}}'s own text didn't change, so these ideas may not be in it. {{count}} other bill was attached too.",
+      "attached_other": "{{to}}'s own text didn't change, so these ideas may not be in it. {{count}} other bills were attached too."
+    },
+    "attached_alone": "{{to}}'s own text didn't change, so these ideas may not be in it.",
+    "stands_now": "Where {{bill}} stands now: {{status}}.",
+    "stands_now_later": "It has gone on since. {{bill}} has it now: {{status}}.",
+    "see": "See {{bill}}",
+    "no_copy": "MAPLE has no copy of {{bill}}.",
+    "came": {
+      "rewrote": "The committee rewrote these bills, so some of their ideas may not be in this one.",
+      "see_text": "See what changed in the text",
+      "one": "{{bill}} is a new draft of {{from}}.",
+      "attached_one": "A committee attached this bill to {{bill}}. That didn't change {{bill}}'s text, so the attached bill's ideas may not be in it.",
+      "attached_other": "A committee attached these bills to {{bill}}. That didn't change {{bill}}'s text, so the attached bills' ideas may not be in it.",
+      "texts_one": "The text of this bill went into this one.",
+      "texts_other": "The text of these bills went into this one.",
+      "testimony_one": "{{count}} piece of testimony",
+      "testimony_other": "{{count}} pieces of testimony",
+      "who": "The Legislature did this, not MAPLE. Each of these bills keeps its own page and its own testimony."
+    },
+    "nav": {
+      "came": "Where it came from",
+      "combines": "What it combines",
+      "why": "Why these bills are together",
+      "why_alone": "Why this bill is by itself"
+    },
+    "why": {
+      "same": "These {{count}} bills have the same text, or close to it: at least 95% of the words are the same.",
+      "compare_label": "Compare these bills",
+      "compare": "Compare {{from}} and {{to}}",
+      "apart": "{{bill}} is a separate proposal",
+      "by_person": "A person at MAPLE decided this.",
+      "by_ai": "AI decided this, and no person has checked it yet.",
+      "by_ai_checked": "AI decided this, and a person has checked it.",
+      "rule": "MAPLE puts bills together by a fixed rule: at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another. Bills for different towns, or about different people, are always kept apart."
+    },
+    "correction": {
+      "title": "MAPLE corrected the record here",
+      "what": "The Legislature's record for {{bill}} says “{{line}}”. MAPLE reads that as {{means}}.",
+      "who": "A person at MAPLE decided this."
+    },
+    "summary": {
+      "of_own": "MAPLE's summary of {{bill}}.",
+      "of_earlier": "MAPLE's summary of {{bill}}, which came before {{now}}. MAPLE has no summary of {{now}}, and the text may have changed."
+    },
+    "path": {
+      "not_moved_one": "The record has not moved this bill to another one.",
+      "not_moved_other": "The record has not moved either of these bills to another one.",
+      "lead": "A committee can redraft a bill, a chamber can put its own text in place of another, and an amended bill is reprinted: each time there is a new bill number. Every step here is from the Legislature's record of these bills."
+    },
+    "testimony": {
+      "none_here": "No testimony on these bills on MAPLE yet.",
+      "lead": "This is the testimony on the bills on this page.",
+      "earlier": "Testimony on earlier versions stays with them:"
+    },
+    "hearing": {
+      "heard": "heard {{bills}}",
+      "to_be_heard": "to hear {{bills}}",
+      "unread": "MAPLE could not read the hearings on these bills just now. Please try again in a minute."
+    },
+    "your": "Your testimony goes on {{bill}}.",
+    "your_one_of": "Your testimony goes on {{bill}}, the furthest along of these bills.",
+    "your_moved": "Your testimony goes on {{bill}}, the bill that has this proposal now.",
+    "all_in_part": "See all of them"
   },
   "money": {
     "eyebrow": "{{session}} session",
@@ -585,6 +627,7 @@
     "standing": {
       "all": "All proposals"
     },
+    "counts_bills": "The first number counts proposals. The others count bills, because each bill has its own status.",
     "showing_one": "{{count}} proposal.",
     "showing_other": "{{count}} proposals.",
     "means": {
@@ -593,7 +636,7 @@
       "advanced": "A committee sent it on, or put a new draft in its place. It still needs votes in the House and Senate.",
       "waiting": "A committee has it, and no decision is on record. Some have not had a hearing yet.",
       "petition": "A law proposed by voters, not by a legislator. The Legislature is done with it. Either the vote is still to come, or MAPLE doesn't have the result.",
-      "aside": "Every bill number it has was sent to study, recommended against by a committee or placed on file. Bills set aside rarely come back in the same session. A law proposed by voters is here if they rejected it or it did not go on the ballot."
+      "aside": "The bill was sent to study, recommended against by a committee or placed on file. Bills set aside rarely come back in the same session. A law proposed by voters is here if they rejected it or it did not go on the ballot."
     },
     "means_over": {
       "law": "The Governor signed it, voters approved it, or it is now a chapter of the Acts.",
@@ -601,12 +644,12 @@
       "advanced": "A committee sent it on, or put a new draft in its place. It got no further before the session ended.",
       "waiting": "No committee decision was on record when the session ended.",
       "petition": "A law proposed by voters, not by a legislator. The Legislature is done with it. Either the vote is still to come, or MAPLE doesn't have the result.",
-      "aside": "Every bill number it has was sent to study, recommended against by a committee or placed on file. A law proposed by voters is here if they rejected it or it did not go on the ballot."
+      "aside": "The bill was sent to study, recommended against by a committee or placed on file. A law proposed by voters is here if they rejected it or it did not go on the ballot."
     },
     "clear": "Clear",
-    "combines_one": "combines {{count}} bill",
-    "combines_other": "combines {{count}} bills",
-    "includes": "Includes {{bill}}, {{title}}",
+    "includes": "An earlier version matches: {{bill}}, {{title}}",
+    "earlier_one": "{{count}} earlier version",
+    "earlier_other": "{{count}} earlier versions",
     "empty": "Nothing here matches.",
     "elsewhere": {
       "local_one": "See {{count}} match about one city or town",
@@ -756,17 +799,15 @@
       "hearing": "See the hearing's official page",
       "no_hearing": "MAPLE has no hearing on record for this.",
       "bills": "Bill numbers and who filed them",
-      "sponsor": ", filed by {{sponsor}}",
-      "more_one": "See {{count}} more bill number",
-      "more_other": "See {{count}} more bill numbers",
-      "latest": "Latest action"
+      "sponsor": ", filed by {{sponsor}}"
     },
     "places": {
       "title": "Where to find it on MAPLE",
       "part": "{{issue}}: {{part}}",
       "unchecked": "AI drafted MAPLE's sorting, and no person has checked this one yet.",
       "checked": "AI drafted MAPLE's sorting, and a person has checked this one.",
-      "report": "Report a wrong place"
+      "report": "Report a wrong place",
+      "none": "No issue yet: MAPLE has not sorted it, and no committee that works on one issue has it."
     },
     "why": {
       "heard": "The {{committee}} heard it, {{date}}. A committee works on one subject, and that sets the issue.",

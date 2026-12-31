@@ -1,6 +1,6 @@
 import { BillHistory } from "../bills/types"
 import { db, DocumentData } from "../firebase"
-import { aliveAs, filedTitleKey, ThreadBill, titleSpellings } from "../shared"
+import { aliveAs, ThreadBill } from "../shared"
 import { readWithLater } from "../subIssues/readBills"
 import {
   addedLines,
@@ -73,62 +73,23 @@ export async function changeOf(
     newBillId,
     newBillTitle: named.find(other => other.id === newBillId)?.title || null,
     ...((kind === "study" || kind === "adverse") && {
-      aliveAs: await aliveElsewhere(court, bill, after.hearingIds ?? []).catch(
-        error => {
-          // Unread, followers are still told of the bill itself.
-          console.error(`Could not read the companions of ${billId}`, error)
-          return null
-        }
-      )
+      aliveAs: await aliveElsewhere(court, bill).catch(error => {
+        // Unread, followers are still told of the bill itself.
+        console.error(`Could not read the proposal of ${billId}`, error)
+        return null
+      })
     })
   }
 }
 
-/** The number a bill's proposal is still alive under, now that the bill was
- * set aside, or null where that was the end of it (shared/aliveAs.ts). Its
- * companions are the bills filed under its title: by the title, and by the
- * agendas of its hearings, where the other chamber wrote it differently. */
+/** The bill that a bill's proposal goes on as, now that this one was set
+ * aside, or null where that was the end of it (shared/aliveAs.ts). */
 async function aliveElsewhere(
   court: string,
-  bill: ThreadBill,
-  hearingIds: string[]
+  bill: ThreadBill
 ): Promise<string | null> {
-  if (!bill.title) return null
-  const [titled, ...hearings] = await Promise.all([
-    db
-      .collection(`generalCourts/${court}/bills`)
-      .where("content.Title", "in", titleSpellings(bill.title))
-      .select("content.Title")
-      .limit(50)
-      .get(),
-    ...hearingIds.slice(0, 5).map(id => db.doc(`events/${id}`).get())
-  ])
-  const key = filedTitleKey(bill.title)
-  const together = hearings.flatMap(hearing =>
-    (
-      (hearing.get("content.HearingAgendas") ?? []) as {
-        DocumentsInAgenda?: {
-          BillNumber?: string | null
-          GeneralCourtNumber?: number
-          Title?: string
-        }[]
-      }[]
-    )
-      .flatMap(agenda => agenda.DocumentsInAgenda ?? [])
-      .flatMap(({ BillNumber, GeneralCourtNumber, Title }) =>
-        BillNumber &&
-        GeneralCourtNumber === Number(court) &&
-        filedTitleKey(Title ?? "") === key
-          ? [BillNumber.trim()]
-          : []
-      )
-  )
-  const ids = [
-    ...new Set([...titled.docs.map(doc => doc.id), ...together])
-  ].filter(id => id !== bill.id)
-  if (ids.length === 0) return null
-  const known = await readWithLater(Number(court), ids)
+  const known = await readWithLater(Number(court), [bill.id])
   // As it is now, which the database may not say yet.
-  known.set(bill.id, bill)
+  known.set(bill.id, { ...known.get(bill.id), ...bill })
   return aliveAs([bill.id], known).get(bill.id) ?? null
 }

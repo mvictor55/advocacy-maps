@@ -244,18 +244,17 @@ export function LineagePicture({
   chart,
   court,
   carriedBy,
-  hearingDay
+  hearingDays
 }: {
   chart: LineageChart
   court: number
-  /** The bill that carries the thread now. */
+  /** The bill that has the idea now. */
   carriedBy: string
-  /** The day of the hearing the thread is from, "2025-05-12"; null where
-   * it has not been held. */
-  hearingDay: string | null
+  /** The days of the hearings held on its bills, "2025-05-12". */
+  hearingDays: string[]
 }) {
   const { t, i18n } = useTranslation("issues")
-  const { knots, place } = scaleOf(chart, hearingDay ? [hearingDay] : [])
+  const { knots, place } = scaleOf(chart, hearingDays)
   const rowOf = new Map(chart.rows.map((row, i) => [row.id, i]))
 
   const dayLabel = (date: string, i: number) =>
@@ -335,7 +334,7 @@ export function LineagePicture({
             ))}
           </Days>
           <FewDays aria-hidden="true">
-            {daysOnOneLine(knots, hearingDay ? [hearingDay] : []).map(day => (
+            {daysOnOneLine(knots, hearingDays).map(day => (
               <span
                 key={day.date}
                 style={{
@@ -391,15 +390,13 @@ export function LineagePicture({
                 <Guide
                   key={knot.date}
                   style={{ left: pct(knot.at) }}
-                  data-hearing={knot.date === hearingDay || undefined}
+                  data-hearing={hearingDays.includes(knot.date) || undefined}
                 />
               ))}
               {drawn.map(({ tie, date, from, to, nth }) => (
                 <Tie
                   key={`${tie.from}-${tie.to}`}
-                  data-head={
-                    tie.directed ? (to > from ? "down" : "up") : undefined
-                  }
+                  data-head={to > from ? "down" : "up"}
                   style={{
                     left: `calc(${pct(place(date))} - ${nth * 8 + 1}px)`,
                     top: `calc(${
@@ -420,7 +417,10 @@ export function LineagePicture({
           <summary>{t("thread.picture.how")}</summary>
           <p>
             {t("thread.picture.caption")}
-            {hearingDay && ` ${t("thread.picture.caption_hearing")}`}{" "}
+            {hearingDays.length > 0 &&
+              ` ${t("thread.picture.caption_hearing", {
+                count: hearingDays.length
+              })}`}{" "}
             {t("thread.picture.caption_scale")}
             {slides && ` ${t("thread.picture.caption_slide")}`}
           </p>

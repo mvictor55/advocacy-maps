@@ -127,8 +127,7 @@ async function main() {
           Title: title,
           "Link to the proposal": `${PREVIEW}${proposalHref(
             court,
-            under!.issue,
-            proposal
+            proposal.id
           )}`,
           "Hearing date": shared(
             at.map(({ hearing }) => recordDay(hearing.startsAt))

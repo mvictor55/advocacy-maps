@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useState } from "react"
 import { useAuth } from "components/auth"
 import { getBill } from "components/db"
 import { useFlags } from "components/featureFlags"
-import { readThread } from "components/issues/PartOfThread"
+import { hasProposal } from "components/issues/hasProposal"
 import { readProposalNow, threadRefOf } from "components/issues/proposalNow"
 import { sessionOver } from "components/issues/session"
 import { FollowContext } from "components/shared/FollowContext"
@@ -32,16 +32,18 @@ async function offerOn(
   if (sessionOver(court)) return null
   const bill = { court, id }
   const whole = proposalPages ? await getBill(court, id) : undefined
-  const thread = whole && (await readThread(whole))
-  const now = thread && (await readProposalNow(court, thread.eventId, id))
-  if (!thread || !now)
+  const proposal =
+    whole && (await hasProposal({ ...whole, court, id }))
+      ? await readProposalNow(court, id)
+      : null
+  if (!proposal)
     return { bill, proposal: null, following: await followsBill(uid, bill) }
-  if (now.stage === "law") return null
-  const proposal = threadRefOf(now, thread.issueKey)
+  if (proposal.now.stage === "law") return null
+  const followed = threadRefOf(proposal)
   return {
     bill,
-    proposal,
-    following: await followsThread(uid, proposal, now.billId)
+    proposal: followed,
+    following: await followsThread(uid, followed, proposal.now.id)
   }
 }
 

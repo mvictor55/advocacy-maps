@@ -14,7 +14,7 @@ jest.mock("next-i18next", () => ({
 }))
 const push = jest.fn()
 jest.mock("next/router", () => ({
-  useRouter: () => ({ push, asPath: "/issues/194/health-costs/5162/S867" })
+  useRouter: () => ({ push, asPath: "/issues/194/proposals/S867" })
 }))
 // Where the signInResume flag is read from the address.
 let mockQuery: Record<string, string> = {}
@@ -25,6 +25,8 @@ let uid: string | undefined
 jest.mock("../auth", () => ({
   useAuth: () => ({ user: uid ? { uid } : null })
 }))
+/** The topic of the reader's own record, where they have one. */
+let mockTopic = "thread-194-S867"
 const queries = {
   followsTopic: jest.fn(),
   followThread: jest.fn().mockResolvedValue(undefined),
@@ -32,7 +34,8 @@ const queries = {
   catchUpThread: jest.fn()
 }
 jest.mock("../shared/FollowingQueries", () => ({
-  threadTopicName: () => "thread-194-5162-S867",
+  threadTopicName: () => "thread-194-S867",
+  threadTopicOf: async () => mockTopic,
   followsTopic: (...args: unknown[]) => queries.followsTopic(...args),
   followThread: (...args: unknown[]) => queries.followThread(...args),
   unfollowThread: (...args: unknown[]) => queries.unfollowThread(...args),
@@ -41,10 +44,9 @@ jest.mock("../shared/FollowingQueries", () => ({
 
 const thread = {
   court: 194,
-  issueId: "health-costs",
-  hearingId: 5162,
   billId: "S867",
   title: "An Act relative to primary care for you",
+  own: ["S867"],
   billIds: ["S867", "S3116", "S3141"]
 }
 
@@ -60,6 +62,7 @@ function Page({ ended }: { ended?: boolean }) {
 beforeEach(() => {
   uid = undefined
   mockQuery = {}
+  mockTopic = "thread-194-S867"
   forgetAsked()
   push.mockClear()
   Object.values(queries).forEach(q => q.mockClear())
@@ -75,7 +78,7 @@ describe("FollowThread", () => {
     )
     expect(queries.followThread).not.toHaveBeenCalled()
     expect(push).toHaveBeenCalledWith(
-      "/login?redirect=%2Fissues%2F194%2Fhealth-costs%2F5162%2FS867"
+      "/login?redirect=%2Fissues%2F194%2Fproposals%2FS867"
     )
   })
 
@@ -87,13 +90,13 @@ describe("FollowThread", () => {
     )
     expect(queries.followThread).not.toHaveBeenCalled()
     expect(push).toHaveBeenCalledWith(
-      "/login?redirect=%2Fissues%2F194%2Fhealth-costs%2F5162%2FS867&action=follow"
+      "/login?redirect=%2Fissues%2F194%2Fproposals%2FS867&action=follow"
     )
     expect(readAsked()).toEqual({
       action: "follow",
-      target: "thread-194-5162-S867",
+      target: "thread-194-S867",
       name: "Primary care for you",
-      path: "/issues/194/health-costs/5162/S867"
+      path: "/issues/194/proposals/S867"
     })
   })
 
@@ -119,7 +122,11 @@ describe("FollowThread", () => {
         'thread.follow.gained {"count":1,"bills":"S.3141"}'
       )
     ).toHaveAttribute("role", "status")
-    expect(queries.catchUpThread).toHaveBeenCalledWith("u1", thread)
+    expect(queries.catchUpThread).toHaveBeenCalledWith(
+      "u1",
+      thread,
+      "thread-194-S867"
+    )
   })
 
   it("is not offered once the thread has ended with its session", async () => {
@@ -140,9 +147,28 @@ describe("FollowThread", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "thread.follow.following" })
     )
-    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", thread)
+    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", {
+      court: 194,
+      topicName: "thread-194-S867"
+    })
     // It no longer says what following brings: there is nothing more to send.
     expect(screen.queryByText(/thread\.follow\.note/)).not.toBeInTheDocument()
+  })
+
+  it("goes by the record of someone who followed it before it had one address", async () => {
+    uid = "u1"
+    mockTopic = "thread-194-5162-H12"
+    queries.followsTopic.mockImplementation(
+      async (_uid: string, topic: string) => topic === mockTopic
+    )
+    render(<Page />)
+    await userEvent.click(
+      await screen.findByRole("button", { name: "thread.follow.following" })
+    )
+    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", {
+      court: 194,
+      topicName: mockTopic
+    })
   })
 
   it("unfollows on a second press", async () => {
@@ -152,6 +178,9 @@ describe("FollowThread", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "thread.follow.following" })
     )
-    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", thread)
+    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", {
+      court: 194,
+      topicName: "thread-194-S867"
+    })
   })
 })

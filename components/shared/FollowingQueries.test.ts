@@ -10,6 +10,7 @@ import {
   SubIssueRef,
   ThreadRef,
   threadTopicName,
+  threadTopicOf,
   unfollowHearing,
   unfollowSubIssue,
   unfollowThread
@@ -54,10 +55,9 @@ jest.mock("firebase/firestore", () => ({
 
 const thread: ThreadRef = {
   court: 194,
-  issueId: "health-costs",
-  hearingId: 5162,
   billId: "S867",
   title: "An Act relative to primary care for you",
+  own: ["S867"],
   billIds: ["S867", "S3116"]
 }
 const topic = threadTopicName(thread)
@@ -72,7 +72,7 @@ describe("following a thread", () => {
     expect(Object.keys(store).sort()).toEqual([
       "bill-194-S3116",
       "bill-194-S867",
-      "thread-194-5162-S867"
+      "thread-194-S867"
     ])
     expect(store["bill-194-S867"]).toMatchObject({
       type: "bill",
@@ -83,9 +83,9 @@ describe("following a thread", () => {
       topicName: topic,
       uid: "u1",
       threadLookup: {
-        issueId: "health-costs",
-        hearingId: 5162,
-        billId: "S867"
+        court: 194,
+        billId: "S867",
+        title: "An Act relative to primary care for you"
       },
       billIds: ["S867", "S3116"],
       added: ["S867", "S3116"]
@@ -97,7 +97,7 @@ describe("following a thread", () => {
     await followThread("u1", thread)
     expect(store[topic].added).toEqual(["S3116"])
 
-    await unfollowThread("u1", thread)
+    await unfollowThread("u1", { court: 194, topicName: topic })
     expect(Object.keys(store)).toEqual(["bill-194-S867"])
   })
 
@@ -117,8 +117,53 @@ describe("following a thread", () => {
   it("does nothing for a thread that isn't followed, or a reader who isn't signed in", async () => {
     expect(await catchUpThread("u1", thread)).toEqual([])
     await followThread(undefined, thread)
-    await unfollowThread(undefined, thread)
+    await unfollowThread(undefined, { court: 194, topicName: topic })
     expect(store).toEqual({})
+  })
+})
+
+describe("a proposal followed before each had one address", () => {
+  // Its topic is named by a hearing and by one of its bills, not the first.
+  const old = "thread-194-5162-S867"
+  const now = { ...thread, billId: "H12", own: ["H12", "S867"] }
+
+  beforeEach(() => {
+    store[old] = {
+      type: "thread",
+      topicName: old,
+      uid: "u1",
+      threadLookup: {
+        court: 194,
+        issueId: "health-costs",
+        hearingId: 5162,
+        billId: "S867"
+      },
+      billIds: ["S867"],
+      added: ["S867"]
+    }
+    store["bill-194-S867"] = { type: "bill" }
+  })
+
+  it("is found by any of its bills, and stays under its own topic", async () => {
+    expect(await threadTopicOf("u1", now)).toBe(old)
+    expect(await followsThread("u1", now, "S3116")).toBe(true)
+    expect(await catchUpThread("u1", now, old)).toEqual(["S3116"])
+    expect(Object.keys(store).sort()).toEqual([
+      "bill-194-S3116",
+      "bill-194-S867",
+      old
+    ])
+    await unfollowThread("u1", { court: 194, topicName: old })
+    expect(store).toEqual({})
+  })
+
+  it("is not taken for another proposal, or another session's", async () => {
+    const other = { ...now, own: ["H12"] }
+    expect(await threadTopicOf("u1", other)).toBe("thread-194-H12")
+    expect(await threadTopicOf("u1", { ...now, court: 195 })).toBe(
+      "thread-195-H12"
+    )
+    expect(await threadTopicOf(undefined, now)).toBe("thread-194-H12")
   })
 })
 
@@ -167,7 +212,7 @@ describe("following a sub-issue", () => {
     await followHearing("u1", hearing)
     expect(store["hearing-194-5162"].added).toEqual(["H1393"])
 
-    await unfollowThread("u1", thread)
+    await unfollowThread("u1", { court: 194, topicName: topic })
     expect(followed()).toEqual([
       "bill-194-H1393",
       "bill-194-S3116",
@@ -186,7 +231,7 @@ describe("following a sub-issue", () => {
     expect(followed()).toEqual([
       "bill-194-S3116",
       "bill-194-S867",
-      "thread-194-5162-S867"
+      "thread-194-S867"
     ])
   })
 

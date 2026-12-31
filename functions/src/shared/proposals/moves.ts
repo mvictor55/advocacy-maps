@@ -24,11 +24,17 @@ export type Move = {
   from: string
   to: string
   how: "replaced" | "attached" | "text"
+  /** Whether a new draft was written from it, which an amendment printed
+   * under a number of its own is not. */
+  drafted: boolean
   /** The Legislature's own words, and the bill whose record has them. */
   action: string
   on: string
   /** The day of them, where the record has one. */
   date: string | null
+  /** The first line that ties the two, which can be a committee's that
+   * recommended the new draft, a week before the chamber took it. */
+  first: { action: string; date: string | null }
 }
 
 /** On a bill that went with another whose text stayed as it was. */
@@ -40,7 +46,12 @@ const TOOK_IN = /^accompanied by|consolidated with/i
 /** On a new draft, the bills it was written from. */
 const WRITTEN_FROM = /\bnew draft\b|^also based on|^new text of/i
 
+/** Also on a bill a new draft was written from: "New draft substituted". */
+const NEW_DRAFT = /\bnew draft\b/i
+
 type Line = { action: string; at: number; bill: ThreadBill }
+
+const dateOf = ({ bill, at }: Line) => bill.dates?.[at] ?? null
 
 const reach = (bill: ThreadBill, from = 0) =>
   STAGES.indexOf(
@@ -128,6 +139,9 @@ function moveBetween(
     last(linesOf(from)) ??
     last(linesOf(to)) ??
     lines[0]
+  const earliest = [line, ...lines].reduce((x, y) =>
+    (dateOf(y) ?? "9999") < (dateOf(x) ?? "9999") ? y : x
+  )
   const written = linesOf(to).some(({ action }) => WRITTEN_FROM.test(action))
   const how =
     reported(to) || written
@@ -142,8 +156,12 @@ function moveBetween(
     from,
     to,
     how,
+    drafted:
+      how === "replaced" &&
+      (written || linesOf(from).some(({ action }) => NEW_DRAFT.test(action))),
     action: line.action,
     on: line.bill.id,
-    date: line.bill.dates?.[line.at] ?? null
+    date: dateOf(line),
+    first: { action: earliest.action, date: dateOf(earliest) }
   }
 }

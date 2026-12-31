@@ -8,13 +8,11 @@ import {
   Title
 } from "../conference/styles"
 import { formatBillId } from "../formatting"
-import { isIssue, issueOf } from "../getStarted/issues"
 import { maple } from "../links"
-import { threadHref } from "./catalog"
+import { proposalHref } from "./address"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import type { ComparePageProps, CompareSection } from "./loadCompare"
 import { Trail } from "./Trail"
-import { usePartName } from "./usePartName"
 
 /** A section of the later text. Added words are underlined on a tinted
  * ground and removed words struck through, so neither is told by colour
@@ -120,16 +118,15 @@ function SectionPart({
 }
 
 /**
- * Two bill numbers of a thread, compared section by section
+ * Two bills of a proposal, or that lead from one to another, compared section
+ * by section
  * (textChanges.ts): the later text's sections in order, each said to be the
  * same as a section of the earlier text, changed from one, or new, then
  * the earlier text's sections that were left out.
  */
 export function TextCompare({
-  issue,
-  part,
-  outside,
-  thread,
+  court,
+  proposal,
   from,
   to,
   counts,
@@ -137,29 +134,13 @@ export function TextCompare({
   sections
 }: ComparePageProps) {
   const { t } = useTranslation("issues")
-  const partName = usePartName()
-  const issueName = issue.name ?? t(`catalog.issues.${issue.id}`)
   const [earlier, later] = [formatBillId(from.id), formatBillId(to.id)]
   const inLater = sections.filter(s => s.kind !== "removed")
   const removed = sections.filter(s => s.kind === "removed")
   const unmarked = sections.some(s => s.kind === "changed" && !s.parts)
   return (
     <PageColumn>
-      <Trail
-        court={issue.court}
-        topic={isIssue(issue.id) ? issueOf(issue.id).topic : null}
-        issue={{ id: issue.id, name: issueName }}
-        part={
-          outside
-            ? undefined
-            : {
-                id: part.id,
-                name: part.isHearing
-                  ? part.name ?? t("catalog.unnamed")
-                  : partName(issue.id, part.id, part.name)
-              }
-        }
-      />
+      <Trail court={court} topic={null} />
       <Card as="header">
         <Eyebrow>{t("compare.eyebrow")}</Eyebrow>
         <Title>{t("compare.title", { from: earlier, to: later })}</Title>
@@ -174,19 +155,15 @@ export function TextCompare({
         </Line>
         <Line>{t("compare.method")}</Line>
         <Line>
-          <DottedInternal
-            href={threadHref(issue.court, issue.id, part.id, thread)}
-          >
+          <DottedInternal href={proposalHref(court, proposal)}>
             {t("compare.back")}
           </DottedInternal>
           {" · "}
-          <DottedInternal
-            href={maple.bill({ court: issue.court, id: from.id })}
-          >
+          <DottedInternal href={maple.bill({ court, id: from.id })}>
             {t("compare.read", { bill: earlier })}
           </DottedInternal>
           {" · "}
-          <DottedInternal href={maple.bill({ court: issue.court, id: to.id })}>
+          <DottedInternal href={maple.bill({ court, id: to.id })}>
             {t("compare.read", { bill: later })}
           </DottedInternal>
         </Line>

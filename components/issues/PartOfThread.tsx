@@ -8,7 +8,8 @@ import { Internal } from "../links"
 import { query } from "../getStarted/hearings"
 import { homeOfBill, placeOfAny, subIssueOf } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
-import { issueHref, PartId, partHref, threadHref } from "./address"
+import { hasProposal } from "./hasProposal"
+import { issueHref, PartId, partHref, proposalHref } from "./address"
 import {
   HeardAt,
   hostCommittee,
@@ -149,17 +150,31 @@ function usePart(
   return part
 }
 
+/** Whether a bill has a proposal's page; false until it is known. An order, a
+ * report and an amendment have none. */
+export function useHasProposal(bill: Bill, enabled = true) {
+  const [has, setHas] = useState(false)
+  useEffect(() => {
+    let current = true
+    setHas(false)
+    if (enabled) hasProposal(bill).then(found => current && setHas(found))
+    return () => {
+      current = false
+    }
+  }, [bill, enabled])
+  return has
+}
+
 /**
- * On a bill's page: the way back up to its issue and the thread it is part
- * of. The bill number a reader lands on is often one of several the proposal
- * has had; the thread's page follows it across all of them. A bill no
- * committee has heard has no thread yet, and shows the issue it was sorted
- * into, or that of the committee that has it. The part of the issue the bill is
- * sorted into is named too.
+ * On a bill's page: the way back up to its issue and the proposal it is of.
+ * The bill a reader lands on is often one of several with the same text, or was
+ * replaced since; the proposal's page has them all. A bill no committee has
+ * heard shows the issue it was sorted into, or that of the committee that has
+ * it. The part of the issue the bill is sorted into is named too.
  *
- * A page that shows the thread elsewhere too reads it once
+ * A page that shows where the bill was heard elsewhere too reads it once
  * (useThreadRead) and passes it in; otherwise it is read here. A bill with
- * neither an issue nor a thread shows nothing.
+ * neither an issue nor a proposal shows nothing.
  */
 export function PartOfThread({
   bill,
@@ -179,6 +194,7 @@ export function PartOfThread({
       : null
   const part = usePart(bill, issue, thread?.heard)
   const partName = usePartName()
+  const proposal = useHasProposal(bill)
   if (!issue) return null
   return (
     <Card>
@@ -194,17 +210,11 @@ export function PartOfThread({
           </Internal>
         </>
       )}
-      {thread && (
+      {proposal && (
         <>
           <br />
           {t("bill.thread.lead")}{" "}
-          <Internal
-            href={
-              part === undefined
-                ? thread.href
-                : threadHref(bill.court, issue, part, thread.heard)
-            }
-          >
+          <Internal href={proposalHref(bill.court, bill.id)}>
             {t("bill.thread.link")}
           </Internal>
         </>

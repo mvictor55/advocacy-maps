@@ -394,16 +394,19 @@ function GroupItem({
 
 export function ConferenceCallout({
   conference,
-  of = "hearing"
+  of = "hearing",
+  done = false
 }: {
   conference: IssueConference
   /** What the callout is on: a hearing one of whose bills went to the
    * conference, or the thread that did. */
   of?: "hearing" | "thread"
+  /** Whether what came out of it has gone on, whatever its own page says. */
+  done?: boolean
 }) {
   const { t } = useTranslation("issues")
   const key =
-    isSitting(conference) && !sessionOver(conference.court)
+    !done && isSitting(conference) && !sessionOver(conference.court)
       ? "sitting"
       : "closed"
   return (

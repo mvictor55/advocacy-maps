@@ -70,5 +70,58 @@
   "chamber": {
     "House": "House",
     "Senate": "Senate"
+  },
+  "went": {
+    "replaced": "Became {{bills}}",
+    "attached": "Attached to {{bills}}",
+    "text": "Its text went into {{bills}}"
+  },
+  "short": {
+    "filed": "no hearing yet",
+    "filed_over": "no hearing held",
+    "hearing": "no decision yet",
+    "hearing_over": "never decided",
+    "reported": "advanced",
+    "passedOne": "passed one chamber",
+    "passedBoth": "passed both chambers",
+    "conference": "went to a conference committee",
+    "toGovernor": "sent to the Governor",
+    "law": "became law",
+    "study": "sent to study",
+    "adverse": "recommended against",
+    "onFile": "placed on file",
+    "toVoters": "sent to the voters",
+    "rejected": "rejected by voters",
+    "notOnBallot": "did not go on the ballot",
+    "noResult": "petition, result not known",
+    "replaced": "became {{bills}}",
+    "attached": "attached to {{bills}}",
+    "text": "text went into {{bills}}"
+  },
+  "together": {
+    "both": "Both bills",
+    "all": "All {{count}} bills",
+    "filed": "{{who}} are in committee, with no hearing yet",
+    "filed_over": "{{who}} were in committee, with no hearing held",
+    "hearing": "{{who}} were heard in committee, with no decision yet",
+    "hearing_over": "{{who}} were heard in committee and never decided",
+    "reported": "{{who}} were advanced by a committee",
+    "passedOne": "{{who}} passed one chamber",
+    "passedBoth": "{{who}} passed both chambers",
+    "conference": "{{who}} went to a conference committee",
+    "toGovernor": "{{who}} were sent to the Governor",
+    "law": "{{who}} became law",
+    "study": "{{who}} were sent to study",
+    "adverse": "A committee recommended against {{these}}",
+    "onFile": "{{who}} were placed on file",
+    "toVoters": "{{who}} were sent to the voters",
+    "rejected": "{{who}} were rejected by voters",
+    "notOnBallot": "{{who}} did not go on the ballot",
+    "noResult": "{{who}} are petitions whose result MAPLE doesn't have",
+    "replaced": "{{who}} became {{bills}}",
+    "attached": "{{who}} were attached to {{bills}}",
+    "text": "The text of {{these}} went into {{bills}}",
+    "both_in": "both bills",
+    "all_in": "all {{count}} bills"
   }
 }

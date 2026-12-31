@@ -28,21 +28,20 @@ jest.mock("components/db", () => ({
   getBill: jest.fn(async (court: number, id: string) => ({ court, id }))
 }))
 
-/** The hearing the bill was heard at; none for a bill of no proposal. */
-let mockThread: { eventId: number; issueKey: string } | null
-jest.mock("components/issues/PartOfThread", () => ({
-  readThread: jest.fn(async () => mockThread)
+/** Whether the bill is of a proposal; an order is of none. */
+let mockOfProposal: boolean
+jest.mock("components/issues/hasProposal", () => ({
+  hasProposal: jest.fn(async () => mockOfProposal)
 }))
 let mockStage: string
 jest.mock("components/issues/proposalNow", () => ({
   readProposalNow: jest.fn(async () => ({
     court: 194,
-    hearingId: 501,
     id: "H78",
-    billId: "S2619",
     title: "An Act on roofs",
+    own: ["H78"],
     numbers: ["H78", "H4746", "S2619"],
-    stage: mockStage
+    now: { id: "S2619", stage: mockStage }
   })),
   threadRefOf: jest.requireActual("components/issues/proposalNow").threadRefOf
 }))
@@ -60,7 +59,7 @@ const mockCalls = {
 }
 jest.mock("components/shared/FollowingQueries", () => ({
   billTopicName: (court: number, id: string) => `bill-${court}-${id}`,
-  threadTopicName: () => "thread-194-501-H78",
+  threadTopicName: () => "thread-194-H78",
   followBill: (...a: unknown[]) => mockCalls.followBill(...a),
   followThread: (...a: unknown[]) => mockCalls.followThread(...a),
   followsBill: (...a: unknown[]) => mockCalls.followsBill(...a),
@@ -94,7 +93,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockUid = "ana"
   mockFlags = { followOnTestify: true, notifications: true, issuePages: true }
-  mockThread = { eventId: 501, issueKey: "housing" }
+  mockOfProposal = true
   mockStage = "advanced"
   mockOver = false
   mockFollows = false
@@ -113,10 +112,9 @@ describe("the box that follows the proposal", () => {
     await publish()
     expect(mockCalls.followThread).toHaveBeenCalledWith("ana", {
       court: 194,
-      issueId: "housing",
-      hearingId: 501,
       billId: "H78",
       title: "An Act on roofs",
+      own: ["H78"],
       billIds: ["H78", "H4746", "S2619"]
     })
     expect(mockCalls.followBill).not.toHaveBeenCalled()
@@ -140,7 +138,7 @@ describe("the box that follows the proposal", () => {
   })
 
   it.each([
-    ["belongs to no proposal", () => (mockThread = null)],
+    ["belongs to no proposal", () => (mockOfProposal = false)],
     [
       "is on a site without proposal pages",
       () => (mockFlags = { ...mockFlags, issuePages: false })
@@ -201,12 +199,12 @@ describe("the box that follows the proposal", () => {
   })
 
   it("makes no follower of someone who published before it had shown", async () => {
-    const { readThread } = jest.requireMock("components/issues/PartOfThread")
-    let read: (thread: typeof mockThread) => void = () => undefined
-    readThread.mockReturnValueOnce(new Promise(r => (read = r)))
+    const { hasProposal } = jest.requireMock("components/issues/hasProposal")
+    let read: (has: boolean) => void = () => undefined
+    hasProposal.mockReturnValueOnce(new Promise(r => (read = r)))
     await open()
     await publish()
-    await act(async () => read(mockThread))
+    await act(async () => read(true))
     followedNothing()
   })
 })

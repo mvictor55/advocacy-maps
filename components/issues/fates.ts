@@ -1,64 +1,116 @@
-import type { TFunction } from "next-i18next"
-import { AsideNumber, SET_ASIDE } from "../../functions/src/shared"
+import type { BillStatus } from "../../functions/src/shared"
 import { formatBillId } from "../formatting"
-import type { Standing } from "./standing"
-
-/** Bill numbers to a sentence; the rest are counted. */
-const NAMED = 4
+import type { Stage } from "./stage"
+import {
+  End,
+  Standing,
+  STANDINGS,
+  standingOf,
+  statusKey,
+  statusWords
+} from "./standing"
 
 /**
- * What became of a proposal's bill numbers where they fared differently:
- * "H.3121 was sent to study. S.1999 is still alive." Empty where none was set
- * aside, or all were and in one way, which its status says. A number the
- * record replaced with another is not told of: what became of the other is.
+ * What happened to each bill of a proposal, in words.
+ *
+ * Bills with the same text are decided one by one: a House bill can be sent to
+ * study while the Senate bill goes on. So a proposal has no status of its own.
+ * A list says it in a line, "S.1196 advanced · H.1744 sent to study", and once
+ * where every bill fared alike: "Both bills were sent to study".
  */
-export function fatesOf(
-  t: TFunction,
+
+/** Where one bill of a proposal stands. */
+export type BillFate = {
+  id: string
+  stage: Stage
+  /** How it was set aside or, for an initiative petition, where it stands with
+   * the voters. */
+  end: End | null
+  /** Where it went, for one a new draft replaced or that was attached to
+   * another bill. */
+  went: BillStatus["went"]
+}
+
+type Translate = (key: string, options?: Record<string, unknown>) => string
+
+/** Said for a petition the Legislature still has, or that voters made law: how
+ * far it got, as for any other bill. */
+const keyOf = ({ stage, end, went }: BillFate): string =>
+  went.length > 0 ? went[0].how : statusKey(stage, end)
+
+const WAITING = ["filed", "hearing"]
+
+const wordKey = (group: "short" | "together", key: string, over: boolean) =>
+  `billStatus:${group}.${key}${over && WAITING.includes(key) ? "_over" : ""}`
+
+const listOf = (bills: readonly string[], language: string) =>
+  new Intl.ListFormat(language, { type: "conjunction" }).format(
+    bills.map(formatBillId)
+  )
+
+const wentTo = ({ went }: BillFate) =>
+  went.filter(({ how }) => how === went[0].how).map(({ to }) => to)
+
+/** What tells one outcome from another. */
+const outcomeOf = (bill: BillFate) =>
+  [keyOf(bill), ...(bill.went.length > 0 ? wentTo(bill) : [])].join(" ")
+
+/** The groups of the lists a proposal's bills stand in. */
+export const standingOfBill = ({ stage, end }: BillFate): Standing =>
+  standingOf(stage, end)
+
+const byProgress = (a: BillFate, b: BillFate) =>
+  STANDINGS.indexOf(standingOfBill(a)) - STANDINGS.indexOf(standingOfBill(b)) ||
+  Number(a.went.length > 0) - Number(b.went.length > 0)
+
+/** One bill's status by itself: "Sent to study", "Became H.4746". */
+export const fateOf = (
+  t: Translate,
   language: string,
-  {
-    aside,
-    carriedBy,
-    standing,
-    over
-  }: {
-    aside: AsideNumber[]
-    /** The number that carries the proposal now. */
-    carriedBy: string
-    standing: Standing
-    /** Whether the session is over. */
-    over: boolean
+  bill: BillFate,
+  over: boolean
+): string =>
+  bill.went.length > 0
+    ? t(`billStatus:went.${bill.went[0].how}`, {
+        bills: listOf(wentTo(bill), language)
+      })
+    : t(statusWords(bill.stage, bill.end, over))
+
+/** Whether some bills fared alike. */
+export const allAlike = (bills: readonly BillFate[]) =>
+  new Set(bills.map(outcomeOf)).size <= 1
+
+/** The status of a proposal's bills in one line, the furthest along first. */
+export function fatesOf(
+  t: Translate,
+  language: string,
+  bills: readonly BillFate[],
+  over: boolean
+): string {
+  if (bills.length === 0) return ""
+  if (bills.length === 1) return fateOf(t, language, bills[0], over)
+  if (allAlike(bills)) {
+    const count = bills.length
+    const who = count === 2 ? "both" : "all"
+    const [first] = bills
+    return t(wordKey("together", keyOf(first), over), {
+      who: t(`billStatus:together.${who}`, { count }),
+      these: t(`billStatus:together.${who}_in`, { count }),
+      bills: first.went.length > 0 ? listOf(wentTo(first), language) : ""
+    })
   }
-): string[] {
-  const told = aside.filter(({ replaced }) => !replaced)
-  const alive = standing !== "aside"
-  const ends = SET_ASIDE.flatMap(end => {
-    const ids = told.filter(a => a.end === end).map(a => a.id)
-    return ids.length > 0 ? [{ end, ids }] : []
-  })
-  if (ends.length === 0 || (!alive && ends.length === 1)) return []
-  const list = (ids: string[]) => {
-    const shown = ids.length > NAMED + 1 ? ids.slice(0, NAMED) : ids
-    const more = ids.length - shown.length
-    return new Intl.ListFormat(language, { type: "conjunction" }).format([
-      ...shown.map(formatBillId),
-      ...(more > 0 ? [t("thread.fates.more", { count: more })] : [])
-    ])
-  }
-  return [
-    ...ends.map(({ end, ids }) =>
-      t(`thread.fates.${end}`, { count: ids.length, bills: list(ids) })
-    ),
-    ...(alive
-      ? [
-          t(
-            standing === "law"
-              ? "thread.fates.law"
-              : over
-              ? "thread.fates.went_on"
-              : "thread.fates.alive",
-            { bill: formatBillId(carriedBy) }
-          )
-        ]
-      : [])
-  ]
+  const groups = new Map<string, BillFate[]>()
+  for (const bill of [...bills].sort(byProgress))
+    groups.set(outcomeOf(bill), [...(groups.get(outcomeOf(bill)) ?? []), bill])
+  return [...groups.values()]
+    .map(own => {
+      const [first] = own
+      return `${listOf(
+        own.map(({ id }) => id),
+        language
+      )} ${t(wordKey("short", keyOf(first), over), {
+        bills: first.went.length > 0 ? listOf(wentTo(first), language) : ""
+      })}`
+    })
+    .join(" · ")
 }

@@ -34,12 +34,12 @@ const hearing = (
 
 const proposal = (n: number, over: Partial<Proposal> = {}): Proposal => ({
   id: `H${n}`,
-  hearingId: 0,
+  hearingId: null,
   billId: `H${n}`,
   title: `An Act about ${n}`,
-  heardAs: [],
   numbers: [`H${n}`],
-  heardCount: 1,
+  bills: [{ id: `H${n}`, stage: "hearing", end: null, went: [] }],
+  earlier: [],
   hearings: [0],
   stage: "hearing",
   end: null,

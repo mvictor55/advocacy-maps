@@ -4,12 +4,11 @@ import common from "../../public/locales/en/common.json"
 import issues from "../../public/locales/en/issues.json"
 import {
   catalogIssueHead,
+  proposalHead,
   subIssueHead,
-  threadHead,
   writtenIssueHead
 } from "./head"
-import type { ThreadView } from "./loadHearing"
-import type { IssueBill } from "./types"
+import type { BillFate } from "./fates"
 
 // The real wording, as the page's head reads it: a key of common.json, or
 // one of another file written with the file's name, "issues:…".
@@ -27,30 +26,10 @@ const t = read as unknown as TFunction
 
 const LOGO = "/maple-logo.png"
 
-const bill = (id: string, over: Partial<IssueBill> = {}): IssueBill => ({
-  id,
-  court: 194,
-  title: "An Act relative to ponds and their keepers",
-  sponsor: null,
-  counts: { total: 0, cosigns: 0, endorse: 0, neutral: 0, oppose: 0 },
-  latestAction: null,
-  outcome: null,
-  continuedIn: null,
-  ...over
-})
-
-const thread = (over: Partial<ThreadView> = {}): ThreadView => ({
-  id: "S867",
-  carriedBy: bill("S3141"),
-  heard: [bill("S867")],
-  later: [bill("S3141")],
-  links: [],
-  stage: "passedOne",
-  end: null,
-  aside: [],
-  testimony: [],
-  testimonyCount: 0,
-  ...over
+/** The bill a proposal's page goes by, and where it stands. */
+const now = (id: string, over: Partial<BillFate> = {}) => ({
+  proposal: { id, title: "Ponds and their keepers" },
+  fate: { id, stage: "hearing" as const, end: null, went: [], ...over }
 })
 
 describe("what a shared link to an issue page shows", () => {
@@ -105,43 +84,37 @@ describe("a sub-issue with its issue's own name", () => {
 })
 
 describe("what a shared link to a proposal shows", () => {
-  const issue = { id: "housing", court: 194, name: null }
+  const name = "Ponds and their keepers"
 
-  it("names it, where it stands and the bill that carries it now", () => {
+  it("names it, and where the bill that has it now stands", () => {
     expect(
-      threadHead("Ponds and their keepers", { issue, thread: thread() }, t)
+      proposalHead(
+        name,
+        { court: 194, now: now("S3141", { stage: "passedOne" }) },
+        t
+      )
     ).toEqual({
-      title: "Ponds and their keepers",
+      title: name,
       description:
-        "Ponds and their keepers, a proposal of the 2025–2026 session. Where it stands: Passed one chamber. Carried now by bill S.3141.",
+        "Ponds and their keepers, a proposal of the 2025–2026 session. Where S.3141 stands: Passed one chamber.",
       image: LOGO
     })
   })
 
   it("says how a committee set it aside", () => {
-    const aside = thread({
-      stage: "hearing",
-      end: "study",
-      carriedBy: bill("S867")
-    })
     expect(
-      threadHead("Ponds and their keepers", { issue, thread: aside }, t)
+      proposalHead(name, { court: 194, now: now("S867", { end: "study" }) }, t)
         .description
     ).toBe(
-      "Ponds and their keepers, a proposal of the 2025–2026 session. Where it stands: Sent to study. Carried now by bill S.867."
+      "Ponds and their keepers, a proposal of the 2025–2026 session. Where S.867 stands: Sent to study."
     )
   })
 
   it("says a proposal of a session long over was never decided", () => {
-    const old = thread({ stage: "hearing", carriedBy: bill("H12") })
     expect(
-      threadHead(
-        "Ponds and their keepers",
-        { issue: { ...issue, court: 193 }, thread: old },
-        t
-      ).description
+      proposalHead(name, { court: 193, now: now("H12") }, t).description
     ).toBe(
-      "Ponds and their keepers, a proposal of the 2023–2024 session. Where it stands: Heard in committee, never decided. Carried now by bill H.12."
+      "Ponds and their keepers, a proposal of the 2023–2024 session. Where H.12 stands: Heard in committee, never decided."
     )
   })
 })

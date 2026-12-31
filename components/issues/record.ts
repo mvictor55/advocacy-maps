@@ -3,13 +3,13 @@ import {
   chosenIn,
   committeeInText,
   issueOfCommittee,
-  sentToCommittee
+  sentToCommittee,
+  ThreadBill
 } from "../../functions/src/shared"
 import type { IssueKey } from "../getStarted/issues"
 import type { IndexedHearing } from "./catalog"
 import { officialTopic } from "./hearingNames"
-import type { Proposal } from "./proposals"
-import type { ThreadBill } from "./threads"
+import { everyNumber, Proposal } from "./proposals"
 
 /**
  * What the Legislature's record says of who has a proposal: the committees
@@ -82,7 +82,7 @@ export function sentTo(
   return { committee, date }
 }
 
-/** Proposals with the record of each: every hearing any of its numbers was
+/** Proposals with the record of each: every hearing any version of it was
  * at, whichever committee held it, the earliest first; for one that had none,
  * the committee it was sent to. */
 export function withRecord(
@@ -103,8 +103,9 @@ export function withRecord(
   }
   const used: RecordHearings = {}
   const told = proposals.map(proposal => {
+    const numbers = everyNumber(proposal)
     const heardBy = Array.from(
-      new Set(proposal.numbers.flatMap(id => byBill.get(id) ?? []))
+      new Set(numbers.flatMap(id => byBill.get(id) ?? []))
     ).sort((a, b) => all[a].startsAt - all[b].startsAt || a - b)
     for (const id of heardBy) used[id] = all[id]
     return {
@@ -114,7 +115,7 @@ export function withRecord(
         heardBy.length > 0
           ? null
           : sentTo(
-              proposal.numbers.flatMap(id => {
+              numbers.flatMap(id => {
                 const bill = bills.get(id)
                 return bill ? [bill] : []
               })
@@ -146,7 +147,8 @@ export function withPlaces(
     for (const id of billIds)
       heardBy.set(id, [...(heardBy.get(id) ?? []), committeeCode])
   return proposals.map(proposal => {
-    const { numbers, under } = proposal
+    const { under } = proposal
+    const numbers = everyNumber(proposal)
     const heard = numbers.flatMap(id => heardBy.get(id) ?? [])
     const sent = sentTo(numbers.flatMap(id => bills.get(id) ?? []))
     const committees =

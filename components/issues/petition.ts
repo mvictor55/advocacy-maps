@@ -5,7 +5,7 @@ import {
 } from "../../functions/src/shared"
 import { todayInMassachusetts } from "../bill/v2/dates"
 import { getBallotRecords } from "../db/ballotRecords"
-import type { ThreadBill } from "./threads"
+import type { ThreadBill } from "../../functions/src/shared"
 
 /** Where a bill stands as an initiative petition; null for any other bill
  * (functions/src/shared/initiativePetition.ts). */

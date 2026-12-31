@@ -18,7 +18,8 @@
     "heardWith_one": "Heard with {{count}} other bill",
     "heardWith_other": "Heard with {{count}} other bills",
     "thisBill": "This bill, {{bill}}:",
-    "proposalNow": "The proposal, now {{bill}}:"
+    "proposalNow": "{{bill}}, which has the proposal now:",
+    "sameText": "{{bill}}, which has the same text:"
   },
   "tabs": {
     "ariaLabel": "Bill page sections",

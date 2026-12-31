@@ -9,11 +9,10 @@ import { goesBySubIssues, subIssueOf } from "./subIssues"
  */
 export type ThreadLookup = {
   court: number
-  issueId: string
-  hearingId: number
-  /** The thread's first bill heard: with the hearing, its address. */
+  /** The first of the proposal's bills by number, which its address names. A
+   * record kept from before proposals had one address names another. */
   billId: string
-  /** The title of the bill that carries it. */
+  /** The title of the bill furthest along. */
   title: string
 }
 
@@ -95,16 +94,10 @@ export const groupName = (group: GroupRecord) =>
   group.hearingLookup?.name ??
   ""
 
-/** A thread's page on the site: under its hearing, by a bill heard there. In
- * an issue that goes by sub-issues the address leads on to the page under the
- * thread's own part (components/issues/loadThread.ts), so a record kept from before
- * still opens it. */
-export const threadPath = (
-  court: number,
-  issueId: string,
-  hearingId: number,
-  billId: string
-) => `/issues/${court}/${issueId}/${hearingId}/${billId}`
+/** A proposal's one address, by any of its bill numbers: the page leads on to
+ * the first of them (pages/issues/[court]/proposals/[bill].tsx). */
+export const proposalPath = (court: number, billId: string) =>
+  `/issues/${court}/proposals/${billId}`
 
 /** The page of a hearing somebody follows: its own under its issue or, once
  * the issue goes by sub-issues, MAPLE's page of the hearing. A sub-issue can
@@ -125,13 +118,7 @@ export const followedHearingPath = ({
 /** A group's page on the site. */
 export function groupPath(group: GroupRecord) {
   const { threadLookup: thread, subIssueLookup, hearingLookup } = group
-  if (thread)
-    return threadPath(
-      thread.court,
-      thread.issueId,
-      thread.hearingId,
-      thread.billId
-    )
+  if (thread) return proposalPath(thread.court, thread.billId)
   if (subIssueLookup) {
     const { court, issueId, subIssueId } = subIssueLookup
     return `/issues/${court}/${

@@ -1,4 +1,4 @@
-import type { ThreadBill } from "components/issues/threads"
+import type { ThreadBill } from "functions/src/shared"
 import { howTheyEnded, pastSession } from "./readPastBills"
 
 jest.mock("components/issues/histories", () => ({}))
@@ -19,6 +19,9 @@ const bill = (
   branches: actions.map(() => (id[0] === "H" ? "House" : "Senate"))
 })
 const among = (...bills: ThreadBill[]) => new Map(bills.map(b => [b.id, b]))
+/** The same bills, as ones with the same text. */
+const sameText = (...bills: ThreadBill[]) =>
+  bills.map(b => ({ ...b, proposal: bills.map(({ id }) => id) }))
 
 it("leaves out a law, and puts what got furthest first", () => {
   const bills = among(
@@ -70,12 +73,12 @@ it("keeps apart one that became law under another number", () => {
   expect(lawAsAnother[0].wentOnAs).toMatchObject({ id: "H7" })
 })
 
-it("tells a companion that went further from a bill sent to study with it", () => {
+it("tells one with the same text that went further from a bill sent to study with it", () => {
   const STUDY = "Accompanied a study order, see H9"
   const own = bill("H1", "An Act on ponds", [HEARD, STUDY])
   const further = howTheyEnded(
     ["H1"],
-    among(own, bill("S1", "An Act on ponds", [HEARD, FAVORABLE]))
+    among(...sameText(own, bill("S1", "An Act on reeds", [HEARD, FAVORABLE])))
   ).notLaw[0]
   expect(further).toMatchObject({
     wentOnAs: { id: "S1", sent: false },
@@ -84,7 +87,12 @@ it("tells a companion that went further from a bill sent to study with it", () =
   })
   const both = howTheyEnded(
     ["H1"],
-    among(own, bill("S1", "An Act on ponds", [HEARD, STUDY], "2026-05-01"))
+    among(
+      ...sameText(
+        own,
+        bill("S1", "An Act on ponds", [HEARD, STUDY], "2026-05-01")
+      )
+    )
   ).notLaw[0]
   expect(both).toMatchObject({ wentOnAs: null, ended: { end: "study" } })
 })
@@ -114,20 +122,22 @@ describe("a proposal the member filed under more than one number", () => {
     ).toEqual([["S9", ["S1", "S7"]]])
   })
 
-  it("is listed once when one accompanied the other under the same title", () => {
+  it("is listed once when the two have the same text", () => {
     expect(
       rows(
-        bill("H1", "An Act on ponds", [HEARD, "Accompanied H2"]),
-        bill("H2", "An Act on ponds", [HEARD, "Accompanied by H1", FAVORABLE])
+        ...sameText(
+          bill("H1", "An Act on ponds", [HEARD, "Accompanied H2"]),
+          bill("H2", "An Act on lakes", [HEARD, "Accompanied by H1", FAVORABLE])
+        )
       )
     ).toEqual([["H2", ["H1"]]])
   })
 
-  it("stays two where two bills with their own titles were taken up together", () => {
+  it("stays two where two different bills were taken up together", () => {
     expect(
       rows(
         bill("H1", "An Act on ponds", [HEARD, "Accompanied H2"]),
-        bill("H2", "An Act on lakes", [HEARD, "Accompanied by H1", FAVORABLE])
+        bill("H2", "An Act on ponds", [HEARD, "Accompanied by H1", FAVORABLE])
       )
     ).toEqual([
       ["H1", []],

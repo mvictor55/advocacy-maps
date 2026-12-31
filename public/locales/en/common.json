@@ -80,7 +80,7 @@
     "view_full_summary": "View Full Summary",
     "thread": {
       "issue": "Issue:",
-      "lead": "A proposal often changes bill number as it moves through the Legislature. This bill is one number of a proposal MAPLE follows from its hearing.",
+      "lead": "A proposal often changes bill number as it moves through the Legislature. The proposal's page has every bill with this text, and what each one became.",
       "link": "See the whole proposal: where it stands, votes and testimony"
     }
   },
@@ -375,7 +375,7 @@
     "issue_description_written": "{{name}}, {{session}} session. {{covers}}",
     "sub_issue_description": "{{name}}, part of {{issue}} in the {{session}} session. See its proposals and where each stands.",
     "sub_issue_description_same": "{{name}}, {{session}} session. See the proposals under it and where each stands.",
-    "proposal_description": "{{name}}, a proposal of the {{session}} session. Where it stands: {{status}}. Carried now by bill {{bill}}.",
+    "proposal_description": "{{name}}, a proposal of the {{session}} session. Where {{bill}} stands: {{status}}.",
     "legislator_description": "{{office}} {{name}}, {{party}}, {{district}} district. Bills, votes and committees in the {{session}} session of the Massachusetts Legislature.",
     "legislator_description_no_party": "{{office}} {{name}}, {{district}} district. Bills, votes and committees in the {{session}} session of the Massachusetts Legislature."
   },

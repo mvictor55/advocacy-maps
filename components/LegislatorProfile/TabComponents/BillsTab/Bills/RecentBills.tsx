@@ -49,14 +49,13 @@ export const RecentBills = ({
       k ? loadBills(c, k.split(",")).catch(() => []) : Promise.resolve([]),
     [court, ids]
   )
-  // A bill set aside whose companion was not is not the end of the proposal.
+  // A bill set aside while its match goes on is not the end of the proposal.
   const alive = useAsync(
     (c: number, read: typeof histories.result) =>
       readAliveAs(
         c,
-        (read ?? []).map(({ id, content, history }) => ({
+        (read ?? []).map(({ id, history }) => ({
           id,
-          title: content.Title,
           actions: (history ?? []).map(h => h.Action)
         }))
       ).catch(() => new Map<string, string>()),

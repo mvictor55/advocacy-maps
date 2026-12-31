@@ -5,6 +5,7 @@ import { IssueCatalog, IssueOutline } from "./IssueCatalog"
 import type { Proposal } from "./proposals"
 import type { ProposalHit } from "./searchProposals"
 import type { SubIssueMenuRead } from "./subIssues"
+import { aProposal } from "./proposal.fixture"
 
 /**
  * The list of issues and an issue's page as the 2025–2026 session ends, with
@@ -61,22 +62,12 @@ const catalog = placeHearings(194, [rents])
 const housing = catalog.topics
   .flatMap(topic => topic.issues)
   .find(issue => issue.key === "housing")!
-const proposal: Proposal = {
+const proposal = aProposal({
   id: "H1",
   hearingId: 7,
-  billId: "H1",
   title: "An Act relative to rents",
-  heardAs: [],
-  numbers: ["H1"],
-  heardCount: 1,
-  hearings: [7],
-  stage: "hearing",
-  end: null,
-  local: false,
-  last: "",
-  testimony: 0,
-  cosigns: 0
-}
+  hearings: [7]
+})
 const outline = (
   <IssueOutline
     court={194}

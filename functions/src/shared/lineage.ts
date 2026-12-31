@@ -1,4 +1,5 @@
 import type { BallotRecord } from "./initiativePetition"
+import { corrected } from "./recordCorrections"
 
 /**
  * Lineage: how the legislature's own record passes one proposal from a bill
@@ -161,7 +162,11 @@ export function lineageLinks(bill: ThreadBill): ThreadLink[] {
   const slip = (action: string, to: string) =>
     taken.size > 0 && !taken.has(to) && RECOMMENDED.test(action.trim())
   return bill.actions.flatMap((action, i) =>
-    (conferenceLine(bill.actions, i) ? numbersIn(action) : lineageRefs(action))
+    corrected(
+      bill.id,
+      action,
+      conferenceLine(bill.actions, i) ? numbersIn(action) : lineageRefs(action)
+    )
       .filter(to => to !== bill.id && !slip(action, to))
       .map(
         (to): ThreadLink => ({

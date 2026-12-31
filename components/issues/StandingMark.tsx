@@ -2,6 +2,7 @@ import type { BillStatusKey, PetitionStanding } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { stageWords } from "../bill/statusWords"
+import { BillFate, fatesOf } from "./fates"
 import type { Stage } from "./stage"
 import { End, isPetition, standingOf, statusWords } from "./standing"
 
@@ -107,10 +108,17 @@ const hasEnded = ({ stage, end, over }: Standing) => {
   return standing === "aside" || (Boolean(over) && standing !== "law")
 }
 
-/** A proposal's standing in a list. The words say what the bars show, so the
- * bars are hidden from a screen reader. */
-export function StandingMark({ stage, end, over = false }: Standing) {
-  const { t } = useTranslation("issues")
+/** A proposal's standing in a list: the steps of its furthest bill, and in
+ * words what happened to each of its `bills`, which are decided one by one. A
+ * bill in a list of bills is one alone. The bars are hidden from a screen
+ * reader. */
+export function StandingMark({
+  stage,
+  end,
+  bills,
+  over = false
+}: Standing & { bills?: BillFate[] }) {
+  const { t, i18n } = useTranslation("issues")
   const ended = hasEnded({ stage, end, over })
   const { track, reached } = trackOf({ stage, end })
   return (
@@ -120,7 +128,11 @@ export function StandingMark({ stage, end, over = false }: Standing) {
           <i key={step} data-on={i < reached} />
         ))}
       </Bars>
-      <Words data-ended={ended}>{t(statusWords(stage, end, over))}</Words>
+      <Words data-ended={ended}>
+        {bills
+          ? fatesOf(t, i18n.language, bills, over)
+          : t(statusWords(stage, end, over))}
+      </Words>
     </span>
   )
 }

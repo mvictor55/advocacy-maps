@@ -55,7 +55,7 @@ describe("proposalsFound", () => {
       bills
     )
     expect(hit.issueKey).toBe("housing")
-    expect(hit.proposal).toMatchObject({ id: "H1", billId: "H90" })
+    expect(hit.proposal).toMatchObject({ id: "H90", billId: "H90" })
   })
 
   it("keeps the search's order, and leaves out what it did not find", () => {
@@ -65,7 +65,7 @@ describe("proposalsFound", () => {
       [hearing(1, "J28", ["H1", "H2", "H3"])],
       bills
     )
-    expect(hits.map(hit => hit.proposal.id)).toEqual(["H2", "H1"])
+    expect(hits.map(hit => hit.proposal.id)).toEqual(["H2", "H90"])
   })
 
   it("tells what a title matched from what only a summary did", () => {

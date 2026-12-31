@@ -1,4 +1,4 @@
-import { diffWords } from "diff"
+import { Change, diffWords } from "diff"
 
 /**
  * What differs between the texts of two bill numbers a thread ties.
@@ -156,10 +156,98 @@ export function compareTexts(fromText: string, toText: string): TextComparison {
  * ("added") or only in the earlier ("removed"). */
 export type DiffPart = { text: string; kind: "kept" | "added" | "removed" }
 
-/** The words that differ between two sections, in reading order. */
+/** How many words in a row two texts must share, each once, to line up there. */
+const ANCHOR = 3
+/** Between two such places, how many words may differ before the stretch is
+ * shown as taken out and written anew, which by then it was. */
+const DIFFER = 200
+
+/**
+ * The words that differ between two sections, in reading order.
+ *
+ * A committee's rewrite can share little with a long bill, and comparing two
+ * such texts word by word takes minutes. So the texts are first lined up where
+ * they share three words in a row that neither has twice, and only what lies
+ * between those places is compared word by word.
+ */
 export function wordChanges(from: string, to: string): DiffPart[] {
-  return diffWords(from, to).map(part => ({
-    text: part.value,
-    kind: part.added ? "added" : part.removed ? "removed" : "kept"
-  }))
+  const [a, b] = [from, to].map(text => text.match(/\S+\s*|^\s+/g) ?? [])
+  const parts: DiffPart[] = []
+  const add = (kind: DiffPart["kind"], text: string) => {
+    if (!text) return
+    const last = parts[parts.length - 1]
+    if (last?.kind === kind) last.text += text
+    else parts.push({ kind, text })
+  }
+  const between = (was: string, is: string) => {
+    if (was === is) return add("kept", is)
+    // The types at hand don't know of the limit, past which it gives nothing.
+    const differ = (
+      diffWords as (
+        was: string,
+        is: string,
+        options: { maxEditLength: number }
+      ) => Change[] | undefined
+    )(was, is, { maxEditLength: DIFFER })
+    if (differ)
+      for (const { added, removed, value } of differ)
+        add(added ? "added" : removed ? "removed" : "kept", value)
+    else {
+      add("removed", was)
+      add("added", is)
+    }
+  }
+
+  let [atA, atB] = [0, 0]
+  for (const [i, j] of anchorsOf(a, b)) {
+    // Two places can share words: "one two three" and "two three four".
+    if (i < atA || j < atB) continue
+    between(a.slice(atA, i).join(""), b.slice(atB, j).join(""))
+    add("kept", b.slice(j, j + ANCHOR).join(""))
+    atA = i + ANCHOR
+    atB = j + ANCHOR
+  }
+  between(a.slice(atA).join(""), b.slice(atB).join(""))
+  return parts
+}
+
+/** The places where two texts line up: runs of words each has once, in the
+ * same order in both. The most of them that keep that order. */
+function anchorsOf(a: string[], b: string[]): [number, number][] {
+  const once = (words: string[]) => {
+    const at = new Map<string, number>()
+    for (let i = 0; i + ANCHOR <= words.length; i++) {
+      const run = words
+        .slice(i, i + ANCHOR)
+        .map(word => word.trim())
+        .join(" ")
+      at.set(run, at.has(run) ? -1 : i)
+    }
+    return at
+  }
+  const inB = once(b)
+  const pairs: [number, number][] = []
+  for (const [run, i] of once(a)) {
+    const j = inB.get(run) ?? -1
+    if (i >= 0 && j >= 0) pairs.push([i, j])
+  }
+  pairs.sort((x, y) => x[0] - y[0])
+
+  // The longest run of them that also rises in the second text.
+  const ends: number[] = []
+  const before: number[] = []
+  pairs.forEach(([, j], k) => {
+    let [low, high] = [0, ends.length]
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (pairs[ends[middle]][1] < j) low = middle + 1
+      else high = middle
+    }
+    before[k] = low > 0 ? ends[low - 1] : -1
+    ends[low] = k
+  })
+  const kept: [number, number][] = []
+  for (let k = ends[ends.length - 1] ?? -1; k >= 0; k = before[k])
+    kept.push(pairs[k])
+  return kept.reverse()
 }

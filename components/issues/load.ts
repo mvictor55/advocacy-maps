@@ -8,7 +8,7 @@ import {
   Agenda,
   AgendaBill,
   agendaBills,
-  groupByTitle,
+  groupByProposal,
   hearingTopic
 } from "./grouping"
 import { findIssue } from "./issues"
@@ -137,7 +137,7 @@ async function loadChosen(
     name: config.name,
     chosen: true,
     hearing: null,
-    groups: groupByTitle(bills).sort(byActivity),
+    groups: (await groupByProposal(bills)).sort(byActivity),
     billCount: bills.length,
     testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0),
     conferences
@@ -179,7 +179,7 @@ async function loadHearing(
       hearingTopic(doc?.content?.HearingAgendas, doc?.content?.Description),
     chosen: false,
     hearing,
-    groups: groupByTitle(bills).sort(byActivity),
+    groups: (await groupByProposal(bills)).sort(byActivity),
     billCount: bills.length,
     testimonyCount: bills.reduce((n, b) => n + (b.counts?.total ?? 0), 0),
     conferences

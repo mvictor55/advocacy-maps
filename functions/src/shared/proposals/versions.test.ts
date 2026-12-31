@@ -149,3 +149,74 @@ it("reads the rest of a proposal, and what its records name, next", () => {
     ).sort()
   ).toEqual(["H2", "S1"])
 })
+
+describe("what the Legislature combined", () => {
+  /** Bills by number, each with the lines of its record. */
+  const readOf = (record: Record<string, string[]>) =>
+    readVersions(
+      new Map(
+        Object.entries(record).map(([id, actions]): [string, ThreadBill] => [
+          id,
+          {
+            id,
+            title: `An Act on ${id}`,
+            actions,
+            branches: actions.map(() => "House"),
+            dates: actions.map((_, i) => `2026-03-0${i + 1}`),
+            proposal: id === "H1" || id === "S1" ? ["H1", "S1"] : [id]
+          }
+        ])
+      ),
+      { now }
+    )
+
+  it("is a new draft of two proposals or more", () => {
+    const { combinedIn } = readOf({
+      H1: ["Accompanied a new draft, see H90"],
+      H2: ["Accompanied a new draft, see H90"],
+      H90: ["New draft of H1 and H2"]
+    })
+    expect(combinedIn("H90")).toEqual({ replaced: ["H1", "H2"], attached: [] })
+  })
+
+  it("is not a new draft of one proposal, though it has two bills", () => {
+    const { combinedIn } = readOf({
+      H1: ["Accompanied a new draft, see H90"],
+      S1: ["Accompanied a new draft, see H90"],
+      H90: ["New draft of H1 and S1"]
+    })
+    expect(combinedIn("H90")).toEqual({ replaced: [], attached: [] })
+  })
+
+  it("is a bill with another attached, and says which those are", () => {
+    expect(versions.combinedIn("S43")).toEqual({
+      replaced: [],
+      attached: ["S36"]
+    })
+    expect(versions.combinedIn("S2515")).toEqual({ replaced: [], attached: [] })
+  })
+
+  it("is not one bill whose amendments were printed under other numbers", () => {
+    const { combinedIn } = readOf({
+      H1: [
+        "Amended by striking out all after the enacting clause and inserting in place thereof the text of S90"
+      ],
+      S90: ["Text of an amendment, see H1"]
+    })
+    expect(combinedIn("H1")).toEqual({ replaced: [], attached: [] })
+    expect(combinedIn("S90")).toEqual({ replaced: [], attached: [] })
+  })
+})
+
+describe("the bill to go by now", () => {
+  it.each([
+    // Replaced: the last of what came after.
+    ["S2549", "S3315"],
+    ["S36", "S43"],
+    // Set aside, where one with the same text goes on.
+    ["H1744", "S1196"],
+    ["S1196", "S1196"],
+    // Undecided itself, though one with the same text went into a new draft.
+    ["H3758", "H3758"]
+  ])("for %s is %s", (id, now) => expect(versions.goesOnAs(id)).toBe(now))
+})

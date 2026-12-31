@@ -2,6 +2,7 @@ import type { BallotRecord } from "../../functions/src/shared"
 import type { IndexedHearing } from "./catalog"
 import {
   countStandings,
+  hasStanding,
   isLocal,
   listProposals,
   matchedAs,
@@ -31,6 +32,8 @@ const record = (
     testimony?: number
     cosigns?: number
     city?: string
+    /** The bills with its text, itself among them. */
+    proposal?: string[]
   } = {}
 ) => ({
   id,
@@ -92,7 +95,7 @@ const list = () =>
   )
 
 describe("listProposals", () => {
-  it("lists each proposal once, under its earliest hearing, by where it stands", () => {
+  it("lists each idea once, at its newest version, by where it stands", () => {
     expect(list().map(p => [p.billId, p.hearingId, p.stage, p.end])).toEqual([
       ["S7", 2, "law", null],
       ["H90", 1, "passedBoth", null],
@@ -102,32 +105,39 @@ describe("listProposals", () => {
     ])
   })
 
-  it("gathers what a proposal drew on, from every hearing that heard it", () => {
+  it("folds under a new draft the bills it was written from", () => {
+    const earlier = (id: string, title: string, testimony: number) => ({
+      id,
+      title,
+      numbers: [id],
+      testimony
+    })
     expect(list().find(p => p.billId === "H90")).toEqual({
-      id: "H1",
+      id: "H90",
       hearingId: 1,
       billId: "H90",
       title: "An Act relative to pond safety",
-      heardAs: [
-        { id: "H1", title: "An Act about ponds" },
-        { id: "H5", title: "An Act about pond fences" }
+      numbers: ["H90"],
+      bills: [{ id: "H90", stage: "passedBoth", end: null, went: [] }],
+      combines: 2,
+      earlier: [
+        earlier("H1", "An Act about ponds", 2),
+        earlier("H5", "An Act about pond fences", 0)
       ],
-      numbers: ["H1", "H90", "H5"],
-      heardCount: 2,
       hearings: [1, 2],
       stage: "passedBoth",
       end: null,
       local: false,
       last: "2026-03-01T00:00:00",
-      testimony: 3,
-      cosigns: 5
+      testimony: 1,
+      cosigns: 0
     })
   })
 
   it("keeps a bill MAPLE has no copy of, by its number", () => {
     expect(list().find(p => p.billId === "H99")).toMatchObject({
       title: "",
-      heardAs: [],
+      earlier: [],
       numbers: ["H99"]
     })
   })
@@ -139,26 +149,39 @@ describe("listProposals", () => {
 
   describe("with bills no hearing here heard", () => {
     const waiting = [
-      record("H200", "An Act about otters", [
-        ["House", "Referred to the committee on Ponds"]
-      ]),
-      // Its Senate companion, and a companion of one that was heard.
-      record("S200", "An Act about otters", [
-        ["Senate", "Referred to the committee on Ponds"]
-      ]),
-      record("S4", "An Act about herons", [
-        ["Senate", "Referred to the committee on Ponds"]
-      ]),
+      record(
+        "H200",
+        "An Act about otters",
+        [["House", "Referred to the committee on Ponds"]],
+        { proposal: ["H200", "S200"] }
+      ),
+      // One with its text, and one with the text of one that was heard.
+      record(
+        "S200",
+        "An Act protecting otters",
+        [["Senate", "Referred to the committee on Ponds"]],
+        { proposal: ["H200", "S200"] }
+      ),
+      record(
+        "S4",
+        "An Act protecting herons",
+        [["Senate", "Referred to the committee on Ponds"]],
+        { proposal: ["H4", "S4"] }
+      ),
       record("H201", "An Act about newts", [
         ["Joint", "Hearing scheduled for 01/02/2026 from 01:00 PM in A-1"]
       ])
     ]
     const all = listProposals(
       [at(1, 1000, ["H4"])],
-      new Map([...bills, ...waiting.map(b => [b.id, b] as const)]),
+      new Map([
+        ...bills,
+        ["H4", { ...bills.get("H4")!, proposal: ["H4", "S4"] }],
+        ...waiting.map(b => [b.id, b] as const)
+      ]),
       {
         now: Date.parse("2026-06-01"),
-        inCommittee: ["H4", ...waiting.map(b => b.id)]
+        others: ["H4", ...waiting.map(b => b.id)]
       }
     )
 
@@ -172,19 +195,17 @@ describe("listProposals", () => {
       expect(all).toHaveLength(3)
     })
 
-    it("joins companions, and says no hearing was held", () => {
-      const otters = all.find(p => p.title === "An Act about otters")!
-      expect(otters).toMatchObject({
+    it("lists bills with one text as one, and says no hearing was held", () => {
+      expect(all.find(p => p.id === "H200")).toMatchObject({
         hearingId: null,
         hearings: [],
         stage: "filed",
-        heardCount: 2
+        numbers: ["H200", "S200"]
       })
-      expect([...otters.numbers].sort()).toEqual(["H200", "S200"])
     })
   })
 
-  it("counts the proposals at each standing", () => {
+  it("counts the bills at each standing", () => {
     expect(countStandings(list())).toEqual({
       law: 1,
       passed: 1,
@@ -193,6 +214,34 @@ describe("listProposals", () => {
       petition: 0,
       aside: 1
     })
+  })
+})
+
+describe("a proposal whose bills fared differently", () => {
+  const both = { proposal: ["H1744", "S1196"] }
+  const pair = [
+    record("H1744", "An Act to protect otters", [["House", "Accompanied a study order, see H5281"]], both), // prettier-ignore
+    record("S1196", "An Act to protect otters", [["Senate", "Bill reported favorably by committee"]], both) // prettier-ignore
+  ]
+  const [listed] = listProposals(
+    [at(1, 1000, ["H1744", "S1196"])],
+    new Map(pair.map(b => [b.id, b])),
+    { now: 3000 }
+  )
+
+  it("has each bill's own status, and is named by the one furthest along", () => {
+    expect(listed.billId).toBe("S1196")
+    expect(listed.bills.map(b => [b.id, b.stage, b.end])).toEqual([
+      ["H1744", "hearing", "study"],
+      ["S1196", "reported", null]
+    ])
+  })
+
+  it("is found under either status, and counted once for each bill", () => {
+    expect(hasStanding(listed, "advanced")).toBe(true)
+    expect(hasStanding(listed, "aside")).toBe(true)
+    expect(hasStanding(listed, "law")).toBe(false)
+    expect(countStandings([listed])).toMatchObject({ advanced: 1, aside: 1 })
   })
 })
 
@@ -238,7 +287,7 @@ describe("matches", () => {
   })
 
   it("says which bill it took in, where that is what matched", () => {
-    expect(matchedAs(ponds(), "fences")).toEqual({
+    expect(matchedAs(ponds(), "fences")).toMatchObject({
       id: "H5",
       title: "An Act about pond fences"
     })
@@ -250,13 +299,20 @@ describe("matches", () => {
     const tenants = {
       ...ponds(),
       title: "An Act to protect tenants",
-      heardAs: [{ id: "H5", title: "An Act about firearms in ponds" }]
+      earlier: [
+        {
+          id: "H5",
+          title: "An Act about firearms in ponds",
+          numbers: ["H5"],
+          testimony: 0
+        }
+      ]
     }
     expect(matches(tenants, "renters")).toBe(true)
     expect(matches(tenants, "protect renters")).toBe(true)
     expect(matches(tenants, "landlords")).toBe(false)
     expect(matches(tenants, "guns")).toBe(true)
-    expect(matchedAs(tenants, "guns")).toEqual(tenants.heardAs[0])
+    expect(matchedAs(tenants, "guns")).toEqual(tenants.earlier[0])
     expect(matchedAs(tenants, "renters")).toBeNull()
   })
 
@@ -349,49 +405,58 @@ describe("initiative petitions in a list", () => {
   })
 })
 
-describe("a bill number two listings share", () => {
-  it("makes them one, where only the new draft names both bills", () => {
-    // S1611 and S1612 in 2026: neither one's record says it was redrafted.
-    const all = [
-      record("S1", "An Act on burials", [["Senate", "Referred"]]),
-      record("S2", "An Act on cremation", [["Senate", "Referred"]]),
-      record("S9", "An Act on burials", [
-        ["Senate", "New draft of S1 and S2"],
-        ["Senate", "Bill reported favorably by committee"]
-      ])
+describe("an idea with several versions", () => {
+  const listed = (
+    all: ReturnType<typeof record>[],
+    ...heard: string[]
+  ): ReturnType<typeof listProposals> =>
+    listProposals([at(1, 1000, heard)], new Map(all.map(b => [b.id, b])), {
+      now: 3000
+    })
+  const replacedBy = (by: string): [string, string][] => [
+    ["Senate", `New draft substituted, see ${by}`]
+  ]
+
+  it("is listed at its latest, with every one before it folded", () => {
+    const phones = [
+      record("S1", "An Act on phones", [["Senate", "Accompanied a new draft, see S20"]]), // prettier-ignore
+      record("S20", "An Act on phones in schools", replacedBy("S30")),
+      record("S30", "An Act on phones in schools", [["Senate", "Passed to be engrossed"]]) // prettier-ignore
     ]
-    const listed = listProposals(
-      [at(1, 1000, ["S1", "S2"])],
-      new Map(all.map(b => [b.id, b])),
-      { now: 3000, inCommittee: ["S9"] }
-    )
-    expect(listed).toHaveLength(1)
-    expect(listed[0]).toMatchObject({ id: "S1", billId: "S9", heardCount: 2 })
-    expect([...listed[0].numbers].sort()).toEqual(["S1", "S2", "S9"])
+    const [only, ...more] = listed(phones, "S1")
+    expect(more).toEqual([])
+    expect(only.id).toBe("S30")
+    expect(only.earlier.map(e => e.id)).toEqual(["S20", "S1"])
+    // One bill rewritten as one bill combines nothing.
+    expect(only.combines).toBeUndefined()
   })
 
-  it("makes them one, where two hearings' bills went into one draft", () => {
-    // Its Senate companion got further than the draft the other is in.
-    const all = [
-      record("H1", "An Act on data", [["House", "Accompanied a new draft, see H9"]]), // prettier-ignore
-      record("S1", "An Act on data", [
-        ["Senate", "Bill reported favorably by committee"],
-        ["Senate", "Passed to be engrossed"]
-      ]),
-      record("H2", "An Act on privacy", [["House", "Accompanied a new draft, see H9"]]), // prettier-ignore
-      record("H9", "An Act on privacy", [
-        ["House", "New draft of H1 and H2"],
-        ["House", "Bill reported favorably by committee"]
-      ])
+  it("is folded under both, where its two bills went into different ones", () => {
+    const text = { proposal: ["H1", "S1"] }
+    const privacy = [
+      record("H1", "An Act on data", replacedBy("H9"), text),
+      record("S1", "An Act on data", replacedBy("S9"), text),
+      record("H9", "An Act on privacy", [["House", "Passed to be engrossed"]]),
+      record("S9", "An Act on privacy", [["Senate", "Bill reported favorably by committee"]]) // prettier-ignore
     ]
-    const listed = listProposals(
-      [at(1, 1000, ["H2"]), at(2, 500, ["S1", "H1"])],
-      new Map(all.map(b => [b.id, b])),
-      { now: 3000 }
+    expect(
+      listed(privacy, "H1", "S1").map(p => [p.id, p.earlier.map(e => e.id)])
+    ).toEqual([
+      ["H9", ["H1"]],
+      ["S9", ["H1"]]
+    ])
+  })
+
+  it("counts what was attached to a bill among what it combines", () => {
+    const [bears] = listed(
+      [
+        record("S36", "An Act on faces", [["Senate", "Accompanied S43"]]),
+        record("S43", "An Act on bears", [["Senate", "Bill reported favorably by committee"]]) // prettier-ignore
+      ],
+      "S36",
+      "S43"
     )
-    expect(listed).toHaveLength(1)
-    expect(listed[0].hearings).toEqual([2, 1])
-    expect(listed[0].id).toBe("S1")
-    expect([...listed[0].numbers].sort()).toEqual(["H1", "H2", "H9", "S1"])
+    expect(bears).toMatchObject({ id: "S43", combines: 1 })
+    expect(bears.earlier.map(e => e.id)).toEqual(["S36"])
   })
 })

@@ -72,10 +72,9 @@ describe("kindOf", () => {
 })
 
 describe("journeyOf, on the primary care thread", () => {
-  const steps = journeyOf(PRIMARY_CARE, {
-    date: "2025-05-12T13:00:00",
-    heard: ["S867"]
-  })
+  const steps = journeyOf(PRIMARY_CARE, [
+    { id: 5162, date: "2025-05-12T13:00:00", heard: ["S867"] }
+  ])
 
   it("tells the thread in date order, the hearing among its steps", () => {
     expect(steps.map(s => [s.date, s.kind, s.bills.join(" ")])).toEqual([
@@ -151,7 +150,7 @@ describe("journeyOf", () => {
           history: [line("2025-06-05T00:00:00", "New draft of H1 and H2")]
         }
       ],
-      { date: null, heard: [] }
+      []
     )
     expect(steps).toEqual([
       {
@@ -180,19 +179,25 @@ describe("journeyOf", () => {
           ]
         }
       ],
-      { date: "2025-02-01T10:00:00", heard: ["H1"] }
+      [
+        { id: 2, date: null, heard: ["H1"] },
+        { id: 1, date: "2025-02-01T10:00:00", heard: ["H1"] }
+      ]
     )
     expect(steps.map(s => [s.date, s.kind, s.actions[0]])).toEqual([
       ["2025-02-01", "hearing", undefined],
       ["2025-03-01", "reported", "Bill reported favorably by committee"],
+      [null, "hearing", undefined],
       [null, "study", "Accompanied a study order, see H50"]
     ])
     // A step to study names its order.
-    expect(steps[2].names).toEqual(["H50"])
+    expect(steps[3].names).toEqual(["H50"])
+    // A hearing's step leads to that hearing.
+    expect(steps.map(s => s.hearing)).toEqual([1, undefined, 2, undefined])
   })
 
   const steps = (...history: ReturnType<typeof line>[]) =>
-    journeyOf([{ id: "H1", history }], { date: null, heard: [] }).map(s => [
+    journeyOf([{ id: "H1", history }], []).map(s => [
       s.date,
       s.kind,
       s.actions.length

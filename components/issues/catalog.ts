@@ -17,9 +17,9 @@ import { getHearing, hearingLabel, PAGE, query } from "../getStarted/hearings"
 import { isIssue, Issue, IssueKey, issueOf, ISSUES } from "../getStarted/issues"
 import { hearingHref, issueHref, moneyHref, PartId, partHref } from "./address"
 import { BiggerList, listBigger } from "./biggerMatches"
-import { readInCommittee, readFiledAs, readWithLater } from "./histories"
+import { readInCommittee, readWithLater } from "./histories"
 import { Progress, progressReader } from "./progress"
-import { listProposals, Proposal } from "./proposals"
+import { listProposals, Proposal, ProposalBills } from "./proposals"
 import { RecordHearings, withPlaces, withRecord } from "./record"
 import { Homes, readHomes } from "./sortedInto"
 import { sortProposals, subIssueMenu, SubIssueMenuRead } from "./subIssues"
@@ -31,7 +31,11 @@ import {
   sendersOf,
   TestimonyView
 } from "./testimony"
-import { laterNumbers, lineageRefs, ThreadBill } from "./threads"
+import {
+  laterNumbers,
+  lineageRefs,
+  ThreadBill
+} from "../../functions/src/shared"
 
 // Which issue holds a hearing or a committee's bills is read in
 // functions/src/shared/issues.ts, where the server places bills by it too.
@@ -42,8 +46,7 @@ export {
   issueHref,
   moneyHref,
   partHref,
-  proposalHref,
-  threadHref
+  proposalHref
 } from "./address"
 
 /**
@@ -324,9 +327,10 @@ export type IssueVoices = {
   /** Each text counted once for each author, however many of a proposal's
    * bills it was filed on. */
   count: number
-  /** The proposals with any, the most lately testified on first. */
+  /** The proposals with any, the most lately testified on first: those of the
+   * list and the versions folded under them, which keep their own. */
   latest: {
-    proposal: Proposal
+    proposal: ProposalBills
     count: number
     entry: TestimonyView
     /** Who sent the entry's text, where it is a form letter. */
@@ -353,12 +357,17 @@ export type IssueOutlineRead = {
   bigger?: BiggerList[]
 }
 
-/** The testimony on some proposals, by proposal. */
+/** The testimony on some proposals and on the versions before them, each with
+ * what was written on it. */
 export async function readVoices(
   court: number,
   proposals: Proposal[]
 ): Promise<IssueVoices | null> {
-  const spoken = proposals.filter(p => p.testimony > 0)
+  const each = new Map<string, ProposalBills>()
+  for (const { id, title, numbers, testimony, earlier } of proposals)
+    for (const version of [{ id, title, numbers, testimony }, ...earlier])
+      if (version.testimony > 0) each.set(version.id, version)
+  const spoken = [...each.values()]
   if (spoken.length === 0) return null
   const filed = await listTestimony(
     court,
@@ -427,47 +436,17 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
     ...[...homes].flatMap(([id, home]) => (home === key ? [id] : [])),
     ...chosenFor(court, key).filter(id => !elsewhere.has(id))
   ].filter(id => !here.has(id) && !inCommittee.has(id))
-  const read = await readWithLater(
+  const bills = await readWithLater(
     court,
     [...here, ...waiting],
     inCommittee
   ).catch(() => undefined)
-  // A bill sorted under another issue is listed here for its hearing. Its
-  // companion can have been heard at that issue's.
-  const titled = read
-    ? await readFiledAs(
-        court,
-        [...here].flatMap(id =>
-          homes.get(id) !== undefined && homes.get(id) !== key
-            ? read.get(id)?.title || []
-            : []
-        )
-      ).catch(() => new Map<string, ThreadBill>())
-    : new Map<string, ThreadBill>()
-  const companions = [...titled.keys()].filter(
-    id => !read?.has(id) && elsewhere.has(id)
-  )
-  const bills =
-    read && companions.length > 0
-      ? await readWithLater(
-          court,
-          [],
-          new Map([
-            ...read,
-            ...companions.map(id => [id, titled.get(id)!] as const)
-          ])
-        ).catch(() => read)
-      : read
   const issue = placeHearings(court, held, bills, homes)
     .topics.flatMap(t => t.issues)
     .find(i => i.key === key)!
   const listed = bills
     ? listProposals(held, bills, {
-        inCommittee: [
-          ...inCommittee.keys(),
-          ...waiting.filter(id => bills.has(id))
-        ],
-        elsewhere: companions.filter(id => bills.has(id))
+        others: [...inCommittee.keys(), ...waiting.filter(id => bills.has(id))]
       })
     : null
   if (!goesBySubIssues(court))

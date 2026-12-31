@@ -2,7 +2,7 @@ import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
 import { HearingThreads } from "./HearingThreads"
 import type { HearingPageProps } from "./loadHearing"
-import type { Proposal } from "./proposals"
+import { aProposal } from "./proposal.fixture"
 import { shortTitle } from "./shortTitle"
 import { catalogHref } from "./session"
 
@@ -30,22 +30,16 @@ jest.mock("../hearing/hearing", () => ({
   formatTotalSeconds: () => "0"
 }))
 
-const ponds: Proposal = {
-  id: "H10",
-  hearingId: 1,
-  billId: "S77",
+const ponds = aProposal({
+  id: "S77",
   title: "An Act relative to pond safety",
-  heardAs: [],
-  numbers: ["H10", "S20", "S77"],
-  heardCount: 2,
-  hearings: [1],
+  numbers: ["S77"],
   stage: "reported",
-  end: null,
-  local: false,
-  last: "",
-  testimony: 2,
-  cosigns: 0
-}
+  combines: 2,
+  earlier: [
+    { id: "H10", title: "Pond fences", numbers: ["H10", "S20"], testimony: 2 }
+  ]
+})
 
 const menuItem = (id: number, label: string) => ({
   id,
@@ -181,10 +175,12 @@ describe("HearingThreads", () => {
     const list = within(screen.getByRole("list", { name: "list.label" }))
     expect(list.getByRole("link", { name: "Pond safety" })).toHaveAttribute(
       "href",
-      "/issues/194/environment/1/H10"
+      "/issues/194/proposals/S77"
     )
     expect(list.getByText("billStatus:stage.advanced")).toBeInTheDocument()
-    expect(list.getByText(/list\.combines \{"count":2\}/)).toBeInTheDocument()
+    expect(
+      list.getByText(/proposal\.combines \{"count":2\}/)
+    ).toBeInTheDocument()
   })
 
   it("marks its place among the issue's hearings, those with a subject first", () => {

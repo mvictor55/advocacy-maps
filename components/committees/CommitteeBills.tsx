@@ -75,7 +75,7 @@ const one = (value: string | string[] | undefined) =>
 const found = (bills: ListedBill[], text: string) =>
   text.trim()
     ? bills.filter(([id, title]) =>
-        matches({ title, heardAs: [], numbers: [id] }, text)
+        matches({ title, earlier: [], numbers: [id] }, text)
       )
     : bills
 

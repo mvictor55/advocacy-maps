@@ -70,6 +70,11 @@ jest.mock("firebase-admin/firestore", () => ({
   getFirestore: () => jest.requireMock("../firebase").db
 }))
 const { db: mockDb } = jest.requireMock("../firebase")
+// The session's saved proposals: here, one of two bills.
+jest.mock("../shared/proposals/194/together", () => ({
+  __esModule: true,
+  default: "H1 S1"
+}))
 
 const line = (Action: string, Date = "2026-03-09T00:00:00") => ({
   Date,
@@ -102,6 +107,7 @@ const scrape = async (after: Line[], before: Line[] | null) => {
     exists: !!data,
     data: () => data ?? undefined
   })
+  mockStore.set("generalCourts/194/bills/H1", bill(after))
   await populateBillHistoryNotificationEvents.run({
     data: { before: doc(before && bill(before)), after: doc(bill(after)) },
     params: { court: "194", billId: "H1" }
@@ -172,29 +178,13 @@ describe("what the followers of a bill are told a committee did", () => {
 
   const study = line("Accompanied a study order, see H50")
 
-  it("says a bill sent to study is alive under its companion's number", async () => {
-    // Titled as the Senate writes it, so only the hearing's agenda leads to it.
+  it("says a bill sent to study is alive as one with the same text", async () => {
+    // Titled as the Senate writes it: it is the text that makes them one.
     mockStore.set("generalCourts/194/bills/S1", {
       content: { Title: "An Act insuring old roofs" },
       history: [
         line("Bill reported favorably by committee", "2025-12-18T00:00:00")
       ]
-    })
-    mockStore.set("events/hearing-7", {
-      content: {
-        HearingAgendas: [
-          {
-            DocumentsInAgenda: ["H1", "S1"].map(BillNumber => ({
-              BillNumber,
-              GeneralCourtNumber: 194,
-              Title:
-                BillNumber === "S1"
-                  ? "An Act insuring old roofs"
-                  : "An Act to insure old roofs"
-            }))
-          }
-        ]
-      }
     })
     await scrape([referred, heard, study], [referred, heard])
     expect(told()[0].billChange).toEqual({
@@ -205,10 +195,15 @@ describe("what the followers of a bill are told a committee did", () => {
     })
   })
 
-  it("says nothing of a companion that was set aside too", async () => {
+  it("says nothing of one that was set aside too, or of another text", async () => {
     mockStore.set("generalCourts/194/bills/S1", {
       content: { Title: "An Act to insure old roofs" },
       history: [line("Accompanied a study order, see S60")]
+    })
+    // Under the same title, and not the same bill.
+    mockStore.set("generalCourts/194/bills/S2", {
+      content: { Title: "An Act to insure old roofs" },
+      history: [line("Bill reported favorably by committee")]
     })
     await scrape([referred, heard, study], [referred, heard])
     expect(told()[0].billChange.aliveAs).toBeUndefined()

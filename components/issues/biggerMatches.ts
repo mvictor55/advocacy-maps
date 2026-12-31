@@ -17,7 +17,7 @@ import { biggerBillHref, proposalHref } from "./address"
 import { conferenceOn } from "./conferenceOn"
 import { readWithLater } from "./histories"
 import type { IssueConference } from "./types"
-import type { Proposal } from "./proposals"
+import { everyNumber, Proposal } from "./proposals"
 import { sessionOver } from "./session"
 import { readHomes } from "./sortedInto"
 
@@ -173,7 +173,7 @@ const listed = (
   number: match.number,
   title: proposal.title,
   numbers: proposal.numbers,
-  href: proposalHref(court, issue, proposal),
+  href: proposalHref(court, proposal.id),
   kind: match.places.some(({ kind }) => kind === "shares")
     ? "shares"
     : "similar",
@@ -197,8 +197,9 @@ export const matchesOn = (
 ): ListedMatch[] =>
   shown(bill).flatMap(match => {
     const proposal = proposals?.find(
-      ({ numbers, under }) =>
-        numbers.includes(match.proposal) && (!under || under.issue === issue)
+      p =>
+        everyNumber(p).includes(match.proposal) &&
+        (!p.under || p.under.issue === issue)
     )
     return proposal ? [listed(court, issue, bill, match, proposal)] : []
   })

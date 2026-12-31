@@ -9,7 +9,6 @@ import { getHearing, query } from "../getStarted/hearings"
 import { movedWithIssue } from "./address"
 import { loadIssueOutline, loadSubIssuePage, partMoved } from "./catalog"
 import { readInCommittee, readWithLater } from "./histories"
-import { findProposal, loadThreadAt } from "./loadThread"
 
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../hearing/hearing", () => ({
@@ -23,7 +22,6 @@ jest.mock("../getStarted/hearings", () => ({
   getHearing: jest.fn()
 }))
 jest.mock("./histories", () => ({
-  readFiledAs: async () => new Map(),
   readInCommittee: jest.fn(),
   // Nothing filed in these tests has moved to another number.
   readWithLater: jest.fn(async (_court, _heard, read) => read)
@@ -249,9 +247,6 @@ describe("an issue's bills, sorted one by one", () => {
       H56: { issue: "taxes", part: MANY_SUBJECTS }
     })
     expect(page.subIssues!.unsorted).toBe(1)
-    expect(await loadThreadAt(194, "taxes", "5366", "H56")).toEqual({
-      moved: "/issues/194/taxes/many-subjects/H56"
-    })
     // No part holds such bills; they have a page of their own.
     expect(await partMoved(194, "taxes", MANY_SUBJECTS)).toBe(
       "/issues/194/budget-and-bonds"
@@ -263,46 +258,6 @@ describe("an issue's bills, sorted one by one", () => {
     expect(page.name).toBeNull()
     expect(page.proposals).toHaveLength(1)
     expect(page.hearings.map(h => h.id)).toEqual([5474])
-  })
-
-  it("finds a proposal's one page by any of its bills, whatever named its part", async () => {
-    const [first] = part.get(String(rent.id))!
-    const page = `/issues/194/housing/${rent.id}/${first}`
-    expect(await findProposal(194, "housing", first)).toMatchObject({
-      href: page,
-      page: { eventId: 5131, billId: first, part: rent.id }
-    })
-    // By its hearing, by a part it is not in, and where it is not sorted.
-    for (const segment of ["5131", "other", "unsorted", "5367"])
-      expect(await loadThreadAt(194, "housing", segment, first)).toEqual({
-        moved: page
-      })
-    expect(await loadThreadAt(194, "housing", "5131", "H9007")).toEqual({
-      moved: "/issues/194/housing/unsorted/H9007"
-    })
-    // Another committee's, sorted here, and one of Housing's sorted elsewhere.
-    expect(await loadThreadAt(194, "housing", "5366", "H3166")).toEqual({
-      moved: `/issues/194/housing/${saleFees.id}/H3166`
-    })
-    expect(await loadThreadAt(194, "housing", "other", "S2701")).toEqual({
-      moved: `/issues/194/older-adults/${OLDER}/S2701`
-    })
-    // One Housing no longer lists is still where its hearing is.
-    ;(getHearing as jest.Mock).mockResolvedValue({
-      id: 5366,
-      court: 194,
-      committeeCode: "J26"
-    })
-    expect(await loadThreadAt(194, "housing", "5366", "H9004")).toEqual({
-      moved: "/issues/194/taxes/unsorted/H9004"
-    })
-    ;(getHearing as jest.Mock).mockResolvedValue(null)
-    // One that was sorted under another issue, before somebody moved it.
-    expect(await loadThreadAt(194, "schools", "5349", first)).toEqual({
-      moved: page
-    })
-    expect(await loadThreadAt(194, "housing", "5131", "H99999")).toBeNull()
-    expect(await loadThreadAt(194, "housing", "nowhere", first)).toBeNull()
   })
 })
 

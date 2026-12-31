@@ -179,19 +179,26 @@ folded under them (`Method` in `parts.tsx`, `HowMade.tsx`).
 An issue's page and a part's page show the same list with the same tools
 (`proposals.ts`, `ProposalList.tsx`), so it is learned once.
 
+- **Each idea once, at its newest version.** Phones in schools was S.2549, then
+  S.2561, then S.2581, and is S.3315 now. The list has S.3315, with the others
+  folded under it. The bills a combined proposal was written from are folded
+  under it too. One that went two ways is folded under both. What is folded is
+  not counted (`proposals.ts`).
 - **Where they stand** (`standing.ts`): became law, passed a chamber, advanced
-  by a committee, no decision yet, set aside. The counts are the filter. It is
-  read from every bill number the proposal has, by one rule the whole site and
-  the emails share (`functions/src/shared/stands.ts`). A number is set aside
-  where its latest action set it aside, or where it was replaced by one that
-  is. A proposal is set aside only when all its numbers are. Any other stands
-  where its furthest live number stands, and that number gives the status, the
-  latest action and the testimony button. Its page says what became of the
-  rest (`fates.ts`): "H.3121 was sent to study. S.1999 is still alive." Where a
-  bill is shown by itself, on a committee's or a legislator's page or in the
-  newsfeed, it says "Still alive as S.1999" (`functions/src/shared/aliveAs.ts`).
-  A sixth count shows only in a list that needs it: an initiative petition the
-  Legislature is done with and whose result is not known (below).
+  by a committee, no decision yet, set aside. The counts are the filter.
+  - Each bill has its own status, read by one rule the whole site and the
+    emails share (`functions/src/shared/proposals/versions.ts`). A bill is set
+    aside only where its own last action set it aside.
+  - A row says what happened to each: "S.1196 advanced · H.1744 sent to study".
+    Where all its bills fared alike it says so once: "Both bills were sent to
+    study" (`fates.ts`).
+  - The filter shows a proposal if any of its bills has that status. The
+    counts are of bills, and the page says so.
+  - Where a bill is shown by itself, on a committee's or a legislator's page or
+    in the newsfeed, and it went into another, it says "Still alive as S.1999"
+    (`functions/src/shared/aliveAs.ts`).
+  - A sixth count shows only in a list that needs it: an initiative petition
+    the Legislature is done with and whose result is not known (below).
 - **Statewide, or one city or town.** Home rule petitions pass far more often
   than statewide bills, so mixed together they fill the top of the list. A
   bill is local where the Legislature lists it under a city or town (the
@@ -212,9 +219,7 @@ A hearing can come a year after a bill is filed, so in a new session the
 hearings would leave every issue empty for weeks. An issue's list therefore
 also holds the bills its committees have before them now (`currentCommittee`
 on the bill, read by `readInCommittee` in `histories.ts`) that no hearing has
-heard. House and Senate companions are joined by title, as threads are. Such a
-proposal has no thread page yet, so its row opens the bill's page; once a
-committee hears it, it becomes a proposal like the rest.
+heard. Such a proposal has a page like any other.
 
 `currentCommittee` comes from the Legislature's own list of what each committee
 has. That list left out 15 bills of the 2025–2026 session that were sent to a
@@ -296,87 +301,92 @@ sets the issue", below).
 
 `/issues?q=rent` (`searchProposals.ts`) looks in the site's own bill search, by
 number and title, then in MAPLE's summaries, and follows each bill found to its
-thread, its hearing and its issue. The summaries are written by AI and mention
+proposal and its issue. The summaries are written by AI and mention
 much that a bill is not about, so what only a summary matches is folded under
 what the titles match. At most eighty bills are followed by title and forty by
 summary. A matching bill under no issue is listed apart, and the results link
 to the same search on the bills page.
 
-### Threads
+### Proposals
 
-A thread is the bills on one agenda that carry the same proposal, followed to
-the bill numbers it moved to (`components/issues/threads.ts`). It is read from
-the record alone:
+A proposal is the bills that say the same thing. The code is in
+`functions/src/shared/proposals/`, which the site and the server share.
 
-- **Lineage.** An action in a bill's history that names another bill as its
-  new draft, its substitute, the bill it accompanied or the text it became,
-  such as "Accompanied a new draft, see H4746" or "New draft of S29, S33 and
-  S45". So does a conference committee's report, which gets a number of its
-  own: "Reported by H5350", "Reported S3315". The loader follows these on to bills that were not on the agenda, up
-  to five steps and forty bills.
-- **Title.** Two bills on the agenda filed under the same title, as
-  `grouping.ts` already matches them.
+**The rules**
 
-Bills joined by either, through any chain, are one thread. So are two that the
-record leads from one to the other, where the second got further. A thread is
-shown as far along as the furthest of all its bill numbers
-(`conferenceReports.test.ts` holds five laws of 2026 to that). A thread has no
-name of its own; it shows the title of the bill that carries it now, which is
-the bill no action sends on to another and, of those not set aside, the one
-that got furthest. The page lists the reason for every link.
+1. **The text decides.** Bills whose text is at least 95% the same are one
+   proposal. Titles don't count, and neither does one bill replacing another.
+   A fixed rule (`likeness.ts`, `group.ts`).
+2. **Bills for different towns, or about different people, are never one.** The
+   town is the one the Legislature lists on the bill. The person is read from
+   the title (`people.ts`). A fixed rule.
+3. **AI can take a bill out, and never adds one**, where the main point differs,
+   such as a key number. If it is unsure, the bill stays in until a person
+   decides.
+4. **Only the Legislature combines proposals.** A combined proposal is a new
+   draft that replaced two proposals or more, or a bill a committee attached
+   others to. The originals keep their own pages and testimony (`combinedIn` in
+   `versions.ts`).
 
-A House bill and its Senate companion are often heard on different days. Under
-one title they are one proposal all the same
-(`functions/src/shared/companions.ts`). Of 98 such pairs in 2025-2026, three
-have texts that do different things, and are listed there as apart. Two House
-bills under one title, heard apart, stay two proposals.
+**How the text is measured.** "As appearing in the 2024 Official Edition" is taken
+out, with the commas around it, for any year and with or without "so". The rest is
+put in lower case and split into words of letters and numbers. The score is twice
+the words in the longest common subsequence, divided by the words in both texts.
+A bill joins a proposal if it scores 0.95 or more with any bill in it. The closest
+pairs join first. Two groups don't join if any bill in one can't be with any bill in
+the other. That also settles a bill with no town that matches bills of two towns: it goes with
+the one it matches best.
+
+**What a person decided** is in `194/apart.txt`: two bills, who told them apart and
+why. The proposal's page shows the reason. To tell two more apart, add a line and
+run `yarn group-bills`.
+
+**The 2025–2026 session** was grouped once, on the bills' full text, and saved in
+`194/together.ts` by `scripts/group-bills.ts`. The site reads that file. To do it
+again, run `yarn group-bills`; its header says what it needs.
+
+**A later session's** proposals are worked out by a daily job
+(`functions/src/proposals`) and stored on each bill as `proposal`. It is off until
+someone switches it on ("The server-side switches", below).
+
+**One about a person whose name MAPLE can't read** is kept apart from every other
+bill, and goes on a list for a person to check. Nine bills of 2025–2026 are on
+it. None matches another bill, so nothing waits on that check.
+
+#### From one version to the next
+
+A new draft has a text of its own, so it is a proposal of its own. The
+Legislature's record says how the idea went from one to the next (`moves.ts`):
+
+- **Replaced:** "Accompanied a new draft, see H4746", "New draft of S29, S33 and
+  S45", or a conference committee's "Reported by H5350".
+- **Attached:** "Accompanied S43". The committee sent the bill along with another,
+  whose text stayed as it was.
+- **Text:** the number one chamber prints its amendment under, while the bill goes
+  on under its own. It combines nothing.
 
 What is left out on purpose:
 
-- A study order is not lineage. It gathers unrelated bills a committee set
-  aside, so the bills in one are not joined. Its own record lists every bill
-  it gathered in the words lineage uses ("Accompanied by H1581"), and a bill
-  sent to one sometimes names it that way too, so a study order is neither
-  reached nor followed (`studyOrders`). It is known by another bill's record
-  sending that bill to "a study order", or by its own title.
-- Nor is "Reported on a part of", which ties a bill only to a larger one, or
-  a pointer to a report, a message or a vote.
+- A study order. It gathers bills that have nothing in common, so it joins none
+  (`studyOrders` in `functions/src/shared/lineage.ts`).
+- "Reported on a part of", which ties a bill only to a larger one, and pointers to
+  a report, a message or a vote.
 - Where a history recommends one new draft and then says another was
   substituted, only the second counts. The first is a clerk's slip.
-- Nothing is joined by subject. Two bills on one subject that the record does
-  not connect stay apart.
+- A bill's own last action wins. One sent to a new draft and later set aside by
+  itself went nowhere.
 
-`threads.test.ts` runs this on the nineteen bills of the Joint Committee on
-Advanced Information Technology, the Internet and Cybersecurity's hearing of
-April 9, 2025, with the actions the Legislature recorded. It shows both limits
-of the method. The record joins the biometric bills to the data privacy
-thread, because one of them shares a title with a bill folded into the data
-privacy draft. And it keeps a House data breach bill apart from two Senate
-ones on the same subject, because nothing on record ties them.
-
-### Later bill numbers
-
-A redraft, a substitute or a bill reported out of Ways and Means gets a new
-number and no hearing of its own, so no hearing places it under an issue. The
-catalog and an issue's page count these as later bill numbers: the numbers the
-histories of the bills heard lead to, by the same lineage threads use
-(`laterNumbers`). For an issue, a number another issue's hearing heard counts
-too, where the record leads to it; for the session, only numbers no hearing
-heard.
-
-The count takes the history of every bill heard, several thousand for the
-catalog. `histories.ts` reads them through Firestore's REST API, two hundred
-bills to a request, because it returns only the title and history where the
-SDK would read each bill's full text. Lineage is followed from the bills
-heard, five steps at most. Where the read fails the pages show no count.
+**Mistakes in the record** that MAPLE puts right are in
+`functions/src/shared/recordCorrections.ts`, each with its reason. The proposal's
+page shows the correction. Keep the list short: S.3249 is the only one so far.
 
 ### Finding your way
 
 Two things help a reader see where they are and how much is there.
 
-- **The trail.** An issue's page, a sub-issue's page and a thread's page open
+- **The trail.** An issue's page, a sub-issue's page and a proposal's page open
   with the levels above them, each a link: all issues, the topic, the issue
-  and, on a thread's page, the sub-issue, kept to one line (`Trail.tsx`). The
+  and, on a proposal's page, the sub-issue, kept to one line (`Trail.tsx`). The
   page itself is not repeated there; its title is just below. A topic has no
   page, so its link goes to its issues on the catalog. An issue written by
   hand has no topic.
@@ -388,86 +398,69 @@ Two things help a reader see where they are and how much is there.
   proposal is still alive under another number. The steps are
   read as `stage.ts` reads them, so the counts can run low, never high.
 
-### A thread's page
+### A proposal's page
 
-`/issues/{court}/{issue}/{part}/{bill}` is one proposal, followed across its
-bill numbers. `{part}` is the hearing's number, or the sub-issue's where the
-issue goes by those. The address names the thread by its first bill heard; any
-other bill of the thread redirects there, and so does the right bill under the
-wrong part. A bill heard on its own has a page
-too: it is a thread of one. The page reads what the hearing's page reads
-(`readAgenda` in `loadHearing.ts`) and adds the rest for its one thread
-(`loadThread.ts`).
+`/issues/{court}/proposals/{bill}` is one proposal. `{bill}` is the first of its
+bills, by number: House before Senate, then the lowest. Any other bill of it
+leads there. So does every older address, which had the issue and the sub-issue in
+it (`redirects` in `next.config.js`). An address doesn't change when a proposal's
+sub-issues do. An order, a report or an amendment is no proposal, so its address
+leads to the bill's own page. `loadProposal.ts` reads it and `ProposalPage.tsx`
+draws it.
 
-- **Head.** The proposal's name, with the carrying bill's title in full under
-  it, the steps it took, where it stands, and the testimony form for that bill.
-  A proposal that is now law asks for no testimony, and one a committee set
-  aside says so. Where one of its bills is before
-  a conference committee, a link to the conference's page
-  (`components/db/conferences.ts`).
-- **What it would do.** MAPLE's summary of the carrying bill, or of the first
-  bill heard that has one, saying which, and that it was written with AI.
+- **Head.** The proposal's name, the steps it took, and where each of its bills
+  stands: plain words, with the Legislature's own wording and the day under
+  them. A bill that went into another says where, and where that one stands now.
+  It is not called dead while the bill it went into is alive. The testimony form
+  is for the bill that has the idea now. What is law, and what a committee set
+  aside, asks for none.
+- **Two boxes** (`ProposalRecord.tsx`). "From the Legislature" holds nothing AI
+  wrote or picked. "Where to find it on MAPLE" gives each place, why, and who
+  decided it.
+- **What it would do.** MAPLE's summary of one of its bills, or of the bill it came
+  from, saying which, and that it was written with AI.
+- **"Combines 6 bills."** What a combined proposal was written from, with the
+  record's words, and a link to each one's page and testimony. It says that some of
+  their ideas may not be in the new text, and links to what changed. A bill with
+  others attached says its text did not change. A new draft of one bill is no
+  combined proposal, and says which bill it came from.
 - **How it moved.** A picture and a list.
-  - The picture (`lineageChart.ts`, `LineagePicture.tsx`) has a row for each
-    bill number, a bar as long as its record runs, and a line wherever the
-    record ties two numbers, on the day it does. A tie's direction is the
-    record's own; where two records name each other it points to the bill
-    that began later, and has no direction where both began the same day.
-    The days are not evenly spaced. A proposal waits for months and then
-    changes number three times in a week, so each day something moved is
-    given room, the rest of the width goes to the time between, and every
-    marked day carries its date. A thread with many such days is wider than
-    a phone and slides sideways.
-  - The list (`journey.ts`) is the record in date order: the hearing, each
-    committee report, each move between numbers, each chamber's vote, a
-    conference committee and its report, the Governor sending it back or
-    signing it, a study order. It opens without the moves between numbers,
-    which the picture shows; a checkbox brings those in and quotes the record
-    under each step. A move both bills record is told once.
-- **Votes.** The roll calls the record cites on any of the thread's numbers
-  (`votes.ts`), votes on the bill first and votes on amendments folded
-  under them, each linked to the legislature's roll call. MAPLE does not have
-  how each member voted, and the page says so.
-- **Testimony.** As on the hearing's page, for this thread alone.
-- **At the hearing.** The search of what was said, with the heard bills'
-  numbers offered as searches.
-- **Bills in this thread**, with what joins them, and the hearing's other
-  threads that moved.
-
-Three pieces come from the bill page's work on the `bill-page-v2-votes`
-branch, copied here at the same paths so the two meet cleanly:
-`components/bill/rollCalls.ts` with its test, and
-`components/bill/v2/actionText.ts`. When both branches merge, keep one copy.
-The wordings `journey.ts` reads for a final vote, a conference report, the
-Governor's return and a bill placed on file are the ones that branch's status
-reader settled against the session's records.
-
-Added after the first pass:
-
-- **Committee reports** (`reports.ts`) open the Votes section: each
-  committee's recommendation on the thread's bills and, where the record has
-  them, how each member voted, by name. The reader is the bill page's
-  `components/bill/committeeVotes.ts`, another copy from `bill-page-v2-votes`.
-  Names come from the committees' and members' own records; a code with no
-  name is shown as a code.
+  - The picture (`lineageChart.ts`, `LineagePicture.tsx`) has a row for each bill
+    number, a bar as long as its record runs, and a line wherever the record
+    moves the idea from one number to another, on the first day it does. The days
+    are not evenly spaced. A proposal waits for months and then changes number three
+    times in a week, so each day something moved is given room, and every marked
+    day carries its date. One with many such days is wider than a phone and
+    slides sideways.
+  - The list (`journey.ts`) is the record in date order. It opens without the
+    moves between numbers, which the picture shows; a checkbox brings those in and
+    quotes the record under each step.
+- **Votes** (`votes.ts`, `reports.ts`). Each committee's report, with how its
+  members voted where the record says, by name. Then the roll calls the record
+  cites, votes on the bill first and votes on amendments folded under them. MAPLE
+  does not have how each member voted on the floor, and the page says so.
+- **Testimony** on its own bills. What was said on the bills it came from stays on
+  their pages, and it links there.
+- **At the hearing.** Each hearing of its bills, and a search of what was said.
 - **What changed in the text** (`textChanges.ts`, `loadCompare.ts`,
-  `TextCompare.tsx`). For each two bill numbers the record ties, the page
-  counts the later text's sections that are word for word in the earlier,
-  changed, or new, and the earlier text's that were left out; a page under
-  the thread shows the later text with the words that differ marked.
-  Sections are matched by shared wording, one to one, because a new draft
-  renumbers them. A section that was split or heavily rewritten can show as
+  `TextCompare.tsx`), from each bill it came from and to each it went into:
+  the later text's sections that are word for word in the earlier, changed, or
+  new, and the earlier text's that were left out. A page under the proposal's
+  (`/compare?from=S867&to=S3116`) shows the later text with the words that differ
+  marked. Sections are matched by shared wording, one to one, because a new
+  draft renumbers them. One that was split or heavily rewritten can show as
   new. Past 700,000 characters the words are not marked.
-- **Lobbying** (`ThreadLobbying.tsx`): the disclosures that name each of the
-  thread's bill numbers, counted with their positions and linked to the
-  Lobbying Explorer. Read in the browser, behind the `lobbyingTable` flag.
-- **Follow this thread** (`FollowThread.tsx`). See "Following" below.
-- **A bill's page links to its thread** (`threadOfBill.ts`,
-  `PartOfThread.tsx`), where the issue pages flag is on. A later number is
-  followed back through the bills its record names to one that was heard.
+- **Lobbying** (`ThreadLobbying.tsx`): the disclosures that name its bills, linked
+  to the Lobbying Explorer. Behind the `lobbyingTable` flag.
+- **Why these bills are together**, for one with two bills or more, or one that was
+  told apart from another: the rule, the texts side by side, and who decided.
+- **Follow this** (`FollowThread.tsx`). See "Following" below.
 
-Still left out: a comparison that understands amendments as such rather than
-as two texts.
+**A bill's page** links to its proposal (`PartOfThread.tsx`), and says where the
+idea is now if that is another bill (`ProposalNow.tsx`).
+
+In the code a proposal was called a thread, and some names still say so. The words
+on the pages never do.
 
 ### Sub-issues
 
@@ -538,9 +531,8 @@ record. MAPLE's sorting adds the part, and the pages always say which is which.
   were heard only by another issue's committee.
 - **Committees that take every subject don't count**: Ways and Means, Rules,
   Steering and the like are no issue's in `ISSUE_COMMITTEES`.
-- **Its page has one address**, under the part (`placeOf` in `subIssues.ts`).
-  What followers of a part are told goes by that too. The search filter finds it
-  under each issue that lists it.
+- **Its page has one address**, with no issue or part in it. The search filter
+  finds it under each issue that lists it.
 - **`also` and `seeAlso`** (`functions/src/shared/issues.ts`). `also` is hearings
   no issue's committee held that are wholly on the issue: for Housing, the two on
   ballot questions. `seeAlso` is parts of other issues on a neighboring subject,
@@ -566,7 +558,7 @@ changes. The pages have:
   issue's parts. "Also in another issue" has what its committee heard that is
   mainly about something else. Each of those narrows the list below
   (`?mainly=housing&part=5240`).
-- **Two boxes on a proposal's page** (`ThreadRecord.tsx`): "From the Legislature"
+- **Two boxes on a proposal's page** (`ProposalRecord.tsx`): "From the Legislature"
   holds nothing AI wrote or picked. "Where to find it on MAPLE" gives each place,
   why, and whose word it is. A proposal's page has them where any issue it is in
   is switched on.
@@ -622,7 +614,7 @@ a law that many bills would change, such as the MBTA Communities law
 
 `/issues/194/housing/5474` was a hearing and is now "Rent, landlords and
 tenants". The same goes for every issue. Every older address still leads somewhere (`partMoved` in
-`catalog.ts`, `loadThreadAt` in `loadThread.ts`):
+`catalog.ts`, `redirects` in `next.config.js`):
 
 | Older address                         | Leads to                                       |
 | ------------------------------------- | ---------------------------------------------- |
@@ -630,8 +622,7 @@ tenants". The same goes for every issue. Every older address still leads somewhe
 | Any other hearing                     | MAPLE's page of the hearing, `/hearing/5131`   |
 | A part, under the wrong issue         | Its one page                                   |
 | An issue that was closed, or below it | The same place under the issue that took it in |
-| A proposal under any hearing or part  | Its one page, under the part it is in          |
-| A proposal that has left the issue    | Its one page, under the issue it is in now     |
+| A proposal under any hearing or part  | Its one page, `/issues/194/proposals/H1744`    |
 | A number that is nothing now          | The issue's page                               |
 
 What a hearing's page under an issue offered is in these places now:
@@ -700,10 +691,10 @@ and Emergency preparedness joined Public safety. To close another:
 
 ### Following
 
-People can follow a bill, a thread or a sub-issue. They cannot follow a whole
+People can follow a bill, a proposal or a sub-issue. They cannot follow a whole
 issue: that was decided on December 27, 2026.
 
-MAPLE sends updates by bill number, so following a thread or a sub-issue
+MAPLE sends updates by bill number, so following a proposal or a sub-issue
 (`FollowGroup.tsx`, `shared/FollowingQueries.tsx`) follows each of its numbers
 as a bill, and keeps a record of what was followed with the numbers it added.
 Unfollowing takes away only those. A number that a followed proposal and its
@@ -718,8 +709,8 @@ followed hearing both hold stays until neither is followed.
   MAPLE. They are not moved to a part, since a hearing's bills went to several.
 - The same job then does as much for the followers of a proposal and of a
   hearing (`updateProposalFollowers.ts`): where the record leads from a bill
-  they follow it by to a number they do not have, by the lineage threads use
-  (`functions/src/shared/lineage.ts`), it follows that number for them and
+  they follow it by to a number they do not have
+  (`functions/src/shared/proposals/moves.ts`), it follows that number for them and
   tells them, in their newsfeed and their email. It reads forward from the
   numbers a follower's own record has, so it adds the numbers the proposal
   moved to and not the other bills a new draft took in. A number MAPLE has no
@@ -741,19 +732,20 @@ followed hearing both hold stays until neither is followed.
   flags do not reach, so they have a switch of their own (below). A preview
   has the pages and the buttons only.
 
-#### The server-side switch
+#### The server-side switches
 
-Two things are behind one setting, `ISSUE_UPDATES`
-(`issueUpdatesEnabled` in `functions/src/environment.ts`):
+What runs on its own on the server has a setting there, since the website's feature
+flags don't reach it. Each is on only where the project's settings file says `on`.
+With any other value, or none, it reads and writes nothing.
 
-- the bills that moved, and news of followed sub-issues, proposals and
-  hearings, in the email digests;
-- the daily job that keeps the followers of sub-issues, proposals and hearings
-  up to date.
+| Setting         | What it runs                                                                  |
+| --------------- | ----------------------------------------------------------------------------- |
+| `ISSUE_UPDATES` | Emails and notices on what people follow (below)                              |
+| `BIGGER_BILLS`  | Notices on proposals inside bigger bills ([bigger-bills.md](bigger-bills.md)) |
+| `BILL_ISSUES`   | The issues in bill search ("The issue filter in bill search")                 |
+| `PROPOSALS`     | Which new bills are one proposal ("Proposals")                                |
 
-They are on only where the project's settings file says `ISSUE_UPDATES=on`.
-With any other value, or none, the digests report new testimony alone, exactly
-as they did before, and the job reads and writes nothing.
+The files are the same for all of them:
 
 | Where                 | File                                    | Value |
 | --------------------- | --------------------------------------- | ----- |
@@ -761,6 +753,22 @@ as they did before, and the job reads and writes nothing.
 | Development           | `functions/.env.digital-testimony-dev`  | `on`  |
 | Local emulators       | `functions/.env.demo-dtp`               | `on`  |
 | Anywhere not set here |                                         | off   |
+
+**To turn `PROPOSALS` on**, once a new session has bills: change `PROPOSALS=off` to
+`PROPOSALS=on` in the production file, and release. The next morning's job reads
+the session's bills and stores each one's proposal. Until then each new bill is a
+proposal by itself. Its first run reads the full text of every bill of the session;
+after that it reads only what changed.
+
+**Two things are behind `ISSUE_UPDATES`** (`issueUpdatesEnabled` in
+`functions/src/environment.ts`):
+
+- the bills that moved, and news of followed sub-issues, proposals and
+  hearings, in the email digests;
+- the daily job that keeps the followers of sub-issues, proposals and hearings
+  up to date.
+
+Off, the digests report new testimony alone, exactly as they did before.
 
 It is on in development so the emails and the job can be tried before launch.
 Development digests have "DEV:" in their subject and go to development
@@ -963,21 +971,8 @@ the development database on December 28, 2026:
 - An issue's page reads every bill it lists and the bills those lead to on each
   request. The catalog reads the history
   of every bill heard in the session on each request the CDN does not answer.
-  A job that stores each bill's thread would replace both.
-- Lineage is followed outward from the bills heard. A later number whose own
-  history names a heard bill, where that bill's history does not name it
-  back, is not reached, so it is not counted or listed. Finding those takes
-  reading every bill of the session, which the stored threads would do.
-- A thread belongs to one hearing. A proposal that drew on bills from several
-  hearings has a thread page under each, and the pages do not yet link to
-  each other.
-- A thread's page reads its hearing's whole agenda to find its thread, as the
-  hearing's page does. Stored threads would make that one read.
-- About 20 proposals join bills that are really about different things, because the
-  Legislature's record names them together. Each is sorted by its first bill.
+  A job that stores each bill's proposal and where it went would replace both.
 - A new session's bills are placed only by title until somebody sorts the rest.
-- The picture's direction for a tie two records make between them is a rule
-  of thumb (the later bill), not something the record says.
 
 ### Testimony synthesis on a thread
 

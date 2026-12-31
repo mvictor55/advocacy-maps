@@ -299,7 +299,7 @@ export type ListedBill = [
   latest: string,
   /** How many have put their name to someone's testimony, where any have. */
   cosigns?: number,
-  /** For one that was set aside, the number its proposal goes on under. */
+  /** For one that was set aside, the bill its proposal goes on as. */
   aliveAs?: string
 ]
 
@@ -578,9 +578,8 @@ export async function loadCommittee(
     // Unread, a bill is told of by its own status alone.
     readAliveAs(
       court,
-      [...before, ...out].map(({ id, content, history }) => ({
+      [...before, ...out].map(({ id, history }) => ({
         id,
-        title: content?.Title ?? "",
         actions: (history ?? []).map(h => h.Action)
       }))
     ).catch(() => new Map<string, string>())

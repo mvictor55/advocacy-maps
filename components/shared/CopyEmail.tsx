@@ -41,6 +41,14 @@ const Tip = styled.span`
      once, fading in and out over 0.15s. */
   transition: opacity 0.15s linear;
 
+  /* On a phone there is no room beside it. */
+  @media (max-width: 575px) {
+    top: calc(100% + 0.25rem);
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
   /* By the pointer, placed by its own left and top (placeAtPointer). */
   &[data-pointer] {
     transform: none;

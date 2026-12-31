@@ -1,4 +1,4 @@
-import type { ThreadBill } from "./threads"
+import type { ThreadBill } from "../../functions/src/shared"
 
 /**
  * The five laws of the 194th session that came out of a conference committee

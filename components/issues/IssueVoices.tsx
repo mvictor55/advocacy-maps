@@ -5,7 +5,7 @@ import { useFlags } from "../featureFlags"
 import { formatBillId } from "../formatting"
 import { useSendersPhrase } from "../testimony/SentBy"
 import type { IssueVoices as Voices } from "./catalog"
-import { proposalHref } from "./catalog"
+import { proposalHref } from "./address"
 import { foldMark } from "./foldMark"
 import { Entry, Filed } from "./HearingThreads"
 import {
@@ -16,7 +16,6 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
-import { ProposalRows } from "./ProposalList"
 import { shortTitle } from "./shortTitle"
 
 /** How many proposals show their latest testimony; the rest are a list. */
@@ -34,7 +33,21 @@ const Rest = styled.details`
     color: var(--maple-brand-primary);
     cursor: pointer;
   }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 0.5rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    border-top: 1px solid var(--maple-surface-border);
+  }
 `
+
+const nameOf = ({ id, title }: Voices["latest"][number]["proposal"]) =>
+  title ? shortTitle(title) : formatBillId(id)
 
 /**
  * What people have said on an issue: testimony is filed on a bill, and here
@@ -43,11 +56,9 @@ const Rest = styled.details`
  */
 export function IssueVoices({
   court,
-  issueKey,
   voices
 }: {
   court: number
-  issueKey: string
   voices: Voices
 }) {
   const { t } = useTranslation("issues")
@@ -82,12 +93,10 @@ export function IssueVoices({
       )}
       <Groups>
         {shown.map(({ proposal, entry, sent, more }) => (
-          <Group key={proposal.billId}>
+          <Group key={proposal.id}>
             <GroupTitle>
-              <DottedInternal href={proposalHref(court, issueKey, proposal)}>
-                {proposal.title
-                  ? shortTitle(proposal.title)
-                  : formatBillId(proposal.billId)}
+              <DottedInternal href={proposalHref(court, proposal.id)}>
+                {nameOf(proposal)}
               </DottedInternal>
             </GroupTitle>
             <Filed>
@@ -100,12 +109,19 @@ export function IssueVoices({
       {rest.length > 0 && (
         <Rest>
           <summary>{t("voices.rest", { count: rest.length })}</summary>
-          <ProposalRows
-            court={court}
-            proposals={rest.map(({ proposal }) => proposal)}
-            hrefOf={proposal => proposalHref(court, issueKey, proposal)}
-            label={t("voices.rest_label")}
-          />
+          <ul aria-label={t("voices.rest_label")}>
+            {rest.map(({ proposal, count }) => (
+              <li key={proposal.id}>
+                <DottedInternal href={proposalHref(court, proposal.id)}>
+                  {nameOf(proposal)}
+                </DottedInternal>
+                {` · ${proposal.numbers.map(formatBillId).join(", ")} · ${t(
+                  "testimony_count",
+                  { count }
+                )}`}
+              </li>
+            ))}
+          </ul>
         </Rest>
       )}
     </Section>

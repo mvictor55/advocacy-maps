@@ -16,14 +16,12 @@ import {
 import { Stage, STAGES } from "./stage"
 
 /**
- * Where a proposal stands now, in plain groups a reader can filter by.
+ * Where a bill stands now, in plain groups a reader can filter by.
  *
- * It is read from every bill number the proposal has
- * (functions/src/shared/stands.ts): the furthest step any number that is not
- * set aside reached, and whether all of them are. A proposal that a committee
+ * Each bill has its own (functions/src/shared/proposals/versions.ts), read from
+ * its record and those of the bills it replaced. A bill that a committee
  * reported and another committee later sent to study is set aside: it got a
- * report, but that is not where it stands. One whose House bill went to study
- * while its Senate bill goes on is not.
+ * report, but that is not where it stands.
  *
  * - law: it became law.
  * - passed: at least one chamber passed it.
@@ -33,9 +31,8 @@ import { Stage, STAGES } from "./stage"
  *   voters are still to decide or whose result MAPLE does not have. It is not
  *   waiting on a committee, and neither law nor set aside as far as the
  *   record says.
- * - aside: every number it has was sent to study, recommended against by a
- *   committee or placed on file. For a petition: voters rejected it, or it did not go on
- *   the ballot.
+ * - aside: it was sent to study, recommended against by a committee or placed
+ *   on file. For a petition: voters rejected it, or it did not go on the ballot.
  */
 export const STANDINGS = BILL_GROUPS
 export type Standing = (typeof STANDINGS)[number]
