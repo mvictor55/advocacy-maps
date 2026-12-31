@@ -659,8 +659,7 @@
     },
     "more_one": "Show {{count}} more",
     "more_other": "Show {{count}} more ({{left}} left)",
-    "unread": "MAPLE could not read these bills' histories just now. Please try again in a minute.",
-    "sorted_under": "Sorted under {{issue}}"
+    "unread": "MAPLE could not read these bills' histories just now. Please try again in a minute."
   },
   "made": {
     "summary": "How this page was made",
@@ -728,13 +727,11 @@
     },
     "hearings": "Hearings on these proposals",
     "menu": {
-      "toggle_one": "Parts of this issue ({{count}})",
-      "toggle_other": "Parts of this issue ({{count}})",
-      "title": "Parts of this issue",
+      "toggle_one": "Sub-issues ({{count}})",
+      "toggle_other": "Sub-issues ({{count}})",
+      "title": "Sub-issues",
       "follow": "Open one to see its proposals or to follow it.",
       "related": "See also",
-      "elsewhere_one": "{{count}} of these proposals is sorted elsewhere. This issue's committee heard it, so it is in the list too, marked.",
-      "elsewhere_other": "{{count}} of these proposals are sorted elsewhere. This issue's committee heard them, so they are in the list too, marked.",
       "to_proposals_one": "See the {{count}} proposal",
       "to_proposals_other": "See all {{count}} proposals"
     },
@@ -765,26 +762,23 @@
     "topic": "Their topic: “{{topic}}”.",
     "sent": "Sent to the {{committee}}, {{date}}. No hearing is on record.",
     "sent_undated": "Sent to the {{committee}}. No hearing is on record.",
-    "sorted": "Sorted by MAPLE: {{part}}",
     "also_in": "Also in",
     "from": {
-      "record": "From the official record",
-      "maple": "Sorted by MAPLE",
-      "chosen": "MAPLE's choice"
+      "committee": "From its committee",
+      "ai": "Picked by AI",
+      "ai_checked": "Picked by AI, checked by a person",
+      "chosen": "Chosen by a person at MAPLE"
     },
-    "here": "On this page too:",
-    "added": "Added by MAPLE",
-    "added_lead_one": "This is mainly about another issue, and no committee that works on {{issue}} heard it. MAPLE lists it here too, for what else it would do.",
-    "added_lead_other": "These are mainly about other issues, and no committee that works on {{issue}} heard them. MAPLE lists them here too, for what else they would do.",
+    "added": "Added by a person",
+    "added_lead_one": "This has no sub-issue of {{issue}}, and none of its committees has it. A person at MAPLE lists it here too, for what else it would do.",
+    "added_lead_other": "These have no sub-issue of {{issue}}, and none of its committees has them. A person at MAPLE lists them here too, for what else they would do.",
     "added_see_one": "See the proposal",
     "added_see_other": "See all {{count}} proposals",
-    "showing_chosen": "Added to this page by MAPLE.",
-    "mainly": "Mainly about {{issue}}",
-    "mainly_lead": "MAPLE sorts these by what they would do, whichever committee heard them.",
-    "elsewhere": "Also in another issue",
-    "elsewhere_lead": "The Legislature sent these to a committee that works on {{issue}}, so they stay on this page. MAPLE sorts them as mainly about something else.",
-    "showing": "Mainly about {{issue}}.",
-    "showing_part": "Mainly about {{issue}}: {{part}}.",
+    "showing_chosen": "Added to this page by a person at MAPLE.",
+    "elsewhere": "Sub-issues in other issues",
+    "elsewhere_lead": "The Legislature sent these to a committee that MAPLE matches to {{issue}}, so they are on this page. Their sub-issues are other issues'.",
+    "showing": "With sub-issues of {{issue}}.",
+    "showing_part": "{{issue}}: {{part}}.",
     "filter": {
       "label": "Heard by",
       "any": "Any committee",
@@ -804,21 +798,36 @@
     "places": {
       "title": "Where to find it on MAPLE",
       "part": "{{issue}}: {{part}}",
-      "unchecked": "AI drafted MAPLE's sorting, and no person has checked this one yet.",
-      "checked": "AI drafted MAPLE's sorting, and a person has checked this one.",
+      "how": "The Legislature sends a bill to a committee, and MAPLE matches committees to issues. AI drafted that list of matches, and no person has checked it.",
       "report": "Report a wrong place",
-      "none": "No issue yet: MAPLE has not sorted it, and no committee that works on one issue has it."
+      "none": "No issue yet: MAPLE has not picked its sub-issues, and no committee that works on one issue has it."
     },
     "why": {
-      "heard": "The {{committee}} heard it, {{date}}. A committee works on one subject, and that sets the issue.",
-      "sorted": "MAPLE put it here for what it would do.",
-      "sorted_covers": "MAPLE put it here for what it would do. This part covers: {{covers}}",
-      "other": "MAPLE put it here because it fits none of the issue's other parts.",
-      "many": "It covers many subjects, so MAPLE put it in no part.",
-      "unsorted": "MAPLE has not sorted it yet.",
-      "chosen": "MAPLE lists it here too, for what else it would do."
+      "committee": "MAPLE matches this issue to the {{committee}}, which the Legislature sent it to.",
+      "other": "It fits none of the issue's sub-issues.",
+      "many": "It covers many subjects, so it has no sub-issue.",
+      "unsorted": "MAPLE has not picked its sub-issues yet.",
+      "chosen": "It is listed here too, for what else it would do."
     },
-    "report_subject": "Wrong place on MAPLE: {{bill}}"
+    "report_subject": "Wrong place on MAPLE: {{bill}}",
+    "sub_issues_one": "Sub-issue, picked by AI:",
+    "sub_issues_other": "Sub-issues, picked by AI:",
+    "sub_issues_checked_one": "Sub-issue, picked by AI and checked by a person:",
+    "sub_issues_checked_other": "Sub-issues, picked by AI and checked by a person:",
+    "sub_issues_none": "MAPLE has not picked its sub-issues yet.",
+    "sub_issues_many": "It covers many subjects, so it has no sub-issue.",
+    "also_under_one": "It has another sub-issue too, picked by AI:",
+    "also_under_other": "It has other sub-issues too, picked by AI:",
+    "checked_one": "(checked by a person)",
+    "checked_here": "A person checked that it belongs here.",
+    "here": {
+      "committee": "On this page for its committee.",
+      "sub_issue": "On this page for its sub-issue.",
+      "committee_and_sub_issue": "On this page for its committee and its sub-issue.",
+      "chosen": "On this page because a person at MAPLE chose to list it here."
+    },
+    "sorted_lead": "AI picks a proposal's sub-issues by what it would change, whichever committee has it.",
+    "counted_twice": "A proposal with two of them is counted under each."
   },
   "bigger": {
     "title": "Also in a bigger bill",

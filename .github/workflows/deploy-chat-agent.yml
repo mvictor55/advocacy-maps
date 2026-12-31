@@ -8,6 +8,7 @@ on:
     paths:
       - chat-agent/**
       - mcp-server/queries.ts
+      - mcp-server/issueNames.ts
       - .github/workflows/deploy-chat-agent.yml
   workflow_dispatch:
 

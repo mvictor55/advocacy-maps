@@ -6,14 +6,15 @@ import { isIssue, MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
 import { groupWords } from "../bill/statusWords"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
-import { partSegment, proposalHref, readPart } from "./address"
-import { AlsoInLine, ChosenLine, RecordLine, SortedLine } from "./RecordLines"
+import { PartId, partSegment, proposalHref, readPart } from "./address"
+import { AlsoInLine, RecordLine, SubIssuesLine } from "./RecordLines"
 import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
 import { foldMark } from "./foldMark"
 import { standingOfBill } from "./fates"
 import {
   countStandings,
   hasStanding,
+  isUnder,
   matchedAs,
   matches,
   Proposal,
@@ -399,7 +400,6 @@ export function ProposalRow({
   over = false,
   found = "",
   issue,
-  sortedUnder,
   facts
 }: {
   court: number
@@ -410,10 +410,7 @@ export function ProposalRow({
   found?: string
   /** The name of its issue, in a list that is not all one issue's. */
   issue?: string
-  /** Where it is sorted, for one the list's own issue leaves to another. */
-  sortedUnder?: string
-  /** The record and MAPLE's sorting, in an issue whose pages show both: in
-   * place of the plain line on where it is sorted. */
+  /** The record, and its sub-issues, in an issue whose pages show both. */
   facts?: ReactNode
 }) {
   const { t } = useTranslation("issues")
@@ -447,12 +444,10 @@ export function ProposalRow({
             .filter(Boolean)
             .join(" · ")}
         </Meta>
-        {sortedUnder && (
-          <Meta>{t("list.sorted_under", { issue: sortedUnder })}</Meta>
-        )}
-        {!facts && proposal.under?.part === MANY_SUBJECTS && (
-          <Meta>{t("sub_issue.many.name")}</Meta>
-        )}
+        {!facts &&
+          proposal.under?.some(({ part }) => part === MANY_SUBJECTS) && (
+            <Meta>{t("sub_issue.many.name")}</Meta>
+          )}
         {as && (
           <Meta>
             {t("list.includes", {
@@ -463,12 +458,11 @@ export function ProposalRow({
         )}
         {facts}
         {proposal.also && (
-          <AlsoInLine court={court} also={proposal.also} by="record" />
+          <AlsoInLine court={court} also={proposal.also} by="committee" />
         )}
         {proposal.alsoChosen && (
           <AlsoInLine court={court} also={proposal.alsoChosen} by="chosen" />
         )}
-        {proposal.chosen && <ChosenLine />}
         <EarlierVersions court={court} proposal={proposal} />
       </div>
       <StandingMark
@@ -485,7 +479,6 @@ export function ProposalRows({
   court,
   proposals,
   issueOf,
-  sortedUnder,
   factsOf,
   found,
   label
@@ -494,10 +487,7 @@ export function ProposalRows({
   proposals: Proposal[]
   /** The name of each proposal's issue, where the list crosses issues. */
   issueOf?: (proposal: Proposal) => string
-  /** The name of the issue a proposal is sorted under, where that is not the
-   * list's own. */
-  sortedUnder?: (proposal: Proposal) => string | undefined
-  /** The record and MAPLE's sorting of each, where the page shows them. */
+  /** The record and the sub-issues of each, where the page shows them. */
   factsOf?: (proposal: Proposal) => ReactNode
   found?: string
   label: string
@@ -513,7 +503,6 @@ export function ProposalRows({
           over={over}
           found={found}
           issue={issueOf?.(proposal)}
-          sortedUnder={sortedUnder?.(proposal)}
           facts={factsOf?.(proposal)}
         />
       ))}
@@ -528,33 +517,44 @@ type Chosen = {
   place: Place | null
   /** Who heard it (heardByChoices), in an issue that shows the record. */
   heard: string
-  /** The issue it is mainly about, of those the list's own issue has from
-   * another, or MANY; and the part there. */
-  mainly: string
+  /** Another issue whose sub-issues it has, having none of the list's own, or
+   * MANY or CHOSEN; and the one of those sub-issues. */
+  sorted: string
   part: string
 }
 
 /** In the address, for bills that cover many subjects. */
 export const MANY = "many"
 
-/** In the address, for those on the page by MAPLE's choice alone. */
+/** In the address, for those on the page because a person at MAPLE chose. */
 export const CHOSEN = "maple"
 
-/** The issue's page narrowed to what is mainly about another. */
-export const mainlyQuery = (issue: string | null, part?: string) =>
-  `?mainly=${issue ?? MANY}${part ? `&part=${part}` : ""}`
+/** The issue's page narrowed to what its committee heard whose sub-issues are
+ * another's. */
+export const sortedQuery = (issue: string | null, part?: string) =>
+  `?sorted=${issue ?? MANY}${part ? `&part=${part}` : ""}`
 
 /** Whether a proposal is among those an address asks for that way. */
-const isMainly = ({ under, chosen }: Proposal, mainly: string, part: string) =>
-  !mainly ||
-  (mainly === CHOSEN && chosen === true) ||
-  (under !== undefined &&
-    !chosen &&
-    (mainly === MANY
-      ? under.part === MANY_SUBJECTS
-      : under.issue === mainly &&
-        under.part !== MANY_SUBJECTS &&
-        (!part || partSegment(under.part) === part)))
+const isAsked = (
+  proposal: Proposal,
+  issueKey: string,
+  sorted: string,
+  part: string
+) => {
+  if (!sorted) return true
+  if (sorted === CHOSEN || proposal.chosen)
+    return sorted === CHOSEN && proposal.chosen === true
+  const under = proposal.under ?? []
+  return sorted === MANY
+    ? under.some(place => place.part === MANY_SUBJECTS)
+    : !isUnder(proposal, issueKey) &&
+        under.some(
+          place =>
+            place.issue === sorted &&
+            place.part !== MANY_SUBJECTS &&
+            (!part || partSegment(place.part) === part)
+        )
+}
 
 const one = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? ""
@@ -575,15 +575,16 @@ export function ProposalList({
   issueKey,
   proposals,
   record = null,
-  inPart = false
+  inPart
 }: {
   court: number
   issueKey: string
   proposals: Proposal[]
   /** The hearings they were at, in an issue whose pages show the record. */
   record?: RecordHearings | null
-  /** Whether the list is one part's, which its rows then need not name. */
-  inPart?: boolean
+  /** The part whose page the list is on, which its rows then need not name;
+   * none on the issue's. */
+  inPart?: PartId
 }) {
   const { t } = useTranslation("issues")
   const partName = usePartName()
@@ -597,16 +598,16 @@ export function ProposalList({
       at: isStanding(at) ? at : null,
       place: place === "local" || place === "state" ? place : null,
       heard: record ? one(asked.heard) : "",
-      mainly: record || one(asked.mainly) === CHOSEN ? one(asked.mainly) : "",
+      sorted: record || one(asked.sorted) === CHOSEN ? one(asked.sorted) : "",
       part: record ? one(asked.part) : ""
     }
   })
   const [shown, setShown] = useState(STEP)
-  const { find, at, mainly, part } = chosen
+  const { find, at, sorted, part } = chosen
 
   const about = useMemo(
-    () => proposals.filter(p => isMainly(p, mainly, part)),
-    [proposals, mainly, part]
+    () => proposals.filter(p => isAsked(p, issueKey, sorted, part)),
+    [proposals, issueKey, sorted, part]
   )
   const localCount = about.filter(p => p.local).length
   const mixed = localCount > 0 && localCount < about.length
@@ -642,22 +643,22 @@ export function ProposalList({
 
   // The parts over the list lead to it by its address (IssueParts.tsx), with
   // the page already open.
-  const [askedMainly, askedPart] = [one(asked.mainly), one(asked.part)]
+  const [askedSorted, askedPart] = [one(asked.sorted), one(asked.part)]
   useEffect(() => {
-    if (!router.isReady || (!record && askedMainly !== CHOSEN)) return
-    if (askedMainly === mainly && askedPart === part) return
+    if (!router.isReady || (!record && askedSorted !== CHOSEN)) return
+    if (askedSorted === sorted && askedPart === part) return
     setChosen({
       find: "",
       at: null,
       place: null,
       heard: "",
-      mainly: askedMainly,
+      sorted: askedSorted,
       part: askedPart
     })
     setShown(STEP)
     // Only the address changes what is chosen here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [askedMainly, askedPart])
+  }, [askedSorted, askedPart])
 
   // The address follows a moment after, so typing is not held up by it.
   useEffect(() => {
@@ -667,7 +668,7 @@ export function ProposalList({
       at: _a,
       place: _p,
       heard: _h,
-      mainly: _m,
+      sorted: _s,
       part: _t,
       ...rest
     } = router.query
@@ -677,7 +678,7 @@ export function ProposalList({
       ...(chosen.at ? { at: chosen.at } : {}),
       ...(chosen.place === "local" ? { place: "local" } : {}),
       ...(chosen.heard ? { heard: chosen.heard } : {}),
-      ...(chosen.mainly ? { mainly: chosen.mainly } : {}),
+      ...(chosen.sorted ? { sorted: chosen.sorted } : {}),
       ...(chosen.part ? { part: chosen.part } : {})
     }
     // Alike in any order: writing the same address again would drop its "#".
@@ -705,8 +706,8 @@ export function ProposalList({
   const meaningOf = (standing: Standing) =>
     t(over ? `list.means_over.${standing}` : `list.means.${standing}`)
   const tools = proposals.length >= TOOLS_FROM
-  const aboutIssue = isIssue(mainly)
-    ? t(`catalog.issues.${mainly}`)
+  const aboutIssue = isIssue(sorted)
+    ? t(`catalog.issues.${sorted}`)
     : t("sub_issue.many.name")
   const aboutPart = readPart(part)
   // Early in a session nothing has moved, and a row of zeros says little.
@@ -814,22 +815,22 @@ export function ProposalList({
             </Standings>
           )}
           {spread && <Showing>{t("list.counts_bills")}</Showing>}
-          {(at || find || heard || mainly) && (
+          {(at || find || heard || sorted) && (
             <Showing role="status">
               <strong>{t("list.showing", { count: list.length })}</strong>{" "}
-              {mainly &&
-                (mainly !== MANY && part && aboutPart !== undefined
+              {sorted &&
+                (sorted !== MANY && part && aboutPart !== undefined
                   ? t("record.showing_part", {
                       issue: aboutIssue,
                       part: partName(
-                        mainly,
+                        sorted,
                         aboutPart,
                         aboutPart ? subIssueOf(aboutPart)?.name : null
                       )
                     })
-                  : mainly === MANY
+                  : sorted === MANY
                   ? `${aboutIssue}.`
-                  : mainly === CHOSEN
+                  : sorted === CHOSEN
                   ? t("record.showing_chosen")
                   : t("record.showing", { issue: aboutIssue }))}{" "}
               {at && meaningOf(at)}{" "}
@@ -840,7 +841,7 @@ export function ProposalList({
                     at: null,
                     find: "",
                     heard: "",
-                    mainly: "",
+                    sorted: "",
                     part: ""
                   })
                 }
@@ -860,19 +861,14 @@ export function ProposalList({
               ? proposal => (
                   <>
                     <RecordLine proposal={proposal} hearings={record} />
-                    <SortedLine
+                    <SubIssuesLine
                       court={court}
                       issueKey={issueKey}
                       proposal={proposal}
-                      named={!inPart}
+                      part={inPart}
                     />
                   </>
                 )
-              : undefined
-          }
-          sortedUnder={({ under }) =>
-            !record && under && under.issue !== issueKey
-              ? t(`catalog.issues.${under.issue}`)
               : undefined
           }
           found={find}

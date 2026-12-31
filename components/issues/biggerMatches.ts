@@ -98,10 +98,11 @@ export async function readNow(bill: BiggerBill): Promise<BiggerBillNow> {
   }
 }
 
-/** The bigger bills a proposal is in, by any of its bill numbers. */
+/** The bigger bills a proposal is in, by any of its bill numbers, each with its
+ * page under the first of the proposal's issues that has one. */
 export async function loadInBigger(
   court: number,
-  issue: string,
+  issues: readonly IssueKey[],
   ids: string[]
 ): Promise<InBigger[]> {
   if (!flags().biggerBills) return []
@@ -109,19 +110,20 @@ export async function loadInBigger(
     BIGGER_BILLS.filter(bill => bill.court === court).flatMap(bill =>
       shown(bill)
         .filter(match => ids.includes(match.proposal))
-        .map(async match => ({
-          bill: await readNow(bill),
-          match: withResult(match),
-          href: bill.issues[issue]
-            ? biggerBillHref(court, issue, bill.key)
-            : null,
-          whole: !!bill.issues[issue]?.whole
-        }))
+        .map(async match => {
+          const issue = issues.find(issue => bill.issues[issue])
+          return {
+            bill: await readNow(bill),
+            match: withResult(match),
+            href: issue ? biggerBillHref(court, issue, bill.key) : null,
+            whole: !!(issue && bill.issues[issue]?.whole)
+          }
+        })
     )
   )
 }
 
-/** The bigger bills a bill's proposal is in, and the issue it is under. */
+/** The bigger bills a bill's proposal is in, and an issue it is in. */
 export type BillInBigger = { issue: IssueKey; found: InBigger[] }
 
 /** The same for a bill's own page, which has them where its proposal has no
@@ -135,8 +137,10 @@ export async function loadBillInBigger(
     bill =>
       bill.court === court && shown(bill).some(match => match.proposal === id)
   )
-  const issue = listed ? (await readHomes(court)).get(id) : undefined
-  return issue ? { issue, found: await loadInBigger(court, issue, [id]) } : null
+  const issues = (listed && (await readHomes(court)).get(id)) || []
+  return issues.length > 0
+    ? { issue: issues[0], found: await loadInBigger(court, issues, [id]) }
+    : null
 }
 
 /** A proposal in a short list, with its sections in the bigger bill. */
@@ -188,7 +192,7 @@ const listed = (
 })
 
 /** The proposals of a page's own that are in one bigger bill. One the issue
- * only heard, and that is sorted under another, is on that one's. */
+ * only heard, whose sub-issues are another's, is on that one's. */
 export const matchesOn = (
   court: number,
   issue: IssueKey,
@@ -199,7 +203,7 @@ export const matchesOn = (
     const proposal = proposals?.find(
       p =>
         everyNumber(p).includes(match.proposal) &&
-        (!p.under || p.under.issue === issue)
+        (!p.under || p.under.some(place => place.issue === issue))
     )
     return proposal ? [listed(court, issue, bill, match, proposal)] : []
   })

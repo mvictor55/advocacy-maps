@@ -31,9 +31,9 @@ export type TourPart = {
 
 /**
  * The bills that belong to an issue and that a committee has on an agenda:
- * what the issue's own committees took up, but for any bill sorted under
- * another issue, and what other committees took up that was sorted under this
- * one. With them, the hearings that took them up.
+ * what the issue's own committees took up, but for any bill whose sub-issues are
+ * all another issue's, and what other committees took up that has a sub-issue of
+ * this one. With them, the hearings that took them up.
  */
 export async function listIssueBills(
   issue: IssueKey,
@@ -46,8 +46,8 @@ export async function listIssueBills(
     readHomes(court)
   ])
   const heard = new Set(billIdsOf(own))
-  const missing = [...homes].flatMap(([id, home]) =>
-    home === issue && !heard.has(id) ? [id] : []
+  const missing = [...homes].flatMap(([id, own]) =>
+    own.includes(issue) && !heard.has(id) ? [id] : []
   )
   const others =
     missing.length > 0 ? await listHearingsWith(court, missing) : []
@@ -55,13 +55,13 @@ export async function listIssueBills(
   const taken = [
     ...own.map(hearing => ({
       hearing,
-      ids: hearing.billIds.filter(id => (homes.get(id) ?? issue) === issue)
+      ids: hearing.billIds.filter(id => homes.get(id)?.includes(issue) ?? true)
     })),
     ...others
       .filter(hearing => !isOwn.has(hearing.id))
       .map(hearing => ({
         hearing,
-        ids: hearing.billIds.filter(id => homes.get(id) === issue)
+        ids: hearing.billIds.filter(id => homes.get(id)?.includes(issue))
       }))
   ].filter(({ ids }) => ids.length > 0)
   return {
@@ -86,11 +86,12 @@ export async function loadParts(
     coversOf()
   ])
   const numbersOf = new Map<number, string[]>()
-  for (const [id, place] of sorted.places)
-    if (place.issue === issue)
-      numbersOf.set(place.part, [...(numbersOf.get(place.part) ?? []), id])
+  for (const [id, places] of sorted.places)
+    for (const place of places)
+      if (place.issue === issue)
+        numbersOf.set(place.part, [...(numbersOf.get(place.part) ?? []), id])
   return subIssuesOf(issue).map(({ id, name, apart }) => {
-    const billIds = heard.filter(bill => placed.get(bill) === id)
+    const billIds = heard.filter(bill => placed.get(bill)?.includes(id))
     return {
       id,
       name,

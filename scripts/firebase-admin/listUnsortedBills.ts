@@ -78,11 +78,12 @@ export const script: Script = async ({ args, db }) => {
   const { many } = await sortedByNumber(court)
   const unsorted = bills.filter(({ id }) => {
     if (many.has(id)) return false
-    const [own] = places.get(id) ?? []
-    // A bill of another issue's that this one lists is sorted there.
-    if (own?.issue !== issue) return false
+    const all = places.get(id) ?? []
+    const [own] = all.filter(place => place.issue === issue)
+    if (!own) return false
     if (own.part !== null) placed.set(id, own.part)
-    return own.part === null
+    // A bill with a sub-issue of another issue has been sorted.
+    return all.every(({ part }) => part === null)
   })
 
   // Nothing came before the first session whose bills were sorted.

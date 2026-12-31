@@ -940,7 +940,13 @@ export function ProposalPage({
   )
   // Each term is explained once on the page.
   const seen = new Set<string>()
-  const [main] = parts
+  // Its sub-issues are all equal, so the trail goes no further than what they
+  // have in common; the page lists them.
+  const [first, ...others] = parts
+  const issue =
+    first && others.every(part => part.issue === first.issue)
+      ? first.issue
+      : null
   const sections: [string, number | null][] = [
     ...(summary ? [["summary", null] as [string, null]] : []),
     ...(came.length > 0 ? [["came", came.length] as [string, number]] : []),
@@ -964,15 +970,17 @@ export function ProposalPage({
     <PageColumn>
       <Trail
         court={court}
-        topic={main ? issueOf(main.issue).topic : null}
+        topic={issue && issueOf(issue).topic}
         issue={
-          main && { id: main.issue, name: t(`catalog.issues.${main.issue}`) }
+          issue ? { id: issue, name: t(`catalog.issues.${issue}`) } : undefined
         }
         part={
-          main && {
-            id: main.id,
-            name: partName(main.issue, main.id, main.name)
-          }
+          issue && others.length === 0
+            ? {
+                id: first.id,
+                name: partName(issue, first.id, first.name)
+              }
+            : undefined
         }
       />
       <Top as="header">
@@ -1073,7 +1081,7 @@ export function ProposalPage({
       )}
       <ProposalRecord
         court={court}
-        part={main ?? null}
+        parts={parts}
         billId={id}
         name={name}
         record={record}
@@ -1174,7 +1182,7 @@ export function ProposalPage({
               key={found.bill.key}
               id={i > 0 ? `bigger-${i + 1}` : undefined}
               found={found}
-              issueId={main?.issue ?? ""}
+              issueId={first?.issue ?? ""}
               carrier={bills[0].id}
             />
           ))}
@@ -1342,7 +1350,10 @@ export function ProposalPage({
             />
           )}
           {neighbors.map(({ part, proposals }) => (
-            <Section key={part.id} aria-labelledby={`others-${part.id}`}>
+            <Section
+              key={`${part.issue} ${part.id}`}
+              aria-labelledby={`others-${part.id}`}
+            >
               <SectionTitle id={`others-${part.id}`}>
                 {t("thread.others.in_part", {
                   part: partName(part.issue, part.id, part.name)

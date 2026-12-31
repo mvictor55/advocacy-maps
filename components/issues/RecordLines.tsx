@@ -1,11 +1,11 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { subIssueOf } from "../../functions/src/shared"
+import { MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
 import { DottedInternal } from "../conference/styles"
 import type { IssueKey } from "../getStarted/issues"
-import { issueHref, partHref } from "./address"
+import { issueHref, PartId, partHref } from "./address"
 import { FromTag } from "./FromTag"
-import type { Proposal } from "./proposals"
+import { isSorted, Proposal, SortedUnder } from "./proposals"
 import { recordDay, RecordHearing, RecordHearings } from "./record"
 import { usePartName } from "./usePartName"
 
@@ -82,29 +82,8 @@ export function RecordLine({
   )
 }
 
-const IssueLinks = ({
-  links
-}: {
-  links: { issue: IssueKey; href: string }[]
-}) => {
-  const { t } = useTranslation("issues")
-  return (
-    <>
-      {t("record.also_in")}{" "}
-      {links.map(({ issue, href }, i) => (
-        <span key={issue}>
-          {i > 0 && ", "}
-          <DottedInternal href={href}>
-            {t(`catalog.issues.${issue}`)}
-          </DottedInternal>
-        </span>
-      ))}
-    </>
-  )
-}
-
-/** The other issues a proposal is in, for its row in a list, and whether the
- * record puts it there or MAPLE chose to. */
+/** Another issue a proposal is in that none of its sub-issues is of, for its row
+ * in a list, and who put it there. */
 export function AlsoInLine({
   court,
   also,
@@ -112,71 +91,102 @@ export function AlsoInLine({
 }: {
   court: number
   also: IssueKey[]
-  by: "record" | "chosen"
+  by: "committee" | "chosen"
 }) {
+  const { t } = useTranslation("issues")
   return (
     <Sorting>
-      <IssueLinks
-        links={also.map(issue => ({ issue, href: issueHref(court, issue) }))}
-      />{" "}
+      {t("record.also_in")}{" "}
+      {also.map((issue, i) => (
+        <span key={issue}>
+          {i > 0 && ", "}
+          <DottedInternal href={issueHref(court, issue)}>
+            {t(`catalog.issues.${issue}`)}
+          </DottedInternal>
+        </span>
+      ))}{" "}
       <FromTag by={by} />
     </Sorting>
   )
 }
 
-/** That a proposal is in the list because MAPLE chose to have it there. */
-export function ChosenLine() {
-  const { t } = useTranslation("issues")
-  return (
-    <Sorting>
-      {t("record.here")} <FromTag by="chosen" />
-    </Sorting>
-  )
-}
-
-/** Where MAPLE sorted a proposal, for its row in an issue's list, said to be
- * MAPLE's, with a link where that is another issue. In a part's own list the
- * part is left out, being the page's name. */
-export function SortedLine({
+/**
+ * A proposal's sub-issues, for its row in a list, said to be AI's picks, and
+ * whether a person checked them; and, on an issue's page, whether it is there
+ * for its committee, for a sub-issue or for both. A sub-issue's own page leaves
+ * itself out.
+ */
+export function SubIssuesLine({
   court,
   issueKey,
   proposal,
-  named
+  part
 }: {
   court: number
   issueKey: string
   proposal: Proposal
-  /** Whether to name the part. */
-  named: boolean
+  /** The part whose page the list is on; none on the issue's. */
+  part?: PartId
 }) {
   const { t } = useTranslation("issues")
   const partName = usePartName()
-  const { under } = proposal
-  if (!under) return null
-  const name = partName(
-    under.issue,
-    under.part,
-    under.part ? subIssueOf(under.part)?.name : null
+  const all = proposal.under ?? []
+  const isOwn = (place: SortedUnder) =>
+    part !== undefined && place.issue === issueKey && place.part === part
+  const own = all.find(isOwn)
+  const places = all.filter(place => !isOwn(place))
+  const sorted = places.filter(
+    ({ part }) => part !== null && part !== MANY_SUBJECTS
   )
-  const other = under.issue !== issueKey
-  if (!named && !other) return null
+  const checked = sorted.length > 0 && sorted.every(place => place.checked)
+  const here =
+    part !== undefined || all.length === 0
+      ? null
+      : [
+          ...(proposal.byCommittee ? ["committee"] : []),
+          ...(isSorted(proposal, issueKey) ? ["sub_issue"] : []),
+          ...(proposal.chosen ? ["chosen"] : [])
+        ].join("_and_")
+  if (places.length === 0 && !here && !own?.checked) return null
   return (
     <Sorting>
-      {named &&
-        (under.part === null ? name : t("record.sorted", { part: name }))}
-      {other && (
+      {own?.checked && `${t("record.checked_here")} `}
+      {sorted.length > 0 ? (
         <>
-          {named && ". "}
-          <IssueLinks
-            links={[
-              {
-                issue: under.issue,
-                href: partHref(court, under.issue, under.part)
-              }
-            ]}
-          />
+          {t(
+            part !== undefined && own
+              ? "record.also_under"
+              : checked
+              ? "record.sub_issues_checked"
+              : "record.sub_issues",
+            { count: sorted.length }
+          )}{" "}
+          {sorted.map((place, i) => (
+            <span key={`${place.issue} ${place.part}`}>
+              {i > 0 && ", "}
+              <DottedInternal href={partHref(court, place.issue, place.part)}>
+                {partName(
+                  place.issue,
+                  place.part,
+                  place.part ? subIssueOf(place.part)?.name : null
+                )}
+              </DottedInternal>
+              {place.issue !== issueKey &&
+                ` (${t(`catalog.issues.${place.issue}`)})`}
+              {place.checked && !checked && ` ${t("record.checked_one")}`}
+            </span>
+          ))}
+          {"."}
         </>
+      ) : (
+        places.length > 0 &&
+        t(
+          places[0].part === null
+            ? "record.sub_issues_none"
+            : "record.sub_issues_many"
+        )
       )}
+      {here && ` ${t(`record.here.${here}`)}`}
     </Sorting>
   )
 }

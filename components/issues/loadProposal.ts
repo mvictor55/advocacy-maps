@@ -2,7 +2,6 @@ import {
   Apart,
   BillStatus,
   byNumber,
-  CHECKED_PLACES,
   chosenIn,
   correctionOf,
   coversOf,
@@ -40,7 +39,7 @@ import type { ProposalRecordRead } from "./ProposalRecord"
 import { billFate, proposalBills, toProposal, versionsOf } from "./proposals"
 import { recordHearing, sentTo } from "./record"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
-import { placeOfProposal } from "./subIssues"
+import { placesOfProposal } from "./subIssues"
 import { SynthesisRecord, synthesisFor } from "./synthesis"
 import { listTestimony, rollUp, TestimonyView } from "./testimony"
 import { compareTexts, TextComparison } from "./textChanges"
@@ -105,7 +104,8 @@ export type Correction = Pick<
   "bill" | "line" | "names" | "means" | "why"
 >
 
-/** A place among the issues that MAPLE sorted it into. */
+/** One of its sub-issues, or the part of its committee's issue for those that
+ * have none. */
 export type ProposalPart = {
   issue: IssueKey
   /** No name for the bills that fit no sub-issue and those not sorted yet,
@@ -113,6 +113,8 @@ export type ProposalPart = {
   id: PartId
   name: string | null
   covers: string | null
+  /** Whether a person checked it. */
+  checked: boolean
 }
 
 /** Two bills whose texts can be compared, and what differs (textChanges.ts):
@@ -293,20 +295,27 @@ const ownerOf = (
 export async function readParts(
   court: number,
   owner: IssueKey | null,
-  proposal: Parameters<typeof placeOfProposal>[2],
+  proposal: Parameters<typeof placesOfProposal>[2],
   titleOf: (id: string) => string
 ): Promise<ProposalPart[]> {
-  const { issue, part } = await placeOfProposal(court, owner, proposal, titleOf)
-  if (!issue) return []
-  const sorted = part ? subIssueOf(part) : undefined
-  return [
-    {
-      issue,
-      id: part,
-      name: sorted?.name ?? null,
-      covers: sorted ? (await coversOf())[sorted.id] ?? null : null
-    }
-  ]
+  const places = await placesOfProposal(court, owner, proposal, titleOf)
+  const covers = await coversOf()
+  return places
+    .flatMap(({ issue, part, checked = false }): ProposalPart[] => {
+      const sorted = part ? subIssueOf(part) : undefined
+      return issue
+        ? [
+            {
+              issue,
+              id: part,
+              name: sorted?.name ?? null,
+              covers: (sorted && covers[sorted.id]) ?? null,
+              checked
+            }
+          ]
+        : []
+    })
+    .sort((a, b) => Number(b.issue === owner) - Number(a.issue === owner))
 }
 
 const refOf = (
@@ -431,7 +440,11 @@ export async function loadProposal(
     conferenceOn(court, everything),
     namesFor(court, codesIn(recommended)),
     Promise.all(heardAt.map(eventsOf)),
-    loadInBigger(court, parts[0]?.issue ?? "", line),
+    loadInBigger(
+      court,
+      parts.map(({ issue }) => issue),
+      line
+    ),
     savedProposals(court),
     Promise.all(
       parts
@@ -547,12 +560,15 @@ export async function loadProposal(
         heardAt.length > 0
           ? null
           : sentTo(line.flatMap(id => bills.get(id) ?? [])),
+      committeeCode:
+        line
+          .map(id => bills.get(id)?.committee)
+          .find(code => issueOfCommittee(code)) ?? null,
       bills: ranked.map(({ id }) => ({
         id,
         sponsor: sponsorOf(docs.get(id))
       })),
-      chosen: chosenIn(court, line),
-      checked: line.some(id => CHECKED_PLACES.has(`${court}-${id}`))
+      chosen: chosenIn(court, line)
     },
     summary:
       ranked.map(({ id }) => summaryOf(id)).find(Boolean) ??

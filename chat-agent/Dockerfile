@@ -12,7 +12,7 @@ RUN ln -s chat-agent/node_modules /app/node_modules
 COPY chat-agent/tsconfig.json chat-agent/tsconfig.build.json ./
 COPY chat-agent/src ./src
 COPY chat-agent/scripts ./scripts
-COPY mcp-server/queries.ts /app/mcp-server/
+COPY mcp-server/queries.ts mcp-server/issueNames.ts /app/mcp-server/
 RUN yarn build
 
 # ── Runtime stage ─────────────────────────────────────────────────────────────

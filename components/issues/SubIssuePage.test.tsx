@@ -56,6 +56,7 @@ const page: SubIssuePageProps = {
     other: 0,
     unsorted: 4,
     chosen: 0,
+    own: 1,
     related: [{ id: 5458, issue: "taxes", name: "Property taxes" }]
   },
   hearings: [],

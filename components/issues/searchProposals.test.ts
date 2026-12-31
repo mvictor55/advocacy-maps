@@ -54,7 +54,7 @@ describe("proposalsFound", () => {
       [hearing(1, "J28", ["H1", "H2", "H400"])],
       bills
     )
-    expect(hit.issueKey).toBe("housing")
+    expect(hit.issueKeys).toEqual(["housing"])
     expect(hit.proposal).toMatchObject({ id: "H90", billId: "H90" })
   })
 
@@ -93,7 +93,11 @@ describe("proposalsFound", () => {
       ])
     )
     expect(
-      hits.map(hit => [hit.proposal.id, hit.proposal.hearingId, hit.issueKey])
+      hits.map(hit => [
+        hit.proposal.id,
+        hit.proposal.hearingId,
+        ...hit.issueKeys
+      ])
     ).toEqual([["H7", null, "housing"]])
   })
 
@@ -166,7 +170,7 @@ describe("searchProposals", () => {
     ])
     expect(found.q).toBe("Guns")
     expect(
-      found.hits.map(hit => [hit.proposal.id, hit.issueKey, hit.named])
+      found.hits.map(hit => [hit.proposal.id, ...hit.issueKeys, hit.named])
     ).toEqual([
       ["H2", "housing", true],
       ["H3", "housing", true]

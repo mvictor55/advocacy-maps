@@ -11,6 +11,7 @@ jest.mock("../firebase", () => {
   const ref = (path: string) => ({ path, id: path.split("/").pop() })
   const snap = (path: string) => ({
     id: path.split("/").pop(),
+    exists: mockStore.has(path),
     ref: ref(path),
     data: () => mockStore.get(path),
     get: (field: string) => pick(mockStore.get(path), field)
@@ -21,6 +22,7 @@ jest.mock("../firebase", () => {
         query(() =>
           paths().filter(path => {
             const own = pick(mockStore.get(path), field)
+            if (op === "in") return value.includes(own)
             return op === ">=" ? own >= value : own < value
           })
         ),

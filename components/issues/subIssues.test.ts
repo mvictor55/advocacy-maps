@@ -1,3 +1,5 @@
+import { readFileSync } from "fs"
+import { join } from "path"
 import {
   MANY_SUBJECTS,
   OTHER_PART,
@@ -5,10 +7,13 @@ import {
   subIssuesOf
 } from "../../functions/src/shared"
 import { readLists } from "../../functions/src/shared/sortedBills/lists"
+import { issueNamesFile } from "../../scripts/name-issues"
 import { getHearing, query } from "../getStarted/hearings"
 import { movedWithIssue } from "./address"
 import { loadIssueOutline, loadSubIssuePage, partMoved } from "./catalog"
 import { readInCommittee, readWithLater } from "./histories"
+import type { Proposal } from "./proposals"
+import { elsewhereIn, placesOfProposal, subIssueMenu } from "./subIssues"
 
 jest.mock("typesense", () => ({ SearchClient: jest.fn() }))
 jest.mock("../hearing/hearing", () => ({
@@ -125,7 +130,7 @@ describe("a new session's bill sent to a committee", () => {
     expect(page.proposals).toMatchObject([
       {
         billId: "H1",
-        under: { issue: "taxes", part: null },
+        under: [{ issue: "taxes", part: null }],
         heardBy: [],
         sentTo: { committee: "Revenue Committee", date: "2027-02-16T10:00:00" }
       }
@@ -163,9 +168,11 @@ describe("an issue's bills, sorted one by one", () => {
   let part: Map<string, string[]>
   beforeAll(async () => {
     part = new Map()
-    for (const [id, { issue, part: at }] of (await sortedByNumber(194)).places)
-      if (issue === "housing")
+    for (const [id, places] of (await sortedByNumber(194)).places) {
+      const [{ issue, part: at }, ...others] = places
+      if (issue === "housing" && others.length === 0)
         part.set(String(at), [...(part.get(String(at)) ?? []), id])
+    }
   })
   const [rent, vouchers] = subIssuesOf("housing")
   const OLDER = readLists(194).find(b => b.id === "S2701")!.place!.part
@@ -231,9 +238,9 @@ describe("an issue's bills, sorted one by one", () => {
     const page = (await loadIssueOutline(194, "housing"))!
     const underOf = (id: string) =>
       page.proposals!.find(p => p.id === id)?.under
-    expect(underOf("H3166")).toEqual({ issue: "housing", part: saleFees.id })
+    expect(underOf("H3166")).toEqual([{ issue: "housing", part: saleFees.id }])
     // Heard here, and sorted under another issue.
-    expect(underOf("S2701")).toEqual({ issue: "older-adults", part: OLDER })
+    expect(underOf("S2701")).toEqual([{ issue: "older-adults", part: OLDER }])
     expect(page.proposals).toHaveLength(8)
   })
 
@@ -242,9 +249,9 @@ describe("an issue's bills, sorted one by one", () => {
     expect(
       Object.fromEntries(page.proposals!.map(p => [p.id, p.under]))
     ).toEqual({
-      H9004: { issue: "taxes", part: null },
-      H3166: { issue: "housing", part: saleFees.id },
-      H56: { issue: "taxes", part: MANY_SUBJECTS }
+      H9004: [{ issue: "taxes", part: null }],
+      H3166: [{ issue: "housing", part: saleFees.id }],
+      H56: [{ issue: "taxes", part: MANY_SUBJECTS }]
     })
     expect(page.subIssues!.unsorted).toBe(1)
     // No part holds such bills; they have a page of their own.
@@ -258,6 +265,50 @@ describe("an issue's bills, sorted one by one", () => {
     expect(page.name).toBeNull()
     expect(page.proposals).toHaveLength(1)
     expect(page.hearings.map(h => h.id)).toEqual([5474])
+  })
+})
+
+describe("a proposal with several sub-issues", () => {
+  const { issue } = own
+  const proposal = (id: string, under: Proposal["under"]) =>
+    ({ id, numbers: [id], earlier: [], under } as unknown as Proposal)
+  const both = proposal("H1", [
+    { issue, part: own.id },
+    { issue, part: other.id }
+  ])
+  const away = proposal("H2", [
+    { issue: "housing", part: 5367 },
+    { issue: "energy", part: 5445 }
+  ])
+
+  it("is under each, and one of the issue's all the same", () => {
+    const menu = subIssueMenu("insurance", [both, away])
+    expect(menu.entries.filter(({ count }) => count > 0)).toHaveLength(2)
+    expect(menu.own).toBe(1)
+  })
+
+  it("is with each issue its sub-issues are of, where this has none", () => {
+    expect(elsewhereIn("insurance", [both, away])).toMatchObject([
+      { issue: "housing", count: 1 },
+      { issue: "energy", count: 1 }
+    ])
+    expect(elsewhereIn("energy", [away])).toEqual([])
+  })
+
+  it("has those of all its bills, and of what it replaced", async () => {
+    const places = await placesOfProposal(
+      194,
+      "insurance",
+      {
+        numbers: ["H99999", "H3166"],
+        earlier: [{ id: "S2701", title: "", numbers: ["S2701"], testimony: 0 }]
+      },
+      () => ""
+    )
+    expect(places.map(({ issue }) => issue)).toEqual([
+      "housing",
+      "older-adults"
+    ])
   })
 })
 
@@ -286,4 +337,11 @@ describe("one page for each part", () => {
     expect(await partMoved(195, "nonsense", 1)).toBeNull()
     expect(await partMoved(193, "taxes", 1)).toBeNull()
   })
+})
+
+it("has given the MCP server the names the site has", () => {
+  // `yarn index-sorted-bills` writes it again.
+  expect(
+    readFileSync(join(__dirname, "../../mcp-server/issueNames.ts"), "utf8")
+  ).toBe(issueNamesFile())
 })

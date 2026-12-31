@@ -1,4 +1,4 @@
-import { ISSUES } from "../getStarted/issues"
+import { ISSUES, IssueKey } from "../getStarted/issues"
 import { compareHref, proposalHref } from "./address"
 import { subIssuesOf } from "../../functions/src/shared"
 import {
@@ -128,11 +128,11 @@ describe("placeHearings with bills sorted by subject", () => {
     194,
     hearings,
     undefined,
-    new Map([
-      ["H1", "housing"],
-      ["H9", "housing"],
-      ["S5", "older-adults"],
-      ["H7", "housing"]
+    new Map<string, IssueKey[]>([
+      ["H1", ["housing"]],
+      ["H9", ["housing"]],
+      ["S5", ["older-adults"]],
+      ["H7", ["housing"]]
     ])
   )
 

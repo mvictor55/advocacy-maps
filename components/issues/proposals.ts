@@ -1,5 +1,6 @@
 import {
   byNumber,
+  MANY_SUBJECTS,
   readVersions,
   ThreadBill,
   Versions
@@ -34,12 +35,22 @@ export type ProposalBills = {
   testimony: number
 }
 
+/** A sub-issue a proposal has, or the part of an issue for those with none. */
+export type SortedUnder = {
+  issue: IssueKey
+  part: PartId
+  /** Whether a person checked it. */
+  checked?: true
+}
+
 export type Proposal = ProposalBills & {
   /** The earliest hearing it was at, under any version, of those the list
    * read; null where there is none. */
   hearingId: number | null
-  /** The issue and the part its page is under. */
-  under?: { issue: IssueKey; part: PartId }
+  /** Its sub-issues, all equal, with the issue of each; or, for one that has
+   * none, its committee's issue and what is said there instead
+   * (placesOfProposal in subIssues.ts). */
+  under?: SortedUnder[]
   /** The other issues whose committees heard it, whose pages the record puts
    * it on too (withPlaces, record.ts). */
   also?: IssueKey[]
@@ -48,6 +59,10 @@ export type Proposal = ProposalBills & {
   alsoChosen?: IssueKey[]
   /** Whether that choice is why the list's own issue has it. */
   chosen?: true
+  /** Whether the list's own issue has it for the committee that heard it or has
+   * it. It has it for a sub-issue as well where one of `under` is the
+   * issue's. */
+  byCommittee?: true
   /** The furthest along of its bills, whose title names it. */
   billId: string
   /** Where each of its bills stands: they are decided one by one. */
@@ -78,6 +93,27 @@ export type Proposal = ProposalBills & {
   /** Co-signs of the testimony on its bills, counted apart. */
   cosigns: number
 }
+
+/** Whether a proposal has a sub-issue of an issue, or that one alone. */
+export const isUnder = (
+  { under }: Pick<Proposal, "under">,
+  issue: string,
+  part?: PartId
+) =>
+  (under ?? []).some(
+    place =>
+      place.issue === issue &&
+      (part === undefined ? place.part !== MANY_SUBJECTS : place.part === part)
+  )
+
+/** Whether somebody sorted a proposal into an issue. */
+export const isSorted = ({ under }: Pick<Proposal, "under">, issue: string) =>
+  (under ?? []).some(
+    place =>
+      place.issue === issue &&
+      place.part !== null &&
+      place.part !== MANY_SUBJECTS
+  )
 
 /** Every bill of a proposal and of the versions before it. */
 export const everyNumber = ({

@@ -10,12 +10,12 @@ import {
 } from "components/issues/hearingNames"
 
 /**
- * A legislator's bills under MAPLE's issues, the way the issue pages place
- * bills: a bill someone sorted is under the issue it was sorted into, and any
- * other is under an issue when one of the issue's hearings heard it
- * (components/issues/catalog.ts). A bill no hearing has heard is under none,
- * and one nobody sorted that was heard under two issues is counted in
- * both.
+ * A legislator's bills under MAPLE's issues, by what they would change: a bill
+ * someone sorted is under the issue of each of its sub-issues, and any other is
+ * under an issue when one of the issue's hearings heard it
+ * (components/issues/catalog.ts). A bill no hearing has heard is under none.
+ * One under two issues is counted in both, and once in each, however many of
+ * its sub-issues it has.
  *
  * An issue that goes by sub-issues in the session names those its bills were
  * sorted into, and any other the hearings that heard them.
@@ -51,8 +51,8 @@ export type IssueBills = {
   bySubIssues: boolean
 }
 
-/** The part each bill is under, for each issue that goes by sub-issues. */
-export type Sorted = Map<IssueKey, Map<string, number>>
+/** The parts each bill is under, for each issue that goes by sub-issues. */
+export type Sorted = Map<IssueKey, Map<string, number[]>>
 
 export type BillsByIssue = {
   /** The issues with a bill of the legislator's, the one with the most
@@ -65,10 +65,10 @@ export type BillsByIssue = {
 export function groupBillsByIssue(
   billIds: string[],
   hearings: HeardAt[],
-  /** Which part each bill is under, for the issues that go by sub-issues in
+  /** Which parts each bill is under, for the issues that go by sub-issues in
    * the session (loadHearingsHeard.ts). */
   sorted: Sorted = new Map(),
-  /** The issue of each bill someone sorted. */
+  /** The issues of each bill someone sorted. */
   homes: Homes = new Map()
 ): BillsByIssue {
   const theirs = new Set(billIds)
@@ -83,9 +83,7 @@ export function groupBillsByIssue(
       const holds = issueHolds(issue, hearing)
       const here = new Set(
         hearing.billIds.filter(
-          id =>
-            theirs.has(id) &&
-            (homes.has(id) ? homes.get(id) === issue.key : holds)
+          id => theirs.has(id) && (homes.get(id)?.includes(issue.key) ?? holds)
         )
       )
       if (here.size === 0) continue
@@ -125,8 +123,8 @@ export function groupBillsByIssue(
             ...subIssuesOf(issue.key).map(({ id, name }) => ({ id, name })),
             { id: OTHER_PART, name: null }
           ].flatMap(({ id, name }) => {
-            const count = Array.from(heard).filter(
-              bill => parts.get(bill) === id
+            const count = Array.from(heard).filter(bill =>
+              parts.get(bill)?.includes(id)
             ).length
             return count > 0 ? [{ id, name, count }] : []
           }),

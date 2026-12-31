@@ -209,7 +209,9 @@ describe("withPlaces", () => {
     hearing(2, "J28", "Joint Committee on Housing", ["H1", "H3"]),
     hearing(3, "J19", "Joint Committee on the Judiciary", ["S2"])
   ]
-  const housing = { under: { issue: "housing", part: 5240 } } as const
+  const housing = {
+    under: [{ issue: "housing", part: 5240 }]
+  } satisfies Partial<Proposal>
 
   it("has the other issues whose committees heard any of its bills", () => {
     const [one, two, three] = withPlaces(
@@ -234,6 +236,15 @@ describe("withPlaces", () => {
     ).toEqual(["courts"])
   })
 
+  it("says whether the page's own issue has it for its committee", () => {
+    const at = (key: IssueKey, numbers: string[]) =>
+      withPlaces(194, key, [proposal(1, { ...housing, numbers })], hearings)[0]
+    expect(at("taxes", ["S2"])).toMatchObject({ byCommittee: true })
+    expect(at("housing", ["H3"])).toMatchObject({ byCommittee: true })
+    // Here for its sub-issue alone.
+    expect(at("housing", ["S2"])).not.toHaveProperty("byCommittee")
+  })
+
   it("goes by the committee it was sent to, before any has heard it", () => {
     const sent = new Map([["H9", { actions: ["Referred to the committee on Revenue"] }]]) // prettier-ignore
     const [nine] = withPlaces(194, "housing", [proposal(9, housing)], hearings, sent) // prettier-ignore
@@ -241,7 +252,9 @@ describe("withPlaces", () => {
   })
 
   describe("where MAPLE chose a second place", () => {
-    const courts = { under: { issue: "courts", part: 5229 } } as const
+    const courts = {
+      under: [{ issue: "courts", part: 5229 }]
+    } satisfies Partial<Proposal>
     const heard = [hearing(4, "J19", "Joint Committee on the Judiciary", ["H1892"])] // prettier-ignore
     const on = (key: IssueKey) =>
       withPlaces(

@@ -39,6 +39,7 @@ export const readBills = async (court: number): Promise<StoredBill[]> => {
       "history",
       "hearingIds",
       "currentCommittee.id",
+      "proposal",
       "issuePlaces"
     )
     .get()
@@ -50,6 +51,7 @@ export const readBills = async (court: number): Promise<StoredBill[]> => {
     ),
     hearingIds: doc.get("hearingIds") ?? [],
     currentCommittee: doc.get("currentCommittee") ?? undefined,
+    proposal: doc.get("proposal") ?? null,
     issuePlaces: doc.get("issuePlaces") ?? undefined
   }))
 }

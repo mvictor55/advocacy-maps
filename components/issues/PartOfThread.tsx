@@ -6,14 +6,20 @@ import { Bill, getBill } from "../db/bills"
 import { firestore } from "../firebase"
 import { Internal } from "../links"
 import { query } from "../getStarted/hearings"
-import { homeOfBill, placeOfAny, subIssueOf } from "../../functions/src/shared"
-import type { IssueKey } from "../getStarted/issues"
-import { hasProposal } from "./hasProposal"
-import { issueHref, PartId, partHref, proposalHref } from "./address"
 import {
+  goesBySubIssues,
+  Place,
+  placesInProposal,
+  subIssueOf
+} from "../../functions/src/shared"
+import { hasProposal } from "./hasProposal"
+import { issueHref, partHref, proposalHref } from "./address"
+import { readWithLater } from "./histories"
+import { versionsOf } from "./proposals"
+import {
+  committeeIssueOf,
   HeardAt,
   hostCommittee,
-  issueOfBill,
   ThreadPointer,
   threadOfBill
 } from "./threadOfBill"
@@ -101,53 +107,35 @@ export function useThreadRead(
   return state
 }
 
-/** The issue a bill with no thread was sorted into, as a new session's can be
- * before its hearing; undefined until it is known. */
-function useHome(bill: Bill, enabled: boolean) {
-  const [home, setHome] = useState<IssueKey | null>()
-  useEffect(() => {
-    if (!enabled) return
-    let current = true
-    setHome(undefined)
-    homeOfBill(bill.court, bill).then(found => current && setHome(found))
-    return () => {
-      current = false
-    }
-  }, [bill, enabled])
-  return home
+/** Every sub-issue of a bill's proposal, which has those of all its bills and of
+ * the versions before it; none for a bill of a session without them. */
+async function readPlaces({ court, id, content }: Bill): Promise<Place[]> {
+  if (!goesBySubIssues(court)) return []
+  const bills = await readWithLater(court, [id])
+  const versions = versionsOf(bills, [])
+  return placesInProposal(
+    court,
+    versions,
+    versions.leadOf(id),
+    of => bills.get(of)?.title ?? (of === id ? content?.Title ?? "" : "")
+  )
 }
 
-/** The part of its issue a bill is sorted into; undefined until it is known,
- * and for a bill in no part of the issue. */
-function usePart(
-  bill: Bill,
-  issue: IssueKey | null,
-  heard: string | undefined
-): PartId | undefined {
-  const [part, setPart] = useState<PartId>()
-  const { court, id } = bill
-  const title = bill.content?.Title ?? ""
+/** The same, read in the browser after the page has loaded; none until they are
+ * known, and where they can't be read. */
+function usePlaces(bill: Bill): Place[] {
+  const [places, setPlaces] = useState<Place[]>([])
   useEffect(() => {
     let current = true
-    setPart(undefined)
-    if (issue)
-      placeOfAny(court, [
-        { id, title },
-        // The bill its thread was found by, which a new draft has its place
-        // from.
-        ...(heard && heard !== id ? [{ id: heard, title: "" }] : [])
-      ])
-        // One that can't be told is a name that isn't shown.
-        .catch(() => null)
-        .then(
-          found =>
-            current && setPart(found?.issue === issue ? found.part : undefined)
-        )
+    setPlaces([])
+    readPlaces(bill)
+      .catch(() => [])
+      .then(found => current && setPlaces(found))
     return () => {
       current = false
     }
-  }, [court, id, title, issue, heard])
-  return part
+  }, [bill])
+  return places
 }
 
 /** Whether a bill has a proposal's page; false until it is known. An order, a
@@ -166,11 +154,12 @@ export function useHasProposal(bill: Bill, enabled = true) {
 }
 
 /**
- * On a bill's page: the way back up to its issue and the proposal it is of.
- * The bill a reader lands on is often one of several with the same text, or was
- * replaced since; the proposal's page has them all. A bill no committee has
- * heard shows the issue it was sorted into, or that of the committee that has
- * it. The part of the issue the bill is sorted into is named too.
+ * On a bill's page: its issues, and the proposal it is of. The bill a reader
+ * lands on is often one of several with the same text, or was replaced since;
+ * the proposal's page has them all.
+ *
+ * Its issues are its committee's, by the record, and those of its sub-issues,
+ * which AI picks, and the page says which is which.
  *
  * A page that shows where the bill was heard elsewhere too reads it once
  * (useThreadRead) and passes it in; otherwise it is read here. A bill with
@@ -187,32 +176,49 @@ export function PartOfThread({
   const { t } = useTranslation(["common", "issues"])
   const own = useThreadRead(bill, given === undefined)
   const thread = given === undefined ? own.thread : given
-  const home = useHome(bill, !thread)
-  const issue =
-    thread || home !== undefined
-      ? issueOfBill(bill, thread, home ?? null)
-      : null
-  const part = usePart(bill, issue, thread?.heard)
+  const places = usePlaces(bill)
   const partName = usePartName()
   const proposal = useHasProposal(bill)
-  if (!issue) return null
+  const byCommittee = committeeIssueOf(bill, thread)
+  const checked = places.length > 0 && places.every(place => place.checked)
+  if (!byCommittee && places.length === 0) return null
   return (
     <Card>
-      {t("bill.thread.issue")}{" "}
-      <Internal href={issueHref(bill.court, issue)}>
-        {t(`catalog.issues.${issue}`, { ns: "issues" })}
-      </Internal>
-      {part !== undefined && (
+      {byCommittee && (
         <>
-          {" › "}
-          <Internal href={partHref(bill.court, issue, part)}>
-            {partName(issue, part, part ? subIssueOf(part)?.name : null)}
+          {t("bill.thread.committee")}{" "}
+          <Internal href={issueHref(bill.court, byCommittee)}>
+            {t(`catalog.issues.${byCommittee}`, { ns: "issues" })}
           </Internal>
+          <br />
+        </>
+      )}
+      {places.length > 0 && (
+        <>
+          {t(
+            checked
+              ? "bill.thread.sub_issues_checked"
+              : "bill.thread.sub_issues",
+            { count: places.length }
+          )}{" "}
+          {places.map(({ issue, part, checked: one }, i) => (
+            <span key={`${issue} ${part}`}>
+              {i > 0 && ", "}
+              <Internal href={partHref(bill.court, issue, part)}>
+                {partName(issue, part, subIssueOf(part)?.name)}
+              </Internal>
+              {issue !== byCommittee &&
+                ` (${t(`catalog.issues.${issue}`, { ns: "issues" })})`}
+              {one &&
+                !checked &&
+                ` ${t("record.checked_one", { ns: "issues" })}`}
+            </span>
+          ))}
+          <br />
         </>
       )}
       {proposal && (
         <>
-          <br />
           {t("bill.thread.lead")}{" "}
           <Internal href={proposalHref(bill.court, bill.id)}>
             {t("bill.thread.link")}

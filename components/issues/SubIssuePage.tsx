@@ -183,7 +183,7 @@ export function SubIssuePage({
                 issueKey={issueKey}
                 proposals={proposals}
                 record={record}
-                inPart
+                inPart={part}
               />
             )
           )}

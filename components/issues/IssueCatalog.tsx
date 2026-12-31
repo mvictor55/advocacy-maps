@@ -45,7 +45,7 @@ import {
 import { IssueParts, PROPOSALS } from "./IssueParts"
 import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
-import type { Proposal } from "./proposals"
+import { isUnder, Proposal } from "./proposals"
 import type { RecordHearings } from "./record"
 import { RecordLine } from "./RecordLines"
 import { useLanding } from "./useLanding"
@@ -542,10 +542,13 @@ function SearchResults({
     )
   )
   const issueOf = new Map(
-    hits.map(hit => [hit.proposal, hit.issueKey] as const)
+    hits.map(hit => [hit.proposal, hit.issueKeys] as const)
   )
   const issueNameOf = (proposal: Proposal) =>
-    t(`catalog.issues.${issueOf.get(proposal)}`)
+    issueOf
+      .get(proposal)!
+      .map(issue => t(`catalog.issues.${issue}`))
+      .join(", ")
   // What only the summaries match is the answer where no title matches.
   const onlyMentions = byName.length === 0 && mentions.length > 0
   // The bills page keeps its search in its address in these names.
@@ -874,8 +877,8 @@ export function IssueOutline({
 }) {
   const { t } = useTranslation("issues")
   useLanding()
-  const unsorted = (proposals ?? []).filter(
-    ({ under }) => under?.issue === issue.key && under.part === null
+  const unsorted = (proposals ?? []).filter(proposal =>
+    isUnder(proposal, issue.key, null)
   )
   const body = (
     <Listed id={PROPOSALS}>

@@ -1,16 +1,19 @@
 import { DateTime } from "luxon"
 import {
+  addProposals,
   BillForThread,
   generalCourts,
   goesBySubIssues,
   HeardAt,
   HearingHost,
-  homeOfBill,
+  homesOfBill,
   hostCommittee,
-  IssueKey,
   issueOfBill,
   IssuePlace,
-  placeUnder,
+  placesInProposal,
+  placesOfAll,
+  readVersions,
+  ThreadBill,
   ThreadReaders,
   threadsOfBill,
   throughRecord
@@ -21,22 +24,23 @@ import {
  * (shared/issuePlaces.ts), worked out from the session's bills and MAPLE's
  * hearings, with no database in it (updateBillIssues.ts reads and writes).
  *
- * The rules are those of a bill's own page: the issue it was sorted into, or
- * that of a hearing that heard the bill, or that heard the bill its record
- * leads back to, and otherwise of the committee that has it
- * (shared/threadOfBill.ts). A part of an issue is
- * such a hearing or, where the issue goes by sub-issues in the session, one
- * of those, by the rule its followers' bills are placed by
- * (shared/subIssues.ts).
+ * The rules are those of a bill's own page: the issue of each of its
+ * sub-issues, and that of a hearing that heard the bill, or that heard the bill
+ * its record leads back to, and otherwise of the committee that has it
+ * (shared/threadOfBill.ts). A part of an issue is such a hearing or, where the
+ * issue goes by sub-issues in the session, one of those, by the rule its
+ * followers' bills are placed by (shared/proposalPlaces.ts).
  *
- * A bill's page names one issue. The bill also has a place under each other
- * hearing that heard it and each other issue that lists the hearing, since
- * those pages list the bill too. The page's own comes first.
+ * The bill also has a place under each other hearing that heard it and each
+ * other issue that lists the hearing, since those pages list the bill too.
  */
 
 export type SessionBill = BillForThread & {
   title: string
   currentCommittee?: { id?: string }
+  /** The bills with the same text, where the daily job stored them
+   * (functions/src/proposals). */
+  proposal?: readonly string[] | null
 }
 
 /** A hearing of any session, with the bills on its agenda. */
@@ -104,7 +108,7 @@ export async function placeSession(
     const issue = issueOfBill(
       bill,
       threads[0] ?? null,
-      await homeOfBill(court, bill)
+      await homesOfBill(court, bill)
     )
     places.set(
       bill.id,
@@ -114,38 +118,50 @@ export async function placeSession(
   return goesBySubIssues(court) ? underSubIssues(court, byId, places) : places
 }
 
-/** The same places with sub-issues for their parts. */
+/** The same places with sub-issues for their parts: each sub-issue of the
+ * bill's proposal, and then each other issue that has the bill. */
 async function underSubIssues(
   court: number,
   bills: Map<string, SessionBill>,
   places: Map<string, IssuePlace[]>
 ) {
-  const byIssue = new Map<IssueKey, SessionBill[]>()
-  for (const [id, own] of places)
-    for (const issue of new Set(own.map(place => place.issue)))
-      byIssue.set(issue, [...(byIssue.get(issue) ?? []), bills.get(id)!])
-  const placed = new Map<IssueKey, Map<string, number>>()
-  for (const [issue, own] of byIssue)
-    placed.set(issue, await placeUnder(court, issue, own))
+  const read = new Map(
+    [...bills].map(([id, bill]): [string, ThreadBill] => [
+      id,
+      {
+        id,
+        title: bill.title,
+        actions: (bill.history ?? []).map(line => line.Action),
+        proposal: bill.proposal ?? null
+      }
+    ])
+  )
+  await addProposals(court, read.values())
+  const versions = readVersions(read)
+  const titleOf = (id: string) => bills.get(id)?.title ?? ""
   const found = new Map<string, IssuePlace[]>()
   for (const [id, listed] of places) {
-    const own: IssuePlace[] = []
-    for (const place of listed) {
-      const parts = placed.get(place.issue)!
-      // Heard at two hearings of the issue, it is still in one part.
-      if (!own.some(other => other.issue === place.issue))
-        own.push({
-          issue: place.issue,
-          // A new draft can have a title of its own. It goes where the bill it
-          // came from does, as the issue's page keeps a proposal together.
-          part: await throughRecord(
+    const own = await placesInProposal(court, versions, id, titleOf)
+    // An amendment printed under a number of its own goes where the bill it
+    // names does.
+    const sorted =
+      own.length > 0
+        ? own
+        : (await throughRecord(
             bills.get(id)!,
             async ref => bills.get(ref),
-            async bill => parts.get(bill.id) ?? null
-          )
-        })
-    }
-    found.set(id, own)
+            async bill => {
+              const those = await placesOfAll(court, [bill])
+              return those.length > 0 ? those : null
+            }
+          )) ?? []
+    const issues = new Set(listed.map(({ issue }) => issue))
+    found.set(id, [
+      ...sorted.map(({ issue, part }) => ({ issue, part })),
+      ...[...issues]
+        .filter(issue => !sorted.some(place => place.issue === issue))
+        .map(issue => ({ issue, part: null }))
+    ])
   }
   return found
 }

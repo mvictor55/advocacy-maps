@@ -13,16 +13,21 @@ const Tag = styled.span`
   border: 1px solid var(--maple-surface-border);
   border-radius: var(--maple-radius-pill);
 
-  &[data-by="record"] {
+  &[data-by="committee"] {
     color: var(--maple-color-blue-subtle-text);
     background: var(--maple-color-blue-subtle-bg);
     border-color: var(--maple-color-blue-subtle-border);
   }
 `
 
-/** Whose word something is: the Legislature's record, MAPLE's sorting, or a
- * second place MAPLE chose. */
-export function FromTag({ by }: { by: "record" | "maple" | "chosen" }) {
+/** Who put a proposal where it is: the Legislature, by the committee it sent it
+ * to; AI, by the sub-issues it picked, and whether a person checked that; or a
+ * person at MAPLE. */
+export function FromTag({
+  by
+}: {
+  by: "committee" | "ai" | "ai_checked" | "chosen"
+}) {
   const { t } = useTranslation("issues")
   return <Tag data-by={by}>{t(`record.from.${by}`)}</Tag>
 }

@@ -1,6 +1,6 @@
 import { issueOfCommittee, issuesHolding, IssueKey } from "./issues"
 import { lineageRefs } from "./lineage"
-import { homeOf } from "./subIssues"
+import { homesOf } from "./subIssues"
 
 /**
  * The issue a bill is in, by the hearing it was at, for the bill's own page.
@@ -10,10 +10,10 @@ import { homeOf } from "./subIssues"
  * came from ("New draft of S867"), so the bills it names are read, and the
  * bills those name, until one was heard.
  *
- * A bill someone sorted belongs to the issue it was sorted into, whichever
- * committee heard it (homeOf in subIssues.ts). For any other the hearing
- * says: it sits under an issue by its committee, or because the issue lists
- * it (issueHolds).
+ * A bill someone sorted belongs to the issue of each of its sub-issues,
+ * whichever committee heard it (homesOf in subIssues.ts), and to the issue the
+ * hearing is under, by its committee or because the issue lists it
+ * (issueHolds).
  *
  * Its proposal's page is no part of this: that goes by the bill alone
  * (proposalPath in followedGroups.ts).
@@ -39,6 +39,9 @@ export type ThreadPointer = {
   /** Whether the issue has the bill and not the hearing: it was sorted there
    * by its subject, and another committee heard it. */
   sorted?: true
+  /** The issue of the committee that heard it, by the record; null where that
+   * committee works on no one issue. */
+  record: IssueKey | null
 }
 
 export type ThreadReaders = {
@@ -93,7 +96,7 @@ const eventIdOf = (hearingId: string) => {
   return found ? Number(found[1]) : null
 }
 
-/** A bill's thread under a hearing: in the issue it was sorted into, if it
+/** A bill's threads under a hearing: in the issues it was sorted into, if it
  * was, and then in each issue that holds the hearing, which lists the bill
  * too. None where there is neither. A hearing one committee held can be
  * listed by another issue too (issuesHolding). */
@@ -101,30 +104,28 @@ const under = (
   court: number,
   billId: string,
   { eventId, committeeCode }: HeardAt,
-  home: IssueKey | null
+  homes: readonly IssueKey[]
 ): ThreadPointer[] => {
-  const at = (issueKey: IssueKey): ThreadPointer => ({
-    issueKey,
-    eventId,
-    heard: billId
-  })
+  const record = issueOfCommittee(committeeCode)
   const holding = issuesHolding({ id: eventId, committeeCode }).map(
     issue => issue.key
   )
-  if (home === null) return holding.map(at)
-  return [
-    holding.includes(home) ? at(home) : { ...at(home), sorted: true },
-    ...holding.filter(key => key !== home).map(at)
-  ]
+  return Array.from(new Set([...homes, ...holding])).map(issueKey => ({
+    issueKey,
+    eventId,
+    heard: billId,
+    ...(!holding.includes(issueKey) && { sorted: true as const }),
+    record
+  }))
 }
 
-/** The issue a bill was sorted into (homeOf). Null where the lists of sorted
+/** The issues of a bill's sub-issues (homesOf). None where the lists of sorted
  * bills can't be fetched: the bill is then where its hearing is. */
-export const homeOfBill = (
+export const homesOfBill = (
   court: number,
   { id, title, content }: Pick<BillForThread, "id" | "title" | "content">
-): Promise<IssueKey | null> =>
-  homeOf(court, { id, title: title ?? content?.Title ?? "" }).catch(() => null)
+): Promise<IssueKey[]> =>
+  homesOf(court, { id, title: title ?? content?.Title ?? "" }).catch(() => [])
 
 /**
  * The threads of a bill that was itself heard, by the hearings on its
@@ -145,7 +146,7 @@ async function placed(
 ): Promise<ThreadPointer[]> {
   const named = bill.hearingIds ?? []
   const threads: ThreadPointer[] = []
-  const home = await homeOfBill(court, bill)
+  const homes = await homesOfBill(court, bill)
   let own = false
   for (const hearingId of named) {
     const eventId = eventIdOf(hearingId)
@@ -153,12 +154,12 @@ async function placed(
     const committeeCode = await readers.committeeOf(eventId)
     if (committeeCode === undefined) continue
     own = true
-    threads.push(...under(court, bill.id, { eventId, committeeCode }, home))
+    threads.push(...under(court, bill.id, { eventId, committeeCode }, homes))
     if (threads.length > 0 && !every) return threads
   }
   if (named.length === 0 || own || !readers.heardAt) return threads
   for (const hearing of await readers.heardAt(bill.id)) {
-    threads.push(...under(court, bill.id, hearing, home))
+    threads.push(...under(court, bill.id, hearing, homes))
     if (threads.length > 0 && !every) return threads
   }
   return threads
@@ -221,12 +222,22 @@ export const threadsOfBill = (
   readers: ThreadReaders
 ): Promise<ThreadPointer[]> => follow(court, bill, readers, true)
 
-/** The issue a bill's page names: its thread's, or else the one it was sorted
- * into (`home`), or that of the committee that has the bill now; null where
- * it has none of them. */
+/** The issue a bill is in by its committee: the one that heard it or, before any
+ * did, the one that has it now. Null where that works on no one issue. */
+export const committeeIssueOf = (
+  bill: { currentCommittee?: { id?: string } },
+  thread: Pick<ThreadPointer, "issueKey" | "record" | "sorted"> | null
+): IssueKey | null =>
+  thread
+    ? thread.record ?? (thread.sorted ? null : thread.issueKey)
+    : issueOfCommittee(bill.currentCommittee?.id)
+
+/** The issue a bill's page names first: its thread's, or else the first it was
+ * sorted into (`homes`), or that of the committee that has the bill now; null
+ * where it has none of them. */
 export const issueOfBill = (
   bill: { currentCommittee?: { id?: string } },
   thread: Pick<ThreadPointer, "issueKey"> | null,
-  home: IssueKey | null = null
+  homes: readonly IssueKey[] = []
 ): IssueKey | null =>
-  thread?.issueKey ?? home ?? issueOfCommittee(bill.currentCommittee?.id)
+  thread?.issueKey ?? homes[0] ?? issueOfCommittee(bill.currentCommittee?.id)

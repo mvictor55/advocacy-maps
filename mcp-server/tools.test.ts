@@ -56,6 +56,27 @@ describe("shapeBill", () => {
     expect(result.testimonyCount).toBe(13)
   })
 
+  it("has every issue and sub-issue a bill is under", () => {
+    const issuePlaces = [
+      { issue: "housing", part: 5240 },
+      { issue: "families", part: 5377 },
+      { issue: "public-safety", part: null }
+    ]
+    const issues = (data: object) =>
+      (shapeBill(makeDoc("H2569", data), false) as any).issues
+    expect(issues({ ...billData, issuePlaces })).toEqual([
+      { issue: "Housing", subIssue: "Affordable housing" },
+      {
+        issue: "Children, families and disability services",
+        subIssue: "Disability rights and accessibility"
+      },
+      { issue: "Public safety", subIssue: null }
+    ])
+    expect(issues({ ...billData, issuePlaces: [] })).toEqual([])
+    // Not worked out yet, which is not the same as none.
+    expect(issues(billData)).toBeNull()
+  })
+
   it("strips DocumentText when includeFullText is false", () => {
     const doc = makeDoc("H.1234", billData)
     const result = shapeBill(doc, false) as any

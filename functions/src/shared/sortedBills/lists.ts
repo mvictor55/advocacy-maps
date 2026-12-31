@@ -1,6 +1,13 @@
 import { readdirSync, readFileSync } from "fs"
 import { join } from "path"
-import { MANY, OTHER_PART, SortedPlace, titleMark } from "."
+import {
+  CHECKED,
+  MANY,
+  mergePlaces,
+  OTHER_PART,
+  SortedPlace,
+  titleMark
+} from "."
 
 /**
  * Reads the lists of sorted bills, and makes from them the two files the site
@@ -8,11 +15,18 @@ import { MANY, OTHER_PART, SortedPlace, titleMark } from "."
  * server loads the lists themselves.
  */
 
-/** A bill on a list; the place is null for one that covers many subjects. */
+/** A line of a list. A bill has one for each of its places; the place is null
+ * for one that covers many subjects. */
 export type ListedBill = {
   id: string
   title: string
-  place: SortedPlace | null
+  place: ListedPlace | null
+}
+
+export type ListedPlace = SortedPlace & {
+  /** Whether AI picked it and was unsure. For the people who check, and in
+   * nothing the site reads. */
+  unsure?: true
 }
 
 const linesOf = (text: string) =>
@@ -21,14 +35,14 @@ const linesOf = (text: string) =>
     .map(line => line.trim())
     .filter(line => line && !line.startsWith("#"))
 
-const LINE = /^([HS]D?\d+)\s+(\d+|other)\s+(\S.*)$/
-const MANY_LINE = /^([HS]D?\d+)()\s+(\S.*)$/
+const LINE = /^([HS]D?\d+)\s+(\d+|other)(\??)(\*?)\s+(\S.*)$/
+const MANY_LINE = /^([HS]D?\d+)()()()\s+(\S.*)$/
 
 /** Reads a list. A line it can't read is an error, so that a slip of the hand
  * is found by the tests and not by a reader. */
 export const readList = (issue: string, text: string): ListedBill[] =>
   linesOf(text).map(line => {
-    const [, id, part, title] =
+    const [, id, part, unsure, checked, title] =
       (issue === MANY ? MANY_LINE : LINE).exec(line) ?? []
     if (!id) throw Error(`Can't read this line of sorted bills: ${line}`)
     return {
@@ -37,20 +51,24 @@ export const readList = (issue: string, text: string): ListedBill[] =>
       place:
         issue === MANY
           ? null
-          : { issue, part: part === "other" ? OTHER_PART : Number(part) }
+          : {
+              issue,
+              part: part === "other" ? OTHER_PART : Number(part),
+              ...(unsure && { unsure: true as const }),
+              ...(checked && { checked: true as const })
+            }
     }
   })
 
 const folder = (court: number) => join(__dirname, String(court))
 
-/** What was one proposal when the session's bills were sorted, by its
- * numbers. */
-export const readProposals = (court: number): string[][] =>
-  linesOf(readFileSync(join(folder(court), "proposals.txt"), "utf8")).map(
+/** Every bill there was to sort when the session's were. */
+export const readToSort = (court: number): string[] =>
+  linesOf(readFileSync(join(folder(court), "proposals.txt"), "utf8")).flatMap(
     line => line.split(/\s+/)
   )
 
-/** Every bill on a session's lists. */
+/** Every line of a session's lists. */
 export const readLists = (court: number): ListedBill[] =>
   readdirSync(folder(court))
     .filter(name => name.endsWith(".txt") && name !== "proposals.txt")
@@ -68,27 +86,61 @@ export const listedCourts = () =>
     .filter(name => /^\d+$/.test(name))
     .map(Number)
 
-const keyOf = (place: SortedPlace | null) =>
-  place ? `${place.issue} ${place.part}` : MANY
+const keyOf = ({ issue, part }: SortedPlace) => `${issue} ${part}`
 
 const write = (under: Map<string, string[]>) =>
   [...under].map(([key, items]) => `${key} ${items.join(" ")}`).join("\n")
 
+const push = (under: Map<string, string[]>, key: string, item: string) => {
+  const own = under.get(key)
+  if (own) own.push(item)
+  else under.set(key, [item])
+}
+
+/** Every place of each bill on the lists. Bills with the same text are one
+ * proposal, and have the places of all of them. */
+export function placesOnLists(
+  bills: ListedBill[],
+  proposalOf: (id: string) => readonly string[]
+): Map<string, SortedPlace[]> {
+  const listed = new Map<string, SortedPlace[]>()
+  for (const { id, place } of bills)
+    listed.set(id, [...(listed.get(id) ?? []), ...(place ? [place] : [])])
+  const all = new Set([...listed.keys()].flatMap(id => [id, ...proposalOf(id)]))
+  return new Map(
+    [...all].map(id => [
+      id,
+      mergePlaces([id, ...proposalOf(id)].map(other => listed.get(other) ?? []))
+    ])
+  )
+}
+
 /** The text of numbers.ts and of titles.ts. */
-export function indexOf(bills: ListedBill[]) {
+export function indexOf(
+  bills: ListedBill[],
+  /** Every bill with the same text as one, itself among them. */
+  proposalOf: (id: string) => readonly string[] = id => [id]
+) {
+  const places = placesOnLists(bills, proposalOf)
   const numbers = new Map<string, string[]>()
+  const many = new Set(bills.flatMap(({ id, place }) => (place ? [] : [id])))
   const byMark = new Map<string, Set<string>>()
-  for (const { id, title, place } of bills) {
-    const key = keyOf(place)
-    numbers.set(key, [...(numbers.get(key) ?? []), id])
-    const mark = titleMark(title)
-    if (mark) byMark.set(mark, (byMark.get(mark) ?? new Set()).add(key))
+  const titleOf = new Map(bills.map(({ id, title }) => [id, title]))
+  for (const [id, sorted] of places) {
+    // A bill that covers many subjects has no sub-issue.
+    const own = many.has(id) ? [] : sorted
+    if (many.has(id)) push(numbers, MANY, id)
+    for (const place of own)
+      push(numbers, `${keyOf(place)}${place.checked ? CHECKED : ""}`, id)
+    const mark = titleMark(titleOf.get(id) ?? "")
+    const all = own.map(keyOf).sort().join("|")
+    if (mark) byMark.set(mark, (byMark.get(mark) ?? new Set()).add(all))
   }
   const titles = new Map<string, string[]>()
   // A budget's title is no guide to where a bill belongs.
-  for (const [mark, [key, ...others]] of byMark)
-    if (others.length === 0 && key !== MANY)
-      titles.set(key, [...(titles.get(key) ?? []), mark])
+  for (const [mark, [all, ...others]] of byMark)
+    if (others.length === 0 && all)
+      for (const key of all.split("|")) push(titles, key, mark)
   return { numbers: file(write(numbers)), titles: file(write(titles)) }
 }
 

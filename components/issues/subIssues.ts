@@ -3,14 +3,14 @@ import {
   MANY_SUBJECTS,
   OTHER_PART,
   opensTo,
-  placeOfAny,
+  placesOfAll,
   showsRecord,
   subIssueOf,
   subIssuesOf
 } from "../../functions/src/shared"
 import { IssueKey, issueOf } from "../getStarted/issues"
 import type { PartId } from "./address"
-import { everyNumber, Proposal } from "./proposals"
+import { everyNumber, isUnder, Proposal, SortedUnder } from "./proposals"
 
 /**
  * The sub-issues of an issue that goes by them in a session
@@ -38,15 +38,20 @@ export type SubIssueMenuRead = {
    * functions/src/shared/issues.ts), with no count: this page does not read
    * their bills. */
   related: { id: number; issue: IssueKey; name: string }[]
-  /** The proposals its committees heard that are mainly about something else,
-   * by what that is; only in an issue whose pages show the record. */
+  /** The proposals its committees heard that have no sub-issue here, by the
+   * issues whose sub-issues they have; only in an issue whose pages show the
+   * record. */
   elsewhere?: ElsewhereEntry[]
-  /** How many are here by MAPLE's choice (Proposal's `chosen`), which are in
-   * none of the counts above. */
+  /** How many are here because a person at MAPLE chose (Proposal's `chosen`),
+   * which are in none of the counts above. */
   chosen: number
+  /** How many are in any of its parts, each counted once: one can have two of
+   * its sub-issues. */
+  own: number
 }
 
-/** Proposals in an issue's list that are mainly about another. */
+/** Proposals in an issue's list whose sub-issues are another's. One with
+ * sub-issues of two others is in the entry of each. */
 export type ElsewhereEntry = {
   /** The other issue; null for bills that cover many subjects, which are in
    * no issue's part. */
@@ -56,34 +61,28 @@ export type ElsewhereEntry = {
   parts: { part: PartId; name?: string; count: number }[]
 }
 
-/** Where a proposal is sorted: under the issue and the part any of its bills
- * was or, where none was, one of the versions before it, since a new draft is
- * about what it replaced. One nobody has sorted is under the issue of its
- * committee (`owner`), if that is any one's. */
-export const placeOfProposal = async <Owner extends IssueKey | null>(
+/** Every sub-issue of a proposal: those of its bills and of the versions before
+ * it, which it carries on. One with none is under the issue of its committee
+ * (`owner`), if that is any one's: as a bill that covers many subjects, or as
+ * one nobody has sorted. */
+export const placesOfProposal = async <Owner extends IssueKey | null>(
   court: number,
   owner: Owner,
   proposal: Pick<Proposal, "numbers" | "earlier">,
   titleOf: (id: string) => string
-): Promise<{ issue: IssueKey | Owner; part: PartId }> => {
-  const numbers = everyNumber(proposal)
-  const place = await placeOfAny(
-    court,
-    numbers.map(id => ({ id, title: titleOf(id) }))
-  )
-  if (place) return place
-  for (const id of numbers)
+): Promise<(Omit<SortedUnder, "issue"> & { issue: IssueKey | Owner })[]> => {
+  for (const id of proposal.numbers)
     if (await coversMany(court, id))
-      return { issue: owner, part: MANY_SUBJECTS }
-  return { issue: owner, part: null }
+      return [{ issue: owner, part: MANY_SUBJECTS }]
+  const places = await placesOfAll(
+    court,
+    everyNumber(proposal).map(id => ({ id, title: titleOf(id) }))
+  )
+  return places.length > 0 ? places : [{ issue: owner, part: null }]
 }
 
-/**
- * An issue's proposals, each with the part it is under (`under`).
- *
- * An issue also lists what its committees heard that is sorted under another
- * issue, each with where its page is.
- */
+/** An issue's proposals, each with its sub-issues (`under`), whichever issue
+ * those are of. */
 export const sortProposals = (
   court: number,
   key: IssueKey,
@@ -93,12 +92,13 @@ export const sortProposals = (
   Promise.all(
     proposals.map(async proposal => ({
       ...proposal,
-      under: await placeOfProposal(court, key, proposal, titleOf)
+      under: await placesOfProposal(court, key, proposal, titleOf)
     }))
   )
 
-/** What an issue lists that is mainly about something else, the most first.
- * Bills that cover many subjects are last, being about no one thing. */
+/** What an issue lists that has no sub-issue of its own, by the issues whose
+ * sub-issues it has, the most first. Bills that cover many subjects are last,
+ * having none. */
 export function elsewhereIn(
   key: IssueKey,
   sorted: Proposal[]
@@ -106,15 +106,18 @@ export function elsewhereIn(
   const groups = new Map<IssueKey | null, Proposal[]>()
   for (const proposal of sorted) {
     const { under, chosen } = proposal
-    if (!under || chosen) continue
-    const about = under.part === MANY_SUBJECTS ? null : under.issue
-    if (about === key) continue
-    groups.set(about, [...(groups.get(about) ?? []), proposal])
+    if (!under || chosen || isUnder(proposal, key)) continue
+    const issues = new Set(
+      under.map(({ issue, part }) => (part === MANY_SUBJECTS ? null : issue))
+    )
+    for (const issue of issues)
+      groups.set(issue, [...(groups.get(issue) ?? []), proposal])
   }
   return [...groups]
     .map(([issue, proposals]): ElsewhereEntry => {
       const count = (part: PartId) =>
-        proposals.filter(({ under }) => under!.part === part).length
+        proposals.filter(proposal => isUnder(proposal, issue ?? key, part))
+          .length
       return {
         issue,
         count: proposals.length,
@@ -144,9 +147,7 @@ export function subIssueMenu(
   sorted: Proposal[] | null
 ): SubIssueMenuRead {
   const count = (part: number | null) =>
-    (sorted ?? []).filter(
-      ({ under }) => under?.issue === key && under.part === part
-    ).length
+    (sorted ?? []).filter(proposal => isUnder(proposal, key, part)).length
   return {
     entries: subIssuesOf(key).map(({ id, issue, name }) => ({
       id,
@@ -157,6 +158,7 @@ export function subIssueMenu(
     other: count(OTHER_PART),
     unsorted: sorted && count(null),
     chosen: (sorted ?? []).filter(({ chosen }) => chosen).length,
+    own: (sorted ?? []).filter(proposal => isUnder(proposal, key)).length,
     related: (issueOf(key).seeAlso ?? []).flatMap(part => {
       const found = subIssueOf(part)
       return found ? [{ id: part, issue: found.issue, name: found.name }] : []

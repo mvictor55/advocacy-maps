@@ -1,4 +1,5 @@
 import {
+  mergePlaces,
   sortedByNumber,
   sortedByTitle,
   SortedPlace,
@@ -101,72 +102,65 @@ export const subIssueToFollow = (id: number) =>
 
 type Titled = { id: string; title: string }
 
-/** Where a bill is by its subject, whichever committee has it. */
-type Place = SortedPlace & { issue: IssueName }
+/** One place a bill has by what it would change, whichever committee has it. */
+export type Place = SortedPlace & { issue: IssueName }
 
 /**
- * Where a bill was sorted or, in a new session, where last session's bills of
- * the same title were. Null for a bill nobody has sorted. Guessing from the
- * words of a title put half of last session's bills in the wrong place, and
- * followers would be sent them.
+ * Where a bill was sorted, every place of it, or, in a new session, where last
+ * session's bills of the same title were. None for a bill nobody has sorted.
+ * Guessing from the words of a title put half of last session's bills in the
+ * wrong place, and followers would be sent them.
  */
-export async function placeOf(
+export async function placesOfBill(
   court: number,
   { id, title }: Titled
-): Promise<Place | null> {
-  const place =
+): Promise<readonly Place[]> {
+  const places =
     (await sortedByNumber(court)).places.get(id) ??
     (court > PRIOR_COURT
       ? (await sortedByTitle(PRIOR_COURT)).places.get(titleMark(title))
       : undefined)
   // Every issue on the lists is one of ours (sortedBills/sorted.test.ts).
-  return (place as Place | undefined) ?? null
+  return (places as readonly Place[] | undefined) ?? []
 }
 
-/** The issue a bill belongs to by its subject. Null for a bill nobody has
+/** The places of some bills together, each once: those of a proposal, which has
+ * the sub-issues of all its bills and of what it replaced or had attached. */
+export const placesOfAll = async (
+  court: number,
+  bills: readonly Titled[]
+): Promise<Place[]> =>
+  mergePlaces(await Promise.all(bills.map(bill => placesOfBill(court, bill))))
+
+/** The issues a bill belongs to by its sub-issues. None for a bill nobody has
  * sorted: it belongs to its committee's issue. */
-export const homeOf = async (
+export const homesOf = async (
   court: number,
   bill: Titled
-): Promise<IssueName | null> => (await placeOf(court, bill))?.issue ?? null
-
-/** Where a proposal was sorted, by the first of its bills that was. */
-export async function placeOfAny(
-  court: number,
-  bills: Titled[]
-): Promise<Place | null> {
-  for (const bill of bills) {
-    const place = await placeOf(court, bill)
-    if (place) return place
-  }
-  return null
-}
-
-/** The issue a proposal belongs to. */
-export const homeOfAny = async (
-  court: number,
-  bills: Titled[]
-): Promise<IssueName | null> => (await placeOfAny(court, bills))?.issue ?? null
+): Promise<IssueName[]> =>
+  Array.from(new Set((await placesOfBill(court, bill)).map(p => p.issue)))
 
 /** Whether a bill covers many subjects, as a budget or a bond bill does, and
- * so is in no part of any issue. */
+ * so has no sub-issue. */
 export const coversMany = async (court: number, id: string) =>
   (await sortedByNumber(court)).many.has(id)
 
 /**
- * Which part of an issue each of some bills of a session goes under. A bill
- * nobody has sorted is left out, to be shown as that, and so is one that
- * belongs to another issue.
+ * The parts of an issue each of some bills of a session goes under. A bill
+ * nobody has sorted is left out, to be shown as that, and so is one with
+ * nothing in the issue.
  */
 export async function placeUnder(
   court: number,
   issue: string,
-  bills: Titled[]
-): Promise<Map<string, number>> {
-  const placed = new Map<string, number>()
+  bills: readonly Titled[]
+): Promise<Map<string, number[]>> {
+  const placed = new Map<string, number[]>()
   for (const bill of bills) {
-    const place = await placeOf(court, bill)
-    if (place?.issue === issue) placed.set(bill.id, place.part)
+    const parts = (await placesOfBill(court, bill))
+      .filter(place => place.issue === issue)
+      .map(place => place.part)
+    if (parts.length > 0) placed.set(bill.id, parts)
   }
   return placed
 }

@@ -82,22 +82,26 @@ describe("groupBillsByIssue", () => {
     ])
   })
 
-  it("counts a bill someone sorted under its own issue alone", () => {
+  it("counts a bill someone sorted under the issues of its sub-issues alone", () => {
     const { issues, unplaced } = groupBillsByIssue(
       ["H1", "H2", "S3"],
       [
         hearing(5366, "J26", "Housing", ["H1", "H2"]),
         hearing(9, "J28", "Late Files", ["S3"])
       ],
-      new Map([["housing", new Map([["H1", 5240]])]]),
       new Map([
-        ["H1", "housing"],
-        ["S3", "older-adults"]
+        ["housing", new Map([["H1", [5240]]])],
+        ["taxes", new Map([["H1", [5458]]])]
+      ]),
+      new Map([
+        ["H1", ["housing", "taxes"]],
+        ["S3", ["older-adults"]]
       ])
     )
     const countOf = (key: string) => issues.find(i => i.key === key)?.count
     expect(countOf("housing")).toBe(1)
-    expect(countOf("taxes")).toBe(1)
+    // H1 has a sub-issue of each, and nobody has sorted H2.
+    expect(countOf("taxes")).toBe(2)
     expect(countOf("older-adults")).toBe(1)
     // The hearing of another committee is no part of older adults.
     expect(issues.find(i => i.key === "older-adults")!.parts).toEqual([])
@@ -125,10 +129,10 @@ describe("groupBillsByIssue", () => {
         [
           "housing",
           new Map([
-            ["H1", OTHER_PART],
-            ["H2", second.id],
-            ["H3", second.id],
-            ["H4", first.id]
+            ["H1", [OTHER_PART]],
+            ["H2", [second.id, first.id]],
+            ["H3", [second.id]],
+            ["H4", [first.id]]
           ])
         ]
       ])
@@ -138,7 +142,7 @@ describe("groupBillsByIssue", () => {
       count: 4,
       bySubIssues: true,
       parts: [
-        { id: first.id, name: first.name, count: 1 },
+        { id: first.id, name: first.name, count: 2 },
         { id: second.id, name: second.name, count: 2 },
         { id: OTHER_PART, name: null, count: 1 }
       ]

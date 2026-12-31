@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom"
 import { fireEvent, render, screen, within } from "@testing-library/react"
+import { subIssueOf } from "../../functions/src/shared"
 import { ProposalList } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { RecordHearings } from "./record"
@@ -35,7 +36,10 @@ const show = (proposals: Proposal[]) =>
     <ProposalList court={194} issueKey="environment" proposals={proposals} />
   )
 const rows = () =>
-  within(screen.getByRole("list", { name: "list.label" })).getAllByRole("link")
+  within(screen.getByRole("list", { name: "list.label" }))
+    .getAllByRole("link")
+    // Not those to its sub-issues.
+    .filter(a => a.getAttribute("href")!.includes("/proposals/"))
 
 // The session runs until January 5, 2027; the pages change when it is over.
 const during = Date.parse("2026-10-01T12:00:00-04:00")
@@ -234,19 +238,19 @@ describe("ProposalList, in an issue that shows the record", () => {
   // Two of Taxes' own, one about housing and one about energy that the
   // Revenue committee heard, and one nobody has heard or sorted.
   const taxes = [
-    proposal(1, { heardBy: [1, 2], under: { issue: "taxes", part: 5458 } }),
-    proposal(2, { heardBy: [2], under: { issue: "taxes", part: 5458 } }),
-    proposal(3, { heardBy: [1], under: { issue: "housing", part: 5240 } }),
-    proposal(4, { heardBy: [1], under: { issue: "energy", part: 5445 } }),
+    proposal(1, { heardBy: [1, 2], under: [{ issue: "taxes", part: 5306 }] }),
+    proposal(2, { heardBy: [2], under: [{ issue: "taxes", part: 5306 }] }),
+    proposal(3, { heardBy: [1], under: [{ issue: "housing", part: 5240 }] }),
+    proposal(4, { heardBy: [1], under: [{ issue: "energy", part: 5445 }] }),
     proposal(5, {
       heardBy: [],
       sentTo: { committee: "Revenue Committee", date: "2025-02-27T10:00:00" },
-      under: { issue: "taxes", part: null }
+      under: [{ issue: "taxes", part: null }]
     }),
     ...Array.from({ length: 6 }, (_, i) =>
       proposal(10 + i, {
         heardBy: [1],
-        under: { issue: "taxes", part: 5458 }
+        under: [{ issue: "taxes", part: 5306 }]
       })
     )
   ]
@@ -276,17 +280,55 @@ describe("ProposalList, in an issue that shows the record", () => {
     expect(row("Pond 5")).toHaveTextContent(
       'record.sent {"committee":"Revenue Committee","date":"Feb. 27, 2025"}'
     )
-    expect(row("Pond 5")).toHaveTextContent("sub_issue.unsorted.name")
+    expect(row("Pond 5")).toHaveTextContent("record.sub_issues_none")
   })
 
-  it("links the issue MAPLE sorted one into, where that is another", () => {
+  it("links each sub-issue, and names its issue where that is another", () => {
     list()
-    const other = (name: string) =>
-      within(row(name)).getByRole("link", { name: /catalog\.issues/ })
-    expect(other("Pond 3")).toHaveAttribute("href", "/issues/194/housing/5240")
-    expect(other("Pond 4")).toHaveTextContent("catalog.issues.energy")
-    // That is MAPLE's sorting, and not the record's.
-    expect(row("Pond 4")).not.toHaveTextContent("record.from.record")
+    const { name } = subIssueOf(5240)!
+    expect(within(row("Pond 3")).getByRole("link", { name })).toHaveAttribute(
+      "href",
+      "/issues/194/housing/5240"
+    )
+    expect(row("Pond 3")).toHaveTextContent(
+      `record.sub_issues {"count":1} ${name} (catalog.issues.housing).`
+    )
+    expect(row("Pond 4")).toHaveTextContent("(catalog.issues.energy)")
+    expect(row("Pond 1")).not.toHaveTextContent("(catalog.issues.taxes)")
+  })
+
+  it("shows every sub-issue alike, and says which a person checked", () => {
+    const under = [
+      { issue: "taxes", part: 5306, checked: true },
+      { issue: "housing", part: 5240 }
+    ] satisfies Proposal["under"]
+    const { unmount } = list({ proposals: [{ ...taxes[0], under }] })
+    const named = under.map(({ part }) => subIssueOf(part)!.name)
+    expect(row("Pond 1")).toHaveTextContent(
+      `record.sub_issues {"count":2} ${named[0]} record.checked_one, ${named[1]} (catalog.issues.housing).`
+    )
+    unmount()
+    // On a sub-issue's own page, the others.
+    list({ inPart: 5306, proposals: [{ ...taxes[0], under }] })
+    expect(row("Pond 1")).toHaveTextContent(
+      `record.checked_here record.also_under {"count":1} ${named[1]} (catalog.issues.housing).`
+    )
+  })
+
+  it("says whether one is here for its committee, a sub-issue or both", () => {
+    const [one, , three] = taxes
+    list({
+      proposals: [
+        { ...one, byCommittee: true },
+        taxes[1],
+        { ...three, byCommittee: true }
+      ]
+    })
+    expect(row("Pond 1")).toHaveTextContent(
+      "record.here.committee_and_sub_issue"
+    )
+    expect(row("Pond 2")).toHaveTextContent("record.here.sub_issue")
+    expect(row("Pond 3")).toHaveTextContent(/record\.here\.committee(?!_and)/)
   })
 
   it("names the other issues the record puts one in, on any issue's page", () => {
@@ -298,7 +340,7 @@ describe("ProposalList, in an issue that shows the record", () => {
         })
       ).toHaveAttribute("href", "/issues/194/taxes")
       expect(row("Pond 3")).toHaveTextContent("record.also_in")
-      expect(row("Pond 3")).toHaveTextContent("record.from.record")
+      expect(row("Pond 3")).toHaveTextContent("record.from.committee")
     }
     const { unmount } = list({
       issueKey: "housing",
@@ -307,10 +349,10 @@ describe("ProposalList, in an issue that shows the record", () => {
     })
     shown()
     unmount()
-    list({ issueKey: "housing", inPart: true, proposals: [also] })
+    list({ issueKey: "housing", inPart: 5240, proposals: [also] })
     shown()
     // The page is the part's, which its rows need not name.
-    expect(row("Pond 3")).not.toHaveTextContent("record.sorted")
+    expect(row("Pond 3")).not.toHaveTextContent("record.sub_issues")
   })
 
   it("narrows by who heard them", () => {
@@ -327,8 +369,8 @@ describe("ProposalList, in an issue that shows the record", () => {
     expect(rows().map(a => a.textContent)).toEqual(["Pond 5"])
   })
 
-  it("opens on what is mainly about another issue, from the address", () => {
-    query = { mainly: "housing" }
+  it("opens on what has another issue's sub-issues, from the address", () => {
+    query = { sorted: "housing" }
     list()
     expect(screen.getByRole("link", { name: "Pond 3" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Pond 1" })).toBeNull()

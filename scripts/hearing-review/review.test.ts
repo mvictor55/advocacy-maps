@@ -4,7 +4,7 @@ import { HearingLean, readCsv, reviewRows, toCsv } from "./review"
 
 const proposal = (numbers: string, issue: string, part: number) => ({
   numbers: numbers.split(" "),
-  under: { issue, part } as any
+  under: [{ issue, part }] as any
 })
 const hearing = (id: number, billIds: string) => ({
   id,
@@ -37,6 +37,13 @@ describe("the proposals to look at", () => {
     )
     expect(rows).toHaveLength(1)
     expect(rows[0].at.map(a => a.hearing.id)).toEqual([1, 2])
+  })
+
+  it("don't include one with a second sub-issue that the rest have", () => {
+    const both = { ...tax, under: [...tax.under, ...rent[0].under] }
+    expect(reviewRows([hearing(1, "H1 H2 H3 H4 H9")], [...rent, both])).toEqual(
+      []
+    )
   })
 
   it("leave out a hearing that leans less than 70 percent one way", () => {

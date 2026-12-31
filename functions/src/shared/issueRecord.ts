@@ -3,9 +3,12 @@ import { IssueKey, ISSUES, issueOfCommittee } from "./issues"
 /**
  * The official record and MAPLE's sorting, told apart.
  *
- * The committee a bill was sent to sets its issue: that is the record. MAPLE
- * adds the sub-issue on top (subIssues.ts), which is its own work. The pages
- * of the issues listed here say which is which, beside every proposal.
+ * The Legislature sends a bill to a committee: that is the record. MAPLE
+ * matches committees to issues (ISSUE_COMMITTEES), and sorts each proposal into
+ * sub-issues by what it would change (subIssues.ts), which can be another
+ * issue's. A proposal is in its committee's issue and in the issue of each of
+ * its sub-issues, and the pages of the issues listed here say which of the two
+ * it is, beside every proposal.
  *
  * Only a committee that is some issue's own counts (issueOfCommittee). Those
  * that take bills on every subject, such as Ways and Means, Rules, Steering
@@ -19,24 +22,22 @@ export const RECORD_ISSUES: readonly IssueKey[] = ISSUES.map(({ key }) => key)
 export const showsRecord = (issue: string) =>
   (RECORD_ISSUES as readonly string[]).includes(issue)
 
-/** The most places a proposal has. */
-export const MOST_PLACES = 3
-
-/** The issues the record also puts a proposal in, beside the one it is mainly
- * about, given the codes of the committees that heard it: those the committees
- * work on, whose pages list it. MAPLE's own second places are chosenIn's. */
+/** The issues the record also puts a proposal in, beside those it is sorted
+ * into (`about`), given the codes of the committees that heard it: those the
+ * committees work on, whose pages list it. MAPLE's own choices are
+ * chosenIn's. */
 export const alsoIn = (
-  about: IssueKey,
+  about: readonly IssueKey[],
   heardBy: readonly (string | null)[]
 ): IssueKey[] =>
   Array.from(
     new Set(
       heardBy.flatMap(code => {
         const issue = issueOfCommittee(code)
-        return issue && issue !== about ? [issue] : []
+        return issue && !about.includes(issue) ? [issue] : []
       })
     )
-  ).slice(0, MOST_PLACES - 1)
+  )
 
 /** The second places MAPLE chose, by session and issue: proposals whose text
  * also changes that issue, though no committee of it heard them. A person said
@@ -52,7 +53,7 @@ const CHOSEN: Partial<
   194: {
     housing: [
       ...["H1892", "H1941", "H5031", "H1970", "S1067", "H1947", "H5508"],
-      ...["H4752", "H101", "H2479", "S1524", "H4024", "S1733", "H1279"],
+      ...["H4752", "H101", "H2479", "S1524", "H4024", "H1279"],
       ...["S768", "S2738", "S2919", "H1345", "S753", "H1283", "H1145"],
       ...["S731", "H1332", "S833", "H2301", "H5374", "H5671", "H3253"],
       "S2069"
@@ -65,8 +66,7 @@ const CHOSEN: Partial<
     insurance: ["H3025"],
     "public-health": ["H3103"],
     energy: ["H3040", "S1969"],
-    environment: ["H3934"],
-    families: ["H2569"]
+    environment: ["H3934"]
   }
 }
 
@@ -89,21 +89,18 @@ export const chosenIn = (
 export const opensTo = (issue: string, about: string) =>
   issue === "taxes" && about === "housing"
 
-/** The proposals whose place a person has checked, by any of their bill
- * numbers in a session ("194-H1234"). None has been. Add one only when
- * somebody has read the bill and agreed with where it is. */
-export const CHECKED_PLACES: ReadonlySet<string> = new Set<string>()
-
 /** One place a proposal is found on MAPLE, and what puts it there. */
 export type IssuePlaceOf = {
   issue: IssueKey
-  /** Its part of the issue, for the place MAPLE sorted it into: null where
+  /** Its part of the issue, for a place MAPLE sorted it into: null where
    * nobody has sorted it yet. Absent for a place by the record. */
   part?: number | null
+  /** Whether a person has checked that place. */
+  checked?: true
   /** The committee whose hearing or keeping puts it there, by code; absent
-   * for the place MAPLE sorted it into. */
+   * for a place MAPLE sorted it into. */
   committeeCode?: string
-  /** Whether MAPLE chose it as a second place (chosenIn). */
+  /** Whether MAPLE chose it as well (chosenIn). */
   chosen?: true
 }
 
@@ -112,15 +109,12 @@ export type IssuePlaceOf = {
  *
  * - The issue of each committee that heard it or, before any did, of the one
  *   it was sent to.
- * - The part MAPLE sorted it into, whichever issue has that.
+ * - Each sub-issue MAPLE sorted it into, whichever issue has that.
  * - An issue MAPLE chose to list it under as well.
- *
- * At most three: where there are more, the part MAPLE sorted it into is kept,
- * then the committees that heard it first.
  */
 export function placesOf(
   committeeCodes: readonly (string | null)[],
-  sorted: { issue: IssueKey; part: number | null } | null,
+  sorted: readonly { issue: IssueKey; part: number | null; checked?: true }[],
   chosen: readonly IssueKey[] = []
 ): IssuePlaceOf[] {
   const byRecord: IssuePlaceOf[] = []
@@ -129,12 +123,22 @@ export function placesOf(
     if (code && issue && !byRecord.some(place => place.issue === issue))
       byRecord.push({ issue, committeeCode: code })
   }
-  const own = sorted ? [{ issue: sorted.issue, part: sorted.part }] : []
-  const kept = [...byRecord.slice(0, MOST_PLACES - own.length), ...own]
-  const more = chosen
-    .filter(issue => !kept.some(place => place.issue === issue))
-    .map((issue): IssuePlaceOf => ({ issue, chosen: true }))
-  return [...kept, ...more].slice(0, MOST_PLACES)
+  const places = [
+    ...byRecord,
+    ...sorted.map(
+      ({ issue, part, checked }): IssuePlaceOf => ({
+        issue,
+        part,
+        ...(checked && { checked })
+      })
+    )
+  ]
+  return [
+    ...places,
+    ...chosen
+      .filter(issue => !places.some(place => place.issue === issue))
+      .map((issue): IssuePlaceOf => ({ issue, chosen: true }))
+  ]
 }
 
 /** Names of committees that take bills on every subject, as a bill's history

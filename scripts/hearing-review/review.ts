@@ -1,4 +1,4 @@
-import type { Proposal } from "../../components/issues/proposals"
+import type { Proposal, SortedUnder } from "../../components/issues/proposals"
 
 /** A hearing with fewer sorted proposals than this says nothing. */
 export const FEWEST_SORTED = 5
@@ -8,14 +8,15 @@ export const MOSTLY = 0.7
 type Hearing = { id: number; startsAt: number; billIds: string[] }
 type Sorted = Pick<Proposal, "numbers" | "under">
 
-/** A hearing most of whose proposals are in one part. */
+/** A hearing most of whose proposals have one sub-issue. */
 export type HearingLean<H extends Hearing, P extends Sorted = Proposal> = {
   hearing: H
-  /** How many sorted proposals it heard, and how many of them that part has. */
+  /** How many sorted proposals it heard, and how many of them have that
+   * sub-issue. */
   sorted: number
   most: number
-  /** One of them, for the part's name. */
-  example: P
+  /** The sub-issue. */
+  place: SortedUnder
   elsewhere: P[]
 }
 
@@ -25,7 +26,7 @@ export type ReviewRow<H extends Hearing, P extends Sorted> = {
   at: { hearing: H; lean: HearingLean<H, P> }[]
 }
 
-const placeKey = ({ under }: Sorted) => `${under!.issue}/${under!.part}`
+const placeKey = ({ issue, part }: SortedUnder) => `${issue}/${part}`
 
 /**
  * The proposals to look at. A proposal counts once at a hearing, however many
@@ -53,19 +54,23 @@ export function reviewRows<H extends Hearing, P extends Sorted>(
       new Set(hearing.billIds.flatMap(id => byBill.get(id) ?? []))
     )
     if (heard.length < least) continue
-    const groups = new Map<string, P[]>()
+    const groups = new Map<string, { place: SortedUnder; has: P[] }>()
     for (const p of heard)
-      groups.set(placeKey(p), [...(groups.get(placeKey(p)) ?? []), p])
-    const most = [...groups.values()]
-      .filter(([p]) => p.under!.part !== 0)
-      .sort((a, b) => b.length - a.length)[0]
-    if (!most || most.length < heard.length * mostly) continue
+      for (const place of p.under!) {
+        const group = groups.get(placeKey(place)) ?? { place, has: [] }
+        group.has.push(p)
+        groups.set(placeKey(place), group)
+      }
+    const [lead] = [...groups.values()]
+      .filter(({ place }) => place.part !== 0)
+      .sort((a, b) => b.has.length - a.has.length)
+    if (!lead || lead.has.length < heard.length * mostly) continue
     const lean = {
       hearing,
       sorted: heard.length,
-      most: most.length,
-      example: most[0],
-      elsewhere: heard.filter(p => !most.includes(p))
+      most: lead.has.length,
+      place: lead.place,
+      elsewhere: heard.filter(p => !lead.has.includes(p))
     }
     leans.push(lean)
     for (const proposal of lean.elsewhere) {

@@ -30,8 +30,9 @@ export async function readNeighbors(
 ): Promise<Neighbor[]> {
   if (!part) return []
   const { places } = await sortedByNumber(court)
-  const own = [...places].flatMap(([id, place]) =>
-    place.issue === issue && place.part === part && !but.includes(id)
+  const own = [...places].flatMap(([id, all]) =>
+    all.some(place => place.issue === issue && place.part === part) &&
+    !but.includes(id)
       ? [id]
       : []
   )

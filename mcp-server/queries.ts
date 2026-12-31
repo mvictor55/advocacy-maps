@@ -3,6 +3,7 @@
 import * as admin from "firebase-admin"
 import { PredictionServiceClient, helpers } from "@google-cloud/aiplatform"
 import { z } from "zod"
+import { ISSUE_NAMES, SUB_ISSUE_NAMES } from "./issueNames"
 
 // Lazily initialize db so we don't call admin.firestore() before initializeApp() runs in index.ts
 export const getDb = () => admin.firestore()
@@ -138,12 +139,28 @@ const cosignCountsOf = (data: any) => ({
 })
 
 /**
+ * The issues a bill is under on MAPLE, and its sub-issues. A bill can have
+ * several, all equal. A null subIssue is an issue that has the bill for its
+ * committee alone, or a bill not sorted yet. Null in all where MAPLE has not
+ * worked out the bill's places.
+ */
+export const issuesOfBill = (data: any) =>
+  Array.isArray(data.issuePlaces)
+    ? (data.issuePlaces as { issue: string; part: number | null }[]).map(
+        ({ issue, part }) => ({
+          issue: ISSUE_NAMES[issue] ?? issue,
+          subIssue: part === null ? null : SUB_ISSUE_NAMES[part] ?? null
+        })
+      )
+    : null
+
+/**
  * Shape a raw Firestore bill document into a compact, model-friendly object.
  *
  * Strips: DocumentText, Cosponsors[], CommitteeRecommendations[], RollCalls[],
  *         Attachments[], BillHistory URL, full history[], vector_embedding.
  * Keeps:  id, court, billNumber, legislationType, title, primarySponsor,
- *         summary, pinslip, topics, currentCommittee, engagement counts,
+ *         summary, pinslip, topics, issues, currentCommittee, engagement counts,
  *         latestAction, similar[], relevanceScore.
  */
 export function shapeBill(doc: any, includeFullText: boolean): object {
@@ -166,6 +183,7 @@ export function shapeBill(doc: any, includeFullText: boolean): object {
     summary: data.summary ?? null,
     pinslip: content.Pinslip ?? null,
     topics: data.topics ?? [],
+    issues: issuesOfBill(data),
     currentCommittee: data.currentCommittee
       ? { id: data.currentCommittee.id, name: data.currentCommittee.name }
       : null,
@@ -596,6 +614,7 @@ export async function getBillRecord(args: unknown) {
     /** MAPLE's AI summary, if one was generated. */
     summary: data.summary ?? null,
     topics: ((data.topics ?? []) as any[]).map(t => t.topic).filter(Boolean),
+    issues: issuesOfBill(data),
     currentCommittee: data.currentCommittee
       ? { id: data.currentCommittee.id, name: data.currentCommittee.name }
       : null,

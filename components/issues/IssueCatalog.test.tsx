@@ -136,6 +136,7 @@ describe("the parts of an issue", () => {
     other: 2,
     unsorted: 0,
     chosen: 0,
+    own: 2,
     related: [{ id: 5291, issue: "local-government", name: "Permits" }]
   }
   const page = (
@@ -152,7 +153,7 @@ describe("the parts of an issue", () => {
     clock.mockReturnValue(lastMinute)
     render(page)
     const parts = within(
-      screen.getByRole("region", { name: "sub_issue.menu.title" })
+      screen.getByRole("region", { name: /sub_issue\.menu\.title/ })
     )
     expect(
       parts
@@ -175,6 +176,8 @@ describe("the parts of an issue", () => {
       screen.queryByRole("navigation", { name: "sub_issue.menu.title" })
     ).toBeNull()
     expect(parts.getByText("sub_issue.menu.follow")).toBeInTheDocument()
+    // Three under them and two proposals: one is under two.
+    expect(parts.getByText(/record\.counted_twice/)).toBeInTheDocument()
     expect(parts.getByRole("link", { name: "Permits" })).toHaveAttribute(
       "href",
       "/issues/194/local-government/5291"
@@ -194,7 +197,7 @@ describe("the parts of an issue", () => {
 })
 
 describe("the parts of an issue that shows the record", () => {
-  it("are apart from what its committee heard that is mainly about others", () => {
+  it("are apart from what its committee heard whose sub-issues are others'", () => {
     clock.mockReturnValue(lastMinute)
     render(
       <IssueOutline
@@ -208,6 +211,7 @@ describe("the parts of an issue that shows the record", () => {
           other: 0,
           unsorted: 0,
           chosen: 0,
+          own: 1,
           related: [],
           elsewhere: [
             {
@@ -221,21 +225,23 @@ describe("the parts of an issue that shows the record", () => {
         }}
       />
     )
-    const card = within(screen.getByRole("region", { name: /record\.mainly/ }))
-    expect(card.getByText("record.from.maple")).toBeInTheDocument()
+    const card = within(
+      screen.getByRole("region", { name: /sub_issue\.menu\.title/ })
+    )
+    expect(card.getByText("record.from.ai")).toBeInTheDocument()
     const others = within(
       card.getByRole("group", { name: /record\.elsewhere/ })
     )
-    expect(others.getByText("record.from.record")).toBeInTheDocument()
+    expect(others.getByText("record.from.committee")).toBeInTheDocument()
     expect(
       others
         .getAllByRole("link", { hidden: true })
         .map(a => a.getAttribute("href"))
     ).toEqual([
-      "/issues/194/housing?mainly=housing#proposals",
-      "/issues/194/housing?mainly=housing&part=5240#proposals",
-      "/issues/194/housing?mainly=energy#proposals",
-      "/issues/194/housing?mainly=many#proposals"
+      "/issues/194/housing?sorted=housing#proposals",
+      "/issues/194/housing?sorted=housing&part=5240#proposals",
+      "/issues/194/housing?sorted=energy#proposals",
+      "/issues/194/housing?sorted=many#proposals"
     ])
   })
 })
@@ -245,11 +251,11 @@ describe("a search across the issues", () => {
 
   const hit = (
     id: string,
-    issueKey: ProposalHit["issueKey"],
+    issueKey: ProposalHit["issueKeys"][number],
     named: boolean
   ): ProposalHit => ({
     proposal: { ...proposal, id, billId: id, numbers: [id] },
-    issueKey,
+    issueKeys: [issueKey],
     named
   })
   const search = (q: string, hits: ProposalHit[]) =>

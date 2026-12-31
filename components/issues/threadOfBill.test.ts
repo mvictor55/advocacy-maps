@@ -28,7 +28,8 @@ describe("threadOfBill", () => {
     expect(await threadOfBill(194, heard, read)).toEqual({
       issueKey: issue.key,
       eventId: 5162,
-      heard: "S9867"
+      heard: "S9867",
+      record: issue.key
     })
     expect(read.bill).not.toHaveBeenCalled()
   })
@@ -114,7 +115,8 @@ describe("threadOfBill", () => {
       expect(await threadOfBill(194, stale, read)).toEqual({
         issueKey: issue.key,
         eventId: 5114,
-        heard: "H9078"
+        heard: "H9078",
+        record: issue.key
       })
       expect(heardAt).toHaveBeenCalledWith("H9078")
     })
@@ -192,7 +194,8 @@ describe("the issue a bill's page names, and its topic tags", () => {
   const thread = {
     issueKey: issue.key,
     eventId: 5114,
-    heard: "H9078"
+    heard: "H9078",
+    record: issue.key
   }
 
   it("names the thread's issue, or else that of the committee that has the bill", () => {

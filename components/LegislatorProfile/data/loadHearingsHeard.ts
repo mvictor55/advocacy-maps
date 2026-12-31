@@ -6,9 +6,9 @@ import { goesBySubIssues } from "functions/src/shared"
 import type { HeardAt, Sorted } from "./billsByIssue"
 
 /** Every hearing of a session with the bills on its agenda, from the search
- * index, as the issue pages read them, the issue of each bill someone sorted,
- * and where the bills of the issues that go by sub-issues are. Kept apart from the grouping so that can be
- * tested without the search index. */
+ * index, as the issue pages read them, the issues of each bill someone sorted,
+ * and its sub-issues. Kept apart from the grouping so that can be tested without
+ * the search index. */
 export async function loadHearingsHeard(
   court: number
 ): Promise<{ hearings: HeardAt[]; homes: Homes; sorted: Sorted }> {

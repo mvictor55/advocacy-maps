@@ -4,7 +4,7 @@ import { DottedInternal } from "../conference/styles"
 import { Internal } from "../links"
 import { issueHref, partHref, partSegment } from "./address"
 import { foldMark } from "./foldMark"
-import { CHOSEN, mainlyQuery } from "./ProposalList"
+import { CHOSEN, sortedQuery } from "./ProposalList"
 import { sessionOver } from "./session"
 import { FromTag } from "./FromTag"
 import { ElsewhereEntry, listParts, SubIssueMenuRead } from "./subIssues"
@@ -129,8 +129,8 @@ const Small = styled.p`
   color: var(--maple-text-muted);
 `
 
-/** What the issue's committee heard that is mainly about other issues. Each
- * narrows the list below; one with a second place here opens to its parts. */
+/** What the issue's committee heard whose sub-issues are other issues'. Each
+ * narrows the list below; an issue many of them are in opens to its parts. */
 function Elsewhere({
   court,
   issueKey,
@@ -143,7 +143,7 @@ function Elsewhere({
   const { t } = useTranslation("issues")
   const partName = usePartName()
   const link = (issue: string | null, part?: string) => ({
-    href: `${issueHref(court, issueKey)}${mainlyQuery(
+    href: `${issueHref(court, issueKey)}${sortedQuery(
       issue,
       part
     )}#${PROPOSALS}`,
@@ -224,20 +224,17 @@ export function IssueParts({
   const partName = usePartName()
   const parts = listParts(menu)
   if (parts.length === 0) return null
-  const elsewhere =
-    count - menu.chosen - parts.reduce((sum, { count }) => sum + count, 0)
+  const { elsewhere, chosen } = menu
+  // One with two of the issue's sub-issues is counted under both.
+  const twice = parts.reduce((sum, { count }) => sum + count, 0) > menu.own
   const issueName = inSentence(t(`catalog.issues.${issueKey}`))
-  // An issue whose pages show the record says what is by whom.
-  const byRecord = menu.elsewhere
   return (
     <Parts aria-labelledby="parts-title">
       <Group>
         <Head>
           <h2 id="parts-title">
-            {byRecord
-              ? t("record.mainly", { issue: issueName })
-              : t("sub_issue.menu.title")}
-            {byRecord && <FromTag by="maple" />}
+            {t("sub_issue.menu.title")}
+            <FromTag by="ai" />
           </h2>
           {count > 0 && (
             <a href={`#${PROPOSALS}`}>
@@ -245,11 +242,11 @@ export function IssueParts({
             </a>
           )}
         </Head>
-        {byRecord && <Small>{t("record.mainly_lead")}</Small>}
+        <Small>
+          {t("record.sorted_lead")}
+          {twice && ` ${t("record.counted_twice")}`}
+        </Small>
         {!sessionOver(court) && <Small>{t("sub_issue.menu.follow")}</Small>}
-        {!byRecord && elsewhere > 0 && (
-          <Small>{t("sub_issue.menu.elsewhere", { count: elsewhere })}</Small>
-        )}
         <ul>
           {parts.map(({ part, name, count }) => (
             <li key={String(part)}>
@@ -279,19 +276,19 @@ export function IssueParts({
           </Small>
         )}
       </Group>
-      {byRecord && byRecord.length > 0 && (
+      {elsewhere && elsewhere.length > 0 && (
         <Group role="group" aria-labelledby="elsewhere-title">
           <Head>
             <h2 id="elsewhere-title">
               {t("record.elsewhere")}
-              <FromTag by="record" />
+              <FromTag by="committee" />
             </h2>
           </Head>
           <Small>{t("record.elsewhere_lead", { issue: issueName })}</Small>
-          <Elsewhere court={court} issueKey={issueKey} entries={byRecord} />
+          <Elsewhere court={court} issueKey={issueKey} entries={elsewhere} />
         </Group>
       )}
-      {menu.chosen > 0 && (
+      {chosen > 0 && (
         <Group role="group" aria-labelledby="chosen-title">
           <Head>
             <h2 id="chosen-title">
@@ -299,18 +296,18 @@ export function IssueParts({
               <FromTag by="chosen" />
             </h2>
             <Internal
-              href={`${issueHref(court, issueKey)}${mainlyQuery(
+              href={`${issueHref(court, issueKey)}${sortedQuery(
                 CHOSEN
               )}#${PROPOSALS}`}
               shallow
             >
-              {t("record.added_see", { count: menu.chosen })}
+              {t("record.added_see", { count: chosen })}
             </Internal>
           </Head>
           <Small>
             {t("record.added_lead", {
               issue: issueName,
-              count: menu.chosen
+              count: chosen
             })}
           </Small>
         </Group>

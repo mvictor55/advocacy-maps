@@ -43,6 +43,7 @@ const bill = (over: Partial<BillRecord> = {}): BillRecord => ({
   pinslip: null,
   summary: "Requires yearly testing of private wells.",
   topics: ["Water quality"],
+  issues: null,
   currentCommittee: { id: "J21", name: "Joint Committee on Public Health" },
   history: [
     { date: "2025-02-27", branch: "House", action: "Referred to Public Health" }

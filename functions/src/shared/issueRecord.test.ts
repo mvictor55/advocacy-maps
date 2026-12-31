@@ -2,9 +2,7 @@ import {
   alsoIn,
   chosenFor,
   chosenIn,
-  CHECKED_PLACES,
   committeeInText,
-  MOST_PLACES,
   opensTo,
   placesOf,
   RECORD_ISSUES,
@@ -26,15 +24,16 @@ describe("the issues that show the record", () => {
 
 describe("second places", () => {
   it("are the issues of the committees that heard a proposal", () => {
-    expect(alsoIn("housing", ["J26"])).toEqual(["taxes"])
-    expect(alsoIn("housing", ["J28", "J26", "J26"])).toEqual(["taxes"])
-    expect(alsoIn("energy", ["J26", "J19"])).toEqual(["taxes", "courts"])
+    expect(alsoIn(["housing"], ["J26"])).toEqual(["taxes"])
+    expect(alsoIn(["housing"], ["J28", "J26", "J26"])).toEqual(["taxes"])
+    expect(alsoIn(["energy"], ["J26", "J19"])).toEqual(["taxes", "courts"])
   })
 
   it("are none where only its own issue's committee heard it, or one that takes every subject", () => {
-    expect(alsoIn("housing", ["J28"])).toEqual([])
-    expect(alsoIn("housing", ["S30", null])).toEqual([])
-    expect(alsoIn("housing", [])).toEqual([])
+    expect(alsoIn(["housing"], ["J28"])).toEqual([])
+    expect(alsoIn(["housing"], ["S30", null])).toEqual([])
+    expect(alsoIn(["housing"], [])).toEqual([])
+    expect(alsoIn(["housing", "taxes"], ["J26"])).toEqual([])
   })
 
   it("open to their parts on the Taxes page, for Housing", () => {
@@ -50,7 +49,7 @@ describe("the second places MAPLE chose", () => {
   )
 
   it("are found from either side, in their session alone", () => {
-    expect(all).toHaveLength(50)
+    expect(all).toHaveLength(48)
     for (const [id, issue] of all) expect(chosenIn(194, [id])).toEqual([issue])
     expect(chosenIn(194, ["S5031", "H5031"])).toEqual(["housing"])
     expect(chosenIn(195, ["H1892"])).toEqual([])
@@ -59,33 +58,33 @@ describe("the second places MAPLE chose", () => {
   it("are never the issue a proposal is sorted under", async () => {
     const { places } = await sortedByNumber(194)
     for (const [id, issue] of all) {
-      expect(places.get(id)?.issue).toBeDefined()
-      expect(places.get(id)?.issue).not.toBe(issue)
+      const sorted = places.get(id)?.map(place => place.issue)
+      expect(sorted).toBeDefined()
+      expect(sorted).not.toContain(issue)
     }
   })
 
-  it("come after the record's and MAPLE's own, three at most", () => {
-    const own = { issue: "housing", part: 1 } as const
+  it("come after the record's and those it was sorted into", () => {
+    const own = [{ issue: "housing", part: 1 }] as const
     expect(placesOf(["J26"], own, ["energy"])).toEqual([
       { issue: "taxes", committeeCode: "J26" },
       { issue: "housing", part: 1 },
       { issue: "energy", chosen: true }
     ])
     expect(placesOf(["J26"], own, ["taxes"])).toHaveLength(2)
-    expect(placesOf(["J26", "J19"], own, ["energy"])).toHaveLength(3)
   })
 })
 
 describe("placesOf", () => {
-  it("has the committee's issue by the record, and the part by MAPLE", () => {
-    expect(placesOf(["J26"], { issue: "housing", part: 5240 })).toEqual([
+  it("has the committee's issue by the record, and the sub-issue by MAPLE", () => {
+    expect(placesOf(["J26"], [{ issue: "housing", part: 5240 }])).toEqual([
       { issue: "taxes", committeeCode: "J26" },
       { issue: "housing", part: 5240 }
     ])
   })
 
   it("has both even where they are one issue", () => {
-    expect(placesOf(["J28"], { issue: "housing", part: 5240 })).toEqual([
+    expect(placesOf(["J28"], [{ issue: "housing", part: 5240 }])).toEqual([
       { issue: "housing", committeeCode: "J28" },
       { issue: "housing", part: 5240 }
     ])
@@ -93,27 +92,30 @@ describe("placesOf", () => {
 
   it("does not count committees that take every subject", () => {
     // Senate Ways and Means, House Rules, and one of no code.
-    expect(placesOf(["S30", "H33", null], { issue: "taxes", part: 1 })).toEqual(
-      [{ issue: "taxes", part: 1 }]
-    )
+    expect(
+      placesOf(["S30", "H33", null], [{ issue: "taxes", part: 1 }])
+    ).toEqual([{ issue: "taxes", part: 1 }])
   })
 
-  it("keeps three at most, MAPLE's among them", () => {
-    const places = placesOf(["J26", "J19", "J10", "J28"], {
-      issue: "energy",
-      part: 7
-    })
-    expect(places).toHaveLength(MOST_PLACES)
-    expect(places.map(place => place.issue)).toEqual([
-      "taxes",
-      "courts",
-      "energy"
+  it("has every sub-issue, and which of them a person checked", () => {
+    expect(
+      placesOf(
+        ["J28"],
+        [
+          { issue: "housing", part: 5240, checked: true },
+          { issue: "housing", part: 5367 },
+          { issue: "taxes", part: 7 },
+          { issue: "energy", part: 9 }
+        ]
+      )
+    ).toEqual([
+      { issue: "housing", committeeCode: "J28" },
+      { issue: "housing", part: 5240, checked: true },
+      { issue: "housing", part: 5367 },
+      { issue: "taxes", part: 7 },
+      { issue: "energy", part: 9 }
     ])
   })
-})
-
-it("says of no proposal that a person checked it", () => {
-  expect(CHECKED_PLACES.size).toBe(0)
 })
 
 describe("sentToCommittee", () => {

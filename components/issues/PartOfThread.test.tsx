@@ -30,6 +30,11 @@ jest.mock("../getStarted/hearings", () => ({
   ...jest.requireActual("../getStarted/hearings"),
   query: (searches: { filter_by: string }[]) => mockSearch(searches)
 }))
+// The bills a proposal's versions are read from.
+const mockVersions = new Map<string, unknown>()
+jest.mock("./histories", () => ({
+  readWithLater: async () => mockVersions
+}))
 jest.mock("../db/bills", () => ({
   getBill: async (_court: number, id: string) => mockBills[id]
 }))
@@ -68,6 +73,7 @@ describe("PartOfThread", () => {
   beforeEach(() => {
     for (const key of Object.keys(mockDocs)) delete mockDocs[key]
     for (const key of Object.keys(mockBills)) delete mockBills[key]
+    mockVersions.clear()
     mockGetDoc.mockClear()
     mockSearch.mockClear()
   })
@@ -128,7 +134,12 @@ describe("PartOfThread", () => {
     render(
       <PartOfThread
         bill={bill("H9746", { hearingIds: ["hearing-9"] })}
-        thread={{ issueKey: issue.key, eventId: 5114, heard: "H9078" }}
+        thread={{
+          issueKey: issue.key,
+          eventId: 5114,
+          heard: "H9078",
+          record: issue.key
+        }}
       />
     )
     await act(async () => {})
@@ -140,7 +151,7 @@ describe("PartOfThread", () => {
     expect(mockGetDoc).not.toHaveBeenCalled()
   })
 
-  it("names the part of its issue a sorted bill is in, and links to its page there", async () => {
+  it("names each sub-issue of a sorted bill, and its committee's issue once", async () => {
     // H1573 is under "Other housing bills", and H5000 under zoning
     // (functions/src/shared/sortedBills/194/housing.txt).
     const { rerender } = render(
@@ -149,7 +160,8 @@ describe("PartOfThread", () => {
         thread={{
           issueKey: "housing",
           eventId: 5598,
-          heard: "H5000"
+          heard: "H5000",
+          record: null
         }}
       />
     )
@@ -158,6 +170,10 @@ describe("PartOfThread", () => {
         name: "Zoning and building more homes"
       })
     ).toHaveAttribute("href", "/issues/194/housing/5367")
+    expect(screen.getByText(/bill\.thread\.sub_issues/)).toHaveTextContent(
+      "Zoning and building more homes"
+    )
+    expect(screen.queryByText(/\(catalog\.issues\.housing\)/)).toBeNull()
     expect(proposalLink()).toHaveAttribute(
       "href",
       "/issues/194/proposals/H5000"
@@ -169,6 +185,25 @@ describe("PartOfThread", () => {
     expect(
       await screen.findByRole("link", { name: "sub_issue.other.name" })
     ).toHaveAttribute("href", "/issues/194/housing/other")
+  })
+
+  it("has the sub-issues of the bills a new draft replaced", async () => {
+    const version = (id: string, actions: string[]) =>
+      mockVersions.set(id, { id, title: `An Act on ${id}`, actions })
+    version("H5000", ["Accompanied a new draft, see H9990"])
+    version("S2701", ["Accompanied a new draft, see H9990"])
+    version("H9990", ["New draft of H5000 and S2701"])
+    render(<PartOfThread bill={bill("H9990")} thread={null} />)
+    await act(async () => {})
+    expect(
+      screen
+        .getAllByRole("link")
+        .map(a => a.getAttribute("href"))
+        .filter(href => /\d\/[a-z-]+\/\d+$/.test(href!))
+    ).toEqual([
+      "/issues/194/housing/5367",
+      expect.stringMatching(/older-adults/)
+    ])
   })
 
   it("given that the page has found no thread, shows the issue alone", async () => {

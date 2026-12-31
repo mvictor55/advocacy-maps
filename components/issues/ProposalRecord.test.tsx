@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
+import type { ProposalPart } from "./loadProposal"
 import { ProposalRecord, ProposalRecordRead } from "./ProposalRecord"
 
 jest.mock("next-i18next", () => ({
@@ -26,26 +27,28 @@ const record: ProposalRecordRead = {
     }
   ],
   sentTo: null,
+  committeeCode: null,
   bills: [
     { id: "H1", sponsor: "Ada Pond" },
     { id: "S1", sponsor: null }
   ],
-  chosen: [],
-  checked: false
+  chosen: []
 }
+const homes = {
+  issue: "housing",
+  id: 5240,
+  name: "Affordable homes",
+  covers: "Homes.",
+  checked: false
+} as const
 const show = (
   over: Partial<ProposalRecordRead> = {},
-  part: number | null = 5240
+  parts: ProposalPart[] = [homes]
 ) =>
   render(
     <ProposalRecord
       court={194}
-      part={{
-        issue: "housing",
-        id: part,
-        name: part ? "Affordable homes" : null,
-        covers: "Homes."
-      }}
+      parts={parts}
       billId="H1"
       name="An Act on homes"
       record={{ ...record, ...over }}
@@ -79,28 +82,44 @@ describe("the places on MAPLE", () => {
       "href",
       "/issues/194/taxes"
     )
-    expect(taxes).toHaveTextContent("record.from.record")
+    expect(taxes).toHaveTextContent("record.from.committee")
+    expect(taxes).toHaveTextContent("record.why.committee")
     expect(within(housing).getByRole("link")).toHaveAttribute(
       "href",
       "/issues/194/housing/5240"
     )
-    expect(housing).toHaveTextContent("record.from.maple")
-    expect(housing).toHaveTextContent('record.why.sorted_covers {"covers"')
+    expect(housing).toHaveTextContent("record.from.ai")
+    expect(housing).toHaveTextContent("Homes.")
   })
 
-  it("never says a person checked one that nobody did", () => {
-    const { rerender } = show()
-    expect(screen.getByText(/record\.places\.unchecked/)).toBeInTheDocument()
-    expect(screen.queryByText(/record\.places\.checked/)).toBeNull()
-    rerender(<div />)
-    show({ checked: true })
-    expect(screen.getByText(/record\.places\.checked/)).toBeInTheDocument()
+  it("has every sub-issue, and says which a person checked", () => {
+    show({}, [
+      homes,
+      { ...homes, issue: "taxes", id: 5458, name: "Property", checked: true }
+    ])
+    const items = box("record.places.title").getAllByRole("listitem")
+    expect(items).toHaveLength(3)
+    expect(items[1]).toHaveTextContent("record.from.ai")
+    expect(items[1]).not.toHaveTextContent("record.from.ai_checked")
+    expect(items[2]).toHaveTextContent("record.from.ai_checked")
+  })
+
+  it("has the issue of the committee that has it, before any hearing", () => {
+    show({
+      hearings: [],
+      sentTo: { committee: "Revenue Committee", date: null },
+      committeeCode: "J26"
+    })
+    const [taxes] = box("record.places.title").getAllByRole("listitem")
+    expect(taxes).toHaveTextContent(
+      'record.why.committee {"committee":"Revenue Committee"}'
+    )
   })
 
   it("claims no sorting for one not sorted yet", () => {
-    show({}, null)
+    show({}, [{ ...homes, id: null, name: null, covers: null }])
     expect(screen.getByText("record.why.unsorted")).toBeInTheDocument()
-    expect(screen.queryByText(/record\.places\.(un)?checked/)).toBeNull()
+    expect(screen.queryByText(/record\.from\.ai/)).toBeNull()
   })
 
   it("has a way to report a wrong one, with the proposal's name and address", () => {
@@ -119,7 +138,7 @@ describe("a proposal in no issue", () => {
     render(
       <ProposalRecord
         court={194}
-        part={null}
+        parts={[]}
         billId="H1"
         name="An Act on homes"
         record={{ ...record, hearings: [] }}
@@ -127,6 +146,6 @@ describe("a proposal in no issue", () => {
     )
     expect(box("record.box.title").getByText(/Ada Pond/)).toBeInTheDocument()
     expect(screen.getByText("record.places.none")).toBeInTheDocument()
-    expect(screen.queryByText(/record\.places\.(un)?checked/)).toBeNull()
+    expect(screen.queryByText(/record\.from\.ai/)).toBeNull()
   })
 })

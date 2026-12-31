@@ -5,6 +5,7 @@ import type { FeatureFlags } from "../featureFlags"
 // functions/src/shared/threadOfBill.ts, where the server's daily job works
 // them out for every bill of the session, by the same rule.
 export {
+  committeeIssueOf,
   hostCommittee,
   issueOfBill,
   threadOfBill

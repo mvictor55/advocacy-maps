@@ -9,7 +9,7 @@ import {
 import type { IssueKey } from "../getStarted/issues"
 import type { IndexedHearing } from "./catalog"
 import { officialTopic } from "./hearingNames"
-import { everyNumber, Proposal } from "./proposals"
+import { everyNumber, isSorted, Proposal } from "./proposals"
 
 /**
  * What the Legislature's record says of who has a proposal: the committees
@@ -125,10 +125,10 @@ export function withRecord(
   return { proposals: told, hearings: used }
 }
 
-/** Proposals an issue lists, each with the other issues it is in too: those
- * the record puts it in (`also`), being the committees' that heard it or,
- * before any did, that of the one it was sent to; and those MAPLE chose
- * (`alsoChosen`). */
+/** Proposals an issue lists, each with the other issues it is in too, beside
+ * those of its sub-issues (`under`): those the record puts it in (`also`),
+ * being the committees' that heard it or, before any did, that of the one it
+ * was sent to; and those MAPLE chose (`alsoChosen`). */
 export function withPlaces(
   court: number,
   key: IssueKey,
@@ -147,16 +147,15 @@ export function withPlaces(
     for (const id of billIds)
       heardBy.set(id, [...(heardBy.get(id) ?? []), committeeCode])
   return proposals.map(proposal => {
-    const { under } = proposal
     const numbers = everyNumber(proposal)
     const heard = numbers.flatMap(id => heardBy.get(id) ?? [])
     const sent = sentTo(numbers.flatMap(id => bills.get(id) ?? []))
     const committees =
       heard.length > 0 ? heard : [codes.get(sent?.committee ?? "") ?? null]
-    const about = under?.issue ?? key
+    const about = proposal.under?.map(({ issue }) => issue) ?? [key]
     const byRecord = alsoIn(about, committees)
     const byMaple = chosenIn(court, numbers).filter(
-      issue => issue !== about && !byRecord.includes(issue)
+      issue => !about.includes(issue) && !byRecord.includes(issue)
     )
     const [also, alsoChosen] = [byRecord, byMaple].map(issues =>
       issues.filter(issue => issue !== key)
@@ -165,7 +164,13 @@ export function withPlaces(
       ...proposal,
       ...(also.length > 0 && { also }),
       ...(alsoChosen.length > 0 && { alsoChosen }),
-      ...(byMaple.includes(key) && { chosen: true as const })
+      ...(byMaple.includes(key) && { chosen: true as const }),
+      // One no committee is known to have is here all the same, unless MAPLE
+      // put it here.
+      ...((alsoIn([], committees).includes(key) ||
+        (!byMaple.includes(key) && !isSorted(proposal, key))) && {
+        byCommittee: true as const
+      })
     }
   })
 }

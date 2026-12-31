@@ -1,5 +1,5 @@
 import { onSchedule } from "firebase-functions/v2/scheduler"
-import { chunk, groupBy, memoize } from "lodash"
+import { chunk, groupBy } from "lodash"
 import { issueUpdatesEnabled } from "../environment"
 import { db, Timestamp } from "../firebase"
 import {
@@ -7,12 +7,10 @@ import {
   currentGeneralCourt,
   goesBySubIssues,
   GroupRecord,
-  homeOf,
-  ISSUE_COMMITTEES,
+  homesOf,
   IssueName,
-  lineageReach,
-  onwardLinks,
-  placeUnder,
+  placesInProposal,
+  readVersions,
   subIssueOf,
   subIssueToFollow,
   subIssueTopicName
@@ -33,8 +31,9 @@ import { updateProposalFollowers } from "./updateProposalFollowers"
  *    the numbers its bills have moved to.
  * 3. The followers of a sub-issue taken off the list are told it is closed.
  *
- * The site does the second for a follower who opens the page, by the same
- * rule (shared/subIssues.ts). A bill under "Other ... bills" or not sorted is
+ * A bill under two sub-issues somebody follows is told of once. The site does
+ * the second for a follower who opens the page, by the same rule
+ * (shared/proposalPlaces.ts). A bill under "Other ... bills" or not sorted is
  * under no sub-issue, and nobody follows it through this.
  *
  * The followers of proposals and of hearings are brought up to date straight
@@ -45,58 +44,44 @@ import { updateProposalFollowers } from "./updateProposalFollowers"
  * reads and writes nothing.
  */
 
-type SessionBill = PlacedBill & { committee: string | null }
-
-const readSessionBills = async (court: number): Promise<SessionBill[]> => {
+const readSessionBills = async (court: number): Promise<PlacedBill[]> => {
   const found = await db
     .collection(`generalCourts/${court}/bills`)
-    .select("id", "content.Title", "currentCommittee.id")
+    .select("id", "content.Title")
     .get()
   return found.docs.map(doc => ({
     id: doc.id,
-    title: String(doc.get("content.Title") ?? "").trim(),
-    committee: doc.get("currentCommittee.id") ?? null
+    title: String(doc.get("content.Title") ?? "").trim()
   }))
 }
 
 /**
- * The bills under each sub-issue of some issues: those that belong to the
- * issue by their subject, whichever committee has them (homeOf), and the rest
- * of what its own committees have now, and then the numbers the record sends
- * them on to. A number is under one sub-issue at most: its own, or
- * that of the first bill sent on to it.
+ * The bills under each sub-issue of some issues: every bill of the proposals
+ * that have it, whichever committee has them, and those they went into since
+ * (placesInProposal). A bill can be under several.
  */
 const readPlaced = async (court: number, issues: IssueName[]) => {
   const placed = new Map<number, PlacedBill[]>()
   if (issues.length === 0) return placed
-  const bills = await readSessionBills(court)
-  const homes = new Map<string, string | null>()
-  for (const bill of bills) homes.set(bill.id, await homeOf(court, bill))
-  for (const issue of issues) {
-    const committees: readonly string[] = ISSUE_COMMITTEES[issue]
-    const own = bills.filter(
-      ({ id, committee }) =>
-        (homes.get(id) ??
-          (committee !== null && committees.includes(committee) && issue)) ===
-        issue
-    )
-    const where = await placeUnder(court, issue, own)
-    const later = await readWithLater(court, [...where.keys()])
-    const reach = memoize(lineageReach(later, onwardLinks))
-    const titles = new Map([
-      ...[...later].map(([id, { title }]) => [id, title] as const),
-      ...own.map(({ id, title }) => [id, title] as const)
-    ])
-    const under = new Map(where)
-    for (const [id, part] of where)
-      for (const number of reach(id))
-        if (!under.has(number) && titles.has(number)) under.set(number, part)
-    for (const [id, part] of under)
-      placed.set(part, [
-        ...(placed.get(part) ?? []),
-        { id, title: titles.get(id) ?? "" }
-      ])
-  }
+  const sorted: string[] = []
+  for (const bill of await readSessionBills(court))
+    if ((await homesOf(court, bill)).some(issue => issues.includes(issue)))
+      sorted.push(bill.id)
+  const bills = await readWithLater(court, sorted)
+  const versions = readVersions(bills)
+  const titleOf = (id: string) => bills.get(id)?.title ?? ""
+  for (const id of bills.keys())
+    for (const { issue, part } of await placesInProposal(
+      court,
+      versions,
+      id,
+      titleOf
+    ))
+      if (issues.includes(issue))
+        placed.set(part, [
+          ...(placed.get(part) ?? []),
+          { id, title: titleOf(id) }
+        ])
   return placed
 }
 
@@ -194,7 +179,6 @@ export async function updateFollowers(court = currentGeneralCourt) {
       )
       if (!plan) continue
       for (const { topicName, billId } of plan.follow) {
-        // Two sub-issues do not hold one bill, but a reader's list is theirs.
         follows.add(topicName)
         writes.push(batch =>
           batch.set(subscriptions.doc(topicName), {
@@ -206,6 +190,8 @@ export async function updateFollowers(court = currentGeneralCourt) {
         )
       }
       const { record: next, news } = plan
+      // Another sub-issue they follow can have the same bill.
+      next?.billIds.forEach(id => told.add(id))
       writes.push(batch =>
         next
           ? batch.set(subscriptions.doc(record.topicName), next)

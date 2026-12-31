@@ -1,5 +1,5 @@
 import {
-  homeOf,
+  homesOf,
   IssueKey,
   isIssue,
   PRIOR_COURT,
@@ -8,11 +8,11 @@ import {
 import { PAGE, query } from "../getStarted/hearings"
 
 /**
- * The bills of a session that belong to an issue by their subject, by number,
- * each with the issue (homeOf in functions/src/shared/subIssues.ts). An issue
- * has these whichever committee heard them, beside what its own committees did.
+ * The bills of a session that have a sub-issue, by number, each with the issues
+ * those are of (homesOf in functions/src/shared/subIssues.ts). An issue has
+ * these whichever committee heard them, beside what its own committees did.
  */
-export type Homes = ReadonlyMap<string, IssueKey>
+export type Homes = ReadonlyMap<string, readonly IssueKey[]>
 
 type Titled = { number: string; title: string }
 
@@ -54,10 +54,10 @@ function homesByTitle(court: number): Promise<Homes> {
   const known = kept.get(court)
   if (known && Date.now() - known.at < KEPT) return known.homes
   const homes = (async () => {
-    const found = new Map<string, IssueKey>()
+    const found = new Map<string, IssueKey[]>()
     for (const { number, title } of await listTitles(court)) {
-      const home = await homeOf(court, { id: number, title })
-      if (home) found.set(number, home)
+      const homes = await homesOf(court, { id: number, title })
+      if (homes.length > 0) found.set(number, homes)
     }
     return found
   })()
@@ -69,13 +69,16 @@ function homesByTitle(court: number): Promise<Homes> {
 /** Works in a reader's browser as well as on the server. In a new session a
  * search that can't be made leaves out only the bills told by their titles. */
 export async function readHomes(court: number): Promise<Homes> {
-  const homes = new Map<string, IssueKey>()
+  const homes = new Map<string, readonly IssueKey[]>()
   if (court > PRIOR_COURT)
-    for (const [id, issue] of await homesByTitle(court).catch(
+    for (const [id, issues] of await homesByTitle(court).catch(
       (): Homes => new Map()
     ))
-      homes.set(id, issue)
-  for (const [id, { issue }] of (await sortedByNumber(court)).places)
-    if (isIssue(issue)) homes.set(id, issue)
+      homes.set(id, issues)
+  for (const [id, places] of (await sortedByNumber(court)).places)
+    homes.set(
+      id,
+      Array.from(new Set(places.map(({ issue }) => issue))).filter(isIssue)
+    )
   return homes
 }

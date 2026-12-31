@@ -21,12 +21,12 @@ export type ProposalRecordRead = {
   hearings: (RecordHearing & { id: number })[]
   /** The committee it was sent to, where it has had no hearing. */
   sentTo: SentTo | null
+  /** The code of the committee that has it, where it has had no hearing. */
+  committeeCode: string | null
   /** Its bills, the furthest along first, and who filed each. */
   bills: { id: string; sponsor: string | null }[]
   /** The issues MAPLE chose to list it under as well. */
   chosen: IssueKey[]
-  /** Whether a person has checked where MAPLE sorted it (CHECKED_PLACES). */
-  checked: boolean
 }
 
 const Boxes = styled.div`
@@ -104,14 +104,14 @@ const Places = styled.ul`
  * with what put it there. */
 export function ProposalRecord({
   court,
-  part,
+  parts,
   billId,
   name,
   record
 }: {
   court: number
-  /** Where MAPLE sorted it; null for one in no issue. */
-  part: ProposalPart | null
+  /** Its sub-issues, or what it has instead; none for one in no issue. */
+  parts: ProposalPart[]
   /** The bill the page's address names. */
   billId: string
   /** What the proposal is called, for a report of a wrong place. */
@@ -120,10 +120,12 @@ export function ProposalRecord({
 }) {
   const { t } = useTranslation("issues")
   const partName = usePartName()
-  const { hearings, sentTo, bills, checked } = record
+  const { hearings, sentTo, bills } = record
   const places = placesOf(
-    hearings.map(({ code }) => code),
-    part && { issue: part.issue, part: part.id },
+    hearings.length > 0
+      ? hearings.map(({ code }) => code)
+      : [record.committeeCode],
+    parts.map(({ issue, id }) => ({ issue, part: id })),
     record.chosen
   )
   const placeWhy = (part: ProposalPart): string =>
@@ -133,9 +135,7 @@ export function ProposalRecord({
       ? t("record.why.many")
       : part.id === OTHER_PART
       ? t("record.why.other")
-      : part.covers
-      ? t("record.why.sorted_covers", { covers: part.covers })
-      : t("record.why.sorted")
+      : part.covers ?? ""
   const heardBy = (code: string) =>
     hearings.find(hearing => hearing.code === code)
   const report = `mailto:${FEEDBACK_EMAIL}?${new URLSearchParams({
@@ -189,43 +189,39 @@ export function ProposalRecord({
         <Places>
           {places.map(place => {
             const issueName = t(`catalog.issues.${place.issue}`)
-            const hearing = place.committeeCode && heardBy(place.committeeCode)
-            return place.part === undefined || !part ? (
+            const committee =
+              place.committeeCode &&
+              (heardBy(place.committeeCode) ?? sentTo)?.committee
+            const part = parts.find(
+              ({ issue, id }) => issue === place.issue && id === place.part
+            )
+            return !part ? (
               <li key={place.issue}>
                 <DottedInternal href={issueHref(court, place.issue)}>
                   {issueName}
                 </DottedInternal>
-                <FromTag by={place.chosen ? "chosen" : "record"} />
+                <FromTag by={place.chosen ? "chosen" : "committee"} />
                 {place.chosen && <p>{t("record.why.chosen")}</p>}
-                {hearing && (
-                  <p>
-                    {t("record.why.heard", {
-                      committee: hearing.committee,
-                      date: recordDay(hearing.startsAt)
-                    })}
-                  </p>
-                )}
+                {committee && <p>{t("record.why.committee", { committee })}</p>}
               </li>
             ) : (
-              <li key="sorted">
+              <li key={`${part.issue} ${part.id}`}>
                 <DottedInternal href={partHref(court, place.issue, part.id)}>
                   {t("record.places.part", {
                     issue: issueName,
                     part: partName(place.issue, part.id, part.name)
                   })}
                 </DottedInternal>
-                <FromTag by="maple" />
+                {part.id !== null && (
+                  <FromTag by={part.checked ? "ai_checked" : "ai"} />
+                )}
                 <p>{placeWhy(part)}</p>
               </li>
             )
           })}
         </Places>
         <Note>
-          {part &&
-            part.id !== null &&
-            `${t(
-              checked ? "record.places.checked" : "record.places.unchecked"
-            )} `}
+          {places.length > 0 && `${t("record.places.how")} `}
           <a href={report}>{t("record.places.report")}</a>
         </Note>
       </Box>

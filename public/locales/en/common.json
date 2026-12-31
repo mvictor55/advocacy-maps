@@ -79,7 +79,11 @@
     "view_bill": "View Bill Text",
     "view_full_summary": "View Full Summary",
     "thread": {
-      "issue": "Issue:",
+      "committee": "From its committee:",
+      "sub_issues_one": "Sub-issue, picked by AI:",
+      "sub_issues_other": "Sub-issues, picked by AI:",
+      "sub_issues_checked_one": "Sub-issue, picked by AI and checked by a person:",
+      "sub_issues_checked_other": "Sub-issues, picked by AI and checked by a person:",
       "lead": "A proposal often changes bill number as it moves through the Legislature. The proposal's page has every bill with this text, and what each one became.",
       "link": "See the whole proposal: where it stands, votes and testimony"
     }

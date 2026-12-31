@@ -1,18 +1,17 @@
 import { existsSync, readFileSync, writeFileSync } from "fs"
 import { join } from "path"
-import {
-  ISSUES,
-  MANY_SUBJECTS,
-  OTHER_PART,
-  subIssueOf
-} from "../../functions/src/shared"
+import { ISSUES, OTHER_PART, subIssueOf } from "../../functions/src/shared"
 import { proposalHref } from "../../components/issues/address"
 import {
   IndexedHearing,
   listCourtHearings,
   readIssue
 } from "../../components/issues/catalog"
-import type { Proposal } from "../../components/issues/proposals"
+import {
+  isSorted,
+  Proposal,
+  SortedUnder
+} from "../../components/issues/proposals"
 import { recordDay, recordHearing } from "../../components/issues/record"
 import {
   FEWEST_SORTED,
@@ -49,14 +48,12 @@ const words = JSON.parse(
 )
 
 /** "Housing: Emergency shelter". */
-const placeName = ({ under }: Pick<Proposal, "under">) => {
-  const issue = words.catalog.issues[under!.issue]
-  const part =
-    under!.part === OTHER_PART
+const placeName = ({ issue, part }: SortedUnder) =>
+  `${words.catalog.issues[issue]}: ${
+    part === OTHER_PART
       ? "Other"
-      : (typeof under!.part === "number" && subIssueOf(under!.part)?.name) || ""
-  return `${issue}: ${part}`
-}
+      : (typeof part === "number" && subIssueOf(part)?.name) || ""
+  }`
 
 /** Every sorted proposal of a session, once each, whichever issues list it. */
 async function readSorted(court: number): Promise<Proposal[]> {
@@ -68,10 +65,8 @@ async function readSorted(court: number): Promise<Proposal[]> {
         const { proposals } = await readIssue(court, key)
         if (!proposals) throw Error(`Could not read ${key}`)
         for (const proposal of proposals) {
-          const { under } = proposal
-          // Its own issue's copy has all its numbers.
-          if (under?.issue !== key || under.part === null) continue
-          if (under.part === MANY_SUBJECTS) continue
+          // The copy of an issue it was sorted into has all its numbers.
+          if (!isSorted(proposal, key)) continue
           for (const id of proposal.numbers) byBill.set(id, proposal)
         }
       }
@@ -137,10 +132,10 @@ async function main() {
           "Where most of that hearing's proposals are": shared(
             at.map(
               ({ lean }) =>
-                `${placeName(lean.example)} (${lean.most} of ${lean.sorted})`
+                `${placeName(lean.place)} (${lean.most} of ${lean.sorted})`
             )
           ),
-          "Where this one is": placeName(proposal),
+          "Where this one is": shared(under!.map(placeName)),
           "Rule that put it there":
             numbers.map(id => rules.get(id)).find(Boolean) ?? "",
           "Right place? (yes/no)": said(numbers, "Right place? (yes/no)"),

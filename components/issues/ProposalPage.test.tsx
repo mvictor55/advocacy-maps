@@ -114,7 +114,8 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
       issue: "health-costs",
       id: 5162,
       name: "Primary care",
-      covers: "Doctors' offices."
+      covers: "Doctors' offices.",
+      checked: false
     }
   ],
   came: [],
@@ -146,7 +147,7 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
     sentTo: null,
     bills: [{ id: "S867", sponsor: "Ada Pond" }],
     chosen: [],
-    checked: false
+    committeeCode: null
   },
   summary: { billId: "S867", text: "It would raise primary care spending." },
   journey: journeyOf(PRIMARY_CARE, [
@@ -285,6 +286,20 @@ describe("a proposal's name and place", () => {
       "/issues/194/health-costs",
       "/issues/194/health-costs/5162"
     ])
+  })
+
+  it("goes no further than what its sub-issues have in common", () => {
+    const [one] = page().parts
+    const links = () =>
+      within(screen.getByRole("navigation", { name: "trail.label" }))
+        .getAllByRole("link")
+        .map(link => link.getAttribute("href"))
+    const { unmount } = show(page({ parts: [one, { ...one, id: 5402 }] }))
+    expect(links()).toHaveLength(3)
+    expect(links()[2]).toBe("/issues/194/health-costs")
+    unmount()
+    show(page({ parts: [one, { ...one, issue: "taxes", id: 5458 }] }))
+    expect(links()).toEqual([catalogHref(194)])
   })
 
   it("has only the session above one in no issue", () => {
@@ -918,7 +933,13 @@ describe("the rest of the record", () => {
       page({
         neighbors: [
           {
-            part: { issue: "housing", id: 5474, name: "Rents", covers: null },
+            part: {
+              issue: "housing",
+              id: 5474,
+              name: "Rents",
+              covers: null,
+              checked: false
+            },
             proposals: [
               {
                 id: "H1370",

@@ -4,11 +4,11 @@ import {
   coversMany,
   coversOf,
   goesBySubIssues,
-  homeOf,
+  homesOf,
   ISSUE_COMMITTEES,
   OWN_NUMBERS,
-  placeOf,
-  placeOfAny,
+  placesOfAll,
+  placesOfBill,
   placeUnder,
   SUB_ISSUES,
   subIssueOf,
@@ -88,33 +88,41 @@ describe("titleKey", () => {
 describe("where a bill is", () => {
   it("is found by number, whichever committee has it", async () => {
     // A bill the revenue committee heard, and one the housing committee did.
-    expect(await homeOf(194, { id: "H3166", title: "" })).toBe("housing")
-    expect(await homeOf(194, { id: "S2701", title: "" })).toBe("older-adults")
-    expect(await homeOf(194, { id: "H99999", title: "An Act" })).toBeNull()
+    expect(await homesOf(194, { id: "H3166", title: "" })).toEqual(["housing"])
+    expect(await homesOf(194, { id: "S2701", title: "" })).toEqual([
+      "older-adults"
+    ])
+    expect(await homesOf(194, { id: "H99999", title: "An Act" })).toEqual([])
   })
 
   it("is found by last session's title in the next", async () => {
     const { title, place } = readLists(194).find(b => b.id === "H3166")!
-    expect(await placeOf(195, { id: "H1", title })).toEqual(place)
+    expect(await placesOfBill(195, { id: "H1", title })).toEqual([place])
     // Numbers begin again each session.
-    expect(await homeOf(195, { id: "H3166", title: "Another act" })).toBeNull()
+    expect(await homesOf(195, { id: "H3166", title: "Another act" })).toEqual(
+      []
+    )
     // One word tells nothing, and neither does a budget's title.
     for (const title of ["An Act relative to transportation", titleOf("H1")])
-      expect(await placeOf(195, { id: "H1", title })).toBeNull()
+      expect(await placesOfBill(195, { id: "H1", title })).toEqual([])
   })
 
-  it("is that of the first of a proposal's bills that has one", async () => {
-    const bills = [
-      { id: "H99999", title: "" },
-      { id: "H3166", title: "" }
-    ]
-    expect((await placeOfAny(194, bills))?.issue).toBe("housing")
-    expect(await placeOfAny(194, bills.slice(0, 1))).toBeNull()
+  it("is every place of a proposal's bills, each once", async () => {
+    const bills = ["H99999", "H3166", "S2701", "H3166"].map(id => ({
+      id,
+      title: ""
+    }))
+    const places = await placesOfAll(194, bills)
+    expect(places.map(({ issue }) => issue)).toEqual([
+      "housing",
+      "older-adults"
+    ])
+    expect(await placesOfAll(194, bills.slice(0, 1))).toEqual([])
   })
 
   it("is no part for a bill that covers many subjects", async () => {
     expect(await coversMany(194, "H1")).toBe(true)
-    expect(await placeOf(194, { id: "H1", title: "" })).toBeNull()
+    expect(await placesOfBill(194, { id: "H1", title: "" })).toEqual([])
     expect(await coversMany(194, "H3166")).toBe(false)
   })
 })
@@ -128,6 +136,6 @@ describe("placeUnder", () => {
       { id: "S2701", title: "" },
       { id: "H99999", title: "An Act relative to something nobody read" }
     ])
-    expect(placed).toEqual(new Map([["S993", 5367]]))
+    expect(placed).toEqual(new Map([["S993", [5367]]]))
   })
 })
