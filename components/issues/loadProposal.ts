@@ -6,6 +6,7 @@ import {
   chosenIn,
   correctionOf,
   coversOf,
+  fromConference,
   issueOfCommittee,
   MANY_SUBJECTS,
   Move,
@@ -255,11 +256,13 @@ const correctionsOn = (
     why
   }))
 
-/** Who filed a bill. A conference committee's report has the end of its own
- * title there. */
+/** Who filed a bill. A conference committee's report has a few words on its
+ * subject there: "Cannabis Laws". */
 const sponsorOf = (bill: Bill | undefined) => {
   const name = bill?.content?.PrimarySponsor?.Name?.trim()
-  return name && !bill?.content?.Title?.includes(name) ? name : null
+  return name && !bill?.history?.some(({ Action }) => fromConference(Action))
+    ? name
+    : null
 }
 
 const lineOf = ({ how, action, on, date }: Move): MoveLine => ({

@@ -1,4 +1,10 @@
-import { studyOrders, ThreadBill, unknownRefs } from "../lineage"
+import {
+  isReportOnOneOf,
+  studyOrders,
+  ThreadBill,
+  titlesOfUnfoundReports,
+  unknownRefs
+} from "../lineage"
 import { Stage, stageOf, STAGES } from "../stage"
 import { lastDone, SetAside, setAsideBy } from "../setAside"
 import { byNumber } from "./group"
@@ -312,4 +318,49 @@ export function nextToRead(known: Map<string, ThreadBill>): string[] {
 /** How many times that is asked: enough for a bill redrafted in committee,
  * again in Ways and Means and again on the floor, with the other chamber's
  * bill read between. */
-export const STEPS_TO_READ = 10
+const STEPS_TO_READ = 10
+
+type Bills = Map<string, ThreadBill>
+
+/**
+ * Some bills with the rest of their proposals and every version before and
+ * after them, read a step at a time. A bill MAPLE has no copy of is skipped.
+ */
+export async function followVersions(
+  ids: readonly string[],
+  {
+    byId,
+    byTitle,
+    known: read = new Map()
+  }: {
+    byId: (ids: string[]) => Promise<Bills>
+    /** The bills with one of some titles, to find a conference committee's
+     * report that no other record names. */
+    byTitle: (titles: string[]) => Promise<Bills>
+    /** Bills already read, whose proposals are to be followed too. */
+    known?: Bills
+  }
+): Promise<Bills> {
+  const known = new Map(read)
+  const asked = new Set<string>(read.keys())
+  const add = (bills: Bills) => bills.forEach((bill, id) => known.set(id, bill))
+  let next = ids.filter(id => !asked.has(id))
+  for (let step = 0; step <= STEPS_TO_READ; step++) {
+    const titles = titlesOfUnfoundReports(known).filter(t => !asked.has(t))
+    if (next.length === 0 && titles.length === 0) break
+    for (const each of [...next, ...titles]) asked.add(each)
+    const [found, titled] = await Promise.all([
+      next.length > 0 ? byId(next) : new Map<string, ThreadBill>(),
+      titles.length > 0 ? byTitle(titles) : new Map<string, ThreadBill>()
+    ])
+    add(found)
+    titled.forEach((bill, id) => {
+      if (!known.has(id) && isReportOnOneOf(bill, known)) known.set(id, bill)
+    })
+    next = nextToRead(known).filter(id => !asked.has(id))
+  }
+  return known
+}
+
+/** A title as the record has it: some end in a space, which MAPLE takes off. */
+export const asRecorded = (title: string) => [title, `${title} `]

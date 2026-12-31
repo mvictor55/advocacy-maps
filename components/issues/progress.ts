@@ -1,6 +1,5 @@
 import {
   approvedByVoters,
-  lineageReach,
   readVersions,
   ThreadBill
 } from "../../functions/src/shared"
@@ -11,9 +10,10 @@ import { STAGES, Stage, stageOf } from "./stage"
  * How far the bills heard got: of the bills on a set of agendas, how many
  * reached at least each step of the process.
  *
- * A bill counts for a step where any bill number its own lineage leads to
- * reached it (threads.ts), since a proposal moves on under new numbers: a
- * bill folded into a committee's redraft that became law counts as law. The
+ * A bill counts for a step where it or a bill it went into reached it
+ * (readVersions), since a proposal moves on under new numbers: a bill folded
+ * into a committee's redraft that became law counts as law. What another bill
+ * with the same text did counts for that one alone. The
  * steps are read as stage.ts reads them, from settled wordings only, so a
  * bill can be further along than counted, never less far.
  *
@@ -43,7 +43,6 @@ const rank = (stage: Stage) => STAGES.indexOf(stage)
  * bill's stage is read once, so the reader can be asked issue by issue.
  */
 export function progressReader(bills: Map<string, ThreadBill>) {
-  const reach = lineageReach(bills)
   const history = (id: string) => {
     const bill = bills.get(id)
     return (bill?.actions ?? []).map((action, i) => ({
@@ -51,7 +50,7 @@ export function progressReader(bills: Map<string, ThreadBill>) {
       branch: bill?.branches?.[i] ?? ""
     }))
   }
-  const { statusOf } = readVersions(bills)
+  const { statusOf, billsAfter } = readVersions(bills)
   /** How far the Legislature took a bill, and whether the voters made it
    * law. */
   type Read = { stage: Stage; byVoters: boolean }
@@ -62,7 +61,7 @@ export function progressReader(bills: Map<string, ThreadBill>) {
     const byVoters = petitionOf(bills.get(id))?.standing === "approved"
     const read = {
       stage: stageOf(
-        reach(id).map(bill =>
+        [id, ...billsAfter([id])].map(bill =>
           history(bill).filter(h => !byVoters || !approvedByVoters(h.action))
         )
       ),

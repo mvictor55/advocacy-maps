@@ -118,6 +118,7 @@ describe("takenIn and omnibusOf", () => {
     const omnibus = omnibusOf(into, bills, heard, new Set(), 3)
     // H90 took the same three, and gave way to H95.
     expect(omnibus.map(b => [b.id, b.tookIn])).toEqual([["H95", 3]])
+    expect(omnibus[0].fate).toMatchObject({ stage: "reported", went: [] })
     // Left out where it is already listed as a budget or bond bill.
     expect(omnibusOf(into, bills, heard, new Set(["H95"]), 3)).toEqual([])
   })
@@ -145,7 +146,7 @@ describe("byTitle", () => {
     const money = (id: string, title: string, last: string) => ({
       id,
       title,
-      stage: "filed" as const,
+      fate: { id, stage: "filed" as const, end: null, went: [] },
       tookIn: 0,
       last
     })

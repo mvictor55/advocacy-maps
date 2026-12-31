@@ -2,8 +2,12 @@ import { sortedByNumber } from "../../functions/src/shared"
 import { query } from "../getStarted/hearings"
 import { historiesFor, listCourtHearings } from "./catalog"
 import { readHistories } from "./histories"
-import { Stage, stageOf } from "./stage"
-import { lineageReach, ThreadBill } from "../../functions/src/shared"
+import type { BillFate } from "./fates"
+import {
+  lineageReach,
+  readVersions,
+  ThreadBill
+} from "../../functions/src/shared"
 
 /**
  * The bills the issues don't hold well: the ones that fund the government,
@@ -76,7 +80,8 @@ export const OMNIBUS = 10
 export type MoneyBill = {
   id: string
   title: string
-  stage: Stage
+  /** What happened to it (fates.ts). */
+  fate: BillFate
   /** How many bills heard at hearings the record leads from to this bill;
    * null where the heard bills' histories could not be read. */
   tookIn: number | null
@@ -117,24 +122,20 @@ export function takenIn(
   return into
 }
 
-const asMoneyBill = (
-  bill: ThreadBill,
-  into: Map<string, Set<string>> | null
-): MoneyBill => ({
-  id: bill.id,
-  title: bill.title.trim(),
-  stage: stageOf(
-    [
-      bill.actions.map((action, i) => ({
-        action,
-        branch: bill.branches?.[i] ?? ""
-      }))
-    ],
-    false
-  ),
-  tookIn: into ? into.get(bill.id)?.size ?? 0 : null,
-  last: bill.lastDate ?? null
-})
+const moneyBillsFrom = (bills: Map<string, ThreadBill>) => {
+  const { statusOf } = readVersions(bills)
+  return (id: string, into: Map<string, Set<string>> | null): MoneyBill => {
+    const { stage, end, went } = statusOf(id)
+    const bill = bills.get(id)!
+    return {
+      id,
+      title: bill.title.trim(),
+      fate: { id, stage, end, went },
+      tookIn: into ? into.get(id)?.size ?? 0 : null,
+      last: bill.lastDate ?? null
+    }
+  }
+}
 
 const latestFirst = (a: MoneyBill, b: MoneyBill) =>
   (b.last ?? "").localeCompare(a.last ?? "") || a.id.localeCompare(b.id)
@@ -180,6 +181,7 @@ export function omnibusOf(
   const reach = lineageReach(bills)
   const leadsTo = new Map(large.map(id => [id, new Set(reach(id))]))
   const last = (id: string) => bills.get(id)?.lastDate ?? ""
+  const asMoneyBill = moneyBillsFrom(bills)
   return (
     large
       .filter(
@@ -196,7 +198,7 @@ export function omnibusOf(
       )
       // A bill that gave way to one listed elsewhere is left out with it.
       .filter(id => !not.has(id))
-      .map(id => asMoneyBill(bills.get(id)!, into))
+      .map(id => asMoneyBill(id, into))
       .sort(
         (a, b) => (b.tookIn ?? 0) - (a.tookIn ?? 0) || a.id.localeCompare(b.id)
       )
@@ -300,13 +302,14 @@ export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
         bills
       )
     : null
+  const asMoneyBill = moneyBillsFrom(bills)
   const marked = (id: string) => (many.has(id) ? { manySubjects: true } : {})
   const listed = (kind: MoneyKind) =>
     byTitle(
       [...kinds]
         .filter(([id, k]) => k === kind && bills.has(id))
         .map(([id]) => ({
-          ...asMoneyBill(bills.get(id)!, into),
+          ...asMoneyBill(id, into),
           ...marked(id)
         }))
     )
@@ -327,7 +330,7 @@ export async function loadMoneyBills(court: number): Promise<MoneyPageProps> {
     read: byTitle(
       [...byHand]
         .filter(id => !shown.has(id) && bills.has(id))
-        .map(id => ({ ...asMoneyBill(bills.get(id)!, into), ...marked(id) }))
+        .map(id => ({ ...asMoneyBill(id, into), ...marked(id) }))
     )
   }
 }

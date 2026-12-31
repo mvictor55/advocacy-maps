@@ -59,7 +59,8 @@ const RECORD: Record<string, string[]> = {
     "2026-08-06 Senate: Passed to be engrossed"
   ],
   H4378: ["2025-10-01 House: Referred to the committee on Housing"],
-  H5281: ["2026-03-26 House: Study order reported"]
+  H5281: ["2026-03-26 House: Study order reported"],
+  S3315: ["2026-12-10 Senate: Reported from the committee of conference"]
 }
 const linesOf = (id: string) =>
   RECORD[id].map(line => {
@@ -242,6 +243,12 @@ describe("the rest of the page", () => {
   it("has a summary of the bill it came from where it has none", async () => {
     expect((await page("S2515")).summary?.billId).toBe("S47")
     expect((await page("H4746")).summary?.billId).toBe("H4746")
+  })
+
+  it("names who filed a bill, and nobody for a conference committee's", async () => {
+    const filed = async (id: string) => (await page(id)).record.bills
+    expect(await filed("H4378")).toEqual([{ id: "H4378", sponsor: "Ada Pond" }])
+    expect(await filed("S3315")).toEqual([{ id: "S3315", sponsor: null }])
   })
 
   it("names the proposals a person kept apart from it, and why", async () => {

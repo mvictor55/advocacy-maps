@@ -8,7 +8,7 @@ import { readVersions } from "./proposals"
  * H.3121 and is not the end of what it proposes, which is alive as S.1999.
  *
  * `bills` holds them with the rest of their proposals and what those lead to
- * (nextToRead).
+ * (followVersions).
  */
 export function aliveAs(
   ids: Iterable<string>,

@@ -1,5 +1,5 @@
 import type { ThreadBill } from "../lineage"
-import { nextToRead, readVersions } from "./versions"
+import { followVersions, nextToRead, readVersions } from "./versions"
 import { recorded } from "./versions.fixture"
 
 const now = Date.UTC(2026, 11, 31)
@@ -148,6 +148,46 @@ it("reads the rest of a proposal, and what its records name, next", () => {
       ])
     ).sort()
   ).toEqual(["H2", "S1"])
+})
+
+describe("a conference committee's report no other record names", () => {
+  const all = [
+    bill("S1", ["Reprinted as amended, see S2"]),
+    { ...bill("S2", ["Committee of conference appointed"]), title: "An Act" },
+    // One more version with the title, that reports on nothing.
+    { ...bill("S3", ["Filed"]), title: "An Act" },
+    {
+      ...bill("S9", [
+        "Reported from the committee of conference",
+        "Reported on S2",
+        "Enacted and laid before the Governor"
+      ]),
+      title: "An Act"
+    }
+  ]
+  const pick = (is: (b: ThreadBill) => boolean) =>
+    new Map(all.filter(is).map(b => [b.id, b]))
+  const byId = jest.fn(async (ids: string[]) => pick(b => ids.includes(b.id)))
+  const byTitle = jest.fn(async (titles: string[]) =>
+    pick(b => titles.includes(b.title))
+  )
+
+  it("is found by the title of the bill it settles", async () => {
+    const known = await followVersions(["S1"], { byId, byTitle })
+    expect([...known.keys()].sort()).toEqual(["S1", "S2", "S9"])
+    expect(readVersions(known).goesOnAs("S1")).toBe("S9")
+    expect(byTitle.mock.calls).toEqual([[["An Act"]]])
+  })
+
+  it("is not looked for where the bill's own record names it", async () => {
+    byTitle.mockClear()
+    const named = bill("S2", [
+      "Committee of conference appointed",
+      "Reported by S9"
+    ])
+    await followVersions([], { byId, byTitle, known: new Map([["S2", named]]) })
+    expect(byTitle).not.toHaveBeenCalled()
+  })
 })
 
 describe("what the Legislature combined", () => {

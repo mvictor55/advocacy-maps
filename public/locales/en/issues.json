@@ -281,11 +281,11 @@
       "session": "How far this session's bills got",
       "issue": "How far this issue's bills got"
     },
-    "lead": "Of the bills committees heard, how many got at least as far as each step. A bill counts for a step where any bill number its history leads to reached it.",
+    "lead": "Of the bills committees heard, how many got at least as far as each step. A bill counts for a step where it got there itself, or where a bill it went into did.",
     "steps_label": "Steps of the process, with the number of bills that reached each",
     "share": "{{share}} of the bills heard",
     "study_label": "Bills set aside",
-    "note": "Sending a bill to study is how a committee sets it aside. A bill sent to study is not counted as set aside where its proposal is still alive under another number. The counts are read from the wording of the Legislature's actions on each bill. Only settled wordings are counted, so a bill can be further along than shown. A law proposed by voters and approved by them counts as law, though no chamber passed it."
+    "note": "Sending a bill to study is how a committee sets it aside. Each bill is counted by what happened to it, even where another bill with the same text goes on. The counts are read from the wording of the Legislature's actions on each bill. Only settled wordings are counted, so a bill can be further along than shown. A law proposed by voters and approved by them counts as law, though no chamber passed it."
   },
   "thread": {
     "eyebrow": "Proposal · {{session}} session",

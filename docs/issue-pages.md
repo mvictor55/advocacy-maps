@@ -359,7 +359,10 @@ A new draft has a text of its own, so it is a proposal of its own. The
 Legislature's record says how the idea went from one to the next (`moves.ts`):
 
 - **Replaced:** "Accompanied a new draft, see H4746", "New draft of S29, S33 and
-  S45", or a conference committee's "Reported by H5350".
+  S45", or a conference committee's "Reported by H5350". The record of a bill in
+  conference can stop there, weeks after the report became law, and only the
+  report then says which bill it settles. So the report is also looked for by its
+  title, which is that bill's (`followVersions` in `versions.ts`).
 - **Attached:** "Accompanied S43". The committee sent the bill along with another,
   whose text stayed as it was.
 - **Text:** the number one chamber prints its amendment under, while the bill goes
@@ -393,9 +396,9 @@ Two things help a reader see where they are and how much is there.
 - **How far the bills got.** The catalog shows, for the bills heard, how many
   reached at least each step: advanced by a committee, passed one chamber,
   passed both, became law (`progress.ts`, `HowFar.tsx`). A bill counts for a
-  step where any bill number its own lineage leads to reached it. Bills sent to
-  study are counted beside the steps, since that ends a bill, unless their
-  proposal is still alive under another number. The steps are
+  step where it, or a bill it went into, reached it. Bills sent to study are
+  counted beside the steps, since that ends a bill, and each by what happened
+  to it: the match in the other chamber may go on. The steps are
   read as `stage.ts` reads them, so the counts can run low, never high.
 
 ### A proposal's page

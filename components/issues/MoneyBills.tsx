@@ -9,6 +9,7 @@ import {
 } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
+import { fateOf } from "./fates"
 import { shortTitle } from "./shortTitle"
 import { Line, Section, SectionTitle } from "./IssueDetails"
 import {
@@ -19,8 +20,7 @@ import {
   MoneyPageProps,
   OMNIBUS
 } from "./loadMoneyBills"
-import { sessionYears } from "./session"
-import { statusWords } from "./standing"
+import { sessionOver, sessionYears } from "./session"
 import { Trail } from "./Trail"
 
 const Group = styled.details`
@@ -80,7 +80,7 @@ function Row({
   /** Whether the row is named by the bill's title, not its number alone. */
   named?: boolean
 }) {
-  const { t } = useTranslation("issues")
+  const { t, i18n } = useTranslation("issues")
   const number = formatBillId(bill.id)
   return (
     <li>
@@ -90,7 +90,7 @@ function Row({
       <span>
         {[
           named && bill.title ? number : null,
-          t(statusWords(bill.stage, null, false)),
+          fateOf(t, i18n.language, bill.fate, sessionOver(court)),
           bill.tookIn ? t("money.took_in", { count: bill.tookIn }) : null,
           bill.manySubjects ? t("money.many_subjects") : null
         ]

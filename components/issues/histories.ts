@@ -4,10 +4,10 @@ import { addBallotRecords } from "./petition"
 import {
   addProposals,
   aliveAs,
+  asRecorded,
+  followVersions,
   lastDone,
-  nextToRead,
   setAsideBy,
-  STEPS_TO_READ,
   ThreadBill
 } from "../../functions/src/shared"
 
@@ -244,31 +244,54 @@ export async function countInCommittee(
   return Number(count)
 }
 
+/** How many values Firestore takes for one "IN". */
+const MOST_IN = 30
+
+/** More bills than have any title: a guard, not a limit. */
+const MAX_WITH_TITLES = 2000
+
+/** The bills of a session with one of some titles, each with its history. */
+async function readByTitle(
+  court: number,
+  titles: string[]
+): Promise<Map<string, ThreadBill>> {
+  const found = await Promise.all(
+    chunk(titles.flatMap(asRecorded), MOST_IN).map(some =>
+      queryBills(court, {
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "content.Title" },
+            op: "IN",
+            value: {
+              arrayValue: {
+                values: some.map(title => ({ stringValue: title }))
+              }
+            }
+          }
+        },
+        limit: MAX_WITH_TITLES
+      })
+    )
+  )
+  return new Map(found.flatMap(bills => [...bills]))
+}
+
 /**
  * Some bills with the rest of their proposals and every version before and
  * after them, read a step at a time (functions/src/shared/proposals). A bill
  * MAPLE has no copy of is skipped.
  */
-export async function readWithLater(
+export const readWithLater = (
   court: number,
   ids: string[],
   /** Bills already read, whose proposals are to be followed too. */
-  read: Map<string, ThreadBill> = new Map()
-): Promise<Map<string, ThreadBill>> {
-  const known = new Map(read)
-  const unread = ids.filter(id => !read.has(id))
-  for (const [id, bill] of await readHistories(court, unread))
-    known.set(id, bill)
-  const tried = new Set([...ids, ...read.keys()])
-  for (let step = 0; step < STEPS_TO_READ; step++) {
-    const next = nextToRead(known).filter(id => !tried.has(id))
-    if (next.length === 0) break
-    next.forEach(id => tried.add(id))
-    for (const [id, bill] of await readHistories(court, next))
-      known.set(id, bill)
-  }
-  return known
-}
+  known: Map<string, ThreadBill> = new Map()
+): Promise<Map<string, ThreadBill>> =>
+  followVersions(ids, {
+    byId: ids => readHistories(court, ids),
+    byTitle: titles => readByTitle(court, titles),
+    known
+  })
 
 /**
  * Of some bills, those that were set aside while their proposal goes on as

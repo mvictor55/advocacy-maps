@@ -99,7 +99,11 @@ const PART_REPORTED_BY = /^reported,? \(?in part\)?,? by [HS]\.?\s?\d+\.?$/i
 const PART_REPORT_ON = /^reported on a part of [HS]\.?\s?\d+\.?$/i
 const WENT_TO_CONFERENCE = /committee of conference appointed/i
 const FROM_CONFERENCE =
-  /^reported (?:\(in part\) )?from (?:the|a) committee of conference/i
+  /^reported (?:\(in part\) )?from (?:the|a) committee\s+of conference/i
+
+/** Whether a line is a conference committee's report coming out of it. */
+export const fromConference = (action: string) =>
+  FROM_CONFERENCE.test(action.trim())
 
 const BILL_NUMBER = /\b([HS])\.?\s?(\d+)\b/g
 
@@ -202,6 +206,39 @@ function reportsAmong(bills: Iterable<ThreadBill>): Map<string, string[]> {
   }
   return reports
 }
+
+/**
+ * The titles of the bills in conference whose reports are not among the bills
+ * at hand and that no record of theirs names. The Legislature's record of such
+ * a bill can stop at its conference committee, weeks after the report that
+ * settles it became law, and only the report says whose it is. A report has the
+ * title of the bill it settles, so it can be asked for by that.
+ */
+export function titlesOfUnfoundReports(
+  bills: Map<string, ThreadBill>
+): string[] {
+  const reports = reportsAmong(bills.values())
+  const titles = [...bills.values()].flatMap(({ id, title, actions }) =>
+    actions.some(action => WENT_TO_CONFERENCE.test(action)) &&
+    !reports.has(id) &&
+    !actions.some(
+      (action, i) =>
+        REPORTED_BY.test(action.trim()) || conferenceLine(actions, i)
+    )
+      ? [title.trim()]
+      : []
+  )
+  return Array.from(new Set(titles)).filter(Boolean)
+}
+
+/** Whether a bill is a conference committee's report on one at hand. */
+export const isReportOnOneOf = (
+  bill: ThreadBill,
+  bills: Map<string, ThreadBill>
+) =>
+  bill.actions.some(
+    action => reportsOn(action) && numbersIn(action).some(id => bills.has(id))
+  )
 
 /** A study order as its own record titles it: "Study Order", or an order
  * "authorizing the joint committee on … to make an investigation and study".
