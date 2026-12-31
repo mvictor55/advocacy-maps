@@ -89,7 +89,13 @@ module.exports = {
         source: `/issues/:court(\\d+)/:issue/:part/:bill([HShs][Dd]?\\d+)${page}`,
         destination: `/issues/:court/proposals/:bill${page}`,
         permanent: false
-      }))
+      })),
+      // For whoever takes the bill's number off a proposal's address.
+      {
+        source: "/issues/:court(\\d+)/proposals",
+        destination: "/issues?session=:court",
+        permanent: false
+      }
     ]
   },
   async rewrites() {

@@ -161,7 +161,7 @@ const listed = (number: number): ListedMatch => ({
   number,
   title: `An Act on homes ${number}`,
   numbers: [`H${number}`],
-  href: `/issues/194/housing/1/H${number}`,
+  href: `/issues/194/proposals/H${number}`,
   kind: number === 1 ? "shares" : "similar",
   sections: [{ branch: "House", sections: ["42", "62"] }],
   confirmed: false,

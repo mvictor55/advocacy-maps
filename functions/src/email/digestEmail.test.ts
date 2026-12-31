@@ -211,7 +211,7 @@ describe("digest email, sub-issues", () => {
 describe("digest email, new bill numbers", () => {
   const news = {
     name: "An Act to insure old roofs",
-    url: "https://mapletestimony.org/issues/194/insurance/5372/H1",
+    url: "https://mapletestimony.org/issues/194/proposals/H1",
     hearing: false,
     bills: [{ billId: "H40", billCourt: "194" }],
     moreBills: 0,
@@ -223,7 +223,7 @@ describe("digest email, new bill numbers", () => {
   it("tells of a proposal's new number, and links both", () => {
     const html = render({ ...empty, newNumbers: [news] })
     expect(html).toContain(
-      'href="https://mapletestimony.org/issues/194/insurance/5372/H1"'
+      'href="https://mapletestimony.org/issues/194/proposals/H1"'
     )
     expect(html).toContain('href="https://mapletestimony.org/bills/194/H40"')
     expect(text(html)).toContain(
@@ -407,7 +407,7 @@ describe("digest email, proposals in a bigger bill", () => {
     biggerBills: [
       {
         name: "An Act to build homes",
-        url: "https://mapletestimony.org/issues/194/housing/1/H1#bigger",
+        url: "https://mapletestimony.org/issues/194/proposals/H1#bigger",
         says: biggerBillSays({
           change,
           result,

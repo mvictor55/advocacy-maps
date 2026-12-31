@@ -65,7 +65,7 @@ Start each person at MAPLE's homepage.
    would you rather have?"
 
 If there is time, open the primary care proposal
-(`/issues/194/health-costs/5162/S867`) and ask: "Tell me the story of the
+(`/issues/194/proposals/S867`) and ask: "Tell me the story of the
 picture under 'How it moved'." Watch for: rows read as bill numbers, arrows as
 moves, the ringed dot as now.
 

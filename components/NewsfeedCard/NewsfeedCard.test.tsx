@@ -113,7 +113,7 @@ describe("NewsfeedCard", () => {
         header="An Act to insure old roofs"
         newNumbers={{
           group: "thread",
-          path: "/issues/194/insurance/5372/H1",
+          path: "/issues/194/proposals/H1",
           bills: [{ id: "H40", title: "An Act to insure roofs of any age" }],
           billCount: 2
         }}
@@ -123,7 +123,7 @@ describe("NewsfeedCard", () => {
     )
     expect(
       screen.getByRole("link", { name: "Insure old roofs" })
-    ).toHaveAttribute("href", "/issues/194/insurance/5372/H1")
+    ).toHaveAttribute("href", "/issues/194/proposals/H1")
     expect(screen.getByRole("link", { name: "H.40" })).toHaveAttribute(
       "href",
       "/bills/194/H40"
@@ -145,7 +145,7 @@ describe("NewsfeedCard", () => {
           change: "law",
           result: "leftOut",
           biggerBill: "economic development bill",
-          path: "/issues/194/housing/5474/H1#bigger",
+          path: "/issues/194/proposals/H1#bigger",
           bills: [{ id: "H100", title: "" }]
         }}
         timestamp={Timestamp.fromDate(new Date("2027-01-08"))}
@@ -154,7 +154,7 @@ describe("NewsfeedCard", () => {
     )
     expect(screen.getByRole("link", { name: "Build homes" })).toHaveAttribute(
       "href",
-      "/issues/194/housing/5474/H1#bigger"
+      "/issues/194/proposals/H1#bigger"
     )
     expect(
       screen.getByText("newsfeed.bigger_bill.law_leftOut")

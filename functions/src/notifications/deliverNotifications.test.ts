@@ -793,7 +793,7 @@ describe("buildDigestData — bills that moved", () => {
     header: "An Act to insure old roofs",
     bodyText: "",
     court: "194",
-    path: "/issues/194/insurance/5372/H1",
+    path: "/issues/194/proposals/H1",
     bills: ["H40", "S50", "S51", "S52"].map(id => ({ id, title: "" })),
     billCount: 4,
     timestamp: at("2025-02-27"),
@@ -823,7 +823,7 @@ describe("buildDigestData — bills that moved", () => {
     expect(result.newNumbers).toEqual([
       {
         name: "An Act to insure old roofs",
-        url: "https://mapletestimony.org/issues/194/insurance/5372/H1",
+        url: "https://mapletestimony.org/issues/194/proposals/H1",
         hearing: false,
         bills: ["H40", "S50", "S51"].map(billId => ({
           billId,

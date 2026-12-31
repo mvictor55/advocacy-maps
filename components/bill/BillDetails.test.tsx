@@ -44,7 +44,7 @@ jest.mock("next-i18next", () => ({
 // The trail reads the bill's thread from the database in the browser. A
 // test that needs a thread sets it here, and one that needs the reading
 // still under way says so; both are put back after each test.
-let mockThread: { href: string; heard: string; issueKey: string } | null = null
+let mockThread: { heard: string; issueKey: string } | null = null
 let mockThreadRead = true
 const mockUseThreadRead = jest.fn((_bill: unknown, enabled: boolean) => ({
   thread: enabled && mockThreadRead ? mockThread : null,
@@ -53,10 +53,10 @@ const mockUseThreadRead = jest.fn((_bill: unknown, enabled: boolean) => ({
 jest.mock("components/issues/PartOfThread", () => ({
   useThreadRead: (bill: unknown, enabled: boolean) =>
     mockUseThreadRead(bill, enabled),
-  PartOfThread: ({ thread }: { thread?: { href: string } | null }) => (
+  PartOfThread: ({ thread }: { thread?: { heard: string } | null }) => (
     <p
       data-testid="part-of-thread"
-      data-thread={thread === undefined ? "not given" : thread?.href ?? "none"}
+      data-thread={thread === undefined ? "not given" : thread?.heard ?? "none"}
     />
   )
 }))
@@ -193,7 +193,6 @@ describe("the topic tags on the older bill page", () => {
     mockFlags.issuePages = true
     mockFlags.issuesEverywhere = true
     mockThread = {
-      href: "/issues/194/technology/5114/H78",
       heard: "H78",
       issueKey: "technology"
     }
@@ -201,7 +200,7 @@ describe("the topic tags on the older bill page", () => {
     expect(tags()).toHaveLength(0)
     expect(screen.getByTestId("part-of-thread")).toHaveAttribute(
       "data-thread",
-      "/issues/194/technology/5114/H78"
+      "H78"
     )
   })
 

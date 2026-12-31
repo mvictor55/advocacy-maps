@@ -27,6 +27,7 @@ async function sentTo(address: string) {
     const query = new URLSearchParams(
       parsedDestination.query as Record<string, string>
     )
+    if (newUrl.includes("?")) return newUrl
     return `${newUrl}${query.size > 0 ? `?${query}` : ""}`
   }
   return null
@@ -50,6 +51,10 @@ describe("the addresses proposals had under a sub-issue", () => {
     expect(
       await sentTo("/issues/194/housing/5419/S1022/compare?from=S1022&to=S2720")
     ).toBe("/issues/194/proposals/S1022/compare?from=S1022&to=S2720")
+  })
+
+  it("lead from one with no bill in it to the session's issues", async () => {
+    expect(await sentTo("/issues/194/proposals")).toBe("/issues?session=194")
   })
 
   it("take no other page with them", async () => {
