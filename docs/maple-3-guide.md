@@ -6,7 +6,7 @@ and under each of its sub-issues, with where each bill stands, what people said 
 heard it. It also adds a new bill page, co-signing, legislator accounts and
 committee pages. It is on the branch `maple-3` of `mvictor55/advocacy-maps`, frozen
 except for fixes. See it on the
-[preview](https://maple-challenge-git-maple-3-mvictor55s-projects.vercel.app), where
+[preview](https://maple-challenge-git-maple-3-maple-testimony.vercel.app), where
 most of it is on. Add `?billPageV2=disabled`, or any other switch, to an address to
 see a page without it.
 

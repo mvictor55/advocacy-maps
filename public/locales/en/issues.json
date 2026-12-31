@@ -405,7 +405,7 @@
     }
   },
   "proposal": {
-    "combines_one": "Combines {{count}} bill",
+    "combines_one": "{{count}} other bill attached",
     "combines_other": "Combines {{count}} bills",
     "statuses": "Where each bill stands",
     "track": "The steps are those of {{bill}}.",
