@@ -9,9 +9,10 @@ import { query } from "../getStarted/hearings"
 import {
   goesBySubIssues,
   Place,
+  kindOfProposal,
   placesInProposal,
-  proposalOnOnePerson,
-  subIssueOf
+  subIssueOf,
+  withEarlier
 } from "../../functions/src/shared"
 import { hasProposal } from "./hasProposal"
 import { issueHref, partHref, proposalHref } from "./address"
@@ -120,15 +121,18 @@ async function readSorting({ court, id, content }: Bill): Promise<Sorting> {
   const bills = await readWithLater(court, [id])
   const versions = versionsOf(bills, [])
   const lead = versions.leadOf(id)
-  const places = await placesInProposal(
+  const billOf = (of: string) =>
+    bills.get(of) ?? (of === id ? { title: content?.Title ?? "" } : undefined)
+  const own = versions.numbersOf(lead)
+  const kind = await kindOfProposal(
     court,
-    versions,
-    lead,
-    of => bills.get(of)?.title ?? (of === id ? content?.Title ?? "" : "")
+    { own, earlier: withEarlier(versions, lead) },
+    billOf
   )
-  const person =
-    places.length === 0 && (await proposalOnOnePerson(court, versions, lead))
-  return { places, labels: labelsOf(versions.isHomeRule(lead), person) }
+  return {
+    places: kind ? [] : await placesInProposal(court, versions, lead, billOf),
+    labels: labelsOf(versions.isHomeRule(lead), kind === "one-person")
+  }
 }
 
 /** The same, read in the browser after the page has loaded; none until they are

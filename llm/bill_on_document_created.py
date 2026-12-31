@@ -3,6 +3,8 @@ from firebase_functions.firestore_fn import (
     DocumentSnapshot,
 )
 from llm_functions import get_summary_api_function, get_tags_api_function_v2
+from pick_sub_issues import pick_sub_issues
+from switches import ai_sorting_enabled
 from typing import TypedDict, NewType
 
 Category = NewType("Category", str)
@@ -28,9 +30,39 @@ def get_categories_from_topics(
     ]
 
 
-# When a bill is created for a given session, we want to populate both the
-# summary and the tags for that bill. This is an idempotent function.
+# Pick a new bill's sub-issues, from its title, its full text and the laws it
+# would change (pick_sub_issues.py). This does not read the summary, so it does
+# not depend on the steps before it. Off unless AI_SORTING is on (switches.py).
+def add_sub_issues(event: Event[DocumentSnapshot | None]) -> None:
+    if not ai_sorting_enabled() or event.data is None:
+        return
+    bill_id = event.params["bill_id"]
+    bill = event.data.to_dict() or {}
+    content = bill.get("content") or {}
+    title, text = content.get("Title"), content.get("DocumentText")
+    if bill.get("subIssues") is not None or not title or not text:
+        return
+    try:
+        sub_issues = pick_sub_issues(title, text)
+    except Exception as error:
+        # The bill is "not sorted yet" on the site, under its committee's issue
+        print(f"failed to pick sub-issues for bill with id `{bill_id}`: {error}")
+        return
+    event.data.reference.update({"subIssues": sub_issues})
+    print(f"Successfully picked sub-issues for bill with id `{bill_id}`")
+
+
+# When a bill is created for a given session, we want to populate the summary,
+# the tags and the sub-issues for that bill. This is an idempotent function.
 def run_trigger(event: Event[DocumentSnapshot | None]) -> None:
+    try:
+        add_summary_and_topics(event)
+    finally:
+        add_sub_issues(event)
+
+
+# The topics are the older list of subjects, which some pages still use.
+def add_summary_and_topics(event: Event[DocumentSnapshot | None]) -> None:
     bill_id = event.params["bill_id"]
     inserted_data = event.data
     if inserted_data is None:
@@ -44,9 +76,9 @@ def run_trigger(event: Event[DocumentSnapshot | None]) -> None:
 
     # If the summary is already populated, only run the tags code
     summary = inserted_content.get("summary")
+    document_title = inserted_content.get("content", {}).get("Title")
     if summary is None:
         document_text = inserted_content.get("content", {}).get("DocumentText")
-        document_title = inserted_content.get("content", {}).get("Title")
         if document_text is None or document_title is None:
             print(f"bill with id `{bill_id}` unable to fetch document text or title")
             return

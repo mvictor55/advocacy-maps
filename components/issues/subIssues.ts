@@ -1,7 +1,7 @@
 import {
-  aboutOnePerson,
-  coversMany,
+  BillOf,
   isKind,
+  kindOfProposal,
   MANY_SUBJECTS,
   ONE_PERSON,
   OTHER_PART,
@@ -80,26 +80,22 @@ export const placesOfProposal = async <Owner extends IssueKey | null>(
   court: number,
   owner: Owner,
   proposal: Pick<Proposal, "numbers" | "earlier">,
-  titleOf: (id: string) => string
+  billOf: BillOf
 ): Promise<(Omit<SortedUnder, "issue"> & { issue: IssueKey | Owner })[]> => {
-  for (const id of proposal.numbers) {
-    if (await coversMany(court, id))
-      return [{ issue: owner, part: MANY_SUBJECTS }]
-    if (await aboutOnePerson(court, id))
-      return [{ issue: owner, part: ONE_PERSON }]
+  const all = {
+    own: proposal.numbers,
+    earlier: proposal.earlier.flatMap(({ numbers }) => numbers)
   }
+  const kind = await kindOfProposal(court, all, billOf)
+  if (kind)
+    return [
+      { issue: owner, part: kind === "many" ? MANY_SUBJECTS : ONE_PERSON }
+    ]
   const places = await placesOfAll(
     court,
-    everyNumber(proposal).map(id => ({ id, title: titleOf(id) }))
+    everyNumber(proposal).map(id => ({ title: "", ...billOf(id), id }))
   )
-  if (places.length > 0) return places
-  // A new draft of a bill about one person is about that person.
-  const before = await Promise.all(
-    proposal.earlier.flatMap(({ numbers }) =>
-      numbers.map(id => aboutOnePerson(court, id))
-    )
-  )
-  return [{ issue: owner, part: before.includes(true) ? ONE_PERSON : null }]
+  return places.length > 0 ? places : [{ issue: owner, part: null }]
 }
 
 /** An issue's proposals, each with its sub-issues (`under`), whichever issue
@@ -108,12 +104,12 @@ export const sortProposals = (
   court: number,
   key: IssueKey,
   proposals: Proposal[],
-  titleOf: (id: string) => string
+  billOf: BillOf
 ): Promise<Proposal[]> =>
   Promise.all(
     proposals.map(async proposal => ({
       ...proposal,
-      under: await placesOfProposal(court, key, proposal, titleOf)
+      under: await placesOfProposal(court, key, proposal, billOf)
     }))
   )
 

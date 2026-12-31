@@ -8,6 +8,7 @@ import {
   followVersions,
   lastDone,
   localApproval,
+  readPicks,
   setAsideBy,
   ThreadBill
 } from "../../functions/src/shared"
@@ -33,7 +34,11 @@ const FIELDS = [
   "cosignCount",
   "city",
   "currentCommittee.id",
-  "proposal"
+  "proposal",
+  "apart",
+  // What AI picked, and not its reasons.
+  "subIssues.kind",
+  "subIssues.picks"
 ]
 
 /** Bills to a request, and requests in flight at once. */
@@ -77,6 +82,21 @@ export function database() {
   return { url: `${origin}/v1/${path}`, path }
 }
 
+/** A field as it is in the database; null for one that isn't there. */
+const plain = (value: Value | undefined): unknown =>
+  value?.mapValue
+    ? Object.fromEntries(
+        Object.entries(value.mapValue.fields ?? {}).map(([name, field]) => [
+          name,
+          plain(field)
+        ])
+      )
+    : value?.arrayValue
+    ? (value.arrayValue.values ?? []).map(plain)
+    : value?.integerValue
+    ? Number(value.integerValue)
+    : value?.booleanValue ?? value?.stringValue ?? null
+
 /** A bill as threads read it, from its document. */
 export function toThreadBill(doc: RestDocument): ThreadBill {
   const history = doc.fields?.history?.arrayValue?.values ?? []
@@ -100,7 +120,9 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     proposal:
       doc.fields?.proposal?.arrayValue?.values?.flatMap(
         value => value.stringValue ?? []
-      ) ?? null
+      ) ?? null,
+    apart: plain(doc.fields?.apart) as ThreadBill["apart"],
+    picked: readPicks(plain(doc.fields?.subIssues))
   }
 }
 

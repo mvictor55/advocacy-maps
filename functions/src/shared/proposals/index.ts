@@ -1,3 +1,4 @@
+export * from "./decided"
 export * from "./group"
 export * from "./likeness"
 export * from "./moves"

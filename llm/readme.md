@@ -186,6 +186,19 @@ The first trigger is an `@on_document_created` trigger in
 tests which you can run with `pytest` and additional type safety added with
 `mypy`. If you haven't used `NewType`s before, I explain them below.
 
+### Sub-issues for new bills
+
+With `AI_SORTING=on` in `.env.<project>`, the same trigger also picks a new bill's
+sub-issues, and `check_same_proposals` looks each morning at the bills with nearly the
+same text. Both are off everywhere. Read "AI sub-issues for new bills" in
+[docs/issue-pages.md](../docs/issue-pages.md) first.
+
+- `pick_sub_issues.py`: the question to the model, and how its answer is read
+- `current_law.py`: the current text of each law a bill would change
+- `same_proposal.py`: whether two bills' main point is the same
+- `sub_issue_guide.md`: the rules. Made by `yarn index-sorted-bills`; don't edit it
+- `score_sub_issue_picks.py`: the test on 40 proposals a person checked
+
 ### NewType in Python
 
 First, `Category = NewType("Category", str)` creates a wrapper around `str`

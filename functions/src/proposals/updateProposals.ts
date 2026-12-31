@@ -4,12 +4,16 @@ import { proposalsEnabled } from "../environment"
 import { db } from "../firebase"
 import { currentGeneralCourt } from "../shared"
 import {
+  Apart,
+  apartOf,
+  Check,
   closeTexts,
   groupBills,
   hasSavedProposals,
   isProposal,
   peopleIn,
   readsAsOnePerson,
+  StoredApart,
   ToGroup
 } from "../shared/proposals"
 
@@ -20,8 +24,9 @@ import {
  * none.
  *
  * Every text is compared again each day, which takes under a minute, since one
- * new bill can bring together two that were apart. Only what changed is
- * written. The scraper and the other jobs write their own fields alone, so
+ * new bill can bring together two that were apart. Two bills that AI or a person
+ * told apart (shared/proposals/decided.ts) stay apart, and each has the other in
+ * `apart`. Only what changed is written. The scraper and the other jobs write their own fields alone, so
  * they leave this one as it is.
  *
  * The 2025-2026 session is not among them: its proposals were worked out once
@@ -35,22 +40,46 @@ export type StoredText = ToGroup & {
   text: string
   /** What the bill has now. */
   proposal: string[] | null
+  /** The bills told apart from it, as it has them now. */
+  apart?: StoredApart[] | null
 }
 
-/** The bills whose proposal is not what is on them, with what it is; null for
- * one that is by itself now. */
+/** What the job keeps on a bill; null for a bill with neither. */
+type Kept = { proposal: string[] | null; apart: StoredApart[] | null }
+
+/** The bills whose proposal, or whose bills told apart from it, are not what is
+ * on them, with what they are. */
 export function changedProposals(
-  bills: readonly StoredText[]
-): Map<string, string[] | null> {
+  bills: readonly StoredText[],
+  toldApart: readonly Apart[] = []
+): Map<string, Kept> {
   const proposals = new Map<string, string[]>()
-  for (const own of groupBills(bills, closeTexts(bills)))
+  const pairs = toldApart.map(({ bills }) => bills)
+  for (const own of groupBills(bills, closeTexts(bills), pairs))
     if (own.length > 1) for (const id of own) proposals.set(id, own)
+  const others = new Map<string, StoredApart[]>()
+  for (const { bills: pair, ...told } of toldApart)
+    for (const [id, bill] of [pair, [pair[1], pair[0]]])
+      others.set(id, [...(others.get(id) ?? []), { ...told, bill }])
   return new Map(
-    bills.flatMap(({ id, proposal }) => {
-      const now = proposals.get(id) ?? null
-      return isEqual(now, proposal) ? [] : [[id, now] as const]
+    bills.flatMap(({ id, proposal, apart }) => {
+      const now: Kept = {
+        proposal: proposals.get(id) ?? null,
+        apart: others.get(id) ?? null
+      }
+      return isEqual(now, { proposal, apart: apart ?? null })
+        ? []
+        : [[id, now] as const]
     })
   )
+}
+
+/** AI's answers about the bills the text put together (llm/same_proposal.py). */
+const readChecks = async (court: number): Promise<Check[]> => {
+  const found = await db
+    .collection(`generalCourts/${court}/proposalChecks`)
+    .get()
+  return found.docs.map(doc => doc.data() as Check)
 }
 
 /** Bills read at once, each with its whole text. */
@@ -66,7 +95,8 @@ async function readTexts(court: number): Promise<StoredText[]> {
       "content.Title",
       "content.DocumentText",
       "content.LegislationTypeName",
-      "proposal"
+      "proposal",
+      "apart"
     )
     .limit(PAGE)
   for (let page = await all.get(); ; ) {
@@ -81,7 +111,8 @@ async function readTexts(court: number): Promise<StoredText[]> {
         people,
         unnamed: people.length === 0 && readsAsOnePerson(title),
         text: String(doc.get("content.DocumentText") ?? ""),
-        proposal: doc.get("proposal") ?? null
+        proposal: doc.get("proposal") ?? null,
+        apart: doc.get("apart") ?? null
       })
     }
     if (page.size < PAGE) return bills
@@ -98,8 +129,11 @@ export async function updateSessionProposals(court = currentGeneralCourt) {
     console.log(`The proposals of session ${court} are saved with the code`)
     return
   }
-  const bills = await readTexts(court)
-  const changed = changedProposals(bills)
+  const [bills, checks] = await Promise.all([
+    readTexts(court),
+    readChecks(court)
+  ])
+  const changed = changedProposals(bills, apartOf(court, checks))
   const writer = db.bulkWriter()
   const failed: string[] = []
   writer.onWriteError(error => {
@@ -107,10 +141,10 @@ export async function updateSessionProposals(court = currentGeneralCourt) {
     failed.push(error.documentRef.path)
     return false
   })
-  for (const [id, proposal] of changed)
+  for (const [id, kept] of changed)
     writer
       // An update, so that a bill deleted meanwhile is not made again.
-      .update(db.doc(`generalCourts/${court}/bills/${id}`), { proposal })
+      .update(db.doc(`generalCourts/${court}/bills/${id}`), kept)
       // Counted above, and reported once the rest are written.
       .catch(() => undefined)
   await writer.close()

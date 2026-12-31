@@ -4,6 +4,7 @@ import {
   CHECKED,
   MANY,
   mergePlaces,
+  ListedKind,
   OTHER_PART,
   PERSON,
   SortedPlace,
@@ -22,11 +23,10 @@ export type ListedBill = {
   id: string
   title: string
   place: ListedPlace | null
-  kind?: Kind
+  kind?: ListedKind
 }
 
 const KINDS = [MANY, PERSON] as const
-type Kind = (typeof KINDS)[number]
 
 export type ListedPlace = SortedPlace & {
   /** Whether AI picked it and was unsure. For the people who check, and in

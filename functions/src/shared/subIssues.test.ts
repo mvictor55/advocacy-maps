@@ -1,10 +1,10 @@
 import { OTHER_PART, titleKey } from "./sortedBills"
 import { readLists } from "./sortedBills/lists"
 import {
-  coversMany,
   coversOf,
   goesBySubIssues,
   homesOf,
+  kindOfBill,
   ISSUE_COMMITTEES,
   OWN_NUMBERS,
   placesOfAll,
@@ -118,9 +118,11 @@ describe("where a bill is", () => {
   })
 
   it("is no part for a bill that covers many subjects", async () => {
-    expect(await coversMany(194, "H1")).toBe(true)
+    expect(await kindOfBill(194, { id: "H1" })).toBe("many")
     expect(await placesOfBill(194, { id: "H1", title: "" })).toEqual([])
-    expect(await coversMany(194, "H3166")).toBe(false)
+    expect(await kindOfBill(194, { id: "H3166" })).toBeNull()
+    // A sick leave bank.
+    expect(await kindOfBill(194, { id: "H4102" })).toBe("one-person")
   })
 })
 

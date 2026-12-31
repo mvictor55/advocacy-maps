@@ -98,7 +98,9 @@ describe("toThreadBill", () => {
       city: null,
       committee: null,
       approval: null,
-      proposal: null
+      proposal: null,
+      apart: null,
+      picked: null
     })
   })
 
@@ -115,7 +117,9 @@ describe("toThreadBill", () => {
       city: null,
       committee: null,
       approval: null,
-      proposal: null
+      proposal: null,
+      apart: null,
+      picked: null
     })
   })
 
@@ -137,6 +141,39 @@ describe("toThreadBill", () => {
     expect(
       toThreadBill({ name: "a/b/H8", fields: { proposal: saved } }).proposal
     ).toEqual(["H8", "S3"])
+  })
+
+  it("reads what AI picked and what was told apart, where the server saved them", () => {
+    const fields = {
+      subIssues: {
+        mapValue: {
+          fields: {
+            picks: {
+              arrayValue: {
+                values: [
+                  { mapValue: { fields: { id: { integerValue: "5367" } } } }
+                ]
+              }
+            }
+          }
+        }
+      },
+      apart: {
+        arrayValue: {
+          values: [
+            {
+              mapValue: {
+                fields: { bill: text("S3"), checked: { booleanValue: false } }
+              }
+            }
+          ]
+        }
+      }
+    }
+    expect(toThreadBill({ name: "a/b/H8", fields })).toMatchObject({
+      picked: { kind: null, places: [{ issue: "housing", part: 5367 }] },
+      apart: [{ bill: "S3", checked: false }]
+    })
   })
 })
 
@@ -162,7 +199,10 @@ describe("readHistories", () => {
           "cosignCount",
           "city",
           "currentCommittee.id",
-          "proposal"
+          "proposal",
+          "apart",
+          "subIssues.kind",
+          "subIssues.picks"
         ]
       }
     })

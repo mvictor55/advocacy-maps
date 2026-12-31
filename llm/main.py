@@ -2,10 +2,14 @@
 The module contains all of the Python based Firebase functions
 
 * add_summary_on_document_created - when new bills are written to the database, this function will trigger via on_document_created
+* check_same_proposals - once a day, asks AI whether bills with nearly the same text have the same main point (off unless AI_SORTING is on)
 """
 
-from firebase_admin import initialize_app
-from firebase_functions import options
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from firebase_admin import firestore, initialize_app
+from firebase_functions import options, scheduler_fn
 import os
 from firebase_functions.firestore_fn import (
     on_document_created,
@@ -13,6 +17,8 @@ from firebase_functions.firestore_fn import (
     DocumentSnapshot,
 )
 import bill_on_document_created
+import same_proposal
+from switches import ai_sorting_enabled
 
 initialize_app()
 
@@ -40,3 +46,30 @@ def set_openai_api_key():
 def add_summary_on_document_created(event: Event[DocumentSnapshot | None]) -> None:
     set_openai_api_key()
     bill_on_document_created.run_trigger(event)
+
+
+BOSTON = ZoneInfo("America/New_York")
+
+
+def current_court(year: int) -> int:
+    """The session of the Legislature that a year is in: the 194th is 2025 and
+    2026."""
+    return (year - 1637) // 2
+
+
+@scheduler_fn.on_schedule(
+    # After the job that says which bills are one proposal, at 5:43
+    # (functions/src/proposals), which reads these answers the next day.
+    schedule="17 6 * * *",
+    timezone=scheduler_fn.Timezone("America/New_York"),
+    secrets=["OPENAI_DEV", "OPENAI_PROD"],
+    timeout_sec=540,
+    memory=options.MemoryOption.GB_1,
+)
+def check_same_proposals(event: scheduler_fn.ScheduledEvent) -> None:
+    if not ai_sorting_enabled():
+        print("AI_SORTING is not on for this project; nothing to do")
+        return
+    set_openai_api_key()
+    court = current_court(datetime.now(BOSTON).year)
+    same_proposal.check_proposals(firestore.client(), court)

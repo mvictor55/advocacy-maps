@@ -678,6 +678,55 @@ What a hearing's page under an issue offered is in these places now:
 - **The session after:** move `PRIOR_COURT` on, once the 195th's bills are sorted.
   Until someone does, the 196th's are placed by the 194th's titles.
 
+#### AI sub-issues for new bills
+
+**Off everywhere until its score has been seen.** The switch is `AI_SORTING`, in
+`llm/.env.digital-testimony-dev` and `llm/.env.digital-testimony-prod`.
+
+With it on, two things run on the server, both in `llm/`:
+
+- **Picking sub-issues** (`pick_sub_issues.py`), when a bill is filed. It reads the
+  title, the full text and the current text of each law the bill would change
+  (`current_law.py`): sections of the General Laws, yearly acts and budget items,
+  from the Legislature's own site. It does not read the AI summary. It picks one or
+  more sub-issues with a line of reason for each, and says where it is unsure. If a
+  law can't be found, that is recorded, and every pick of the bill counts as unsure.
+  The site has acts from 1997 on. The picks are stored on the bill (`subIssues`).
+- **Checking matching bills** (`same_proposal.py`), each morning. For every two bills
+  the text rule put in one proposal, it reads both texts and answers same, different
+  or unsure, with the words that differ. "Different" takes the bill out the next
+  morning. "Unsure" leaves it in. It can never put one in. It needs `PROPOSALS` on.
+
+The older subjects (`topics`) are still made as before, for the pages that use them.
+
+**The rules for picking are written once**, in [sorting-rules.md](sorting-rules.md).
+`yarn index-sorted-bills` puts them, with the list of sub-issues, in
+`llm/sub_issue_guide.md`, which the AI reads. A test fails if the two differ.
+
+**Before it goes on: the test on 40 checked proposals.** This one command runs it. It
+needs an OpenAI key, takes a few minutes and costs about 15 cents. It never prints or
+saves the key.
+
+```bash
+cd llm && python3 -m pip install -q openai requests && OPENAI_API_KEY="your key" python3 score_sub_issue_picks.py
+```
+
+It prints how many right sub-issues it missed and how many wrong ones it added.
+
+**What a person checks.** `yarn review-lists 195` writes two spreadsheets to
+`docs/review`: the sub-issues AI was unsure of, and the matching bills it was unsure
+of. The last column of each is empty, for the answer. The site neither shows them nor
+links to them. An answer goes in by hand:
+
+- a sub-issue: a line for the bill in `sortedBills/195`, with `*` after the number. A
+  bill on a list goes by the list, whatever AI picked;
+- two bills: a line in `functions/src/shared/proposals/decided.ts`.
+
+**What the site shows** for a new bill comes from the first of these that has an
+answer: a list in `sortedBills`, AI's picks, last session's bill of the same title. A
+proposal has the sub-issues of all its bills, and a new draft keeps those of every
+bill it replaced.
+
 #### Adding, moving and closing one
 
 - **Adding:** an entry in `subIssueList.ts` with a number no other has, and a line
@@ -760,8 +809,10 @@ With any other value, or none, it reads and writes nothing.
 | `BIGGER_BILLS`  | Notices on proposals inside bigger bills ([bigger-bills.md](bigger-bills.md)) |
 | `BILL_ISSUES`   | The issues in bill search ("The issue filter in bill search")                 |
 | `PROPOSALS`     | Which new bills are one proposal ("Proposals")                                |
+| `AI_SORTING`    | AI's sub-issues for new bills, and its check of matching bills (above)        |
 
-The files are the same for all of them:
+The files are the same for all of them but `AI_SORTING`, which is in `llm/` and is off
+everywhere:
 
 | Where                 | File                                    | Value |
 | --------------------- | --------------------------------------- | ----- |

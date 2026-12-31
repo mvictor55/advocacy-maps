@@ -23,6 +23,9 @@ export type Apart = {
   why: string
 }
 
+/** The same as a daily job stores it on each of the two. */
+export type StoredApart = Omit<Apart, "bills"> & { bill: string }
+
 export type SavedProposals = {
   /** Every bill of a proposal that has more than one, with all of them. */
   together: ReadonlyMap<string, readonly string[]>

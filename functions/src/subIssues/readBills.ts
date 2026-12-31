@@ -1,12 +1,18 @@
 import { chunk } from "lodash"
 import { db } from "../firebase"
-import { addProposals, asRecorded, followVersions, ThreadBill } from "../shared"
+import {
+  addProposals,
+  asRecorded,
+  followVersions,
+  readPicks,
+  ThreadBill
+} from "../shared"
 
 /** A bill's id as MAPLE writes it; anything else is not asked for. */
 const BILL_ID = /^[A-Za-z0-9]+$/
 
 /** What is read of a bill, which leaves out its text. */
-const FIELDS = ["content.Title", "history", "proposal"]
+const FIELDS = ["content.Title", "history", "proposal", "subIssues"]
 
 const toThreadBill = (doc: FirebaseFirestore.DocumentSnapshot): ThreadBill => {
   const history = (doc.get("history") ?? []) as {
@@ -21,7 +27,8 @@ const toThreadBill = (doc: FirebaseFirestore.DocumentSnapshot): ThreadBill => {
     branches: history.map(line => line.Branch ?? ""),
     dates: history.map(line => line.Date ?? null),
     lastDate: history[history.length - 1]?.Date ?? null,
-    proposal: doc.get("proposal") ?? null
+    proposal: doc.get("proposal") ?? null,
+    picked: readPicks(doc.get("subIssues"))
   }
 }
 

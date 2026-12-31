@@ -1,11 +1,18 @@
 # The rules for picking sub-issues
 
 For anyone who picks a proposal's sub-issues, or asks why one has those it has.
+AI gets the sections between the two lines below, with the list of sub-issues, in
+one file: `llm/sub_issue_guide.md`. `yarn index-sorted-bills` writes it from this
+page. MAPLE's own AI tool reads that file, and so did the AI that sorted the
+2025–2026 session.
+
 AI drafted these rules while it sorted the 2025–2026 session, and one person at
 MAPLE has decided the ones under "How to pick". Nobody has checked the long list
 of rulings below them yet. A sub-issue's name is in quotation marks, after its
 issue's name where that helps. [issue-parts.md](issue-parts.md) says what each
 one covers.
+
+---
 
 ## How to pick
 
@@ -46,6 +53,32 @@ one covers.
     reader could well leave it out, or that you could not find a law the bill
     edits. The site shows it like any other and never says "unsure". It goes on a
     list for a person to check, which the site doesn't show or link to.
+
+## What to write down
+
+One answer for each proposal, as JSON:
+
+```json
+{
+  "kind": null,
+  "sub_issues": [
+    {
+      "id": 1000002,
+      "reason": "Gives first-time buyers a grant for a down payment",
+      "unsure": false
+    }
+  ]
+}
+```
+
+- **`kind`** is `"one-person"` for a bill about one named person (rule 12),
+  `"many"` for one that covers many subjects (rule 11), and `null` for any other.
+  With either of the two, `sub_issues` is empty.
+- **`id`** is a number from the list. For "Other" (rule 10) write `"other"`, and add
+  `"issue"` with the short name of the issue, such as `"housing"`.
+- **`reason`** is one plain line on what the bill would change that fits that
+  sub-issue. Say what it does, not that it "relates to" something.
+- **`unsure`** is `true` or `false` (rule 13), for each by itself.
 
 ## Who decides
 
@@ -105,6 +138,8 @@ would really expect it elsewhere.
 - **Towns, elections, schools.** One town's election dates, recalls, empty seats, voting age, and who may run for or hold its offices: Elections and voting. A county or district counts as a town. Parking, one town's too: Transportation. School busing cost and contracts: Schools “School funding and busing costs”; bus and driver safety: Transportation “Trucks and school buses” (passing a stopped bus: “Traffic cameras and road safety”). Remote town meeting: Cities and towns, Town meetings; open meeting law and records: State government “Public records and open meetings”. Bidding laws: “Government purchasing” (goods and services), “Public construction” (construction). One town's liquor licenses: Consumer protection and licensing “Liquor licenses in one city or town”; statewide: “Alcohol sales rules”.
 - **Climate.** Cutting emissions: Energy and utilities; living with flooding and heat: Environment “Climate change and flooding”. Bottle deposits, single-use plastics and litter: Environment “Bottle deposits, plastics and litter”; recycling of anything: “Recycling and trash”. Lead pipes and PFAS in water, water districts and rates: Environment “Drinking water”; fluoride, lead paint, mold, indoor air: Public health; a chemical in one kind of consumer product: Consumer protection and licensing, Product safety; in industry or many products: Environment “Toxic chemicals and pollution”; firefighters' gear: Public safety “Fire safety and fire departments”. Homemade food for sale and food banks: Farming and fishing “Local food and food banks”; SNAP: Children, families and disability services “Cash and food assistance”; food safety and labels: Public health. Farm workers' pay: Jobs and workers' rights. Commercial fishing: Farming and fishing; sport fishing: Environment “Hunting, fishing and wildlife”. Towing by a tow company, and storage fees: Transportation, Parking and towing.
 - **Government.** Resolutions to Congress and U.S. constitutional amendments: “Messages to Congress and the U.S. Constitution”. State constitution amendments: by subject. State investment in bitcoin, bond terms, treasury: State government, the sub-issue on the state budget. Pension investments: Public employees and pensions “Pension fund investments and funding”. Cryptocurrency kiosks and rules: Insurance and banking “Financial fraud and new money services”.
+
+---
 
 ## A list to check the sorting by
 

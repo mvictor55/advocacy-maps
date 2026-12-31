@@ -116,7 +116,7 @@ const withParts = async (
     court,
     hit.issueKeys[0],
     hit.proposal,
-    id => bills.get(id)?.title ?? ""
+    id => bills.get(id)
   ).catch(() => undefined)
   return under ? { ...hit, proposal: { ...hit.proposal, under } } : hit
 }
@@ -127,9 +127,9 @@ async function homesAmong(
   bills: Map<string, ThreadBill>
 ): Promise<Homes> {
   const homes = new Map<string, IssueKey[]>()
-  for (const { id, title } of bills.values()) {
-    const own = await homesOf(court, { id, title })
-    if (own.length > 0) homes.set(id, own)
+  for (const bill of bills.values()) {
+    const own = await homesOf(court, bill)
+    if (own.length > 0) homes.set(bill.id, own)
   }
   return homes
 }

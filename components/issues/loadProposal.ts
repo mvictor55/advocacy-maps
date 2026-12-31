@@ -426,44 +426,50 @@ export async function loadProposal(
     heardAt,
     line.map(id => bills.get(id))
   )
-  const places = await placesOfProposal(court, owner, proposal, titleOf)
+  const places = await placesOfProposal(court, owner, proposal, id =>
+    bills.get(id)
+  )
   const parts = await readParts(places, owner)
-  const [
-    filed,
-    conference,
-    names,
-    hearings,
-    biggerBills,
-    { apart },
-    neighbors
-  ] = await Promise.all([
-    listTestimony(
-      court,
-      own.filter(id => (bills.get(id)?.testimony ?? 0) > 0)
-    ).catch(() => null),
-    conferenceOn(court, everything),
-    namesFor(court, codesIn(recommended)),
-    Promise.all(heardAt.map(eventsOf)),
-    loadInBigger(
-      court,
-      parts.map(({ issue }) => issue),
-      line
-    ),
-    savedProposals(court),
-    Promise.all(
-      parts
-        .filter(({ id }) => id && id !== MANY_SUBJECTS)
-        .map(async part => ({
-          part,
-          proposals: await readNeighbors(
-            court,
+  const [filed, conference, names, hearings, biggerBills, saved, neighbors] =
+    await Promise.all([
+      listTestimony(
+        court,
+        own.filter(id => (bills.get(id)?.testimony ?? 0) > 0)
+      ).catch(() => null),
+      conferenceOn(court, everything),
+      namesFor(court, codesIn(recommended)),
+      Promise.all(heardAt.map(eventsOf)),
+      loadInBigger(
+        court,
+        parts.map(({ issue }) => issue),
+        line
+      ),
+      savedProposals(court),
+      Promise.all(
+        parts
+          .filter(({ id }) => id && id !== MANY_SUBJECTS)
+          .map(async part => ({
             part,
-            everything,
-            NEIGHBORS
-          ).catch(() => [])
-        }))
+            proposals: await readNeighbors(
+              court,
+              part,
+              everything,
+              NEIGHBORS
+            ).catch(() => [])
+          }))
+      )
+    ])
+
+  // This session's are saved with the code, and a later one's on its bills.
+  const toldApart = [
+    ...saved.apart,
+    ...own.flatMap(id =>
+      (bills.get(id)?.apart ?? []).map(({ bill, ...told }) => ({
+        ...told,
+        bills: [id, bill] as const
+      }))
     )
-  ])
+  ]
 
   // In the order the record leads: what came before, its own, what came after.
   // A new draft has a higher number than any bill it replaced.
@@ -549,7 +555,7 @@ export async function loadProposal(
     corrections: correctionsOn(own, bills),
     numbers: [...own, ...after],
     combined: versions.combinedIn(lead),
-    apart: apart.flatMap(({ bills: pair, by, checked, who, why }) => {
+    apart: toldApart.flatMap(({ bills: pair, by, checked, who, why }) => {
       const other = pair.find(id => !own.includes(id))
       return other && pair.some(id => own.includes(id))
         ? [{ bill: other, by, checked, who, why }]

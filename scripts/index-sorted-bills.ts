@@ -7,10 +7,11 @@ import {
   readLists
 } from "../functions/src/shared/sortedBills/lists"
 import { issueNamesFile } from "./name-issues"
+import { subIssueGuide } from "./sub-issue-guide"
 
 /** Writes what the site reads of the sorted bills from the lists people edit
- * (functions/src/shared/sortedBills/index.ts), and the MCP server's copy of the
- * issues' names. */
+ * (functions/src/shared/sortedBills/index.ts), the MCP server's copy of the
+ * issues' names, and the guide AI picks sub-issues by. */
 async function main() {
   for (const court of listedCourts()) {
     const lines = readLists(court)
@@ -31,6 +32,7 @@ async function main() {
     join(__dirname, "../mcp-server/issueNames.ts"),
     issueNamesFile()
   )
+  writeFileSync(join(__dirname, "../llm/sub_issue_guide.md"), subIssueGuide())
 }
 
 main().catch(error => {

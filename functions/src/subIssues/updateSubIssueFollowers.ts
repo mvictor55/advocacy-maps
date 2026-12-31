@@ -10,6 +10,7 @@ import {
   homesOf,
   IssueName,
   placesInProposal,
+  readPicks,
   readVersions,
   subIssueOf,
   subIssueToFollow,
@@ -44,14 +45,15 @@ import { updateProposalFollowers } from "./updateProposalFollowers"
  * reads and writes nothing.
  */
 
-const readSessionBills = async (court: number): Promise<PlacedBill[]> => {
+const readSessionBills = async (court: number) => {
   const found = await db
     .collection(`generalCourts/${court}/bills`)
-    .select("id", "content.Title")
+    .select("id", "content.Title", "subIssues")
     .get()
   return found.docs.map(doc => ({
     id: doc.id,
-    title: String(doc.get("content.Title") ?? "").trim()
+    title: String(doc.get("content.Title") ?? "").trim(),
+    picked: readPicks(doc.get("subIssues"))
   }))
 }
 
@@ -75,7 +77,7 @@ const readPlaced = async (court: number, issues: IssueName[]) => {
       court,
       versions,
       id,
-      titleOf
+      id => bills.get(id)
     ))
       if (issues.includes(issue))
         placed.set(part, [

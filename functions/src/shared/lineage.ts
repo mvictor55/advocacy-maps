@@ -1,4 +1,6 @@
 import type { HomeRuleBasis } from "./homeRule"
+import type { StoredApart } from "./proposals/saved"
+import type { Picked } from "./picks"
 import type { BallotRecord } from "./initiativePetition"
 import { corrected } from "./recordCorrections"
 
@@ -47,6 +49,11 @@ export type ThreadBill = {
   /** The bills whose text is nearly the same as this one's, itself among them,
    * by number (proposals/). One that says nothing is a proposal by itself. */
   proposal?: readonly string[] | null
+  /** Bills with nearly the same text that were told apart from it, where the
+   * daily job stored them. */
+  apart?: readonly StoredApart[] | null
+  /** The sub-issues AI picked when it was filed (picks.ts), where read. */
+  picked?: Picked | null
   /** Whether its own record says that a city or town approved it, and how
    * (homeRule.ts), where read. */
   approval?: HomeRuleBasis | null

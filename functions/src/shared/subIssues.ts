@@ -1,5 +1,9 @@
+import type { Picked } from "./picks"
 import {
+  ListedKind,
+  MANY,
   mergePlaces,
+  PERSON,
   sortedByNumber,
   sortedByTitle,
   SortedPlace,
@@ -71,6 +75,9 @@ export const ISSUE_COMMITTEES = {
 
 export type IssueName = keyof typeof ISSUE_COMMITTEES
 
+export const isIssueName = (key: unknown): key is IssueName =>
+  typeof key === "string" && Object.keys(ISSUE_COMMITTEES).includes(key)
+
 /** The first session whose issues go by sub-issues, and the last whose bills
  * were sorted: a new session's are placed by their titles. */
 const FIRST_BY_SUB_ISSUE = 194
@@ -100,23 +107,29 @@ export const coversOf = async () => (await import("./subIssueCovers")).default
 export const subIssueToFollow = (id: number) =>
   SUB_ISSUES.find(s => s.id === id && !s.apart)
 
-type Titled = { id: string; title: string }
+/** What says where a bill belongs, but for its number: AI's picks where it has
+ * read the bill, and the title. */
+export type ToPlace = { title: string; picked?: Picked | null }
+type Titled = ToPlace & { id: string }
 
 /** One place a bill has by what it would change, whichever committee has it. */
 export type Place = SortedPlace & { issue: IssueName }
 
 /**
- * Where a bill was sorted, every place of it, or, in a new session, where last
- * session's bills of the same title were. None for a bill nobody has sorted.
- * Guessing from the words of a title put half of last session's bills in the
+ * Where a bill was sorted, every place of it: by the lists of its session, or by
+ * what AI picked when it was filed or, in a new session where AI has not read
+ * it, where last session's bills of the same title were. None for a bill nobody
+ * has sorted, and for one of a kind that has no sub-issue (kindOfBill). Guessing from the words of a title put half of last session's bills in the
  * wrong place, and followers would be sent them.
  */
 export async function placesOfBill(
   court: number,
-  { id, title }: Titled
+  { id, title, picked }: Titled
 ): Promise<readonly Place[]> {
+  if (await kindOfBill(court, { id, picked })) return []
   const places =
     (await sortedByNumber(court)).places.get(id) ??
+    picked?.places ??
     (court > PRIOR_COURT
       ? (await sortedByTitle(PRIOR_COURT)).places.get(titleMark(title))
       : undefined)
@@ -140,15 +153,19 @@ export const homesOf = async (
 ): Promise<IssueName[]> =>
   Array.from(new Set((await placesOfBill(court, bill)).map(p => p.issue)))
 
-/** Whether a bill covers many subjects, as a budget or a bond bill does, and
- * so has no sub-issue. */
-export const coversMany = async (court: number, id: string) =>
-  (await sortedByNumber(court)).many.has(id)
-
-/** Whether a bill is about one named person, as a sick leave bank is, and so
- * has no sub-issue. AI drafted the list, and nobody has checked it. */
-export const aboutOnePerson = async (court: number, id: string) =>
-  (await sortedByNumber(court)).person.has(id)
+/** The kind of a bill that has no sub-issue: one that covers many subjects, as a
+ * budget or a bond bill does, or one about one named person, as a sick leave
+ * bank is. Null for any other. AI drafted the list of those about one person,
+ * and nobody has checked it. */
+export const kindOfBill = async (
+  court: number,
+  { id, picked }: Pick<Titled, "id" | "picked">
+): Promise<ListedKind | null> => {
+  const { many, person, places } = await sortedByNumber(court)
+  if (many.has(id)) return MANY
+  if (person.has(id)) return PERSON
+  return places.has(id) ? null : picked?.kind ?? null
+}
 
 /**
  * The parts of an issue each of some bills of a session goes under. A bill

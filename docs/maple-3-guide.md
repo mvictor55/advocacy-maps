@@ -43,6 +43,7 @@ server switches (in capitals) in `functions/.env.<project>`.
 | `BILL_ISSUES`                         | A daily job that stores each bill's issues             | Yes              |                                                                                                     |
 | `TRANSCRIPT_SEGMENTS`                 | Hearing transcripts searchable by meaning              | Yes              | The `transcriptSegments` indexes                                                                    |
 | `TESTIMONY_EMAILS`                    | The server sends testimony                             | No               | The team's review                                                                                   |
+| `AI_SORTING`                          | AI picks new bills' sub-issues                         | No               | `PROPOSALS` on, and its score on 40 checked proposals seen                                          |
 | `BIGGER_BILLS`                        | News of bigger bills                                   | No, it is paused | `ISSUE_UPDATES`, and a match a person confirmed                                                     |
 
 ## What changes on the live site with every switch off

@@ -1,3 +1,4 @@
+import { apartOf } from "../shared"
 import { changedProposals, StoredText } from "./updateProposals"
 
 jest.mock("../firebase", () => ({ db: {} }))
@@ -21,8 +22,8 @@ describe("changedProposals", () => {
       ])
     ).toEqual(
       new Map([
-        ["S5", ["H9", "S5"]],
-        ["H9", ["H9", "S5"]]
+        ["S5", { proposal: ["H9", "S5"], apart: null }],
+        ["H9", { proposal: ["H9", "S5"], apart: null }]
       ])
     )
   })
@@ -40,7 +41,33 @@ describe("changedProposals", () => {
 
   it("clears a bill that is by itself now", () => {
     expect(changedProposals([bill("S5", words(0, 100), ["H9", "S5"])])).toEqual(
-      new Map([["S5", null]])
+      new Map([["S5", { proposal: null, apart: null }]])
     )
+  })
+
+  it("keeps apart what was told apart, and says so on both, once", () => {
+    const [apart] = apartOf(195, [
+      {
+        bills: ["H9", "S5"],
+        answer: "different",
+        why: "The first is for six months, the second for three.",
+        on: "2027-02-01"
+      }
+    ])
+    const { bills: _, ...told } = apart
+    const both = [bill("S5", words(0, 100)), bill("H9", words(0, 100))]
+    const changed = changedProposals(both, [apart])
+    expect(changed).toEqual(
+      new Map([
+        ["S5", { proposal: null, apart: [{ ...told, bill: "H9" }] }],
+        ["H9", { proposal: null, apart: [{ ...told, bill: "S5" }] }]
+      ])
+    )
+    expect(
+      changedProposals(
+        both.map(each => ({ ...each, ...changed.get(each.id) })),
+        [apart]
+      ).size
+    ).toBe(0)
   })
 })

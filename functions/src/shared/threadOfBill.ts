@@ -1,5 +1,6 @@
 import { issueOfCommittee, issuesHolding, IssueKey } from "./issues"
 import { lineageRefs } from "./lineage"
+import { readPicks } from "./picks"
 import { homesOf } from "./subIssues"
 
 /**
@@ -26,6 +27,8 @@ export type BillForThread = {
    * of last session's of the same title. */
   title?: string
   content?: { Title?: string }
+  /** The sub-issues AI picked, as stored on it (picks.ts). */
+  subIssues?: unknown
   hearingIds?: string[]
   history?: { Action: string }[]
 }
@@ -123,9 +126,18 @@ const under = (
  * bills can't be fetched: the bill is then where its hearing is. */
 export const homesOfBill = (
   court: number,
-  { id, title, content }: Pick<BillForThread, "id" | "title" | "content">
+  {
+    id,
+    title,
+    content,
+    subIssues
+  }: Pick<BillForThread, "id" | "title" | "content" | "subIssues">
 ): Promise<IssueKey[]> =>
-  homesOf(court, { id, title: title ?? content?.Title ?? "" }).catch(() => [])
+  homesOf(court, {
+    id,
+    title: title ?? content?.Title ?? "",
+    picked: readPicks(subIssues)
+  }).catch(() => [])
 
 /**
  * The threads of a bill that was itself heard, by the hearings on its

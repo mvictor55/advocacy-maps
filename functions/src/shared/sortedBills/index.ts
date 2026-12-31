@@ -99,6 +99,7 @@ const FILES: Readonly<Record<number, { numbers: Load; titles: Load }>> = {
  * which are what numbers.ts calls them. */
 export const MANY = "many"
 export const PERSON = "one-person"
+export type ListedKind = typeof MANY | typeof PERSON
 
 /** The words of a title that tell one bill from another, or "" where there
  * are too few to ("An Act relative to transportation" is a dozen bills). The

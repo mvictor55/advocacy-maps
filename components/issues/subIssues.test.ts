@@ -9,6 +9,7 @@ import {
 } from "../../functions/src/shared"
 import { readLists } from "../../functions/src/shared/sortedBills/lists"
 import { issueNamesFile } from "../../scripts/name-issues"
+import { subIssueGuide } from "../../scripts/sub-issue-guide"
 import { getHearing, query } from "../getStarted/hearings"
 import { movedWithIssue } from "./address"
 import { loadIssueOutline, loadSubIssuePage, partMoved } from "./catalog"
@@ -304,7 +305,7 @@ describe("a proposal with several sub-issues", () => {
         numbers: ["H99999", "H3166"],
         earlier: [{ id: "S2701", title: "", numbers: ["S2701"], testimony: 0 }]
       },
-      () => ""
+      () => undefined
     )
     expect(places.map(({ issue }) => issue)).toEqual([
       "housing",
@@ -327,7 +328,7 @@ describe("a bill about one person", () => {
           testimony: 0
         }))
       },
-      () => ""
+      () => undefined
     )
   const one = [{ issue: "public-employees", part: ONE_PERSON }]
 
@@ -380,4 +381,11 @@ it("has given the MCP server the names the site has", () => {
   expect(
     readFileSync(join(__dirname, "../../mcp-server/issueNames.ts"), "utf8")
   ).toBe(issueNamesFile())
+})
+
+it("has given AI the rules in docs/sorting-rules.md and every sub-issue", () => {
+  // `yarn index-sorted-bills` writes it again.
+  expect(
+    readFileSync(join(__dirname, "../../llm/sub_issue_guide.md"), "utf8")
+  ).toBe(subIssueGuide())
 })

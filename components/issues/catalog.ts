@@ -459,12 +459,9 @@ export async function readIssue(court: number, key: IssueKey, asked?: string) {
   // says nothing of which are sorted.
   const placed =
     listed && bills
-      ? await sortProposals(
-          court,
-          key,
-          listed,
-          id => bills.get(id)?.title ?? ""
-        ).catch(() => null)
+      ? await sortProposals(court, key, listed, id => bills.get(id)).catch(
+          () => null
+        )
       : null
   const shown = placed ?? listed
   const told =

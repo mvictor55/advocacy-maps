@@ -12,6 +12,7 @@ import {
   IssuePlace,
   placesInProposal,
   placesOfAll,
+  readPicks,
   readVersions,
   ThreadBill,
   ThreadReaders,
@@ -132,16 +133,16 @@ async function underSubIssues(
         id,
         title: bill.title,
         actions: (bill.history ?? []).map(line => line.Action),
-        proposal: bill.proposal ?? null
+        proposal: bill.proposal ?? null,
+        picked: readPicks(bill.subIssues)
       }
     ])
   )
   await addProposals(court, read.values())
   const versions = readVersions(read)
-  const titleOf = (id: string) => bills.get(id)?.title ?? ""
   const found = new Map<string, IssuePlace[]>()
   for (const [id, listed] of places) {
-    const own = await placesInProposal(court, versions, id, titleOf)
+    const own = await placesInProposal(court, versions, id, id => read.get(id))
     // An amendment printed under a number of its own goes where the bill it
     // names does.
     const sorted =
@@ -151,7 +152,9 @@ async function underSubIssues(
             bills.get(id)!,
             async ref => bills.get(ref),
             async bill => {
-              const those = await placesOfAll(court, [bill])
+              const those = await placesOfAll(court, [
+                { ...bill, picked: readPicks(bill.subIssues) }
+              ])
               return those.length > 0 ? those : null
             }
           )) ?? []
