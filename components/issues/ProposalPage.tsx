@@ -1,4 +1,8 @@
-import { BillStatusKey, JOURNEY_STEPS } from "functions/src/shared"
+import {
+  BillStatusKey,
+  FOLLOW_PLACE,
+  JOURNEY_STEPS
+} from "functions/src/shared"
 import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { ReactNode, useState } from "react"
@@ -248,6 +252,21 @@ const Split = styled.span<{ $share: number }>`
 `
 
 /** Bills that went into this one, or that this one went into. */
+/** What else a combined proposal's reader can follow. */
+const FollowSubjects = styled.div`
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+  }
+  li {
+    padding: 0.25rem 0;
+  }
+`
+
 const Linked = styled.ul`
   list-style: none;
   margin: 0.75rem 0 0;
@@ -1073,6 +1092,30 @@ export function ProposalPage({
               billIds: numbers
             }}
           />
+          {/* It holds ideas from many, so a reader who came for one of them may
+              want the rest of its subject more than this bill. */}
+          {combines > 0 && parts.length > 0 && !over && (
+            <FollowSubjects>
+              {t("proposal.follow_subjects.lead", { count: parts.length })}
+              <ul>
+                {parts.map(part => (
+                  <li key={part.id}>
+                    <a
+                      href={`${partHref(
+                        court,
+                        part.issue,
+                        part.id
+                      )}#${FOLLOW_PLACE}`}
+                    >
+                      {t("proposal.follow_subjects.one", {
+                        name: partName(part.issue, part.id, part.name)
+                      })}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </FollowSubjects>
+          )}
         </Testify>
       </Top>
       {conference && (

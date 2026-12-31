@@ -15,6 +15,7 @@ import { Back } from "components/shared/CommonComponents"
 import { useFlags } from "components/featureFlags"
 import { PartOfThread, useThreadRead } from "components/issues/PartOfThread"
 import { sessionYears } from "components/issues/session"
+import { FOLLOW_PLACE } from "functions/src/shared"
 import { keepsTopicTags } from "components/issues/threadOfBill"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { PendingUpgradeBanner } from "components/PendingUpgradeBanner"
@@ -85,7 +86,11 @@ export const BillDetails = ({
               </Col>
             </Row>
             <Row className="mb-4">
-              <Col xs={12} className="d-flex justify-content-end">
+              <Col
+                xs={12}
+                id={FOLLOW_PLACE}
+                className="d-flex justify-content-end"
+              >
                 {flags.notifications && user && (
                   <FollowBillButton bill={bill} />
                 )}
@@ -97,7 +102,11 @@ export const BillDetails = ({
             <Col>
               <BillNumber bill={bill} />
             </Col>
-            <Col xs={6} className="d-flex justify-content-end">
+            <Col
+              xs={6}
+              id={FOLLOW_PLACE}
+              className="d-flex justify-content-end"
+            >
               <Styled>
                 {flags.notifications && user && (
                   <FollowBillButton bill={bill} />

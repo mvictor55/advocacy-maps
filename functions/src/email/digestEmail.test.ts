@@ -34,7 +34,7 @@ const empty: NotificationEmailDigest = {
   numBillsMoved: 0,
   numMoreMoves: 0,
   subIssues: [],
-  newNumbers: [],
+  movedOn: [],
   biggerBills: [],
   cosignedEdits: [],
   numMoreCosignedEdits: 0,
@@ -208,46 +208,53 @@ describe("digest email, sub-issues", () => {
   })
 })
 
-describe("digest email, new bill numbers", () => {
+describe("digest email, bills replaced or attached", () => {
+  const move = {
+    says: "H.1 and S.1 were replaced by a new draft,",
+    billId: "H40",
+    billNumber: "H.40",
+    billCourt: "194",
+    billName: "An Act to insure roofs of any age",
+    action: "Accompanied a new draft, see H40"
+  }
   const news = {
     name: "An Act to insure old roofs",
-    url: "https://mapletestimony.org/issues/194/proposals/H1",
-    hearing: false,
-    bills: [{ billId: "H40", billCourt: "194" }],
-    moreBills: 0,
-    billCount: 1
+    url: "https://mapletestimony.org/issues/194/proposals/H1#follow",
+    why: "You follow this proposal",
+    moves: [move],
+    moreMoves: 0,
+    several: false
   }
-  const read = (change: Partial<typeof news>) =>
-    text(render({ ...empty, newNumbers: [{ ...news, ...change }] }))
 
-  it("tells of a proposal's new number, and links both", () => {
-    const html = render({ ...empty, newNumbers: [news] })
-    expect(html).toContain(
-      'href="https://mapletestimony.org/issues/194/proposals/H1"'
-    )
+  it("names the bills, says what happened, and has a link to unfollow", () => {
+    const html = render({ ...empty, movedOn: [news] })
     expect(html).toContain('href="https://mapletestimony.org/bills/194/H40"')
+    expect(html).toMatch(
+      /href="https:\/\/mapletestimony.org\/issues\/194\/proposals\/H1#follow"[^>]*>Unfollow</
+    )
     expect(text(html)).toContain(
-      "An Act to insure old roofs, a proposal you follow, has moved to H40. You now follow that number too."
+      "An Act to insure old roofs H.1 and S.1 were replaced by a new draft, H.40, An Act to insure roofs of any age. The Legislature's record: “Accompanied a new draft, see H40” You follow this proposal, so you now follow that bill too. Unfollow"
     )
   })
 
-  it("tells of a hearing's, one or many", () => {
-    const hearing = { name: "Home Insurance", hearing: true }
-    expect(read(hearing)).toContain(
-      "A proposal heard at Home Insurance, a hearing you follow, has moved to H40. You now follow that number too."
-    )
-    expect(
-      read({
-        ...hearing,
-        bills: ["H40", "S50", "S51"].map(billId => ({
-          billId,
-          billCourt: "194"
-        })),
-        moreBills: 2,
-        billCount: 5
-      })
-    ).toContain(
-      "Proposals heard at Home Insurance, a hearing you follow, have moved to H40, S50, S51 and 2 more. You now follow those numbers too."
+  it("tells of several in one notice", () => {
+    const html = render({
+      ...empty,
+      movedOn: [
+        {
+          ...news,
+          moves: [
+            move,
+            { ...move, says: "S.1 was attached to", billNumber: "S.43" }
+          ],
+          moreMoves: 2,
+          several: true
+        }
+      ]
+    })
+    expect(text(html)).toContain("S.1 was attached to S.43,")
+    expect(text(html)).toContain(
+      "and 2 more You follow this proposal, so you now follow those bills too."
     )
   })
 })

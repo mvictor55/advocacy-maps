@@ -1,77 +1,9 @@
 import { updateProposalFollowers } from "./updateProposalFollowers"
 import { readLists } from "../shared/sortedBills/lists"
+import { feed, followBill, store, subs } from "./firestore.fixture"
 import { updateFollowers } from "./updateSubIssueFollowers"
 
-/** A small stand-in for Firestore: documents by path, and the few ways the
- * two jobs read and write them. */
-const mockStore = new Map<string, any>()
-jest.mock("../firebase", () => {
-  const pick = (data: any, path: string) =>
-    path.split(".").reduce((at, key) => at?.[key], data)
-  const ref = (path: string) => ({ path, id: path.split("/").pop() })
-  const snap = (path: string) => ({
-    id: path.split("/").pop(),
-    ref: ref(path),
-    exists: mockStore.has(path),
-    data: () => mockStore.get(path),
-    get: (field: string) => pick(mockStore.get(path), field)
-  })
-  const query = (paths: () => string[]) => {
-    const q: any = {
-      where: (field: string, op: string, value: any) =>
-        query(() =>
-          paths().filter(path => {
-            const own = pick(mockStore.get(path), field)
-            return op === ">=" ? own >= value : own < value
-          })
-        ),
-      select: () => q,
-      get: async () => ({ docs: paths().map(snap) })
-    }
-    return q
-  }
-  const keys = () => [...mockStore.keys()]
-  let made = 0
-  return {
-    Timestamp: { now: () => "now" },
-    db: {
-      doc: ref,
-      // The last argument can be which fields to read.
-      getAll: async (...refs: { path?: string }[]) =>
-        refs.flatMap(r => (r.path ? [snap(r.path)] : [])),
-      collectionGroup: (name: string) =>
-        query(() => keys().filter(k => k.split("/").at(-2) === name)),
-      collection: (path: string) => ({
-        ...query(() =>
-          keys().filter(k => k.split("/").slice(0, -1).join("/") === path)
-        ),
-        doc: (id?: string) => ref(`${path}/${id ?? `new${made++}`}`)
-      }),
-      batch: () => {
-        const writes: (() => void)[] = []
-        const set = (r: any, data: any) =>
-          writes.push(() => mockStore.set(r.path, data))
-        return {
-          set,
-          create: set,
-          update: (r: any, data: any) =>
-            writes.push(() => {
-              if (!mockStore.has(r.path)) throw new Error("NOT_FOUND")
-              mockStore.set(r.path, { ...mockStore.get(r.path), ...data })
-            }),
-          delete: (r: any) => writes.push(() => mockStore.delete(r.path)),
-          commit: async () => writes.forEach(write => write())
-        }
-      }
-    }
-  }
-})
-
-const subs = (uid: string) => `users/${uid}/activeTopicSubscriptions`
-const feed = (uid: string) =>
-  [...mockStore.entries()]
-    .filter(([path]) => path.startsWith(`users/${uid}/userNotificationFeed/`))
-    .map(([, doc]) => doc.notification)
+jest.mock("../firebase", () => require("./firestore.fixture").firebase)
 
 /** A bill as MAPLE has it, with the actions the Legislature recorded. */
 const file = (
@@ -81,25 +13,17 @@ const file = (
   actions: string[] = [],
   committee?: string
 ) =>
-  mockStore.set(`generalCourts/${court}/bills/${id}`, {
+  store.set(`generalCourts/${court}/bills/${id}`, {
     id,
     content: { Title: title },
     history: actions.map(Action => ({ Action, Branch: "House", Date: null })),
     ...(committee ? { currentCommittee: { id: committee } } : {})
   })
 
-const followBill = (uid: string, court: number, billId: string) =>
-  mockStore.set(`${subs(uid)}/bill-${court}-${billId}`, {
-    topicName: `bill-${court}-${billId}`,
-    uid,
-    billLookup: { billId, court },
-    type: "bill"
-  })
-
 /** A proposal followed when it was H1 and its companion S1. */
 const followProposal = (uid: string, court = 194, billIds = ["H1", "S1"]) => {
   billIds.forEach(id => followBill(uid, court, id))
-  mockStore.set(`${subs(uid)}/thread-${court}-7000-H1`, {
+  store.set(`${subs(uid)}/thread-${court}-7000-H1`, {
     type: "thread",
     topicName: `thread-${court}-7000-H1`,
     uid,
@@ -115,27 +39,7 @@ const followProposal = (uid: string, court = 194, billIds = ["H1", "S1"]) => {
   })
 }
 
-/** The hearing that heard it, and H2 beside it. */
-const followHearing = (uid: string, added = ["H1", "S1", "H2"]) => {
-  added.forEach(id => followBill(uid, 194, id))
-  mockStore.set(`${subs(uid)}/hearing-194-7000`, {
-    type: "hearing",
-    topicName: "hearing-194-7000",
-    uid,
-    billIds: ["H1", "S1", "H2"],
-    added,
-    hearingLookup: {
-      court: 194,
-      issueId: "insurance",
-      hearingId: 7000,
-      name: "Home Insurance",
-      startsAt: 0
-    }
-  })
-}
-
 const PROPOSAL = `${subs("u1")}/thread-194-7000-H1`
-const HEARING = `${subs("u1")}/hearing-194-7000`
 const roofs = "An Act to insure old roofs"
 
 describe("updateProposalFollowers", () => {
@@ -143,7 +47,7 @@ describe("updateProposalFollowers", () => {
   const original = process.env.ISSUE_UPDATES
   beforeEach(() => {
     process.env.ISSUE_UPDATES = "on"
-    mockStore.clear()
+    store.clear()
     jest.spyOn(console, "log").mockImplementation(() => undefined)
     file(194, "H1", roofs, ["Accompanied a new draft, see H40"])
     file(194, "S1", "An Act insuring old roofs", ["Accompanied H1"])
@@ -163,18 +67,17 @@ describe("updateProposalFollowers", () => {
       else process.env.ISSUE_UPDATES = value
       // Everything the job would act on with the switch on.
       followProposal("u1")
-      followHearing("u1")
       const { db } = require("../firebase")
       const reads = [
         jest.spyOn(db, "collectionGroup"),
         jest.spyOn(db, "collection"),
         jest.spyOn(db, "getAll")
       ]
-      const before = new Map(mockStore)
+      const before = new Map(store)
 
       await updateProposalFollowers(194)
 
-      expect(mockStore).toEqual(before)
+      expect(store).toEqual(before)
       for (const read of reads) expect(read).not.toHaveBeenCalled()
     }
   )
@@ -183,27 +86,37 @@ describe("updateProposalFollowers", () => {
     followProposal("u1")
     await updateProposalFollowers(194)
 
-    expect(mockStore.get(`${subs("u1")}/bill-194-H40`)).toEqual({
+    expect(store.get(`${subs("u1")}/bill-194-H40`)).toEqual({
       topicName: "bill-194-H40",
       uid: "u1",
       billLookup: { billId: "H40", court: 194 },
       type: "bill"
     })
-    expect(mockStore.get(PROPOSAL)).toMatchObject({
+    expect(store.get(PROPOSAL)).toMatchObject({
       billIds: ["H1", "S1", "H40"],
       added: ["H1", "S1", "H40"],
       threadLookup: { title: roofs }
     })
     expect(feed("u1")).toEqual([
       {
-        type: "newNumbers",
+        type: "movedOn",
         group: "thread",
         header: roofs,
         bodyText: "",
         court: "194",
-        path: "/issues/194/proposals/H1",
-        bills: [{ id: "H40", title: "An Act to insure roofs of any age" }],
-        billCount: 1,
+        // Its page, at the button that unfollows it.
+        path: "/issues/194/proposals/H1#follow",
+        moves: [
+          {
+            from: ["H1"],
+            to: "H40",
+            title: "An Act to insure roofs of any age",
+            how: "replaced",
+            drafted: true,
+            action: "Accompanied a new draft, see H40"
+          }
+        ],
+        moveCount: 1,
         timestamp: "now",
         delivered: false
       }
@@ -226,7 +139,7 @@ describe("updateProposalFollowers", () => {
     followProposal("u1")
     await updateProposalFollowers(194)
 
-    expect(mockStore.get(PROPOSAL).billIds).toEqual([
+    expect(store.get(PROPOSAL).billIds).toEqual([
       "H1",
       "S1",
       "H40",
@@ -234,7 +147,7 @@ describe("updateProposalFollowers", () => {
       "S51"
     ])
     expect(feed("u1")).toMatchObject([
-      { bills: [{ id: "H40" }, { id: "S50" }, { id: "S51" }], billCount: 3 }
+      { moves: [{ to: "H40" }, { to: "S50" }, { to: "S51" }], moveCount: 3 }
     ])
   })
 
@@ -249,9 +162,9 @@ describe("updateProposalFollowers", () => {
     await updateProposalFollowers(194)
 
     // Followed as a bill, so they hear what becomes of it.
-    expect(mockStore.get(`${subs("u1")}/bill-194-H5350`)).toBeDefined()
+    expect(store.get(`${subs("u1")}/bill-194-H5350`)).toBeDefined()
     expect(feed("u1")).toMatchObject([
-      { type: "newNumbers", bills: [{ id: "H40" }, { id: "H5350" }] }
+      { type: "movedOn", moves: [{ to: "H40" }, { to: "H5350" }] }
     ])
   })
 
@@ -269,8 +182,10 @@ describe("updateProposalFollowers", () => {
     followProposal("u1")
     await updateProposalFollowers(194)
 
-    expect(mockStore.get(PROPOSAL).billIds).toEqual(["H1", "S1", "H40"])
-    expect(feed("u1")).toMatchObject([{ bills: [{ id: "H40" }], billCount: 1 }])
+    expect(store.get(PROPOSAL).billIds).toEqual(["H1", "S1", "H40"])
+    expect(feed("u1")).toMatchObject([
+      { moves: [{ from: ["H1"], to: "H40" }], moveCount: 1 }
+    ])
   })
 
   it("does not send a follower on to a study order", async () => {
@@ -281,93 +196,99 @@ describe("updateProposalFollowers", () => {
     file(194, "H90", "Study Order", ["Accompanied by H1", "Accompanied by H7"])
     file(194, "H7", "An Act about bridges", [])
     followProposal("u1")
-    const before = new Map(mockStore)
+    const before = new Map(store)
     await updateProposalFollowers(194)
-    expect(mockStore).toEqual(before)
+    expect(store).toEqual(before)
   })
 
   it("waits for a number MAPLE has no copy of yet", async () => {
-    mockStore.delete("generalCourts/194/bills/H40")
+    store.delete("generalCourts/194/bills/H40")
     followProposal("u1")
-    const before = new Map(mockStore)
+    const before = new Map(store)
     await updateProposalFollowers(194)
-    expect(mockStore).toEqual(before)
+    expect(store).toEqual(before)
 
     file(194, "H40", "An Act to insure roofs of any age", ["New draft of H1"])
     await updateProposalFollowers(194)
-    expect(mockStore.get(PROPOSAL).billIds).toEqual(["H1", "S1", "H40"])
+    expect(store.get(PROPOSAL).billIds).toEqual(["H1", "S1", "H40"])
     expect(feed("u1")).toHaveLength(1)
   })
 
-  it("tells a hearing's follower of the numbers its proposals moved to", async () => {
-    followHearing("u1")
+  it("follows both where a House and a Senate bill went into different ones", async () => {
+    file(194, "S1", "An Act insuring old roofs", [
+      "Accompanied a new draft, see S60"
+    ])
+    file(194, "S60", "An Act on roofs and gutters", ["New draft of S1"])
+    followProposal("u1")
     await updateProposalFollowers(194)
 
-    expect(mockStore.has(`${subs("u1")}/bill-194-H40`)).toBe(true)
-    expect(mockStore.get(HEARING)).toMatchObject({
-      billIds: ["H1", "S1", "H2", "H40"],
-      added: ["H1", "S1", "H2", "H40"]
-    })
+    expect(store.get(PROPOSAL).billIds).toEqual(["H1", "S1", "H40", "S60"])
     expect(feed("u1")).toMatchObject([
       {
-        type: "newNumbers",
-        group: "hearing",
-        header: "Home Insurance",
-        path: "/hearing/7000",
-        bills: [{ id: "H40" }],
-        billCount: 1
+        moves: [
+          { from: ["H1"], to: "H40" },
+          { from: ["S1"], to: "S60" }
+        ]
       }
     ])
   })
 
-  it("tells someone who follows a proposal and its hearing once", async () => {
+  it("names both bills where they went into one, and how they did", async () => {
+    file(194, "S1", "An Act insuring old roofs", ["Accompanied S43"])
+    file(194, "H1", roofs, ["Accompanied S43"])
+    file(194, "S43", "An Act about houses", [
+      "Accompanied by H1",
+      "Accompanied by S1"
+    ])
     followProposal("u1")
-    // The proposal's bills were theirs already when they followed the hearing.
-    followHearing("u1", ["H2"])
     await updateProposalFollowers(194)
-
-    // Both have the number from now on, and the proposal brought it.
-    expect(mockStore.get(PROPOSAL)).toMatchObject({
-      billIds: ["H1", "S1", "H40"],
-      added: ["H1", "S1", "H40"]
-    })
-    expect(mockStore.get(HEARING)).toMatchObject({
-      billIds: ["H1", "S1", "H2", "H40"],
-      added: ["H2"]
-    })
-    expect(feed("u1")).toMatchObject([{ group: "thread", billCount: 1 }])
-
-    await updateProposalFollowers(194)
-    expect(feed("u1")).toHaveLength(1)
+    expect(feed("u1")).toMatchObject([
+      {
+        moveCount: 1,
+        moves: [
+          {
+            from: ["H1", "S1"],
+            to: "S43",
+            title: "An Act about houses",
+            how: "attached",
+            action: "Accompanied S43"
+          }
+        ]
+      }
+    ])
   })
 
-  it("still tells a hearing's follower of another proposal's number", async () => {
-    file(194, "H2", "An Act about ponds", ["Accompanied a new draft, see S60"])
-    file(194, "S60", "An Act about ponds and lakes", ["New draft of H2"])
+  it("tells of each of two proposals that went into one bill", async () => {
+    file(194, "H2", "An Act about ponds", ["Accompanied a new draft, see H40"])
     followProposal("u1")
-    followHearing("u1", ["H2"])
+    followBill("u1", 194, "H2")
+    store.set(`${subs("u1")}/thread-194-H2`, {
+      type: "thread",
+      topicName: "thread-194-H2",
+      uid: "u1",
+      billIds: ["H2"],
+      added: ["H2"],
+      threadLookup: { court: 194, billId: "H2", title: "An Act about ponds" }
+    })
     await updateProposalFollowers(194)
-
-    expect(feed("u1")).toHaveLength(2)
-    expect(feed("u1")).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          group: "thread",
-          bills: [expect.objectContaining({ id: "H40" })]
-        }),
-        expect.objectContaining({
-          group: "hearing",
-          bills: [expect.objectContaining({ id: "S60" })]
-        })
-      ])
-    )
+    expect(
+      feed("u1").map(({ header, moves }) => [header, moves[0].from])
+    ).toEqual([
+      [roofs, ["H1"]],
+      ["An Act about ponds", ["H2"]]
+    ])
+    // The bill was added by one of them, and stays with the other.
+    expect(store.get(`${subs("u1")}/thread-194-H2`)).toMatchObject({
+      billIds: ["H2", "H40"],
+      added: ["H2"]
+    })
   })
 
   it("tells them of a number they follow already, and leaves it theirs", async () => {
     followProposal("u1")
     followBill("u1", 194, "H40")
     await updateProposalFollowers(194)
-    expect(mockStore.get(PROPOSAL)).toMatchObject({
+    expect(store.get(PROPOSAL)).toMatchObject({
       billIds: ["H1", "S1", "H40"],
       added: ["H1", "S1"]
     })
@@ -385,9 +306,9 @@ describe("updateProposalFollowers", () => {
 
   it("leaves another session's records alone", async () => {
     followProposal("u1", 193)
-    const before = new Map(mockStore)
+    const before = new Map(store)
     await updateProposalFollowers(194)
-    expect(mockStore).toEqual(before)
+    expect(store).toEqual(before)
   })
 
   describe("beside a followed sub-issue", () => {
@@ -395,7 +316,7 @@ describe("updateProposalFollowers", () => {
     const SUB_ISSUE = `${subs("u1")}/sub-issue-195-5372`
     const { title } = readLists(194).find(b => b.place?.part === 5372)!
     beforeEach(() => {
-      mockStore.set(SUB_ISSUE, {
+      store.set(SUB_ISSUE, {
         type: "subIssue",
         topicName: "sub-issue-195-5372",
         uid: "u1",
@@ -414,31 +335,31 @@ describe("updateProposalFollowers", () => {
       followProposal("u1", 195, ["H1"])
     })
 
-    it("says once what both gained on one morning", async () => {
+    it("says a move once, of the proposal", async () => {
       // The new draft is filed under last session's title.
       file(195, "H40", title, ["New draft of H1"])
-      await updateFollowers(195)
       await updateProposalFollowers(195)
+      await updateFollowers(195)
 
-      expect(mockStore.get(SUB_ISSUE).billIds).toEqual(["H40"])
-      expect(mockStore.get(`${subs("u1")}/thread-195-7000-H1`)).toMatchObject({
+      expect(store.get(SUB_ISSUE).billIds).toEqual(["H40"])
+      expect(store.get(`${subs("u1")}/thread-195-7000-H1`)).toMatchObject({
         billIds: ["H1", "H40"],
-        added: ["H1"]
+        added: ["H1", "H40"]
       })
-      expect(feed("u1")).toMatchObject([{ type: "subIssue", change: "added" }])
+      expect(feed("u1")).toMatchObject([{ type: "movedOn", group: "thread" }])
     })
 
-    it("says once what the sub-issue is given on a later morning", async () => {
+    it("says no more when the sub-issue is given it on a later morning", async () => {
       file(195, "H40", "An Act insuring old roofs", ["New draft of H1"])
-      await updateFollowers(195)
       await updateProposalFollowers(195)
-      expect(feed("u1")).toMatchObject([{ type: "newNumbers" }])
+      await updateFollowers(195)
+      expect(feed("u1")).toMatchObject([{ type: "movedOn" }])
 
       // Its title is put right, and is one MAPLE knows.
       file(195, "H40", title, ["New draft of H1"])
-      await updateFollowers(195)
       await updateProposalFollowers(195)
-      expect(mockStore.get(SUB_ISSUE).billIds).toEqual(["H40"])
+      await updateFollowers(195)
+      expect(store.get(SUB_ISSUE).billIds).toEqual(["H40"])
       expect(feed("u1")).toHaveLength(1)
     })
   })

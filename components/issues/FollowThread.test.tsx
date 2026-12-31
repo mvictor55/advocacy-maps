@@ -30,7 +30,7 @@ let mockTopic = "thread-194-S867"
 const queries = {
   followsTopic: jest.fn(),
   followThread: jest.fn().mockResolvedValue(undefined),
-  unfollowThread: jest.fn().mockResolvedValue(undefined),
+  unfollowThreads: jest.fn().mockResolvedValue(undefined),
   catchUpThread: jest.fn()
 }
 jest.mock("../shared/FollowingQueries", () => ({
@@ -38,7 +38,7 @@ jest.mock("../shared/FollowingQueries", () => ({
   threadTopicOf: async () => mockTopic,
   followsTopic: (...args: unknown[]) => queries.followsTopic(...args),
   followThread: (...args: unknown[]) => queries.followThread(...args),
-  unfollowThread: (...args: unknown[]) => queries.unfollowThread(...args),
+  unfollowThreads: (...args: unknown[]) => queries.unfollowThreads(...args),
   catchUpThread: (...args: unknown[]) => queries.catchUpThread(...args)
 }))
 
@@ -147,10 +147,7 @@ describe("FollowThread", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "thread.follow.following" })
     )
-    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", {
-      court: 194,
-      topicName: "thread-194-S867"
-    })
+    expect(queries.unfollowThreads).toHaveBeenCalledWith("u1", thread)
     // It no longer says what following brings: there is nothing more to send.
     expect(screen.queryByText(/thread\.follow\.note/)).not.toBeInTheDocument()
   })
@@ -165,10 +162,7 @@ describe("FollowThread", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "thread.follow.following" })
     )
-    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", {
-      court: 194,
-      topicName: mockTopic
-    })
+    expect(queries.unfollowThreads).toHaveBeenCalledWith("u1", thread)
   })
 
   it("unfollows on a second press", async () => {
@@ -178,9 +172,6 @@ describe("FollowThread", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "thread.follow.following" })
     )
-    expect(queries.unfollowThread).toHaveBeenCalledWith("u1", {
-      court: 194,
-      topicName: "thread-194-S867"
-    })
+    expect(queries.unfollowThreads).toHaveBeenCalledWith("u1", thread)
   })
 })

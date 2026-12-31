@@ -1,96 +1,12 @@
 import { OTHER_PART, subIssueOf } from "../shared"
 import { readLists } from "../shared/sortedBills/lists"
+import { feed, store, subs } from "./firestore.fixture"
 import { updateFollowers } from "./updateSubIssueFollowers"
 
-/** A small stand-in for Firestore: documents by path, and the few ways the
- * job reads and writes them. */
-const mockStore = new Map<string, any>()
-jest.mock("../firebase", () => {
-  const pick = (data: any, path: string) =>
-    path.split(".").reduce((at, key) => at?.[key], data)
-  const ref = (path: string) => ({ path, id: path.split("/").pop() })
-  const snap = (path: string) => ({
-    id: path.split("/").pop(),
-    exists: mockStore.has(path),
-    ref: ref(path),
-    data: () => mockStore.get(path),
-    get: (field: string) => pick(mockStore.get(path), field)
-  })
-  const query = (paths: () => string[]) => {
-    const q: any = {
-      where: (field: string, op: string, value: any) =>
-        query(() =>
-          paths().filter(path => {
-            const own = pick(mockStore.get(path), field)
-            if (op === "in") return value.includes(own)
-            return op === ">=" ? own >= value : own < value
-          })
-        ),
-      select: () => q,
-      get: async () => ({ docs: paths().map(snap) })
-    }
-    return q
-  }
-  const keys = () => [...mockStore.keys()]
-  let made = 0
-  return {
-    Timestamp: { now: () => "now" },
-    db: {
-      doc: ref,
-      // Last may come the fields to read, which have no path.
-      getAll: async (...refs: { path?: string }[]) =>
-        refs.flatMap(r => (r.path ? [snap(r.path)] : [])),
-      collectionGroup: (name: string) =>
-        query(() => keys().filter(k => k.split("/").at(-2) === name)),
-      collection: (path: string) => ({
-        ...query(() =>
-          keys().filter(k => k.split("/").slice(0, -1).join("/") === path)
-        ),
-        doc: (id?: string) => ref(`${path}/${id ?? `new${made++}`}`)
-      }),
-      batch: () => {
-        const writes: (() => void)[] = []
-        const set = (r: any, data: any) =>
-          writes.push(() => mockStore.set(r.path, data))
-        return {
-          set,
-          create: set,
-          update: (r: any, data: any) =>
-            writes.push(() =>
-              mockStore.set(r.path, { ...mockStore.get(r.path), ...data })
-            ),
-          delete: (r: any) => writes.push(() => mockStore.delete(r.path)),
-          commit: async () => writes.forEach(write => write())
-        }
-      }
-    }
-  }
-})
-
-const subs = (uid: string) => `users/${uid}/activeTopicSubscriptions`
-const feed = (uid: string) =>
-  [...mockStore.entries()]
-    .filter(([path]) => path.startsWith(`users/${uid}/userNotificationFeed/`))
-    .map(([, doc]) => doc.notification)
-
-const followHearing = (uid: string, hearingId: number) =>
-  mockStore.set(`${subs(uid)}/hearing-194-${hearingId}`, {
-    type: "hearing",
-    topicName: `hearing-194-${hearingId}`,
-    uid,
-    billIds: ["H100"],
-    added: ["H100"],
-    hearingLookup: {
-      court: 194,
-      issueId: "housing",
-      hearingId,
-      name: "Home Insurance",
-      startsAt: 0
-    }
-  })
+jest.mock("../firebase", () => require("./firestore.fixture").firebase)
 
 const file = (id: string, title: string, committee: string | null) =>
-  mockStore.set(`generalCourts/195/bills/${id}`, {
+  store.set(`generalCourts/195/bills/${id}`, {
     id,
     content: { Title: title },
     ...(committee ? { currentCommittee: { id: committee } } : {})
@@ -105,7 +21,7 @@ const under = (part: number) =>
 const [rent] = under(RENT)
 
 const follow = (court: number, subIssueId: number, issueId = "housing") =>
-  mockStore.set(`${subs("u1")}/sub-issue-${court}-${subIssueId}`, {
+  store.set(`${subs("u1")}/sub-issue-${court}-${subIssueId}`, {
     type: "subIssue",
     topicName: `sub-issue-${court}-${subIssueId}`,
     uid: "u1",
@@ -120,7 +36,7 @@ describe("updateFollowers", () => {
   const original = process.env.ISSUE_UPDATES
   beforeEach(() => {
     process.env.ISSUE_UPDATES = "on"
-    mockStore.clear()
+    store.clear()
     jest.spyOn(console, "log").mockImplementation(() => undefined)
   })
   afterEach(() => {
@@ -143,26 +59,19 @@ describe("updateFollowers", () => {
         jest.spyOn(db, "collection"),
         jest.spyOn(db, "getAll")
       ]
-      const before = new Map(mockStore)
+      const before = new Map(store)
 
       await updateFollowers(195)
 
-      expect(mockStore).toEqual(before)
+      expect(store).toEqual(before)
       for (const read of reads) expect(read).not.toHaveBeenCalled()
     }
   )
 
-  it("leaves followers of hearings alone", async () => {
-    followHearing("u1", RENT)
-    const before = new Map(mockStore)
-    for (const court of [193, 194, 195]) await updateFollowers(court)
-    expect(mockStore).toEqual(before)
-  })
-
   it("carries a follower into the new session, once", async () => {
     follow(194, RENT)
     await updateFollowers(195)
-    expect(mockStore.get(OURS)).toMatchObject({
+    expect(store.get(OURS)).toMatchObject({
       type: "subIssue",
       billIds: [],
       subIssueLookup: { court: 195, issueId: "housing", subIssueId: RENT }
@@ -173,9 +82,9 @@ describe("updateFollowers", () => {
 
     // They unfollow it; last session's record stays, and does not bring it
     // back.
-    mockStore.delete(OURS)
+    store.delete(OURS)
     await updateFollowers(195)
-    expect(mockStore.has(OURS)).toBe(false)
+    expect(store.has(OURS)).toBe(false)
     expect(feed("u1")).toHaveLength(1)
   })
 
@@ -186,13 +95,13 @@ describe("updateFollowers", () => {
     file("H1", rent.title, "J11")
     file("H2", "An Act relative to something new", "J28")
     await updateFollowers(195)
-    expect(mockStore.get(`${subs("u1")}/bill-195-H1`)).toEqual({
+    expect(store.get(`${subs("u1")}/bill-195-H1`)).toEqual({
       topicName: "bill-195-H1",
       uid: "u1",
       billLookup: { billId: "H1", court: 195 },
       type: "bill"
     })
-    expect(mockStore.has(`${subs("u1")}/bill-195-H2`)).toBe(false)
+    expect(store.has(`${subs("u1")}/bill-195-H2`)).toBe(false)
     expect(feed("u1").at(-1)).toMatchObject({ change: "added", billCount: 1 })
 
     // The next day there is nothing new to say.
@@ -202,7 +111,7 @@ describe("updateFollowers", () => {
 
   it("tells the followers of one no longer on the list, and lets it go", async () => {
     const closed = `${subs("u1")}/sub-issue-195-1`
-    mockStore.set(closed, {
+    store.set(closed, {
       type: "subIssue",
       topicName: "sub-issue-195-1",
       uid: "u1",
@@ -216,7 +125,7 @@ describe("updateFollowers", () => {
       }
     })
     await updateFollowers(195)
-    expect(mockStore.has(closed)).toBe(false)
+    expect(store.has(closed)).toBe(false)
     expect(feed("u1")).toMatchObject([
       { change: "closed", header: "Lighthouses", billCount: 0 }
     ])
@@ -224,11 +133,11 @@ describe("updateFollowers", () => {
 
   describe("in a session whose bills are sorted one by one", () => {
     const followed = () =>
-      [...mockStore.keys()]
+      [...store.keys()]
         .filter(k => k.startsWith(`${subs("u1")}/bill-194-`))
         .map(k => k.split("-").at(-1))
     const filed = ({ id, title }: { id: string; title: string }) =>
-      mockStore.set(`generalCourts/194/bills/${id}`, {
+      store.set(`generalCourts/194/bills/${id}`, {
         id,
         content: { Title: title }
       })
@@ -258,6 +167,66 @@ describe("updateFollowers", () => {
       expect(feed("u1")).toHaveLength(1)
     })
 
+    /** The bill as the Legislature's record has it on a day. */
+    const recorded = (
+      id: string,
+      title: string,
+      Action: string,
+      Date: string
+    ) =>
+      store.set(`generalCourts/194/bills/${id}`, {
+        id,
+        content: { Title: title },
+        history: [{ Action, Branch: "Senate", Date }]
+      })
+    const draft = "An Act about rents, in other words"
+    const NOW = Date.parse("2026-03-10")
+
+    it("says what happened to a bill replaced since, once for two sub-issues", async () => {
+      recorded(rent.id, rent.title, "Read", "2026-01-05")
+      follow(194, RENT)
+      await updateFollowers(194, NOW)
+      expect(feed("u1")).toHaveLength(1)
+
+      recorded(
+        rent.id,
+        rent.title,
+        "Accompanied a new draft, see S9999",
+        "2026-03-09"
+      )
+      recorded("S9999", draft, `New draft of ${rent.id}`, "2026-03-09")
+      await updateFollowers(194, NOW)
+      expect(followed().sort()).toEqual([rent.id, "S9999"].sort())
+      expect(feed("u1").slice(1)).toMatchObject([
+        {
+          type: "movedOn",
+          group: "subIssue",
+          header: "Rent, landlords and tenants",
+          path: `/issues/194/housing/${RENT}#follow`,
+          moves: [{ from: [rent.id], to: "S9999", title: draft }]
+        }
+      ])
+      await updateFollowers(194, NOW)
+      expect(feed("u1")).toHaveLength(2)
+    })
+
+    it("calls a bill added where the move is long past", async () => {
+      recorded(rent.id, rent.title, "Read", "2025-01-05")
+      follow(194, RENT)
+      await updateFollowers(194, NOW)
+      recorded(
+        rent.id,
+        rent.title,
+        "Accompanied a new draft, see S9999",
+        "2025-06-09"
+      )
+      recorded("S9999", draft, `New draft of ${rent.id}`, "2025-06-09")
+      await updateFollowers(194, NOW)
+      expect(feed("u1").slice(1)).toMatchObject([
+        { type: "subIssue", change: "added", bills: [{ id: "S9999" }] }
+      ])
+    })
+
     it("keeps the followers of a part that was moved, with its bills", async () => {
       // Followed as one of Insurance and banking's, and of an issue closed.
       const [moved, joined] = [5402, 5383].map(
@@ -270,7 +239,7 @@ describe("updateFollowers", () => {
       await updateFollowers(194)
       expect(followed().sort()).toEqual([joined.id, moved.id].sort())
       const lookup = (id: number) =>
-        mockStore.get(`${subs("u1")}/sub-issue-194-${id}`).subIssueLookup
+        store.get(`${subs("u1")}/sub-issue-194-${id}`).subIssueLookup
       expect(lookup(5402)).toMatchObject({ issueId: "health-costs" })
       expect(lookup(5383)).toMatchObject({ issueId: "public-safety" })
       expect(feed("u1").map(n => n.change)).toEqual(["added", "added"])
@@ -288,7 +257,7 @@ describe("updateFollowers", () => {
       await updateFollowers(194)
       expect(followed()).toEqual([])
       expect(
-        [...mockStore.keys()].filter(k => k.includes("/sub-issue-194-"))
+        [...store.keys()].filter(k => k.includes("/sub-issue-194-"))
       ).toEqual([])
     })
   })

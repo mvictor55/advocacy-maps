@@ -102,15 +102,15 @@ const bill = (history: Line[]) => ({
 
 /** The Legislature's record of H1 changes, MAPLE reads it, and its followers
  * are told. */
-const scrape = async (after: Line[], before: Line[] | null) => {
+const scrape = async (after: Line[], before: Line[] | null, court = "194") => {
   const doc = (data: object | null | undefined) => ({
     exists: !!data,
     data: () => data ?? undefined
   })
-  mockStore.set("generalCourts/194/bills/H1", bill(after))
+  mockStore.set(`generalCourts/${court}/bills/H1`, bill(after))
   await populateBillHistoryNotificationEvents.run({
     data: { before: doc(before && bill(before)), after: doc(bill(after)) },
-    params: { court: "194", billId: "H1" }
+    params: { court, billId: "H1" }
   } as any)
   const event = [...mockStore].find(([path]) =>
     path.startsWith("notificationEvents/")
@@ -154,25 +154,37 @@ describe("what the followers of a bill are told a committee did", () => {
     jest.useRealTimers()
   })
 
-  it("names the number that carries the bill on", async () => {
+  it("leaves a bill that went into another to the job that moves its followers", async () => {
+    // subIssues/updateBillFollowers.ts, which tells them once.
     await scrape([referred, heard, draft], [referred, heard])
-    expect(told()).toEqual([
-      expect.objectContaining({
-        uid: "ana",
+    expect(told()).toEqual([])
+  })
+
+  it("names the number that carries a bill of an earlier session on", async () => {
+    // The job goes by this session's bills alone.
+    mockStore.set("generalCourts/193/bills/H40", {
+      content: { Title: "An Act to insure roofs of any age" },
+      history: [line("New draft of H1")]
+    })
+    mockStore.set("users/ana/activeTopicSubscriptions/bill-193-H1", {
+      topicName: "bill-193-H1",
+      uid: "ana",
+      type: "bill"
+    })
+    await scrape([referred, heard, draft], [referred, heard], "193")
+    expect(told()).toMatchObject([
+      {
         type: "bill",
         billId: "H1",
-        court: "194",
-        header: "An Act to insure old roofs",
-        subheader: "House",
+        court: "193",
         bodyText: "Accompanied a new draft, see H40",
         isBillMatch: true,
-        delivered: false,
         billChange: {
           kind: "newNumber",
           newBillId: "H40",
           newBillTitle: "An Act to insure roofs of any age"
         }
-      })
+      }
     ])
   })
 
@@ -209,16 +221,6 @@ describe("what the followers of a bill are told a committee did", () => {
     expect(told()[0].billChange.aliveAs).toBeUndefined()
   })
 
-  it("names a number MAPLE has no copy of yet, without a title", async () => {
-    mockStore.delete("generalCourts/194/bills/H40")
-    await scrape([referred, draft], [referred])
-    expect(told()[0].billChange).toEqual({
-      kind: "newNumber",
-      newBillId: "H40",
-      newBillTitle: null
-    })
-  })
-
   it.each([
     [
       "favorable",
@@ -246,24 +248,21 @@ describe("what the followers of a bill are told a committee did", () => {
   })
 
   it("tells it beside a line that came after it the same day", async () => {
-    await scrape([referred, draft, read], [referred])
+    const adverse = line("Committee recommended ought NOT to pass")
+    await scrape([referred, adverse, read], [referred])
     expect(told()).toMatchObject([
       {
-        bodyText: "Accompanied a new draft, see H40",
-        billChange: { kind: "newNumber", newBillId: "H40" },
+        bodyText: adverse.Action,
+        billChange: { kind: "adverse" },
         isBillMatch: true
       },
       { bodyText: read.Action, billChange: null, isBillMatch: true }
     ])
   })
 
-  it("leaves it out of the news that comes later", async () => {
-    await scrape([referred, draft], [referred])
-    await scrape([referred, draft, read], [referred, draft])
-    expect(told().map(({ billChange }) => billChange?.kind)).toEqual([
-      "newNumber",
-      undefined
-    ])
+  it("still gives a line that came after a new number, without the number", async () => {
+    await scrape([referred, draft, read], [referred])
+    expect(told()).toMatchObject([{ bodyText: read.Action, billChange: null }])
   })
 
   it("gives any other line as it did before", async () => {

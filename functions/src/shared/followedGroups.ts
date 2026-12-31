@@ -1,11 +1,10 @@
-import { plainName } from "./hearingNames"
-import { goesBySubIssues, subIssueOf } from "./subIssues"
+import { subIssueOf } from "./subIssues"
 
 /**
- * What a reader follows that stands for many bills: a proposal (a thread), a
- * hearing, or a sub-issue. MAPLE sends updates by bill number, so following
- * one follows each of its bills, and keeps a record of its own that names it
- * and the bills it added (components/shared/FollowingQueries.tsx).
+ * What a reader follows that stands for many bills: a proposal (a thread) or a
+ * sub-issue. MAPLE sends updates by bill number, so following one follows each
+ * of its bills, and keeps a record of its own that names it and the bills it
+ * added (components/shared/FollowingQueries.tsx).
  */
 export type ThreadLookup = {
   court: number
@@ -16,15 +15,6 @@ export type ThreadLookup = {
   title: string
 }
 
-export type HearingLookup = {
-  court: number
-  issueId: string
-  hearingId: number
-  /** The committee's name for what it covered, and the day. */
-  name: string
-  startsAt: number
-}
-
 export type SubIssueLookup = {
   court: number
   issueId: string
@@ -33,7 +23,7 @@ export type SubIssueLookup = {
 }
 
 export type GroupRecord = {
-  type: "thread" | "hearing" | "subIssue"
+  type: "thread" | "subIssue"
   topicName: string
   uid: string
   /** Every bill number it had when it was last brought up to date. */
@@ -41,13 +31,11 @@ export type GroupRecord = {
   /** Those the reader did not follow already, which go when it does. */
   added: string[]
   threadLookup?: ThreadLookup
-  hearingLookup?: HearingLookup
   subIssueLookup?: SubIssueLookup
 }
 
 export const GROUP_TYPES = [
   "thread",
-  "hearing",
   "subIssue"
 ] as const satisfies readonly GroupRecord["type"][]
 
@@ -55,8 +43,7 @@ export const billTopicName = (court: number, billId: string) =>
   `bill-${court}-${billId}`
 
 export const courtOfGroup = (group: GroupRecord) =>
-  (group.subIssueLookup ?? group.hearingLookup ?? group.threadLookup)?.court ??
-  0
+  (group.subIssueLookup ?? group.threadLookup)?.court ?? 0
 
 /** The bills followed only because something holding them is, by topic. */
 export const billsThrough = (groups: GroupRecord[]) =>
@@ -77,47 +64,29 @@ export function groupThrough(
   const holding = groups.filter(
     group => courtOfGroup(group) === court && group.billIds.includes(billId)
   )
-  for (const type of ["thread", "subIssue", "hearing"] as const) {
+  for (const type of ["thread", "subIssue"] as const) {
     const found = holding.find(group => group.type === type)
     if (found) return found
   }
   return null
 }
 
-/** The name a reader knows a group by. A hearing goes by MAPLE's plain name
- * for it, as on its own page, and otherwise by the
- * committee's title. */
+/** The name a reader knows a group by. */
 export const groupName = (group: GroupRecord) =>
-  group.threadLookup?.title ??
-  group.subIssueLookup?.name ??
-  (group.hearingLookup && plainName(group.hearingLookup.hearingId)) ??
-  group.hearingLookup?.name ??
-  ""
+  group.threadLookup?.title ?? group.subIssueLookup?.name ?? ""
 
 /** A proposal's one address, by any of its bill numbers: the page leads on to
  * the first of them (pages/issues/[court]/proposals/[bill].tsx). */
 export const proposalPath = (court: number, billId: string) =>
   `/issues/${court}/proposals/${billId}`
 
-/** The page of a hearing somebody follows: its own under its issue or, once
- * the issue goes by sub-issues, MAPLE's page of the hearing. A sub-issue can
- * have the hearing's number and hold other bills. */
-export const followedHearingPath = ({
-  court,
-  issueId,
-  hearingId
-}: {
-  court: number
-  issueId: string
-  hearingId: number
-}) =>
-  goesBySubIssues(court)
-    ? `/hearing/${hearingId}`
-    : `/issues/${court}/${issueId}/${hearingId}`
+/** The place on a page with the button that follows it, and unfollows it: where
+ * a notice's link to unfollow goes. */
+export const FOLLOW_PLACE = "follow"
 
 /** A group's page on the site. */
 export function groupPath(group: GroupRecord) {
-  const { threadLookup: thread, subIssueLookup, hearingLookup } = group
+  const { threadLookup: thread, subIssueLookup } = group
   if (thread) return proposalPath(thread.court, thread.billId)
   if (subIssueLookup) {
     const { court, issueId, subIssueId } = subIssueLookup
@@ -125,5 +94,5 @@ export function groupPath(group: GroupRecord) {
       subIssueOf(subIssueId)?.issue ?? issueId
     }/${subIssueId}`
   }
-  return hearingLookup ? followedHearingPath(hearingLookup) : "/issues"
+  return "/issues"
 }

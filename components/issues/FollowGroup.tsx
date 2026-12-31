@@ -1,6 +1,7 @@
 import { useTranslation } from "next-i18next"
 import { useEffect, useState } from "react"
 import styled from "styled-components"
+import { FOLLOW_PLACE } from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import { formatBillId } from "../formatting"
 import { useFollowTopic } from "../shared/FollowButton"
@@ -29,6 +30,11 @@ const Button = styled.button`
   }
 `
 
+/** Where a notice's link to unfollow lands, clear of the site's bar. */
+const Place = styled.div`
+  scroll-margin-top: 6rem;
+`
+
 const Note = styled.p`
   margin: 0.5rem 0 0;
   font-size: 0.8125rem;
@@ -37,7 +43,7 @@ const Note = styled.p`
 `
 
 /**
- * Follows many bills as one: a thread, a hearing or a sub-issue, by each of
+ * Follows many bills as one: a proposal or a sub-issue, by each of
  * its bill numbers, since MAPLE sends updates by bill number
  * (shared/FollowingQueries.tsx). A follower who opens the page after it has
  * gained a number is brought up to date, and told which were added. A visitor
@@ -97,7 +103,7 @@ export function FollowGroup({
 
   if (ended && !following) return null
   return (
-    <div>
+    <Place id={FOLLOW_PLACE}>
       <Button
         type="button"
         aria-pressed={following}
@@ -119,6 +125,6 @@ export function FollowGroup({
           })}
         </Note>
       )}
-    </div>
+    </Place>
   )
 }

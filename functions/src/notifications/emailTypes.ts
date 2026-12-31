@@ -90,17 +90,29 @@ export type SubIssueNewsDigest = {
   closed: boolean
   billCount: number
 }
-/** A proposal or a hearing that moved to new bill numbers, which the reader
- * now follows too. */
-export type NewNumbersDigest = {
+/** Bills that went into others, under one thing the reader follows, who now
+ * follows those too. */
+export type MovedOnDigest = {
   name: string
+  /** Where they can read it and unfollow it. */
   url: string
-  /** A hearing, whose proposals moved; a proposal otherwise. */
-  hearing: boolean
-  bills: { billId: string; billCourt: string }[] // cap of 3
-  moreBills: number
-  /** How many numbers there were, shown or not. */
-  billCount: number
+  /** "You follow this proposal". */
+  why: string
+  moves: {
+    /** "H.80 and S.33 were replaced by a new draft,", which the number the
+     * bills went into ends. */
+    says: string
+    billId: string
+    /** That number as people write it: "S.100". */
+    billNumber: string
+    billCourt: string
+    billName: string
+    /** The Legislature's own line. */
+    action: string
+  }[] // cap of 5
+  moreMoves: number
+  /** Whether they went into more than one bill. */
+  several: boolean
 }
 /** A proposal the reader follows that is in a bigger bill, or was when that
  * bill ended. */
@@ -161,7 +173,7 @@ export type NotificationEmailDigest = {
   /** The things followed with moved bills that are past the cap. */
   numMoreMoves: number
   subIssues: SubIssueNewsDigest[]
-  newNumbers: NewNumbersDigest[]
+  movedOn: MovedOnDigest[]
   biggerBills: BiggerBillNewsDigest[]
   cosignedEdits: CosignedEditDigest[] // cap of 6
   /** The testimony past the cap. */

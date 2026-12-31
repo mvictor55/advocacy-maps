@@ -221,13 +221,13 @@
     "viewFullTestimony": "View Full Testimony",
     "viewConferenceInput": "View on the Conference Page",
     "sub_issue": {
-      "carried": "A new session has begun, and you still follow this part of the issue. New bills will show here as committees get them.",
-      "added_one": "{{count}} bill was added to this part of the issue. You now follow it too.",
-      "added_other": "{{count}} bills were added to this part of the issue. You now follow them too.",
+      "carried": "A new session has begun, and you still follow this sub-issue. New bills will show here as committees get them.",
+      "added_one": "{{count}} bill was added to this sub-issue. You now follow it too.",
+      "added_other": "{{count}} bills were added to this sub-issue. You now follow them too.",
       "more_one": "and {{count}} more",
       "more_other": "and {{count}} more",
-      "closed": "MAPLE has closed this part of the issue. You no longer follow it.",
-      "closed_empty": "MAPLE has closed this part of the issue, because it had no bills this session. You no longer follow it.",
+      "closed": "MAPLE has closed this sub-issue. You no longer follow it.",
+      "closed_empty": "MAPLE has closed this sub-issue, because it had no bills this session. You no longer follow it.",
       "issue": "See the rest of the issue"
     },
     "bigger_bill": {
@@ -241,11 +241,24 @@
       "inPart_leftOut": "The Governor signed the {{name}} and vetoed parts of it. This proposal was left out of the final version before that.",
       "read": "Read {{bill}}"
     },
-    "new_numbers": {
-      "proposal_one": "This proposal has moved to a new bill number. You now follow that number too.",
-      "proposal_other": "This proposal has moved to {{count}} new bill numbers. You now follow those numbers too.",
-      "hearing_one": "A proposal heard at this hearing has moved to a new bill number. You now follow that number too.",
-      "hearing_other": "Proposals heard at this hearing have moved to {{count}} new bill numbers. You now follow those numbers too.",
+    "moved_on": {
+      "draft_one": "{{bills}} was replaced by a new draft, {{to}}.",
+      "draft_other": "{{bills}} were replaced by a new draft, {{to}}.",
+      "replaced_one": "{{bills}} was replaced by {{to}}.",
+      "replaced_other": "{{bills}} were replaced by {{to}}.",
+      "attached_one": "{{bills}} was attached to {{to}}.",
+      "attached_other": "{{bills}} were attached to {{to}}.",
+      "text_one": "The text of {{bills}} was printed under another number, {{to}}.",
+      "text_other": "The text of {{bills}} was printed under another number, {{to}}.",
+      "now": {
+        "thread_one": "You follow this proposal, so you now follow that bill too.",
+        "thread_other": "You follow this proposal, so you now follow those bills too.",
+        "subIssue_one": "You follow this sub-issue, so you now follow that bill too.",
+        "subIssue_other": "You follow this sub-issue, so you now follow those bills too.",
+        "bill_one": "You follow the bill that moved, so you now follow that bill too.",
+        "bill_other": "You follow the bill that moved, so you now follow those bills too."
+      },
+      "unfollow": "Unfollow",
       "more_one": "and {{count}} more",
       "more_other": "and {{count}} more"
     },

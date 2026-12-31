@@ -21,15 +21,10 @@ const followButton = jest.fn((props: { topicName: string }) => (
 jest.mock("components/shared/FollowButton", () => ({
   BaseFollowButton: (props: { topicName: string }) => followButton(props)
 }))
-const followHearing = jest.fn().mockResolvedValue(undefined)
 const followSubIssue = jest.fn().mockResolvedValue(undefined)
 jest.mock("components/shared/FollowingQueries", () => ({
-  followHearing: (...args: unknown[]) => followHearing(...args),
-  unfollowHearing: jest.fn(),
   followSubIssue: (...args: unknown[]) => followSubIssue(...args),
-  unfollowSubIssue: jest.fn(),
-  hearingTopicName: (h: { court: number; hearingId: number }) =>
-    `hearing-${h.court}-${h.hearingId}`
+  unfollowSubIssue: jest.fn()
 }))
 const listIssueHearings = jest.fn()
 const listHearingsWith = jest.fn(async (): Promise<TourHearing[]> => [])
@@ -64,7 +59,6 @@ const hearings = [
 describe("FollowSubIssues", () => {
   beforeEach(() => {
     followButton.mockClear()
-    followHearing.mockClear()
     listIssueHearings.mockResolvedValue({ own: hearings, also: [] })
   })
 

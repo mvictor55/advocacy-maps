@@ -1,0 +1,30 @@
+{{!-- News of followed bills that went into others: which moved, what happened,
+  and where to unfollow. Left out where there is none. --}}
+{{#if movedOn}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      Replaced or Attached
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 220px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each movedOn}}
+    <div style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 16px 0">
+      <div style="font-weight: 700">{{this.name}}</div>
+      {{#each this.moves}}
+        <div>
+          {{this.says}}
+          <a href="https://mapletestimony.org/bills/{{this.billCourt}}/{{this.billId}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">{{this.billNumber}}</a>{{#if this.billName}}, {{this.billName}}{{/if}}.
+          <span style="font-size: 14px; color: #3E3E3E">The Legislature's record: “{{this.action}}”</span>
+        </div>
+      {{/each}}
+      {{#if this.moreMoves}}<div>and {{this.moreMoves}} more</div>{{/if}}
+      <div>
+        {{this.why}}, so you now follow {{#if this.several}}those bills{{else}}that bill{{/if}} too.
+        <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">Unfollow</a>
+      </div>
+    </div>
+  {{/each}}
+</section>
+{{/if}}

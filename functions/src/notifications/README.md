@@ -58,7 +58,7 @@ The following cloud functions are involved in the notification process:
    - Sends notifications to users who have a `notificationFrequency` of 'daily' and whose `nextDigestAt` is less than or equal to the current time.
    - Populates the `emails` collection with a notification document.
    - Prefixes digest subjects with `DEV: ` outside the production Firebase project.
-   - Reports new testimony. Where `ISSUE_UPDATES=on` is set for the project (`functions/.env.<project>`; see `docs/issue-pages.md`), it also reports the bills that moved (`moves.ts`), news of followed sub-issues, and the new bill numbers that followed proposals and hearings moved to. Bills are listed under the proposal, hearing or sub-issue the reader follows them through, and those that took the same step are listed together.
+   - Reports new testimony. Where `ISSUE_UPDATES=on` is set for the project (`functions/.env.<project>`; see `docs/issue-pages.md`), it also reports the bills that moved (`moves.ts`), news of followed sub-issues, and followed bills that were replaced or attached. Bills are listed under the proposal or sub-issue the reader follows them through, and those that took the same step are listed together.
 
 4. **cleanUpNotifications**:
 
@@ -68,8 +68,10 @@ The following cloud functions are involved in the notification process:
 
 5. **updateSubIssueFollowers** (`functions/src/subIssues`):
 
-   - Runs each morning before the digests. Adds newly placed bills to what a sub-issue's followers follow, moves followers of a hearing to its sub-issue in a new session, and tells followers when a sub-issue is closed.
-   - Then (`updateProposalFollowers.ts`) follows, for the followers of a proposal or a hearing, the new bill numbers it moved to, and tells them once.
+   - Runs each morning before the digests.
+   - First (`updateProposalFollowers.ts`) moves a proposal's followers along with it: where its bills were replaced by others or attached to them, they follow those too, and get one notice (`movedOn`).
+   - Then adds newly placed bills to what a sub-issue's followers follow, moves them on to a new session, and tells them when a sub-issue is closed.
+   - Last (`updateBillFollowers.ts`) moves the followers of single bills along with them. Nobody is told of one move twice.
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.
 
 6. **tellCosignersOfEdits**:
@@ -89,6 +91,7 @@ A bill's followers are told when a committee changes it. The change is read from
 | `study`     | "Accompanied a study order, see H4678", as the bill's latest line. Also a bill sent on to a number that MAPLE has as a study order.                                         | "Sent to study"                       |
 
 - **Where it goes.** On the `bill` notification each follower already gets, as `billChange`. The site's card then says it in a sentence, and links to the new number; the digest puts it under "What Moved".
+- **A bill of this session that went into another** (`newNumber`) is left to the morning job above, so its followers get one notice and not two. In an earlier session, which the job does not read, they get the change here.
 - **When the proposal goes on.** A bill sent to study or recommended against can have a companion that was not. The notice then names it, as `aliveAs`: "The proposal is still alive under another number: S.1999", and in the email "Still alive as S.1999".
 - **When other lines come with it.** The notification quotes the last line added. Where the committee's line is not the last, followers get one notification for each, so the news is not lost behind a formality. The digest likewise gives a bill's latest step and what a committee did with it before that.
 - **Nothing old.** Only lines added to a history MAPLE already had are read, and none dated more than 30 days ago.

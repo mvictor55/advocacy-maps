@@ -19,7 +19,7 @@ import {
 } from "./types"
 import { cloneDeep } from "lodash"
 import { billCosignsEnabled } from "../environment"
-import { isInitiativePetition } from "../shared"
+import { isCurrentCourt, isInitiativePetition } from "../shared"
 
 // Get a reference to the Firestore database
 const db = getFirestore()
@@ -40,6 +40,10 @@ const changeFields = ({
  * What the followers of a topic are told of an event: one notice, or for a
  * bill, two where a committee's news is not the last of the lines added. The
  * last line alone would leave it out.
+ *
+ * A bill of this session that went into another is told of by the daily job
+ * that moves its followers along (subIssues/), in one notice for all of a
+ * proposal's bills, and so not here.
  */
 export const noticesOf = (
   entity:
@@ -50,6 +54,11 @@ export const noticesOf = (
   const notice = createNotificationFields(entity)
   if (entity.type !== "bill" || !entity.change) return [notice]
   const latest = notice as BillHistoryUpdateNotificationFields
+  if (
+    entity.change.kind === "newNumber" &&
+    isCurrentCourt(Number(entity.billCourt))
+  )
+    return latest.notification.billChange ? [] : [notice]
   if (latest.notification.billChange) return [notice]
   const { action, branch } = entity.change
   const news: BillHistoryUpdateNotificationFields = {

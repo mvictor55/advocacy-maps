@@ -472,8 +472,42 @@ describe("a combined proposal", () => {
     expect(list.queryByText(/proposal\.came\.rewrote/)).toBeNull()
   })
 
+  it("suggests following each of its sub-issues, until its session is over", () => {
+    const combined = page({
+      parts: [
+        ...page().parts,
+        {
+          issue: "housing",
+          id: 5367,
+          name: "Zoning",
+          covers: "What can be built.",
+          checked: false
+        }
+      ],
+      combined: { replaced: ["H78", "H80"], attached: [] },
+      came: [came("H78", "replaced"), came("H80", "replaced")]
+    })
+    const { unmount } = render(<ProposalPage {...combined} />)
+    expect(
+      screen.getByText(/proposal\.follow_subjects\.lead \{"count":2\}/)
+    ).toBeInTheDocument()
+    expect(
+      screen
+        .getAllByRole("link", { name: /^proposal\.follow_subjects\.one/ })
+        .map(a => a.getAttribute("href"))
+    ).toEqual([
+      "/issues/194/health-costs/5162#follow",
+      "/issues/194/housing/5367#follow"
+    ])
+    unmount()
+    clock.mockReturnValue(after)
+    show(combined)
+    expect(screen.queryByText(/proposal\.follow_subjects/)).toBeNull()
+  })
+
   it("does not say so of a new draft of one bill", () => {
     show(page({ came: [came("H78", "replaced")] }))
+    expect(screen.queryByText(/proposal\.follow_subjects/)).toBeNull()
     expect(screen.queryByText(/proposal\.combines/)).toBeNull()
     expect(
       region("proposal.nav.came").getByText(/proposal\.came\.one/)

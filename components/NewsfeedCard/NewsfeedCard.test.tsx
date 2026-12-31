@@ -105,34 +105,71 @@ describe("NewsfeedCard", () => {
     ).toHaveAttribute("href", "/issues/195/housing")
   })
 
-  it("tells of a followed proposal's new bill numbers, and links it and them", () => {
+  const draft = {
+    from: ["H1", "S1"],
+    to: "H40",
+    title: "An Act to insure roofs of any age",
+    how: "replaced" as const,
+    drafted: true,
+    action: "Accompanied a new draft, see H40"
+  }
+
+  it("tells of a followed proposal's bills that went into another, with a link to unfollow", () => {
     render(
       <NewsfeedCard
         bodyText=""
         court="194"
         header="An Act to insure old roofs"
-        newNumbers={{
+        movedOn={{
           group: "thread",
-          path: "/issues/194/proposals/H1",
-          bills: [{ id: "H40", title: "An Act to insure roofs of any age" }],
-          billCount: 2
+          path: "/issues/194/proposals/H1#follow",
+          moves: [draft],
+          moveCount: 2
         }}
         timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
-        type="newNumbers"
+        type="movedOn"
       />
     )
-    expect(
-      screen.getByRole("link", { name: "Insure old roofs" })
-    ).toHaveAttribute("href", "/issues/194/proposals/H1")
+    expect(screen.getByText("Insure old roofs")).toBeInTheDocument()
+    expect(screen.getByText(/newsfeed\.moved_on\.draft/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "H.40" })).toHaveAttribute(
       "href",
       "/bills/194/H40"
     )
-    expect(screen.getByText("Insure roofs of any age")).toBeInTheDocument()
+    expect(screen.getByText(/Insure roofs of any age/)).toBeInTheDocument()
+    expect(screen.getByText("newsfeed.moved_on.more")).toBeInTheDocument()
     expect(
-      screen.getByText("newsfeed.new_numbers.proposal")
+      screen.getByText(/newsfeed\.moved_on\.now\.thread/)
     ).toBeInTheDocument()
-    expect(screen.getByText("newsfeed.new_numbers.more")).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "newsfeed.moved_on.unfollow" })
+    ).toHaveAttribute("href", "/issues/194/proposals/H1#follow")
+  })
+
+  it("tells of one attached, under a followed sub-issue's own name", () => {
+    render(
+      <NewsfeedCard
+        bodyText=""
+        court="194"
+        header="Home, property and flood insurance"
+        movedOn={{
+          group: "subIssue",
+          path: "/issues/194/insurance/5372#follow",
+          moves: [{ ...draft, how: "attached", drafted: false }],
+          moveCount: 1
+        }}
+        timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
+        type="movedOn"
+      />
+    )
+    expect(
+      screen.getByText("Home, property and flood insurance")
+    ).toBeInTheDocument()
+    expect(screen.getByText(/newsfeed\.moved_on\.attached/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/newsfeed\.moved_on\.now\.subIssue/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText("newsfeed.moved_on.more")).not.toBeInTheDocument()
   })
 
   it("tells of a followed proposal in a bigger bill, and links both", () => {
@@ -162,31 +199,6 @@ describe("NewsfeedCard", () => {
     expect(
       screen.getByRole("link", { name: "newsfeed.bigger_bill.read" })
     ).toHaveAttribute("href", "/bills/194/H100")
-  })
-
-  it("tells of a followed hearing's, under the hearing's name", () => {
-    render(
-      <NewsfeedCard
-        bodyText=""
-        court="194"
-        header="Matters concerning home insurance"
-        newNumbers={{
-          group: "hearing",
-          path: "/issues/194/insurance/5372",
-          bills: [{ id: "S50", title: "" }],
-          billCount: 1
-        }}
-        timestamp={Timestamp.fromDate(new Date("2026-03-01"))}
-        type="newNumbers"
-      />
-    )
-    expect(
-      screen.getByRole("link", { name: "Home insurance" })
-    ).toHaveAttribute("href", "/issues/194/insurance/5372")
-    expect(screen.getByText("newsfeed.new_numbers.hearing")).toBeInTheDocument()
-    expect(
-      screen.queryByText("newsfeed.new_numbers.more")
-    ).not.toBeInTheDocument()
   })
 
   describe("a bill the reader follows that a committee changed", () => {

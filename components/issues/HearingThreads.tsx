@@ -15,7 +15,6 @@ import { isIssue, issueOf } from "../getStarted/issues"
 import { Internal, maple } from "../links"
 import { SentBy } from "../testimony/SentBy"
 import { proposalHref } from "./address"
-import { FollowHearing } from "./FollowHearing"
 import { Beside, HearingMenu, MENU_BESIDE, useHearingName } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
 import { HearingSearch } from "./HearingSearch"
@@ -332,20 +331,6 @@ export function HearingThreads({
         <Testify aria-labelledby="testify-title">
           <h2 id="testify-title">{t("hearing.your.title")}</h2>
           {over ? t("hearing.your.over") : t("hearing.your.body")}
-          {proposals.length > 0 && (
-            <FollowHearing
-              ended={over}
-              heardCount={billCount}
-              hearing={{
-                court: issue.court,
-                issueId: issue.id,
-                hearingId: hearing.eventId,
-                name: titleOf(name, hearing.startsAt),
-                startsAt: hearing.startsAt,
-                billIds: Array.from(new Set(proposals.flatMap(p => p.numbers)))
-              }}
-            />
-          )}
         </Testify>
       </Top>
       <SessionNote court={issue.court} />

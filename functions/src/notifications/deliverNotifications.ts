@@ -12,7 +12,7 @@ import {
   BillHistoryUpdateNotificationFields,
   CosignedEditNotificationFields,
   BiggerBillNotificationFields,
-  NewNumbersNotificationFields,
+  MovedOnNotificationFields,
   Profile,
   SubIssueNotificationFields,
   TestimonySubmissionNotificationFields
@@ -29,7 +29,7 @@ import {
 import {
   digestBiggerBills,
   digestMoves,
-  digestNewNumbers,
+  digestMovedOn,
   digestSubIssues
 } from "./moves"
 import { digestCosignedEdits } from "./cosignedEditDigest"
@@ -139,7 +139,7 @@ const deliverEmailNotifications = async () => {
         digestData.numConferencesWithNewTestimony === 0 &&
         digestData.numBillsMoved === 0 &&
         digestData.subIssues.length === 0 &&
-        digestData.newNumbers.length === 0 &&
+        digestData.movedOn.length === 0 &&
         digestData.biggerBills.length === 0 &&
         digestData.cosignedEdits.length === 0 &&
         digestData.cosignsOfYours.length === 0
@@ -191,7 +191,7 @@ const deliverEmailNotifications = async () => {
   console.log(`Finished processing ${numProfilesProcessed} profiles`)
 }
 
-/** The proposals, hearings and sub-issues a reader follows. */
+/** The proposals and sub-issues a reader follows. */
 const getFollowedGroups = async (userId: string) => {
   const found = await db
     .collection(`users/${userId}/activeTopicSubscriptions`)
@@ -207,7 +207,7 @@ export const buildDigestData = async (
 ) => {
   const startDate = getNotificationStartDate(notificationFrequency, now)
 
-  // Bills that moved, and news of sub-issues, proposals and hearings, are
+  // Bills that moved, and news of sub-issues and proposals, are
   // read only where their switch is on (environment.ts), and so are edits of
   // the testimony the reader cosigned, under its own. Both off, this is the
   // query the digest always made, and the email reports new testimony alone.
@@ -215,7 +215,7 @@ export const buildDigestData = async (
   const withBiggerBills = biggerBillsEnabled()
   const withCosignedEdits = billCosignsEnabled()
   const more = [
-    ...(withIssueUpdates ? ["bill", "subIssue", "newNumbers"] : []),
+    ...(withIssueUpdates ? ["bill", "subIssue", "movedOn"] : []),
     ...(withBiggerBills ? ["biggerBill"] : []),
     ...(withCosignedEdits ? ["cosignedEdit"] : [])
   ]
@@ -239,7 +239,7 @@ export const buildDigestData = async (
         | TestimonySubmissionNotificationFields["notification"]
         | BillHistoryUpdateNotificationFields["notification"]
         | SubIssueNotificationFields["notification"]
-        | NewNumbersNotificationFields["notification"]
+        | MovedOnNotificationFields["notification"]
         | BiggerBillNotificationFields["notification"]
         | CosignedEditNotificationFields["notification"]
   )
@@ -251,9 +251,9 @@ export const buildDigestData = async (
     (n): n is SubIssueNotificationFields["notification"] =>
       withIssueUpdates && n.type === "subIssue"
   )
-  const numbers = notifications.filter(
-    (n): n is NewNumbersNotificationFields["notification"] =>
-      withIssueUpdates && n.type === "newNumbers"
+  const onward = notifications.filter(
+    (n): n is MovedOnNotificationFields["notification"] =>
+      withIssueUpdates && n.type === "movedOn"
   )
   const inBigger = notifications.filter(
     (n): n is BiggerBillNotificationFields["notification"] =>
@@ -440,7 +440,7 @@ export const buildDigestData = async (
       moved.length > 0 ? await getFollowedGroups(userId) : []
     ),
     subIssues: digestSubIssues(news),
-    newNumbers: digestNewNumbers(numbers),
+    movedOn: digestMovedOn(onward),
     biggerBills: digestBiggerBills(inBigger),
     ...digestCosignedEdits(edits),
     cosignsOfYours: digestCosignsOfYours(ofYours),

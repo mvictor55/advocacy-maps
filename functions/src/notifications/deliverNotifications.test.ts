@@ -589,17 +589,16 @@ describe("buildDigestData — bills that moved", () => {
   }
 
   const homeInsurance = {
-    type: "hearing",
-    topicName: "hearing-194-5372",
+    type: "subIssue",
+    topicName: "sub-issue-194-5372",
     uid: "uid1",
     billIds: ["H1", "H2", "H10", "H11"],
     added: ["H1", "H2", "H10", "H11"],
-    hearingLookup: {
+    subIssueLookup: {
       court: 194,
       issueId: "insurance",
-      hearingId: 5372,
-      name: "Home Insurance",
-      startsAt: 0
+      subIssueId: 5372,
+      name: "Home insurance"
     }
   }
 
@@ -622,7 +621,7 @@ describe("buildDigestData — bills that moved", () => {
     expect(result.moves).toEqual([
       {
         name: "Home insurance",
-        url: "https://mapletestimony.org/hearing/5372",
+        url: "https://mapletestimony.org/issues/194/insurance/5372",
         billCount: 4,
         steps: [
           {
@@ -776,70 +775,95 @@ describe("buildDigestData — bills that moved", () => {
     )
   })
 
-  it("asks the feed for movement, sub-issue news and new numbers too", async () => {
+  it("asks the feed for movement, sub-issue news and bills that went into others too", async () => {
     const feed = setup([], [])
     await buildDigestData("uid1", now as any, "Weekly")
     expect(feed.where).toHaveBeenCalledWith("notification.type", "in", [
       "testimony",
       "bill",
       "subIssue",
-      "newNumbers"
+      "movedOn"
     ])
   })
 
-  const newNumbers = {
-    type: "newNumbers",
+  const movedOn = {
+    type: "movedOn",
     group: "thread",
     header: "An Act to insure old roofs",
     bodyText: "",
     court: "194",
-    path: "/issues/194/proposals/H1",
-    bills: ["H40", "S50", "S51", "S52"].map(id => ({ id, title: "" })),
-    billCount: 4,
+    path: "/issues/194/proposals/H1#follow",
+    moves: [
+      {
+        from: ["H1", "S1"],
+        to: "H40",
+        title: "An Act to insure roofs of any age",
+        how: "replaced",
+        drafted: true,
+        action: "Accompanied a new draft, see H40"
+      }
+    ],
+    moveCount: 1,
     timestamp: at("2025-02-27"),
     delivered: false
   }
 
-  it("tells of the numbers a followed proposal or hearing moved to", async () => {
+  it("tells of followed bills that went into others", async () => {
     setup(
       [
         {
-          ...newNumbers,
-          group: "hearing",
-          header: "Home Insurance",
-          path: "/issues/194/insurance/5372",
-          bills: [{ id: "S60", title: "" }],
-          billCount: 1,
+          ...movedOn,
+          group: "bill",
+          header: "An Act about ponds",
+          path: "/bills/194/S43#follow",
+          moves: [
+            {
+              from: ["H7"],
+              to: "S43",
+              title: "",
+              how: "attached",
+              drafted: false,
+              action: "Accompanied S43"
+            }
+          ],
           timestamp: at("2025-02-26")
         },
-        newNumbers
+        movedOn
       ],
       []
     )
 
     const result = await buildDigestData("uid1", now as any, "Weekly")
 
-    // The latest first, a few numbers named and the rest counted.
-    expect(result.newNumbers).toEqual([
+    // The latest first.
+    expect(result.movedOn).toEqual([
       {
         name: "An Act to insure old roofs",
-        url: "https://mapletestimony.org/issues/194/proposals/H1",
-        hearing: false,
-        bills: ["H40", "S50", "S51"].map(billId => ({
-          billId,
-          billCourt: "194"
-        })),
-        moreBills: 1,
-        billCount: 4
+        url: "https://mapletestimony.org/issues/194/proposals/H1#follow",
+        why: "You follow this proposal",
+        moves: [
+          {
+            says: "H.1 and S.1 were replaced by a new draft,",
+            billId: "H40",
+            billNumber: "H.40",
+            billCourt: "194",
+            billName: "An Act to insure roofs of any age",
+            action: "Accompanied a new draft, see H40"
+          }
+        ],
+        moreMoves: 0,
+        several: false
       },
-      {
-        name: "Home Insurance",
-        url: "https://mapletestimony.org/issues/194/insurance/5372",
-        hearing: true,
-        bills: [{ billId: "S60", billCourt: "194" }],
-        moreBills: 0,
-        billCount: 1
-      }
+      expect.objectContaining({
+        url: "https://mapletestimony.org/bills/194/S43#follow",
+        why: "You follow the bill that moved",
+        moves: [
+          expect.objectContaining({
+            says: "H.7 was attached to",
+            billNumber: "S.43"
+          })
+        ]
+      })
     ])
     expect(result.numBillsMoved).toBe(0)
   })
@@ -886,7 +910,7 @@ describe("buildDigestData — bills that moved", () => {
               testimony,
               move("H1", "Passed to be engrossed", "2025-02-27"),
               subIssueNews,
-              newNumbers
+              movedOn
             ],
             [homeInsurance]
           )
@@ -908,7 +932,7 @@ describe("buildDigestData — bills that moved", () => {
           expect(result.numBillsMoved).toBe(0)
           expect(result.numMoreMoves).toBe(0)
           expect(result.subIssues).toEqual([])
-          expect(result.newNumbers).toEqual([])
+          expect(result.movedOn).toEqual([])
           expect(mockDb.collection).not.toHaveBeenCalledWith(
             "users/uid1/activeTopicSubscriptions"
           )

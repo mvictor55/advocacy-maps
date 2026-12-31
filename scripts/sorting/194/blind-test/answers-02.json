@@ -1,0 +1,154 @@
+[
+  {
+    "bill": "H3988",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000002,
+        "reason": "Sets up a Barnstable center and fund that give first-time buyers grants and loans, pay for home repairs and new heating systems for older owners, and counsel people facing foreclosure",
+        "unsure": false
+      },
+      {
+        "id": 5240,
+        "reason": "Has the center pay developers to build homes on town-owned land that stay affordable within income limits, including homes for seniors and people with disabilities",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H3990",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5304,
+        "reason": "Lets households get emergency rent help (RAFT) without a notice to quit from their landlord, and has the state set criteria for who is homeless or at risk of it",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H4015",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5304,
+        "reason": "Expands a short-term housing subsidy for people 60 and older who are at risk of eviction or homeless while they wait for a more affordable home",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H4099",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5474,
+        "reason": "Bars landlords and their brokers in Northampton from charging tenants the broker's fee",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H4186",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000076,
+        "reason": "Lets Edgartown's affordable housing trust spend its money on homes for households earning up to 180 percent of the county median income",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H4378",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000076,
+        "reason": "Lets West Tisbury's affordable housing trust spend its money on homes for households earning up to 150 percent of the county median income",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H5187",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000075,
+        "reason": "Creates a state fund and grants for local partnerships of community groups, schools and towns to reduce poverty in the most distressed neighborhoods",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H5447",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000076,
+        "reason": "Lets West Tisbury's affordable housing trust spend its money on homes for households earning up to 180 percent of the county median income",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "S1013",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5474,
+        "reason": "Stops landlords from barring a tenant's portable air conditioner, except for set safety and building reasons",
+        "unsure": false
+      },
+      {
+        "id": 5197,
+        "reason": "Voids condo rules that bar owners from using a portable air conditioner, with set exceptions",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "S1023",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Creates a commission to study Chapter 40B permits for housing projects and their effect on the environment and neighboring properties",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "S1025",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Adds dense housing priority zones to the fast-track permitting law and gives towns extra credit under Chapter 40B for homes built in them",
+        "unsure": false
+      },
+      {
+        "id": 5240,
+        "reason": "Requires 40 percent affordable homes in the zones, and has their residents certify every three years that the home has not gone to someone over the income limit",
+        "unsure": true
+      },
+      {
+        "id": 5306,
+        "reason": "Charges property tax on a priority development site only for the part of the year after its occupancy permit is issued",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "S2701",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000021,
+        "reason": "Ends the notice period in an assisted living agreement when a resident dies, and gives the family at least 10 days to remove belongings without charge",
+        "unsure": false
+      }
+    ]
+  }
+]

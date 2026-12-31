@@ -9,17 +9,21 @@ import {
 } from "../shared"
 import {
   BiggerBillNewsDigest,
+  MovedOnDigest,
   MovedStep,
   MovesDigest,
-  NewNumbersDigest,
   SubIssueNewsDigest
 } from "./emailTypes"
 import {
   BiggerBillNotificationFields,
   BillHistoryUpdateNotificationFields,
-  NewNumbersNotificationFields,
+  MovedOn,
+  MovedOnNotificationFields,
   SubIssueNotificationFields
 } from "./types"
+
+/** H1508 as people write it: "H.1508". */
+const billNumber = (id: string) => id.replace(/^([A-Z]+)(?=\d)/i, "$1.")
 
 /**
  * What a digest says of the bills that moved: under each thing the reader
@@ -171,24 +175,53 @@ export const digestSubIssues = (
       billCount
     }))
 
-/** News of the proposals and hearings that moved to new bill numbers, the
- * latest first. */
-export const digestNewNumbers = (
-  notifications: NewNumbersNotificationFields["notification"][]
-): NewNumbersDigest[] =>
+const all = (ids: readonly string[]) =>
+  ids.length < 2
+    ? ids.join("")
+    : `${ids.slice(0, -1).join(", ")} and ${ids[ids.length - 1]}`
+
+/** What happened to the bills that moved, up to the number they went into. The
+ * site's sentences (common.json, newsfeed.moved_on), for the email. */
+export const movedOnSays = ({
+  from,
+  how,
+  drafted
+}: Pick<MovedOn, "from" | "how" | "drafted">): string => {
+  const bills = all(from.map(billNumber))
+  const were = from.length > 1 ? "were" : "was"
+  if (how === "attached") return `${bills} ${were} attached to`
+  if (how === "text")
+    return `The text of ${bills} was printed under another number,`
+  return `${bills} ${were} replaced by${drafted ? " a new draft," : ""}`
+}
+
+const WHY = {
+  thread: "You follow this proposal",
+  subIssue: "You follow this sub-issue",
+  bill: "You follow the bill that moved"
+} as const
+
+/** News of followed bills that went into others, the latest first. */
+export const digestMovedOn = (
+  notifications: MovedOnNotificationFields["notification"][]
+): MovedOnDigest[] =>
   [...notifications]
     .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
-    .map(({ group, header, court, path, bills, billCount }) => {
-      const shown = bills.slice(0, BILLS_SHOWN)
-      return {
-        name: header,
-        url: SITE + path,
-        hearing: group === "hearing",
-        bills: shown.map(({ id }) => ({ billId: id, billCourt: court })),
-        moreBills: Math.max(0, billCount - shown.length),
-        billCount
-      }
-    })
+    .map(({ group, header, court, path, moves, moveCount }) => ({
+      name: header,
+      url: SITE + path,
+      why: WHY[group],
+      moves: moves.map(move => ({
+        says: movedOnSays(move),
+        billId: move.to,
+        billNumber: billNumber(move.to),
+        billCourt: court,
+        billName: move.title,
+        action: move.action
+      })),
+      moreMoves: Math.max(0, moveCount - moves.length),
+      several: new Set(moves.map(({ to }) => to)).size > 1
+    }))
 
 type BiggerBillNews = BiggerBillNotificationFields["notification"]
 

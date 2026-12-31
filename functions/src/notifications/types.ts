@@ -166,24 +166,42 @@ export interface SubIssueNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
-/** News of a proposal or a hearing the reader follows
- * (subIssues/updateProposalFollowers.ts): it has moved to new bill numbers,
- * which they now follow too. */
-export interface NewNumbersNotificationFields {
+/** One or more bills that went into another, as the Legislature's record has
+ * it (shared/proposals/moves.ts). */
+export type MovedOn = {
+  /** The bills that moved, by number. */
+  from: string[]
+  /** The bill they went into, and its title. */
+  to: string
+  title: string
+  /** `replaced` by a bill that stands in for it, `attached` to one on the same
+   * subject, or its `text` printed under another number. */
+  how: "replaced" | "attached" | "text"
+  /** Whether what replaced them is a committee's new draft. */
+  drafted: boolean
+  /** The Legislature's own line, as plain text. */
+  action: string
+}
+
+/** News that a bill went into another, for those who follow it: by itself, or
+ * through its proposal or a sub-issue (subIssues/updateProposalFollowers.ts).
+ * They follow the other from now on. */
+export interface MovedOnNotificationFields {
   uid: string
   notification: {
-    type: "newNumbers"
-    /** What they follow that moved: a proposal (a thread) or a hearing. */
-    group: "thread" | "hearing"
+    type: "movedOn"
+    /** What they follow that it is of: a proposal (a thread), a sub-issue, or
+     * the bill by itself. */
+    group: "thread" | "subIssue" | "bill"
     /** Its name. */
     header: string
     bodyText: string
     court: string
-    /** Its page on the site. */
+    /** Where they can read it and unfollow it. */
     path: string
-    /** The first few numbers it moved to, and how many there were. */
-    bills: { id: string; title: string }[]
-    billCount: number
+    /** The first few moves, and how many there were. */
+    moves: MovedOn[]
+    moveCount: number
     timestamp: FirebaseFirestore.Timestamp
     delivered: boolean
   }

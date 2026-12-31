@@ -29,12 +29,9 @@
     "ballotQuestions": "Ballot Questions I Follow",
     "conferences": "Conference Committees I Follow",
     "threads": "Proposals I Follow",
-    "sub_issues": "Parts of Issues I Follow",
-    "hearings": "Hearings I Follow",
+    "sub_issues": "Sub-issues I Follow",
     "through_one": "{{count}} more bill comes with what you follow above.",
     "through_other": "{{count}} more bills come with what you follow above.",
-    "hearing_bills_one": "{{count}} bill",
-    "hearing_bills_other": "{{count}} bills",
     "orgs": "Users I Follow",
     "your_followers": "Your Followers",
     "nothing": {

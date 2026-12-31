@@ -1,5 +1,11 @@
-import { GroupRecord, SubIssue } from "../shared"
-import { planFollower, planNumbers, recordFor } from "./plan"
+import { GroupRecord, Move, SubIssue } from "../shared"
+import {
+  groupMovedOn,
+  planFollower,
+  planMoves,
+  recordFor,
+  toldBy
+} from "./plan"
 
 const roofs: SubIssue = {
   id: 7,
@@ -90,7 +96,7 @@ describe("planFollower", () => {
   })
 })
 
-describe("planNumbers", () => {
+describe("planMoves", () => {
   const proposal: GroupRecord = {
     type: "thread",
     topicName: "thread-194-H1",
@@ -103,31 +109,29 @@ describe("planNumbers", () => {
       title: "An Act to insure old roofs"
     }
   }
-  const hearing: GroupRecord = {
-    type: "hearing",
-    topicName: "hearing-194-5372",
-    uid: "u1",
-    billIds: ["H1", "S1", "H2"],
-    added: ["H2"],
-    hearingLookup: {
-      court: 194,
-      issueId: "insurance",
-      hearingId: 5372,
-      name: "Home Insurance",
-      startsAt: 0
-    }
-  }
+  const move = (from: string, to: string, rest: Partial<Move> = {}): Move => ({
+    from,
+    to,
+    how: "replaced",
+    drafted: true,
+    action: `Accompanied a new draft, see ${to}`,
+    on: from,
+    date: null,
+    first: { action: "", date: null },
+    ...rest
+  })
+  const titleOf = (id: string) => `An Act about ${id}`
 
   it("has nothing to do where the proposal has not moved", () => {
-    expect(
-      planNumbers(proposal, [bill("H1"), bill("S1")], new Set())
-    ).toBeNull()
+    expect(planMoves(proposal, [], new Set())).toBeNull()
+    expect(planMoves(proposal, [move("S1", "H1")], new Set())).toBeNull()
   })
 
-  it("follows the numbers a proposal moved to, and says which", () => {
-    const plan = planNumbers(
+  it("follows where a proposal's bills went, and has which to tell of", () => {
+    const moves = [move("H1", "H40"), move("S1", "S50")]
+    const plan = planMoves(
       proposal,
-      [bill("H1"), bill("S1"), bill("H40"), bill("S50")],
+      [...moves, move("S1", "H1")],
       new Set(["bill-194-H1", "bill-194-S1", "bill-194-S50"])
     )!
     // One they follow already is left as theirs.
@@ -136,59 +140,49 @@ describe("planNumbers", () => {
       billIds: ["H1", "S1", "H40", "S50"],
       added: ["H1", "S1", "H40"]
     })
-    expect(plan.news).toEqual({
-      type: "newNumbers",
+    expect(plan.moves).toEqual(moves)
+  })
+
+  it("says a move of two bills into one once, in the record's words", () => {
+    const action = "Accompanied <b>S43</b>"
+    const news = groupMovedOn(
+      proposal,
+      [
+        move("S1", "S43", { how: "attached", drafted: false, action }),
+        move("H1", "S43", { how: "attached", drafted: false, action }),
+        move("S43", "S90")
+      ],
+      titleOf
+    )
+    expect(news).toMatchObject({
+      type: "movedOn",
       group: "thread",
       header: "An Act to insure old roofs",
-      bodyText: "",
-      court: "194",
-      path: "/issues/194/proposals/H1",
-      bills: [bill("H40"), bill("S50")],
-      billCount: 2
+      path: "/issues/194/proposals/H1#follow",
+      moves: [
+        {
+          from: ["H1", "S1"],
+          to: "S43",
+          title: "An Act about S43",
+          how: "attached",
+          action: "Accompanied S43"
+        },
+        { from: ["S43"], to: "S90", drafted: true }
+      ],
+      moveCount: 2
     })
   })
 
-  it("says it of a hearing, by the hearing's name and page", () => {
-    const { news } = planNumbers(hearing, [bill("H40")], new Set())!
-    expect(news).toMatchObject({
-      group: "hearing",
-      // The plain name of hearing 5372, in the case the list writes it.
-      header: "Home insurance",
-      path: "/hearing/5372",
-      billCount: 1
-    })
+  it("names a few of many moves and counts them all", () => {
+    const many = Array.from({ length: 12 }, (_, i) => move("H1", `S${i + 100}`))
+    const news = groupMovedOn(proposal, many, titleOf)!
+    expect(news.moves).toHaveLength(5)
+    expect(news.moveCount).toBe(12)
   })
 
-  it("does not tell of a number something else they follow holds", () => {
-    const plan = planNumbers(
-      hearing,
-      [bill("H40"), bill("H41")],
-      new Set(["bill-194-H40"]),
-      new Set(["H1", "S1", "H40"])
-    )!
-    // The hearing has it from now on, though the proposal brought the news.
-    expect(plan.record.billIds).toEqual(["H1", "S1", "H2", "H40", "H41"])
-    expect(plan.record.added).toEqual(["H2", "H41"])
-    expect(plan.news).toMatchObject({ bills: [bill("H41")], billCount: 1 })
-
-    const quiet = planNumbers(
-      hearing,
-      [bill("H40")],
-      new Set(),
-      new Set(["H40"])
-    )!
-    expect(quiet.record.billIds).toContain("H40")
-    expect(quiet.news).toBeNull()
-  })
-
-  it("names a few of many numbers and counts them all", () => {
-    const many = Array.from({ length: 12 }, (_, i) => bill(`S${i + 100}`))
-    const { news } = planNumbers(hearing, many, new Set())!
-    expect(news!.bills).toHaveLength(5)
-    expect(news!.billCount).toBe(12)
-  })
-
-  it("leaves a sub-issue to its own plan", () => {
-    expect(planNumbers(record, [bill("H9")], new Set())).toBeNull()
+  it("is told by something that has both ends of the move", () => {
+    const told = toldBy([{ ...proposal, billIds: ["H1", "S1", "H40"] }])
+    expect(told(move("H1", "H40"))).toBe(true)
+    expect(told(move("H2", "H40"))).toBe(false)
   })
 })

@@ -7,7 +7,7 @@ import {
   BillResult,
   ConferenceDigest,
   MovesDigest,
-  NewNumbersDigest,
+  MovedOnDigest,
   NotificationEmailDigest,
   SubIssueNewsDigest,
   UserDigest
@@ -242,25 +242,40 @@ const subIssueNews: SubIssueNewsDigest[] = [
   { name: "Lighthouses", carried: false, closed: true, billCount: 0 }
 ].map(news => ({ ...news, url: "https://mapletestimony.org/issues" }))
 
-const newNumbers: NewNumbersDigest[] = [
+const movedOn: MovedOnDigest[] = [
   {
     name: "An Act to expand the use of career and academic plans",
     url: "https://mapletestimony.org/issues",
-    hearing: false,
-    bills: [{ billId: "H9001", billCourt: "194" }],
-    moreBills: 0,
-    billCount: 1
+    why: "You follow this proposal",
+    moves: [
+      {
+        says: "H.9000 and S.9000 were replaced by a new draft,",
+        billId: "H9001",
+        billNumber: "H.9001",
+        billCourt: "194",
+        billName: "An Act on career plans",
+        action: "Accompanied a new draft, see H9001"
+      }
+    ],
+    moreMoves: 0,
+    several: false
   },
   {
-    name: "Voting access and registration",
+    name: "Elections and voting",
     url: "https://mapletestimony.org/issues",
-    hearing: true,
-    bills: ["H9002", "S9003", "S9004"].map(billId => ({
-      billId,
-      billCourt: "194"
-    })),
-    moreBills: 2,
-    billCount: 5
+    why: "You follow this sub-issue",
+    moves: [
+      {
+        says: "H.9002 was attached to",
+        billId: "S9003",
+        billNumber: "S.9003",
+        billCourt: "194",
+        billName: "An Act on early voting",
+        action: "Accompanied S9003"
+      }
+    ],
+    moreMoves: 2,
+    several: true
   }
 ]
 
@@ -320,7 +335,7 @@ const generateTestData = (
     numBillsMoved: 0,
     numMoreMoves: 0,
     subIssues: [],
-    newNumbers: [],
+    movedOn: [],
     biggerBills: [],
     cosignedEdits: [],
     numMoreCosignedEdits: 0,
@@ -359,7 +374,7 @@ export const BillsThatMoved: Story = createDigestStory({
   moves,
   numBillsMoved: 17,
   subIssues: subIssueNews,
-  newNumbers
+  movedOn
 })
 
 export const TestimonyYouCosigned: Story = createDigestStory({

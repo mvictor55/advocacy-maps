@@ -1,23 +1,29 @@
 import {
   billTopicName,
+  byNumber,
   courtOfGroup,
+  FOLLOW_PLACE,
   GroupRecord,
   groupName,
   groupPath,
+  Move,
+  readVersions,
   SubIssue,
   SubIssueLookup,
   subIssueTopicName
 } from "../shared"
+import { plainAction } from "../notifications/billChanges"
 import {
-  NewNumbersNotificationFields,
+  MovedOn,
+  MovedOnNotificationFields,
   SubIssueNotificationFields
 } from "../notifications/types"
 
 /**
- * What the daily job owes the followers of sub-issues, and of proposals and
- * hearings, worked out from what they follow and which bills are where, with
- * no database in it (updateSubIssueFollowers.ts and
- * updateProposalFollowers.ts read and write).
+ * What the daily job owes the followers of sub-issues, proposals and bills,
+ * worked out from what they follow and which bills are where, with no database
+ * in it (updateSubIssueFollowers.ts, updateProposalFollowers.ts and
+ * updateBillFollowers.ts read and write).
  */
 
 export type PlacedBill = { id: string; title: string }
@@ -83,9 +89,9 @@ export type FollowerPlan = {
  * - Nothing to do is null.
  *
  * `carried` is a record just made from last session's: they are told that
- * too, with the bills it starts with. `told` is the bills a proposal or a
- * hearing they follow holds: they have heard of those (planNumbers), so one
- * placed here is followed and not told of again.
+ * too, with the bills it starts with. `told` is the bills they hear of another
+ * way, so that one placed here is followed and not told of again: those a
+ * proposal they follow holds, and those that a bill of this one went into.
  */
 export function planFollower(
   record: GroupRecord,
@@ -131,67 +137,133 @@ export function planFollower(
   }
 }
 
-export type NewNumbersNews = Omit<
-  NewNumbersNotificationFields["notification"],
+export type MovedOnNews = Omit<
+  MovedOnNotificationFields["notification"],
   "timestamp" | "delivered"
 >
 
-export type NumbersPlan = {
+type Versions = ReturnType<typeof readVersions>
+
+/** The moves that lead on from some bills, to bills MAPLE has: theirs, those of
+ * the bills they went into, and so on. */
+export function movesOn(
+  versions: Versions,
+  bills: ReadonlyMap<string, unknown>,
+  ids: readonly string[]
+): Move[] {
+  const moves: Move[] = []
+  const reached = [...ids]
+  for (let at = 0; at < reached.length; at++)
+    for (const move of versions.movesFrom(reached[at])) {
+      if (!bills.has(move.to)) continue
+      moves.push(move)
+      if (!reached.includes(move.to)) reached.push(move.to)
+    }
+  return moves
+}
+
+/** What a follower is told of some moves, in one notice: those that went into
+ * one bill the same way are told together. */
+export function movedOnNews(
+  { group, header, court, path }: Omit<MovedOnNews, NewsOfMoves>,
+  moves: Move[],
+  titleOf: (id: string) => string
+): MovedOnNews | null {
+  const told = new Map<string, MovedOn>()
+  for (const { from, to, how, drafted, action } of moves) {
+    const key = `${to} ${how} ${drafted}`
+    const same = told.get(key)
+    if (same) same.from = [...new Set([...same.from, from])].sort(byNumber)
+    else
+      told.set(key, {
+        from: [from],
+        to,
+        title: titleOf(to),
+        how,
+        drafted,
+        action: plainAction(action)
+      })
+  }
+  if (told.size === 0) return null
+  return {
+    type: "movedOn",
+    group,
+    header,
+    bodyText: "",
+    court,
+    path,
+    moves: [...told.values()].slice(0, BILLS_NAMED),
+    moveCount: told.size
+  }
+}
+type NewsOfMoves = "type" | "bodyText" | "moves" | "moveCount"
+
+/** The notice of moves among the bills somebody follows through something. */
+export const groupMovedOn = (
+  record: GroupRecord,
+  moves: Move[],
+  titleOf: (id: string) => string
+) =>
+  movedOnNews(
+    {
+      group: record.type,
+      header: groupName(record),
+      court: String(courtOfGroup(record)),
+      path: `${groupPath(record)}#${FOLLOW_PLACE}`
+    },
+    moves,
+    titleOf
+  )
+
+/** Whether something they follow has both ends of a move, and so has told them
+ * of it. */
+export const toldBy =
+  (groups: readonly GroupRecord[]) =>
+  ({ from, to }: Move) =>
+    groups.some(({ billIds }) => billIds.includes(from) && billIds.includes(to))
+
+export type MovesPlan = {
   /** The record as it should be. */
   record: GroupRecord
   /** Bills to follow for them, by topic. */
   follow: { topicName: string; billId: string }[]
-  news: NewNumbersNews | null
+  /** What there is to tell of. */
+  moves: Move[]
 }
 
 /**
- * Brings one follower's record of a proposal or a hearing up to date with
- * the bill numbers it has moved to, as the site does for a follower who
- * opens its page (components/shared/FollowingQueries.tsx).
+ * Brings one follower's record of a proposal up to date with the bills its own
+ * went into, as the site does for a follower who opens its page
+ * (components/shared/FollowingQueries.tsx).
  *
- * - `numbers` are the bills its own were sent on to (shared/lineage.ts).
- *   Those the record did not have are followed. One they follow already is
- *   left as theirs.
- * - They are told of them together, but not of a number in `held`: the
- *   bills of whatever else they follow. A proposal and its hearing gain the
- *   same number, and a sub-issue can be given it too; they hear of it once.
+ * - `moves` are those that lead on from its bills (movesOn). The bills they lead
+ *   to that the record did not have are followed. One they follow already is
+ *   left as theirs. A House and a Senate bill can go into different bills, and
+ *   both are followed.
  * - Nothing gained is null.
  */
-export function planNumbers(
+export function planMoves(
   record: GroupRecord,
-  numbers: PlacedBill[],
-  follows: ReadonlySet<string>,
-  held: ReadonlySet<string> = new Set()
-): NumbersPlan | null {
-  if (record.type !== "thread" && record.type !== "hearing") return null
+  moves: Move[],
+  follows: ReadonlySet<string>
+): MovesPlan | null {
   const court = courtOfGroup(record)
   const known = new Set(record.billIds)
-  const gained = numbers.filter(bill => !known.has(bill.id))
+  const gained = [
+    ...new Set(moves.flatMap(({ to }) => (known.has(to) ? [] : [to])))
+  ]
   if (gained.length === 0) return null
-  const follow = gained.flatMap(({ id }) => {
+  const follow = gained.flatMap(id => {
     const topicName = billTopicName(court, id)
     return follows.has(topicName) ? [] : [{ topicName, billId: id }]
   })
-  const fresh = gained.filter(bill => !held.has(bill.id))
   return {
     record: {
       ...record,
-      billIds: [...record.billIds, ...gained.map(bill => bill.id)],
+      billIds: [...record.billIds, ...gained],
       added: [...record.added, ...follow.map(f => f.billId)]
     },
     follow,
-    news:
-      fresh.length > 0
-        ? {
-            type: "newNumbers",
-            group: record.type,
-            header: groupName(record),
-            bodyText: "",
-            court: String(court),
-            path: groupPath(record),
-            bills: fresh.slice(0, BILLS_NAMED),
-            billCount: fresh.length
-          }
-        : null
+    moves: moves.filter(({ to }) => gained.includes(to))
   }
 }

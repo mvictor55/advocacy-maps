@@ -10,7 +10,7 @@ import { watchGroups } from "./FollowingQueries"
 
 export { billsThrough }
 
-/** The proposals, hearings and sub-issues the reader follows, each with the
+/** The proposals and sub-issues the reader follows, each with the
  * bills it holds; none until they are read, or for a reader who isn't signed
  * in. */
 export function useFollowedGroups(enabled = true): GroupRecord[] {

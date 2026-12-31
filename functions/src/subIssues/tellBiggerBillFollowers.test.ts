@@ -1,79 +1,12 @@
 import type { BiggerBill, Check, MatchPlace } from "../shared/biggerBills"
 import { BIGGER_BILLS } from "../shared/biggerBills"
+import { feed, store } from "./firestore.fixture"
 import { tellBiggerBillFollowers } from "./tellBiggerBillFollowers"
 
-/** A small stand-in for Firestore: documents by path, and the few ways the
- * job reads and writes them. */
-const mockStore = new Map<string, any>()
-jest.mock("../firebase", () => {
-  const pick = (data: any, path: string) =>
-    path.split(".").reduce((at, key) => at?.[key], data)
-  const ref = (path: string) => ({ path, id: path.split("/").pop() })
-  const snap = (path: string) => ({
-    id: path.split("/").pop(),
-    ref: ref(path),
-    exists: mockStore.has(path),
-    data: () => mockStore.get(path),
-    get: (field: string) => pick(mockStore.get(path), field)
-  })
-  const query = (paths: () => string[]) => {
-    const q: any = {
-      where: (field: string, op: string, value: any) =>
-        query(() =>
-          paths().filter(path => {
-            const own = pick(mockStore.get(path), field)
-            return op === ">=" ? own >= value : own < value
-          })
-        ),
-      select: () => q,
-      get: async () => ({ docs: paths().map(snap) })
-    }
-    return q
-  }
-  const keys = () => [...mockStore.keys()]
-  let made = 0
-  return {
-    Timestamp: { now: () => "now" },
-    db: {
-      doc: ref,
-      // The last argument can be which fields to read.
-      getAll: async (...refs: { path?: string }[]) =>
-        refs.flatMap(r => (r.path ? [snap(r.path)] : [])),
-      collectionGroup: (name: string) =>
-        query(() => keys().filter(k => k.split("/").at(-2) === name)),
-      collection: (path: string) => ({
-        ...query(() =>
-          keys().filter(k => k.split("/").slice(0, -1).join("/") === path)
-        ),
-        doc: (id?: string) => ref(`${path}/${id ?? `new${made++}`}`)
-      }),
-      batch: () => {
-        const writes: (() => void)[] = []
-        const set = (r: any, data: any) =>
-          writes.push(() => mockStore.set(r.path, data))
-        return {
-          set,
-          create: set,
-          update: (r: any, data: any) =>
-            writes.push(() => {
-              if (!mockStore.has(r.path)) throw new Error("NOT_FOUND")
-              mockStore.set(r.path, { ...mockStore.get(r.path), ...data })
-            }),
-          delete: (r: any) => writes.push(() => mockStore.delete(r.path)),
-          commit: async () => writes.forEach(write => write())
-        }
-      }
-    }
-  }
-})
-
-const feed = (uid: string) =>
-  [...mockStore.entries()]
-    .filter(([path]) => path.startsWith(`users/${uid}/userNotificationFeed/`))
-    .map(([, doc]) => doc.notification)
+jest.mock("../firebase", () => require("./firestore.fixture").firebase)
 
 const file = (id: string, actions: string[], date = "2027-01-04T12:00:00") =>
-  mockStore.set(`generalCourts/194/bills/${id}`, {
+  store.set(`generalCourts/194/bills/${id}`, {
     id,
     content: { Title: "An Act on the economy" },
     history: actions.map(Action => ({
@@ -85,7 +18,7 @@ const file = (id: string, actions: string[], date = "2027-01-04T12:00:00") =>
 
 const follow = (uid: string, billIds: string[], first = billIds[0]) => {
   const topicName = `thread-194-7000-${first}`
-  mockStore.set(`users/${uid}/activeTopicSubscriptions/${topicName}`, {
+  store.set(`users/${uid}/activeTopicSubscriptions/${topicName}`, {
     type: "thread",
     topicName,
     uid,
@@ -155,7 +88,7 @@ const SIGNED = "Signed by the Governor, Chapter 9 of the Acts of 2027"
 describe("telling followers of a proposal in a bigger bill", () => {
   const env = { ...process.env }
   beforeEach(() => {
-    mockStore.clear()
+    store.clear()
     jest.spyOn(console, "log").mockImplementation(() => {})
     process.env.ISSUE_UPDATES = "on"
     process.env.BIGGER_BILLS = "on"

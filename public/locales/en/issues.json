@@ -247,16 +247,8 @@
     "why_lineage": "{{from}}: “{{action}}”",
     "your": {
       "title": "Have your say",
-      "body": "Open a proposal to read what it would do and write testimony on it. Or follow everything heard here.",
+      "body": "Open a proposal to read what it would do and write testimony on it. Each one can be followed from its own page.",
       "over": "This session is over. Open a proposal to see what became of it."
-    },
-    "follow": {
-      "follow": "Follow this hearing",
-      "following": "Following",
-      "note_one": "When the bill heard here moves or gets testimony, it shows in your newsfeed and your email updates.",
-      "note_other": "When any of the {{count}} bills heard here moves or gets testimony, it shows in your newsfeed and your email updates.",
-      "gained_one": "A proposal heard here has moved to {{bills}} since you followed this hearing. You now follow that number too.",
-      "gained_other": "Proposals heard here have moved to {{bills}} since you followed this hearing. You now follow those numbers too."
     },
     "write": "Write testimony on {{bill}}",
     "testimony": {
@@ -492,7 +484,12 @@
     "your": "Your testimony goes on {{bill}}.",
     "your_one_of": "Your testimony goes on {{bill}}, the furthest along of these bills.",
     "your_moved": "Your testimony goes on {{bill}}, the bill that has this proposal now.",
-    "all_in_part": "See all of them"
+    "all_in_part": "See all of them",
+    "follow_subjects": {
+      "lead_one": "This proposal combines others. To hear about every proposal on the same subject, follow its sub-issue:",
+      "lead_other": "This proposal combines others. To hear about every proposal on the same subjects, follow its sub-issues:",
+      "one": "Follow {{name}}"
+    }
   },
   "money": {
     "eyebrow": "{{session}} session",

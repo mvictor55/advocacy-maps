@@ -649,7 +649,7 @@ What a hearing's page under an issue offered is in these places now:
 | The recording, and a search of what was said | `/hearing/N`, and each proposal's page under "At the hearing" |
 | Proposals to search and filter               | The sub-issue's page, and the issue's                         |
 | Testimony on MAPLE                           | The sub-issue's page, and each proposal's                     |
-| Follow this hearing                          | "Follow this", on the sub-issue's page                        |
+| Follow this hearing                          | Nothing. A hearing can no longer be followed ("Following")    |
 
 #### A new session
 
@@ -759,43 +759,60 @@ and Emergency preparedness joined Public safety. To close another:
 People can follow a bill, a proposal or a sub-issue. They cannot follow a whole
 issue: that was decided on December 27, 2026.
 
+Following a hearing went away in round 10. A hearing is one day, and what it heard
+goes on under proposals and sub-issues, which can be followed. The live site never
+had it, so no reader lost anything.
+
 MAPLE sends updates by bill number, so following a proposal or a sub-issue
 (`FollowGroup.tsx`, `shared/FollowingQueries.tsx`) follows each of its numbers
 as a bill, and keeps a record of what was followed with the numbers it added.
-Unfollowing takes away only those. A number that a followed proposal and its
-followed hearing both hold stays until neither is followed.
+Unfollowing takes away only those. A number that a followed proposal and a followed
+sub-issue both hold stays until neither is followed. Following a sub-issue covers
+every proposal that has it.
 
 - A sub-issue can be followed before it has a bill.
-- Each morning a job (`functions/src/subIssues`) adds the bills placed under a
-  sub-issue to what its followers follow, and tells them. In a new session it
-  moves each follower of a sub-issue on with it.
-- Someone who followed a hearing on an issue's page before the bills were sorted
-  keeps following those bills. The Following tab links to the hearing's page on
-  MAPLE. They are not moved to a part, since a hearing's bills went to several.
-- The same job then does as much for the followers of a proposal and of a
-  hearing (`updateProposalFollowers.ts`): where the record leads from a bill
-  they follow it by to a number they do not have
-  (`functions/src/shared/proposals/moves.ts`), it follows that number for them and
-  tells them, in their newsfeed and their email. It reads forward from the
-  numbers a follower's own record has, so it adds the numbers the proposal
-  moved to and not the other bills a new draft took in. A number MAPLE has no
-  copy of yet waits for the day it has one.
-- Nobody is told of one number twice. Where a proposal and its hearing both
-  gain it, the proposal brings the news and the hearing takes the number
-  quietly. Where a sub-issue is given a number a followed proposal or hearing
-  already holds, or the other way round, the second says nothing.
+- **When a bill is replaced or attached, its followers move along with it.** They
+  follow the bill it went into too, and get one notice (`movedOn`). It names the
+  bills that moved, says whether they were replaced or attached, quotes the
+  Legislature's line, and has a link to unfollow.
+- If the House and the Senate bill of one proposal go into different bills, the
+  proposal's followers follow both.
+- Someone who follows a single bill moves along with it as well. They are not given
+  its match in the other chamber. A bill they then unfollow stays unfollowed.
+- The page of the bill a proposal went into shows "Following" to those who moved
+  along, and its button unfollows it.
+- A combined proposal's page suggests following each of its sub-issues.
 - A follower who opens the page after it has gained a number is brought up to
   date there too.
-- The profile's Following tab lists sub-issues, hearings and proposals first.
-  The bills that came with them are counted under "Bills I Follow", not listed:
-  a hearing can hold fifty (`useFollowedGroups.ts`).
+- The profile's Following tab lists sub-issues and proposals first. The bills that
+  came with them are counted under "Bills I Follow", not listed: a sub-issue can
+  hold a hundred (`useFollowedGroups.ts`).
 - The newsfeed says what brought a bill there.
 - The email digest says which bills moved, under what the reader follows them
   through, with the bills that took the same step together
   (`functions/src/notifications/moves.ts`), beside the new testimony.
-- The job and the digest run on MAPLE's servers, where the website's feature
-  flags do not reach, so they have a switch of their own (below). A preview
-  has the pages and the buttons only.
+
+**The morning job** (`functions/src/subIssues`) runs before the digests, in this
+order. Each step leaves out what an earlier one told the same person, so nobody
+hears of one move twice, even if they follow two sub-issues of one proposal.
+
+1. **Proposals** (`updateProposalFollowers.ts`). It reads forward from the bills in
+   a follower's record (`functions/src/shared/proposals/moves.ts`), so it adds the
+   bills the proposal went into and not the others a new draft took in. A number
+   MAPLE has no copy of yet waits for the day it has one.
+2. **Sub-issues** (`updateSubIssueFollowers.ts`). It adds the bills placed under a
+   sub-issue, and tells its followers. In a new session it moves each follower of a
+   sub-issue on with it.
+3. **Single bills** (`updateBillFollowers.ts`). It goes by moves of the last 30 days
+   that came after the reader followed the bill, so turning the switch on sends
+   nobody a year of old news.
+
+Because of that job, a bill's followers are not also told at once that it was
+replaced: the news comes the next morning, in one notice.
+
+The job and the digest run on MAPLE's servers, where the website's feature flags do
+not reach, so they have a switch of their own (below). A preview has the pages and
+the buttons only.
 
 #### The server-side switches
 
@@ -830,10 +847,10 @@ after that it reads only what changed.
 **Two things are behind `ISSUE_UPDATES`** (`issueUpdatesEnabled` in
 `functions/src/environment.ts`):
 
-- the bills that moved, and news of followed sub-issues, proposals and
-  hearings, in the email digests;
-- the daily job that keeps the followers of sub-issues, proposals and hearings
-  up to date.
+- the bills that moved, and news of followed sub-issues and proposals, in the
+  email digests;
+- the daily job that keeps the followers of sub-issues, proposals and bills up to
+  date.
 
 Off, the digests report new testimony alone, exactly as they did before.
 

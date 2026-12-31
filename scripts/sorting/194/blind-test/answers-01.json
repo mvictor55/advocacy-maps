@@ -1,0 +1,417 @@
+[
+  {
+    "bill": "H1473",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5240,
+        "reason": "Creates a state homesharing program that lets owners rent a room below market rate in exchange for help or shared costs, with a relief fund",
+        "unsure": false
+      },
+      {
+        "id": 5372,
+        "reason": "Requires homesharing owners to carry a $1,000,000 property and liability rider and homesharers to carry renter's insurance",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1476",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000001,
+        "reason": "Gives residents of all state-aided public housing the right to keep pets, with limits on breed bans and deposits",
+        "unsure": false
+      },
+      {
+        "id": 5474,
+        "reason": "Bars evicting a tenant only for having a pet and caps pet deposits in state-aided rentals",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1477",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5474,
+        "reason": "Replaces the rent control ban with local options for rent limits, just cause eviction, and rules on deposits and broker fees",
+        "unsure": false
+      },
+      {
+        "id": 5197,
+        "reason": "Lets cities and towns regulate turning rental homes into condos or co-ops",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1484",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Rewrites the zoning rule for accessory dwelling units, letting towns require that the owner live on the property",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1490",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5474,
+        "reason": "Repeals the law that lets tenants seal eviction records and keeps sealed ones out of credit and tenant screening reports",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1499",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5240,
+        "reason": "Requires anyone opening a group home for people with disabilities or mental health needs to notify the town and abutters 60 days ahead",
+        "unsure": true
+      },
+      {
+        "id": 5214,
+        "reason": "Puts notice rules and penalties, including loss of state funding or license, on group homes that serve people with disabilities",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1501",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5419,
+        "reason": "Caps the number of people sheltered in hotels per town, requires notice to towns, and pays homeowners who shelter families",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1504",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Counts all mobile homes as affordable housing under Chapter 40B",
+        "unsure": false
+      },
+      {
+        "id": 5197,
+        "reason": "Changes the status of mobile homes so that they qualify as affordable housing",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1508",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5419,
+        "reason": "Repeals the emergency assistance law that guarantees shelter to homeless families with children and pregnant women",
+        "unsure": false
+      },
+      {
+        "id": 5304,
+        "reason": "Ends the same law's help with overdue rent, utility bills and moving costs that keeps families housed",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1513",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5197,
+        "reason": "Lets towns set up a board to oversee rents in manufactured housing communities and limits yearly increases to inflation",
+        "unsure": false
+      },
+      {
+        "id": 5474,
+        "reason": "Sets a yearly limit on rent and fee increases for residents of manufactured housing communities",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1514",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Changes where MBTA communities may place their multi-family zoning districts",
+        "unsure": false
+      },
+      {
+        "id": 5197,
+        "reason": "Keeps those multi-family districts more than 0.2 miles from manufactured homes",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1516",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Requires towns to allow multifamily housing, cluster developments and accessory dwelling units by right",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1523",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5197,
+        "reason": "Creates a condominium ombudsman office and a mediation program for disputes between unit owners and their boards",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1524",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000001,
+        "reason": "Lets housing authorities redevelop public housing through controlled entities, borrow against capital funds and keep sale proceeds for repairs",
+        "unsure": false
+      },
+      {
+        "id": 5176,
+        "reason": "Exempts public housing redevelopment projects from the state's construction and design bidding laws",
+        "unsure": false
+      },
+      {
+        "id": 5406,
+        "reason": "Exempts redeveloped income-restricted units from property tax and sets payments in lieu of taxes to the city or town",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1528",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000001,
+        "reason": "Bars applicants who are not eligible for federal housing aid because of immigration status from getting priority for state public housing",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1532",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5474,
+        "reason": "Sets up a commission to study moving broker fees from tenants to landlords",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1533",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5419,
+        "reason": "Requires a community meeting in the host town at least a month before an overflow emergency shelter opens",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1535",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Requires a report every three years on the homes built under the MBTA Communities zoning law and their effects",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1538",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5197,
+        "reason": "Creates a commission to study condominium law, including owners' rights, fees, elections and oversight",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1547",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5304,
+        "reason": "Writes the Massachusetts Rental Voucher Program into law, with rules on who qualifies, rent shares and inspections",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1548",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Leaves farmland, private cemeteries and utility land out of the land area used to test whether a town meets Chapter 40B",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1549",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Gives towns at least five years of relief from Chapter 40B's 10 percent affordable housing requirement",
+        "unsure": false
+      },
+      {
+        "id": 5419,
+        "reason": "Gives that relief to towns ordered by the state or federal government to host an emergency shelter for more than 10 people",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1550",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000001,
+        "reason": "Changes how units that replace public housing are taxed, whether owned by a housing authority or a private partner",
+        "unsure": false
+      },
+      {
+        "id": 5406,
+        "reason": "Exempts replacement public housing units from property tax and sets payments in lieu of taxes to the city or town",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1551",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000001,
+        "reason": "Sets how housing authorities may hire contractors to repair and renovate public housing with Affordable Homes Act money",
+        "unsure": false
+      },
+      {
+        "id": 5176,
+        "reason": "Creates separate bidding, proposal and bond rules for housing authority construction contracts, with no sub-bids",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1556",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5367,
+        "reason": "Changes what counts toward a town's affordable housing threshold under Chapter 40B",
+        "unsure": false
+      },
+      {
+        "id": 5197,
+        "reason": "Counts half of the homes in a manufactured housing community as affordable housing",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1558",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5240,
+        "reason": "Makes it illegal housing discrimination for state or local bodies to shut out affordable or family housing, with a right to sue",
+        "unsure": false
+      },
+      {
+        "id": 5367,
+        "reason": "Limits local land use rules and permit decisions that have the effect of blocking lower-cost homes",
+        "unsure": true
+      }
+    ]
+  },
+  {
+    "bill": "H1563",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5240,
+        "reason": "Lets owners who bought through the Homeowner Opportunity Program 30 or more years ago apply to remove the deed limit on their resale price",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1575",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000002,
+        "reason": "Lets local committees take over mortgages in default and foreclosed homes, refer owners to counseling and resell the homes at fair value",
+        "unsure": false
+      },
+      {
+        "id": 1000009,
+        "reason": "Creates stabilization committees to restore and protect houses in historic districts hit by foreclosures",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H1952",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 5474,
+        "reason": "Creates a statewide program giving free lawyers to low-income tenants and owner-occupants facing eviction",
+        "unsure": false
+      }
+    ]
+  },
+  {
+    "bill": "H3934",
+    "kind": null,
+    "sub_issues": [
+      {
+        "id": 1000076,
+        "reason": "Creates a Plymouth land bank paid for by a fee of up to 2 percent on property sales, with affordable housing among its uses",
+        "unsure": false
+      },
+      {
+        "id": 1000050,
+        "reason": "Gives the land bank power to buy, hold, manage and dispose of town land for open space, recreation and public buildings",
+        "unsure": true
+      }
+    ]
+  }
+]

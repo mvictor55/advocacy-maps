@@ -1,19 +1,16 @@
 import {
-  catchUpHearing,
   catchUpSubIssue,
   catchUpThread,
-  followHearing,
   followsThread,
   followSubIssue,
   followThread,
-  HearingRef,
   SubIssueRef,
   ThreadRef,
   threadTopicName,
   threadTopicOf,
-  unfollowHearing,
   unfollowSubIssue,
-  unfollowThread
+  unfollowThread,
+  unfollowThreads
 } from "./FollowingQueries"
 
 // The reader's subscriptions, by topic name: what the database would hold.
@@ -167,85 +164,44 @@ describe("a proposal followed before each had one address", () => {
   })
 })
 
-describe("following a sub-issue", () => {
-  const hearing: HearingRef = {
+describe("a proposal that went into the one on the page", () => {
+  // S867 went into H40, and its followers were moved along.
+  const into: ThreadRef = {
     court: 194,
-    issueId: "health-costs",
-    hearingId: 5162,
-    name: "Primary Care, Workforce, and Medical Debt",
-    startsAt: 1747068000000,
-    billIds: ["S867", "S3116", "H1393"]
+    billId: "H40",
+    title: "An Act about many things",
+    own: ["H40"],
+    billIds: ["H40"]
   }
-  const followed = () => Object.keys(store).sort()
+  const moved = { ...thread, billIds: ["S867", "H40"] }
 
-  it("follows every bill it heard, and records the hearing", async () => {
-    await followHearing("u1", hearing)
-    expect(followed()).toEqual([
-      "bill-194-H1393",
-      "bill-194-S3116",
-      "bill-194-S867",
-      "hearing-194-5162"
-    ])
-    expect(store["hearing-194-5162"]).toMatchObject({
-      type: "hearing",
-      hearingLookup: {
-        court: 194,
-        issueId: "health-costs",
-        hearingId: 5162,
-        name: "Primary Care, Workforce, and Medical Debt"
-      },
-      added: ["S867", "S3116", "H1393"]
+  it("is followed there too, and left as it is", async () => {
+    await followThread("u1", moved)
+    expect(await threadTopicOf("u1", into)).toBe(topic)
+    expect(await followsThread("u1", into, "H40")).toBe(true)
+
+    const later = { ...into, billIds: ["H40", "S90"] }
+    expect(await catchUpThread("u1", later, topic)).toEqual([])
+    expect(store[topic].billIds).toEqual(["S867", "H40"])
+  })
+
+  it("is unfollowed there with all the others that went into it", async () => {
+    await followThread("u1", moved)
+    await followThread("u1", {
+      ...thread,
+      billId: "H2",
+      own: ["H2"],
+      billIds: ["H2", "H40"]
     })
-    await unfollowHearing("u1", hearing)
-    expect(followed()).toEqual([])
+    store["bill-194-H7"] = { type: "bill" }
+    await unfollowThreads("u1", into)
+    expect(Object.keys(store)).toEqual(["bill-194-H7"])
   })
 
-  it("keeps a bill the reader followed on their own", async () => {
-    store["bill-194-H1393"] = { type: "bill" }
-    await followHearing("u1", hearing)
-    await unfollowHearing("u1", hearing)
-    expect(followed()).toEqual(["bill-194-H1393"])
-  })
-
-  it("keeps the hearing's bills when a proposal inside it is unfollowed", async () => {
-    await followThread("u1", thread)
-    await followHearing("u1", hearing)
-    expect(store["hearing-194-5162"].added).toEqual(["H1393"])
-
-    await unfollowThread("u1", { court: 194, topicName: topic })
-    expect(followed()).toEqual([
-      "bill-194-H1393",
-      "bill-194-S3116",
-      "bill-194-S867",
-      "hearing-194-5162"
-    ])
-    // They are the hearing's now, so they go when it does.
-    await unfollowHearing("u1", hearing)
-    expect(followed()).toEqual([])
-  })
-
-  it("keeps a proposal's bills when its hearing is unfollowed", async () => {
-    await followHearing("u1", hearing)
-    await followThread("u1", thread)
-    await unfollowHearing("u1", hearing)
-    expect(followed()).toEqual([
-      "bill-194-S3116",
-      "bill-194-S867",
-      "thread-194-S867"
-    ])
-  })
-
-  it("adds the numbers its proposals moved to", async () => {
-    await followHearing("u1", hearing)
-    const moved = { ...hearing, billIds: [...hearing.billIds, "S3141"] }
-    expect(await catchUpHearing("u1", moved)).toEqual(["S3141"])
-    expect(store["bill-194-S3141"]).toMatchObject({ type: "bill" })
-    expect(store["hearing-194-5162"].added).toEqual([
-      "S867",
-      "S3116",
-      "H1393",
-      "S3141"
-    ])
+  it("comes after the reader's own record of the one on the page", async () => {
+    await followThread("u1", moved)
+    await followThread("u1", into)
+    expect(await threadTopicOf("u1", into)).toBe("thread-194-H40")
   })
 })
 
@@ -257,10 +213,53 @@ describe("following a sub-issue", () => {
     name: "Home insurance",
     billIds: []
   }
+  const care: SubIssueRef = {
+    court: 194,
+    issueId: "health-costs",
+    subIssueId: 5162,
+    name: "Primary care",
+    billIds: ["S867", "S3116", "H1393"]
+  }
+  const followed = () => Object.keys(store).sort()
+
+  it("keeps a bill the reader followed on their own", async () => {
+    store["bill-194-H1393"] = { type: "bill" }
+    await followSubIssue("u1", care)
+    await unfollowSubIssue("u1", care)
+    expect(followed()).toEqual(["bill-194-H1393"])
+  })
+
+  it("keeps the sub-issue's bills when a proposal in it is unfollowed", async () => {
+    await followThread("u1", thread)
+    await followSubIssue("u1", care)
+    expect(store["sub-issue-194-5162"].added).toEqual(["H1393"])
+
+    await unfollowThread("u1", { court: 194, topicName: topic })
+    expect(followed()).toEqual([
+      "bill-194-H1393",
+      "bill-194-S3116",
+      "bill-194-S867",
+      "sub-issue-194-5162"
+    ])
+    // They are the sub-issue's now, so they go when it does.
+    await unfollowSubIssue("u1", care)
+    expect(followed()).toEqual([])
+  })
+
+  it("keeps a proposal's bills when its sub-issue is unfollowed", async () => {
+    await followSubIssue("u1", care)
+    await followThread("u1", thread)
+    await unfollowSubIssue("u1", care)
+    expect(followed()).toEqual([
+      "bill-194-S3116",
+      "bill-194-S867",
+      "thread-194-S867"
+    ])
+  })
 
   it("can be followed with no bills, and gains them as they come", async () => {
     await followSubIssue("u1", roofs)
-    expect(Object.keys(store)).toEqual(["sub-issue-195-5372"])
+    expect(followed()).toEqual(["sub-issue-195-5372"])
     expect(store["sub-issue-195-5372"]).toEqual({
       type: "subIssue",
       topicName: "sub-issue-195-5372",
@@ -286,15 +285,15 @@ describe("following a sub-issue", () => {
 describe("whether someone follows a proposal already", () => {
   const follows = () => followsThread("u1", thread, "S3116")
 
-  it("does through the proposal, or a hearing that holds its number now", async () => {
+  it("does through the proposal, or a sub-issue that holds its number now", async () => {
     store = {}
     expect(await follows()).toBe(false)
     await followThread("u1", thread)
     expect(await follows()).toBe(true)
     store = {
-      "hearing-194-5162": {
-        type: "hearing",
-        hearingLookup: { court: 194 },
+      "sub-issue-194-5162": {
+        type: "subIssue",
+        subIssueLookup: { court: 194 },
         billIds: ["S867", "S3116"]
       }
     }
@@ -304,9 +303,9 @@ describe("whether someone follows a proposal already", () => {
   it("does not through one of its numbers, or another session's", async () => {
     store = {
       "bill-194-S3116": { type: "bill" },
-      "hearing-193-4000": {
-        type: "hearing",
-        hearingLookup: { court: 193 },
+      "sub-issue-193-4000": {
+        type: "subIssue",
+        subIssueLookup: { court: 193 },
         billIds: ["S3116"]
       }
     }

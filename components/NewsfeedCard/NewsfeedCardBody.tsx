@@ -9,12 +9,13 @@ import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
 import { isCurrentCourt } from "functions/src/shared"
+import type { MovedOn } from "functions/src/notifications/types"
 import {
   BillChangeNews,
   CosignedEditNews,
   CosignOf,
   BiggerBillNews,
-  NewNumbersNews,
+  MovedOnNews,
   SubIssueNews
 } from "../Newsfeed/NotificationProps"
 
@@ -105,41 +106,66 @@ export const NewsfeedSubIssueCardBody = ({
   )
 }
 
-/** News of a proposal or a hearing the reader follows: it moved to new bill
- * numbers, which they now follow too. Its name is the card's title. */
-export const NewsfeedNewNumbersCardBody = ({
+/** One move: the bills that went, and the one they went into, with the
+ * Legislature's own line. */
+const Moved = ({ court, move }: { court: number; move: MovedOn }) => {
+  const { t, i18n } = useTranslation("common")
+  const { from, to, title, how, drafted, action } = move
+  const bills = new Intl.ListFormat(i18n?.language || "en").format(
+    from.map(formatBillId)
+  )
+  const [before, after] = t(
+    `newsfeed.moved_on.${drafted ? "draft" : how}`,
+    // The number is a link, in the middle of the sentence.
+    { bills, to: "|", count: from.length }
+  ).split("|")
+  return (
+    <li className="mb-2">
+      {before}
+      <Internal href={`/bills/${court}/${to}`}>{formatBillId(to)}</Internal>
+      {after} {shortTitle(title)}
+      <div className="text-body-secondary">
+        {t("newsfeed.bill_change.record", { action })}
+      </div>
+    </li>
+  )
+}
+
+/** News of followed bills that were replaced by others or attached to them,
+ * which the reader now follows too. The name of what they are followed through
+ * is the card's title. The email says the same
+ * (functions/src/notifications/moves.ts). */
+export const NewsfeedMovedOnCardBody = ({
   court,
-  news,
+  news: { group, path, moves, moveCount },
   timestamp
 }: {
   court: number
-  news: NewNumbersNews
+  news: MovedOnNews
   timestamp?: string
 }) => {
   const { t } = useTranslation("common")
-  const { group, bills, billCount } = news
-  const more = billCount - bills.length
+  const more = moveCount - moves.length
   return (
     <CardBootstrap.Body className="p-2">
-      <CardBootstrap.Text className="mb-2">
-        {t(
-          group === "hearing"
-            ? "newsfeed.new_numbers.hearing"
-            : "newsfeed.new_numbers.proposal",
-          { count: billCount }
-        )}
-      </CardBootstrap.Text>
-      <ul className="list-unstyled mb-2">
-        {bills.map(({ id, title }) => (
-          <li key={id}>
-            <Internal href={`/bills/${court}/${id}`}>
-              {formatBillId(id)}
-            </Internal>{" "}
-            {shortTitle(title)}
-          </li>
+      <ul className="list-unstyled mb-0">
+        {moves.map(move => (
+          <Moved key={`${move.to}-${move.from}`} court={court} move={move} />
         ))}
-        {more > 0 && <li>{t("newsfeed.new_numbers.more", { count: more })}</li>}
+        {more > 0 && (
+          <li className="mb-2">
+            {t("newsfeed.moved_on.more", { count: more })}
+          </li>
+        )}
       </ul>
+      <CardBootstrap.Text className="mb-2">
+        {t(`newsfeed.moved_on.now.${group}`, {
+          count: new Set(moves.map(({ to }) => to)).size
+        })}{" "}
+        {/* A plain link: a proposal's page may have moved since, and only the
+            browser keeps the place on the page when it is sent on. */}
+        <a href={path}>{t("newsfeed.moved_on.unfollow")}</a>
+      </CardBootstrap.Text>
       <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>
   )

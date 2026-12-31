@@ -5,7 +5,7 @@ import type {
   BillHistoryUpdateNotificationFields,
   CosignedEditNotificationFields,
   CosignOf,
-  NewNumbersNotificationFields,
+  MovedOnNotificationFields,
   SubIssueNotificationFields
 } from "functions/src/notifications/types"
 
@@ -17,11 +17,11 @@ export type SubIssueNews = Pick<
   "change" | "issueId" | "subIssueId" | "bills" | "billCount"
 >
 
-/** What a notice says of a followed proposal or hearing that moved to new
- * bill numbers, beside its name. */
-export type NewNumbersNews = Pick<
-  NewNumbersNotificationFields["notification"],
-  "group" | "path" | "bills" | "billCount"
+/** What a notice says of followed bills that went into others, beside the name
+ * of what they are followed through. */
+export type MovedOnNews = Pick<
+  MovedOnNotificationFields["notification"],
+  "group" | "path" | "moves" | "moveCount"
 >
 
 /** What a notice says of a followed proposal inside a bigger bill, beside its
@@ -78,7 +78,7 @@ export type NotificationProps = {
     // set on news of a followed sub-issue, or of a proposal in a bigger bill
     change?: SubIssueNews["change"] | BiggerBillNews["change"]
   } & Partial<Pick<BiggerBillNews, "result" | "biggerBill">> &
-  Partial<NewNumbersNews> & // set on news of a followed proposal or hearing
+  Partial<MovedOnNews> & // set on news of a followed bill that went into another
   Partial<Pick<CosignedEditNews, "signedVersion" | "carriesOver">> & {
     // set on news of testimony the reader cosigned
     signedPosition?: string

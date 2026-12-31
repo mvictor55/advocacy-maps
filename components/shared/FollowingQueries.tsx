@@ -16,7 +16,6 @@ import {
   courtOfGroup,
   GROUP_TYPES,
   GroupRecord,
-  HearingLookup,
   SubIssueLookup,
   subIssueTopicName,
   ThreadLookup
@@ -153,20 +152,20 @@ export const followsTopic = async (
 
 /**
  * Following many bills as one thing: a proposal (the bills with one text, and
- * those they go on to), a hearing (everything it heard) or a sub-issue (the
- * bills placed under it, functions/src/shared/subIssues.ts).
+ * those they go on to) or a sub-issue (the bills placed under it,
+ * functions/src/shared/subIssues.ts).
  *
  * MAPLE sends updates by bill number, so following one follows each of its
  * numbers as a bill, and keeps a record of its own saying what was followed
  * and which numbers it added. A number the reader already followed is left as
  * theirs: unfollowing takes away only the numbers the record added. A number
- * two records hold, as a proposal's and its hearing's do, stays while either
+ * two records hold, as a proposal's and its sub-issue's do, stays while either
  * is followed: it passes to the other when the one that added it goes.
  *
  * When a group gains a number, catchUp adds it; the page calls that for a
  * follower who opens it. While the follower is away, a job on the server
- * (functions/src/subIssues) adds a sub-issue's new bills, and the numbers a
- * proposal or a hearing's bills move to.
+ * (functions/src/subIssues) adds a sub-issue's new bills, and the bills that
+ * followed ones went into, and tells the follower.
  */
 export type GroupType = GroupRecord["type"]
 
@@ -284,20 +283,30 @@ const threadGroup = (
   billIds
 })
 
-/** The record of following a proposal. Its topic is named by the proposal's
- * first bill; one from before proposals were made from their text is named by a
- * hearing, and by any of its bills. */
-const threadRecord = (
+/** The records a reader follows a proposal by. Its own is named by its first
+ * bill; one from before proposals were made from their text is named by a
+ * hearing, and by any of its bills. Then those of the proposals before it: a
+ * bill of theirs went into this one, and their followers moved along with it. */
+const threadRecords = (
   mine: Map<string, DocumentData>,
   { court, billId, own }: Pick<ThreadRef, "court" | "billId" | "own">
-) =>
-  mine.get(threadTopicName({ court, billId })) ??
-  [...mine.values()].find(
+) => {
+  const threads = [...mine.values()].filter(
     ({ type, threadLookup }) =>
-      type === "thread" &&
-      threadLookup?.court === court &&
+      type === "thread" && threadLookup?.court === court
+  )
+  const itself = threads.filter(
+    ({ topicName, threadLookup }) =>
+      topicName === threadTopicName({ court, billId }) ||
       own.includes(threadLookup.billId)
   )
+  const before = threads.filter(
+    record =>
+      !itself.includes(record) &&
+      ((record.billIds ?? []) as string[]).some(id => own.includes(id))
+  )
+  return [...itself, ...before]
+}
 
 /** The topic a reader follows a proposal under: that of the record they have
  * or, where they have none, the one a new record gets. */
@@ -305,7 +314,7 @@ export const threadTopicOf = async (
   uid: string | undefined,
   thread: ThreadRef
 ): Promise<string> =>
-  (uid && threadRecord(await subscriptionsOf(uid), thread)?.topicName) ||
+  (uid && threadRecords(await subscriptionsOf(uid), thread)[0]?.topicName) ||
   threadTopicName(thread)
 
 export const followThread = async (
@@ -330,7 +339,7 @@ export const followsThread = async (
 ) => {
   if (!uid) return false
   const mine = await subscriptionsOf(uid)
-  if (threadRecord(mine, thread)) return true
+  if (threadRecords(mine, thread).length > 0) return true
   return [...mine.values()].some(
     d =>
       (GROUP_TYPES as readonly string[]).includes(d.type) &&
@@ -347,51 +356,31 @@ export const unfollowThread = async (
   if (uid) await unfollowGroup(uid, { topicName, court })
 }
 
+/** Unfollows a proposal by every record that follows it, those of the proposals
+ * that went into it too: it is where they are now. */
+export const unfollowThreads = async (
+  uid: string | undefined,
+  thread: ThreadRef
+) => {
+  if (!uid) return
+  for (const { topicName } of threadRecords(await subscriptionsOf(uid), thread))
+    await unfollowGroup(uid, { topicName, court: thread.court })
+}
+
+/** Brings the record of a proposal up to date. One of a proposal before it is
+ * left to the job on the server, which reads where that one's bills went. */
 export const catchUpThread = async (
   uid: string | undefined,
   thread: ThreadRef,
   topicName = threadTopicName(thread)
-) => (uid ? catchUpGroup(uid, threadGroup(thread, topicName)) : [])
-
-/** A hearing, with every bill number its proposals have now. In the 194th
- * session these are the sub-issues. */
-export type HearingRef = HearingLookup & { billIds: string[] }
-
-/** One hearing can sit under two issues; it is one thing to follow. */
-export const hearingTopicName = (
-  hearing: Pick<HearingRef, "court" | "hearingId">
-) => `hearing-${hearing.court}-${hearing.hearingId}`
-
-const hearingGroup = ({ billIds, ...lookup }: HearingRef): Group => ({
-  type: "hearing",
-  topicName: hearingTopicName(lookup),
-  court: lookup.court,
-  lookup,
-  billIds
-})
-
-export const followHearing = async (
-  uid: string | undefined,
-  hearing: HearingRef
 ) => {
-  if (uid) await addToGroup(uid, hearingGroup(hearing), hearing.billIds)
+  if (!uid) return []
+  const record = (await getDoc(getTopicRef(uid, topicName))).data()
+  const itself =
+    topicName === threadTopicName(thread) ||
+    thread.own.includes(record?.threadLookup?.billId)
+  return itself ? catchUpGroup(uid, threadGroup(thread, topicName)) : []
 }
-
-export const unfollowHearing = async (
-  uid: string | undefined,
-  hearing: Pick<HearingRef, "court" | "hearingId">
-) => {
-  if (uid)
-    await unfollowGroup(uid, {
-      topicName: hearingTopicName(hearing),
-      court: hearing.court
-    })
-}
-
-export const catchUpHearing = async (
-  uid: string | undefined,
-  hearing: HearingRef
-) => (uid ? catchUpGroup(uid, hearingGroup(hearing)) : [])
 
 /** A sub-issue from the 195th session on, with every bill number its
  * proposals have now: none, early in a session. */

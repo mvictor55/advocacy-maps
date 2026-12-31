@@ -9,7 +9,7 @@ import {
   NewsfeedConferenceTestimonyCardBody,
   NewsfeedCosignedEditCardBody,
   NewsfeedBiggerBillCardBody,
-  NewsfeedNewNumbersCardBody,
+  NewsfeedMovedOnCardBody,
   NewsfeedSubIssueCardBody,
   NewsfeedTestimonyCardBody
 } from "./NewsfeedCardBody"
@@ -20,7 +20,7 @@ import {
   CosignedEditNews,
   CosignOf,
   BiggerBillNews,
-  NewNumbersNews,
+  MovedOnNews,
   SubIssueNews
 } from "../Newsfeed/NotificationProps"
 
@@ -52,7 +52,7 @@ export const NewsfeedCard = (props: {
   isConferenceMatch?: boolean
   isUserMatch?: boolean
   /** Set on news of a proposal or hearing the reader follows. */
-  newNumbers?: NewNumbersNews
+  movedOn?: MovedOnNews
   /** Set on news of a followed proposal inside a bigger bill. */
   biggerBill?: BiggerBillNews
   position?: string
@@ -81,7 +81,7 @@ export const NewsfeedCard = (props: {
       court={props.court}
       followedThrough={props.followedThrough}
       header={props.header}
-      newNumbers={props.newNumbers}
+      movedOn={props.movedOn}
       proposalHref={props.biggerBill?.path}
       subIssue={props.subIssue}
       isAuthorMatch={props.isAuthorMatch}
@@ -126,11 +126,11 @@ export const NewsfeedCard = (props: {
         timestamp={formattedTimestamp}
       />
     )
-  } else if (props.newNumbers) {
+  } else if (props.movedOn) {
     body = (
-      <NewsfeedNewNumbersCardBody
+      <NewsfeedMovedOnCardBody
         court={Number(props.court)}
-        news={props.newNumbers}
+        news={props.movedOn}
         timestamp={formattedTimestamp}
       />
     )

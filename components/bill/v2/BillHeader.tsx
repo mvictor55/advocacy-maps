@@ -11,6 +11,7 @@ import {
   maple
 } from "components/links"
 import { sessionYears } from "components/issues/session"
+import { FOLLOW_PLACE } from "functions/src/shared"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { fromUnixTime } from "date-fns"
 import { last } from "lodash"
@@ -252,7 +253,7 @@ export function BillHeader({
           </NumberLine>
           <Title>{bill.content.Title}</Title>
         </div>
-        <FlagColumn>
+        <FlagColumn id={FOLLOW_PLACE}>
           {/* The bill's own status alone reads as the end of it where the
               proposal has gone on under another number. */}
           {proposal?.moved ? (

@@ -47,15 +47,15 @@ const subIssueNews = ({
       }
     : undefined
 
-const newNumbersNews = ({
+const movedOnNews = ({
   type,
   group,
   path,
-  bills,
-  billCount
+  moves,
+  moveCount
 }: NotificationProps) =>
-  type === "newNumbers" && group && path
-    ? { group, path, bills: bills ?? [], billCount: billCount ?? 0 }
+  type === "movedOn" && group && path && moves
+    ? { group, path, moves, moveCount: moveCount ?? moves.length }
     : undefined
 
 const biggerBillNews = ({
@@ -125,7 +125,7 @@ export default function Newsfeed() {
         return true
       if (
         isShowingBills &&
-        ["bill", "subIssue", "newNumbers", "biggerBill"].includes(result.type)
+        ["bill", "subIssue", "movedOn", "biggerBill"].includes(result.type)
       )
         return true
       if (isShowingBallotQuestions && result.type == "ballotQuestion")
@@ -342,7 +342,7 @@ export default function Newsfeed() {
                         <div className="pb-4" key={element.id}>
                           <NewsfeedCard
                             subIssue={subIssueNews(element)}
-                            newNumbers={newNumbersNews(element)}
+                            movedOn={movedOnNews(element)}
                             biggerBill={biggerBillNews(element)}
                             billChange={element.billChange}
                             cosignedEdit={cosignedEditNews(element)}

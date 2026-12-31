@@ -1,72 +1,59 @@
-import { chunk } from "lodash"
 import { issueUpdatesEnabled } from "../environment"
-import { db, Timestamp } from "../firebase"
+import { currentGeneralCourt, GroupRecord, readVersions } from "../shared"
 import {
-  courtOfGroup,
-  currentGeneralCourt,
-  GROUP_TYPES,
-  GroupRecord,
-  readVersions
-} from "../shared"
-import { BATCH, followersOf } from "./followers"
-import { PlacedBill, planNumbers } from "./plan"
+  asGroup,
+  commit,
+  followedBy,
+  followersOf,
+  followsBill,
+  subscriptionsOf,
+  tells,
+  Write
+} from "./followers"
+import { groupMovedOn, movesOn, planMoves, toldBy } from "./plan"
 import { readWithLater } from "./readBills"
 
 /**
- * Keeps the followers of proposals (threads) and of hearings up to date
- * while they are away, once a day, straight after the followers of
- * sub-issues (updateSubIssueFollowers.ts).
+ * Keeps the followers of proposals (threads) up to date while they are away,
+ * once a day, before the followers of sub-issues and of single bills
+ * (updateSubIssueFollowers.ts, updateBillFollowers.ts).
  *
- * A proposal moves on under new bill numbers: a committee's new draft, a
- * substitute, the bill it was folded into. The record of each bill a reader
- * follows it by is read forward to the numbers that record sends it on to,
- * by the moves the issue pages read (shared/proposals/moves.ts). Numbers the
- * reader's record did not have are followed for them, and they are told
- * once, whatever else of theirs gained the same number.
+ * A bill of a proposal can be replaced by a new draft, or attached to another
+ * bill. Its followers move along with it: the bill it went into is followed for
+ * them, and one notice names the bill that moved, says what happened and has a
+ * link to unfollow. Where a House and a Senate bill of one proposal went into
+ * different bills, they follow both.
  *
- * Only where the record sends a bill on ("Accompanied a new draft, see
- * H4746", "Accompanied S43"): the bills a new draft took in beside theirs
- * are not where their proposal moved to. Those join when the follower opens
- * the page, which brings its followers up to date too
- * (components/shared/FollowingQueries.tsx). A number MAPLE has no copy of
- * yet is left for the day it has one, so what a reader is told of can be
- * opened.
+ * The record of each bill is read forward to the bills it leads on to, by the
+ * moves the issue pages read (shared/proposals/moves.ts). The bills a new draft
+ * took in beside theirs are not where their proposal went. A bill MAPLE has no
+ * copy of yet is left for the day it has one, so what a reader is told of can
+ * be opened.
  *
  * It runs only where the server-side switch is on (environment.ts). Off, it
  * reads and writes nothing.
  */
-
-const asGroup = (data: FirebaseFirestore.DocumentData): GroupRecord => ({
-  ...(data as GroupRecord),
-  billIds: data.billIds ?? [],
-  added: data.added ?? []
-})
-
 export async function updateProposalFollowers(court = currentGeneralCourt) {
   if (!issueUpdatesEnabled()) {
     console.log("ISSUE_UPDATES is not on for this project; nothing to do")
     return
   }
-  const found = [
-    ...(await followersOf(`thread-${court}-`)),
-    ...(await followersOf(`hearing-${court}-`))
-  ].map(({ record }) => asGroup(record))
+  const found = (await followersOf(`thread-${court}-`)).map(({ record }) =>
+    asGroup(record)
+  )
   if (found.length === 0) return
 
   const bills = await readWithLater(court, [
     ...new Set(found.flatMap(record => record.billIds))
   ])
   const versions = readVersions(bills)
-  /** The bills a record's own went into, of those MAPLE has. */
-  const numbersOf = (record: GroupRecord): PlacedBill[] =>
-    versions.billsAfter(record.billIds).flatMap(id => {
-      const bill = bills.get(id)
-      return bill ? [{ id, title: bill.title }] : []
-    })
+  const titleOf = (id: string) => bills.get(id)?.title ?? ""
+  const movesOf = (record: GroupRecord) =>
+    movesOn(versions, bills, record.billIds)
 
   const behind = new Set(
     found
-      .filter(record => planNumbers(record, numbersOf(record), new Set()))
+      .filter(record => planMoves(record, movesOf(record), new Set()))
       .map(record => record.uid)
   )
   for (const uid of behind) {
@@ -79,76 +66,32 @@ export async function updateProposalFollowers(court = currentGeneralCourt) {
   }
 
   async function updateFollower(uid: string) {
-    const subscriptions = db.collection(`users/${uid}/activeTopicSubscriptions`)
-    const mine = (await subscriptions.get()).docs
-    const follows = new Set(mine.map(doc => doc.id))
-    // Everything of theirs this session that stands for many bills, as it is
-    // now: the sub-issues' job has just run.
-    let groups = mine
-      .map(doc => asGroup(doc.data()))
-      .filter(
-        group =>
-          (GROUP_TYPES as readonly string[]).includes(group.type) &&
-          courtOfGroup(group) === court
-      )
-    const writes: ((batch: FirebaseFirestore.WriteBatch) => void)[] = []
-    // Proposals before hearings: where both gained a number, the proposal's
-    // news says more.
-    for (const type of ["thread", "hearing"] as const) {
-      for (const record of groups.filter(group => group.type === type)) {
-        const { topicName } = record
-        const held = new Set(
-          groups
-            .filter(group => group.topicName !== topicName)
-            .flatMap(group => group.billIds)
-        )
-        const plan = planNumbers(record, numbersOf(record), follows, held)
-        if (!plan) continue
-        const { billIds, added } = plan.record
-        groups = groups.map(group =>
-          group.topicName === topicName ? plan.record : group
-        )
-        for (const { topicName, billId } of plan.follow) {
-          follows.add(topicName)
-          writes.push(batch =>
-            batch.set(subscriptions.doc(topicName), {
-              topicName,
-              uid,
-              billLookup: { billId, court },
-              type: "bill"
-            })
-          )
-        }
-        // An update, so that one they unfollowed a moment ago stays gone.
-        writes.push(batch =>
-          batch.update(subscriptions.doc(topicName), { billIds, added })
-        )
-        const { news } = plan
-        if (news)
-          writes.push(batch =>
-            batch.create(
-              db.collection(`users/${uid}/userNotificationFeed`).doc(),
-              {
-                uid,
-                notification: {
-                  ...news,
-                  timestamp: Timestamp.now(),
-                  delivered: false
-                },
-                createdAt: Timestamp.now()
-              }
-            )
-          )
+    const { follows, groups } = await followedBy(uid, court)
+    const writes: Write[] = []
+    const upToDate: GroupRecord[] = []
+    for (const record of groups.filter(({ type }) => type === "thread")) {
+      const plan = planMoves(record, movesOf(record), follows)
+      if (!plan) continue
+      for (const { topicName, billId } of plan.follow) {
+        follows.add(topicName)
+        writes.push(followsBill(uid, court, topicName, billId))
       }
+      const { topicName, billIds, added } = plan.record
+      // An update, so that one they unfollowed a moment ago stays gone.
+      writes.push(batch =>
+        batch.update(subscriptionsOf(uid).doc(topicName), { billIds, added })
+      )
+      const told = toldBy(upToDate)
+      const news = groupMovedOn(
+        record,
+        plan.moves.filter(move => !told(move)),
+        titleOf
+      )
+      if (news) writes.push(tells(uid, news))
+      upToDate.push(plan.record)
     }
-    for (const group of chunk(writes, BATCH)) {
-      const batch = db.batch()
-      group.forEach(write => write(batch))
-      await batch.commit()
-    }
+    await commit(writes)
   }
 
-  console.log(
-    `Brought ${behind.size} followers of proposals and hearings up to date`
-  )
+  console.log(`Brought ${behind.size} followers of proposals up to date`)
 }

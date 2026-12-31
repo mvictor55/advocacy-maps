@@ -6,14 +6,11 @@ import { Internal, maple } from "components/links"
 import { conferenceName, isShown } from "components/conference/types"
 import { getConference } from "components/db/conferences"
 import { partHref, proposalHref } from "components/issues/address"
-import { namesOfHearing } from "components/issues/hearingNames"
 import { readProposalNow } from "components/issues/proposalNow"
 import { sessionYears } from "components/issues/session"
 import { shortTitle } from "components/issues/shortTitle"
 import {
   billTopicName,
-  hearingTopicName,
-  unfollowHearing,
   unfollowSubIssue,
   unfollowThread
 } from "components/shared/FollowingQueries"
@@ -28,19 +25,13 @@ import {
   useFollowTopic
 } from "components/shared/FollowButton"
 import { collection, onSnapshot, query, where } from "firebase/firestore"
-import { DateTime } from "luxon"
 import { useTranslation } from "next-i18next"
 import { ComponentProps, useEffect, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
-import {
-  followedHearingPath,
-  subIssueTopicName,
-  subIssueOf
-} from "../../functions/src/shared"
+import { subIssueTopicName, subIssueOf } from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import { Alert, Spinner } from "../bootstrap"
 import { TitledSectionCard } from "../shared"
-import { timeZone } from "../db/events"
 import { firestore } from "../firebase"
 import { FollowUserCard } from "./FollowUserCard"
 import { FollowedItemRow } from "./FollowedItemRow"
@@ -59,7 +50,6 @@ export function FollowingTab({ className }: { className?: string }) {
   const followedBallotQuestions = useFollowedBallotQuestions()
   const followedConferences = useFollowedConferences()
   const followedThreads = useFollowedThreads()
-  const followedHearings = useFollowedHearings()
   const followedSubIssues = useFollowedSubIssues()
   const followedUsers = useFollowedUsers()
   // A sub-issue's bills are followed one by one, and there can be fifty of
@@ -73,9 +63,7 @@ export function FollowingTab({ className }: { className?: string }) {
   const followed = [
     bills,
     followedUsers,
-    ...(flags().issuePages
-      ? [followedSubIssues, followedHearings, followedThreads]
-      : []),
+    ...(flags().issuePages ? [followedSubIssues, followedThreads] : []),
     ...(flags().ballotQuestions ? [followedBallotQuestions] : []),
     ...(flags().conferences ? [followedConferences] : [])
   ]
@@ -97,15 +85,6 @@ export function FollowingTab({ className }: { className?: string }) {
               titleInHeader
               ItemCard={FollowedSubIssueCard}
               {...followedSubIssues}
-            />
-          )}
-          {hasSomething(followedHearings) && (
-            <PaginatedItemsCard
-              className={className}
-              title={t("follow.hearings")}
-              titleInHeader
-              ItemCard={FollowedHearingCard}
-              {...followedHearings}
             />
           )}
           {hasSomething(followedThreads) && (
@@ -206,10 +185,6 @@ const useFollowedThreads = (): LoadableItemsState<
   ComponentProps<typeof FollowedThreadCard>
 > => useTopicSubscription("thread")
 
-const useFollowedHearings = (): LoadableItemsState<
-  ComponentProps<typeof FollowedHearingCard>
-> => useTopicSubscription("hearing")
-
 const useFollowedSubIssues = (): LoadableItemsState<
   ComponentProps<typeof FollowedSubIssueCard>
 > => useTopicSubscription("subIssue")
@@ -229,7 +204,6 @@ const TOPIC_KEYS = {
   conference: "conferenceLookup",
   testimony: "userLookup",
   thread: "threadLookup",
-  hearing: "hearingLookup",
   subIssue: "subIssueLookup"
 } as const
 
@@ -355,39 +329,6 @@ function FollowedSubIssueCard(subIssue: {
         <Internal href={partHref(court, issue, subIssueId)}>{name}</Internal>
       }
       title={sessionYears(court)}
-      action={<UnfollowGroup onClick={() => toggle()} />}
-    />
-  )
-}
-
-/** A followed hearing: what one hearing heard, under the name its own page
- * goes by (namesOfHearing). Unfollowing it here takes away the bills it added. */
-function FollowedHearingCard(hearing: {
-  court: number
-  issueId: string
-  hearingId: number
-  name: string
-  startsAt: number
-}) {
-  const { i18n } = useTranslation("editProfile")
-  const uid = useAuth().user?.uid
-  const { following, toggle } = useFollowTopic(
-    hearingTopicName(hearing),
-    async () => undefined,
-    () => unfollowHearing(uid, hearing)
-  )
-  if (!following) return null
-  return (
-    <FollowedItemRow
-      lead={
-        <Internal href={followedHearingPath(hearing)}>
-          {namesOfHearing({ id: hearing.hearingId, label: hearing.name })
-            .name ?? hearing.name}
-        </Internal>
-      }
-      title={DateTime.fromMillis(hearing.startsAt, { zone: timeZone })
-        .setLocale(i18n.language)
-        .toLocaleString(DateTime.DATE_MED)}
       action={<UnfollowGroup onClick={() => toggle()} />}
     />
   )

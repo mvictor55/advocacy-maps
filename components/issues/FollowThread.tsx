@@ -6,7 +6,7 @@ import {
   ThreadRef,
   threadTopicName,
   threadTopicOf,
-  unfollowThread
+  unfollowThreads
 } from "../shared/FollowingQueries"
 import { FollowGroup } from "./FollowGroup"
 import { shortTitle } from "./shortTitle"
@@ -42,7 +42,7 @@ export const FollowThread = ({
       billIds={thread.billIds}
       ended={ended}
       follow={uid => followThread(uid, thread)}
-      unfollow={uid => unfollowThread(uid, { court: thread.court, topicName })}
+      unfollow={uid => unfollowThreads(uid, thread)}
       catchUp={uid => catchUpThread(uid, thread, topicName)}
     />
   )

@@ -49,32 +49,19 @@ jest.mock("components/issues/proposalNow", () => ({
     mockNow[id] ? { now: { id: mockNow[id] } } : null
 }))
 
-/** What the reader follows: a hearing that brought two bills, a proposal that
- * brought one, a sub-issue with none yet, and a bill of their own. */
+/** What the reader follows: a sub-issue that brought two bills, a proposal that
+ * brought one, and a bill of their own. */
 const EVERYTHING = [
   bill("H1"),
   bill("H2"),
   bill("S3"),
   bill("H4"),
   {
-    type: "hearing",
+    type: "subIssue",
     billIds: ["H1", "H2", "H4"],
     added: ["H1", "H2"],
-    hearingLookup: {
-      court: 194,
-      issueId: "insurance",
-      hearingId: 5372,
-      // The committee's title. Its plain name is "Home insurance".
-      name: "Property lines, misc",
-      startsAt: Date.UTC(2025, 8, 17, 16)
-    }
-  },
-  {
-    type: "subIssue",
-    billIds: [],
-    added: [],
     subIssueLookup: {
-      court: 195,
+      court: 194,
       issueId: "consumers",
       subIssueId: 5372,
       name: "Home insurance"
@@ -123,22 +110,15 @@ const show = (followed: { type: string }[] = EVERYTHING) => {
 }
 
 describe("FollowingTab", () => {
-  it("lists sub-issues, hearings and proposals, and only the bills followed on their own", async () => {
+  it("lists sub-issues and proposals, and only the bills followed on their own", async () => {
     await show()
     const link = (name: string) => screen.getByRole("link", { name })
-    // A followed hearing goes by its plain name, not the committee's title.
-    expect(
-      screen
-        .getAllByRole("link", { name: "Home insurance" })
-        .map(a => a.getAttribute("href"))
-        .sort()
-    ).toEqual(["/hearing/5372"])
-    // A part goes by its name and its issue now, not those it was followed by.
+    // A sub-issue goes by its name and its issue now, not those it was
+    // followed by.
     expect(link("Home, property and flood insurance")).toHaveAttribute(
       "href",
-      "/issues/195/insurance/5372"
+      "/issues/194/insurance/5372"
     )
-    expect(screen.queryByText(/misc/)).not.toBeInTheDocument()
     expect(link("Primary care for you")).toHaveAttribute(
       "href",
       "/issues/194/proposals/S3"
@@ -148,7 +128,7 @@ describe("FollowingTab", () => {
       expect(screen.queryByRole("link", { name })).not.toBeInTheDocument()
     expect(screen.getByText('follow.through {"count":3}')).toBeInTheDocument()
     expect(within(document.body).getAllByText("follow.unfollow")).toHaveLength(
-      3
+      2
     )
   })
 
@@ -167,7 +147,7 @@ describe("FollowingTab", () => {
   it("has no card for a kind of thing the reader follows none of", async () => {
     await show([bill("H4")])
     expect(screen.getByText("follow.bills")).toBeInTheDocument()
-    for (const title of ["sub_issues", "hearings", "threads", "orgs"])
+    for (const title of ["sub_issues", "threads", "orgs"])
       expect(screen.queryByText(`follow.${title}`)).not.toBeInTheDocument()
     expect(screen.queryByText("follow.nothing.title")).not.toBeInTheDocument()
   })
