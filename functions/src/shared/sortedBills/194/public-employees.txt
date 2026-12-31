@@ -429,307 +429,69 @@ S1801 1000056 An Act relative to the employee rights of employees of the Massach
 S1840 1000056 An Act to reform sick leave buybacks
 
 # Bills about one employee or department
-H1590 5163 An Act establishing a sick leave bank for Eric J. Iwaniec
-H1596 5163 An Act establishing a sick leave bank for Ana C. Contreras
-H2275 5163 An Act authorizing the city of Revere to pay a certain sum of money to Denise Mattera (Condelli), widow of School Committeeman Anthony Mattera
 H2335 5163 An Act extending residency requirements for members of the regular police or fire departments and fire alarm division of the city of Newton
-H2741 5163 An Act authorizing the State Board of Retirement to grant creditable service to Nathan R. Mackinnon
-H2746 5163 An Act relative to retirement benefits for Mary Donna Nodurf
 H2749 5163 An Act relative to the town of Plymouth Harbormaster employees
-H2750 5163 An Act relative to retirement benefits for Neal Bryan Martin
-H2759 5163 An Act authorizing the State Board of Retirement to grant creditable service to Paul Lemelin
-S1883 5163 An Act authorizing the State Board of Retirement to grant creditable service to Paul Lemelin
-H2762 5163 An Act authorizing the Massachusetts Teachers’ Retirement System to grant credible service to Kellie Martin
-H2770 5163 An Act relative to a retirement buyback issue
-H2775 5163 An Act relative to retired Quincy firefighter Kevin Bythrow
-H2790 5163 An Act relative to the retirement benefits of Officer Brian Murphy of the Massachusetts State Police
-H2792 5163 An Act relative to retirement benefits for Brian P. Costello Jr
-H2798 5163 An Act establishing a sick leave bank for Kendra Winner
 H2800 5163 An Act enhancing public safety in the town of Stoneham
-H2803 5163 An Act authorizing the Plymouth County Retirement System to grant creditable service to David Osborne
-H2804 5163 An Act authorizing the Plymouth County Retirement System to grant creditable service to Judy Hartigan
-H2806 5163 An Act relative to creditable service for Lynn Turner, a member of the Massachusetts Teachers’ Retirement System
 H2807 5163 An Act to protect the retirement classification of Barnstable county dispatchers and dispatch retirees
 H2905 5163 An Act to protect the retirement classification of Barnstable county dispatchers and dispatch retirees
 S1819 5163 An Act to protect the retirement classification of Barnstable county dispatchers and dispatch retirees
-H2810 5163 An Act authorizing the city of Taunton to continue the employment of police chief Edward J. Walsh
-H2823 5163 An Act providing killed in the line of duty benefits to Joanne Songy, surviving spouse of Detective John D. Songy, a police officer of the town of Rutland
-S1831 5163 An Act providing killed in the line of duty benefits to Joanne Songy, surviving spouse of Detective John D. Songy, a police officer of the town of Rutland
-H2827 5163 An Act authorizing Jeremiah Z. Valli to purchase creditable service from the Barnstable County Retirement Board
-H2833 5163 An Act directing the State Board of Retirement to grant certain retirement benefits
 H2852 5163 An Act relative to the maximum age requirement for firefighters for the town of Bedford
 H5725 5163 An Act relative to the maximum age requirement for original appointment of firefighters for the town of Bedford
-H2861 5163 An Act relative to the amendment of M.G.L. c.32, section 4(2)(b) and 4(2)(c), solely as they relate to the calculation of Walter L. Guertin's pension
 H5331 5163 Floor Amendment
-S1859 5163 An Act relative to the amendment of M.G.L. c.32, section 4(2)(b) and 4(2)(c), solely as they relate to the calculation of Walter L. Guertin's pension
-H2862 5163 An Act relative to the retirement benefits of Howard S. Levine
-H2864 5163 An Act authorizing the city of New Bedford Retirement Board to provide certain retirement benefits to Lavar Gilbert
-H5745 5163 An Act authorizing the city of New Bedford Retirement Board to provide certain retirement benefits to Lavar Gilbert
-H2866 5163 An Act relative to the retirement benefits of the surviving beneficiary of William Manduca
-H2879 5163 An Act authorizing the continued employment of Steven A. Hilliger, firefighter of the town of Lancaster
-H2880 5163 An Act authorizing the Massachusetts Teachers' Retirement Board to grant creditable service to Heather Leger
-H2886 5163 An Act relative to certain retirement benefits for the surviving spouse of a state police officer injured in the line of duty
-H2921 5163 An Act relative to retirement benefits
-H2922 5163 An Act regarding the disability pension for John Moran administered by the Middlesex county retirement board
-H2931 5163 An Act relative to earnings limitations for Michael Sacco for calendar year 2023
-H2936 5163 An Act relative to the retirement benefits of the surviving beneficiary of William Coulter
 H2937 5163 An Act relative to Brockton school police
 S1789 5163 An Act relative to Brockton school police
-H2939 5163 An Act regarding the disability pension for Misael Rodriguez administered by the Springfield retirement board
-H5391 5163 An Act regarding the disability pension for Misael Rodriguez administered by the Springfield retirement board
-S3185 5163 Disability pension for Misael Rodriguez
-H2942 5163 An Act providing for certain retirement benefits for the surviving beneficiary of Brandon Arakelian
-H2944 5163 An Act granting creditable service to Cheryl DiLisio, an employee of Nahant public schools
-H2953 5163 An Act relative to the disability retirement of David Patterson, a police officer in the of Commonwealth of Massachusetts
-H2955 5163 An Act Authorizing the State Retirement Board to Retire Jamie J. Magarian, a Uniformed Member of the Department of State Police at the Regular Rate of Compensation
-H2958 5163 An Act authorizing Thomas Struthers to purchase creditable service from the Massachusetts teachers’ retirement board
 H2975 5163 An Act further regulating the retirement rights of certain employees
-H2976 5163 An Act relative to creditable service for Eileen Mullen, a member of the Massachusetts Teachers’ retirement system
-H2977 5163 An Act relative to creditable service for Wendy Lopriore, a member of the Massachusetts teachers' retirement system
-H2985 5163 An Act authorizing Stephen Justice to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H2986 5163 An Act authorizing Javier Vargas to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H2987 5163 An Act authorizing Brittany Sproule to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H2988 5163 An Act authorizing Freddy Castaneda to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
-H2989 5163 An Act relative to creditable service for Wayne Taylor
 H2992 5163 An Act authorizing the appointment or retired police officers as special police officers in the town of Brookline
 H2995 5163 An Act to amend the training requirement for the fire department cadet program in Boston
-H2996 5163 An Act relative to the retirement benefits of Virginia E. Cummings
-H2998 5163 An Act authorizing Thomas Harmon to purchase creditable service from the Barnstable County Retirement Board
 H3900 5163 An Act authorizing the raising the maximum retirement age of special police officers in the town of Kingston to 70 years old
 H5419 5163 An Act authorizing the raising the maximum retirement age of special police officers in the town of Kingston to 70 years old
 H3901 5163 An Act exempting the position of assistant fire chief in the town of Natick from the civil service law
 H3902 5163 An Act authorizing the town of Stoughton to exempt all Stoughton police officers at all ranks from civil service
-H3914 5163 An Act relative to the disability retirement of Casey L'Italien, a police officer in the city known as the town of Randolph
-H3915 5163 An Act providing for violent act injury retirement benefits for retirement police officer Leo MacAskill
 H3916 5163 An Act to authorize the city of Westfield to establish an age limit for original appointment to the position of police officer
-H3925 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for Pierre Charles Darius of Mattapan
-H3926 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Keny Gateau
-H3927 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jean E. Roseney
-H3928 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Adam Watt
 H3929 5163 An Act relative to the maximum age requirement for original appointment as a police officer for the city of Worcester
-H3936 5163 An Act establishing a sick leave bank for Richard Curley, an employee of the Middlesex Sheriff’s Office
-H3963 5163 An Act relative to the retirement of Greg Heath, a former firefighter of the city of Westfield
-S1919 5163 An Act relative to the retirement of Greg Heath, a former firefighter of the city of Westfield
-H3964 5163 An Act authorizing Edward E. Kivari Jr. to purchase creditable service from the Hampden county regional retirement board
-H3978 5163 An Act Lieutenant Deputy Sheriff Brian McPherson disability pension
 H4031 5163 An Act increasing the age limit for retired police officers serving as special police officers in the town of Weston
 S2860 5163 Removing Special Police Officer Residency Requirement
-H4032 5163 An Act establishing a sick leave bank for Dana Johnson
-H4092 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Chris Glaropoulos
 H4093 5163 An Act relative to raising the age requirement for entrance to the Boston Police Academy
-H4102 5163 An Act relative to a sick leave bank for Mark Kratman, an employee of the Massachusetts Department of Transportation
-H4161 5163 An Act relative to a sick leave bank for Mark Kratman, an employee of the Massachusetts Department of Transportation
-H4103 5163 An Act establishing a sick leave bank for Steven Forget, an employee of the Worcester County Sheriff’s Office
-H4104 5163 An Act establishing a sick leave bank for Daniel Yender, an employee of the Massachusetts Department of Transportation
 H4140 5163 An Act relative to non-civil service public safety personnel in the town of Wellesley
 H4141 5163 An Act authorizing the city of North Adams to appoint retired North Adams police officers as special police officers within said city for paid detail assignments
-H4142 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Jason DeLeon
-H4147 5163 An Act relative to retirement benefits for Joseph Suppa
 H4168 5163 An Act authorizing the town of Acton to increase the residency limit for members of its police and fire departments
 H4177 5163 An Act exempting certain positions of the police department in the town of Lancaster from the civil service law
-H4178 5163 An Act authorizing Adam T. Jankowski to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
-H4182 5163 An Act establishing a sick leave bank for Jato Charlotin, an employee of Massachusetts Department of Transportation
 H4213 5163 An Act relative to the continued employment of firefighters in the town of Egremont
 H4214 5163 An Act relative to the appointment of the police chief in the city of Fall River
-H4215 5163 An Act regarding the disability pension of Christopher Taylor
-H4902 5163 An Act regarding the disability pension of Christopher Taylor
-H4221 5163 An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health
-H4222 5163 An Act establishing a sick leave bank for Esther Odufuwa an employee of the department of mental health
-H4230 5163 An Act establishing a sick leave bank for James Caruso, an employee of the Massachusetts Department of Transportation
 H4234 5163 An Act relative to the appointment of retired police officers as special police officers in the town of Fairhaven
-H4235 5163 An Act authorizing the town of Rochester to continue the employment of fire chief Scott Weigel
-H4236 5163 An Act authorizing the town of Northfield to continue the employment of Floyd Dunnell, III
-H4246 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Gissell Melo
-H4254 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Rodney Alcindor
-H4255 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Jonathan Telfort
-H4256 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jose Ortiz
-H4267 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Constantinos Papadopoulos
 H4268 5163 An Act to authorize the Wrentham Select Board to remove the position of lieutenant of the town of Wrentham Police Department from the requirements of M.G.L. Ch. 31
 H4299 5163 An Act exempting the position of Fire Chief in the city of Holyoke from the provisions of the civil service law
 H4315 5163 An Act authorizing the City of Westfield to establish an age limit for original appointment to the position of firefighter
 H5288 5163 An Act authorizing the City of Westfield to establish an age limit for original appointment to the position of firefighter
-H4317 5163 An Act to JBCC FD retirement buy-back
-H4321 5163 An Act authorizing the Dalton Fire District to continue the employment of interim fire chief Christopher Francis Cachat
-H4322 5163 An Act establishing a sick leave bank for Carlos Borges
-H4323 5163 An Act establishing a sick leave bank for Alexandra Schwartz, an employee of the Massachusetts Department of State Police
-H4324 5163 An Act establishing a sick leave bank for Stephanie Bramante Miller, an employee of the Massachusetts Appellate Tax Board
-H4349 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Luis Cabral
-H4387 5163 An Act authorizing the town of Monterey to continue the employment of police officer Jennifer O. Brown
-H4862 5163 An Act authorizing the town of Monterey to continue the employment of police officer Jennifer O. Brown
-H4388 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Angela C. Depina
-H4389 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Angel G. Rivera
-H4390 5163 An Act authorizing Nick Santos to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
-H4391 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Alex J. Rodriguez
-H4426 5163 An Act establishing a sick leave bank for Paul Starvaski
-H4427 5163 An Act establishing a sick leave bank for Ankita Gajendra Patel, an employee of the Department of Corrections
-H4442 5163 An Act authorizing Anthony Morales to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
 H4443 5163 An Act relative to the maximum age requirement for original appointment to the position of firefighter or police officer
-H4454 5163 An Act establishing a sick leave bank for John C. Murphy
 H4475 5163 An Act authorizing the appointment of retired police officers as special police officers in the town of Norwood
 H5289 5163 An Act authorizing the appointment of retired police officers as special police officers in the town of Norwood
-H4476 5163 An Act authorizing Kenneth Navarro to take the civil service examination for the position of fire fighter in the city of Haverhill notwithstanding the maximum age requirement
-H4477 5163 An Act authorizing William (Rob) Cargill to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H4478 5163 An Act establishing a sick leave bank for Aayden Daniels
 H4482 5163 An Act establishing a regional fire district and department for the towns of Charlemont and Rowe
-H4506 5163 An Act authorizing the town of Conway to continue the employment of fire department member Howard Boyden
-H4507 5163 An Act authorizing William Pilleri to take the civil service examination for the position of firefighter in the town of Arlington notwithstanding the maximum age requirement
-H4508 5163 An Act relative to the disability pension for Patricia M. Lampron administered by the Boston retirement board
-H4514 5163 An Act establishing a sick leave bank for Candy J. Pike, an employee of the Department of Developmental Services (DDS)
-H4521 5163 An Act establishing a sick leave bank for Kathleen Rodrigue
-H4525 5163 An Act authorizing the town of Conway to continue the employment of police department member Michael Habel
-H4565 5163 An Act establishing a sick leave bank for Marie Letendre
-H4572 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Doumy Pamera
-H4573 5163 An Act authorizing Sean Duffy to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H4582 5163 An Act directing the City of Boston Fire Department to waive the maximum age requirement for firefighters for Stylianos Katikakis
 H4583 5163 An Act relative to the city of Salem harbormaster and assistant harbormasters
 H4584 5163 An Act regarding the appointment of Special Police Officers in the City of Malden
-H4587 5163 An Act establishing a sick leave bank for David A. Russell, an employee of the Department of Corrections (DOC)
-H4604 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Luisa Fernandes
-H4624 5163 An Act establishing a sick leave bank for Jeanne McCarron
 H4632 5163 An Act authorizing the town of Billerica to establish an age limit for original appointment to the position of police officer
-H4647 5163 An Act establishing a sick leave bank for Amy Tanguay
-H4698 5163 An Act authorizing the state board of retirement board to provide for the payment of retirement benefits to Dale R. Kiley
 H4702 5163 An Act exempting the positions of police lieutenant and police sergeant in the city of Leominster from the civil service law
 H4718 5163 An Act relative to the maximum age requirement for police officers in the city of Newton
-H4740 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Ryan Cazeau
-H4741 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Edny Joseph
-H4742 5163 An Act authorizing the town of Pelham to continue the employment of Gary L. Thomann as police chief
 H4747 5163 An Act relative to the New Bedford Police Association
-H4799 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jose Reyes
-H4846 5163 An Act authorizing the town of Colrain to continue the employment of fire department chief Nicholas Anzuoni
-H4848 5163 An Act authorizing the town of Colrain to continue the employment of fire department deputy chief Kevin Worden Sr
-H4879 5163 An Act authorizing Jonathan Gagne to take the civil service examination for the position of police officer in the city of Haverhill notwithstanding the maximum age requirement
-H4888 5163 An Act establishing a sick leave bank for Marnie Jean Goldstein, an employee of the Department of Children and Families
 H4890 5163 An Act relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Quincy
 S3289 5163 Relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Quincy
-H4908 5163 An Act establishing a sick leave bank for William Blalock, an employee of the Suffolk county sheriff’s office
 H4909 5163 An Act relative to the reserve time of public safety personnel in the city of Salem
-H4962 5163 An Act establishing a sick leave bank for Sally Desrosiers, an employee of the Department of Correction
-H4977 5163 An Act relative to a transfer of retirement benefits for Valeria D'Orazio an associate professor at the Massachusetts Maritime Academy
-H5014 5163 An Act establishing a sick leave bank for Sonia Felix, an employee of the Department of Transitional Assistance of the Commonwealth
-H5034 5163 An Act relative to waiving the maximum age requirement for police officers for Matthew Cummings
 H5054 5163 An Act relative to the maintenance of pre-employment physical examination records for public safety personnel in the city of Peabody
-H5110 5163 An Act authorizing the town of Petersham to continue the employment of police department members Richard D. Cooley Jr. and David A. Shoemaker
-H5159 5163 An Act authorizing the Massachusetts Teachers’ Retirement System to grant credible service to Sara Scibelli
-H5189 5163 An Act authorizing Bradford G. Merkel to take the state police examination notwithstanding the maximum age requirement
-H5245 5163 An Act establishing a sick leave bank for Courtney Cochran, an employee of the Department of Children & Families (DCF)
-H5246 5163 An Act granting creditable service for Jason Patrissi
-H5248 5163 An Act authorizing the city of Beverly to continue the employment of John G. LeLacheur as police chief
-H5297 5163 An Act relative to retirement benefits for Suzanne Garcia a member of the state employee’s retirement system and the Framingham retirement system
 H5380 5163 An Act exempting the positions of police chief and deputy police chief in the city of Medford from the civil service law
-H5384 5163 An Act authorizing Craig Riley to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H5389 5163 An Act authorizing the continued employment of Michael Marchand, the fire chief in the town of Upton
-H5399 5163 An Act establishing a sick leave bank for Carla Johnson, an employee of the department of unemployment assistance
-H5420 5163 An Act relative to extending the police chief's service to the town of Leicester
-H5427 5163 An Act authorizing the town of Natick to continue the employment of Police Chief James Hicks beyond the age of 65
-H5428 5163 An Act authorizing the town of Natick to continue the employment of Deputy Police Chief Brian Lauzon
-H5429 5163 An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale
-H5698 5163 An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale
-S3291 5163 An Act providing injured on duty compensation to Chelmsford firefighter Nicholas Spinale
-H5435 5163 An Act authorizing the town of Topsfield to continue to employment of police chief Neal Hovey
-H5468 5163 An Act authorizing the town of Princeton to continue the employment of police officer Paul Quinn beyond the age of 65
-H5498 5163 An Act authorizing the grant of creditable service to Thomas Brooks
 H5507 5163 An Act authorizing the Adams Fire District to allow firefighters to continue to serve past the age of 65
-H5513 5163 An Act authorizing the town of Middleton to continue the employment of police officer Richard Kassiotis
-H5514 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Jorge Enriquez
-H5517 5163 An Act relative to the retirement benefits of the surviving spouse of the Honorable Francis Flannery
-H5520 5163 An Act exempting George Patrinos from the maximum age requirement age for the position of firefighter in the town of Dudley
-H5525 5163 An Act relative to pension benefits for firefighter Leo J. Bracken
-H5528 5163 An Act establishing a sick leave bank for Edward Gillen
-H5543 5163 An Act establishing a sick leave bank for Andrew Bartlett, an employee of the department of public health
-H5557 5163 An Act amending the sick leave bank for Matthew McRae, an employee of the department of state police
-H5565 5163 An Act authorizing and directing the retirement board of the city of Lawrence to grant credible service to Lawrence police officer Abel Cano Jr
-H5566 5163 An Act authorizing the town of Warren to continue the employment of Steven Perkins
 H5579 5163 An Act authorizing the town of Stockbridge to modify Fire Department employment
 H5597 5163 An Act providing for the appointment of retired police officers as special police officers in the town of Acushnet
 S3201 5163 An Act providing for the appointment of retired police officers as special police officers in the town of Acushnet
 H5606 5163 An Act authorizing the appointment of special police officers in the city of Somerville
-H5609 5163 An Act relative to the retirement classification of Crystal Swinimer's, an employee of the Middlesex county sheriff's office
-H5682 5163 An Act relative to the retirement classification of Crystal Swinimer, an employee of the Middlesex County Sheriff's Office
-H5642 5163 An Act relative to the disability retirement of Michael D. Chapdelaine, a police officer in the city known as the town of West Springfield
-H5657 5163 An Act establishing a sick leave bank for Patrick Nelligan
-H5667 5163 An Act authorizing John M. Roche to take the civil service examination for the position of firefighter in the city of Haverhill notwithstanding the maximum age requirement
-H5675 5163 An Act regarding the disability pension for Richard Lopez
-H5677 5163 An Act establishing a sick leave bank for David Gilman, an employee of the department of correction
-H5685 5163 An Act establishing a sick leave bank for Carry Shulock-Sexton, an employee of the department of agricultural resources
-H5686 5163 An Act establishing a sick leave bank for Gina Dellagatta, an employee of the department of mental health
-H5695 5163 An Act establishing a sick leave bank for Jonathan Murphy, an employee of the Human Resources Division
-H5705 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Melvin Casseus
-H5707 5163 An Act establishing a sick leave bank for Monica C. Murphy, an employee of the department of children and families
-H5710 5163 An Act establishing a sick leave bank for Kimberly Gervais, an employee of the department of mental health
-H5713 5163 An Act establishing a sick leave bank for Julia Matthews, an employee of the department of the public health
-H5714 5163 An Act authorizing the town of Holland to continue the employment of Barton Temple
-H5716 5163 An Act directing the city of Boston Fire Department to waive the maximum age requirement for firefighters for Stephen Maguire
-H5717 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officers for Haji-Mohamed Bayour
-H5722 5163 An Act authorizing Michael Kane to continue serving the town of Hampden police department
-H5723 5163 An Act providing for the retirement of Donald M. Delaney, a police officer in the city known as the town of Braintree
-H5726 5163 An Act establishing a sick leave bank for Dinamarie McCarthy, an employee of the Department of Children and Families
-H5732 5163 An Act establishing a sick leave bank for Timothy Sheehan, an employee of the Department of Conservation and Recreation
 H5736 5163 An Act relative to special police officers in the city of New Bedford
 H5744 5163 An Act authorizing the town of Ware to waive certain maximum age requirements for appointments to the police and fire departments
-H5746 5163 An Act relative to extending Kenneth M. Antanavica's service as police chief of the town of Leicester
-H5747 5163 An Act establishing a sick leave bank for Nancy Jean Richard, an employee of the Department of Developmental Services
-S27 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officer for Antonio Pires
 S1806 5163 An Act relative to the appointment of special police officers in the city of Newton
-S1820 5163 An Act correcting pension inequity for James G. Clothier
-S1824 5163 An Act relative to retirement benefits for Thomas Chiocca
-S1825 5163 An Act continuing the employment of police chief Edward Walsh in the city of Taunton until attaining the age of 70
-S2643 5163 An Act authorizing the city of Taunton to continue the employment of Edward J. Walsh as chief of police in the city of Taunton
-S1830 5163 An Act authorizing the town of Brookfield to continue employment of Herb Chaffee beyond the age of 65
-S1832 5163 An Act allowing Wayne Estes, a retired member of the Massachusetts DDS, an accidental disability retirement option
-S1841 5163 An Act regarding the disability pension for Michael Palmer
 S1863 5163 An Act further regulating the retirement rights of certain employees of Plymouth County
-S1865 5163 An Act providing for certain retirement benefits for the surviving beneficiary of Brandon Arakelian
 S1876 5163 An Act relative to the retirement classification of certain employees of the city of Beverly
-S1891 5163 An Act allowing Joseph Barbati, a retired member of the Massachusetts Trial Court, an accidental disability retirement option
 S1898 5163 An Act authorizing the appointment of retired police officers to perform police details in the town of Plainville
-S1899 5163 An Act relative to superannuation benefits for Ann Marie OKeeffe
-S1907 5163 An Act directing the city of Boston Police Department to waive the maximum age requirement for police officer Cherell Mellace
-S2508 5163 An Act establishing a sick leave bank for Andrew Setera, an employee of the trial court
-S2518 5163 An Act authorizing the State Board of Retirement to grant creditable service to Roberta Wollons
-S2560 5163 An Act establishing a sick leave bank for Gregory Baker, an employee of the Suffolk County Sherriff's office
-S2562 5163 An Act establishing a sick leave bank for Carlos Borges, an employee of the department of correction
-S2574 5163 An Act providing accidental death benefits for the surviving spouse of a former firefighter of the City of Boston
-S2580 5163 An Act establishing a sick leave bank for Robert Tiro, an employee of the trial court of the commonwealth
-S2583 5163 An Act directing the department of state police to waive the maximum age requirement for Jonathan Lewis
-S2584 5163 An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services
-S2586 5163 An Act establishing a sick leave bank for Irene O'Rourke, an employee of the Executive Office of Health and Human Services
-S2595 5163 An Act establishing a sick leave bank for Emily Coollick
-S2613 5163 An Act authorizing the retirement board of the city of Salem to retire Kathleen Rocheville, a police officer of the city of Salem
-S2651 5163 An Act establishing a sick leave bank for Jeffrey Yacinthe
-S2695 5163 An Act establishing a sick leave bank for Jonathan Cadigan, an employee of the Bristol County Sheriff's department
 S2712 5163 An Act relative to the town of Yarmouth Division of Natural Resources employees
 S3273 5163 An Act providing for the retirement status of employees of the division of natural resources of the town of Yarmouth
 S2750 5163 An Act relative to city of Boston certified emergency telecommunicators
-S2799 5163 An Act establishing a sick leave bank for Jeffrey Yacinthe, an employee of the department of elementary and secondary education
-S2908 5163 An Act establishing a sick leave bank for Shannon Manning, an employee of the trial court
 S2939 5163 An Act relative to the appointment of retired police officers as special police officers in the town of Dighton
 S3275 5163 An Act authorizing the appointment of retired police officers as special police officers in the town of Dighton
-S2942 5163 An Act establishing a sick leave bank for Greg Pinkerton, an employee of the department of corrections
-S3017 5163 An Act directing the city of Boston police department to waive the maximum age requirement for police officers for Elijah George Osborne
-S3031 5163 An Act establishing a sick leave bank for Stephanie Rivera, an employee of the Worcester County Sheriff’s Office
-S3042 5163 An Act authorizing the state board of retirement to grant creditable service to Joseph D. Ryan
-S3043 5163 An Act authorizing the state board of retirement to grant creditable service to Omar H. Ricketts
-S3044 5163 An Act relative to retirement benefits for Alec Ciminello
-S3051 5163 An Act relative to a certain retirement benefit to be paid to the surviving spouse of fallen officer, Stephen LaPorta, of the police department of the town of Uxbridge
-S3088 5163 An Act authorizing a certain employment contract for the town of Boylston
 S3108 5163 An Act authorizing the town of Andover to exempt all Andover police officers from civil service
-S3120 5163 An Act establishing a sick leave bank for Edward Suber, an employee of the department of youth services
-S3139 5163 An Act authorizing the town of Medfield to continue the employment of David O'Toole as deputy fire chief
-S3155 5163 An Act authorizing the South Deerfield Fire District to continue the employment of fire department member Steven Kolakoski
-S3165 5163 An Act authorizing the town of Holbrook to appoint Patrick Doherty as a firefighter notwithstanding the maximum age requirement
-S3263 5163 An Act establishing a sick leave bank for Timothy Cluett, an employee of the Worcester county sheriff’s office
-S3296 5163 An Act establishing a sick leave bank for Timothy Cluett, an employee of the Worcester county sheriff’s office
-S3268 5163 An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear, Lawrence William Peters Jr., David Rehorka, Richard Sawin and Sallie Sawin
-S3269 5163 An Act authorizing the town of Charlemont to continue the employment of fire department members Douglas Annear and Barry Purinton
-S3278 5163 An Act establishing a sick leave bank for Jessica Lynlee Ayala, an employee of the department of corrections
-S3279 5163 An Act establishing a sick leave bank for Margaret Connolly-Masson, an employee of the Massachusetts Maritime Academy
-S3280 5163 An Act authorizing the town of Heath to continue the employment of the fire chief
-S3281 5163 An Act authorizing the town of Heath to continue the employment of a call member of the Heath fire department
-S3282 5163 An Act establishing a sick leave bank for Ann Marie Basile, an employee of the Hampshire County Sheriff’s Office
-S3283 5163 An Act authorizing the Montague Center Fire District and the Turners Falls Fire District to continue the membership of members John Annear, Lawrence William Peters Jr., David Rehorka, Richard Sawin and Sallie Sawin
-S3288 5163 An Act relative to the retirement of police sergeant Vincent Fernandez from the city of Lowell police department
-S3303 5163 An Act establishing a sick leave bank for Thomas Ryan, an employee of the Department of Correction
-S3304 5163 An Act establishing a sick leave bank for Karrie Medeiros, an employee of the department of transitional assistance
-S3308 5163 An Act authorizing the Montague Center fire district and the Turners Falls fire district to continue the employment of John Annear, Lawrence William Peters Jr., David Rehorka, Richard Sawin and Sallie Sawin.
-S3316 5163 An Act authorizing the town of Rehoboth to continue the employment of Nathaniel Dyer

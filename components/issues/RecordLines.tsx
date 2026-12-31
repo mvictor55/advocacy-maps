@@ -1,6 +1,6 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
+import { isKind, MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
 import { DottedInternal } from "../conference/styles"
 import type { IssueKey } from "../getStarted/issues"
 import { issueHref, PartId, partHref } from "./address"
@@ -135,9 +135,7 @@ export function SubIssuesLine({
     part !== undefined && place.issue === issueKey && place.part === part
   const own = all.find(isOwn)
   const places = all.filter(place => !isOwn(place))
-  const sorted = places.filter(
-    ({ part }) => part !== null && part !== MANY_SUBJECTS
-  )
+  const sorted = places.filter(({ part }) => part !== null && !isKind(part))
   const checked = sorted.length > 0 && sorted.every(place => place.checked)
   const here =
     part !== undefined || all.length === 0
@@ -179,12 +177,9 @@ export function SubIssuesLine({
           {"."}
         </>
       ) : (
-        places.length > 0 &&
-        t(
-          places[0].part === null
-            ? "record.sub_issues_none"
-            : "record.sub_issues_many"
-        )
+        // One about one person has that on its label.
+        (places[0]?.part === null && t("record.sub_issues_none")) ||
+        (places[0]?.part === MANY_SUBJECTS && t("record.sub_issues_many"))
       )}
       {here && ` ${t(`record.here.${here}`)}`}
     </Sorting>

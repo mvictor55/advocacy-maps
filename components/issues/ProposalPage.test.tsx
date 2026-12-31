@@ -149,6 +149,7 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
     chosen: [],
     committeeCode: null
   },
+  labels: [],
   summary: { billId: "S867", text: "It would raise primary care spending." },
   journey: journeyOf(PRIMARY_CARE, [
     { id: 5162, date: "2025-05-12", heard: ["S867"] }

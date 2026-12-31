@@ -32,12 +32,17 @@ one covers.
 9. **A bill about one city or town** with a real subject goes by that subject
    (its parking, its tax exemption, its liquor license, its land). If it is about
    how the town is run (charter, select board, whether an office is elected or
-   appointed, its boards), it has “How one town is run”.
+   appointed, its boards), it has “Town charters and local government”.
 10. **“Other”** is a last resort: you read the bill and it fits no sub-issue of
     any issue. It is never beside another sub-issue. Don't use it for "not sure".
 11. **A budget, bond or omnibus bill** on many unrelated subjects has no
     sub-issue. A long bill on one subject is not one of these.
-12. **If you are unsure, pick it and mark it unsure.** Unsure means that a careful
+12. **A bill about one named person** (a sick leave bank, an age waiver, a
+    pension, one injured officer's pay), or about a few people it names, has no
+    sub-issue. It has the label "One person" and is on its committee's issue page.
+    One that names a person but would change something for others goes by its
+    subject.
+13. **If you are unsure, pick it and mark it unsure.** Unsure means that a careful
     reader could well leave it out, or that you could not find a law the bill
     edits. The site shows it like any other and never says "unsure". It goes on a
     list for a person to check, which the site doesn't show or link to.
@@ -80,7 +85,7 @@ would really expect it elsewhere.
 - Making one's own or rented home accessible: Housing “Buying, owning and keeping a home”. Building or setting aside accessible homes: Housing “Affordable housing”.
 - Card games, raffles, bingo: Economy and small business “Casinos, sports betting and the lottery”, wherever they are played.
 - A study of the whole school system: Schools, “Other” unless a sub-issue names its main subject.
-- Bills on one town's civilian jobs or civil service positions: Public employees and pensions “Civil service and age limits”. “Bills about one employee or department” is for its police or fire department, or one named person.
+- Bills on one town's civilian jobs or civil service positions: Public employees and pensions “Civil service and age limits”. “Bills about one employee or department” is for its police or fire department, for now.
 - Fortune tellers, trades and other licenses to work not on health: Consumer protection and licensing “Licenses for trades and services”. “Local rules and fines” is only the town's own licensing powers in general.
 - Overweight or farm vehicle permits: Transportation “Trucks and school buses”. Shots for college students: Public health “Vaccines”. Foster parents' unions: Jobs and workers' rights. Crop damage by wildlife or weather: Farming and fishing.
 
@@ -113,7 +118,7 @@ would really expect it elsewhere.
 
 - One town's or county's staff moved to another retirement group: Public employees and pensions “Bills about one employee or department”, even when the bill edits the general law. Two or more named places: “Early retirement: public safety and courts”.
 - What agencies pay into the state pension system, and late payments: “How pension systems are run”. Turning provisional workers permanent: “Civil service and age limits”. Retiree health fund board: “Health insurance for public employees”. Flags and honors for families of officers killed on duty: “Disability and line-of-duty benefits”.
-- Towns: moving money between a town's own accounts: Cities and towns “Local budgets, borrowing and state aid”; a town spending or lending for one purpose goes to that subject. A town light company's or water board's own rules: “How one town is run”. Residency or term limits for elected offices: Elections and voting “Town and city elections”; an appointed manager, or the length of a term: “How one town is run”. Validating an election: “Town and city elections”; validating a town meeting: its subject, or “How one town is run” if it had several. Where polling places are: Elections and voting “Mail, early and in-person voting”.
+- Towns: moving money between a town's own accounts: Cities and towns “Local budgets, borrowing and state aid”; a town spending or lending for one purpose goes to that subject. A town light company's or water board's own rules: “Town charters and local government”. Residency or term limits for elected offices: Elections and voting “Town and city elections”; an appointed manager, or the length of a term: “Town charters and local government”. Validating an election: “Town and city elections”; validating a town meeting: its subject, or “Town charters and local government” if it had several. Where polling places are: Elections and voting “Mail, early and in-person voting”.
 - Bad roads that hurt someone, false patent claims, companies that fund lawsuits: Courts and the justice system “Lawsuits and liability”. Registries of deeds: Courts and the justice system “Land, deeds and property rights”. Office of restorative justice: Courts and the justice system “Bail, evidence and criminal trials”.
 - Workers' compensation of any kind, medical cannabis included: Jobs and workers' rights “Workplace safety and injured workers”. Forced overtime, nurses included: Jobs and workers' rights “Minimum wage, overtime and hours”. Employers' duty to pay toward health coverage: Health care costs and insurance “Health plans and premiums”.
 - Owners freed from an affordable home's price limit: Housing “Buying, owning and keeping a home”. Fair housing training for agents: Housing “Affordable housing”.

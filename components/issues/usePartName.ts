@@ -1,6 +1,10 @@
 import { useTranslation } from "next-i18next"
 import { useCallback } from "react"
-import { MANY_SUBJECTS, OTHER_PART } from "../../functions/src/shared"
+import {
+  MANY_SUBJECTS,
+  ONE_PERSON,
+  OTHER_PART
+} from "../../functions/src/shared"
 import type { PartId } from "./address"
 
 /** An issue's name inside a sentence: "housing", "technology, AI and
@@ -22,6 +26,8 @@ export const usePartName = () => {
           })
         : part === MANY_SUBJECTS
         ? t("sub_issue.many.name")
+        : part === ONE_PERSON
+        ? t("label.one_person.name")
         : t("sub_issue.unsorted.name")),
     [t]
   )

@@ -8,6 +8,7 @@ import {
   fromConference,
   issueOfCommittee,
   MANY_SUBJECTS,
+  ONE_PERSON,
   Move,
   numbersWith,
   Petition,
@@ -19,6 +20,7 @@ import {
   Versions
 } from "../../functions/src/shared"
 import { Bill, getBill } from "../db/bills"
+import { Label, labelsOf } from "./Labels"
 import { loadDoc } from "../db/common"
 import { listHearingsWith, TourHearing } from "../getStarted/hearings"
 import type { IssueKey } from "../getStarted/issues"
@@ -156,6 +158,8 @@ export type ProposalPageProps = {
   /** Bills with nearly the same text that were told apart from it. */
   apart: (Pick<Apart, "by" | "checked" | "who" | "why"> & { bill: string })[]
   record: ProposalRecordRead
+  /** What kind of bill it is, where the site says so (Labels.tsx). */
+  labels: Label[]
   /** What it would do, as MAPLE's summary of one of its bills has it; or of the
    * one bill it replaced, for a new draft without a summary. */
   summary: { billId: string; text: string } | null
@@ -290,17 +294,16 @@ const ownerOf = (
   return null
 }
 
-/** Where a proposal is among the issues: none for one nobody has sorted whose
- * committee works on no one issue. */
-export async function readParts(
-  court: number,
-  owner: IssueKey | null,
-  proposal: Parameters<typeof placesOfProposal>[2],
-  titleOf: (id: string) => string
+/** Where a proposal is among the issues, from its places: none for one nobody
+ * has sorted whose committee works on no one issue, and none for one about one
+ * person, which its label says. */
+async function readParts(
+  places: Awaited<ReturnType<typeof placesOfProposal>>,
+  owner: IssueKey | null
 ): Promise<ProposalPart[]> {
-  const places = await placesOfProposal(court, owner, proposal, titleOf)
   const covers = await coversOf()
   return places
+    .filter(({ part }) => part !== ONE_PERSON)
     .flatMap(({ issue, part, checked = false }): ProposalPart[] => {
       const sorted = part ? subIssueOf(part) : undefined
       return issue
@@ -423,7 +426,8 @@ export async function loadProposal(
     heardAt,
     line.map(id => bills.get(id))
   )
-  const parts = await readParts(court, owner, proposal, titleOf)
+  const places = await placesOfProposal(court, owner, proposal, titleOf)
+  const parts = await readParts(places, owner)
   const [
     filed,
     conference,
@@ -551,6 +555,10 @@ export async function loadProposal(
         ? [{ bill: other, by, checked, who, why }]
         : []
     }),
+    labels: labelsOf(
+      proposal.homeRule,
+      places.some(({ part }) => part === ONE_PERSON)
+    ),
     record: {
       hearings: heardAt.flatMap(hearing => {
         const told = recordHearing(hearing)

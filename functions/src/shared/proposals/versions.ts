@@ -1,3 +1,4 @@
+import { HomeRuleBasis, homeRuleAmong } from "../homeRule"
 import {
   isReportOnOneOf,
   studyOrders,
@@ -280,6 +281,20 @@ export function readVersions(
     }
   }
 
+  let petitions: Map<string, HomeRuleBasis> | undefined
+  /** Whether a bill's proposal is a city's or town's own request (homeRule.ts):
+   * one of its bills is, or was put in the place of one that is. */
+  const isHomeRule = (id: string) => {
+    petitions ??= homeRuleAmong(
+      bills.values(),
+      bill => bill.approval,
+      // Not the text of an amendment, printed under a number of its own.
+      id =>
+        intoOf(id).flatMap(({ from, how }) => (how === "replaced" ? from : []))
+    ).petitions
+    return numbersOf(id).some(own => petitions!.has(own))
+  }
+
   return {
     moves,
     numbersOf,
@@ -301,7 +316,8 @@ export function readVersions(
       along(ids, id => intoOf(id).map(move => move.from)),
     billsAfter: (ids: readonly string[]) =>
       along(ids, id => wentFrom(id).map(move => move.to)),
-    combinedIn
+    combinedIn,
+    isHomeRule
   }
 }
 

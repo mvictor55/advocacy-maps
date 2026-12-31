@@ -363,7 +363,7 @@ The first draft came with 18 questions, answered in December 2026.
 | Legal notices and local newspapers     | How a city or town must publish official notices, in print newspapers, on news websites or on its own website, including one town's request to publish online only.                                                                                                    |        21 |
 | Town meetings and local boards         | Rules for how all cities and towns govern themselves: joining a town meeting remotely, postponing meetings, training for board members, forms of city government, when terms start, and towns or counties working together.                                            |        15 |
 | Local rules and fines                  | The everyday rules a city or town enforces and what breaking them costs: noise, snow on sidewalks, nuisance properties, local business licenses, face coverings, and the largest fines a town may set.                                                                 |        12 |
-| How one town is run (†)                | Bills on how one city, town, county or local district is run: its charter, the size of its select board, whether an office is elected or appointed, and its boards and their members.                                                                                  |       113 |
+| Town charters and local government     | How a city, town, county or local district is run: its charter, the size of its select board, whether an office is elected or appointed, and its boards and their members.                                                                                             |       113 |
 
 #### [Public employees and pensions](issue-bills/public-employees.md)
 
@@ -382,7 +382,7 @@ The first draft came with 18 questions, answered in December 2026.
 | Working after retirement                   | How many hours public retirees may work and how much they may earn in a public job while drawing a pension, including retired teachers, police officers and firefighters.                                                                                      |        15 |
 | Civil service and age limits               | The state's civil service system: exams, hiring preferences, leaving the system, who hears appeals, how far away officers may live, and the oldest age to be hired as, or keep working as, a police officer or firefighter.                                    |        19 |
 | Pay and leave for public employees         | Pay, sick leave, vacation, bilingual pay, police detail pay and job protections for people who work for the state, a city or a town.                                                                                                                           |        14 |
-| Bills about one employee or department (†) | Bills about one named public employee or a few named people, such as a sick leave bank, an age waiver or a pension change, or about one city's, town's or county's police, fire or other department.                                                           |       269 |
+| Bills about one employee or department (†) | Bills about one city's, town's or county's police, fire or other department.                                                                                                                                                                                   |       269 |
 
 ### Work, Money, Business & Tech
 

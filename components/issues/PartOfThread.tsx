@@ -10,11 +10,13 @@ import {
   goesBySubIssues,
   Place,
   placesInProposal,
+  proposalOnOnePerson,
   subIssueOf
 } from "../../functions/src/shared"
 import { hasProposal } from "./hasProposal"
 import { issueHref, partHref, proposalHref } from "./address"
 import { readWithLater } from "./histories"
+import { Label, LabelsExplained, labelsOf } from "./Labels"
 import { versionsOf } from "./proposals"
 import {
   committeeIssueOf,
@@ -25,7 +27,7 @@ import {
 } from "./threadOfBill"
 import { usePartName } from "./usePartName"
 
-const Card = styled.p`
+const Card = styled.div`
   margin: 0.75rem 0 0;
   padding: 0.75rem 1rem;
   font-size: 0.9375rem;
@@ -108,34 +110,42 @@ export function useThreadRead(
 }
 
 /** Every sub-issue of a bill's proposal, which has those of all its bills and of
- * the versions before it; none for a bill of a session without them. */
-async function readPlaces({ court, id, content }: Bill): Promise<Place[]> {
-  if (!goesBySubIssues(court)) return []
+ * the versions before it, and its labels; none for a bill of a session without
+ * sub-issues. */
+type Sorting = { places: Place[]; labels: Label[] }
+const NOTHING: Sorting = { places: [], labels: [] }
+
+async function readSorting({ court, id, content }: Bill): Promise<Sorting> {
+  if (!goesBySubIssues(court)) return NOTHING
   const bills = await readWithLater(court, [id])
   const versions = versionsOf(bills, [])
-  return placesInProposal(
+  const lead = versions.leadOf(id)
+  const places = await placesInProposal(
     court,
     versions,
-    versions.leadOf(id),
+    lead,
     of => bills.get(of)?.title ?? (of === id ? content?.Title ?? "" : "")
   )
+  const person =
+    places.length === 0 && (await proposalOnOnePerson(court, versions, lead))
+  return { places, labels: labelsOf(versions.isHomeRule(lead), person) }
 }
 
 /** The same, read in the browser after the page has loaded; none until they are
  * known, and where they can't be read. */
-function usePlaces(bill: Bill): Place[] {
-  const [places, setPlaces] = useState<Place[]>([])
+function useSorting(bill: Bill): Sorting {
+  const [sorting, setSorting] = useState(NOTHING)
   useEffect(() => {
     let current = true
-    setPlaces([])
-    readPlaces(bill)
-      .catch(() => [])
-      .then(found => current && setPlaces(found))
+    setSorting(NOTHING)
+    readSorting(bill)
+      .catch(() => NOTHING)
+      .then(found => current && setSorting(found))
     return () => {
       current = false
     }
   }, [bill])
-  return places
+  return sorting
 }
 
 /** Whether a bill has a proposal's page; false until it is known. An order, a
@@ -176,12 +186,12 @@ export function PartOfThread({
   const { t } = useTranslation(["common", "issues"])
   const own = useThreadRead(bill, given === undefined)
   const thread = given === undefined ? own.thread : given
-  const places = usePlaces(bill)
+  const { places, labels } = useSorting(bill)
   const partName = usePartName()
   const proposal = useHasProposal(bill)
   const byCommittee = committeeIssueOf(bill, thread)
   const checked = places.length > 0 && places.every(place => place.checked)
-  if (!byCommittee && places.length === 0) return null
+  if (!byCommittee && places.length === 0 && labels.length === 0) return null
   return (
     <Card>
       {byCommittee && (
@@ -225,6 +235,7 @@ export function PartOfThread({
           </Internal>
         </>
       )}
+      <LabelsExplained labels={labels} />
     </Card>
   )
 }

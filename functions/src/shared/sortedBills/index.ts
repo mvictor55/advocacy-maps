@@ -37,8 +37,10 @@
  * line. One with none, whose proposal and earlier versions have none, has not
  * been looked at, and shows as not sorted yet.
  *
- * Budget, bond and omnibus bills cover many subjects. They have a list too
- * (194/many.txt, with no number in the middle), and have no sub-issue.
+ * Two kinds of bill have no sub-issue, and a list each with no number in the
+ * middle: budget, bond and omnibus bills, which cover many subjects
+ * (194/many.txt), and bills about one named person, such as a sick leave bank
+ * (194/one-person.txt).
  */
 
 /**
@@ -56,6 +58,14 @@ export const OTHER_PART = 0
  * none: no menu lists it, and its page is that of all such bills. */
 export const MANY_SUBJECTS = -1
 
+/** The same for a bill about one named person, which the site labels as that
+ * ("One person"). It is on its committee's issue page and under no sub-issue. */
+export const ONE_PERSON = -2
+
+/** Whether a part stands for bills that have no sub-issue, by their kind. */
+export const isKind = (part: number | null) =>
+  part === MANY_SUBJECTS || part === ONE_PERSON
+
 /** One place a bill was sorted into. */
 export type SortedPlace = {
   /** The key of the issue. */
@@ -72,6 +82,8 @@ export type SortedIndex = {
   places: ReadonlyMap<string, readonly SortedPlace[]>
   /** The bills that cover many subjects. */
   many: ReadonlySet<string>
+  /** The bills about one named person. */
+  person: ReadonlySet<string>
 }
 
 type Load = () => Promise<{ default: string }>
@@ -83,8 +95,10 @@ const FILES: Readonly<Record<number, { numbers: Load; titles: Load }>> = {
   }
 }
 
-/** What numbers.ts and titles.ts call the bills that cover many subjects. */
+/** The lists of the bills with no sub-issue, by the names of their files,
+ * which are what numbers.ts calls them. */
 export const MANY = "many"
+export const PERSON = "one-person"
 
 /** The words of a title that tell one bill from another, or "" where there
  * are too few to ("An Act relative to transportation" is a dozen bills). The
@@ -143,9 +157,12 @@ export function mergePlaces<P extends SortedPlace>(
 export function readIndex(text: string): SortedIndex {
   const places = new Map<string, SortedPlace[]>()
   const many = new Set<string>()
+  const person = new Set<string>()
   for (const line of text.split("\n")) {
     const [issue, part, ...items] = line.trim().split(" ")
-    if (issue === MANY) [part, ...items].forEach(item => many.add(item))
+    if (issue === MANY || issue === PERSON)
+      for (const item of [part, ...items])
+        (issue === MANY ? many : person).add(item)
     else if (issue) {
       const place: SortedPlace = {
         issue,
@@ -159,10 +176,14 @@ export function readIndex(text: string): SortedIndex {
       }
     }
   }
-  return { places, many }
+  return { places, many, person }
 }
 
-const EMPTY: SortedIndex = { places: new Map(), many: new Set() }
+const EMPTY: SortedIndex = {
+  places: new Map(),
+  many: new Set(),
+  person: new Set()
+}
 
 const read = new Map<Load, Promise<SortedIndex>>()
 

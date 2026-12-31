@@ -2,11 +2,17 @@ import { useTranslation } from "next-i18next"
 import { useRouter } from "next/router"
 import { ReactNode, useEffect, useMemo, useState } from "react"
 import styled from "styled-components"
-import { isIssue, MANY_SUBJECTS, subIssueOf } from "../../functions/src/shared"
+import {
+  isIssue,
+  isKind,
+  MANY_SUBJECTS,
+  subIssueOf
+} from "../../functions/src/shared"
 import { groupWords } from "../bill/statusWords"
 import { formatBillId } from "../formatting"
 import { Internal } from "../links"
 import { PartId, partSegment, proposalHref, readPart } from "./address"
+import { Labels, labelsOf } from "./Labels"
 import { AlsoInLine, RecordLine, SubIssuesLine } from "./RecordLines"
 import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
 import { foldMark } from "./foldMark"
@@ -14,6 +20,7 @@ import { standingOfBill } from "./fates"
 import {
   countStandings,
   hasStanding,
+  isOnePerson,
   isUnder,
   matchedAs,
   matches,
@@ -444,6 +451,7 @@ export function ProposalRow({
             .filter(Boolean)
             .join(" · ")}
         </Meta>
+        <Labels labels={labelsOf(proposal.homeRule, isOnePerson(proposal))} />
         {!facts &&
           proposal.under?.some(({ part }) => part === MANY_SUBJECTS) && (
             <Meta>{t("sub_issue.many.name")}</Meta>
@@ -518,13 +526,16 @@ type Chosen = {
   /** Who heard it (heardByChoices), in an issue that shows the record. */
   heard: string
   /** Another issue whose sub-issues it has, having none of the list's own, or
-   * MANY or CHOSEN; and the one of those sub-issues. */
+   * MANY, PERSON or CHOSEN; and the one of those sub-issues. */
   sorted: string
   part: string
 }
 
 /** In the address, for bills that cover many subjects. */
 export const MANY = "many"
+
+/** In the address, for bills about one named person. */
+export const PERSON = "one-person"
 
 /** In the address, for those on the page because a person at MAPLE chose. */
 export const CHOSEN = "maple"
@@ -544,6 +555,7 @@ const isAsked = (
   if (!sorted) return true
   if (sorted === CHOSEN || proposal.chosen)
     return sorted === CHOSEN && proposal.chosen === true
+  if (sorted === PERSON) return isOnePerson(proposal)
   const under = proposal.under ?? []
   return sorted === MANY
     ? under.some(place => place.part === MANY_SUBJECTS)
@@ -551,7 +563,7 @@ const isAsked = (
         under.some(
           place =>
             place.issue === sorted &&
-            place.part !== MANY_SUBJECTS &&
+            !isKind(place.part) &&
             (!part || partSegment(place.part) === part)
         )
 }
@@ -830,6 +842,8 @@ export function ProposalList({
                     })
                   : sorted === MANY
                   ? `${aboutIssue}.`
+                  : sorted === PERSON
+                  ? t("record.showing_person")
                   : sorted === CHOSEN
                   ? t("record.showing_chosen")
                   : t("record.showing", { issue: aboutIssue }))}{" "}

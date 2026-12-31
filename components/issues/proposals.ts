@@ -1,6 +1,7 @@
 import {
   byNumber,
-  MANY_SUBJECTS,
+  isKind,
+  ONE_PERSON,
   readVersions,
   ThreadBill,
   Versions
@@ -87,6 +88,9 @@ export type Proposal = ProposalBills & {
   end: End | null
   /** Whether it is about one city, town or county (isLocal). */
   local: boolean
+  /** Whether it is a city's or town's own request (functions/src/shared/
+   * homeRule.ts), which the site labels "Home rule". */
+  homeRule?: true
   /** The time of the latest action on its furthest bill; "" where none is
    * dated. */
   last: string
@@ -103,17 +107,19 @@ export const isUnder = (
   (under ?? []).some(
     place =>
       place.issue === issue &&
-      (part === undefined ? place.part !== MANY_SUBJECTS : place.part === part)
+      (part === undefined ? !isKind(place.part) : place.part === part)
   )
 
 /** Whether somebody sorted a proposal into an issue. */
 export const isSorted = ({ under }: Pick<Proposal, "under">, issue: string) =>
   (under ?? []).some(
-    place =>
-      place.issue === issue &&
-      place.part !== null &&
-      place.part !== MANY_SUBJECTS
+    place => place.issue === issue && place.part !== null && !isKind(place.part)
   )
+
+/** Whether a proposal is about one named person, which the site labels "One
+ * person". */
+export const isOnePerson = ({ under }: Pick<Proposal, "under">) =>
+  (under ?? []).some(({ part }) => part === ONE_PERSON)
 
 /** Every bill of a proposal and of the versions before it. */
 export const everyNumber = ({
@@ -223,6 +229,7 @@ export function toProposal(
     stage,
     end,
     local: known.some(isLocal),
+    ...(versions.isHomeRule(lead) && { homeRule: true as const }),
     last: carrier?.lastDate ?? "",
     cosigns: known.reduce((n, bill) => n + (bill.cosigns ?? 0), 0)
   }

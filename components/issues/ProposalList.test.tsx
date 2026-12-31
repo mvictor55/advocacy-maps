@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom"
 import { fireEvent, render, screen, within } from "@testing-library/react"
-import { subIssueOf } from "../../functions/src/shared"
+import { ONE_PERSON, subIssueOf } from "../../functions/src/shared"
 import { ProposalList } from "./ProposalList"
 import type { Proposal } from "./proposals"
 import type { RecordHearings } from "./record"
@@ -313,6 +313,22 @@ describe("ProposalList, in an issue that shows the record", () => {
     expect(row("Pond 1")).toHaveTextContent(
       `record.checked_here record.also_under {"count":1} ${named[1]} (catalog.issues.housing).`
     )
+  })
+
+  it("labels a town's own request and a bill about one person", () => {
+    const person = { issue: "taxes", part: ONE_PERSON } as const
+    query = { sorted: "one-person" }
+    list({
+      proposals: [
+        { ...taxes[0], homeRule: true, under: [person] },
+        { ...taxes[1], homeRule: true }
+      ]
+    })
+    expect(row("Pond 1")).toHaveTextContent("label.home_rule.name")
+    expect(row("Pond 1")).toHaveTextContent("label.one_person.name")
+    expect(row("Pond 1")).not.toHaveTextContent("record.sub_issues")
+    // The list is narrowed to those about one person.
+    expect(rows().map(a => a.textContent)).toEqual(["Pond 1"])
   })
 
   it("says whether one is here for its committee, a sub-issue or both", () => {

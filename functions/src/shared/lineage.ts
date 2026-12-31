@@ -1,3 +1,4 @@
+import type { HomeRuleBasis } from "./homeRule"
 import type { BallotRecord } from "./initiativePetition"
 import { corrected } from "./recordCorrections"
 
@@ -46,6 +47,9 @@ export type ThreadBill = {
   /** The bills whose text is nearly the same as this one's, itself among them,
    * by number (proposals/). One that says nothing is a proposal by itself. */
   proposal?: readonly string[] | null
+  /** Whether its own record says that a city or town approved it, and how
+   * (homeRule.ts), where read. */
+  approval?: HomeRuleBasis | null
 }
 
 /** Why two bills are in one thread. A lineage link quotes the action that

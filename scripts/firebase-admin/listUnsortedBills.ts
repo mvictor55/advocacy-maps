@@ -75,9 +75,9 @@ export const script: Script = async ({ args, db }) => {
   ])
   const places = await placeSession(court, bills, hearings)
   const placed = new Map<string, number>()
-  const { many } = await sortedByNumber(court)
+  const { many, person } = await sortedByNumber(court)
   const unsorted = bills.filter(({ id }) => {
-    if (many.has(id)) return false
+    if (many.has(id) || person.has(id)) return false
     const all = places.get(id) ?? []
     const [own] = all.filter(place => place.issue === issue)
     if (!own) return false

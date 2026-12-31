@@ -51,10 +51,7 @@ describe("the standing list", () => {
 
   it("offers no following of bills that share a kind and no subject", () => {
     const apart = SUB_ISSUES.filter(s => s.apart)
-    expect(apart.map(s => s.issue).sort()).toEqual([
-      "local-government",
-      "public-employees"
-    ])
+    expect(apart.map(s => s.issue)).toEqual(["public-employees"])
     for (const { id } of apart) {
       expect(subIssueOf(id)).toBeDefined()
       expect(subIssueToFollow(id)).toBeUndefined()

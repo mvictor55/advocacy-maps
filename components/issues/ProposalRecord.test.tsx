@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom"
 import { render, screen, within } from "@testing-library/react"
+import type { Label } from "./Labels"
 import type { ProposalPart } from "./loadProposal"
 import { ProposalRecord, ProposalRecordRead } from "./ProposalRecord"
 
@@ -43,12 +44,14 @@ const homes = {
 } as const
 const show = (
   over: Partial<ProposalRecordRead> = {},
-  parts: ProposalPart[] = [homes]
+  parts: ProposalPart[] = [homes],
+  labels: Label[] = []
 ) =>
   render(
     <ProposalRecord
       court={194}
       parts={parts}
+      labels={labels}
       billId="H1"
       name="An Act on homes"
       record={{ ...record, ...over }}
@@ -116,6 +119,16 @@ describe("the places on MAPLE", () => {
     )
   })
 
+  it("says what each label means, and whether a rule or AI put it there", () => {
+    show({}, [], ["home_rule", "one_person"])
+    const [homeRule, person] = box("record.places.title").getAllByRole("term")
+    expect(homeRule).toHaveTextContent("label.home_rule.name")
+    expect(homeRule).toHaveTextContent("record.from.rule")
+    expect(person).toHaveTextContent("label.one_person.name")
+    expect(person).toHaveTextContent("record.from.ai")
+    expect(screen.getByText("label.home_rule.means")).toBeInTheDocument()
+  })
+
   it("claims no sorting for one not sorted yet", () => {
     show({}, [{ ...homes, id: null, name: null, covers: null }])
     expect(screen.getByText("record.why.unsorted")).toBeInTheDocument()
@@ -139,6 +152,7 @@ describe("a proposal in no issue", () => {
       <ProposalRecord
         court={194}
         parts={[]}
+        labels={[]}
         billId="H1"
         name="An Act on homes"
         record={{ ...record, hearings: [] }}

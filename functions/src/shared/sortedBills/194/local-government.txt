@@ -183,7 +183,7 @@ H5136 1000053 An Act increasing the maximum amount of penalties which may be imp
 S1427 1000053 An Act prohibiting municipal bans of face coverings for protective or medical use
 S1470 1000053 An Act relative to the creation of a municipal licensing commission
 
-# How one town is run
+# Town charters and local government
 H2244 5152 An Act relative to making the charter of the city of Chicopee gender neutral
 H4542 5152 An Act relative to making the charter of the city of Chicopee gender neutral
 H2268 5152 An Act Bridgewater town charter article II, legislative branch section 2-13(a) annual stipend

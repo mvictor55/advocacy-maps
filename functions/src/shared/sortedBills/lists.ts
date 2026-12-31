@@ -5,6 +5,7 @@ import {
   MANY,
   mergePlaces,
   OTHER_PART,
+  PERSON,
   SortedPlace,
   titleMark
 } from "."
@@ -15,13 +16,17 @@ import {
  * server loads the lists themselves.
  */
 
-/** A line of a list. A bill has one for each of its places; the place is null
- * for one that covers many subjects. */
+/** A line of a list. A bill has one for each of its places. One of a kind that
+ * has no sub-issue has no place, and says which kind. */
 export type ListedBill = {
   id: string
   title: string
   place: ListedPlace | null
+  kind?: Kind
 }
+
+const KINDS = [MANY, PERSON] as const
+type Kind = (typeof KINDS)[number]
 
 export type ListedPlace = SortedPlace & {
   /** Whether AI picked it and was unsure. For the people who check, and in
@@ -36,29 +41,29 @@ const linesOf = (text: string) =>
     .filter(line => line && !line.startsWith("#"))
 
 const LINE = /^([HS]D?\d+)\s+(\d+|other)(\??)(\*?)\s+(\S.*)$/
-const MANY_LINE = /^([HS]D?\d+)()()()\s+(\S.*)$/
+const KIND_LINE = /^([HS]D?\d+)()()()\s+(\S.*)$/
 
 /** Reads a list. A line it can't read is an error, so that a slip of the hand
  * is found by the tests and not by a reader. */
-export const readList = (issue: string, text: string): ListedBill[] =>
-  linesOf(text).map(line => {
+export const readList = (issue: string, text: string): ListedBill[] => {
+  const kind = KINDS.find(each => each === issue)
+  return linesOf(text).map(line => {
     const [, id, part, unsure, checked, title] =
-      (issue === MANY ? MANY_LINE : LINE).exec(line) ?? []
+      (kind ? KIND_LINE : LINE).exec(line) ?? []
     if (!id) throw Error(`Can't read this line of sorted bills: ${line}`)
+    if (kind) return { id, title, place: null, kind }
     return {
       id,
       title,
-      place:
-        issue === MANY
-          ? null
-          : {
-              issue,
-              part: part === "other" ? OTHER_PART : Number(part),
-              ...(unsure && { unsure: true as const }),
-              ...(checked && { checked: true as const })
-            }
+      place: {
+        issue,
+        part: part === "other" ? OTHER_PART : Number(part),
+        ...(unsure && { unsure: true as const }),
+        ...(checked && { checked: true as const })
+      }
     }
   })
+}
 
 const folder = (court: number) => join(__dirname, String(court))
 
@@ -123,13 +128,18 @@ export function indexOf(
 ) {
   const places = placesOnLists(bills, proposalOf)
   const numbers = new Map<string, string[]>()
-  const many = new Set(bills.flatMap(({ id, place }) => (place ? [] : [id])))
+  // A bill of a kind that has no sub-issue, with all of the same text.
+  const kinds = new Map(
+    bills.flatMap(({ id, kind }) =>
+      kind ? [id, ...proposalOf(id)].map(each => [each, kind] as const) : []
+    )
+  )
   const byMark = new Map<string, Set<string>>()
   const titleOf = new Map(bills.map(({ id, title }) => [id, title]))
   for (const [id, sorted] of places) {
-    // A bill that covers many subjects has no sub-issue.
-    const own = many.has(id) ? [] : sorted
-    if (many.has(id)) push(numbers, MANY, id)
+    const kind = kinds.get(id)
+    const own = kind ? [] : sorted
+    if (kind) push(numbers, kind, id)
     for (const place of own)
       push(numbers, `${keyOf(place)}${place.checked ? CHECKED : ""}`, id)
     const mark = titleMark(titleOf.get(id) ?? "")
@@ -137,7 +147,7 @@ export function indexOf(
     if (mark) byMark.set(mark, (byMark.get(mark) ?? new Set()).add(all))
   }
   const titles = new Map<string, string[]>()
-  // A budget's title is no guide to where a bill belongs.
+  // The title of a budget, or of a bill about one person, is no guide.
   for (const [mark, [all, ...others]] of byMark)
     if (others.length === 0 && all)
       for (const key of all.split("|")) push(titles, key, mark)

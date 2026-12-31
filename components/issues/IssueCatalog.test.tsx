@@ -136,6 +136,7 @@ describe("the parts of an issue", () => {
     other: 2,
     unsorted: 0,
     chosen: 0,
+    onePerson: 0,
     own: 2,
     related: [{ id: 5291, issue: "local-government", name: "Permits" }]
   }
@@ -211,6 +212,7 @@ describe("the parts of an issue that shows the record", () => {
           other: 0,
           unsorted: 0,
           chosen: 0,
+          onePerson: 0,
           own: 1,
           related: [],
           elsewhere: [

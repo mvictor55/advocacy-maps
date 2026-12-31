@@ -1,6 +1,9 @@
 import {
+  aboutOnePerson,
   coversMany,
+  isKind,
   MANY_SUBJECTS,
+  ONE_PERSON,
   OTHER_PART,
   opensTo,
   placesOfAll,
@@ -10,7 +13,13 @@ import {
 } from "../../functions/src/shared"
 import { IssueKey, issueOf } from "../getStarted/issues"
 import type { PartId } from "./address"
-import { everyNumber, isUnder, Proposal, SortedUnder } from "./proposals"
+import {
+  everyNumber,
+  isOnePerson,
+  isUnder,
+  Proposal,
+  SortedUnder
+} from "./proposals"
 
 /**
  * The sub-issues of an issue that goes by them in a session
@@ -45,6 +54,8 @@ export type SubIssueMenuRead = {
   /** How many are here because a person at MAPLE chose (Proposal's `chosen`),
    * which are in none of the counts above. */
   chosen: number
+  /** How many are about one named person, and so have no sub-issue. */
+  onePerson: number
   /** How many are in any of its parts, each counted once: one can have two of
    * its sub-issues. */
   own: number
@@ -63,22 +74,32 @@ export type ElsewhereEntry = {
 
 /** Every sub-issue of a proposal: those of its bills and of the versions before
  * it, which it carries on. One with none is under the issue of its committee
- * (`owner`), if that is any one's: as a bill that covers many subjects, or as
- * one nobody has sorted. */
+ * (`owner`), if that is any one's: as a bill that covers many subjects, as one
+ * about one person, or as one nobody has sorted. */
 export const placesOfProposal = async <Owner extends IssueKey | null>(
   court: number,
   owner: Owner,
   proposal: Pick<Proposal, "numbers" | "earlier">,
   titleOf: (id: string) => string
 ): Promise<(Omit<SortedUnder, "issue"> & { issue: IssueKey | Owner })[]> => {
-  for (const id of proposal.numbers)
+  for (const id of proposal.numbers) {
     if (await coversMany(court, id))
       return [{ issue: owner, part: MANY_SUBJECTS }]
+    if (await aboutOnePerson(court, id))
+      return [{ issue: owner, part: ONE_PERSON }]
+  }
   const places = await placesOfAll(
     court,
     everyNumber(proposal).map(id => ({ id, title: titleOf(id) }))
   )
-  return places.length > 0 ? places : [{ issue: owner, part: null }]
+  if (places.length > 0) return places
+  // A new draft of a bill about one person is about that person.
+  const before = await Promise.all(
+    proposal.earlier.flatMap(({ numbers }) =>
+      numbers.map(id => aboutOnePerson(court, id))
+    )
+  )
+  return [{ issue: owner, part: before.includes(true) ? ONE_PERSON : null }]
 }
 
 /** An issue's proposals, each with its sub-issues (`under`), whichever issue
@@ -106,7 +127,8 @@ export function elsewhereIn(
   const groups = new Map<IssueKey | null, Proposal[]>()
   for (const proposal of sorted) {
     const { under, chosen } = proposal
-    if (!under || chosen || isUnder(proposal, key)) continue
+    if (!under || chosen || isUnder(proposal, key) || isOnePerson(proposal))
+      continue
     const issues = new Set(
       under.map(({ issue, part }) => (part === MANY_SUBJECTS ? null : issue))
     )
@@ -158,6 +180,7 @@ export function subIssueMenu(
     other: count(OTHER_PART),
     unsorted: sorted && count(null),
     chosen: (sorted ?? []).filter(({ chosen }) => chosen).length,
+    onePerson: (sorted ?? []).filter(isOnePerson).length,
     own: (sorted ?? []).filter(proposal => isUnder(proposal, key)).length,
     related: (issueOf(key).seeAlso ?? []).flatMap(part => {
       const found = subIssueOf(part)

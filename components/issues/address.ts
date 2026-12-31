@@ -1,6 +1,7 @@
 import {
   issueNow,
   MANY_SUBJECTS,
+  ONE_PERSON,
   OTHER_PART,
   proposalPath
 } from "../../functions/src/shared"
@@ -31,6 +32,7 @@ export type PartId = number | null
 const OTHER = "other"
 const UNSORTED = "unsorted"
 const MANY = "many-subjects"
+const PERSON = "one-person"
 
 export const partSegment = (part: PartId) =>
   part === null
@@ -39,6 +41,8 @@ export const partSegment = (part: PartId) =>
     ? OTHER
     : part === MANY_SUBJECTS
     ? MANY
+    : part === ONE_PERSON
+    ? PERSON
     : String(part)
 
 /** The part an address names; undefined for one that names none. */
@@ -49,6 +53,8 @@ export const readPart = (segment: string): PartId | undefined =>
     ? OTHER_PART
     : segment === MANY
     ? MANY_SUBJECTS
+    : segment === PERSON
+    ? ONE_PERSON
     : /^[1-9]\d*$/.test(segment)
     ? Number(segment)
     : undefined
@@ -72,6 +78,8 @@ export const moneyHref = (court: number) => `/issues/${court}/budget-and-bonds`
 export const partHref = (court: number, key: string, part: PartId) =>
   part === MANY_SUBJECTS
     ? moneyHref(court)
+    : part === ONE_PERSON
+    ? issueHref(court, key)
     : `${issueHref(court, key)}/${partSegment(part)}`
 
 /** A hearing's page under an issue that goes by its hearings. */

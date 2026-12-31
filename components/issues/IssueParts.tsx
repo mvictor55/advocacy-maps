@@ -4,7 +4,7 @@ import { DottedInternal } from "../conference/styles"
 import { Internal } from "../links"
 import { issueHref, partHref, partSegment } from "./address"
 import { foldMark } from "./foldMark"
-import { CHOSEN, sortedQuery } from "./ProposalList"
+import { CHOSEN, PERSON, sortedQuery } from "./ProposalList"
 import { sessionOver } from "./session"
 import { FromTag } from "./FromTag"
 import { ElsewhereEntry, listParts, SubIssueMenuRead } from "./subIssues"
@@ -224,7 +224,7 @@ export function IssueParts({
   const partName = usePartName()
   const parts = listParts(menu)
   if (parts.length === 0) return null
-  const { elsewhere, chosen } = menu
+  const { elsewhere, chosen, onePerson } = menu
   // One with two of the issue's sub-issues is counted under both.
   const twice = parts.reduce((sum, { count }) => sum + count, 0) > menu.own
   const issueName = inSentence(t(`catalog.issues.${issueKey}`))
@@ -286,6 +286,25 @@ export function IssueParts({
           </Head>
           <Small>{t("record.elsewhere_lead", { issue: issueName })}</Small>
           <Elsewhere court={court} issueKey={issueKey} entries={elsewhere} />
+        </Group>
+      )}
+      {onePerson > 0 && (
+        <Group role="group" aria-labelledby="person-title">
+          <Head>
+            <h2 id="person-title">
+              {t("label.one_person.name")}
+              <FromTag by="ai" />
+            </h2>
+            <Internal
+              href={`${issueHref(court, issueKey)}${sortedQuery(
+                PERSON
+              )}#${PROPOSALS}`}
+              shallow
+            >
+              {t("record.added_see", { count: onePerson })}
+            </Internal>
+          </Head>
+          <Small>{t("label.one_person.lead")}</Small>
         </Group>
       )}
       {chosen > 0 && (

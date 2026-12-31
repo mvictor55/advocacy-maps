@@ -215,7 +215,7 @@ export const SUB_ISSUE_NAMES: Record<string, string> = {
   1000051: "Legal notices and local newspapers",
   1000052: "Town meetings and local boards",
   1000053: "Local rules and fines",
-  5152: "How one town is run",
+  5152: "Town charters and local government",
   5376: "Pension amounts and cost-of-living raises",
   5404: "Early retirement: public safety and courts",
   1000054: "Early retirement: other public jobs",

@@ -145,6 +145,11 @@ export const homesOf = async (
 export const coversMany = async (court: number, id: string) =>
   (await sortedByNumber(court)).many.has(id)
 
+/** Whether a bill is about one named person, as a sick leave bank is, and so
+ * has no sub-issue. AI drafted the list, and nobody has checked it. */
+export const aboutOnePerson = async (court: number, id: string) =>
+  (await sortedByNumber(court)).person.has(id)
+
 /**
  * The parts of an issue each of some bills of a session goes under. A bill
  * nobody has sorted is left out, to be shown as that, and so is one with

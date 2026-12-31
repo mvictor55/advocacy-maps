@@ -97,6 +97,7 @@ describe("toThreadBill", () => {
       cosigns: 0,
       city: null,
       committee: null,
+      approval: null,
       proposal: null
     })
   })
@@ -113,6 +114,7 @@ describe("toThreadBill", () => {
       cosigns: 0,
       city: null,
       committee: null,
+      approval: null,
       proposal: null
     })
   })
@@ -153,6 +155,8 @@ describe("readHistories", () => {
         fieldPaths: [
           "id",
           "content.Title",
+          "content.Pinslip",
+          "content.LegislationTypeName",
           "history",
           "testimonyCount",
           "cosignCount",

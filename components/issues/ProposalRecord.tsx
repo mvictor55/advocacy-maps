@@ -9,6 +9,7 @@ import { External, siteUrl } from "../links"
 import { FEEDBACK_EMAIL } from "../shared/CopyEmail"
 import { issueHref, partHref, proposalHref } from "./address"
 import { FromTag } from "./FromTag"
+import { Label, LabelsExplained } from "./Labels"
 import type { ProposalPart } from "./loadProposal"
 import { RecordHearing, recordDay, SentTo } from "./record"
 import { HeardLine } from "./RecordLines"
@@ -107,7 +108,8 @@ export function ProposalRecord({
   parts,
   billId,
   name,
-  record
+  record,
+  labels
 }: {
   court: number
   /** Its sub-issues, or what it has instead; none for one in no issue. */
@@ -117,6 +119,7 @@ export function ProposalRecord({
   /** What the proposal is called, for a report of a wrong place. */
   name: string
   record: ProposalRecordRead
+  labels: Label[]
 }) {
   const { t } = useTranslation("issues")
   const partName = usePartName()
@@ -220,6 +223,7 @@ export function ProposalRecord({
             )
           })}
         </Places>
+        <LabelsExplained labels={labels} />
         <Note>
           {places.length > 0 && `${t("record.places.how")} `}
           <a href={report}>{t("record.places.report")}</a>

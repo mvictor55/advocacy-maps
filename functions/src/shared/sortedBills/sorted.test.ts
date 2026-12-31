@@ -3,6 +3,7 @@ import { join } from "path"
 import { savedProposals } from "../proposals"
 import {
   MANY,
+  PERSON,
   mergePlaces,
   OTHER_PART,
   readIndex,
@@ -39,7 +40,20 @@ describe("reading a list of sorted bills", () => {
       }
     ])
     expect(readList(MANY, "H1 An Act making appropriations")).toEqual([
-      { id: "H1", title: "An Act making appropriations", place: null }
+      {
+        id: "H1",
+        title: "An Act making appropriations",
+        place: null,
+        kind: MANY
+      }
+    ])
+    expect(readList(PERSON, "H2 An Act on Ada Pond's sick leave")).toEqual([
+      {
+        id: "H2",
+        title: "An Act on Ada Pond's sick leave",
+        place: null,
+        kind: PERSON
+      }
     ])
   })
 
@@ -88,10 +102,17 @@ describe("several lists of places as one", () => {
 })
 
 describe("what the site reads", () => {
-  const bill = (id: string, title: string, part: number | null) => ({
+  const bill = (
+    id: string,
+    title: string,
+    part: number | null,
+    kind: "many" | "one-person" = MANY
+  ) => ({
     id,
     title,
-    place: part === null ? null : { issue: "housing", part }
+    ...(part === null
+      ? { place: null, kind }
+      : { place: { issue: "housing", part } })
   })
 
   it("has each bill's place, and each title that is a guide to one", () => {
@@ -100,13 +121,15 @@ describe("what the site reads", () => {
       bill("S1", "An Act preventing roof leaks", 1),
       bill("H2", "An Act relative to old attics", 1),
       bill("H3", "An Act relative to old attics", 2),
-      bill("H4", "An Act making appropriations for roofs", null)
+      bill("H4", "An Act making appropriations for roofs", null),
+      bill("H5", "An Act on the sick leave of Ada Pond", null, PERSON)
     ])
     const text = (file: string) => file.split("`")[1]
     const byNumber = readIndex(text(numbers))
     expect(byNumber.places.get("S1")).toEqual([{ issue: "housing", part: 1 }])
     expect(byNumber.places.get("H4")).toBeUndefined()
     expect([...byNumber.many]).toEqual(["H4"])
+    expect([...byNumber.person]).toEqual(["H5"])
     const byTitle = readIndex(text(titles)).places
     expect(byTitle.get(titleMark("An Act preventing roof leaks"))).toEqual([
       { issue: "housing", part: 1 }
@@ -170,8 +193,9 @@ const DIFFERENT = new Set([
 
 describe.each(listedCourts())("the lists of session %s", court => {
   const bills = readLists(court)
-  const keyOf = ({ place }: (typeof bills)[number]) =>
-    place ? `${place.issue} ${place.part}` : MANY
+  const kinds: string[] = [MANY, PERSON]
+  const keyOf = ({ place, kind }: (typeof bills)[number]) =>
+    place ? `${place.issue} ${place.part}` : kind!
   const keysOf = new Map<string, string[]>()
   for (const bill of bills)
     keysOf.set(bill.id, [...(keysOf.get(bill.id) ?? []), keyOf(bill)])
@@ -185,13 +209,15 @@ describe.each(listedCourts())("the lists of session %s", court => {
     expect(file("titles.ts") === titles).toBe(true)
   })
 
-  it("have each place of a bill once, and no place for one that covers many subjects", () => {
+  it("have each place of a bill once, and no place for one of a kind without them", () => {
     expect(
       [...keysOf].filter(
         ([, keys]) =>
           new Set(keys).size < keys.length ||
           (keys.length > 1 &&
-            keys.some(key => key === MANY || key.endsWith(` ${OTHER_PART}`)))
+            keys.some(
+              key => kinds.includes(key) || key.endsWith(` ${OTHER_PART}`)
+            ))
       )
     ).toEqual([])
   })
@@ -204,7 +230,7 @@ describe.each(listedCourts())("the lists of session %s", court => {
 
   it("put each in a part its issue has", () => {
     const known = new Set([
-      MANY,
+      ...kinds,
       ...Object.keys(ISSUE_COMMITTEES).flatMap(issue =>
         [OTHER_PART, ...subIssuesOf(issue).map(s => s.id)].map(
           part => `${issue} ${part}`

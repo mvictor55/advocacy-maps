@@ -2,6 +2,7 @@ import { readFileSync } from "fs"
 import { join } from "path"
 import {
   MANY_SUBJECTS,
+  ONE_PERSON,
   OTHER_PART,
   sortedByNumber,
   subIssuesOf
@@ -309,6 +310,41 @@ describe("a proposal with several sub-issues", () => {
       "housing",
       "older-adults"
     ])
+  })
+})
+
+describe("a bill about one person", () => {
+  const places = (numbers: string[], before: string[] = []) =>
+    placesOfProposal(
+      194,
+      "public-employees",
+      {
+        numbers,
+        earlier: before.map(id => ({
+          id,
+          title: "",
+          numbers: [id],
+          testimony: 0
+        }))
+      },
+      () => ""
+    )
+  const one = [{ issue: "public-employees", part: ONE_PERSON }]
+
+  it("is under its committee's issue and no sub-issue", async () => {
+    // A sick leave bank.
+    expect(await places(["H4102"])).toEqual(one)
+    // A new draft of one, which is on no list itself.
+    expect(await places(["H99999"], ["H4102"])).toEqual(one)
+  })
+
+  it("is counted by itself, and not among other issues' sub-issues", () => {
+    const proposal = { id: "H4102", numbers: ["H4102"], under: one }
+    const menu = subIssueMenu("public-employees", [
+      proposal as unknown as Proposal
+    ])
+    expect(menu).toMatchObject({ onePerson: 1, own: 0, unsorted: 0 })
+    expect(menu.elsewhere).toEqual([])
   })
 })
 

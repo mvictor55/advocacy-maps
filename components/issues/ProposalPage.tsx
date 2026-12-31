@@ -46,6 +46,7 @@ import {
   SectionTitle
 } from "./IssueDetails"
 import type { JourneyStep } from "./journey"
+import { Labels } from "./Labels"
 import { LineagePicture } from "./LineagePicture"
 import type {
   CameFrom,
@@ -881,6 +882,7 @@ export function ProposalPage({
   combined,
   apart,
   record,
+  labels,
   summary,
   journey,
   chart,
@@ -990,6 +992,7 @@ export function ProposalPage({
           </Eyebrow>
           <Title>{name}</Title>
           {title && <Line>{title}</Line>}
+          <Labels labels={labels} />
           {combines > 0 && (
             <Line>
               <DottedInternal href="#came">
@@ -1085,6 +1088,7 @@ export function ProposalPage({
         billId={id}
         name={name}
         record={record}
+        labels={labels}
       />
       <Beside className={conference ? "mt-4" : undefined}>
         <SectionMenu

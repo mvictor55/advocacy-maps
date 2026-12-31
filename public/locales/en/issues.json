@@ -767,7 +767,8 @@
       "committee": "From its committee",
       "ai": "Picked by AI",
       "ai_checked": "Picked by AI, checked by a person",
-      "chosen": "Chosen by a person at MAPLE"
+      "chosen": "Chosen by a person at MAPLE",
+      "rule": "By a fixed rule"
     },
     "added": "Added by a person",
     "added_lead_one": "This has no sub-issue of {{issue}}, and none of its committees has it. A person at MAPLE lists it here too, for what else it would do.",
@@ -827,7 +828,8 @@
       "chosen": "On this page because a person at MAPLE chose to list it here."
     },
     "sorted_lead": "AI picks a proposal's sub-issues by what it would change, whichever committee has it.",
-    "counted_twice": "A proposal with two of them is counted under each."
+    "counted_twice": "A proposal with two of them is counted under each.",
+    "showing_person": "About one named person."
   },
   "bigger": {
     "title": "Also in a bigger bill",
@@ -960,5 +962,16 @@
     },
     "no_match_house": "No match found in the House version.",
     "no_match_senate": "No match found in the Senate version."
+  },
+  "label": {
+    "home_rule": {
+      "name": "Home rule",
+      "means": "A city's or town's own request for a law that applies only there. MAPLE goes by the Legislature's note, on this bill or one it replaced, that it was approved locally."
+    },
+    "one_person": {
+      "name": "One person",
+      "means": "It is about one named person, or a few, such as a sick leave bank. So it has no sub-issue. No person has checked this.",
+      "lead": "Each of these is about one named person, or a few, such as a sick leave bank. They have no sub-issue. AI made this list, and no person has checked it."
+    }
   }
 }

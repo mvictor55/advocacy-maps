@@ -245,7 +245,7 @@ export const SUB_ISSUE_LIST: Readonly<
     { id: 1000051, name: "Legal notices and local newspapers" },
     { id: 1000052, name: "Town meetings and local boards" },
     { id: 1000053, name: "Local rules and fines" },
-    { id: 5152, name: "How one town is run", apart: true }
+    { id: 5152, name: "Town charters and local government" }
   ],
   "public-employees": [
     { id: 5376, name: "Pension amounts and cost-of-living raises" },

@@ -488,9 +488,22 @@ its followers' records. Most have the number of a hearing they were first drawn
 from. One that has none starts at 1,000,001 (`OWN_NUMBERS`). The Legislature
 counts its hearings upward and is at about 5,800, so it can't reach that.
 
-**Two that are not subjects.** "Bills about one employee or department" (5163) and
-"How one town is run" (5152) are marked `apart`. Each gathers bills of one form
-that have nothing else in common, so nobody can follow the group, only its bills.
+**One that is not a subject.** "Bills about one employee or department" (5163) is
+marked `apart`: its bills have nothing else in common, so nobody can follow the
+group, only its bills. It now has only those about one town's or county's police,
+fire or other department, and goes once each has a sub-issue by its subject.
+
+**Two labels.** They say what kind of bill a proposal is, and are no sub-issue
+(`Labels.tsx`). A proposal can have both. Its page and its bills' pages say what
+each means and who put it there.
+
+- **Home rule** is a city's or town's own request for a law that applies only there.
+  A fixed rule reads it from the Legislature's note, "Local Approval Received", on the
+  bill or on one it replaced (`functions/src/shared/homeRule.ts`). It gets sub-issues
+  like any other.
+- **One person** is a bill about one named person, or a few, such as a sick leave
+  bank. It is on its committee's issue page and has no sub-issue. AI drafted the list
+  (`sortedBills/194/one-person.txt`), and no person has checked it.
 
 #### Sorted bills
 

@@ -270,7 +270,7 @@ const COVERS: Readonly<Record<number, string>> = {
     "Rules for how all cities and towns govern themselves: joining a town meeting remotely, postponing meetings, training for board members, forms of city government, when terms start, and towns or counties working together.",
   1000053:
     "The everyday rules a city or town enforces and what breaking them costs: noise, snow on sidewalks, nuisance properties, local business licenses, face coverings, and the largest fines a town may set.",
-  5152: "Bills on how one city, town, county or local district is run: its charter, the size of its select board, whether an office is elected or appointed, and its boards and their members.",
+  5152: "How a city, town, county or local district is run: its charter, the size of its select board, whether an office is elected or appointed, and its boards and their members.",
   // public-employees
   5376: "How large a public pension is: yearly cost-of-living raises, how a pension is calculated, what counts as pay, employees' own contributions, extra allowances for veterans, early retirement offers, and what a surviving spouse or other beneficiary receives.",
   5404: "Which jobs in police, fire, emergency dispatch, campus and port police, sheriffs, prisons, youth detention, probation and the courts are placed in the state's retirement groups 2 and 4, whose members can retire at a younger age.",
@@ -286,7 +286,7 @@ const COVERS: Readonly<Record<number, string>> = {
   5371: "The state's civil service system: exams, hiring preferences, leaving the system, who hears appeals, how far away officers may live, and the oldest age to be hired as, or keep working as, a police officer or firefighter.",
   1000056:
     "Pay, sick leave, vacation, bilingual pay, police detail pay and job protections for people who work for the state, a city or a town.",
-  5163: "Bills about one named public employee or a few named people, such as a sick leave bank, an age waiver or a pension change, or about one city's, town's or county's police, fire or other department.",
+  5163: "Bills about one city's, town's or county's police, fire or other department.",
   // jobs
   1000058:
     "The least a worker must be paid and for how long: the minimum wage, including for home care, airport, farm and city workers, overtime, Sunday and hazard pay, tips, the four-day week, and child labor.",

@@ -7,6 +7,7 @@ import {
   asRecorded,
   followVersions,
   lastDone,
+  localApproval,
   setAsideBy,
   ThreadBill
 } from "../../functions/src/shared"
@@ -24,6 +25,9 @@ import {
 const FIELDS = [
   "id",
   "content.Title",
+  // How it came in, and what kind of document it is (homeRule.ts).
+  "content.Pinslip",
+  "content.LegislationTypeName",
   "history",
   "testimonyCount",
   "cosignCount",
@@ -89,6 +93,10 @@ export function toThreadBill(doc: RestDocument): ThreadBill {
     cosigns: Number(doc.fields?.cosignCount?.integerValue ?? 0),
     city: doc.fields?.city?.stringValue ?? null,
     committee: field(doc.fields?.currentCommittee, "id") ?? null,
+    approval: localApproval({
+      type: field(doc.fields?.content, "LegislationTypeName"),
+      pinslip: field(doc.fields?.content, "Pinslip")
+    }),
     proposal:
       doc.fields?.proposal?.arrayValue?.values?.flatMap(
         value => value.stringValue ?? []
