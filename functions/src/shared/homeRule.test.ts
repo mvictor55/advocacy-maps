@@ -90,6 +90,22 @@ describe("a proposal that is a home rule petition", () => {
     { id, title: `An Act on ${id}`, actions, proposal: [id], ...over }
   ]
 
+  it("goes by the new draft's own bill, not one it was put in for later", () => {
+    const versions = readVersions(
+      new Map([
+        bill("H9001", ["New draft substituted, see H9002"], {
+          approval: "notation"
+        }),
+        bill("H9002", ["New draft of H9001"]),
+        bill("S9003", [
+          "Amended by substitution of bill with the same title, see H9002"
+        ])
+      ])
+    )
+    expect(versions.movesInto("H9002")).toHaveLength(2)
+    expect(versions.isHomeRule("H9002")).toBe(true)
+  })
+
   it("has the senator's name in a new draft, and the Senate's own text left out", () => {
     const versions = readVersions(
       new Map([

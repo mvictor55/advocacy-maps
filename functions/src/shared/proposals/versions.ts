@@ -288,9 +288,13 @@ export function readVersions(
     petitions ??= homeRuleAmong(
       bills.values(),
       bill => bill.approval,
-      // Not the text of an amendment, printed under a number of its own.
-      id =>
-        intoOf(id).flatMap(({ from, how }) => (how === "replaced" ? from : []))
+      id => {
+        // Not the text of an amendment, printed under a number of its own. A
+        // new draft counts above a bill that a chamber put this one in for.
+        const into = intoOf(id).filter(({ how }) => how === "replaced")
+        const drafted = into.filter(move => move.drafted)
+        return (drafted.length > 0 ? drafted : into).map(({ from }) => from)
+      }
     ).petitions
     return numbersOf(id).some(own => petitions!.has(own))
   }
