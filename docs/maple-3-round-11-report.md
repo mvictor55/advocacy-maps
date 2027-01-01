@@ -4,6 +4,23 @@ All five steps are done and on the `maple-3` branch of the fork. Nothing was dep
 the live site, no database was written to, no switch was turned on, no OpenAI key was
 used, and no pull request was opened.
 
+## After your answers
+
+This part was added once you had answered. The rest of the report is as it was before that.
+
+- **The rule.** Bills on the same subject are one proposal, even if one adds or leaves out
+  something, such as an exemption, a duty or a group of people. "Differences across bills"
+  shows it. AI is "unsure" only where it can't tell whether the subject is the same.
+- **You split two more pairs**, recorded under your login: H.5652 and H.5653 (licenses for
+  beer and wine, and for all alcohol), and H.913 and H.914 (drink containers, and food
+  containers).
+- **You kept the six splits.** Their pages now say "AI decided this, and a person has checked
+  it."
+- **The other 189 unsure pairs stay together.** The unsure list is empty, so the
+  spreadsheet is gone. Nothing says that a person checked them.
+- **The count now:** of the 959 pairs read, 951 are the same, 8 are different and none is
+  unsure. 224 proposals show "Differences across bills".
+
 ## What the reading found
 
 1,403 proposals have more than one bill. That makes 1,779 pairs of bills to compare.
@@ -90,8 +107,7 @@ The job that does this stays off. I tested it with made-up followers only.
 10. **H.2454, H.4394 and H.5127: same.** The age to buy kratom is 18 in one and 21 in the
     others. I read an age as a length of time, so they stay together.
 
-All 191 unsure pairs are in
-[review/194-matching-bills-to-check.csv](review/194-matching-bills-to-check.csv), with
+All 191 unsure pairs were in a spreadsheet, `review/194-matching-bills-to-check.csv`, with
 what differs, links to the preview, and an empty last column for your answer.
 
 ## Choices I made that you may want to change

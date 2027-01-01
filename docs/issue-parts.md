@@ -255,14 +255,14 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Environment](issue-bills/environment.md)
 
-426 proposals with 11 sub-issues.
+427 proposals with 11 sub-issues.
 
 | Sub-issue                                  | What it covers                                                                                                                                                                                                                                                       | Proposals |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
 | Drinking water                             | Whether tap water is safe and there is enough of it: testing, private wells, lead and PFAS in water, drought, how much may be drawn from rivers and reservoirs, local water districts, water bills, and money for water pipes.                                       |        47 |
 | Sewers, septic systems and water pollution | Keeping waste out of rivers, bays and groundwater: sewer systems and their rates, sewage overflows, septic rules (Title 5), stormwater, and limits on lawn fertilizer.                                                                                               |        41 |
 | Recycling and trash                        | What happens to things people throw away: recycling programs, mattresses, batteries, electronics and solar panels, landfills and other trash sites, and trash collection.                                                                                            |        44 |
-| Bottle deposits, plastics and litter       | Deposits on bottles and cans, limits on single-use plastics, foam, bags and packaging, small liquor bottles, balloons and other litter.                                                                                                                              |        34 |
+| Bottle deposits, plastics and litter       | Deposits on bottles and cans, limits on single-use plastics, foam, bags and packaging, small liquor bottles, balloons and other litter.                                                                                                                              |        35 |
 | Toxic chemicals and pollution              | Harmful substances in the air, the ground and everyday surfaces, and the neighborhoods that bear most of the burden (environmental justice): cleaning up contaminated land, chemicals in industry, air quality, artificial turf, and noise and fumes from equipment. |        39 |
 | Pesticides and pollinators                 | Rules on chemicals that kill pests and weeds, including rat poison, glyphosate and insecticides that harm bees; a town's right to ban them; mosquito control; and habitat for bees and other pollinators.                                                            |        51 |
 | Climate change and flooding                | Preparing for a hotter, wetter climate and paying for it: flood protection, buying out homes that flood, stronger buildings, charging fossil fuel companies for damage, and storing carbon in land and forests.                                                      |        22 |
@@ -457,12 +457,12 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Consumer protection and licensing](issue-bills/consumers.md)
 
-297 proposals with 8 sub-issues. 1 more proposal fits none of them.
+298 proposals with 8 sub-issues. 1 more proposal fits none of them.
 
 | Sub-issue                              | What it covers                                                                                                                                                                                                                                           | Proposals |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
 | Alcohol sales rules                    | The state's rules for selling and serving alcohol: hours and holidays, happy hour, outdoor drinking, how many licenses a town or a chain may have, wholesalers, delivery, and checks and training for sellers.                                           |        57 |
-| Liquor licenses in one city or town    | Requests by a single city or town to give out more liquor licenses, change the kind it has, or license a named restaurant or store.                                                                                                                      |        94 |
+| Liquor licenses in one city or town    | Requests by a single city or town to give out more liquor licenses, change the kind it has, or license a named restaurant or store.                                                                                                                      |        95 |
 | Buying and repairing cars              | Car dealers, auctions, loans, warranties, recalls, subscription features, and the right-to-repair law for cars.                                                                                                                                          |        30 |
 | Prices, payment fees and event tickets | What shoppers pay and how: price signs and coupons, credit card surcharges, paying in cash, self-checkout, price gouging, and buying or reselling tickets to events.                                                                                     |        25 |
 | Sales calls and unfair sales practices | Protection from pressure and hidden terms: telemarketing and robocalls, free trials that turn into charges, canceling a gym, and contracts for home repairs or storage units.                                                                            |        14 |

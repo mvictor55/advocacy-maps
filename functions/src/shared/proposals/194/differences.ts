@@ -688,26 +688,6 @@ const differences: Difference[][] = [
   ],
   [
     {
-      what: "Containers customers can have reusable",
-      says: {
-        H913: "Drink containers",
-        H914: "Any containers, such as plates, bowls and dishes"
-      }
-    },
-    {
-      what: "$0.01 fee on disposable containers",
-      says: { H913: "Drink containers only", H914: "All disposable containers" }
-    },
-    {
-      what: "Paper liners at new restaurants",
-      says: {
-        H913: "Liners for trays and plates must be compostable",
-        H914: "Any paper liners for trays and plates"
-      }
-    }
-  ],
-  [
-    {
       what: "When bottle cap rules start",
       says: { H916: "January 1, 2024", S630: "January 1, 2026" }
     }
@@ -2871,15 +2851,6 @@ const differences: Difference[][] = [
         H5493: "7 members",
         H5496:
           "9 members, adding one each for county commissioners and county treasurers"
-      }
-    }
-  ],
-  [
-    {
-      what: "What the new licenses cover",
-      says: {
-        H5652: "Wine and malt beverages, such as beer",
-        H5653: "All alcoholic beverages"
       }
     }
   ],

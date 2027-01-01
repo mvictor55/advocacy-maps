@@ -23,7 +23,11 @@ describe("the proposals of the 2025-2026 session", () => {
     // Other logistics: how long, by when, or how much.
     [["H1505", "H1536"]],
     [["H4378", "H5447"]],
-    [["H341", "S238"]]
+    [["H341", "S238"]],
+    [["H2454", "H4394", "H5127"]],
+    // One adds or leaves something out.
+    [["H3422", "S2114", "S2944"]],
+    [["H705", "H748", "S359"]]
   ])("has %s as one", async ids => {
     for (const id of ids) expect(await together(id)).toEqual(ids)
   })
@@ -34,7 +38,10 @@ describe("the proposals of the 2025-2026 session", () => {
     [["H3922", "H4145"]],
     [["H4186", "H5447"]],
     [["H4454", "H5707"]],
-    // Other subjects, which AI told apart.
+    // Other subjects, which a person told apart.
+    [["H913", "H914"]],
+    [["H5652", "H5653", "H5727", "H5728"]],
+    // Other subjects, which AI told apart and a person checked.
     [["H4096", "H4097"]],
     [["H2826", "S1785"]],
     [["H4603", "H4752"]],

@@ -14,8 +14,9 @@ import type { Person } from "./people"
  *
  * Two bills can also be told apart by a person or by AI (saved.ts, decided.ts),
  * when their texts match and they are about different subjects. Another date,
- * amount, percentage or length of time is no reason to. Nothing but the text can
- * put two together.
+ * amount, percentage or length of time is no reason to, and neither is something
+ * that one adds or leaves out, such as an exemption. Nothing but the text can put
+ * two together.
  *
  * The closest pairs are joined first, so a bill with no town that matches bills
  * from two goes with the one it matches best.

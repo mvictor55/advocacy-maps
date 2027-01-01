@@ -454,7 +454,7 @@
       "by_person": "A person at MAPLE decided this.",
       "by_ai": "AI decided this, and no person has checked it yet.",
       "by_ai_checked": "AI decided this, and a person has checked it.",
-      "rule": "MAPLE puts bills together by a fixed rule: at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another. Bills for different towns, or about different people, are always kept apart. AI takes a bill out where it is about a different subject, and never puts one in. Bills that would do the same thing stay together, even where a date, an amount, a percentage or a length of time differs."
+      "rule": "MAPLE puts bills together by a fixed rule: at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another. Bills for different towns, or about different people, are always kept apart. AI takes a bill out where it is about a different subject, and never puts one in. Bills about the same subject stay together, even where one has another date or amount, or adds or leaves out something, such as an exemption."
     },
     "correction": {
       "title": "MAPLE corrected the record here",

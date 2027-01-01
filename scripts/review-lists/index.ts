@@ -17,8 +17,8 @@ import { matchRows, subIssueRows, UnsureMatch, UnsurePick } from "./lists"
 
 /**
  * Two spreadsheets for a person: the sub-issues AI was unsure of, and the bills
- * with nearly the same text where one adds or leaves out something and AI was
- * unsure that they are one proposal.
+ * with nearly the same text where AI can't tell whether they are about the same
+ * subject.
  * Each has an empty last column for the answer. The site neither shows them nor
  * links to them.
  *

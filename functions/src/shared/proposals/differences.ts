@@ -1,7 +1,7 @@
 /**
  * How the bills of one proposal differ, for the table on its page
- * ("Differences across bills"). Bills stay together where they would do the same
- * thing with other logistics, so a reader needs to see which bill says what.
+ * ("Differences across bills"). Bills on the same subject stay together, whatever
+ * else differs, so a reader needs to see which bill says what.
  *
  * AI writes them from the bills' texts, as llm/same_proposal_guide.md says, and
  * nobody has checked them. This session's are in 194/differences.ts. For a later

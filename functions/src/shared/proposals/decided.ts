@@ -7,8 +7,8 @@ import type { Apart } from "./saved"
  *
  * AI looks at every two bills the text puts in one proposal
  * (llm/same_proposal.py). It takes one out where they are about different
- * subjects, and leaves both in where it is unsure. `yarn review-lists` writes a spreadsheet of
- * those it was unsure of. An answer goes here: `same: false` keeps the two
+ * subjects. Where it can't tell whether they are, it is unsure and leaves both
+ * in. `yarn review-lists` writes a spreadsheet of those. An answer goes here: `same: false` keeps the two
  * apart, and `same: true` keeps them together, whatever AI said.
  */
 export type Decided = {

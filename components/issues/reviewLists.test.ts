@@ -51,7 +51,7 @@ describe("the spreadsheets for a person", () => {
             // Another bill of the proposal is the odd one out.
             { what: "Starts", says: { H7: "2026", H9: "2027", S5: "2027" } }
           ],
-          why: "S.5 exempts veterans, and H.9 doesn't.",
+          why: "The texts don't say what shelter H.9 is about.",
           proposal: ["H7", "H9", "S5"]
         }
       ],

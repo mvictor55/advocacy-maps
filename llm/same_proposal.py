@@ -3,10 +3,11 @@ how they differ.
 
 Bills whose texts are at least 95% the same are one proposal, by a fixed rule
 (functions/src/shared/proposals/group.ts). AI can take a bill out of a proposal
-where the two are about different subjects. Another date, amount, percentage or
-length of time is no reason to, even where it is the main number in the bill. AI
-can never put one in, and where it is unsure the bill stays until a person
-decides. It also lists what differs, for the table on the proposal's page.
+where the two are about different subjects. Bills on the same subject stay
+together, whatever one of them adds, leaves out or sets at another number. AI can
+never put a bill in. Where it can't tell whether two are on the same subject, it is
+unsure, and they stay together until a person decides. It also lists what differs,
+for the table on the proposal's page.
 
 `check_proposals` looks at every proposal of a session with two or more bills,
 once a day. It stores each answer about two bills in

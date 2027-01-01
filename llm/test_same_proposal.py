@@ -106,9 +106,17 @@ def test_leaves_out_a_difference_that_shows_none(says: dict[str, str]):
     assert read_proposal({"H9": SIX, "S10": THREE}, ask)["differences"] == []
 
 
-def test_the_guide_goes_by_subject_and_not_by_logistics():
-    assert "even when it is the main number in the bill" in GUIDE
-    assert "about different subjects" in GUIDE
+def test_the_guide_goes_by_subject_alone():
+    """Another number, or something one bill adds, is "same", and no doubt."""
+    rules = re.split(r'^- \*\*`"(\w+)"`\*\*', GUIDE, flags=re.M)
+    same, different, unsure = (
+        rules[rules.index(answer) + 1] for answer in ("same", "different", "unsure")
+    )
+    assert "about the same subject" in same
+    assert "even when it is the main number in the bill" in same
+    assert "such as an exemption, a duty or a group of people" in same
+    assert "about different subjects" in different
+    assert "whether they are about the same subject" in unsure
 
 
 class Doc:

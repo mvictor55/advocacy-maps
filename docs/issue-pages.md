@@ -338,12 +338,12 @@ A proposal is the bills that say the same thing. The code is in
    the title (`people.ts`). A fixed rule.
 3. **AI can take a bill out, and never adds one.** It takes one out where the
    bills are about different subjects, such as voting at 16 and voting by
-   noncitizens. Another date, amount, percentage or length of time never does,
-   even where it is the main number in the bill: the bills stay together, and the
-   page shows how they differ ("Differences across bills", below). Where they are
-   about one subject and one of them adds or leaves out something else, such as an
-   exemption, a duty or a group of people, AI is unsure, and the bill stays in
-   until a person decides. What the AI goes by is `llm/same_proposal_guide.md`.
+   noncitizens. Bills on the same subject are one proposal. Another date, amount or
+   length of time never splits them, and neither does something that one of them adds
+   or leaves out, such as an exemption, a duty or a group of people. The page shows
+   it ("Differences across bills", below). AI is unsure only where it can't tell
+   whether two bills are on the same subject. They then stay together until a person
+   decides. What the AI goes by is `llm/same_proposal_guide.md`.
 4. **Only the Legislature combines proposals.** A combined proposal is a new
    draft that replaced two proposals or more, or a bill a committee attached
    others to. The originals keep their own pages and testimony (`combinedIn` in
@@ -365,9 +365,13 @@ checked it. To tell two more apart, add a line and run `yarn group-bills`.
 **How this session's bills were read.** On January 1, 2027, AI read the texts of
 every two bills of one proposal that still differed after the clean-up. A second AI,
 which did not see the first answer, read those marked different and some of the
-others. Where the two disagreed, the answer is unsure. Those are in
-`194/unsure.txt`, and in the spreadsheet `yarn review-lists 194` makes. The
-differences a reader would care about are in `194/differences.ts`. Run
+others. A person then kept the six splits that came of it, and made two more. AI had
+been unsure of 191 pairs, under a rule that doubted bills where one added or left out
+something. Under the rule above, 189 of them are on the same subject and stay
+together. No person has read those one by one. A pair AI is unsure of goes in
+`194/unsure.txt`, which is empty now, and from there into the spreadsheet
+`yarn review-lists 194` makes. The differences a reader would care about are in
+`194/differences.ts`. Run
 `yarn group-bills` again and a test says where that file no longer fits
 (`differences.test.ts`).
 
@@ -744,8 +748,8 @@ With it on, two things run on the server, both in `llm/`:
 - **Checking matching bills** (`same_proposal.py`), each morning. For every two bills
   the text rule put in one proposal, it reads both texts and answers same, different
   or unsure, and says in plain words how they differ. "Different", for bills about
-  different subjects, takes the bill out the next morning. "Unsure" leaves it in. It
-  can never put one in. What the proposal's page shows under "Differences across
+  different subjects, takes the bill out the next morning. "Unsure", where it
+  can't tell whether the subject is the same, leaves it in. It can never put one in. What the proposal's page shows under "Differences across
   bills" is kept in `proposalDifferences`. It needs `PROPOSALS` on.
 
 The older subjects (`topics`) are still made as before, for the pages that use them.
