@@ -19,7 +19,11 @@ describe("the proposals of the 2025-2026 session", () => {
     [["H2810", "S1825"]],
     [["H1744", "S1196"]],
     [["H3758", "S2373"]],
-    [["H666", "S335"]]
+    [["H666", "S335"]],
+    // Other logistics: how long, by when, or how much.
+    [["H1505", "H1536"]],
+    [["H4378", "H5447"]],
+    [["H341", "S238"]]
   ])("has %s as one", async ids => {
     for (const id of ids) expect(await together(id)).toEqual(ids)
   })
@@ -30,10 +34,12 @@ describe("the proposals of the 2025-2026 session", () => {
     [["H3922", "H4145"]],
     [["H4186", "H5447"]],
     [["H4454", "H5707"]],
-    // What a person told apart.
-    [["H1505", "H1536"]],
-    [["H4378", "H5447"]],
-    // One idea from version to version.
+    // Other subjects, which AI told apart.
+    [["H4096", "H4097"]],
+    [["H2826", "S1785"]],
+    [["H4603", "H4752"]],
+    [["H762", "H783"]],
+    // One proposal from version to version.
     [["S2549", "S2561", "S2581", "S3315"]]
   ])("keeps %s apart", async ids => {
     const proposals = await Promise.all(ids.map(together))
@@ -49,6 +55,12 @@ describe("the proposals of the 2025-2026 session", () => {
     // Run yarn group-bills when this fails.
     for (const { bills } of apart)
       expect(await together(bills[0])).not.toContain(bills[1])
+  })
+
+  it("has each pair AI was unsure of in one proposal", async () => {
+    const lines = readFileSync(join(__dirname, "194/unsure.txt"), "utf8")
+    for (const { bills } of lines.split("\n").flatMap(l => readApart(l) ?? []))
+      expect(await together(bills[0])).toContain(bills[1])
   })
 
   it("lists each bill once", async () => {

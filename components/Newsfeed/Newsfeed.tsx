@@ -58,6 +58,9 @@ const movedOnNews = ({
     ? { group, path, moves, moveCount: moveCount ?? moves.length }
     : undefined
 
+const takenOutNews = ({ type, path, takenOut }: NotificationProps) =>
+  type === "takenOut" && path && takenOut ? { path, takenOut } : undefined
+
 const biggerBillNews = ({
   type,
   change,
@@ -104,11 +107,13 @@ export default function Newsfeed() {
   const groups = useFollowedGroups(flags().issuePages)
   /** The proposal or sub-issue that brought a bill here, by name. */
   const throughOf = (element: NotificationProps) => {
-    const name =
+    const through =
       element.isBillMatch && element.billId
         ? followedThrough(groups, Number(element.court), element.billId)
         : null
-    return name ? shortName(shortTitle(name)) : undefined
+    return through
+      ? { ...through, name: shortName(shortTitle(through.name)) }
+      : undefined
   }
 
   const [isShowingOrgs, setIsShowingOrgs] = useState<boolean>(true)
@@ -125,7 +130,9 @@ export default function Newsfeed() {
         return true
       if (
         isShowingBills &&
-        ["bill", "subIssue", "movedOn", "biggerBill"].includes(result.type)
+        ["bill", "subIssue", "movedOn", "takenOut", "biggerBill"].includes(
+          result.type
+        )
       )
         return true
       if (isShowingBallotQuestions && result.type == "ballotQuestion")
@@ -343,6 +350,7 @@ export default function Newsfeed() {
                           <NewsfeedCard
                             subIssue={subIssueNews(element)}
                             movedOn={movedOnNews(element)}
+                            takenOut={takenOutNews(element)}
                             biggerBill={biggerBillNews(element)}
                             billChange={element.billChange}
                             cosignedEdit={cosignedEditNews(element)}

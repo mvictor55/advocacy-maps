@@ -150,6 +150,25 @@ export function useFollowTopic(
   return { following, loaded, follow, unfollow, toggle }
 }
 
+/** "Following" with the check, as a mask in the text's colour, turning to
+ * "Unfollow" with an x on hover or focus (styles/globals.css, under
+ * `.follow-button`). */
+export function FollowingLabel({ label }: { label: string }) {
+  const { t } = useTranslation("profile")
+  return (
+    <>
+      <span className="follow-label-following">
+        {label}
+        <span className="follow-check-mask" aria-hidden="true" />
+      </span>
+      <span className="follow-label-unfollow">
+        {t("button.unfollow")}
+        <FontAwesomeIcon icon={faXmark} className="follow-x" aria-hidden="true" />
+      </span>
+    </>
+  )
+}
+
 export const BaseFollowButton = ({
   topicName,
   followAction,
@@ -208,25 +227,7 @@ export const BaseFollowButton = ({
             aria-pressed={isFollowing}
           >
             {!isFollowing && t("button.follow")}
-            {isFollowing && (
-              <>
-                {/* "Following" with the check, as a mask in the text's colour,
-                    turning to "Unfollow" with an x on hover or focus
-                    (styles/globals.css). */}
-                <span className="follow-label-following">
-                  {t("button.following")}
-                  <span className="follow-check-mask" aria-hidden="true" />
-                </span>
-                <span className="follow-label-unfollow">
-                  {t("button.unfollow")}
-                  <FontAwesomeIcon
-                    icon={faXmark}
-                    className="follow-x"
-                    aria-hidden="true"
-                  />
-                </span>
-              </>
-            )}
+            {isFollowing && <FollowingLabel label={t("button.following")} />}
           </Button>
         </div>
       )}

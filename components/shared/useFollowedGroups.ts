@@ -26,13 +26,15 @@ export function useFollowedGroups(enabled = true): GroupRecord[] {
   return groups
 }
 
-/** What a bill is followed through, by the name a reader knows it by. Null
- * for a bill followed on its own. */
+/** What a bill is followed through: a proposal or a sub-issue, and the name a
+ * reader knows it by. Null for a bill followed on its own. */
+export type Through = { type: GroupRecord["type"]; name: string }
+
 export function followedThrough(
   groups: GroupRecord[],
   court: number,
   billId: string
-) {
+): Through | null {
   const group = groupThrough(groups, court, billId)
-  return group && groupName(group)
+  return group && { type: group.type, name: groupName(group) }
 }

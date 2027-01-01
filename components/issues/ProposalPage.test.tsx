@@ -140,6 +140,7 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
   corrections: [],
   numbers: ["S867", "S3116", "S3141"],
   combined: { replaced: [], attached: [] },
+  differences: [],
   apart: [],
   record: {
     hearings: [],
@@ -510,6 +511,70 @@ describe("a combined proposal", () => {
     expect(
       region("proposal.nav.came").getByText(/proposal\.came\.one/)
     ).toBeInTheDocument()
+  })
+})
+
+describe("how its bills differ", () => {
+  const two = (over: Partial<ProposalPageProps> = {}) =>
+    page({
+      id: "H80",
+      bills: [bill("H80"), bill("S33")],
+      texts: [{ ...page().texts[0], from: "H80", to: "S33", same: true }],
+      differences: [
+        { what: "Ends", says: { H80: "In 2027", S33: "In 2026" } },
+        { what: "Fee", says: { H80: "$5", S33: "Not mentioned" } }
+      ],
+      ...over
+    })
+
+  it("has a row for each bill, a column for each difference, and its status", () => {
+    show(two())
+    const own = region("thread.nav.differences")
+    const rows = own
+      .getAllByRole("row")
+      .map(row => Array.from(row.children, cell => cell.textContent))
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toEqual([
+      "proposal.differences.bill",
+      "Ends",
+      "Fee",
+      "proposal.differences.status"
+    ])
+    // A cell has the name of its column for a phone, where it is over it.
+    expect(rows[1].slice(0, 3)).toEqual(["H.80", "EndsIn 2027", "Fee$5"])
+    expect(rows[2].slice(0, 3)).toEqual([
+      "S.33",
+      "EndsIn 2026",
+      "FeeNot mentioned"
+    ])
+    expect(own.getByText(/proposal\.differences\.who/)).toBeInTheDocument()
+  })
+
+  it("has the link to the texts, in place of the section on why", () => {
+    show(two())
+    const compare = { name: /proposal\.why\.compare/ }
+    expect(
+      region("thread.nav.differences").getByRole("link", compare)
+    ).toHaveAttribute(
+      "href",
+      "/issues/194/proposals/H80/compare?from=H80&to=S33"
+    )
+    expect(region("proposal.nav.why").queryByRole("link", compare)).toBeNull()
+  })
+
+  it("is in the menu, and is left out where nothing differs", () => {
+    const { unmount } = show(two())
+    const link = { name: "thread.nav.differences" }
+    expect(screen.getAllByRole("link", link)[0]).toHaveAttribute(
+      "href",
+      "#differences"
+    )
+    unmount()
+    show(two({ differences: [] }))
+    expect(screen.queryByRole("link", link)).toBeNull()
+    expect(
+      screen.queryByRole("region", { name: "thread.nav.differences" })
+    ).toBeNull()
   })
 })
 

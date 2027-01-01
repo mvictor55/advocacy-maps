@@ -1,8 +1,9 @@
-import { GroupRecord, Move, SubIssue } from "../shared"
+import { GroupRecord, Move, readVersions, SubIssue } from "../shared"
 import {
   groupMovedOn,
   planFollower,
   planMoves,
+  planTakenOut,
   recordFor,
   toldBy
 } from "./plan"
@@ -122,16 +123,38 @@ describe("planMoves", () => {
   })
   const titleOf = (id: string) => `An Act about ${id}`
 
+  /** Bills as MAPLE has them, each with its actions and the bills with its
+   * text. */
+  const among = (
+    records: Record<string, { actions?: string[]; proposal?: string[] }>
+  ) => {
+    const bills = new Map(
+      Object.entries(records).map(([id, { actions = [], proposal }]) => [
+        id,
+        { id, title: titleOf(id), actions, proposal }
+      ])
+    )
+    return [readVersions(bills), bills] as const
+  }
+  const both = ["H1", "S1"]
+
   it("has nothing to do where the proposal has not moved", () => {
-    expect(planMoves(proposal, [], new Set())).toBeNull()
-    expect(planMoves(proposal, [move("S1", "H1")], new Set())).toBeNull()
+    const still = among({
+      H1: { proposal: both, actions: ["Accompanied by S1"] },
+      S1: { proposal: both, actions: ["Accompanied H1"] }
+    })
+    expect(planMoves(proposal, ...still, new Set())).toBeNull()
   })
 
   it("follows where a proposal's bills went, and has which to tell of", () => {
-    const moves = [move("H1", "H40"), move("S1", "S50")]
     const plan = planMoves(
       proposal,
-      [...moves, move("S1", "H1")],
+      ...among({
+        H1: { proposal: both, actions: ["Accompanied a new draft, see H40"] },
+        S1: { proposal: both, actions: ["Accompanied a new draft, see S50"] },
+        H40: { actions: ["New draft of H1"] },
+        S50: { actions: ["New draft of S1"] }
+      }),
       new Set(["bill-194-H1", "bill-194-S1", "bill-194-S50"])
     )!
     // One they follow already is left as theirs.
@@ -140,7 +163,134 @@ describe("planMoves", () => {
       billIds: ["H1", "S1", "H40", "S50"],
       added: ["H1", "S1", "H40"]
     })
-    expect(plan.moves).toEqual(moves)
+    expect(plan.moves.map(({ from, to }) => [from, to])).toEqual([
+      ["H1", "H40"],
+      ["S1", "S50"]
+    ])
+  })
+
+  it("follows a bill that joined, and has nothing to tell of it", () => {
+    const all = ["H1", "S1", "S9"]
+    const plan = planMoves(
+      proposal,
+      ...among({
+        H1: { proposal: all },
+        S1: { proposal: all },
+        S9: { proposal: all }
+      }),
+      new Set()
+    )!
+    expect(plan.record.billIds).toEqual(all)
+    expect(plan.moves).toEqual([])
+  })
+
+  it("follows one that joined the proposal theirs went into", () => {
+    const later = ["H40", "S40"]
+    const plan = planMoves(
+      proposal,
+      ...among({
+        H1: { proposal: both, actions: ["Accompanied a new draft, see H40"] },
+        S1: { proposal: both },
+        H40: { proposal: later, actions: ["New draft of H1"] },
+        S40: { proposal: later }
+      }),
+      new Set()
+    )!
+    expect(plan.record.billIds).toEqual(["H1", "S1", "H40", "S40"])
+    expect(plan.moves.map(({ to }) => to)).toEqual(["H40"])
+  })
+
+  describe("planTakenOut", () => {
+    const told = {
+      bills: ["H1", "S1"],
+      by: "ai",
+      checked: false,
+      who: null,
+      on: "2027-01-01",
+      why: "H.1 is about roofs, and S.1 about walls."
+    } as const
+
+    it("parts the record in two, and tells of it once", () => {
+      const now = among({
+        H1: {},
+        S1: { actions: ["Accompanied a new draft, see S50"] },
+        S50: { actions: ["New draft of S1"] }
+      })
+      const record = {
+        ...proposal,
+        billIds: ["H1", "S1", "S50"],
+        // Followed by itself before.
+        added: ["H1", "S50"]
+      }
+      const plan = planTakenOut(record, ...now, [told])!
+      expect(plan.record).toMatchObject({ billIds: ["H1"], added: ["H1"] })
+      // What the bill went into goes with it.
+      expect(plan.others).toEqual([
+        {
+          type: "thread",
+          topicName: "thread-194-S1",
+          uid: "u1",
+          billIds: ["S1", "S50"],
+          added: ["S50"],
+          threadLookup: { court: 194, billId: "S1", title: "An Act about S1" }
+        }
+      ])
+      expect(plan.news).toEqual({
+        type: "takenOut",
+        header: "An Act to insure old roofs",
+        path: "/issues/194/proposals/H1",
+        bodyText: "",
+        court: "194",
+        takenOut: [
+          {
+            bills: ["S1"],
+            title: "An Act about S1",
+            path: "/issues/194/proposals/S1#follow",
+            by: "ai",
+            checked: false,
+            why: told.why
+          }
+        ]
+      })
+      expect(planTakenOut(plan.record, ...now, [told])).toBeNull()
+      expect(planTakenOut(plan.others[0], ...now, [told])).toBeNull()
+    })
+
+    it("gives the bills to a record they have of the other proposal", () => {
+      const theirs = {
+        ...proposal,
+        topicName: "thread-194-S2",
+        billIds: ["S2"],
+        added: ["S2"],
+        threadLookup: { court: 194, billId: "S2", title: "Walls" }
+      }
+      const other = ["S1", "S2"]
+      const plan = planTakenOut(
+        proposal,
+        ...among({
+          H1: {},
+          S1: { proposal: other },
+          S2: { proposal: other }
+        }),
+        // The one it is now with was told apart from it.
+        [{ ...told, bills: ["H1", "S2"] }],
+        [proposal, theirs]
+      )!
+      expect(plan.others).toEqual([
+        { ...theirs, billIds: ["S2", "S1"], added: ["S2", "S1"] }
+      ])
+    })
+
+    it("leaves a bill that theirs went into, and one nobody took out", () => {
+      const went = among({
+        H1: { actions: ["Accompanied S1"] },
+        S1: { actions: ["Accompanied by H1"] }
+      })
+      expect(planTakenOut(proposal, ...went, [told])).toBeNull()
+      expect(
+        planTakenOut(proposal, ...among({ H1: {}, S1: {} }), [])
+      ).toBeNull()
+    })
   })
 
   it("says a move of two bills into one once, in the record's words", () => {

@@ -14,18 +14,21 @@ see a page without it.
 
 There is one name for each level: **topic, issue, sub-issue, proposal, bill**.
 
-| What                                    | Who decides it                                                                                                            |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Which bills are one proposal            | A fixed rule: their texts are at least 95% the same. Titles don't count. Bills for different towns or people stay apart   |
-| Taking a bill out of a proposal         | AI may suggest it where the main point differs. If it is unsure, a person decides                                         |
-| Which proposals are combined            | The Legislature: a new draft that replaced two or more, or a bill others were attached to                                 |
-| A proposal's sub-issues, one or more    | AI, by what it would change. A replacement keeps those of what it replaced                                                |
-| A proposal's issues                     | Its committee's issue, and the issue of each sub-issue. The Legislature picks the committee; MAPLE matches it to an issue |
-| The labels "Home rule" and "One person" | "Home rule": a fixed rule reads the Legislature's note. "One person": AI                                                  |
-| Where each bill stands                  | The Legislature's record, read by a fixed rule                                                                            |
+| What                                    | Who decides it                                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which bills are one proposal            | A fixed rule: their texts are at least 95% the same. Titles don't count. Bills for different towns or people stay apart                                             |
+| Taking a bill out of a proposal         | AI, where the bills are about different subjects. Another date, amount or length of time is no reason to. If AI is unsure, the bill stays in until a person decides |
+| How a proposal's bills differ           | A fixed rule finds the words that differ, and AI says what they mean. The page says that no person has checked it                                                   |
+| Which proposals are combined            | The Legislature: a new draft that replaced two or more, or a bill others were attached to                                                                           |
+| A proposal's sub-issues, one or more    | AI, by what it would change. A replacement keeps those of what it replaced                                                                                          |
+| A proposal's issues                     | Its committee's issue, and the issue of each sub-issue. The Legislature picks the committee; MAPLE matches it to an issue                                           |
+| The labels "Home rule" and "One person" | "Home rule": a fixed rule reads the Legislature's note. "One person": AI                                                                                            |
+| Where each bill stands                  | The Legislature's record, read by a fixed rule                                                                                                                      |
 
 People can follow a sub-issue, a proposal or a bill, and move along with it when it is
-replaced or attached to another. The details are in [issue-pages.md](issue-pages.md).
+replaced or attached to another. Following a proposal covers every bill in it. With
+`ISSUE_UPDATES` on, that includes one that joins later. A bill's page has both choices:
+"Follow this proposal" and "Just this bill". The details are in [issue-pages.md](issue-pages.md).
 
 ## The switches
 
@@ -41,6 +44,7 @@ server switches (in capitals) in `functions/.env.<project>`. `AI_SORTING` is in
 | `issuePages`                          | Issues and proposals                                                                               | Yes              | The hearings missing from the live database (98 when last counted); a look at the names and sorting |
 | `issuesEverywhere`                    | Issues in place of the old topics                                                                  | No               | `issuePages`                                                                                        |
 | `issueNeeds`                          | What communities say they need                                                                     | No               | `issuePages`; its counts checked                                                                    |
+| `proposalUpdates`                     | On a bill's page, "Follow this proposal" says that it covers any bill that joins later             | No               | `issuePages`; `ISSUE_UPDATES` on and the functions deployed, since that job does it                 |
 | `plainHearingMenuLabel`               | A plainer button on phones                                                                         | No               | `issuePages`                                                                                        |
 | `issueFilter`                         | Bill search by issue                                                                               | No               | `BILL_ISSUES` on, the search index rebuilt, one daily run                                           |
 | `biggerBills`                         | Proposals inside bigger bills                                                                      | No, it is paused | See `bigger-bills.md`                                                                               |

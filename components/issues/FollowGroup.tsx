@@ -42,49 +42,37 @@ const Note = styled.p`
   color: var(--maple-text-muted);
 `
 
-/**
- * Follows many bills as one: a proposal or a sub-issue, by each of
- * its bill numbers, since MAPLE sends updates by bill number
- * (shared/FollowingQueries.tsx). A follower who opens the page after it has
- * gained a number is brought up to date, and told which were added. A visitor
- * who isn't signed in is sent to sign in, as the site's other follow buttons
- * do. What ended with its session has no more updates to send, so only a
- * follower sees the button then, to unfollow.
- */
-export function FollowGroup({
-  words,
-  name,
-  topicName,
-  billIds,
-  count = billIds.length,
-  ended = false,
-  follow,
-  unfollow,
-  catchUp
-}: {
-  /** Where its wording is in issues.json: "thread.follow". */
-  words: string
+type Group = {
   /** What it is called, for the log-in page to name. */
   name?: string
   topicName: string
   billIds: string[]
-  /** How many bills the note says, where that is not every number. */
-  count?: number
-  ended?: boolean
   follow: (uid: string | undefined) => Promise<void>
   unfollow: (uid: string | undefined) => Promise<void>
+  /** Brings its follower up to date, and returns the bills to tell them of. */
   catchUp: (uid: string) => Promise<string[]>
-}) {
-  const { t } = useTranslation("issues")
+}
+
+/** Whether the reader follows many bills as one, and how to. A follower who
+ * opens the page after it has gained a bill is brought up to date: `gained` has
+ * those to tell them of. */
+export function useFollowGroup({
+  name,
+  topicName,
+  billIds,
+  follow,
+  unfollow,
+  catchUp
+}: Group) {
   const uid = useAuth().user?.uid
-  const { following, loaded, toggle } = useFollowTopic(
+  const followed = useFollowTopic(
     topicName,
     () => follow(uid),
     () => unfollow(uid),
     true,
     name
   )
-
+  const { following } = followed
   const [gained, setGained] = useState<string[]>([])
   const numbers = billIds.join(",")
   useEffect(() => {
@@ -100,6 +88,33 @@ export function FollowGroup({
     // It is the same thing to follow while its numbers are the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, following, numbers])
+  return { ...followed, gained }
+}
+
+/**
+ * Follows many bills as one: a proposal or a sub-issue, by each of
+ * its bill numbers, since MAPLE sends updates by bill number
+ * (shared/FollowingQueries.tsx). A follower who opens the page after it has
+ * gained a number is brought up to date, and told of it. A visitor
+ * who isn't signed in is sent to sign in, as the site's other follow buttons
+ * do. What ended with its session has no more updates to send, so only a
+ * follower sees the button then, to unfollow.
+ */
+export function FollowGroup({
+  words,
+  count,
+  ended = false,
+  ...group
+}: Group & {
+  /** Where its wording is in issues.json: "thread.follow". */
+  words: string
+  /** How many bills the note says, where that is not every number. */
+  count?: number
+  ended?: boolean
+}) {
+  const { t } = useTranslation("issues")
+  const { following, loaded, toggle, gained } = useFollowGroup(group)
+  const bills = count ?? group.billIds.length
 
   if (ended && !following) return null
   return (
@@ -114,7 +129,9 @@ export function FollowGroup({
       </Button>
       {!ended && (
         <Note>
-          {count > 0 ? t(`${words}.note`, { count }) : t(`${words}.none`)}
+          {bills > 0
+            ? t(`${words}.note`, { count: bills })
+            : t(`${words}.none`)}
         </Note>
       )}
       {gained.length > 0 && (

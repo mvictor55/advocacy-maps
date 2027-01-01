@@ -346,6 +346,18 @@
       "source": "Source: the Legislature's roll call records, as collected by MAPLE."
     }
   },
+  "follow": {
+    "choices": "What to follow",
+    "proposal": "Follow this proposal",
+    "followingProposal": "Following this proposal",
+    "bill": "Just this bill",
+    "followingBill": "Following just this bill",
+    "covers": "The proposal covers {{bills}}.",
+    "coversLater": "The proposal covers {{bills}}, and any bill that joins later.",
+    "others_one": "{{count}} more",
+    "others_other": "{{count}} more",
+    "throughSubIssue": "You follow this bill through the sub-issue “{{name}}”."
+  },
   "head": {
     "title": "{{bill}}: {{title}} | {{maple}}",
     "description": "{{bill}}, {{session}} session: {{status}}. {{title}}"

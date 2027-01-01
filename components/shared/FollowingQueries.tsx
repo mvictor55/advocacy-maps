@@ -18,12 +18,13 @@ import {
   GroupRecord,
   SubIssueLookup,
   subIssueTopicName,
-  ThreadLookup
+  ThreadLookup,
+  threadTopicName
 } from "../../functions/src/shared"
 import { BallotQuestion, Bill } from "../db"
 import { firestore } from "../firebase"
 
-export { billTopicName }
+export { billTopicName, threadTopicName }
 export type { GroupRecord }
 
 function getTopicRef(uid: string | undefined, topicName: string) {
@@ -269,9 +270,6 @@ const catchUpGroup = async (uid: string, group: Group): Promise<string[]> => {
  * went into too. */
 export type ThreadRef = ThreadLookup & { own: string[]; billIds: string[] }
 
-export const threadTopicName = (thread: Pick<ThreadRef, "court" | "billId">) =>
-  `thread-${thread.court}-${thread.billId}`
-
 const threadGroup = (
   { own, billIds, ...lookup }: ThreadRef,
   topicName: string
@@ -330,7 +328,7 @@ export const followThread = async (
 }
 
 /** Whether someone follows a proposal already: itself, or through a sub-issue
- * that holds `now`, the bill that has its idea, and gains the ones it goes on
+ * that holds `now`, the bill that carries it, and gains the ones it goes on
  * to. Following a bill of it on its own is not that. */
 export const followsThread = async (
   uid: string | undefined,

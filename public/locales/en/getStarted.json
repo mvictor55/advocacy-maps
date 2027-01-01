@@ -133,7 +133,7 @@
     "latest": "Latest action: {{action}}",
     "latestOn": "Latest action, {{date}}: {{action}}",
     "meaning": {
-      "study": "In plain words: the committee sent this bill to a study. That usually means no more action on it this session, though its ideas can come back in the next one.",
+      "study": "In plain words: the committee sent this bill to a study. That usually means no more action on it this session, though what it proposed can be filed again in the next one.",
       "newDraft": "In plain words: the committee rewrote this bill as {{bill}}, and that is the version that moves on now.",
       "joined": "In plain words: the committee is handling this bill together with {{bill}}, a similar bill, and acting on that one.",
       "settled": "In plain words: a conference committee settled the House and Senate versions of this bill in {{bill}}, and that is the version that moves on now.",

@@ -10,19 +10,24 @@ import {
   tells,
   Write
 } from "./followers"
-import { groupMovedOn, movesOn, planMoves, toldBy } from "./plan"
-import { readWithLater } from "./readBills"
+import { groupMovedOn, planMoves, planTakenOut, toldBy } from "./plan"
+import { readApart, readWithLater } from "./readBills"
 
 /**
  * Keeps the followers of proposals (threads) up to date while they are away,
  * once a day, before the followers of sub-issues and of single bills
  * (updateSubIssueFollowers.ts, updateBillFollowers.ts).
  *
- * A bill of a proposal can be replaced by a new draft, or attached to another
- * bill. Its followers move along with it: the bill it went into is followed for
- * them, and one notice names the bill that moved, says what happened and has a
- * link to unfollow. Where a House and a Senate bill of one proposal went into
- * different bills, they follow both.
+ * - **A bill that joins a proposal**, because its text is nearly the same, is
+ *   followed for them. Nothing is sent: its first news says that it is part of
+ *   the proposal they follow.
+ * - **A bill that AI or a person takes out** is another proposal from then on.
+ *   They go on following both, and one notice says so, with a link to unfollow.
+ * - **A bill that is replaced** by a new draft, or attached to another bill,
+ *   takes its followers along: the bill it went into is followed for them, and
+ *   one notice names the bill that moved, says what happened and has a link to
+ *   unfollow. Where a House and a Senate bill of one proposal went into
+ *   different bills, they follow both.
  *
  * The record of each bill is read forward to the bills it leads on to, by the
  * moves the issue pages read (shared/proposals/moves.ts). The bills a new draft
@@ -47,13 +52,16 @@ export async function updateProposalFollowers(court = currentGeneralCourt) {
     ...new Set(found.flatMap(record => record.billIds))
   ])
   const versions = readVersions(bills)
+  const toldApart = await readApart(court, bills)
   const titleOf = (id: string) => bills.get(id)?.title ?? ""
-  const movesOf = (record: GroupRecord) =>
-    movesOn(versions, bills, record.billIds)
 
   const behind = new Set(
     found
-      .filter(record => planMoves(record, movesOf(record), new Set()))
+      .filter(
+        record =>
+          planTakenOut(record, versions, bills, toldApart) ||
+          planMoves(record, versions, bills, new Set())
+      )
       .map(record => record.uid)
   )
   for (const uid of behind) {
@@ -69,18 +77,47 @@ export async function updateProposalFollowers(court = currentGeneralCourt) {
     const { follows, groups } = await followedBy(uid, court)
     const writes: Write[] = []
     const upToDate: GroupRecord[] = []
-    for (const record of groups.filter(({ type }) => type === "thread")) {
-      const plan = planMoves(record, movesOf(record), follows)
+    const threads = groups.filter(({ type }) => type === "thread")
+    const before = new Set(threads.map(({ topicName }) => topicName))
+
+    // First each proposal by itself: a record they have takes the bills that
+    // were taken out of another, and a new one is made where there is none.
+    const records = new Map(threads.map(each => [each.topicName, each]))
+    const changed = new Set<string>()
+    for (const { topicName } of threads) {
+      const plan = planTakenOut(
+        records.get(topicName)!,
+        versions,
+        bills,
+        toldApart,
+        [...records.values()]
+      )
+      if (!plan) continue
+      for (const record of [plan.record, ...plan.others]) {
+        records.set(record.topicName, record)
+        changed.add(record.topicName)
+      }
+      writes.push(tells(uid, plan.news))
+    }
+
+    for (const record of records.values()) {
+      const plan = planMoves(record, versions, bills, follows)
+      const now = plan?.record ?? record
+      if (plan || changed.has(record.topicName)) {
+        const { topicName, billIds, added } = now
+        const ref = subscriptionsOf(uid).doc(topicName)
+        writes.push(batch =>
+          before.has(topicName)
+            ? // An update, so that one they unfollowed a moment ago stays gone.
+              batch.update(ref, { billIds, added })
+            : batch.set(ref, now)
+        )
+      }
       if (!plan) continue
       for (const { topicName, billId } of plan.follow) {
         follows.add(topicName)
         writes.push(followsBill(uid, court, topicName, billId))
       }
-      const { topicName, billIds, added } = plan.record
-      // An update, so that one they unfollowed a moment ago stays gone.
-      writes.push(batch =>
-        batch.update(subscriptionsOf(uid).doc(topicName), { billIds, added })
-      )
       const told = toldBy(upToDate)
       const news = groupMovedOn(
         record,
@@ -88,7 +125,7 @@ export async function updateProposalFollowers(court = currentGeneralCourt) {
         titleOf
       )
       if (news) writes.push(tells(uid, news))
-      upToDate.push(plan.record)
+      upToDate.push(now)
     }
     await commit(writes)
   }

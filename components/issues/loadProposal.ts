@@ -5,6 +5,9 @@ import {
   chosenIn,
   committeeInText,
   correctionOf,
+  Difference,
+  differencesAmong,
+  hasSavedProposals,
   issueOfCommittee,
   MANY_SUBJECTS,
   ONE_PERSON,
@@ -13,6 +16,7 @@ import {
   Petition,
   RECORD_CORRECTIONS,
   RecordCorrection,
+  savedDifferences,
   savedProposals,
   sponsorOf,
   subIssueOf,
@@ -94,7 +98,7 @@ export type WentTo = {
   /** How many other bills were rewritten as the same new draft, or attached to
    * the same bill, with it. */
   others: number
-  /** The bill that has the idea now and where it stands: the same one, or a
+  /** The bill that carries it now and where it stands: the same one, or a
    * later one it went into in turn. */
   now: { proposal: ProposalRef; fate: BillFate } | null
 }
@@ -141,7 +145,7 @@ export type ProposalPageProps = {
   title: string
   /** Its bills, the furthest along first. */
   bills: ProposalBill[]
-  /** The bill that has the idea now: the furthest along of its own or, where
+  /** The bill that carries it now: the furthest along of its own or, where
    * those went into others, of the newest of those. */
   now: { proposal: ProposalRef; fate: BillFate }
   petition: Petition | null
@@ -153,6 +157,9 @@ export type ProposalPageProps = {
   numbers: string[]
   /** What the Legislature combined in it, as bill numbers. */
   combined: { replaced: string[]; attached: string[] }
+  /** How its bills differ, as its page's table says it: none where they differ
+   * in drafting alone, or not at all. */
+  differences: Difference[]
   /** Bills with nearly the same text that were told apart from it. */
   apart: (Pick<Apart, "by" | "checked" | "who" | "why"> & { bill: string })[]
   record: ProposalRecordRead
@@ -241,6 +248,21 @@ const historyOf = (bill: ThreadBill | undefined): DatedAction[] =>
 
 const textOf = (bill: Bill | undefined) =>
   bill?.content?.DocumentText?.trim() ?? ""
+
+/** How a proposal's bills differ: this session's are saved with the code, and a
+ * later one's by the daily check (llm/same_proposal.py). None where they can't
+ * be read. */
+const readDifferences = async (
+  court: number,
+  own: string[]
+): Promise<Difference[]> =>
+  own.length < 2
+    ? []
+    : hasSavedProposals(court)
+    ? savedDifferences(court, own)
+    : loadDoc(`generalCourts/${court}/proposalDifferences/${own[0]}`)
+        .then(doc => differencesAmong(doc?.differences ?? [], own))
+        .catch(() => [])
 
 /** The corrections to the record that bear on some bills. */
 const correctionsOn = (
@@ -424,43 +446,52 @@ export async function loadProposal(
       .map(id => bills.get(id)?.committee)
       .find(code => issueOfCommittee(code)) ?? null
   const coded = codesIn(recommended)
-  const [filed, conference, names, hearings, biggerBills, saved, neighbors] =
-    await Promise.all([
-      listTestimony(
-        court,
-        own.filter(id => (bills.get(id)?.testimony ?? 0) > 0)
-      ).catch(() => null),
-      conferenceOn(court, everything),
-      namesFor(court, {
-        ...coded,
-        committees: Array.from(
-          new Set([
-            ...coded.committees,
-            ...(sent && committeeCode ? [committeeCode] : [])
-          ])
-        )
-      }),
-      Promise.all(heardAt.map(eventsOf)),
-      loadInBigger(
-        court,
-        parts.map(({ issue }) => issue),
-        line
-      ),
-      savedProposals(court),
-      Promise.all(
-        parts
-          .filter(({ id }) => id && id !== MANY_SUBJECTS)
-          .map(async part => ({
-            part,
-            proposals: await readNeighbors(
-              court,
-              part,
-              everything,
-              NEIGHBORS
-            ).catch(() => [])
-          }))
+  const [
+    filed,
+    conference,
+    names,
+    hearings,
+    biggerBills,
+    saved,
+    differences,
+    neighbors
+  ] = await Promise.all([
+    listTestimony(
+      court,
+      own.filter(id => (bills.get(id)?.testimony ?? 0) > 0)
+    ).catch(() => null),
+    conferenceOn(court, everything),
+    namesFor(court, {
+      ...coded,
+      committees: Array.from(
+        new Set([
+          ...coded.committees,
+          ...(sent && committeeCode ? [committeeCode] : [])
+        ])
       )
-    ])
+    }),
+    Promise.all(heardAt.map(eventsOf)),
+    loadInBigger(
+      court,
+      parts.map(({ issue }) => issue),
+      line
+    ),
+    savedProposals(court),
+    readDifferences(court, own),
+    Promise.all(
+      parts
+        .filter(({ id }) => id && id !== MANY_SUBJECTS)
+        .map(async part => ({
+          part,
+          proposals: await readNeighbors(
+            court,
+            part,
+            everything,
+            NEIGHBORS
+          ).catch(() => [])
+        }))
+    )
+  ])
 
   // This session's are saved with the code, and a later one's on its bills.
   const toldApart = [
@@ -555,8 +586,9 @@ export async function loadProposal(
       now: bills.has(move.to) ? standsAt(versions.nowAt(move.to)) : null
     })),
     corrections: correctionsOn(own, bills),
-    numbers: [...own, ...after],
+    numbers: versions.followedWith(lead),
     combined: versions.combinedIn(lead),
+    differences,
     apart: toldApart.flatMap(({ bills: pair, by, checked, who, why }) => {
       const other = pair.find(id => !own.includes(id))
       return other && pair.some(id => own.includes(id))

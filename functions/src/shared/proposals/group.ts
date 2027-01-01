@@ -12,9 +12,10 @@ import type { Person } from "./people"
  *    town is the one the Legislature lists on the bill. The person is read from
  *    its title (people.ts).
  *
- * Two bills can also be told apart by hand or by AI (apart.ts), when their
- * texts match and their main point differs. Nothing but the text can put two
- * together.
+ * Two bills can also be told apart by a person or by AI (saved.ts, decided.ts),
+ * when their texts match and they are about different subjects. Another date,
+ * amount, percentage or length of time is no reason to. Nothing but the text can
+ * put two together.
  *
  * The closest pairs are joined first, so a bill with no town that matches bills
  * from two goes with the one it matches best.

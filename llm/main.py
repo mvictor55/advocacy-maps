@@ -2,7 +2,7 @@
 The module contains all of the Python based Firebase functions
 
 * add_summary_on_document_created - when new bills are written to the database, this function will trigger via on_document_created
-* check_same_proposals - once a day, asks AI whether bills with nearly the same text have the same main point (off unless AI_SORTING is on)
+* check_same_proposals - once a day, asks AI which bills with nearly the same text are about different subjects, and how the rest differ (off unless AI_SORTING is on)
 """
 
 from datetime import datetime

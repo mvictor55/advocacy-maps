@@ -15,6 +15,7 @@ import moves from "./moves/moves.handlebars"
 import movedOn from "./moves/movedOn.handlebars"
 import newsFeedLink from "./newsFeedLink.handlebars"
 import noUpdates from "./noUpdates.handlebars"
+import takenOut from "./moves/takenOut.handlebars"
 import subIssues from "./moves/subIssues.handlebars"
 import user from "./users/user.handlebars"
 import users from "./users/users.handlebars"
@@ -38,6 +39,7 @@ export const partials = {
   newsFeedLink,
   noUpdates,
   subIssues,
+  takenOut,
   user,
   users
 }

@@ -28,6 +28,7 @@ import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
 import { compareHref, partHref, proposalHref } from "./address"
 import { InBiggerBill } from "./BiggerBills"
+import { CompareLinks, Differences } from "./Differences"
 import { allAlike, fateOf, fatesOf } from "./fates"
 import { foldMark } from "./foldMark"
 import { FollowThread } from "./FollowThread"
@@ -871,32 +872,23 @@ function WhyOne({
   title,
   court,
   bills,
+  id,
   apart,
   texts
-}: Pick<ProposalPageProps, "court" | "bills" | "apart" | "texts"> & {
+}: Pick<ProposalPageProps, "court" | "id" | "bills" | "apart" | "texts"> & {
   title: string
 }) {
   const { t } = useTranslation("issues")
-  const same = texts.filter(pair => pair.same)
   return (
     <Section id="why" aria-labelledby="why-title">
       <SectionTitle id="why-title">{title}</SectionTitle>
       {bills.length > 1 && (
         <Line>{t("proposal.why.same", { count: bills.length })}</Line>
       )}
-      {same.length > 0 && (
-        <VoteList aria-label={t("proposal.why.compare_label")}>
-          {same.map(({ from, to }) => (
-            <li key={to}>
-              <DottedInternal href={compareHref(court, bills[0].id, from, to)}>
-                {t("proposal.why.compare", {
-                  from: formatBillId(from),
-                  to: formatBillId(to)
-                })}
-              </DottedInternal>
-            </li>
-          ))}
-        </VoteList>
+      {texts.some(pair => pair.same) && (
+        <Line>
+          <CompareLinks court={court} id={id} texts={texts} />
+        </Line>
       )}
       {apart.map(({ bill, by, checked, why }) => (
         <div key={bill}>
@@ -947,6 +939,7 @@ export function ProposalPage({
   corrections,
   numbers,
   combined,
+  differences,
   apart,
   record,
   labels,
@@ -1045,6 +1038,9 @@ export function ProposalPage({
       : null
   const sections: [string, number | null][] = [
     ...(summary ? [["summary", null] as [string, null]] : []),
+    ...(differences.length > 0
+      ? [["differences", null] as [string, null]]
+      : []),
     ...(came.length > 0 ? [["came", came.length] as [string, number]] : []),
     ["path", null],
     ...(biggerBills.length > 0 ? [["bigger", null] as [string, null]] : []),
@@ -1151,7 +1147,7 @@ export function ProposalPage({
               billIds: numbers
             }}
           />
-          {/* It holds ideas from many, so a reader who came for one of them may
+          {/* It was written from many bills, so a reader who came for one may
               want the rest of its subject more than this bill. */}
           {combines > 0 && parts.length > 0 && !over && (
             <FollowSubjects>
@@ -1229,6 +1225,16 @@ export function ProposalPage({
                 </DottedInternal>
               </Small>
             </Section>
+          )}
+          {differences.length > 0 && (
+            <Differences
+              court={court}
+              id={id}
+              bills={bills}
+              differences={differences}
+              texts={texts}
+              over={over}
+            />
           )}
           {came.length > 0 && (
             <CameFromSection
@@ -1452,9 +1458,11 @@ export function ProposalPage({
             <WhyOne
               title={nameOfWhy}
               court={court}
+              id={id}
               bills={bills}
               apart={apart}
-              texts={texts}
+              // The table of what differs has the links where there is one.
+              texts={differences.length > 0 ? [] : texts}
             />
           )}
           {neighbors.map(({ part, proposals }) => (

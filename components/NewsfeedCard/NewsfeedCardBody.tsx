@@ -9,7 +9,7 @@ import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
 import { isCurrentCourt } from "functions/src/shared"
-import type { MovedOn } from "functions/src/notifications/types"
+import type { MovedOn, TakenOut } from "functions/src/notifications/types"
 import {
   BillChangeNews,
   CosignedEditNews,
@@ -165,6 +165,60 @@ export const NewsfeedMovedOnCardBody = ({
         {/* A plain link: a proposal's page may have moved since, and only the
             browser keeps the place on the page when it is sent on. */}
         <a href={path}>{t("newsfeed.moved_on.unfollow")}</a>
+      </CardBootstrap.Text>
+      <span className="text-body-secondary small">{timestamp}</span>
+    </CardBootstrap.Body>
+  )
+}
+
+/** News of bills taken out of a proposal the reader follows, which they go on
+ * following beside it. Its name is the card's title. The email says the same
+ * (functions/src/notifications/moves.ts). */
+export const NewsfeedTakenOutCardBody = ({
+  takenOut,
+  timestamp
+}: {
+  takenOut: TakenOut[]
+  timestamp?: string
+}) => {
+  const { t, i18n } = useTranslation("common")
+  const list = new Intl.ListFormat(i18n?.language || "en")
+  const count = takenOut.length
+  // Plain links: a proposal's page may have moved since, and only the browser
+  // keeps the place on the page when it is sent on.
+  return (
+    <CardBootstrap.Body className="p-2">
+      {takenOut.map(({ bills, title, path, by, checked, why }) => {
+        const [before, after] = t("newsfeed.taken_out.says", {
+          bills: list.format(bills.map(formatBillId)),
+          to: "|",
+          count: bills.length
+        }).split("|")
+        return (
+          <CardBootstrap.Text key={path} className="mb-2">
+            {before}
+            <a href={path}>{shortTitle(title)}</a>
+            {after}{" "}
+            {t(
+              `newsfeed.taken_out.by_${
+                by === "ai" && checked ? "ai_checked" : by
+              }`
+            )}{" "}
+            {t("newsfeed.taken_out.why", { why })}
+          </CardBootstrap.Text>
+        )
+      })}
+      <CardBootstrap.Text className="mb-2">
+        {t("newsfeed.taken_out.now", { count })}{" "}
+        {takenOut.map(({ path, title }) => (
+          <a key={path} href={path} className="me-2">
+            {count > 1
+              ? t("newsfeed.taken_out.unfollow_one_of", {
+                  name: shortTitle(title)
+                })
+              : t("newsfeed.taken_out.unfollow")}
+          </a>
+        ))}
       </CardBootstrap.Text>
       <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>

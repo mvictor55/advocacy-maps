@@ -1,4 +1,5 @@
 import {
+  Apart,
   billTopicName,
   byNumber,
   courtOfGroup,
@@ -7,16 +8,20 @@ import {
   groupName,
   groupPath,
   Move,
+  proposalPath,
   readVersions,
   SubIssue,
   SubIssueLookup,
-  subIssueTopicName
+  subIssueTopicName,
+  threadTopicName
 } from "../shared"
 import { plainAction } from "../notifications/billChanges"
 import {
   MovedOn,
   MovedOnNotificationFields,
-  SubIssueNotificationFields
+  SubIssueNotificationFields,
+  TakenOut,
+  TakenOutNotificationFields
 } from "../notifications/types"
 
 /**
@@ -232,26 +237,33 @@ export type MovesPlan = {
 }
 
 /**
- * Brings one follower's record of a proposal up to date with the bills its own
- * went into, as the site does for a follower who opens its page
- * (components/shared/FollowingQueries.tsx).
+ * Brings one follower's record of a proposal up to date, as the site does for a
+ * follower who opens its page (components/shared/FollowingQueries.tsx).
  *
- * - `moves` are those that lead on from its bills (movesOn). The bills they lead
- *   to that the record did not have are followed. One they follow already is
- *   left as theirs. A House and a Senate bill can go into different bills, and
- *   both are followed.
+ * - A bill that has joined the proposal since is followed, and nothing is told
+ *   of it: its first news says that it is part of the proposal. So is one that
+ *   has joined a proposal theirs went into.
+ * - The bills theirs went into are followed, and the moves that led to them are
+ *   there to tell of. A House and a Senate bill can go into different bills,
+ *   and both are followed.
+ * - One they follow already is left as theirs.
  * - Nothing gained is null.
  */
 export function planMoves(
   record: GroupRecord,
-  moves: Move[],
+  versions: Versions,
+  bills: ReadonlyMap<string, unknown>,
   follows: ReadonlySet<string>
 ): MovesPlan | null {
   const court = courtOfGroup(record)
   const known = new Set(record.billIds)
-  const gained = [
-    ...new Set(moves.flatMap(({ to }) => (known.has(to) ? [] : [to])))
-  ]
+  const now = versions.followedWith(record.threadLookup?.billId ?? "")
+  const moves = movesOn(versions, bills, [
+    ...new Set([...record.billIds, ...now])
+  ])
+  const gained = [...new Set([...now, ...moves.map(({ to }) => to)])].filter(
+    id => !known.has(id)
+  )
   if (gained.length === 0) return null
   const follow = gained.flatMap(id => {
     const topicName = billTopicName(court, id)
@@ -265,5 +277,110 @@ export function planMoves(
     },
     follow,
     moves: moves.filter(({ to }) => gained.includes(to))
+  }
+}
+
+export type TakenOutNews = Omit<
+  TakenOutNotificationFields["notification"],
+  "timestamp" | "delivered"
+>
+
+export type TakenOutPlan = {
+  /** The record without the bills that were taken out. */
+  record: GroupRecord
+  /** The records of the proposals those are in now: one they have, or a new
+   * one. */
+  others: GroupRecord[]
+  news: TakenOutNews
+}
+
+/**
+ * Parts one follower's record of a proposal where AI or a person has taken bills
+ * of it out since. They go on following both, each by a record of its own, so
+ * that they can unfollow one and keep the other, and one notice says so.
+ *
+ * - `mine` is what else they follow, for a record of the other proposal.
+ * - A bill that theirs went into stays with it, in whatever proposal it is.
+ * - Nothing taken out is null. So is the next morning: the record no longer has
+ *   the bills.
+ */
+export function planTakenOut(
+  record: GroupRecord,
+  versions: Versions,
+  bills: ReadonlyMap<string, { title: string }>,
+  toldApart: readonly Apart[],
+  mine: readonly GroupRecord[] = []
+): TakenOutPlan | null {
+  const { threadLookup: lookup, uid } = record
+  if (!lookup) return null
+  const { court } = lookup
+  const stay = new Set(versions.followedWith(lookup.billId))
+  let left = record.billIds.filter(id => !stay.has(id))
+  const others: GroupRecord[] = []
+  const takenOut: TakenOut[] = []
+  const gone = new Set<string>()
+  for (const first of new Set(left.map(versions.leadOf))) {
+    const own = versions.numbersOf(first).filter(id => bills.has(id))
+    if (own.length === 0) continue
+    const told = toldApart.find(
+      ({ bills: [a, b] }) =>
+        (stay.has(a) && own.includes(b)) || (stay.has(b) && own.includes(a))
+    )
+    if (!told) continue
+    const [lead] = own
+    const now = versions.followedWith(lead)
+    const taken = left.filter(id => now.includes(id))
+    left = left.filter(id => !taken.includes(id))
+    taken.forEach(id => gone.add(id))
+    const added = record.added.filter(id => taken.includes(id))
+    const theirs = mine.find(
+      ({ topicName, threadLookup }) =>
+        topicName !== record.topicName &&
+        threadLookup?.court === court &&
+        own.includes(threadLookup.billId)
+    )
+    const title = bills.get(versions.furthest(own))?.title ?? ""
+    others.push(
+      theirs
+        ? {
+            ...theirs,
+            billIds: [...new Set([...theirs.billIds, ...taken])],
+            added: [...new Set([...theirs.added, ...added])]
+          }
+        : {
+            type: "thread",
+            topicName: threadTopicName({ court, billId: lead }),
+            uid,
+            billIds: taken,
+            added,
+            threadLookup: { court, billId: lead, title }
+          }
+    )
+    const { by, checked, why } = told
+    takenOut.push({
+      bills: taken.filter(id => own.includes(id)).sort(byNumber),
+      title,
+      path: `${proposalPath(court, lead)}#${FOLLOW_PLACE}`,
+      by,
+      checked,
+      why
+    })
+  }
+  if (others.length === 0) return null
+  return {
+    record: {
+      ...record,
+      billIds: record.billIds.filter(id => !gone.has(id)),
+      added: record.added.filter(id => !gone.has(id))
+    },
+    others,
+    news: {
+      type: "takenOut",
+      header: groupName(record),
+      path: groupPath(record),
+      bodyText: "",
+      court: String(court),
+      takenOut
+    }
   }
 }

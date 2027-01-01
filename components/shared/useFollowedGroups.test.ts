@@ -49,8 +49,8 @@ const subIssue = {
 describe("the groups a reader follows", () => {
   it("keeps one session's bills from another's of the same number", () => {
     const both = [zoning, subIssue]
-    expect(followedThrough(both, 195, "H1")).toBe("Zoning")
-    expect(followedThrough(both, 194, "H1")).toBe("Zoning & Chapter 40B")
+    expect(followedThrough(both, 195, "H1")?.name).toBe("Zoning")
+    expect(followedThrough(both, 194, "H1")?.name).toBe("Zoning & Chapter 40B")
   })
 
   it("tells the bills that came with one from the reader's own", () => {
@@ -62,8 +62,14 @@ describe("the groups a reader follows", () => {
 
   it("names what brought a bill, the proposal before its sub-issue", () => {
     const through = (id: string) => followedThrough([zoning, thread], 194, id)
-    expect(through("H1")).toBe("Zoning & Chapter 40B")
-    expect(through("H2")).toBe("An Act relative to ponds")
+    expect(through("H1")).toEqual({
+      type: "subIssue",
+      name: "Zoning & Chapter 40B"
+    })
+    expect(through("H2")).toEqual({
+      type: "thread",
+      name: "An Act relative to ponds"
+    })
     // Held by the zoning, and followed before it on its own.
     expect(through("S9")).toBeNull()
     expect(followedThrough([zoning], 193, "H1")).toBeNull()

@@ -13,12 +13,12 @@ import { Move, movesAmong } from "./moves"
 import { proposalOf } from "./saved"
 
 /**
- * One idea from version to version, read from the bills at hand.
+ * One proposal from version to version, read from the bills at hand.
  *
  * A proposal is the bills with the same text (group.ts), and is named by the
  * first of them by number (its lead). Where a new draft replaced one of them,
  * or it was attached to another bill, the record leads on to another proposal
- * (moves.ts). A list shows an idea at its newest version, with the ones before
+ * (moves.ts). A list shows one at its newest version, with the ones before
  * it folded under it.
  *
  * Every bill has its own status, read from its own record: a House bill can be
@@ -222,7 +222,7 @@ export function readVersions(
   /** The versions after one, the nearest first. */
   const laterOf = (lead: string): string[] => reachedFrom(lead, nextOf).slice(1)
 
-  /** The bill that has a bill's idea now: itself or, where it went into others,
+  /** The bill that carries a bill's proposal now: itself or, where it went into others,
    * the furthest along of the newest versions its record leads to. */
   const nowAt = (id: string): string => {
     const next = wentFrom(id).flatMap(m => (bills.has(m.to) ? [m.to] : []))
@@ -233,7 +233,7 @@ export function readVersions(
 
   /**
    * The bill to go by now for one: itself or, where it went into others, the
-   * bill that has its idea now. Bills with one text are both the proposal until
+   * bill that carries it now. Bills with one text are both the proposal until
    * one gets further, or another is set aside: then it is the one still going.
    * A bill that became law is where it ended, whatever was filed after it.
    */
@@ -320,6 +320,19 @@ export function readVersions(
       along(ids, id => intoOf(id).map(move => move.from)),
     billsAfter: (ids: readonly string[]) =>
       along(ids, id => wentFrom(id).map(move => move.to)),
+    /**
+     * Every bill the followers of a bill's proposal get news of, of those at
+     * hand: the proposal's own, then the bills they went into, each with the
+     * rest of its own proposal, step by step.
+     */
+    followedWith: (id: string) => {
+      const own = numbersOf(id)
+      const rest = along(own, id => [
+        ...wentFrom(id).map(move => move.to),
+        ...numbersOf(id)
+      ])
+      return [...own, ...rest].filter(id => bills.has(id))
+    },
     combinedIn,
     isHomeRule
   }

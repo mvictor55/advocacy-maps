@@ -1,48 +1,114 @@
+import re
+from itertools import combinations
+
 import pytest
 from ask_model import NoAnswer
-from same_proposal import check_proposals, compare, differences
+from same_proposal import GUIDE, check_proposals, named, passages, read_proposal
 
 SIX = "Shelter is open to people who have lived here for six months."
 THREE = "Shelter is open to people who have lived here for three months."
+LIVED = "Time lived here"
 
 
-def answering(answer: str):
+def answering(answer: str, says: dict[str, str] | None = None):
+    """A model that gives every two bills one answer, and what it was asked."""
     asked: list[str] = []
 
     def ask(instructions: str, text: str) -> dict:
         asked.append(text)
+        bills = re.findall(r"^# ([HS]\d+)$", text, re.M)
         return {
-            "answer": answer,
-            "differs": [{"first": "six months", "second": "three months"}],
-            "why": "The first asks\nfor six months.",
+            "pairs": [
+                {
+                    "bills": list(two),
+                    "answer": answer,
+                    "why": f"{named(two[0])} asks\nfor six months.",
+                }
+                for two in combinations(bills, 2)
+            ],
+            "differences": [
+                {"what": LIVED, "says": says or {bill: bill for bill in bills}}
+            ],
         }
 
     return ask, asked
 
 
 def test_shows_the_words_that_differ():
-    [found] = differences(SIX, THREE)
+    [found] = passages(SIX, THREE)
     assert "six" in found["first"] and "three" in found["second"]
 
 
-def test_asks_with_both_texts():
-    ask, asked = answering("different")
-    found = compare(SIX, THREE, ask)
-    assert found["answer"] == "different"
-    assert found["why"] == "The first asks for six months."
-    assert SIX in asked[0] and THREE in asked[0]
+def test_asks_with_every_text():
+    ask, asked = answering("same", {"H9": "Six months", "S10": "Three\nmonths"})
+    found = read_proposal({"S10": THREE, "H9": SIX}, ask)
+    assert found["pairs"] == [
+        {"bills": ["H9", "S10"], "answer": "same", "why": "H.9 asks for six months."}
+    ]
+    assert found["differences"] == [
+        {"what": LIVED, "says": {"H9": "Six months", "S10": "Three months"}}
+    ]
+    assert asked[0].index(SIX) < asked[0].index(THREE)
 
 
 def test_asks_nothing_about_texts_the_fixed_rule_finds_the_same():
     ask, asked = answering("different")
     edition = "Section 1, as appearing in the 2024 Official Edition, is amended."
-    assert compare(edition, "SECTION 1 is amended", ask)["answer"] == "same"
+    found = read_proposal({"H1": edition, "S2": "SECTION 1 is amended"}, ask)
+    assert [pair["answer"] for pair in found["pairs"]] == ["same"]
+    assert found["differences"] == []
     assert asked == []
 
 
-def test_turns_down_any_other_answer():
+def test_reads_one_of_two_bills_with_the_same_text_for_both():
+    ask, asked = answering("different", {"H9": "Six months", "S10": "Three months"})
+    found = read_proposal({"H9": SIX, "S10": THREE, "S90": SIX}, ask)
+    assert "S90" not in asked[0]
+    assert found["pairs"] == [
+        {
+            "bills": ["H9", "S10"],
+            "answer": "different",
+            "why": "H.9 asks for six months.",
+        },
+        {"bills": ["H9", "S90"], "answer": "same", "why": "The texts are the same."},
+        # Each page names its own bill.
+        {
+            "bills": ["S10", "S90"],
+            "answer": "different",
+            "why": "S.90 asks for six months.",
+        },
+    ]
+    assert found["differences"][0]["says"] == {
+        "H9": "Six months",
+        "S10": "Three months",
+        "S90": "Six months",
+    }
+
+
+def test_turns_down_any_other_answer_and_one_that_leaves_out_two_bills():
+    both = {"H9": SIX, "S10": THREE}
     with pytest.raises(NoAnswer):
-        compare(SIX, THREE, answering("maybe")[0])
+        read_proposal(both, answering("maybe")[0])
+    with pytest.raises(NoAnswer):
+        read_proposal(both, lambda *_: {"pairs": []})
+
+
+@pytest.mark.parametrize(
+    "says",
+    [
+        {"H9": "Six months"},
+        {"H9": "Six months", "S10": " "},
+        {"H9": "Six months", "S10": "six months"},
+    ],
+)
+def test_leaves_out_a_difference_that_shows_none(says: dict[str, str]):
+    ask, _ = answering("same", says)
+    assert read_proposal({"H9": SIX, "S10": THREE}, ask)["differences"] == []
+
+
+def test_the_guide_goes_by_subject_and_not_by_logistics():
+    assert "even when it is the main number in the bill" in GUIDE
+    assert "about different subjects" in GUIDE
 
 
 class Doc:
@@ -79,7 +145,7 @@ class Db:
         return [Doc(self.store, key) for key in list(self.store) if self.path in key]
 
 
-def test_asks_about_each_pair_once():
+def test_asks_about_each_proposal_once():
     at = "generalCourts/195/bills/"
     both = ["H9", "S10"]
     store = {
@@ -91,5 +157,27 @@ def test_asks_about_each_pair_once():
     assert check_proposals(Db(store), 195, ask) == 1
     saved = store["generalCourts/195/proposalChecks/H9_S10"]
     assert (saved["bills"], saved["answer"]) == (both, "unsure")
-    assert asked[0].index(SIX) < asked[0].index(THREE)
+    table = store["generalCourts/195/proposalDifferences/H9"]
+    assert table["bills"] == both
+    assert table["differences"] == [{"what": LIVED, "says": {"H9": "H9", "S10": "S10"}}]
     assert check_proposals(Db(store), 195, ask) == 0
+    assert len(asked) == 1
+
+
+def test_reads_again_when_a_bill_joins_and_keeps_what_it_said_of_two():
+    at = "generalCourts/195/"
+    three = ["H9", "S10", "S12"]
+    store = {
+        f"{at}bills/{bill}": {"proposal": three[:2], "content": {"DocumentText": text}}
+        for bill, text in (("H9", SIX), ("S10", THREE))
+    }
+    check_proposals(Db(store), 195, answering("same")[0])
+    store[f"{at}bills/S12"] = {"content": {"DocumentText": SIX.replace("six", "two")}}
+    for bill in three:
+        store[f"{at}bills/{bill}"]["proposal"] = three
+    assert check_proposals(Db(store), 195, answering("different")[0]) == 1
+    said = {
+        pair: store[f"{at}proposalChecks/{pair}"]["answer"]
+        for pair in ("H9_S10", "H9_S12", "S10_S12")
+    }
+    assert said == {"H9_S10": "same", "H9_S12": "different", "S10_S12": "different"}

@@ -153,19 +153,25 @@ function useSorting(bill: Bill): Sorting {
   return sorting
 }
 
-/** Whether a bill has a proposal's page; false until it is known. An order, a
- * report and an amendment have none. */
-export function useHasProposal(bill: Bill, enabled = true) {
-  const [has, setHas] = useState(false)
+/** Whether a bill has a proposal's page; undefined until it is known. An order,
+ * a report and an amendment have none. */
+export function useHasProposal(
+  bill: Bill,
+  enabled = true
+): boolean | undefined {
+  const [has, setHas] = useState<boolean>()
   useEffect(() => {
     let current = true
-    setHas(false)
-    if (enabled) hasProposal(bill).then(found => current && setHas(found))
+    setHas(undefined)
+    if (enabled)
+      hasProposal(bill)
+        .catch(() => false)
+        .then(found => current && setHas(found))
     return () => {
       current = false
     }
   }, [bill, enabled])
-  return has
+  return enabled && has
 }
 
 /**

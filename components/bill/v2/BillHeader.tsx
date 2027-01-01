@@ -13,6 +13,7 @@ import {
 import { sessionYears } from "components/issues/session"
 import { FOLLOW_PLACE, sponsorOf } from "functions/src/shared"
 import { FollowBillButton } from "components/shared/FollowButton"
+import { FollowChoices } from "./FollowChoices"
 import { fromUnixTime } from "date-fns"
 import { last } from "lodash"
 import { useTranslation } from "next-i18next"
@@ -197,7 +198,8 @@ export function BillHeader({
   draft?: DraftOrigin
   /** The bill's hearing documents, once loaded. */
   hearings?: BillHearing[]
-  /** The proposal the bill is one number of, once read. */
+  /** The proposal the bill is of: undefined until read, and null where it has
+   * none. */
   proposal?: ProposalNow | null
 }) {
   const { t } = useTranslation(["billPage", "common"])
@@ -290,7 +292,17 @@ export function BillHeader({
               <StatusFlag tabIndex={0}>{stands}</StatusFlag>
             </OverlayTrigger>
           )}
-          {flags.notifications && user && <FollowBillButton bill={bill} />}
+          {/* A bill with no proposal page has the one button, for the bill. */}
+          {flags.notifications &&
+            (proposal !== null && flags.issuePages ? (
+              <FollowChoices
+                bill={bill}
+                proposal={proposal}
+                joins={flags.proposalUpdates}
+              />
+            ) : (
+              user && <FollowBillButton bill={bill} />
+            ))}
         </FlagColumn>
       </TopRow>
 

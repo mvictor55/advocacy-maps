@@ -6,6 +6,7 @@ import { formatBillId } from "components/formatting"
 import { Internal } from "components/links"
 import { partHref } from "components/issues/address"
 import { shortTitle } from "components/issues/shortTitle"
+import type { Through } from "components/shared/useFollowedGroups"
 import type {
   CosignedEditNews,
   MovedOnNews,
@@ -25,12 +26,13 @@ interface NewsfeedCardTitleProps {
   cosignedEdit?: CosignedEditNews
   court?: string
   /** The proposal or sub-issue the reader follows the bill through */
-  followedThrough?: string
+  followedThrough?: Through
   header?: string
   /** Set on news of followed bills that went into others: `header` is the name
    * of what they are followed through */
   movedOn?: MovedOnNews
-  /** Set on news of a followed proposal inside a bigger bill: its page */
+  /** Set on news of a followed proposal, inside a bigger bill or with bills
+   * taken out of it: its page */
   proposalHref?: string
   /** The stance of testimony on a bill, which the headline is worded by */
   position?: string
@@ -142,6 +144,7 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
     case "bill":
     case "subIssue":
     case "movedOn":
+    case "takenOut":
     case "biggerBill":
       return (
         <div className="justify-content-middle d-flex flex-column align-items-center">
@@ -290,6 +293,11 @@ const CardTitleHeadline = (props: NewsfeedCardTitleProps) => {
   }
 }
 
+const THROUGH = {
+  thread: "newsfeed.through_proposal",
+  subIssue: "newsfeed.through"
+} as const
+
 const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
   const {
     billId,
@@ -309,7 +317,7 @@ const CardTitleFollowing = (props: NewsfeedCardTitleProps) => {
       <strong>{formatBillId(billId)}</strong>
       {isBillMatch &&
         followedThrough &&
-        t("newsfeed.through", { name: followedThrough })}
+        t(THROUGH[followedThrough.type], { name: followedThrough.name })}
     </>
   )
 

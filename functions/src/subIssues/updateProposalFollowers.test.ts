@@ -304,6 +304,98 @@ describe("updateProposalFollowers", () => {
     expect(feed("u2")).toHaveLength(0)
   })
 
+  describe("when the proposal's own bills change, from the 195th session on", () => {
+    const ID = `${subs("u1")}/thread-195-7000-H1`
+    const why = "H.1 is about roofs, and S.1 about walls."
+    /** What the daily job has put on a bill (functions/src/proposals). */
+    const put = (id: string, kept: object) => {
+      const path = `generalCourts/195/bills/${id}`
+      store.set(path, { ...store.get(path), ...kept })
+    }
+    const apartFrom = (bill: string) => ({
+      proposal: null,
+      apart: [
+        { bill, by: "ai", checked: false, who: null, on: "2027-02-01", why }
+      ]
+    })
+    beforeEach(() => {
+      file(195, "H1", roofs)
+      file(195, "S1", "An Act insuring old walls")
+    })
+
+    it("follows a bill that joins, and sends nothing", async () => {
+      followProposal("u1", 195, ["H1"])
+      for (const id of ["H1", "S1"]) put(id, { proposal: ["H1", "S1"] })
+      await updateProposalFollowers(195)
+      expect(store.get(`${subs("u1")}/bill-195-S1`)).toBeDefined()
+      expect(store.get(ID)).toMatchObject({
+        billIds: ["H1", "S1"],
+        added: ["H1", "S1"]
+      })
+      expect(feed("u1")).toEqual([])
+    })
+
+    it("leaves who follows the bill alone with that bill", async () => {
+      followBill("u2", 195, "H1")
+      followProposal("u1", 195, ["H1"])
+      for (const id of ["H1", "S1"]) put(id, { proposal: ["H1", "S1"] })
+      await updateProposalFollowers(195)
+      expect(store.get(`${subs("u2")}/bill-195-S1`)).toBeUndefined()
+    })
+
+    it("goes on following both where one is taken out, and says so once", async () => {
+      followProposal("u1", 195)
+      put("H1", apartFrom("S1"))
+      put("S1", apartFrom("H1"))
+      await updateProposalFollowers(195)
+
+      const other = `${subs("u1")}/thread-195-S1`
+      expect(store.get(ID)).toMatchObject({ billIds: ["H1"], added: ["H1"] })
+      expect(store.get(other)).toMatchObject({
+        type: "thread",
+        billIds: ["S1"],
+        added: ["S1"],
+        threadLookup: { billId: "S1", title: "An Act insuring old walls" }
+      })
+      for (const id of ["H1", "S1"])
+        expect(store.get(`${subs("u1")}/bill-195-${id}`)).toBeDefined()
+      expect(feed("u1")).toEqual([
+        {
+          type: "takenOut",
+          header: roofs,
+          path: "/issues/195/proposals/H1",
+          bodyText: "",
+          court: "195",
+          takenOut: [
+            {
+              bills: ["S1"],
+              title: "An Act insuring old walls",
+              path: "/issues/195/proposals/S1#follow",
+              by: "ai",
+              checked: false,
+              why
+            }
+          ],
+          timestamp: "now",
+          delivered: false
+        }
+      ])
+
+      const before = new Map(store)
+      await updateProposalFollowers(195)
+      expect(store).toEqual(before)
+
+      // Each goes its own way from then on.
+      file(195, "S7", "An Act about walls", [])
+      for (const id of ["S1", "S7"])
+        put(id, { proposal: ["S1", "S7"], apart: null })
+      await updateProposalFollowers(195)
+      expect(store.get(other).billIds).toEqual(["S1", "S7"])
+      expect(store.get(ID).billIds).toEqual(["H1"])
+      expect(feed("u1")).toHaveLength(1)
+    })
+  })
+
   it("leaves another session's records alone", async () => {
     followProposal("u1", 193)
     const before = new Map(store)

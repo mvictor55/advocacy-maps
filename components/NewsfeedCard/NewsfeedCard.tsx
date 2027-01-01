@@ -11,17 +11,20 @@ import {
   NewsfeedBiggerBillCardBody,
   NewsfeedMovedOnCardBody,
   NewsfeedSubIssueCardBody,
+  NewsfeedTakenOutCardBody,
   NewsfeedTestimonyCardBody
 } from "./NewsfeedCardBody"
 import NewsfeedCardTitle from "./NewsfeedCardTitle"
 import { maple } from "components/links"
+import type { Through } from "components/shared/useFollowedGroups"
 import {
   BillChangeNews,
   CosignedEditNews,
   CosignOf,
   BiggerBillNews,
   MovedOnNews,
-  SubIssueNews
+  SubIssueNews,
+  TakenOutNews
 } from "../Newsfeed/NotificationProps"
 
 const Container = styled.div`
@@ -43,7 +46,7 @@ export const NewsfeedCard = (props: {
   cosignOf?: CosignOf | null
   court?: string
   /** The proposal or sub-issue the reader follows the bill through. */
-  followedThrough?: string
+  followedThrough?: Through
   header: string
   /** The testimony is a cosign of the reader's own. */
   isAuthorMatch?: boolean
@@ -53,6 +56,8 @@ export const NewsfeedCard = (props: {
   isUserMatch?: boolean
   /** Set on news of a proposal or hearing the reader follows. */
   movedOn?: MovedOnNews
+  /** Set on news of bills taken out of a proposal the reader follows. */
+  takenOut?: TakenOutNews
   /** Set on news of a followed proposal inside a bigger bill. */
   biggerBill?: BiggerBillNews
   position?: string
@@ -82,7 +87,7 @@ export const NewsfeedCard = (props: {
       followedThrough={props.followedThrough}
       header={props.header}
       movedOn={props.movedOn}
-      proposalHref={props.biggerBill?.path}
+      proposalHref={(props.biggerBill ?? props.takenOut)?.path}
       subIssue={props.subIssue}
       isAuthorMatch={props.isAuthorMatch}
       isBallotQuestionMatch={props.isBallotQuestionMatch}
@@ -131,6 +136,13 @@ export const NewsfeedCard = (props: {
       <NewsfeedMovedOnCardBody
         court={Number(props.court)}
         news={props.movedOn}
+        timestamp={formattedTimestamp}
+      />
+    )
+  } else if (props.takenOut) {
+    body = (
+      <NewsfeedTakenOutCardBody
+        takenOut={props.takenOut.takenOut}
         timestamp={formattedTimestamp}
       />
     )

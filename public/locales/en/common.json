@@ -220,6 +220,7 @@
     "notFollow": "You do not follow ",
     "or": " or ",
     "through": " through {{name}}",
+    "through_proposal": " as part of the proposal “{{name}}”",
     "viewFullTestimony": "View Full Testimony",
     "viewConferenceInput": "View on the Conference Page",
     "sub_issue": {
@@ -263,6 +264,18 @@
       "unfollow": "Unfollow",
       "more_one": "and {{count}} more",
       "more_other": "and {{count}} more"
+    },
+    "taken_out": {
+      "says_one": "{{bills}} was taken out of this proposal. It is now in a separate one, {{to}}.",
+      "says_other": "{{bills}} were taken out of this proposal. They are now in a separate one, {{to}}.",
+      "by_ai": "AI decided this, and no person has checked it.",
+      "by_ai_checked": "AI decided this, and a person has checked it.",
+      "by_person": "A person at MAPLE decided this.",
+      "why": "The reason: “{{why}}”",
+      "now_one": "You still follow both proposals.",
+      "now_other": "You still follow all of these proposals.",
+      "unfollow": "Unfollow the separate one",
+      "unfollow_one_of": "Unfollow “{{name}}”"
     },
     "cosigned_edit": {
       "title": " edited testimony you co-signed on ",

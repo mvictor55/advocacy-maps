@@ -10,14 +10,14 @@ import { formatHistoryDate } from "./dates"
 
 /**
  * The proposal the bill is of, read in the browser after the page has loaded.
- * Null until it has been read, and where the bill has none (`enabled`) or it
- * can't be read: the page then says only where the bill itself is.
+ * Undefined until it has been read. Null where the bill has none (`enabled`) or
+ * it can't be read: the page then says only where the bill itself is.
  */
 export function useProposalNow(
   court: number,
   billId: string,
-  enabled: boolean
-): ProposalNow | null {
+  enabled: boolean | undefined
+): ProposalNow | null | undefined {
   const [state, setState] = useState<{ of: string; is: ProposalNow | null }>()
   const of = `${court}/${billId}`
   useEffect(() => {
@@ -30,7 +30,8 @@ export function useProposalNow(
       current = false
     }
   }, [court, billId, enabled, of])
-  return enabled && state?.of === of ? state.is : null
+  if (enabled === false) return null
+  return enabled && state?.of === of ? state.is : undefined
 }
 
 const Lines = styled.dl`
@@ -121,7 +122,7 @@ export function ProposalNowLines({
 /** The bill testimony goes to, where that isn't the one whose page this is:
  * the one that has the proposal now, while there is still something to say on
  * it. */
-export const writesOn = (proposal: ProposalNow | null) =>
+export const writesOn = (proposal?: ProposalNow | null) =>
   proposal?.moved &&
   proposal.now.stage !== "law" &&
   !sessionOver(proposal.court)

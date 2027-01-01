@@ -2,9 +2,12 @@ import { chunk } from "lodash"
 import { db } from "../firebase"
 import {
   addProposals,
+  Apart,
   asRecorded,
   followVersions,
+  hasSavedProposals,
   readPicks,
+  savedProposals,
   ThreadBill
 } from "../shared"
 
@@ -12,7 +15,7 @@ import {
 const BILL_ID = /^[A-Za-z0-9]+$/
 
 /** What is read of a bill, which leaves out its text. */
-const FIELDS = ["content.Title", "history", "proposal", "subIssues"]
+const FIELDS = ["content.Title", "history", "proposal", "apart", "subIssues"]
 
 const toThreadBill = (doc: FirebaseFirestore.DocumentSnapshot): ThreadBill => {
   const history = (doc.get("history") ?? []) as {
@@ -28,6 +31,7 @@ const toThreadBill = (doc: FirebaseFirestore.DocumentSnapshot): ThreadBill => {
     dates: history.map(line => line.Date ?? null),
     lastDate: history[history.length - 1]?.Date ?? null,
     proposal: doc.get("proposal") ?? null,
+    apart: doc.get("apart") ?? null,
     picked: readPicks(doc.get("subIssues"))
   }
 }
@@ -88,3 +92,18 @@ export const readWithLater = (court: number, ids: string[]) =>
     byId: ids => readBills(court, ids),
     byTitle: titles => readByTitle(court, titles)
   })
+
+/** The pairs among some bills that AI or a person told apart: saved with the
+ * code for a session whose proposals are, and on the bills for a later one. */
+export const readApart = async (
+  court: number,
+  bills: ReadonlyMap<string, ThreadBill>
+): Promise<readonly Apart[]> =>
+  hasSavedProposals(court)
+    ? (await savedProposals(court)).apart
+    : [...bills.values()].flatMap(({ id, apart }) =>
+        (apart ?? []).map(({ bill, ...told }) => ({
+          ...told,
+          bills: [id, bill] as const
+        }))
+      )

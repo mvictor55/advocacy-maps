@@ -11,14 +11,9 @@ import {
 import { FollowGroup } from "./FollowGroup"
 import { shortTitle } from "./shortTitle"
 
-/** Follows one proposal across all of its bills, and those they go on to. */
-export const FollowThread = ({
-  thread,
-  ended
-}: {
-  thread: ThreadRef
-  ended?: boolean
-}) => {
+/** How one proposal is followed across all of its bills, and those they go on
+ * to, for its own page and for the page of a bill of it. */
+export function useThreadGroup(thread: ThreadRef) {
   const uid = useAuth().user?.uid
   const [topicName, setTopicName] = useState(threadTopicName(thread))
   const own = thread.own.join(",")
@@ -34,16 +29,33 @@ export const FollowThread = ({
     // It is the same proposal while its bills are the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, thread.court, own])
-  return (
-    <FollowGroup
-      words="thread.follow"
-      name={shortTitle(thread.title)}
-      topicName={topicName}
-      billIds={thread.billIds}
-      ended={ended}
-      follow={uid => followThread(uid, thread)}
-      unfollow={uid => unfollowThreads(uid, thread)}
-      catchUp={uid => catchUpThread(uid, thread, topicName)}
-    />
-  )
+  return {
+    name: shortTitle(thread.title),
+    topicName,
+    billIds: thread.billIds,
+    follow: (uid?: string) => followThread(uid, thread),
+    unfollow: (uid?: string) => unfollowThreads(uid, thread),
+    // Nothing is said of a bill that joined the proposal, as in the morning job
+    // (functions/src/subIssues/updateProposalFollowers.ts): only of one that
+    // its bills went into.
+    catchUp: async (uid: string) =>
+      (await catchUpThread(uid, thread, topicName)).filter(
+        id => !thread.own.includes(id)
+      )
+  }
 }
+
+/** Follows one proposal from its page. */
+export const FollowThread = ({
+  thread,
+  ended
+}: {
+  thread: ThreadRef
+  ended?: boolean
+}) => (
+  <FollowGroup
+    words="thread.follow"
+    ended={ended}
+    {...useThreadGroup(thread)}
+  />
+)

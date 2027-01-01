@@ -172,6 +172,43 @@ describe("NewsfeedCard", () => {
     expect(screen.queryByText("newsfeed.moved_on.more")).not.toBeInTheDocument()
   })
 
+  it("tells of bills taken out of a followed proposal, who decided and why", () => {
+    const taken = {
+      bills: ["H4097"],
+      title: "An Act on voting by noncitizens",
+      path: "/issues/194/proposals/H4097#follow",
+      by: "ai" as const,
+      checked: false,
+      why: "H.4096 is about age, and H.4097 about citizenship."
+    }
+    const card = (takenOut: (typeof taken)[]) => (
+      <NewsfeedCard
+        bodyText=""
+        court="194"
+        header="An Act on voting at 16"
+        takenOut={{ path: "/issues/194/proposals/H4096", takenOut }}
+        timestamp={Timestamp.fromDate(new Date("2027-01-08"))}
+        type="takenOut"
+      />
+    )
+    const { rerender } = render(card([taken]))
+    expect(
+      screen.getByRole("link", { name: "On voting at 16" })
+    ).toHaveAttribute("href", "/issues/194/proposals/H4096")
+    expect(screen.getByText(/taken_out\.by_ai/)).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "newsfeed.taken_out.unfollow" })
+    ).toHaveAttribute("href", "/issues/194/proposals/H4097#follow")
+    expect(screen.queryByText(/newsfeed\.follow$/)).toBeNull()
+
+    rerender(
+      card([taken, { ...taken, path: "/other#follow", title: "An Act on X" }])
+    )
+    expect(
+      screen.getAllByRole("link", { name: /taken_out\.unfollow_one_of/ })
+    ).toHaveLength(2)
+  })
+
   it("tells of a followed proposal in a bigger bill, and links both", () => {
     render(
       <NewsfeedCard
@@ -386,15 +423,28 @@ describe("NewsfeedCard", () => {
       isBillMatch: true,
       isUserMatch: false
     }
-    const { unmount } = render(<NewsfeedCard {...bill} />)
+    const { rerender } = render(<NewsfeedCard {...bill} />)
     const reason = () =>
       screen
         .getByText("newsfeed.follow", { exact: false })
         .closest(".card-title")!
     expect(reason()).not.toHaveTextContent("newsfeed.through")
-    unmount()
-    render(<NewsfeedCard {...bill} followedThrough="Zoning & Chapter 40B" />)
+    rerender(
+      <NewsfeedCard
+        {...bill}
+        followedThrough={{ type: "subIssue", name: "Zoning & Chapter 40B" }}
+      />
+    )
     expect(reason()).toHaveTextContent("S.2581newsfeed.through")
+
+    // A proposal is what the bill is part of.
+    rerender(
+      <NewsfeedCard
+        {...bill}
+        followedThrough={{ type: "thread", name: "Insure old roofs" }}
+      />
+    )
+    expect(reason()).toHaveTextContent("S.2581newsfeed.through_proposal")
   })
 
   it("tells an author of a co-sign as theirs, and not of what they follow", () => {

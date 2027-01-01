@@ -21,7 +21,7 @@ import { asPetition, End, Standing, STANDINGS, standingOf } from "./standing"
  *
  * A proposal is the bills with the same text (functions/src/shared/proposals).
  * What it is called does not count, nor what replaced it: a new draft is a
- * proposal of its own. The list has each idea once, at its newest version,
+ * proposal of its own. The list has each proposal once, at its newest version,
  * with the versions before it folded under it.
  */
 

@@ -1,0 +1,31 @@
+{{!-- News of bills taken out of followed proposals: which, what they are now,
+  who decided it and why, and where to unfollow. Left out where there is none. --}}
+{{#if takenOut}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      Now a Separate Proposal
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 160px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each takenOut}}
+    <div style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 16px 0">
+      <div style="font-weight: 700"><a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit">{{this.name}}</a></div>
+      {{#each this.takenOut}}
+        <div>
+          {{this.says}}
+          <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">{{this.name}}</a>.
+          {{this.who}} The reason: “{{this.why}}”
+        </div>
+      {{/each}}
+      <div>
+        You still follow {{#if this.several}}all of these proposals{{else}}both proposals{{/if}}.
+        {{#each this.takenOut}}
+          <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">Unfollow {{#if ../this.several}}“{{this.name}}”{{else}}the separate one{{/if}}</a>
+        {{/each}}
+      </div>
+    </div>
+  {{/each}}
+</section>
+{{/if}}

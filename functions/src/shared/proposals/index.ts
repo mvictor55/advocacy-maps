@@ -1,4 +1,5 @@
 export * from "./decided"
+export * from "./differences"
 export * from "./group"
 export * from "./likeness"
 export * from "./moves"

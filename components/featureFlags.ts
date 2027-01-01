@@ -112,7 +112,13 @@ export const FeatureFlags = z.object({
    * only where `TESTIMONY_EMAILS` is "on" (functions/src/environment.ts), so
    * turn that on first. In the address, as `?testimonyEmails=enabled`, it
    * shows the pages as a test that sends nothing. */
-  testimonyEmails: z.boolean().default(false)
+  testimonyEmails: z.boolean().default(false),
+  /** On a bill's page, "Follow this proposal" says that it covers any bill that
+   * joins later. That is done by a morning job
+   * (functions/src/subIssues/updateProposalFollowers.ts), which the website
+   * can't see: turn this on only once that job is deployed with
+   * `ISSUE_UPDATES` "on" for the same project. Needs issuePages. */
+  proposalUpdates: z.boolean().default(false)
 })
 
 export type FeatureFlags = z.infer<typeof FeatureFlags>
@@ -160,7 +166,8 @@ const defaults: Record<Env, FeatureFlags> = {
     committeePages: true,
     myOffice: true,
     biggerBills: true,
-    testimonyEmails: false
+    testimonyEmails: false,
+    proposalUpdates: false
   },
   production: {
     testimonyDiffing: false,
@@ -197,7 +204,8 @@ const defaults: Record<Env, FeatureFlags> = {
     committeePages: false,
     myOffice: false,
     biggerBills: false,
-    testimonyEmails: false
+    testimonyEmails: false,
+    proposalUpdates: false
   },
   test: {
     testimonyDiffing: false,
@@ -234,7 +242,8 @@ const defaults: Record<Env, FeatureFlags> = {
     committeePages: false,
     myOffice: false,
     biggerBills: false,
-    testimonyEmails: false
+    testimonyEmails: false,
+    proposalUpdates: false
   }
 }
 

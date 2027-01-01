@@ -1,9 +1,18 @@
-# Bills whose texts are at least 95% the same and that are two proposals all the
-# same, because their main point differs. The text rule (../group.ts) puts them
-# together; a line here keeps them apart. Nothing can put two bills together.
+# Bills whose texts are at least 95% the same and that are separate proposals all
+# the same, because they are about different subjects. The text rule (../group.ts)
+# puts them together; a line here keeps them apart. Another date, amount,
+# percentage or length of time is no reason to. Nothing can put two bills together.
 #
-# A bill to a side, who decided, the day, and why:
+# Two bills, who decided, the day, and why in one sentence:
 #
-#     
-H1505 H1536 | person: mvictor55 | 2026-12-31 | H.1505 opens the emergency housing assistance program only to people who have lived in Massachusetts for six months, and H.1536 for three months.
-H4378 H5447 | person: mvictor55 | 2026-12-31 | H.4378 lets West Tisbury's housing trust help households earning up to 150% of the county's median income, and H.5447 up to 180%.
+#     H1 S2 | person: login | 2026-12-31 | H.1 is about noise, and S.2 about rents.
+#
+# "ai" in place of "person: login" is a line that AI decided and nobody has
+# checked. "ai, checked: login" is one that a person has checked.
+
+H762 H783 | ai | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and H.783 opens it to people of any age with HIV or AIDS.
+H762 H4305 | ai | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and H.4305 opens it to people of any age with HIV or AIDS.
+H762 S472 | ai | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and S.472 opens it to people of any age with HIV or AIDS.
+H2826 S1785 | ai | 2027-01-01 | H.2826 is about correctional facility workers' infectious diseases, and S.1785 is about their post-traumatic stress disorder.
+H4096 H4097 | ai | 2027-01-01 | H.4096 would let residents aged 16 and older vote in a city's elections, and H.4097 would let residents vote in them whether or not they are citizens.
+H4603 H4752 | ai | 2027-01-01 | H.4603 is about enforcing Revere's noise rules, and H.4752 is about enforcing its rooming house rules.

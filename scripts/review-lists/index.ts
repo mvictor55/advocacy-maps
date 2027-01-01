@@ -1,7 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs"
 import { join } from "path"
 import { currentGeneralCourt, readPicks } from "../../functions/src/shared"
-import { readApart, savedProposals } from "../../functions/src/shared/proposals"
+import {
+  Difference,
+  readApart,
+  savedDifferences,
+  savedProposals
+} from "../../functions/src/shared/proposals"
 import {
   listedCourts,
   readLists
@@ -12,7 +17,8 @@ import { matchRows, subIssueRows, UnsureMatch, UnsurePick } from "./lists"
 
 /**
  * Two spreadsheets for a person: the sub-issues AI was unsure of, and the bills
- * with nearly the same text whose main point AI could not tell to be the same.
+ * with nearly the same text where one adds or leaves out something and AI was
+ * unsure that they are one proposal.
  * Each has an empty last column for the answer. The site neither shows them nor
  * links to them.
  *
@@ -23,12 +29,14 @@ import { matchRows, subIssueRows, UnsureMatch, UnsurePick } from "./lists"
  * through Firestore's public REST API.
  *
  * An answer goes into the files it is about: a sub-issue's into sortedBills (the
- * top of index.ts there says how), and two bills' into proposals/194/apart.txt
- * or, for a later session, proposals/decided.ts.
+ * top of index.ts there says how). Two bills' is a line deleted from
+ * proposals/194/unsure.txt where they are the same, and moved to apart.txt there
+ * where they are different; for a later session it is one in
+ * proposals/decided.ts.
  */
 
-const SITE =
-  "https://maple-challenge-git-maple-3-mvictor55s-projects.vercel.app"
+/** The preview of MAPLE 3.0, whose proposals have pages. */
+const SITE = "https://maple-challenge-git-maple-3-maple-testimony.vercel.app"
 const SHARED = join(__dirname, "../../functions/src/shared")
 
 type Lists = { picks: UnsurePick[]; matches: UnsureMatch[] }
@@ -62,33 +70,39 @@ async function fromFolder(court: number): Promise<Lists> {
         }
       ]
     }),
-    matches: (existsSync(unsure) ? readFileSync(unsure, "utf8") : "")
-      .split("\n")
-      .flatMap(line => {
-        const read = readApart(line)
-        return read ? [{ ...read, title: titles.get(read.bills[0]) ?? "" }] : []
-      })
+    matches: await Promise.all(
+      (existsSync(unsure) ? readFileSync(unsure, "utf8") : "")
+        .split("\n")
+        .flatMap(line => readApart(line) ?? [])
+        .map(async ({ bills, why }) => ({
+          bills,
+          why,
+          title: titles.get(bills[0]) ?? "",
+          differences: await savedDifferences(court, bills),
+          proposal: together.get(bills[0])
+        }))
+    )
   }
 }
 
 async function fromDatabase(court: number, project: string): Promise<Lists> {
   const at = `generalCourts/${court}`
-  const [bills, checks] = await Promise.all([
+  const [bills, checks, tables] = await Promise.all([
     readPublic(project, `${at}/bills`, [
       "content.Title",
       "proposal",
       "subIssues"
     ]),
-    readPublic(project, `${at}/proposalChecks`, [
-      "bills",
-      "answer",
-      "differs",
-      "why"
-    ])
+    readPublic(project, `${at}/proposalChecks`, ["bills", "answer", "why"]),
+    readPublic(project, `${at}/proposalDifferences`, ["bills", "differences"])
   ])
   const titles = new Map(
     bills.map(({ id, data }) => [id, String(data.content?.Title ?? "").trim()])
   )
+  const proposals = new Map(bills.map(({ id, data }) => [id, data.proposal]))
+  const differencesOf = ([first]: UnsureMatch["bills"]) =>
+    (tables.find(({ data }) => data.bills.includes(first))?.data.differences ??
+      []) as Difference[]
   type Stored = {
     picks?: { id: number | string; reason: string; unsure?: boolean }[]
     missingLaws?: string[]
@@ -112,8 +126,10 @@ async function fromDatabase(court: number, project: string): Promise<Lists> {
     matches: checks
       .filter(({ data }) => data.answer === "unsure")
       .map(({ data }) => ({
-        ...(data as Pick<UnsureMatch, "bills" | "differs" | "why">),
-        title: titles.get(data.bills[0]) ?? ""
+        ...(data as Pick<UnsureMatch, "bills" | "why">),
+        title: titles.get(data.bills[0]) ?? "",
+        differences: differencesOf(data.bills),
+        proposal: proposals.get(data.bills[0])
       }))
   }
 }
@@ -129,7 +145,7 @@ async function main() {
   mkdirSync(folder, { recursive: true })
   for (const [name, rows] of [
     ["sub-issues", subIssueRows(session, picks, SITE)],
-    ["matching-bills", matchRows(session, matches)]
+    ["matching-bills", matchRows(session, matches, SITE)]
   ] as const) {
     if (rows.length === 0) {
       console.log(`Nothing to check in ${name}`)

@@ -5,7 +5,7 @@ import { readWithLater } from "./histories"
 import { billFate, proposalBills, versionsOf } from "./proposals"
 
 /**
- * The proposal a bill is of, and where its idea is now, for pages that have the
+ * The proposal a bill is of, and where it is now, for pages that have the
  * bill and not the proposal: the bill's own page, a reader's list of what they
  * follow, and the last step of testifying.
  */
@@ -16,7 +16,8 @@ export type ProposalNow = {
   title: string
   /** The proposal's own bills, by number. */
   own: string[]
-  /** Those and the bills they went into, which its followers follow. */
+  /** Those and the bills they went into, which its followers follow
+   * (followedWith in versions.ts). */
   numbers: string[]
   /** Where each of its own bills stands. */
   bills: BillFate[]
@@ -56,7 +57,7 @@ export async function readProposalNow(
     id,
     title,
     own,
-    numbers: [...own, ...versions.billsAfter(own).filter(id => bills.has(id))],
+    numbers: versions.followedWith(asked),
     bills: own.map(fate),
     now,
     last: bills.get(now.id)?.lastDate ?? "",

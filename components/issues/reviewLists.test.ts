@@ -36,19 +36,34 @@ describe("the spreadsheets for a person", () => {
     ])
   })
 
-  it("have two bills side by side with the words that differ", () => {
-    const [row] = matchRows(195, [
-      {
-        bills: ["H9", "S5"],
-        title: "An Act on shelter",
-        differs: [{ first: "six months", second: "three months" }],
-        why: "It may only be a correction."
-      }
-    ])
+  it("have two bills side by side with how they differ", () => {
+    const [row] = matchRows(
+      195,
+      [
+        {
+          bills: ["H9", "S5"],
+          title: "An Act on shelter",
+          differences: [
+            {
+              what: "Time lived here",
+              says: { H7: "Six months", H9: "Six months", S5: "Three months" }
+            },
+            // Another bill of the proposal is the odd one out.
+            { what: "Starts", says: { H7: "2026", H9: "2027", S5: "2027" } }
+          ],
+          why: "S.5 exempts veterans, and H.9 doesn't.",
+          proposal: ["H7", "H9", "S5"]
+        }
+      ],
+      "https://maple.example"
+    )
     expect(row).toMatchObject({
       "First bill": "H.9",
       "Second bill": "S.5",
-      "What differs": "“six months” / “three months”",
+      "What differs": "Time lived here: H.9 “Six months”; S.5 “Three months”",
+      "On MAPLE": "https://maple.example/issues/195/proposals/H7",
+      "Their texts side by side":
+        "https://maple.example/issues/195/proposals/H7/compare?from=H9&to=S5",
       "Your answer: same or different": ""
     })
   })

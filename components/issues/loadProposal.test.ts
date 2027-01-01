@@ -58,7 +58,11 @@ const RECORD: Record<string, string[]> = {
     "2026-08-06 Senate: New draft (Creem) of S3094",
     "2026-08-06 Senate: Passed to be engrossed"
   ],
-  H4378: ["2025-10-01 House: Referred to the committee on Housing"],
+  H4096: ["2025-10-01 House: Referred to the committee on Election Laws"],
+  H341: ["2025-10-01 House: Referred to the committee on Economic Development"],
+  S238: [
+    "2025-10-01 Senate: Referred to the committee on Economic Development"
+  ],
   H5281: ["2026-03-26 House: Study order reported"],
   S3315: ["2026-12-10 Senate: Reported from the committee of conference"]
 }
@@ -250,14 +254,25 @@ describe("the rest of the page", () => {
 
   it("names who filed a bill, and nobody for a conference committee's", async () => {
     const filed = async (id: string) => (await page(id)).record.bills
-    expect(await filed("H4378")).toEqual([{ id: "H4378", sponsor: "Ada Pond" }])
+    expect(await filed("H4096")).toEqual([{ id: "H4096", sponsor: "Ada Pond" }])
     expect(await filed("S3315")).toEqual([{ id: "S3315", sponsor: null }])
   })
 
-  it("names the proposals a person kept apart from it, and why", async () => {
-    expect((await page("H4378")).apart).toMatchObject([
-      { bill: "H5447", by: "person" }
+  it("names the proposals AI told apart from it, and why", async () => {
+    expect((await page("H4096")).apart).toMatchObject([
+      { bill: "H4097", by: "ai", checked: false }
     ])
+  })
+
+  it("says how its bills differ, and not for one bill", async () => {
+    const { differences } = await page("H341")
+    expect(differences).toEqual([
+      {
+        what: expect.any(String),
+        says: { H341: "December 15, 2027", S238: "December 15, 2026" }
+      }
+    ])
+    expect((await page("H80")).differences).toEqual([])
   })
 
   it("says so where the hearings or the testimony can't be read", async () => {

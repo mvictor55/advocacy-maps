@@ -12,14 +12,17 @@ import {
   MovedOnDigest,
   MovedStep,
   MovesDigest,
-  SubIssueNewsDigest
+  SubIssueNewsDigest,
+  TakenOutDigest
 } from "./emailTypes"
 import {
   BiggerBillNotificationFields,
   BillHistoryUpdateNotificationFields,
   MovedOn,
   MovedOnNotificationFields,
-  SubIssueNotificationFields
+  SubIssueNotificationFields,
+  TakenOut,
+  TakenOutNotificationFields
 } from "./types"
 
 /** H1508 as people write it: "H.1508". */
@@ -76,6 +79,12 @@ const changeWords = ({
       ? { key: "continued", bill: newBillId ?? undefined }
       : { key: kind === "favorable" ? "advanced" : kind }
   )
+
+/** What a bill is to the thing a reader follows it through. */
+const PART_OF = {
+  thread: "Part of a proposal you follow",
+  subIssue: "Under a sub-issue you follow"
+} as const
 
 const inOrder = (a: BillMove, b: BillMove) =>
   a.billId.localeCompare(b.billId, "en", { numeric: true })
@@ -146,6 +155,7 @@ export function digestMoves(
     return {
       name: group && groupName(group),
       url: group ? SITE + groupPath(group) : null,
+      why: group && PART_OF[group.type],
       billCount: billsIn(own),
       steps: steps.slice(0, STEPS_SHOWN),
       moreSteps: Math.max(0, steps.length - STEPS_SHOWN)
@@ -221,6 +231,38 @@ export const digestMovedOn = (
       })),
       moreMoves: Math.max(0, moveCount - moves.length),
       several: new Set(moves.map(({ to }) => to)).size > 1
+    }))
+
+/** Who took a bill out of a proposal. The site's sentences (common.json,
+ * newsfeed.taken_out), for the email. */
+const decidedBy = ({ by, checked }: Pick<TakenOut, "by" | "checked">) =>
+  by === "person"
+    ? "A person at MAPLE decided this."
+    : checked
+    ? "AI decided this, and a person has checked it."
+    : "AI decided this, and no person has checked it."
+
+/** News of bills taken out of followed proposals, the latest first. */
+export const digestTakenOut = (
+  notifications: TakenOutNotificationFields["notification"][]
+): TakenOutDigest[] =>
+  [...notifications]
+    .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
+    .map(({ header, path, takenOut }) => ({
+      name: header,
+      url: SITE + path,
+      takenOut: takenOut.map(({ bills, title, path, why, ...told }) => ({
+        says: `${all(bills.map(billNumber))} ${
+          bills.length > 1
+            ? "were taken out of this proposal. They are now in a separate one,"
+            : "was taken out of this proposal. It is now in a separate one,"
+        }`,
+        name: title,
+        url: SITE + path,
+        who: decidedBy(told),
+        why
+      })),
+      several: takenOut.length > 1
     }))
 
 type BiggerBillNews = BiggerBillNotificationFields["notification"]

@@ -248,7 +248,7 @@ export function LineagePicture({
 }: {
   chart: LineageChart
   court: number
-  /** The bill that has the idea now. */
+  /** The bill that carries the proposal now. */
   carriedBy: string
   /** The days of the hearings held on its bills, "2025-05-12". */
   hearingDays: string[]

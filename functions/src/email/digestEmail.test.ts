@@ -35,6 +35,7 @@ const empty: NotificationEmailDigest = {
   numMoreMoves: 0,
   subIssues: [],
   movedOn: [],
+  takenOut: [],
   biggerBills: [],
   cosignedEdits: [],
   numMoreCosignedEdits: 0,
@@ -56,6 +57,7 @@ describe("digest email, bills that moved", () => {
       {
         name: "Home Insurance",
         url: "https://mapletestimony.org/issues/194/housing/5372",
+        why: "Under a sub-issue you follow",
         billCount: 5,
         steps: [
           {
@@ -74,6 +76,7 @@ describe("digest email, bills that moved", () => {
       {
         name: null,
         url: null,
+        why: null,
         billCount: 1,
         steps: [
           {
@@ -99,7 +102,9 @@ describe("digest email, bills that moved", () => {
     )
     expect(html).toContain('href="https://mapletestimony.org/bills/194/H1"')
     const words = text(html)
-    expect(words).toContain("Home Insurance 5 bills moved")
+    expect(words).toContain(
+      "Home Insurance Under a sub-issue you follow · 5 bills moved"
+    )
     // The step in the site's words, then the Legislature's own.
     expect(words).toContain(
       "Sent to study House: Accompanied a study order, see H9000 H1 An Act on roofs and 4 more 1 more step in your newsfeed"
@@ -257,6 +262,76 @@ describe("digest email, bills replaced or attached", () => {
       "and 2 more You follow this proposal, so you now follow those bills too."
     )
   })
+})
+
+describe("digest email, bills taken out of a proposal", () => {
+  const separate = {
+    says: "H.4097 was taken out of this proposal. It is now in a separate one,",
+    name: "An Act on voting by noncitizens",
+    url: "https://mapletestimony.org/issues/194/proposals/H4097#follow",
+    who: "AI decided this, and no person has checked it.",
+    why: "H.4096 is about age, and H.4097 about citizenship."
+  }
+  const news = {
+    name: "An Act on voting at 16",
+    url: "https://mapletestimony.org/issues/194/proposals/H4096",
+    takenOut: [separate],
+    several: false
+  }
+
+  it("says who decided it and why, and has a link to unfollow", () => {
+    const html = render({ ...empty, takenOut: [news] })
+    expect(html).toMatch(
+      /proposals\/H4097#follow"[^>]*>Unfollow the separate one</
+    )
+    expect(text(html)).toContain(
+      "An Act on voting at 16 H.4097 was taken out of this proposal. It is now in a separate one, An Act on voting by noncitizens. AI decided this, and no person has checked it. The reason: “H.4096 is about age, and H.4097 about citizenship.” You still follow both proposals. Unfollow the separate one"
+    )
+  })
+
+  it("has a link for each where there are more", () => {
+    const words = text(
+      render({
+        ...empty,
+        takenOut: [
+          {
+            ...news,
+            takenOut: [
+              separate,
+              { ...separate, name: "An Act on voting by mail" }
+            ],
+            several: true
+          }
+        ]
+      })
+    )
+    expect(words).toContain(
+      "You still follow all of these proposals. Unfollow “An Act on voting by noncitizens” Unfollow “An Act on voting by mail”"
+    )
+  })
+})
+
+it("says that a bill with new testimony is part of a followed proposal", () => {
+  const bill = {
+    billId: "S5",
+    billName: "An Act on ponds",
+    billCourt: "194",
+    endorseCount: 1,
+    neutralCount: 0,
+    opposeCount: 0
+  }
+  const words = (proposal?: string) =>
+    text(
+      render({
+        ...empty,
+        bills: [{ ...bill, proposal }],
+        numBillsWithNewTestimony: 1
+      })
+    )
+  expect(words("An Act on water")).toContain(
+    "An Act on ponds Part of a proposal you follow: An Act on water"
+  )
+  expect(words()).not.toContain("Part of a proposal")
 })
 
 describe("digest email, cosigns of the reader's own testimony", () => {

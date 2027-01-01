@@ -208,6 +208,36 @@ export interface MovedOnNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
+/** Bills that were taken out of a proposal, and the proposal they are in now. */
+export type TakenOut = {
+  bills: string[]
+  /** That proposal's name, and its page, at the button that unfollows it. */
+  title: string
+  path: string
+  /** Who told them apart, whether a person has checked it, and why. */
+  by: "ai" | "person"
+  checked: boolean
+  why: string
+}
+
+/** News that bills were taken out of a proposal somebody follows
+ * (subIssues/updateProposalFollowers.ts). They go on following both. */
+export interface TakenOutNotificationFields {
+  uid: string
+  notification: {
+    type: "takenOut"
+    /** The name of the proposal they were taken out of, and its page. */
+    header: string
+    path: string
+    bodyText: string
+    court: string
+    takenOut: TakenOut[]
+    timestamp: FirebaseFirestore.Timestamp
+    delivered: boolean
+  }
+  createdAt: FirebaseFirestore.Timestamp
+}
+
 /** News of a proposal the reader follows that a person has confirmed is in a
  * bigger bill (subIssues/tellBiggerBillFollowers.ts): that it is, and later
  * how that bill ended. */

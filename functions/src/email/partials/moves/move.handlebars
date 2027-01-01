@@ -7,7 +7,7 @@
     {{/if}}
   </div>
   <div style="font-weight: 600; font-size: 14px; line-height: 150%; color: #3E3E3E; margin-bottom: 8px">
-    {{#ifGreaterThan this.billCount 1}}{{this.billCount}} bills{{else}}1 bill{{/ifGreaterThan}} moved
+    {{#if this.why}}{{this.why}} · {{/if}}{{#ifGreaterThan this.billCount 1}}{{this.billCount}} bills{{else}}1 bill{{/ifGreaterThan}} moved
   </div>
   {{#each this.steps}}
     <div style="padding: 10px 0; border-top: 1px solid #B8B5B5; font-size: 14px; line-height: 150%; color: #000000">

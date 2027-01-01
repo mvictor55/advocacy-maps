@@ -1,9 +1,11 @@
 import { OTHER_PART, subIssueOf } from "../../functions/src/shared"
-import { byNumber, proposalOf } from "../../functions/src/shared/proposals"
+import {
+  byNumber,
+  Difference,
+  differencesAmong,
+  proposalOf
+} from "../../functions/src/shared/proposals"
 import words from "../../public/locales/en/issues.json"
-
-/** The most one cell holds of a bill's words. */
-const LONG = 300
 
 /** One bill with one sub-issue that AI was unsure of and nobody has checked. */
 export type UnsurePick = {
@@ -18,20 +20,22 @@ export type UnsurePick = {
   proposal?: readonly string[] | null
 }
 
-/** Two bills in one proposal whose main point may differ. */
+/** Two bills of one proposal, where one adds or leaves out something and AI
+ * could not tell whether they would still do the same thing. */
 export type UnsureMatch = {
   bills: readonly [string, string]
   title: string
-  differs?: readonly { first: string; second: string }[]
+  /** How the bills of the proposal differ (shared/proposals/differences.ts). */
+  differences?: readonly Difference[]
   why: string
+  /** The bills of the proposal, by number. */
+  proposal?: readonly string[] | null
 }
 
 /** H1508 as people write it: "H.1508". */
 const named = (id: string) => `${id[0]}.${id.slice(1)}`
 const onLegislature = (court: number, id: string) =>
   `https://malegislature.gov/Bills/${court}/${id}`
-const cut = (text: string) =>
-  text.length > LONG ? `${text.slice(0, LONG)}…` : text
 
 /** A line for each sub-issue of a proposal to check, by issue. The last column
  * is the person's. */
@@ -72,21 +76,30 @@ export function subIssueRows(
 /** A line for each two bills to compare. */
 export const matchRows = (
   court: number,
-  matches: readonly UnsureMatch[]
+  matches: readonly UnsureMatch[],
+  site: string
 ): Record<string, string>[] =>
   [...matches]
     .sort((a, b) => byNumber(a.bills[0], b.bills[0]))
-    .map(({ bills: [first, second], title, differs, why }) => ({
-      "First bill": named(first),
-      "Second bill": named(second),
-      Title: title,
-      "What differs": cut(
-        (differs ?? [])
-          .map(({ first, second }) => `“${first}” / “${second}”`)
-          .join("; ")
-      ),
-      "Why AI is unsure": why,
-      "The first": onLegislature(court, first),
-      "The second": onLegislature(court, second),
-      "Your answer: same or different": ""
-    }))
+    .map(({ bills, title, differences = [], why, proposal }) => {
+      const [first, second] = bills
+      const page = `${site}/issues/${court}/proposals/${proposal?.[0] ?? first}`
+      return {
+        "First bill": named(first),
+        "Second bill": named(second),
+        Title: title,
+        "What differs": differencesAmong(differences, bills)
+          .map(
+            ({ what, says }) =>
+              `${what}: ${named(first)} “${says[first]}”; ` +
+              `${named(second)} “${says[second]}”`
+          )
+          .join("\n"),
+        "Why AI is unsure": why,
+        "On MAPLE": page,
+        "Their texts side by side": `${page}/compare?from=${first}&to=${second}`,
+        "The first": onLegislature(court, first),
+        "The second": onLegislature(court, second),
+        "Your answer: same or different": ""
+      }
+    })

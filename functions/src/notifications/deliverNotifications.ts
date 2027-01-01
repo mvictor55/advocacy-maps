@@ -15,6 +15,7 @@ import {
   MovedOnNotificationFields,
   Profile,
   SubIssueNotificationFields,
+  TakenOutNotificationFields,
   TestimonySubmissionNotificationFields
 } from "./types"
 import {
@@ -30,14 +31,15 @@ import {
   digestBiggerBills,
   digestMoves,
   digestMovedOn,
-  digestSubIssues
+  digestSubIssues,
+  digestTakenOut
 } from "./moves"
 import { digestCosignedEdits } from "./cosignedEditDigest"
 import { digestCosignsOfYours } from "./cosignsOfYoursDigest"
 import { prepareHandlebars } from "../email/handlebarsHelpers"
 import { Frequency } from "../auth/types"
 import { ConferencePosition } from "../testimony/types"
-import { GROUP_TYPES, GroupRecord } from "../shared"
+import { GROUP_TYPES, groupName, GroupRecord, groupThrough } from "../shared"
 import { CONFERENCE_STANCES } from "../shared/conferences"
 import {
   billCosignsEnabled,
@@ -140,6 +142,7 @@ const deliverEmailNotifications = async () => {
         digestData.numBillsMoved === 0 &&
         digestData.subIssues.length === 0 &&
         digestData.movedOn.length === 0 &&
+        digestData.takenOut.length === 0 &&
         digestData.biggerBills.length === 0 &&
         digestData.cosignedEdits.length === 0 &&
         digestData.cosignsOfYours.length === 0
@@ -215,7 +218,7 @@ export const buildDigestData = async (
   const withBiggerBills = biggerBillsEnabled()
   const withCosignedEdits = billCosignsEnabled()
   const more = [
-    ...(withIssueUpdates ? ["bill", "subIssue", "movedOn"] : []),
+    ...(withIssueUpdates ? ["bill", "subIssue", "movedOn", "takenOut"] : []),
     ...(withBiggerBills ? ["biggerBill"] : []),
     ...(withCosignedEdits ? ["cosignedEdit"] : [])
   ]
@@ -240,6 +243,7 @@ export const buildDigestData = async (
         | BillHistoryUpdateNotificationFields["notification"]
         | SubIssueNotificationFields["notification"]
         | MovedOnNotificationFields["notification"]
+        | TakenOutNotificationFields["notification"]
         | BiggerBillNotificationFields["notification"]
         | CosignedEditNotificationFields["notification"]
   )
@@ -254,6 +258,10 @@ export const buildDigestData = async (
   const onward = notifications.filter(
     (n): n is MovedOnNotificationFields["notification"] =>
       withIssueUpdates && n.type === "movedOn"
+  )
+  const parted = notifications.filter(
+    (n): n is TakenOutNotificationFields["notification"] =>
+      withIssueUpdates && n.type === "takenOut"
   )
   const inBigger = notifications.filter(
     (n): n is BiggerBillNotificationFields["notification"] =>
@@ -434,20 +442,28 @@ export const buildDigestData = async (
     (a, b) => b.newTestimonyCount - a.newTestimonyCount
   )
 
+  const shown = bills.slice(0, NUM_BILLS_TO_DISPLAY)
+  const groups =
+    moved.length > 0 || (withIssueUpdates && shown.length > 0)
+      ? await getFollowedGroups(userId)
+      : []
+  for (const bill of shown) {
+    const group = groupThrough(groups, Number(bill.billCourt), bill.billId)
+    if (group?.type === "thread") bill.proposal = groupName(group)
+  }
+
   return {
-    ...digestMoves(
-      moved,
-      moved.length > 0 ? await getFollowedGroups(userId) : []
-    ),
+    ...digestMoves(moved, groups),
     subIssues: digestSubIssues(news),
     movedOn: digestMovedOn(onward),
+    takenOut: digestTakenOut(parted),
     biggerBills: digestBiggerBills(inBigger),
     ...digestCosignedEdits(edits),
     cosignsOfYours: digestCosignsOfYours(ofYours),
     notificationFrequency,
     startDate: startDate.toDate(),
     endDate: now.toDate(),
-    bills: bills.slice(0, NUM_BILLS_TO_DISPLAY),
+    bills: shown,
     numBillsWithNewTestimony: bills.length,
     users: users.slice(0, NUM_USERS_TO_DISPLAY),
     numUsersWithNewTestimony: users.length,

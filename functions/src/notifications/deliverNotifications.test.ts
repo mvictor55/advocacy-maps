@@ -622,6 +622,7 @@ describe("buildDigestData — bills that moved", () => {
       {
         name: "Home insurance",
         url: "https://mapletestimony.org/issues/194/insurance/5372",
+        why: "Under a sub-issue you follow",
         billCount: 4,
         steps: [
           {
@@ -782,7 +783,8 @@ describe("buildDigestData — bills that moved", () => {
       "testimony",
       "bill",
       "subIssue",
-      "movedOn"
+      "movedOn",
+      "takenOut"
     ])
   })
 
@@ -807,6 +809,59 @@ describe("buildDigestData — bills that moved", () => {
     timestamp: at("2025-02-27"),
     delivered: false
   }
+
+  it("tells of bills taken out of a followed proposal", async () => {
+    const apart = (over: object) => ({
+      bills: ["H4097"],
+      title: "An Act on voting by noncitizens",
+      path: "/issues/194/proposals/H4097#follow",
+      by: "ai",
+      checked: false,
+      why: "They are about two subjects.",
+      ...over
+    })
+    setup(
+      [
+        {
+          type: "takenOut",
+          header: "An Act on voting at 16",
+          path: "/issues/194/proposals/H4096",
+          bodyText: "",
+          court: "194",
+          takenOut: [
+            apart({}),
+            apart({ bills: ["H2", "S2"], checked: true }),
+            apart({ by: "person", checked: true })
+          ],
+          timestamp: at("2025-02-27"),
+          delivered: false
+        }
+      ],
+      []
+    )
+    const result = await buildDigestData("uid1", now as any, "Weekly")
+    expect(result.takenOut).toMatchObject([
+      {
+        name: "An Act on voting at 16",
+        url: "https://mapletestimony.org/issues/194/proposals/H4096",
+        several: true,
+        takenOut: [
+          {
+            says: "H.4097 was taken out of this proposal. It is now in a separate one,",
+            name: "An Act on voting by noncitizens",
+            url: "https://mapletestimony.org/issues/194/proposals/H4097#follow",
+            who: "AI decided this, and no person has checked it.",
+            why: "They are about two subjects."
+          },
+          {
+            says: "H.2 and S.2 were taken out of this proposal. They are now in a separate one,",
+            who: "AI decided this, and a person has checked it."
+          },
+          { who: "A person at MAPLE decided this." }
+        ]
+      }
+    ])
+  })
 
   it("tells of followed bills that went into others", async () => {
     setup(
@@ -933,6 +988,7 @@ describe("buildDigestData — bills that moved", () => {
           expect(result.numMoreMoves).toBe(0)
           expect(result.subIssues).toEqual([])
           expect(result.movedOn).toEqual([])
+          expect(result.takenOut).toEqual([])
           expect(mockDb.collection).not.toHaveBeenCalledWith(
             "users/uid1/activeTopicSubscriptions"
           )

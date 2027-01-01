@@ -112,6 +112,15 @@ describe("FollowThread", () => {
     ).toHaveAttribute("aria-pressed", "true")
   })
 
+  it("says nothing of a bill that joined the proposal", async () => {
+    uid = "u1"
+    queries.followsTopic.mockResolvedValue(true)
+    queries.catchUpThread.mockResolvedValue(["S867"])
+    render(<Page />)
+    await waitFor(() => expect(queries.catchUpThread).toHaveBeenCalled())
+    expect(screen.queryByRole("status")).toBeNull()
+  })
+
   it("tells a follower which bill numbers the thread moved to while they were away", async () => {
     uid = "u1"
     queries.followsTopic.mockResolvedValue(true)

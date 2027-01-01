@@ -6,8 +6,8 @@ import type { Apart } from "./saved"
  * 2025-2026 session's are in 194/apart.txt.
  *
  * AI looks at every two bills the text puts in one proposal
- * (llm/same_proposal.py). It takes one out where their main point differs, and
- * leaves both in where it is unsure. `yarn review-lists` writes a spreadsheet of
+ * (llm/same_proposal.py). It takes one out where they are about different
+ * subjects, and leaves both in where it is unsure. `yarn review-lists` writes a spreadsheet of
  * those it was unsure of. An answer goes here: `same: false` keeps the two
  * apart, and `same: true` keeps them together, whatever AI said.
  */

@@ -42,6 +42,12 @@ export const GROUP_TYPES = [
 export const billTopicName = (court: number, billId: string) =>
   `bill-${court}-${billId}`
 
+/** The topic of a proposal's record, by the first of its bills. */
+export const threadTopicName = ({
+  court,
+  billId
+}: Pick<ThreadLookup, "court" | "billId">) => `thread-${court}-${billId}`
+
 export const courtOfGroup = (group: GroupRecord) =>
   (group.subIssueLookup ?? group.threadLookup)?.court ?? 0
 

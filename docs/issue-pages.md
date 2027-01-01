@@ -195,7 +195,7 @@ folded under them (`Method` in `parts.tsx`, `HowMade.tsx`).
 An issue's page and a sub-issue's page show the same list with the same tools
 (`proposals.ts`, `ProposalList.tsx`), so it is learned once.
 
-- **Each idea once, at its newest version.** Phones in schools was S.2549, then
+- **Each proposal once, at its newest version.** Phones in schools was S.2549, then
   S.2561, then S.2581, and is S.3315 now. The list has S.3315, with the others
   folded under it. The bills a combined proposal was written from are folded
   under it too. One that went two ways is folded under both. What is folded is
@@ -336,9 +336,14 @@ A proposal is the bills that say the same thing. The code is in
 2. **Bills for different towns, or about different people, are never one.** The
    town is the one the Legislature lists on the bill. The person is read from
    the title (`people.ts`). A fixed rule.
-3. **AI can take a bill out, and never adds one**, where the main point differs,
-   such as a key number. If it is unsure, the bill stays in until a person
-   decides.
+3. **AI can take a bill out, and never adds one.** It takes one out where the
+   bills are about different subjects, such as voting at 16 and voting by
+   noncitizens. Another date, amount, percentage or length of time never does,
+   even where it is the main number in the bill: the bills stay together, and the
+   page shows how they differ ("Differences across bills", below). Where they are
+   about one subject and one of them adds or leaves out something else, such as an
+   exemption, a duty or a group of people, AI is unsure, and the bill stays in
+   until a person decides. What the AI goes by is `llm/same_proposal_guide.md`.
 4. **Only the Legislature combines proposals.** A combined proposal is a new
    draft that replaced two proposals or more, or a bill a committee attached
    others to. The originals keep their own pages and testimony (`combinedIn` in
@@ -353,9 +358,18 @@ pairs join first. Two groups don't join if any bill in one can't be with any bil
 the other. That also settles a bill with no town that matches bills of two towns: it goes with
 the one it matches best.
 
-**What a person decided** is in `194/apart.txt`: two bills, who told them apart and
-why. The proposal's page shows the reason. To tell two more apart, add a line and
-run `yarn group-bills`.
+**What AI or a person told apart** is in `194/apart.txt`: two bills, who told them
+apart and why. The proposal's page shows the reason, and whether a person has
+checked it. To tell two more apart, add a line and run `yarn group-bills`.
+
+**How this session's bills were read.** On January 1, 2027, AI read the texts of
+every two bills of one proposal that still differed after the clean-up. A second AI,
+which did not see the first answer, read those marked different and some of the
+others. Where the two disagreed, the answer is unsure. Those are in
+`194/unsure.txt`, and in the spreadsheet `yarn review-lists 194` makes. The
+differences a reader would care about are in `194/differences.ts`. Run
+`yarn group-bills` again and a test says where that file no longer fits
+(`differences.test.ts`).
 
 **The 2025–2026 session** was grouped once, on the bills' full text, and saved in
 `194/together.ts` by `scripts/group-bills.ts`. The site reads that file. To do it
@@ -372,7 +386,7 @@ it. None matches another bill, so nothing waits on that check.
 #### From one version to the next
 
 A new draft has a text of its own, so it is a proposal of its own. The
-Legislature's record says how the idea went from one to the next (`moves.ts`):
+Legislature's record says how one led to the next (`moves.ts`):
 
 - **Replaced:** "Accompanied a new draft, see H4746", "New draft of S29, S33 and
   S45", or a conference committee's "Reported by H5350". The record of a bill in
@@ -431,22 +445,30 @@ draws it.
   stands: plain words, with the Legislature's own wording and the day under
   them. A bill that went into another says where, and where that one stands now.
   It is not called dead while the bill it went into is alive. The testimony form
-  is for the bill that has the idea now. What is law, and what a committee set
+  is for the bill that carries the proposal now. What is law, and what a committee set
   aside, asks for none.
 - **Two boxes** (`ProposalRecord.tsx`). "From the Legislature" holds nothing AI
   wrote or picked. "Where to find it on MAPLE" has one entry for each issue, and
   says once under it who decided what.
 - **What it would do.** MAPLE's summary of one of its bills, or of the bill it came
   from, saying which, and that it was written with AI.
+- **Differences across bills** (`Differences.tsx`,
+  `functions/src/shared/proposals/differences.ts`). A table with a row for each bill
+  and a column for each difference a reader would care about, and where the bill
+  stands. It is left out where the bills differ only in drafting, or not at all. On a
+  narrow screen, or with more differences than fit, each bill is a block. A fixed rule
+  finds the words that differ and AI says what they mean; the line under the table
+  says that no person has checked it, and links to the two texts. If a bill joins
+  later, the table waits until its text has been read.
 - **"Combines 6 bills."** What a combined proposal was written from, with the
   record's words, and a link to each one's page and testimony. It says that some of
-  their ideas may not be in the new text, and links to what changed. A bill with
+  what they proposed may not be in the new text, and links to what changed. A bill with
   others attached says its text did not change. A new draft of one bill is no
   combined proposal, and says which bill it came from.
 - **How it moved.** A picture and a list.
   - The picture (`lineageChart.ts`, `LineagePicture.tsx`) has a row for each bill
     number, a bar as long as its record runs, and a line wherever the record
-    moves the idea from one number to another, on the first day it does. The days
+    moves the proposal from one number to another, on the first day it does. The days
     are not evenly spaced. A proposal waits for months and then changes number three
     times in a week, so each day something moved is given room, and every marked
     day carries its date. One with many such days is wider than a phone and
@@ -476,7 +498,7 @@ draws it.
 - **Follow this** (`FollowThread.tsx`). See "Following" below.
 
 **A bill's page** has its issues and sub-issues as its proposal's page does, and links
-to that (`PartOfThread.tsx`). It says where the idea is now if that is another bill
+to that (`PartOfThread.tsx`). It says where the proposal is now if that is another bill
 (`ProposalNow.tsx`).
 
 In the code a proposal was called a thread, and some names still say so. The words
@@ -721,8 +743,10 @@ With it on, two things run on the server, both in `llm/`:
   The site has acts from 1997 on. The picks are stored on the bill (`subIssues`).
 - **Checking matching bills** (`same_proposal.py`), each morning. For every two bills
   the text rule put in one proposal, it reads both texts and answers same, different
-  or unsure, with the words that differ. "Different" takes the bill out the next
-  morning. "Unsure" leaves it in. It can never put one in. It needs `PROPOSALS` on.
+  or unsure, and says in plain words how they differ. "Different", for bills about
+  different subjects, takes the bill out the next morning. "Unsure" leaves it in. It
+  can never put one in. What the proposal's page shows under "Differences across
+  bills" is kept in `proposalDifferences`. It needs `PROPOSALS` on.
 
 The older subjects (`topics`) are still made as before, for the pages that use them.
 
@@ -747,7 +771,10 @@ links to them. An answer goes in by hand:
 
 - a sub-issue: a line for the bill in `sortedBills/195`, with `*` after the number. A
   bill on a list goes by the list, whatever AI picked;
-- two bills: a line in `functions/src/shared/proposals/decided.ts`.
+- two bills: a line in `functions/src/shared/proposals/decided.ts`. For the
+  2025–2026 session (`yarn review-lists 194`), take the line out of
+  `proposals/194/unsure.txt`. If the answer is "different", add one to
+  `proposals/194/apart.txt` too, and run `yarn group-bills`.
 
 **What the site shows** for a new bill comes from the first of these that has an
 answer: a list in `sortedBills`, AI's picks, last session's bill of the same title. A
@@ -802,12 +829,29 @@ every proposal that has it.
   follow the bill it went into too, and get one notice (`movedOn`). It names the
   bills that moved, says whether they were replaced or attached, quotes the
   Legislature's line, and has a link to unfollow.
+- **When a bill joins a proposal, its followers follow it from the next morning.**
+  They get no notice of that. They hear of the bill with its first news, which says
+  that it is part of the proposal they follow.
+- **When a bill is taken out of a proposal, its followers go on following both.**
+  They then have a record for each, and get one notice (`takenOut`). It says which
+  bill, who decided it and why, and has a link to unfollow the separate one. Taken
+  out means told apart by AI or a person. Otherwise nothing is changed.
 - If the House and the Senate bill of one proposal go into different bills, the
   proposal's followers follow both.
 - Someone who follows a single bill moves along with it as well. They are not given
   its match in the other chamber. A bill they then unfollow stays unfollowed.
 - The page of the bill a proposal went into shows "Following" to those who moved
   along, and its button unfollows it.
+- **A bill's page has two choices** (`bill/v2/FollowChoices.tsx`): "Follow this
+  proposal", the main button, and "Just this bill" beside it. They show which of the
+  two the reader follows now. Choosing "Just this bill" while following the proposal
+  changes from one to the other. Choosing the proposal keeps a bill the reader
+  followed by itself as theirs, so it stays when they unfollow the proposal. Visitors
+  who aren't signed in see both, and are asked to sign in when they press one. A bill
+  with no proposal page has the one button it always had.
+- The line under the two says which bills the proposal covers. It adds "and any bill
+  that joins later" only with the `proposalUpdates` flag on, and only for the current
+  session: the morning job does that, and the website can't see whether it is on.
 - A combined proposal's page suggests following each of its sub-issues.
 - A follower who opens the page after it has gained a number is brought up to
   date there too.
@@ -826,7 +870,10 @@ hears of one move twice, even if they follow two sub-issues of one proposal.
 1. **Proposals** (`updateProposalFollowers.ts`). It reads forward from the bills in
    a follower's record (`functions/src/shared/proposals/moves.ts`), so it adds the
    bills the proposal went into and not the others a new draft took in. A number
-   MAPLE has no copy of yet waits for the day it has one.
+   MAPLE has no copy of yet waits for the day it has one. It also reads which
+   bills are in each proposal now (`proposal` on the bill, or `194/together.ts`),
+   adds those that joined, and parts a follower's record in two where a bill was
+   told apart (`planTakenOut` in `plan.ts`).
 2. **Sub-issues** (`updateSubIssueFollowers.ts`). It adds the bills placed under a
    sub-issue, and tells its followers. In a new session it moves each follower of a
    sub-issue on with it.

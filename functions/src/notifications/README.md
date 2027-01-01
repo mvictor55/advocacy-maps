@@ -58,7 +58,7 @@ The following cloud functions are involved in the notification process:
    - Sends notifications to users who have a `notificationFrequency` of 'daily' and whose `nextDigestAt` is less than or equal to the current time.
    - Populates the `emails` collection with a notification document.
    - Prefixes digest subjects with `DEV: ` outside the production Firebase project.
-   - Reports new testimony. Where `ISSUE_UPDATES=on` is set for the project (`functions/.env.<project>`; see `docs/issue-pages.md`), it also reports the bills that moved (`moves.ts`), news of followed sub-issues, and followed bills that were replaced or attached. Bills are listed under the proposal or sub-issue the reader follows them through, and those that took the same step are listed together.
+   - Reports new testimony. Where `ISSUE_UPDATES=on` is set for the project (`functions/.env.<project>`; see `docs/issue-pages.md`), it also reports the bills that moved (`moves.ts`), news of followed sub-issues, followed bills that were replaced or attached, and bills taken out of a followed proposal. Bills are listed under the proposal or sub-issue the reader follows them through, and those that took the same step are listed together.
 
 4. **cleanUpNotifications**:
 
@@ -69,7 +69,7 @@ The following cloud functions are involved in the notification process:
 5. **updateSubIssueFollowers** (`functions/src/subIssues`):
 
    - Runs each morning before the digests.
-   - First (`updateProposalFollowers.ts`) moves a proposal's followers along with it: where its bills were replaced by others or attached to them, they follow those too, and get one notice (`movedOn`).
+   - First (`updateProposalFollowers.ts`) moves a proposal's followers along with it: where its bills were replaced by others or attached to them, they follow those too, and get one notice (`movedOn`). Where a bill joined the proposal, they follow it and get no notice. Where AI or a person took a bill out, they follow both proposals and get one notice (`takenOut`).
    - Then adds newly placed bills to what a sub-issue's followers follow, moves them on to a new session, and tells them when a sub-issue is closed.
    - Last (`updateBillFollowers.ts`) moves the followers of single bills along with them. Nobody is told of one move twice.
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.

@@ -185,6 +185,7 @@ const moves: MovesDigest[] = [
   {
     name: "Voting access and registration",
     url: "https://mapletestimony.org/issues",
+    why: "Under a sub-issue you follow",
     billCount: 15,
     steps: [
       {
@@ -210,6 +211,7 @@ const moves: MovesDigest[] = [
   {
     name: null,
     url: null,
+    why: null,
     billCount: 2,
     steps: [
       {
@@ -336,6 +338,7 @@ const generateTestData = (
     numMoreMoves: 0,
     subIssues: [],
     movedOn: [],
+    takenOut: [],
     biggerBills: [],
     cosignedEdits: [],
     numMoreCosignedEdits: 0,

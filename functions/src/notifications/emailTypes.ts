@@ -17,6 +17,9 @@ export type BillDigest = {
   opposeCount: number
   /** Set only where someone cosigned. */
   cosigns?: CosignsDigest
+  /** The name of the followed proposal it is part of, where the reader follows
+   * it through one. */
+  proposal?: string
 }
 export type Position = "endorse" | "neutral" | "oppose"
 export type BillResult = {
@@ -78,6 +81,8 @@ export type MovesDigest = {
   /** Null for the bills followed on their own. */
   name: string | null
   url: string | null
+  /** "Part of a proposal you follow". */
+  why: string | null
   billCount: number
   steps: MovedStep[]
   moreSteps: number
@@ -112,6 +117,25 @@ export type MovedOnDigest = {
   }[] // cap of 5
   moreMoves: number
   /** Whether they went into more than one bill. */
+  several: boolean
+}
+/** Bills that were taken out of a proposal the reader follows, who goes on
+ * following both. */
+export type TakenOutDigest = {
+  name: string
+  url: string
+  takenOut: {
+    /** "H.4097 was taken out of this proposal. It is now in a separate one,",
+     * which that one's name ends. */
+    says: string
+    name: string
+    /** Its page, at the button that unfollows it. */
+    url: string
+    /** Who decided it, as a sentence, and why. */
+    who: string
+    why: string
+  }[]
+  /** Whether they are in more than one other proposal now. */
   several: boolean
 }
 /** A proposal the reader follows that is in a bigger bill, or was when that
@@ -174,6 +198,7 @@ export type NotificationEmailDigest = {
   numMoreMoves: number
   subIssues: SubIssueNewsDigest[]
   movedOn: MovedOnDigest[]
+  takenOut: TakenOutDigest[]
   biggerBills: BiggerBillNewsDigest[]
   cosignedEdits: CosignedEditDigest[] // cap of 6
   /** The testimony past the cap. */

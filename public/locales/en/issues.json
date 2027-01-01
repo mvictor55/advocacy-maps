@@ -279,6 +279,7 @@
     "your_over_passed": "The {{session}} session ended {{ended}}. Unless the Governor signs this proposal, it would have to be filed again, with a new bill number and new testimony.",
     "nav": {
       "summary": "What it would do",
+      "differences": "Differences across bills",
       "path": "How it moved",
       "votes": "Votes",
       "testimony": "Testimony",
@@ -413,22 +414,22 @@
     "record_line": "“{{action}}” · {{bill}}, {{date}}",
     "record_line_undated": "“{{action}}” · {{bill}}",
     "with_others": {
-      "replaced_one": "A committee rewrote it with {{count}} other bill as {{to}}, so some of its ideas may not be there.",
-      "replaced_other": "A committee rewrote it with {{count}} other bills as {{to}}, so some of its ideas may not be there.",
-      "attached_one": "{{to}}'s own text didn't change, so these ideas may not be in it. {{count}} other bill was attached too.",
-      "attached_other": "{{to}}'s own text didn't change, so these ideas may not be in it. {{count}} other bills were attached too."
+      "replaced_one": "A committee rewrote it with {{count}} other bill as {{to}}, so some of what it proposed may not be there.",
+      "replaced_other": "A committee rewrote it with {{count}} other bills as {{to}}, so some of what it proposed may not be there.",
+      "attached_one": "{{to}}'s own text didn't change, so what this bill proposed may not be in it. {{count}} other bill was attached too.",
+      "attached_other": "{{to}}'s own text didn't change, so what this bill proposed may not be in it. {{count}} other bills were attached too."
     },
-    "attached_alone": "{{to}}'s own text didn't change, so these ideas may not be in it.",
+    "attached_alone": "{{to}}'s own text didn't change, so what this bill proposed may not be in it.",
     "stands_now": "Where {{bill}} stands now: {{status}}.",
     "stands_now_later": "It has gone on since. {{bill}} has it now: {{status}}.",
     "see": "See {{bill}}",
     "no_copy": "MAPLE has no copy of {{bill}}.",
     "came": {
-      "rewrote": "The committee rewrote these bills, so some of their ideas may not be in this one.",
+      "rewrote": "The committee rewrote these bills, so some of what they proposed may not be in this one.",
       "see_text": "See what changed in the text",
       "one": "{{bill}} is a new draft of {{from}}.",
-      "attached_one": "A committee attached this bill to {{bill}}. That didn't change {{bill}}'s text, so the attached bill's ideas may not be in it.",
-      "attached_other": "A committee attached these bills to {{bill}}. That didn't change {{bill}}'s text, so the attached bills' ideas may not be in it.",
+      "attached_one": "A committee attached this bill to {{bill}}. That didn't change {{bill}}'s text, so what the attached bill proposed may not be in it.",
+      "attached_other": "A committee attached these bills to {{bill}}. That didn't change {{bill}}'s text, so what the attached bills proposed may not be in it.",
       "texts_one": "The text of this bill went into this one.",
       "texts_other": "The text of these bills went into this one.",
       "testimony_one": "{{count}} piece of testimony",
@@ -441,15 +442,19 @@
       "why": "Why these bills are together",
       "why_alone": "Why this bill is by itself"
     },
+    "differences": {
+      "bill": "Bill",
+      "status": "Status",
+      "who": "A fixed rule finds the words that differ, and AI says what they mean. No person has checked it."
+    },
     "why": {
       "same": "These {{count}} bills have the same text, or close to it: at least 95% of the words are the same.",
-      "compare_label": "Compare these bills",
       "compare": "Compare {{from}} and {{to}}",
       "apart": "{{bill}} is a separate proposal",
       "by_person": "A person at MAPLE decided this.",
       "by_ai": "AI decided this, and no person has checked it yet.",
       "by_ai_checked": "AI decided this, and a person has checked it.",
-      "rule": "MAPLE puts bills together by a fixed rule: at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another. Bills for different towns, or about different people, are always kept apart."
+      "rule": "MAPLE puts bills together by a fixed rule: at least 95% of their words are the same. Titles don't count, and neither does one bill replacing another. Bills for different towns, or about different people, are always kept apart. AI takes a bill out where it is about a different subject, and never puts one in. Bills that would do the same thing stay together, even where a date, an amount, a percentage or a length of time differs."
     },
     "correction": {
       "title": "MAPLE corrected the record here",
