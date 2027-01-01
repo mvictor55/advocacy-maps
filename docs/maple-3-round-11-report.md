@@ -107,7 +107,7 @@ what differs, links to the preview, and an empty last column for your answer.
 
 All 3,057 tests pass, and so do GitHub's own checks. My first push went up before its full
 run had finished, and 7 tests failed. The second push fixed them. They were the saved
-lists of sub-issues, which had to be made again, and two tests written for the old rule.
+lists of sub-issues, which had to be made again, and tests that still expected the old rule or the old button.
 
 I looked at every page on your list on the preview, signed out, at computer and phone
 width. They all show what you asked for. H.99, whose bills have identical texts, has no
