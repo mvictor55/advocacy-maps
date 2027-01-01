@@ -20,13 +20,14 @@ const Tag = styled.span`
   }
 `
 
-/** Who put a proposal where it is: the Legislature, by the committee it sent it
- * to; AI, by the sub-issues it picked, and whether a person checked that; a
- * person at MAPLE; or a fixed rule, which reads the Legislature's record. */
+/** Who put a proposal, or a label on it, where it is: the Legislature, by the
+ * committee it sent it to; AI; a person at MAPLE; or a fixed rule, which reads
+ * the Legislature's record. For an exception, where what is said of the whole
+ * list or box does not hold. */
 export function FromTag({
   by
 }: {
-  by: "committee" | "ai" | "ai_checked" | "chosen" | "rule"
+  by: "committee" | "ai" | "chosen" | "rule"
 }) {
   const { t } = useTranslation("issues")
   return <Tag data-by={by}>{t(`record.from.${by}`)}</Tag>

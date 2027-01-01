@@ -267,20 +267,83 @@ describe("ProposalList, in an issue that shows the record", () => {
   const row = (name: string) =>
     screen.getByRole("link", { name }).closest("li")!
 
-  it("gives every committee that heard one, and its own topic where it says something", () => {
+  const lead = () => screen.queryByText(/record\.lead/)
+
+  it("says once, over the list, what is true of its rows", () => {
     list()
-    const first = row("Pond 1")
-    expect(first).toHaveTextContent(
-      'record.heard {"committee":"Revenue Committee","date":"Sept. 15, 2025"} record.topic {"topic":"Housing"}'
+    expect(screen.getAllByText(/record\.lead/)).toHaveLength(1)
+    expect(lead()).toHaveTextContent(
+      'record.lead.sub_issues record.lead.hearings record.lead.usual {"committee":"Revenue Committee"}'
     )
-    expect(first).toHaveTextContent(
+    // It comes before the list.
+    expect(
+      lead()!.compareDocumentPosition(
+        screen.getByRole("list", { name: "list.label" })
+      )
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(screen.queryByText(/record\.(from|here|topic)/)).toBeNull()
+  })
+
+  it("names a committee in a row only where it is another than most", () => {
+    list()
+    const both = row("Pond 1")
+    expect(both).toHaveTextContent(
+      'record.usual.heard {"date":"Sept. 15, 2025"}'
+    )
+    expect(both).toHaveTextContent(
       'record.heard {"committee":"Judiciary Committee","date":"Sept. 15, 2025"}'
     )
-    expect(within(first).getAllByText(/record\.topic/)).toHaveLength(1)
+    expect(row("Pond 3")).not.toHaveTextContent("Committee")
+    // Sent to it, and not heard.
     expect(row("Pond 5")).toHaveTextContent(
-      'record.sent {"committee":"Revenue Committee","date":"Feb. 27, 2025"}'
+      'record.usual.sent {"date":"Feb. 27, 2025"}'
     )
     expect(row("Pond 5")).toHaveTextContent("record.sub_issues_none")
+  })
+
+  it("names every committee where no one of them has most of the list", () => {
+    const sent = {
+      heardBy: [],
+      sentTo: { committee: "Housing Committee", date: null }
+    }
+    list({ proposals: [taxes[1], taxes[2], { ...taxes[3], ...sent }] })
+    expect(lead()).not.toHaveTextContent("record.lead.usual")
+    expect(row("Pond 2")).toHaveTextContent('"Judiciary Committee"')
+    expect(row("Pond 3")).toHaveTextContent('"Revenue Committee"')
+    expect(row("Pond 4")).toHaveTextContent(
+      'record.sent_undated {"committee":"Housing Committee"}'
+    )
+  })
+
+  it("says so where no committee is on record, rather than let it seem to be the usual one", () => {
+    const none = { ...taxes[0], heardBy: [], sentTo: null }
+    const { unmount } = list({ proposals: [none, ...taxes.slice(5)] })
+    expect(row("Pond 1")).toHaveTextContent("record.usual.none")
+    unmount()
+    list({ proposals: [none] })
+    expect(row("Pond 1")).not.toHaveTextContent("record.usual.none")
+  })
+
+  it("has a committee's hearings in one line, each day once", () => {
+    const later = { ...record[1], startsAt: day + 86400000, topic: "Energy" }
+    list({
+      record: { 1: record[1], 3: { ...record[1], topic: null }, 4: later },
+      proposals: [{ ...taxes[0], heardBy: [1, 3, 4] }]
+    })
+    expect(within(row("Pond 1")).getAllByText(/record\.heard/)).toHaveLength(1)
+    expect(row("Pond 1")).toHaveTextContent(
+      '"date":"Sept. 15, 2025 and Sept. 16, 2025"'
+    )
+  })
+
+  it("goes by the list as it is narrowed", () => {
+    query = { heard: "other" }
+    list()
+    expect(lead()).toHaveTextContent(
+      'record.lead.usual {"committee":"Judiciary Committee"}'
+    )
+    expect(row("Pond 1")).toHaveTextContent('"Revenue Committee"')
+    expect(row("Pond 2")).not.toHaveTextContent("Committee")
   })
 
   it("links each sub-issue, and names its issue where that is another", () => {
@@ -305,7 +368,7 @@ describe("ProposalList, in an issue that shows the record", () => {
     const { unmount } = list({ proposals: [{ ...taxes[0], under }] })
     const named = under.map(({ part }) => subIssueOf(part)!.name)
     expect(row("Pond 1")).toHaveTextContent(
-      `record.sub_issues {"count":2} ${named[0]} record.checked_one, ${named[1]} (catalog.issues.housing).`
+      `record.sub_issues {"count":2} ${named[0]} record.checked_one; ${named[1]} (catalog.issues.housing).`
     )
     unmount()
     // On a sub-issue's own page, the others.
@@ -331,20 +394,16 @@ describe("ProposalList, in an issue that shows the record", () => {
     expect(rows().map(a => a.textContent)).toEqual(["Pond 1"])
   })
 
-  it("says whether one is here for its committee, a sub-issue or both", () => {
-    const [one, , three] = taxes
+  it("says that one is here because a person chose it, and nothing of the usual reasons", () => {
+    const [one, two] = taxes
     list({
       proposals: [
         { ...one, byCommittee: true },
-        taxes[1],
-        { ...three, byCommittee: true }
+        { ...two, chosen: true, under: [{ issue: "energy", part: 5445 }] }
       ]
     })
-    expect(row("Pond 1")).toHaveTextContent(
-      "record.here.committee_and_sub_issue"
-    )
-    expect(row("Pond 2")).toHaveTextContent("record.here.sub_issue")
-    expect(row("Pond 3")).toHaveTextContent(/record\.here\.committee(?!_and)/)
+    expect(row("Pond 1")).not.toHaveTextContent("record.here")
+    expect(row("Pond 2")).toHaveTextContent("record.here_chosen")
   })
 
   it("names the other issues the record puts one in, on any issue's page", () => {

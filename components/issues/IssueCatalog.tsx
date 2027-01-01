@@ -46,7 +46,7 @@ import { IssueParts, PROPOSALS } from "./IssueParts"
 import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
 import { isUnder, Proposal } from "./proposals"
-import type { RecordHearings } from "./record"
+import { RecordHearings, usualCommittee } from "./record"
 import { RecordLine } from "./RecordLines"
 import { useLanding } from "./useLanding"
 import type { ProposalSearch } from "./searchProposals"
@@ -796,6 +796,8 @@ function Unsorted({
   record?: RecordHearings | null
 }) {
   const { t } = useTranslation("issues")
+  const listed = proposals.slice(0, UNSORTED_SHOWN)
+  const usual = record ? usualCommittee(listed, record) : null
   return (
     <Section
       id="unsorted"
@@ -809,14 +811,21 @@ function Unsorted({
         {t("sub_issue.unsorted.lead", {
           issue: t(`catalog.issues.${issueKey}`)
         })}
+        {usual && ` ${t("record.lead.usual", { committee: usual })}`}
       </Line>
       <div className="mt-3">
         <ProposalRows
           court={court}
-          proposals={proposals.slice(0, UNSORTED_SHOWN)}
+          proposals={listed}
           factsOf={
             record
-              ? proposal => <RecordLine proposal={proposal} hearings={record} />
+              ? proposal => (
+                  <RecordLine
+                    proposal={proposal}
+                    hearings={record}
+                    usual={usual}
+                  />
+                )
               : undefined
           }
           label={t("sub_issue.unsorted.name")}

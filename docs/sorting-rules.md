@@ -83,9 +83,9 @@ One answer for each proposal, as JSON:
 
 ## Who decides
 
-AI picks, and a person can check. The site says "Picked by AI", or "Picked by AI,
-checked by a person". A person's answer stays: a later sort can suggest more, and
-never undoes it.
+AI picks, and a person can check. A page says once that AI picks, and marks the
+picks a person has checked. A person's answer stays: a later sort can suggest more,
+and never undoes it.
 
 The picks are in `functions/src/shared/sortedBills`, a line for each sub-issue of
 a bill. After the sub-issue's number, `?` says that AI was unsure and `*` that a

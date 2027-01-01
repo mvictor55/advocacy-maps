@@ -114,7 +114,6 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
       issue: "health-costs",
       id: 5162,
       name: "Primary care",
-      covers: "Doctors' offices.",
       checked: false
     }
   ],
@@ -480,7 +479,6 @@ describe("a combined proposal", () => {
           issue: "housing",
           id: 5367,
           name: "Zoning",
-          covers: "What can be built.",
           checked: false
         }
       ],
@@ -820,12 +818,7 @@ describe("how it moved, and the votes on it", () => {
     const reports = within(
       screen.getByRole("list", { name: "thread.reports.title" })
     )
-    expect(
-      reports.getByText(
-        'thread.reports.line {"committee":"Joint Committee on Ponds","action":"Favorable"}'
-      )
-    ).toBeInTheDocument()
-    expect(reports.getByText("thread.reports.no_vote")).toBeInTheDocument()
+    expect(reports.getAllByRole("listitem")).toHaveLength(1)
     // A committee MAPLE has no name for is shown by its code.
     expect(
       reports.getByText(/thread\.reports\.unnamed \{\\"code\\":\\"S30\\"\}/)
@@ -838,6 +831,53 @@ describe("how it moved, and the votes on it", () => {
     // A member MAPLE has no name for is shown by code too.
     expect(reports.getByText("Ada Pond, BBB1")).toBeInTheDocument()
     expect(reports.getByText("Cy Reed")).toBeInTheDocument()
+  })
+
+  it("has the bills with no recorded vote in one line, and the committee's full name once", () => {
+    const ponds = "Joint Committee on Ponds"
+    const unvoted = (
+      bill: string,
+      committee: { code: string | null; name: string | null },
+      action: string
+    ) => ({ bill, committee, action, votes: [] })
+    const own = { code: "J24", name: ponds }
+    show(
+      at("hearing", null, {
+        record: {
+          ...page().record,
+          hearings: [
+            {
+              id: 5162,
+              startsAt: Date.UTC(2025, 4, 12, 17),
+              committee: ponds,
+              code: "J24",
+              topic: null
+            }
+          ]
+        },
+        hearings: [{ ...page().hearings[0], committeeName: ponds }],
+        reports: [
+          unvoted("S867", own, "Favorable"),
+          unvoted("H1", own, "Favorable"),
+          unvoted("S3116", { code: "S30", name: null }, "Study"),
+          unvoted("H5", { code: null, name: null }, "Compromised Version")
+        ]
+      })
+    )
+    expect(
+      screen.queryByRole("list", { name: "thread.reports.title" })
+    ).toBeNull()
+    const line = screen.getByText(/thread\.reports\.no_vote/).textContent!
+    expect(line).toMatch(
+      /S\.867, H\.1 \(thread\.reports\.line .*thread\.reports\.the_committee.*Favorable/
+    )
+    expect(line).toMatch(/; S\.3116 \(.*thread\.reports\.unnamed.*S30.*Study/)
+    // No committee is made up for one the record does not name.
+    expect(line).toMatch(/; H\.5 \(Compromised Version\)/)
+    expect(screen.getAllByText(new RegExp(ponds))).toHaveLength(1)
+    expect(
+      screen.getByText(/proposal\.hearing\.heard_by_it/)
+    ).toBeInTheDocument()
   })
 })
 
@@ -972,7 +1012,6 @@ describe("the rest of the record", () => {
               issue: "housing",
               id: 5474,
               name: "Rents",
-              covers: null,
               checked: false
             },
             proposals: [

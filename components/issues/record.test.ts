@@ -6,6 +6,8 @@ import {
   heardByChoices,
   recordDay,
   sentTo,
+  soleCommittee,
+  usualCommittee,
   withPlaces,
   withRecord
 } from "./record"
@@ -281,5 +283,50 @@ describe("withPlaces", () => {
       expect(on("courts")).not.toHaveProperty("alsoChosen")
       expect(on("housing")).not.toHaveProperty("chosen")
     })
+  })
+})
+
+describe("the committee most of a list went to", () => {
+  const at = (committee: string) => ({
+    startsAt: 0,
+    committee,
+    code: null,
+    topic: null
+  })
+  const hearings = { 1: at("Revenue Committee"), 2: at("Housing Committee") }
+  const heard = (...heardBy: number[]) => proposal(1, { heardBy })
+  const sent = (committee: string) =>
+    proposal(1, { heardBy: [], sentTo: { committee, date: null } })
+
+  it("is one that more than half of it went to, heard or not", () => {
+    const list = [heard(1, 1), sent("Revenue Committee"), heard(2)]
+    expect(usualCommittee(list, hearings)).toBe("Revenue Committee")
+    // Half is not most.
+    expect(usualCommittee([...list, heard(2)], hearings)).toBeNull()
+  })
+
+  it("is none for a list of one, or of none", () => {
+    expect(usualCommittee([heard(1)], hearings)).toBeNull()
+    expect(usualCommittee([], hearings)).toBeNull()
+    expect(usualCommittee([proposal(1), proposal(2)], {})).toBeNull()
+  })
+})
+
+describe("the one committee of a proposal's record", () => {
+  const at = (committee: string) => ({ committee })
+  const sentTo = { committee: "Joint Committee on Housing", date: null }
+
+  it("is who heard it or, before any did, who it was sent to", () => {
+    const hearings = [at("Joint Committee on Revenue")]
+    expect(soleCommittee({ hearings, sentTo: null })).toBe(
+      "Joint Committee on Revenue"
+    )
+    expect(soleCommittee({ hearings: [], sentTo })).toBe(sentTo.committee)
+  })
+
+  it("is none where there are two, or none is on record", () => {
+    const hearings = [at("Joint Committee on Revenue"), at(sentTo.committee)]
+    expect(soleCommittee({ hearings, sentTo: null })).toBeNull()
+    expect(soleCommittee({ hearings: [], sentTo: null })).toBeNull()
   })
 })

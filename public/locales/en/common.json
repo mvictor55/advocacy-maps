@@ -79,13 +79,15 @@
     "view_bill": "View Bill Text",
     "view_full_summary": "View Full Summary",
     "thread": {
-      "committee": "From its committee:",
-      "sub_issues_one": "Sub-issue, picked by AI:",
-      "sub_issues_other": "Sub-issues, picked by AI:",
-      "sub_issues_checked_one": "Sub-issue, picked by AI and checked by a person:",
-      "sub_issues_checked_other": "Sub-issues, picked by AI and checked by a person:",
-      "lead": "The proposal's page has every bill with this text, and what became of each.",
-      "link": "See the whole proposal: where it stands, votes and testimony"
+      "under": "Find it on MAPLE under:",
+      "committee": "It is there for its committee.",
+      "sub_issues_one": "AI picked the sub-issue.",
+      "sub_issues_other": "AI picked the sub-issues.",
+      "committee_and_sub_issues_one": "It is there for its committee and its sub-issue, which AI picked.",
+      "committee_and_sub_issues_other": "It is there for its committee and its sub-issues, which AI picked.",
+      "checked_one": "A person has checked the sub-issue.",
+      "checked_other": "A person has checked the sub-issues.",
+      "link": "See the whole proposal: every bill with this text, where each stands, votes and testimony"
     }
   },
   "bill_updates": "Bill Updates",

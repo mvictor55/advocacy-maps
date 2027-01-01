@@ -1,24 +1,30 @@
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
-import { MANY_SUBJECTS, OTHER_PART, placesOf } from "../../functions/src/shared"
+import {
+  committeeInText,
+  MANY_SUBJECTS,
+  OTHER_PART,
+  placesOf
+} from "../../functions/src/shared"
 import { noticeUrl } from "../committees/official"
-import { Card, CardTitle, DottedInternal } from "../conference/styles"
+import { Card, CardTitle } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import type { IssueKey } from "../getStarted/issues"
 import { External, siteUrl } from "../links"
 import { FEEDBACK_EMAIL } from "../shared/CopyEmail"
-import { issueHref, partHref, proposalHref } from "./address"
-import { FromTag } from "./FromTag"
+import { proposalHref } from "./address"
+import { IssuePath } from "./IssuePath"
 import { Label, LabelsExplained } from "./Labels"
 import type { ProposalPart } from "./loadProposal"
-import { RecordHearing, recordDay, SentTo } from "./record"
+import { RecordHearing, recordDay, SentTo, soleCommittee } from "./record"
 import { HeardLine } from "./RecordLines"
 import { usePartName } from "./usePartName"
 
 /** What the Legislature's record says of a proposal, for its page. Nothing in
  * it is written or picked by AI. */
 export type ProposalRecordRead = {
-  /** Every hearing any of its bills was at, the earliest first. */
+  /** Every hearing any of its bills was at, the earliest first, with the
+   * committee's full name: "Joint Committee on Revenue". */
   hearings: (RecordHearing & { id: number })[]
   /** The committee it was sent to, where it has had no hearing. */
   sentTo: SentTo | null
@@ -90,19 +96,67 @@ const Places = styled.ul`
   li + li {
     border-top: 1px solid var(--maple-surface-border);
   }
-  li > a {
-    font-weight: 600;
+  /* An issue and its sub-issues wrap as one line of text. */
+  a {
+    display: inline;
   }
   p {
     margin: 0;
   }
-  li > a {
-    margin-right: 0.5rem;
-  }
 `
 
-/** The record of a proposal, and beside it every place it is on MAPLE, each
- * with what put it there. */
+/** Who put a proposal under one issue, and whether a person checked it, each
+ * said once for the issue and all of its sub-issues there. */
+function WhoDecided({
+  committee,
+  parts,
+  chosen
+}: {
+  /** The committee the record puts it there for, as the page calls it. */
+  committee: string | null
+  /** Its sub-issues in the issue. */
+  parts: ProposalPart[]
+  /** Whether a person at MAPLE chose to list it there. */
+  chosen: boolean
+}) {
+  const { t } = useTranslation("issues")
+  const partName = usePartName()
+  const picked = parts.filter(({ id }) => id !== null)
+  const checked = picked.filter(part => part.checked)
+  const byAI = committee !== null || picked.length > 0
+  const said = [
+    committee && t("record.why.committee", { committee }),
+    picked.length > 0 &&
+      (picked.some(({ id }) => id === MANY_SUBJECTS)
+        ? t("record.why.many")
+        : picked.some(({ id }) => id === OTHER_PART)
+        ? t("record.why.other")
+        : t("record.why.sub_issues", { count: picked.length })),
+    chosen && t("record.why.chosen"),
+    byAI &&
+      (checked.length === 0
+        ? t("record.why.unchecked")
+        : checked.length < picked.length
+        ? t("record.why.checked_some", {
+            subIssues: checked
+              .map(({ issue, id, name }) => partName(issue, id, name))
+              .join("; ")
+          })
+        : committee
+        ? t("record.why.checked_sub_issues", { count: picked.length })
+        : t("record.why.checked"))
+  ]
+    .filter(Boolean)
+    .join(" ")
+  return said ? <p>{said}</p> : null
+}
+
+/**
+ * The record of a proposal, and beside it every place it is on MAPLE, each
+ * with what put it there. Each fact is said once: a committee has its full name
+ * where it is first named, and an issue has one entry, with every sub-issue the
+ * proposal has in it. What a sub-issue covers is on its own page.
+ */
 export function ProposalRecord({
   court,
   parts,
@@ -125,7 +179,6 @@ export function ProposalRecord({
   labels: Label[]
 }) {
   const { t } = useTranslation("issues")
-  const partName = usePartName()
   const { hearings, sentTo, bills } = record
   const places = placesOf(
     hearings.length > 0
@@ -134,16 +187,17 @@ export function ProposalRecord({
     parts.map(({ issue, id }) => ({ issue, part: id })),
     record.chosen
   )
-  const placeWhy = (part: ProposalPart): string =>
-    part.id === null
-      ? t("record.why.unsorted")
-      : part.id === MANY_SUBJECTS
-      ? t("record.why.many")
-      : part.id === OTHER_PART
-      ? t("record.why.other")
-      : part.covers ?? ""
-  const heardBy = (code: string) =>
-    hearings.find(hearing => hearing.code === code)
+  const issues = Array.from(new Set(places.map(({ issue }) => issue)))
+  const sole = soleCommittee(record)
+  /** A committee after its full name has been given. */
+  const again = (committee: string) =>
+    committee === sole
+      ? t("record.committee_again")
+      : committeeInText(committee)
+  const isFirst = (i: number) =>
+    hearings.findIndex(
+      ({ committee }) => committee === hearings[i].committee
+    ) === i
   const report = `mailto:${FEEDBACK_EMAIL}?${new URLSearchParams({
     subject: t("record.report_subject", { bill: formatBillId(billId) }),
     body: `${name}\n${siteUrl(proposalHref(court, billId))}\n\n`
@@ -164,9 +218,14 @@ export function ProposalRecord({
             </>
           )}
           <dt>{t("record.box.committee")}</dt>
-          {hearings.map(hearing => (
+          {hearings.map((hearing, i) => (
             <dd key={hearing.id}>
-              <HeardLine hearing={hearing} />{" "}
+              <HeardLine
+                hearing={hearing}
+                committee={
+                  isFirst(i) ? hearing.committee : again(hearing.committee)
+                }
+              />{" "}
               <External href={noticeUrl(hearing.id)}>
                 {t("record.box.hearing")}
               </External>
@@ -184,13 +243,22 @@ export function ProposalRecord({
                 : t("record.box.no_hearing")}
             </dd>
           )}
-          <dt>{t("record.box.bills")}</dt>
+          <dt>
+            {t(
+              bills.some(({ sponsor }) => sponsor)
+                ? "record.box.bills"
+                : "record.box.bills_only"
+            )}
+          </dt>
           {bills.map(({ id, sponsor }) => (
             <dd key={id}>
               <External href={`https://malegislature.gov/Bills/${court}/${id}`}>
                 {formatBillId(id)}
               </External>
-              {sponsor && t("record.box.sponsor", { sponsor })}
+              {sponsor &&
+                (sponsor === sole
+                  ? t("record.box.sponsor_committee")
+                  : t("record.box.sponsor", { sponsor }))}
             </dd>
           ))}
         </dl>
@@ -199,43 +267,30 @@ export function ProposalRecord({
         <CardTitle id="places-title">{t("record.places.title")}</CardTitle>
         {places.length === 0 && <Note>{t("record.places.none")}</Note>}
         <Places>
-          {places.map(place => {
-            const issueName = t(`catalog.issues.${place.issue}`)
+          {issues.map(issue => {
+            const here = places.filter(place => place.issue === issue)
+            const code = here.find(
+              ({ committeeCode }) => committeeCode
+            )?.committeeCode
             const committee =
-              place.committeeCode &&
-              (heardBy(place.committeeCode) ?? sentTo)?.committee
-            const part = parts.find(
-              ({ issue, id }) => issue === place.issue && id === place.part
-            )
-            return !part ? (
-              <li key={place.issue}>
-                <DottedInternal href={issueHref(court, place.issue)}>
-                  {issueName}
-                </DottedInternal>
-                <FromTag by={place.chosen ? "chosen" : "committee"} />
-                {place.chosen && <p>{t("record.why.chosen")}</p>}
-                {committee && <p>{t("record.why.committee", { committee })}</p>}
-              </li>
-            ) : (
-              <li key={`${part.issue} ${part.id}`}>
-                <DottedInternal href={partHref(court, place.issue, part.id)}>
-                  {t("record.places.sub_issue", {
-                    issue: issueName,
-                    subIssue: partName(place.issue, part.id, part.name)
-                  })}
-                </DottedInternal>
-                {part.id !== null && (
-                  <FromTag by={part.checked ? "ai_checked" : "ai"} />
-                )}
-                <p>{placeWhy(part)}</p>
+              code &&
+              (hearings.find(hearing => hearing.code === code) ?? sentTo)
+                ?.committee
+            const own = parts.filter(part => part.issue === issue)
+            return (
+              <li key={issue}>
+                <IssuePath court={court} issue={issue} parts={own} />
+                <WhoDecided
+                  committee={committee ? again(committee) : null}
+                  parts={own}
+                  chosen={here.some(({ chosen }) => chosen)}
+                />
               </li>
             )
           })}
         </Places>
         <LabelsExplained labels={labels} />
         <Note>
-          {places.some(place => place.committeeCode) &&
-            `${t("record.places.how")} `}
           <a href={report}>{t("record.places.report")}</a>
         </Note>
       </Box>

@@ -175,6 +175,55 @@ export function withPlaces(
   })
 }
 
+/** The committees a proposal went to, as a line of text names them, each once:
+ * those that heard it or, before any did, the one it was sent to. */
+export const committeesNamed = (
+  { heardBy, sentTo }: Pick<Proposal, "heardBy" | "sentTo">,
+  hearings: RecordHearings
+): string[] => {
+  const heard = (heardBy ?? []).flatMap(id => hearings[id]?.committee ?? [])
+  return heard.length > 0
+    ? Array.from(new Set(heard))
+    : sentTo
+    ? [sentTo.committee]
+    : []
+}
+
+/** The committee more than half of a list went to, so that the list can name
+ * it once, over its rows; null where there is none, and for a list of one. */
+export function usualCommittee(
+  proposals: Pick<Proposal, "heardBy" | "sentTo">[],
+  hearings: RecordHearings
+): string | null {
+  const counts = new Map<string, number>()
+  for (const proposal of proposals)
+    for (const name of committeesNamed(proposal, hearings))
+      counts.set(name, (counts.get(name) ?? 0) + 1)
+  const [most] = [...counts].sort(([, a], [, b]) => b - a)
+  return most && proposals.length > 1 && most[1] * 2 > proposals.length
+    ? most[0]
+    : null
+}
+
+/** The one committee a proposal's record names, which its page then calls "the
+ * committee"; null where it names several, or none. */
+export function soleCommittee({
+  hearings,
+  sentTo
+}: {
+  hearings: Pick<RecordHearing, "committee">[]
+  sentTo: SentTo | null
+}): string | null {
+  const names = new Set(
+    hearings.length > 0
+      ? hearings.map(({ committee }) => committee)
+      : sentTo
+      ? [sentTo.committee]
+      : []
+  )
+  return names.size === 1 ? [...names][0] : null
+}
+
 /** The codes of the committees that heard a proposal, each once. */
 export const committeesOf = (
   { heardBy }: Pick<Proposal, "heardBy">,

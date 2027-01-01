@@ -206,6 +206,8 @@ Follow the surrounding code. Before writing something new, look for an existing 
 - UI designs are kept in [Figma](<https://www.figma.com/file/oMNmgiqDGTMco2v54gOW3b/MAPLE-Soft-Launch-(Mar-2023)?t=N7wquH4vslGiB1tK-0>), and the component library is published in [Chromatic](https://www.chromatic.com/library?appId=634f3926f2a0d0f0195eefd7&branch=main).
 - An HTML mockup or a Figma frame is a good input for an agent. Attach it to the issue and give the agent the file or link.
 - Reuse existing components and colors rather than copying the mockup's raw CSS, so the change matches the rest of the site.
+- **Say it once.** Say each fact once, at the highest level where it's true. Below that, show only exceptions. If most of a list went to one committee, name it once above the list, and in a row name a committee only where it is a different one. What a subject covers belongs on the subject's own page. This goes for who made a choice, too (the Legislature, a fixed rule, AI, or a person): never leave it out, and never repeat it.
+- Two things stay wherever they apply: the "written with AI" label on an AI summary, and "How this page was made".
 - Put before-and-after screenshots in the PR.
 
 ### Data and backend

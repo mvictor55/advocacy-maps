@@ -3,8 +3,8 @@ import {
   BillStatus,
   byNumber,
   chosenIn,
+  committeeInText,
   correctionOf,
-  coversOf,
   fromConference,
   issueOfCommittee,
   MANY_SUBJECTS,
@@ -113,7 +113,6 @@ export type ProposalPart = {
    * which go by the site's words. */
   id: PartId
   name: string | null
-  covers: string | null
   /** Whether a person checked it. */
   checked: boolean
 }
@@ -300,7 +299,6 @@ async function readParts(
   places: Awaited<ReturnType<typeof placesOfProposal>>,
   owner: IssueKey | null
 ): Promise<ProposalPart[]> {
-  const covers = await coversOf()
   return places
     .filter(({ part }) => part !== ONE_PERSON)
     .flatMap(({ issue, part, checked = false }): ProposalPart[] => {
@@ -311,7 +309,6 @@ async function readParts(
               issue,
               id: part,
               name: sorted?.name ?? null,
-              covers: (sorted && covers[sorted.id]) ?? null,
               checked
             }
           ]
@@ -429,6 +426,13 @@ export async function loadProposal(
     bills.get(id)
   )
   const parts = await readParts(places, owner)
+  const sent =
+    heardAt.length > 0 ? null : sentTo(line.flatMap(id => bills.get(id) ?? []))
+  const committeeCode =
+    line
+      .map(id => bills.get(id)?.committee)
+      .find(code => issueOfCommittee(code)) ?? null
+  const coded = codesIn(recommended)
   const [filed, conference, names, hearings, biggerBills, saved, neighbors] =
     await Promise.all([
       listTestimony(
@@ -436,7 +440,15 @@ export async function loadProposal(
         own.filter(id => (bills.get(id)?.testimony ?? 0) > 0)
       ).catch(() => null),
       conferenceOn(court, everything),
-      namesFor(court, codesIn(recommended)),
+      namesFor(court, {
+        ...coded,
+        committees: Array.from(
+          new Set([
+            ...coded.committees,
+            ...(sent && committeeCode ? [committeeCode] : [])
+          ])
+        )
+      }),
       Promise.all(heardAt.map(eventsOf)),
       loadInBigger(
         court,
@@ -567,16 +579,19 @@ export async function loadProposal(
     record: {
       hearings: heardAt.flatMap(hearing => {
         const told = recordHearing(hearing)
-        return told ? [{ id: hearing.id, ...told }] : []
+        return told && hearing.committee
+          ? [{ id: hearing.id, ...told, committee: hearing.committee }]
+          : []
       }),
-      sentTo:
-        heardAt.length > 0
-          ? null
-          : sentTo(line.flatMap(id => bills.get(id) ?? [])),
-      committeeCode:
-        line
-          .map(id => bills.get(id)?.committee)
-          .find(code => issueOfCommittee(code)) ?? null,
+      // A bill's history shortens the committee's name.
+      sentTo: sent && {
+        ...sent,
+        committee:
+          [names.committee(committeeCode ?? "")].find(
+            full => full && committeeInText(full) === sent.committee
+          ) ?? sent.committee
+      },
+      committeeCode,
       bills: ranked.map(({ id }) => ({
         id,
         sponsor: sponsorOf(docs.get(id))

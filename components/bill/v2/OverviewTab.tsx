@@ -99,35 +99,38 @@ export function OverviewTab({
     <>
       {hasSummary(bill, topics) && <SummaryPanel bill={bill} topics={topics} />}
 
-      <PanelSection title={t("billPage:stance.title")}>
-        {!counts ? (
-          <Muted>
-            {t(
-              error
-                ? "billPage:testimony.loadError"
-                : "billPage:testimony.loading"
-            )}
-          </Muted>
-        ) : total + cosigned > 0 ? (
-          <>
-            <Muted className="mb-2">
-              {tallyWords(t, { testimony: total, cosigns: cosigned })}
+      {/* On the long page the Testimony section says so where there is none. */}
+      {(!long || total + cosigned > 0) && (
+        <PanelSection title={t("billPage:stance.title")}>
+          {!counts ? (
+            <Muted>
+              {t(
+                error
+                  ? "billPage:testimony.loadError"
+                  : "billPage:testimony.loading"
+              )}
             </Muted>
-            <StanceBar counts={counts.testimony} cosigns={counts.cosigns} />
-          </>
-        ) : draft ? (
-          <DraftNote bill={bill} draft={draft} about="testimony" />
-        ) : (
-          <Muted>
-            {t(
-              isCurrentCourt(bill.court)
-                ? "billPage:stance.noneCurrent"
-                : "billPage:stance.nonePast"
-            )}
-          </Muted>
-        )}
-        <SourceNote>{t("billPage:source.testimony")}</SourceNote>
-      </PanelSection>
+          ) : total + cosigned > 0 ? (
+            <>
+              <Muted className="mb-2">
+                {tallyWords(t, { testimony: total, cosigns: cosigned })}
+              </Muted>
+              <StanceBar counts={counts.testimony} cosigns={counts.cosigns} />
+            </>
+          ) : draft ? (
+            <DraftNote bill={bill} draft={draft} about="testimony" />
+          ) : (
+            <Muted>
+              {t(
+                isCurrentCourt(bill.court)
+                  ? "billPage:stance.noneCurrent"
+                  : "billPage:stance.nonePast"
+              )}
+            </Muted>
+          )}
+          <SourceNote>{t("billPage:source.testimony")}</SourceNote>
+        </PanelSection>
+      )}
 
       <WhereItStandsPanel
         bill={bill}

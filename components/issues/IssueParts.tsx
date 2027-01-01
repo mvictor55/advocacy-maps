@@ -206,7 +206,8 @@ export const PROPOSALS = "proposals"
  * many proposals it holds. It is how a reader narrows the issue, and where
  * they find a sub-issue to follow. The proposals are below, a link away.
  *
- * On a part's own page the others are beside the list (SubIssueMenu.tsx).
+ * On a part's own page the others are beside the list (SubIssueMenu.tsx). That
+ * AI picks them is said over the list (ListLead).
  */
 export function IssueParts({
   court,
@@ -232,20 +233,14 @@ export function IssueParts({
     <Parts aria-labelledby="parts-title">
       <Group>
         <Head>
-          <h2 id="parts-title">
-            {t("sub_issue.menu.title")}
-            <FromTag by="ai" />
-          </h2>
+          <h2 id="parts-title">{t("sub_issue.menu.title")}</h2>
           {count > 0 && (
             <a href={`#${PROPOSALS}`}>
               {t("sub_issue.menu.to_proposals", { count })}
             </a>
           )}
         </Head>
-        <Small>
-          {t("record.sorted_lead")}
-          {twice && ` ${t("record.counted_twice")}`}
-        </Small>
+        {twice && <Small>{t("record.counted_twice")}</Small>}
         {!sessionOver(court) && <Small>{t("sub_issue.menu.follow")}</Small>}
         <ul>
           {parts.map(({ part, name, count }) => (
@@ -279,10 +274,7 @@ export function IssueParts({
       {elsewhere && elsewhere.length > 0 && (
         <Group role="group" aria-labelledby="elsewhere-title">
           <Head>
-            <h2 id="elsewhere-title">
-              {t("record.elsewhere")}
-              <FromTag by="committee" />
-            </h2>
+            <h2 id="elsewhere-title">{t("record.elsewhere")}</h2>
           </Head>
           <Small>{t("record.elsewhere_lead", { issue: issueName })}</Small>
           <Elsewhere court={court} issueKey={issueKey} entries={elsewhere} />
@@ -291,10 +283,7 @@ export function IssueParts({
       {onePerson > 0 && (
         <Group role="group" aria-labelledby="person-title">
           <Head>
-            <h2 id="person-title">
-              {t("label.one_person.name")}
-              <FromTag by="ai" />
-            </h2>
+            <h2 id="person-title">{t("label.one_person.name")}</h2>
             <Internal
               href={`${issueHref(court, issueKey)}${sortedQuery(
                 PERSON

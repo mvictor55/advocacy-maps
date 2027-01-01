@@ -204,7 +204,7 @@ describe("the parts of an issue that shows the record", () => {
       <IssueOutline
         court={194}
         issue={housing}
-        proposals={[proposal]}
+        proposals={[{ ...proposal, under: [{ issue: "housing", part: 5240 }] }]}
         voices={null}
         record={{}}
         subIssues={{
@@ -230,11 +230,13 @@ describe("the parts of an issue that shows the record", () => {
     const card = within(
       screen.getByRole("region", { name: /sub_issue\.menu\.title/ })
     )
-    expect(card.getByText("record.from.ai")).toBeInTheDocument()
+    // Whose picks they are is said once, over the list.
+    expect(card.queryByText(/record\.from/)).toBeNull()
+    expect(screen.getAllByText(/record\.lead\.sub_issues/)).toHaveLength(1)
     const others = within(
       card.getByRole("group", { name: /record\.elsewhere/ })
     )
-    expect(others.getByText("record.from.committee")).toBeInTheDocument()
+    expect(others.getByText(/record\.elsewhere_lead/)).toBeInTheDocument()
     expect(
       others
         .getAllByRole("link", { hidden: true })

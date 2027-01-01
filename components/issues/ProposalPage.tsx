@@ -62,6 +62,7 @@ import type {
 } from "./loadProposal"
 import { Method, SectionMenu, Why } from "./parts"
 import { ProposalRecord } from "./ProposalRecord"
+import { soleCommittee } from "./record"
 import type { NamedMember, ThreadReport } from "./reports"
 import { lastDayOf, sessionOver, sessionYears } from "./session"
 import { shortTitle } from "./shortTitle"
@@ -479,87 +480,134 @@ const memberList = (members: NamedMember[]) =>
   members.map(m => m.name ?? m.code).join(", ")
 
 /** A committee's report on one of the proposal's bills, and how its members
- * voted on it where the record says. */
-function Report({ report }: { report: ThreadReport }) {
+ * voted on it. */
+function Report({
+  report,
+  committee
+}: {
+  report: ThreadReport
+  /** What the line calls the committee; null where the record has no name. */
+  committee: string | null
+}) {
   const { t, i18n } = useTranslation("issues")
-  const committee =
-    report.committee.name ??
-    t("thread.reports.unnamed", { code: report.committee.code ?? "" })
   return (
     <li>
       <What>
-        {t("thread.reports.line", { committee, action: report.action })}
+        {committee
+          ? t("thread.reports.line", { committee, action: report.action })
+          : report.action}
       </What>
       <Words as="span">{formatBillId(report.bill)}</Words>
-      {report.votes.length === 0 ? (
-        <Words as="span">{t("thread.reports.no_vote")}</Words>
-      ) : (
-        report.votes.map((vote, i) => {
-          const cast = vote.favorable.length + vote.adverse.length
-          return (
-            <div key={i} className="mt-2">
-              {vote.question && <Words as="span">“{vote.question}”</Words>}
-              <Split
-                $share={cast > 0 ? vote.favorable.length / cast : 0}
-                aria-hidden="true"
-              />
-              {t("thread.reports.tally", {
-                favorable: vote.favorable.length,
-                adverse: vote.adverse.length,
-                reserveRight: vote.reserveRight.length,
-                noVoteRecorded: vote.noVoteRecorded.length
-              })}
-              {vote.date && (
-                <Words as="span">
-                  {formatDate(
-                    DateTime.fromISO(vote.date),
-                    i18n.language,
-                    DateTime.DATE_MED
-                  )}
+      {report.votes.map((vote, i) => {
+        const cast = vote.favorable.length + vote.adverse.length
+        return (
+          <div key={i} className="mt-2">
+            {vote.question && <Words as="span">“{vote.question}”</Words>}
+            <Split
+              $share={cast > 0 ? vote.favorable.length / cast : 0}
+              aria-hidden="true"
+            />
+            {t("thread.reports.tally", {
+              favorable: vote.favorable.length,
+              adverse: vote.adverse.length,
+              reserveRight: vote.reserveRight.length,
+              noVoteRecorded: vote.noVoteRecorded.length
+            })}
+            {vote.date && (
+              <Words as="span">
+                {formatDate(
+                  DateTime.fromISO(vote.date),
+                  i18n.language,
+                  DateTime.DATE_MED
+                )}
+              </Words>
+            )}
+            <Fold>
+              <summary>{t("thread.reports.members")}</summary>
+              {SIDES.filter(side => vote[side].length > 0).map(side => (
+                <Words key={side}>
+                  <strong>
+                    {t(`thread.reports.side.${side}`, {
+                      count: vote[side].length
+                    })}
+                  </strong>{" "}
+                  {memberList(vote[side])}
                 </Words>
-              )}
-              <Fold>
-                <summary>{t("thread.reports.members")}</summary>
-                {SIDES.filter(side => vote[side].length > 0).map(side => (
-                  <Words key={side}>
-                    <strong>
-                      {t(`thread.reports.side.${side}`, {
-                        count: vote[side].length
-                      })}
-                    </strong>{" "}
-                    {memberList(vote[side])}
-                  </Words>
-                ))}
-              </Fold>
-            </div>
-          )
-        })
-      )}
+              ))}
+            </Fold>
+          </div>
+        )
+      })}
     </li>
+  )
+}
+
+/** The reports no members' vote is on record for, in one line: each bill with
+ * what the committee recommended on it. */
+function NoVote({
+  reports,
+  nameOf
+}: {
+  reports: ThreadReport[]
+  nameOf: (report: ThreadReport) => string | null
+}) {
+  const { t } = useTranslation("issues")
+  // Bills a committee reported alike are together.
+  const alike = new Map<string, string[]>()
+  for (const report of reports) {
+    const committee = nameOf(report)
+    const what = committee
+      ? t("thread.reports.line", { committee, action: report.action })
+      : report.action
+    alike.set(what, [...(alike.get(what) ?? []), formatBillId(report.bill)])
+  }
+  return (
+    <Line>
+      {t("thread.reports.no_vote", {
+        bills: [...alike]
+          .map(([what, bills]) => `${bills.join(", ")} (${what})`)
+          .join("; ")
+      })}
+    </Line>
   )
 }
 
 function Votes({
   votes,
-  reports
+  reports,
+  isSole
 }: {
   votes: ThreadVote[]
   reports: ThreadReport[]
+  /** Whether a committee is the one whose full name is already given. */
+  isSole: (committee: { code?: string | null; name: string | null }) => boolean
 }) {
   const { t } = useTranslation("issues")
   const onBill = votes.filter(v => !v.onAmendment)
   const onAmendments = votes.filter(v => v.onAmendment)
+  const voted = reports.filter(report => report.votes.length > 0)
+  const unvoted = reports.filter(report => report.votes.length === 0)
+  const nameOf = ({ committee }: ThreadReport) =>
+    isSole(committee)
+      ? t("thread.reports.the_committee")
+      : committee.name ??
+        (committee.code
+          ? t("thread.reports.unnamed", { code: committee.code })
+          : null)
   return (
     <Section id="votes" aria-labelledby="votes-title">
       <SectionTitle id="votes-title">{t("thread.votes.title")}</SectionTitle>
       {reports.length > 0 && (
         <>
           <Part as="h3">{t("thread.reports.title")}</Part>
-          <VoteList aria-label={t("thread.reports.title")}>
-            {reports.map((report, i) => (
-              <Report key={i} report={report} />
-            ))}
-          </VoteList>
+          {voted.length > 0 && (
+            <VoteList aria-label={t("thread.reports.title")}>
+              {voted.map((report, i) => (
+                <Report key={i} report={report} committee={nameOf(report)} />
+              ))}
+            </VoteList>
+          )}
+          {unvoted.length > 0 && <NoVote reports={unvoted} nameOf={nameOf} />}
           <Part as="h3">{t("thread.votes.floor")}</Part>
         </>
       )}
@@ -937,6 +985,16 @@ export function ProposalPage({
     petition !== null &&
     ["rejected", "notOnBallot", "noResult"].includes(petition.standing)
   const movedOn = !bills.some(bill => bill.id === carrier.id)
+  // Its full name is in the record's box; after that it is "the committee".
+  const sole = soleCommittee(record)
+  const soleCode = record.hearings[0]?.code
+  const isSole = ({
+    code,
+    name
+  }: {
+    code?: string | null
+    name: string | null
+  }) => sole !== null && (name === sole || (!!code && code === soleCode))
   const combines = combined.replaced.length + combined.attached.length
   const moved = texts.filter(pair => !pair.same)
   // The picture shows each move from number to number, so the steps leave
@@ -1235,7 +1293,7 @@ export function ProposalPage({
               carrier={bills[0].id}
             />
           ))}
-          <Votes votes={votes} reports={reports} />
+          <Votes votes={votes} reports={reports} isSole={isSole} />
           <Section id="testimony" aria-labelledby="testimony-title">
             <SectionTitle id="testimony-title">
               {t("hearing.testimony.title")}
@@ -1306,16 +1364,17 @@ export function ProposalPage({
                       DateTime.DATE_MED
                     )
                   : null
+                const byIt = isSole({ name: hearing.committeeName })
                 return (
                   <div key={hearing.id} className={i > 0 ? "mt-4" : undefined}>
                     <Line>
                       {[
-                        hearing.committeeName,
+                        !byIt && hearing.committeeName,
                         date,
                         t(
-                          hearing.held
-                            ? "proposal.hearing.heard"
-                            : "proposal.hearing.to_be_heard",
+                          `proposal.hearing.${
+                            hearing.held ? "heard" : "to_be_heard"
+                          }${byIt ? "_by_it" : ""}`,
                           { bills: billList(hearing.bills) }
                         )
                       ]

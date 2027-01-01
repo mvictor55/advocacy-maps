@@ -15,8 +15,9 @@ import {
   withEarlier
 } from "../../functions/src/shared"
 import { hasProposal } from "./hasProposal"
-import { issueHref, partHref, proposalHref } from "./address"
+import { proposalHref } from "./address"
 import { readWithLater } from "./histories"
+import { IssuePath } from "./IssuePath"
 import { Label, LabelsExplained, labelsOf } from "./Labels"
 import { versionsOf } from "./proposals"
 import {
@@ -194,50 +195,62 @@ export function PartOfThread({
   const partName = usePartName()
   const proposal = useHasProposal(bill)
   const byCommittee = committeeIssueOf(bill, thread)
-  const checked = places.length > 0 && places.every(place => place.checked)
   if (!byCommittee && places.length === 0 && labels.length === 0) return null
+  const issues = Array.from(
+    new Set([
+      ...(byCommittee ? [byCommittee] : []),
+      ...places.map(({ issue }) => issue)
+    ])
+  )
+  const nameOf = ({ part }: Place) => subIssueOf(part)?.name
+  const checked = places.filter(place => place.checked)
   return (
     <Card>
-      {byCommittee && (
+      {issues.length > 0 && (
         <>
-          {t("bill.thread.committee")}{" "}
-          <Internal href={issueHref(bill.court, byCommittee)}>
-            {t(`catalog.issues.${byCommittee}`, { ns: "issues" })}
-          </Internal>
-          <br />
-        </>
-      )}
-      {places.length > 0 && (
-        <>
-          {t(
-            checked
-              ? "bill.thread.sub_issues_checked"
-              : "bill.thread.sub_issues",
-            { count: places.length }
-          )}{" "}
-          {places.map(({ issue, part, checked: one }, i) => (
-            <span key={`${issue} ${part}`}>
-              {i > 0 && ", "}
-              <Internal href={partHref(bill.court, issue, part)}>
-                {partName(issue, part, subIssueOf(part)?.name)}
-              </Internal>
-              {issue !== byCommittee &&
-                ` (${t(`catalog.issues.${issue}`, { ns: "issues" })})`}
-              {one &&
-                !checked &&
-                ` ${t("record.checked_one", { ns: "issues" })}`}
-            </span>
+          {t("bill.thread.under")}
+          {issues.map(issue => (
+            <div key={issue}>
+              <IssuePath
+                court={bill.court}
+                issue={issue}
+                parts={places
+                  .filter(place => place.issue === issue)
+                  .map(place => ({ id: place.part, name: nameOf(place) }))}
+              />
+            </div>
           ))}
-          <br />
+          {places.length === 0
+            ? t("bill.thread.committee")
+            : `${t(
+                byCommittee
+                  ? "bill.thread.committee_and_sub_issues"
+                  : "bill.thread.sub_issues",
+                { count: places.length }
+              )}${
+                checked.length > 0
+                  ? ` ${
+                      checked.length === places.length
+                        ? t("bill.thread.checked", { count: places.length })
+                        : t("record.why.checked_some", {
+                            ns: "issues",
+                            subIssues: checked
+                              .map(place =>
+                                partName(place.issue, place.part, nameOf(place))
+                              )
+                              .join("; ")
+                          })
+                    }`
+                  : ""
+              }`}
         </>
       )}
       {proposal && (
-        <>
-          {t("bill.thread.lead")}{" "}
+        <div>
           <Internal href={proposalHref(bill.court, bill.id)}>
             {t("bill.thread.link")}
           </Internal>
-        </>
+        </div>
       )}
       <LabelsExplained labels={labels} />
     </Card>

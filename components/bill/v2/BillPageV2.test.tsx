@@ -1176,6 +1176,22 @@ describe("BillPageV2", () => {
       ).not.toBeInTheDocument()
     })
 
+    it("says once that there is no testimony, and has it at a glance where there is some", () => {
+      file()
+      const none = renderPage(heard)
+      expect(
+        screen.getByText("billPage:testimony.noneCurrent")
+      ).toBeInTheDocument()
+      expect(screen.queryByText("billPage:stance.title")).toBeNull()
+      expect(screen.queryByText("billPage:stance.noneCurrent")).toBeNull()
+      expect(screen.getAllByText("billPage:source.testimony")).toHaveLength(1)
+      none.unmount()
+
+      file(said("Alex"))
+      renderPage(heard)
+      expect(screen.getByText("billPage:stance.title")).toBeInTheDocument()
+    })
+
     it("leads with the summary, once", () => {
       renderPage({ ...heard, summary: "What the bill would do." })
       expect(screen.getAllByText("What the bill would do.")).toHaveLength(1)

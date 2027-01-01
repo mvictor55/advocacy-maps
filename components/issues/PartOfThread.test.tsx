@@ -170,10 +170,15 @@ describe("PartOfThread", () => {
         name: "Zoning and building more homes"
       })
     ).toHaveAttribute("href", "/issues/194/housing/5367")
-    expect(screen.getByText(/bill\.thread\.sub_issues/)).toHaveTextContent(
-      "Zoning and building more homes"
+    // One entry for the issue, and who put it there said once.
+    expect(
+      screen.getAllByRole("link", { name: "catalog.issues.housing" })
+    ).toHaveLength(1)
+    expect(
+      screen.getByText(/bill\.thread\.committee_and_sub_issues/)
+    ).toHaveTextContent(
+      "catalog.issues.housing › Zoning and building more homes"
     )
-    expect(screen.queryByText(/\(catalog\.issues\.housing\)/)).toBeNull()
     expect(proposalLink()).toHaveAttribute(
       "href",
       "/issues/194/proposals/H5000"
@@ -204,6 +209,10 @@ describe("PartOfThread", () => {
       "/issues/194/housing/5367",
       expect.stringMatching(/older-adults/)
     ])
+    // Three issues, and who put it there is said once for all of them.
+    expect(screen.getAllByText(/bill\.thread\.[a-z_]*sub_issues/)).toHaveLength(
+      1
+    )
   })
 
   it("given that the page has found no thread, shows the issue alone", async () => {

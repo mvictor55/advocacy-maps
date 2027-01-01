@@ -13,8 +13,13 @@ import { formatBillId } from "../formatting"
 import { Internal } from "../links"
 import { PartId, partSegment, proposalHref, readPart } from "./address"
 import { Labels, labelsOf } from "./Labels"
-import { AlsoInLine, RecordLine, SubIssuesLine } from "./RecordLines"
-import { heardByChoices, NOT_HEARD, RecordHearings } from "./record"
+import { AlsoInLine, ListLead, RecordLine, SubIssuesLine } from "./RecordLines"
+import {
+  heardByChoices,
+  NOT_HEARD,
+  RecordHearings,
+  usualCommittee
+} from "./record"
 import { foldMark } from "./foldMark"
 import { standingOfBill } from "./fates"
 import {
@@ -647,6 +652,11 @@ export function ProposalList({
   const counts = countStandings(placed)
   const list = at ? placed.filter(p => hasStanding(p, at)) : placed
   const elsewhere = found.length - placed.length
+  // Of the list as it is narrowed, so that it is true of what is under it.
+  const usual = record ? usualCommittee(list, record) : null
+  const anySorted = proposals.some(({ under }) =>
+    under?.some(({ part }) => part !== null)
+  )
 
   const choose = (next: Partial<Chosen>) => {
     setChosen({ ...chosen, ...next })
@@ -866,6 +876,9 @@ export function ProposalList({
           )}
         </Over>
       )}
+      {record && list.length > 0 && (
+        <ListLead sorted={anySorted} usual={usual} />
+      )}
       {list.length > 0 ? (
         <ProposalRows
           court={court}
@@ -874,7 +887,11 @@ export function ProposalList({
             record
               ? proposal => (
                   <>
-                    <RecordLine proposal={proposal} hearings={record} />
+                    <RecordLine
+                      proposal={proposal}
+                      hearings={record}
+                      usual={usual}
+                    />
                     <SubIssuesLine
                       court={court}
                       issueKey={issueKey}

@@ -22,7 +22,7 @@ const record: ProposalRecordRead = {
     {
       id: 5366,
       startsAt: Date.UTC(2025, 8, 15, 14),
-      committee: "Revenue Committee",
+      committee: "Joint Committee on Revenue",
       code: "J26",
       topic: "Housing"
     }
@@ -39,7 +39,6 @@ const homes = {
   issue: "housing",
   id: 5240,
   name: "Affordable homes",
-  covers: "Homes.",
   checked: false
 } as const
 const show = (
@@ -58,13 +57,28 @@ const show = (
     />
   )
 const box = (name: string) => within(screen.getByRole("region", { name }))
+const entries = () => box("record.places.title").getAllByRole("listitem")
+const linksIn = (entry: HTMLElement) =>
+  within(entry)
+    .getAllByRole("link")
+    .map(a => a.getAttribute("href"))
+
+const heardBy = (id: number, committee: string, code: string) => ({
+  id,
+  startsAt: Date.UTC(2025, 8, 15 + id, 14),
+  committee,
+  code,
+  topic: null
+})
+const revenue = (id: number) => heardBy(id, "Joint Committee on Revenue", "J26")
+const housing = (id: number) => heardBy(id, "Joint Committee on Housing", "J28")
 
 describe("the Legislature's box", () => {
   it("has the committee, the day, its topic, the bills and who filed them", () => {
     show()
     const legislature = box("record.box.title")
     expect(
-      legislature.getByText(/record\.heard .*Revenue Committee/)
+      legislature.getByText(/record\.heard .*Joint Committee on Revenue/)
     ).toHaveTextContent('record.topic {"topic":"Housing"}')
     expect(
       legislature.getAllByRole("link").map(a => a.getAttribute("href"))
@@ -74,49 +88,148 @@ describe("the Legislature's box", () => {
       "https://malegislature.gov/Bills/194/S1"
     ])
     expect(legislature.getByText(/Ada Pond/)).toBeInTheDocument()
+    expect(legislature.getByText("record.box.bills")).toBeInTheDocument()
+  })
+
+  it("is headed by the bill numbers alone where nobody is listed as filing one", () => {
+    show({ bills: [{ id: "H1", sponsor: null }] })
+    const legislature = box("record.box.title")
+    expect(legislature.getByText("record.box.bills_only")).toBeInTheDocument()
+    expect(legislature.queryByText("record.box.bills")).toBeNull()
+  })
+
+  it('gives the committee\'s full name once, then says "the committee"', () => {
+    show({
+      hearings: [revenue(1), revenue(2)],
+      bills: [{ id: "H1", sponsor: "Joint Committee on Revenue" }]
+    })
+    expect(screen.getAllByText(/Joint Committee on Revenue/)).toHaveLength(1)
+    expect(
+      screen.getByText(/record\.heard .*"record\.committee_again"/)
+    ).toBeInTheDocument()
+    expect(screen.getByText("record.box.sponsor_committee")).toBeInTheDocument()
+  })
+
+  it("keeps two committees apart by a short name, after the full ones", () => {
+    show({ hearings: [revenue(1), housing(2), revenue(3)] }, [])
+    const lines = screen.getAllByText(/record\.heard/)
+    expect(
+      lines.map(line => /"committee":"([^"]+)"/.exec(line.textContent!)![1])
+    ).toEqual([
+      "Joint Committee on Revenue",
+      "Joint Committee on Housing",
+      "Revenue Committee"
+    ])
+    expect(entries().map(entry => entry.textContent)).toEqual([
+      expect.stringContaining(
+        'record.why.committee {"committee":"Revenue Committee"}'
+      ),
+      expect.stringContaining(
+        'record.why.committee {"committee":"Housing Committee"}'
+      )
+    ])
   })
 })
 
 describe("the places on MAPLE", () => {
-  it("are each labeled by whose word they are", () => {
-    show()
-    const [taxes, housing] = box("record.places.title").getAllByRole("listitem")
-    expect(within(taxes).getByRole("link")).toHaveAttribute(
-      "href",
-      "/issues/194/taxes"
+  const sameIssue = { ...homes, id: 5367, name: "Zoning" } as const
+  const again = '{"committee":"record.committee_again"}'
+
+  it("are one entry for one issue, which says once who decided what", () => {
+    show({ hearings: [housing(1)] })
+    const [only, ...others] = entries()
+    expect(others).toEqual([])
+    expect(only.textContent).toBe(
+      "catalog.issues.housing › Affordable homes" +
+        `record.why.committee ${again} ` +
+        'record.why.sub_issues {"count":1} record.why.unchecked'
     )
-    expect(taxes).toHaveTextContent("record.from.committee")
-    expect(taxes).toHaveTextContent("record.why.committee")
-    expect(within(housing).getByRole("link")).toHaveAttribute(
-      "href",
+    expect(linksIn(only)).toEqual([
+      "/issues/194/housing",
       "/issues/194/housing/5240"
-    )
-    expect(housing).toHaveTextContent("record.from.ai")
-    expect(housing).toHaveTextContent("Homes.")
-  })
-
-  it("has every sub-issue, and says which a person checked", () => {
-    show({}, [
-      homes,
-      { ...homes, issue: "taxes", id: 5458, name: "Property", checked: true }
     ])
-    const items = box("record.places.title").getAllByRole("listitem")
-    expect(items).toHaveLength(3)
-    expect(items[1]).toHaveTextContent("record.from.ai")
-    expect(items[1]).not.toHaveTextContent("record.from.ai_checked")
-    expect(items[2]).toHaveTextContent("record.from.ai_checked")
   })
 
-  it("has the issue of the committee that has it, before any hearing", () => {
+  it("are a second entry only for a different issue", () => {
+    show()
+    const [taxes, housing, ...others] = entries()
+    expect(others).toEqual([])
+    expect(taxes.textContent).toBe(
+      `catalog.issues.taxesrecord.why.committee ${again} record.why.unchecked`
+    )
+    expect(linksIn(taxes)).toEqual(["/issues/194/taxes"])
+    expect(housing.textContent).toBe(
+      "catalog.issues.housing › Affordable homes" +
+        'record.why.sub_issues {"count":1} record.why.unchecked'
+    )
+  })
+
+  it("have two sub-issues of one issue in the same entry", () => {
+    show({ hearings: [housing(1)] }, [homes, sameIssue])
+    const [only, ...others] = entries()
+    expect(others).toEqual([])
+    expect(only.textContent).toBe(
+      "catalog.issues.housing › Affordable homes; Zoning" +
+        `record.why.committee ${again} ` +
+        'record.why.sub_issues {"count":2} record.why.unchecked'
+    )
+    expect(linksIn(only)).toEqual([
+      "/issues/194/housing",
+      "/issues/194/housing/5240",
+      "/issues/194/housing/5367"
+    ])
+  })
+
+  it("have the issue of the committee that has it, before any hearing", () => {
     show({
       hearings: [],
-      sentTo: { committee: "Revenue Committee", date: null },
+      sentTo: { committee: "Joint Committee on Revenue", date: null },
       committeeCode: "J26"
     })
-    const [taxes] = box("record.places.title").getAllByRole("listitem")
-    expect(taxes).toHaveTextContent(
-      'record.why.committee {"committee":"Revenue Committee"}'
-    )
+    expect(
+      screen.getByText(
+        'record.sent_undated {"committee":"Joint Committee on Revenue"}'
+      )
+    ).toBeInTheDocument()
+    const [taxes, housing] = entries()
+    expect(taxes).toHaveTextContent(`record.why.committee ${again}`)
+    expect(housing).not.toHaveTextContent("record.why.committee")
+  })
+
+  it("have only the sub-issue's issue where no committee is on record", () => {
+    show({ hearings: [] })
+    expect(screen.getByText("record.box.no_hearing")).toBeInTheDocument()
+    expect(entries().map(entry => entry.textContent)).toEqual([
+      "catalog.issues.housing › Affordable homes" +
+        'record.why.sub_issues {"count":1} record.why.unchecked'
+    ])
+  })
+
+  it("say what a person checked, and what nobody did", () => {
+    const checked = { ...homes, checked: true }
+    const said = () => entries().map(entry => entry.textContent)
+    const { unmount } = show({ hearings: [] }, [checked])
+    expect(said()).toEqual([expect.stringMatching(/record\.why\.checked$/)])
+    unmount()
+    // The match of a committee to an issue is never checked.
+    const both = show({ hearings: [housing(1)] }, [checked])
+    expect(said()).toEqual([
+      expect.stringMatching(/record\.why\.checked_sub_issues \{"count":1\}$/)
+    ])
+    both.unmount()
+    show({ hearings: [] }, [checked, sameIssue])
+    expect(said()).toEqual([
+      expect.stringMatching(
+        /record\.why\.checked_some \{"subIssues":"Affordable homes"\}$/
+      )
+    ])
+  })
+
+  it("say that a person chose one, and claim nothing of AI for it", () => {
+    show({ hearings: [], chosen: ["taxes"] }, [])
+    expect(entries().map(entry => entry.textContent)).toEqual([
+      "catalog.issues.taxesrecord.why.chosen"
+    ])
   })
 
   it("says what each label means, and whether a rule or AI put it there", () => {
@@ -130,9 +243,16 @@ describe("the places on MAPLE", () => {
   })
 
   it("claims no sorting for one not sorted yet", () => {
-    show({}, [{ ...homes, id: null, name: null, covers: null }])
-    expect(screen.getByText("record.why.unsorted")).toBeInTheDocument()
-    expect(screen.queryByText(/record\.from\.ai/)).toBeNull()
+    show({}, [{ ...homes, id: null, name: null }])
+    expect(entries()[1]).toHaveTextContent("sub_issue.unsorted.name")
+    expect(screen.queryByText(/record\.why\.sub_issues/)).toBeNull()
+  })
+
+  it("says nothing under one not sorted yet that no committee has", () => {
+    show({ hearings: [] }, [{ ...homes, id: null, name: null }])
+    expect(entries().map(entry => entry.innerHTML)).toEqual([
+      expect.not.stringContaining("<p>")
+    ])
   })
 
   it("has a way to report a wrong one, with the proposal's name and address", () => {
@@ -160,6 +280,6 @@ describe("a proposal in no issue", () => {
     )
     expect(box("record.box.title").getByText(/Ada Pond/)).toBeInTheDocument()
     expect(screen.getByText("record.places.none")).toBeInTheDocument()
-    expect(screen.queryByText(/record\.from\.ai/)).toBeNull()
+    expect(screen.queryByText(/record\.why/)).toBeNull()
   })
 })

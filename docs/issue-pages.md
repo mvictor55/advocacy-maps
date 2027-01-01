@@ -166,8 +166,15 @@ proposal, bill**. A sub-issue is never called a "part" or a "tag". A proposal's
 sub-issues are all equal, so none is "main" or "extra". The code has older names:
 `part` is a sub-issue and `thread` is a proposal.
 
-Wherever a page shows a choice, it says who made it: the Legislature, a fixed rule,
-AI (and whether a person checked it), or a person at MAPLE (`FromTag.tsx`).
+A page says who made each choice it shows: the Legislature, a fixed rule, AI (and
+whether a person checked it), or a person at MAPLE.
+
+**Say it once.** Each fact is said once, at the highest level where it's true. Below
+that, only exceptions show. So a list says over its rows that AI picks the
+sub-issues, that the hearing details are the Legislature's, and which committee most
+of it went to (`ListLead`), and a row has only what differs. A proposal's page gives
+its committee's full name once, then says "the committee". Two things stay wherever
+they apply: the "written with AI" label on a summary, and "How this page was made".
 
 **Hearing** is only ever the event: a committee, a date, a list of bills.
 
@@ -418,8 +425,8 @@ draws it.
   is for the bill that has the idea now. What is law, and what a committee set
   aside, asks for none.
 - **Two boxes** (`ProposalRecord.tsx`). "From the Legislature" holds nothing AI
-  wrote or picked. "Where to find it on MAPLE" gives each place, why, and who
-  decided it.
+  wrote or picked. "Where to find it on MAPLE" has one entry for each issue, and
+  says once under it who decided what.
 - **What it would do.** MAPLE's summary of one of its bills, or of the bill it came
   from, saying which, and that it was written with AI.
 - **"Combines 6 bills."** What a combined proposal was written from, with the
@@ -459,8 +466,9 @@ draws it.
   told apart from another: the rule, the texts side by side, and who decided.
 - **Follow this** (`FollowThread.tsx`). See "Following" below.
 
-**A bill's page** links to its proposal (`PartOfThread.tsx`), and says where the
-idea is now if that is another bill (`ProposalNow.tsx`).
+**A bill's page** has its issues and sub-issues as its proposal's page does, and links
+to that (`PartOfThread.tsx`). It says where the idea is now if that is another bill
+(`ProposalNow.tsx`).
 
 In the code a proposal was called a thread, and some names still say so. The words
 on the pages never do.
@@ -543,8 +551,8 @@ morning. Old links to it lead to its new place.
 #### What puts a proposal under an issue
 
 A proposal's issues are its committee's issue and the issue of each of its
-sub-issues (`placesOf` in `functions/src/shared/issueRecord.ts`). Each listing says
-which of the two it is.
+sub-issues (`placesOf` in `functions/src/shared/issueRecord.ts`). The proposal's page
+says which of the two each one is.
 
 - **Its committee's issue.** The Legislature sends a bill to a committee. MAPLE
   matches committees to issues (`ISSUE_COMMITTEES`). AI drafted that list of matches,
@@ -570,11 +578,15 @@ Then:
 **To switch these lines off for an issue**, leave its key out of `RECORD_ISSUES` in
 `functions/src/shared/issueRecord.ts`. Nothing else changes. The pages have:
 
-- **On each row** (`RecordLines.tsx`): every committee that heard it, the day,
-  and the committee's own topic or, before a hearing, the committee it was sent
-  to. The topic is the agenda's (`officialTopic` in `hearingNames.ts`), never one
-  of the names MAPLE drafted. One that says nothing, like "Bill No" or "Hearing
-  2", is left out. Then its sub-issues and who picked them, and why it is on this page.
+- **Over the rows** (`ListLead` in `RecordLines.tsx`): that AI picks the sub-issues,
+  that the hearing details come from the Legislature, and the committee that more than
+  half of the list went to, if there is one (`usualCommittee` in `record.ts`). It goes
+  by the list as the reader has narrowed it.
+- **On each row** (`RecordLines.tsx`): the day it was heard or, before a hearing, the
+  day it was sent to a committee. A committee is named only where it isn't the one
+  named over the list, and a row with no committee on record says so. Then its
+  sub-issues. That a person checked one, or chose to list the proposal here, shows as
+  an exception.
 - **A filter by who heard it** (`heardByChoices` in `record.ts`): the issue's own
   committee, any other with ten or more, then "Other committees" and, where there
   are any, "Not heard yet". A choice that would show nothing is left out, and so is the
@@ -582,9 +594,14 @@ Then:
 - **Groups at the top** (`IssueParts.tsx`): the issue's sub-issues, then "Sub-issues in
   other issues" for what its committee was sent that is about something else, then
   bills about one person, then "Also listed here". Each narrows the list below.
-- **Two boxes on a proposal's page** (`ProposalRecord.tsx`): "From the Legislature"
-  holds nothing AI wrote or picked. "Where to find it on MAPLE" gives each place,
-  why, and who decided it.
+- **Two boxes on a proposal's page** (`ProposalRecord.tsx`):
+  - "From the Legislature" holds nothing AI wrote or picked. It has each hearing with
+    the committee's own topic. The topic is the agenda's (`officialTopic` in
+    `hearingNames.ts`), never one of the names MAPLE drafted. One that says nothing,
+    like "Bill No" or "Hearing 2", is left out.
+  - "Where to find it on MAPLE" has one entry for each issue, as "Issue › Sub-issue",
+    with every sub-issue the proposal has there. Under it, once: who decided what,
+    and whether a person checked it. What a sub-issue covers is on its own page.
 
 **"Also in"** on a row names the other issues that list the proposal, and says why.
 A person at MAPLE added 36 listings that neither a committee nor a sub-issue gives
