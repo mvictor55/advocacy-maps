@@ -145,6 +145,22 @@ jest.mock("components/issues/proposalNow", () => ({
   readProposalNow: async () => mockProposal
 }))
 
+// What to follow has tests of its own (FollowChoices.test.tsx).
+jest.mock("./FollowChoices", () => ({
+  FollowChoices: ({
+    proposal,
+    joins
+  }: {
+    proposal?: { id: string }
+    joins: boolean
+  }) => (
+    <p data-testid="follow-choices">
+      {proposal?.id ?? "reading"}
+      {joins && " and any that joins"}
+    </p>
+  )
+}))
+
 jest.mock("./BillTestimonyCard", () => ({
   BillTestimonyCard: ({
     testimony,
@@ -948,6 +964,37 @@ describe("BillPageV2", () => {
       renderPage(heard, "hearing")
       expect(tabOf("hearing")).toHaveTextContent("tabs.hearing1")
       expect(heardAs()).toHaveLength(0)
+    })
+  })
+
+  describe("what to follow", () => {
+    const choices = () => screen.queryByTestId("follow-choices")
+
+    it("is the proposal or the bill, signed out too", async () => {
+      mockFlags.issuePages = true
+      mockProposal = { id: "H4746", numbers: ["H4746"], now: {} }
+      renderPage(newDraft)
+      expect(choices()).toHaveTextContent("reading")
+      await waitFor(() => expect(choices()).toHaveTextContent(/^H4746$/))
+    })
+
+    it("speaks of bills that join only with the flag for it on", async () => {
+      Object.assign(mockFlags, { issuePages: true, proposalUpdates: true })
+      mockProposal = { id: "H4746", numbers: ["H4746"], now: {} }
+      renderPage(newDraft)
+      await waitFor(() =>
+        expect(choices()).toHaveTextContent("H4746 and any that joins")
+      )
+    })
+
+    it("is as it was for a bill with no proposal, and with the flag off", async () => {
+      const { unmount } = renderPage(newDraft)
+      expect(choices()).toBeNull()
+      unmount()
+      mockFlags.issuePages = true
+      mockProposal = null
+      renderPage(newDraft)
+      await waitFor(() => expect(choices()).toBeNull())
     })
   })
 

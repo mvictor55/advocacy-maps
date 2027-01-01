@@ -75,11 +75,17 @@ describe("groupByProposal", () => {
   })
 
   it("does not go by the title", async () => {
-    // One title, and two texts: one gives six months, the other three.
-    expect(await ids(bill("H1505"), bill("H1536"))).toEqual([
-      ["H1505"],
-      ["H1536"]
+    // One title, and two texts.
+    expect(await ids(bill("H1138"), bill("S782"))).toEqual([
+      ["H1138"],
+      ["S782"]
     ])
+  })
+
+  it("keeps together two that differ in how long, and parts two subjects", async () => {
+    expect(
+      await ids(bill("H1505"), bill("H4096"), bill("H1536"), bill("H4097"))
+    ).toEqual([["H1505", "H1536"], ["H4096"], ["H4097"]])
   })
 
   it("names a group by its first bill, and keeps two sessions apart", async () => {

@@ -51,18 +51,18 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Housing](housing-bills.md)
 
-374 proposals with 9 sub-issues. 1 more proposal fits none of them.
+372 proposals with 9 sub-issues. 1 more proposal fits none of them.
 
 | Sub-issue                                     | What it covers                                                                                                                                                                                                 | Proposals |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
 | Rent, landlords and tenants                   | The rules between a landlord and a tenant: rent limits, fees, evictions, the right to a lawyer, a tenant's right to buy, conditions such as heat and window guards, pets in rentals, and broker fees.          |        55 |
 | Rental assistance and preventing homelessness | Money and services that keep people housed: rental vouchers, emergency rent help (RAFT), help leaving or avoiding shelter (HomeBASE), supportive housing, help with utility bills, and tax breaks for renters. |        36 |
-| Emergency shelter                             | The state's shelter system: who qualifies, security, where shelters go, and what they cost.                                                                                                                    |        29 |
+| Emergency shelter                             | The state's shelter system: who qualifies, security, where shelters go, and what they cost.                                                                                                                    |        28 |
 | Public housing                                | State and local housing authorities, waiting lists and the common application for them (CHAMP), and the rights of residents.                                                                                   |        22 |
 | Condos and manufactured homes                 | The rights of condo owners and of residents of mobile home parks, their associations and elections, who runs them, and how they are taxed.                                                                     |        20 |
 | Zoning and building more homes                | What may be built, where, and how it is approved: Chapters 40B and 40R, accessory apartments, tiny houses that can be moved, the MBTA Communities law, permits, and goals for new homes.                       |        81 |
 | Affordable housing                            | Creating and keeping homes people can afford: tax credits for builders, limits that keep a home affordable, fair housing, co-ops, homesharing, homes for people with disabilities, and seasonal communities.   |        57 |
-| Local housing funds and property sale fees    | The fees, surcharges and taxes a city or town may charge to pay for homes, such as one on property sales or empty homes, and the local housing trusts and land banks that spend the money.                     |        38 |
+| Local housing funds and property sale fees    | The fees, surcharges and taxes a city or town may charge to pay for homes, such as one on property sales or empty homes, and the local housing trusts and land banks that spend the money.                     |        37 |
 | Buying, owning and keeping a home             | First-time buyers and help with a down payment, help with home repairs such as crumbling foundations, foreclosure, homestead protection, and removing people who occupy a home without permission.             |        36 |
 
 #### [Transportation](issue-bills/transportation.md)
@@ -162,11 +162,11 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Older adults](issue-bills/older-adults.md)
 
-81 proposals with 5 sub-issues.
+82 proposals with 5 sub-issues.
 
 | Sub-issue                                   | What it covers                                                                                                                                         | Proposals |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------: |
-| Home care                                   | Care that lets older people stay in their own homes: who qualifies, licensing of home care agencies, their workers, and coming home from the hospital. |        14 |
+| Home care                                   | Care that lets older people stay in their own homes: who qualifies, licensing of home care agencies, their workers, and coming home from the hospital. |        15 |
 | Nursing homes                               | Care, staffing, privacy, safety and residents' rights in nursing homes and rest homes, who manages them, and what MassHealth pays them.                |        29 |
 | Assisted living and retirement communities  | Rules, fees, inspections and residents' rights in assisted living, including memory care units, and entrance fees at retirement communities.           |        11 |
 | Elder abuse and financial exploitation      | Reporting and preventing abuse, neglect and scams that target older adults, penalties for them, visits from family, and lessons on managing money.     |        12 |
@@ -285,7 +285,7 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Elections and voting](issue-bills/elections.md)
 
-190 proposals with 9 sub-issues.
+191 proposals with 9 sub-issues.
 
 | Sub-issue                              | What it covers                                                                                                                                                                                                                              | Proposals |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
@@ -295,7 +295,7 @@ The first draft came with 18 questions, answered in December 2026.
 | Campaign finance                       | Money in politics: limits on giving, public funding, reports, political ads and calls, spending by corporations and foreign owners, and what campaign money may be used for.                                                                |        27 |
 | How elections are run and protected    | Counting, checking and guarding the vote: ballot design, audits, drop boxes, election workers' safety, registrars, voting districts, the federal census, emergencies, false election information, and how presidential electors are chosen. |        20 |
 | Ranked choice voting                   | Letting voters rank candidates in order, statewide or in one city or town.                                                                                                                                                                  |        13 |
-| Who can vote in local elections        | Letting 16- and 17-year-olds, or residents who aren't citizens, vote in city and town elections, statewide or in one place.                                                                                                                 |        19 |
+| Who can vote in local elections        | Letting 16- and 17-year-olds, or residents who aren't citizens, vote in city and town elections, statewide or in one place.                                                                                                                 |        20 |
 | Recalling local officials              | How voters in a city, town or school district can remove an elected official before the term ends.                                                                                                                                          |        20 |
 | Town and city elections                | Holding local elections: dates, preliminary elections, filling an empty seat, who may run for or hold local office, and confirming results after a mistake in the notice.                                                                   |        34 |
 
@@ -361,7 +361,7 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Cities and towns](issue-bills/local-government.md)
 
-311 proposals with 7 sub-issues.
+312 proposals with 7 sub-issues.
 
 | Sub-issue                              | What it covers                                                                                                                                                                                                                                                                                                         | Proposals |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
@@ -370,12 +370,12 @@ The first draft came with 18 questions, answered in December 2026.
 | Local budgets, borrowing and state aid | How cities and towns pay their bills: state aid, costs the state puts on them without paying (unfunded mandates), bonds, reserve and special funds, fees for public improvements, unpaid charges, and help paying for town buildings.                                                                                  |        33 |
 | Legal notices and local newspapers     | How a city or town must publish official notices, in print newspapers, on news websites or on its own website, including one town's request to publish online only.                                                                                                                                                    |        23 |
 | Town meetings and local boards         | Rules for how all cities and towns govern themselves: joining a town meeting remotely, postponing meetings, training for board members, forms of city government, when terms start, and towns or counties working together.                                                                                            |        15 |
-| Local rules and fines                  | The everyday rules a city or town enforces and what breaking them costs: noise, snow on sidewalks, nuisance properties, local business licenses, face coverings, and the largest fines a town may set.                                                                                                                 |        12 |
+| Local rules and fines                  | The everyday rules a city or town enforces and what breaking them costs: noise, snow on sidewalks, nuisance properties, local business licenses, face coverings, and the largest fines a town may set.                                                                                                                 |        13 |
 | Town charters and local government     | How a city, town, county or local district is run: its charter, the size of its select board, whether an office is elected or appointed, and its boards and their members.                                                                                                                                             |       151 |
 
 #### [Public employees and pensions](issue-bills/public-employees.md)
 
-392 proposals with 12 sub-issues.
+393 proposals with 12 sub-issues.
 
 | Sub-issue                                  | What it covers                                                                                                                                                                                                                                                 | Proposals |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
@@ -383,7 +383,7 @@ The first draft came with 18 questions, answered in December 2026.
 | Early retirement: public safety and courts | Which jobs in police, fire, emergency dispatch, campus and port police, sheriffs, prisons, youth detention, probation and the courts are placed in the state's retirement groups 2 and 4, whose members can retire at a younger age.                           |        41 |
 | Early retirement: other public jobs        | Which other public jobs, such as social workers, caregivers, highway crews, water system workers, building inspectors and skilled trades, are placed in the state's retirement groups 2 and 4, whose members can retire at a younger age.                      |        29 |
 | Retirement credit for past service         | Counting or buying years toward a public pension for earlier work or time away: military service, teaching in other states or private schools, call firefighting, national service, parental leave, and work during COVID-19.                                  |        40 |
-| Disability and line-of-duty benefits       | Pay and pensions for public employees hurt, made ill or killed because of their work, benefits for their families, and which illnesses, such as cancer, heart disease and PTSD, are assumed to come from the job.                                              |        55 |
+| Disability and line-of-duty benefits       | Pay and pensions for public employees hurt, made ill or killed because of their work, benefits for their families, and which illnesses, such as cancer, heart disease and PTSD, are assumed to come from the job.                                              |        56 |
 | Health insurance for public employees      | Health, dental and vision coverage for state and local employees and retirees: the Group Insurance Commission, what it covers, what members pay, Medicare, and coverage for spouses and partners.                                                              |        35 |
 | Pension fund investments and funding       | Where public pension money is invested, including bills to sell holdings in fossil fuels, firearms or certain countries, who sits on the state investment board, and how pension debts are paid off.                                                           |        18 |
 | How pension systems are run                | Retirement boards and their members, the state commission that oversees them, appeals, late payments, losing a pension after a crime, which agencies' and schools' workers may join a public pension system, and savings plans such as the SMART Plan.         |        34 |

@@ -163,7 +163,11 @@ export function FollowingLabel({ label }: { label: string }) {
       </span>
       <span className="follow-label-unfollow">
         {t("button.unfollow")}
-        <FontAwesomeIcon icon={faXmark} className="follow-x" aria-hidden="true" />
+        <FontAwesomeIcon
+          icon={faXmark}
+          className="follow-x"
+          aria-hidden="true"
+        />
       </span>
     </>
   )
