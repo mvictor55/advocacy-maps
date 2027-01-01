@@ -85,7 +85,10 @@ jest.mock("../db/bills", () => ({
             Title: `An Act on ${id}`,
             LegislationTypeName: id === "H5281" ? "Order" : "Bill",
             DocumentText: mockTexts[id],
-            PrimarySponsor: { Name: "Ada Pond" }
+            PrimarySponsor:
+              id === "S3315"
+                ? { Id: null, Name: "Student Learning", Type: 2 }
+                : { Id: "AXP1", Name: "Ada Pond", Type: 1 }
           }
         }
       : undefined

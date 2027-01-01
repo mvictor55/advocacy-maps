@@ -1,12 +1,14 @@
 import { DIRECT_TOOLS, mcpBill, mcpTestimony, type McpCall } from "../src/mcp"
 import { billNumber, buildTools, lobbyingSummary } from "../src/tools"
 import { districtId } from "../../functions/src/districts/normalize"
+import { sponsorOf } from "../../functions/src/shared/sponsor"
 import {
   HearingRefSchema,
   HearingSearchSchema,
   TranscriptRangeSchema,
   TranscriptSearchSchema,
-  districtKey
+  districtKey,
+  sponsorName
 } from "../../mcp-server/queries"
 
 // Trimmed from real maple-dev results (2026-11-01); author names replaced.
@@ -288,6 +290,20 @@ describe("status, lobbying, sponsors and legislators", () => {
     ] as const)
       expect(districtKey(branch, d)).toBe(districtId(branch, d))
   })
+})
+
+test("a bill's sponsor is read as the site reads it", () => {
+  for (const [PrimarySponsor, name] of [
+    [{ Id: "AXP1", Name: "Ada Pond", Type: 1 }, "Ada Pond"],
+    [{ Id: "J14", Name: "Joint Committee", Type: 2 }, "Joint Committee"],
+    [{ Id: null, Name: "Auditor", Type: 4 }, "Auditor"],
+    // A conference committee's report names the committee there.
+    [{ Id: null, Name: "Ponds", Type: 2 }, null],
+    [null, null]
+  ] as const) {
+    expect(sponsorName(PrimarySponsor)).toBe(name)
+    expect(sponsorOf({ PrimarySponsor })?.Name ?? null).toBe(name)
+  }
 })
 
 describe("hearings and transcripts", () => {

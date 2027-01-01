@@ -55,8 +55,8 @@ const Word = styled.button`
  * is the Legislature's own wording, where the term stands in for a line of
  * its record: one popover holds both, as two would cover each other.
  *
- * `step` is for a term that explains a step or a status under "Where it
- * stands", which is named in plain words: those words are the title, and the
+ * `step` is for a term that explains a step under "Where it stands" or the
+ * status at the top of the page, which are named in plain words: those words are the title, and the
  * text says what the Legislature calls it (`terms.<key>.step`).
  */
 export function Term({

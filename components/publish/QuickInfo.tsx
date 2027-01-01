@@ -1,4 +1,5 @@
 import clsx from "clsx"
+import { sponsorOf } from "functions/src/shared"
 import styled from "styled-components"
 import { useMediaQuery } from "usehooks-ts"
 import { Image } from "../bootstrap"
@@ -116,8 +117,8 @@ export const SponsorList = styled.div`
   `,
   Sponsors = ({ bill }: { bill: Bill }) => {
     const { t } = useTranslation("testimony")
-    const { PrimarySponsor: primarySponsor, Cosponsors: cosponsors } =
-      bill.content
+    const primarySponsor = sponsorOf(bill.content)
+    const { Cosponsors: cosponsors } = bill.content
 
     const isMobile = useMediaQuery("(max-width: 768px)")
 
@@ -125,6 +126,7 @@ export const SponsorList = styled.div`
       shown = cosponsors.slice(0, cosponsorsShown),
       overflowCount = cosponsors.length - shown.length
 
+    if (!primarySponsor && !cosponsors.length) return null
     return (
       <>
         <Label>{t("quickInfo.sponsoredBy")}</Label>

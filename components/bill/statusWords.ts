@@ -91,11 +91,6 @@ export const voteWords = ({ standing }: Petition) =>
     ? stageWords("rejected")
     : key("petition.undecided")
 
-/** "Approved by voters on Nov 3, 2026"; without the day where the
- * Legislature's record has not given it. */
-export const approvedOn = (t: Translate, date: string) =>
-  date ? t(key("petition.approvedOn"), { date }) : t(key("petition.approved"))
-
 /** What an initiative petition is, and that MAPLE can't say how it came
  * out. */
 export const petitionUnknownWords = key("petition.unknown")

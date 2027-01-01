@@ -57,7 +57,9 @@ export function currentCourt(): Promise<number> {
  */
 export function distinctBillValues(
   court: number,
-  field: string
+  field: string,
+  /** The value to list, where it is not the field itself. */
+  read: (value: any) => string | null = value => value
 ): Promise<string[]> {
   return cached(`${field}:${court}`, async () => {
     const snapshot = await getDb()
@@ -66,12 +68,27 @@ export function distinctBillValues(
       .get()
     const values = new Set<string>()
     snapshot.docs.forEach(doc => {
-      const value = doc.get(field)
+      const value = read(doc.get(field))
       if (value) values.add(value)
     })
     return [...values].sort()
   })
 }
+
+/**
+ * Who a bill lists as its sponsor, by name. A conference committee's report
+ * names the committee there, after what it met on ("Teacher Preparation and
+ * Student Literacy"): a committee with no code, and no sponsor.
+ *
+ * Mirrors sponsorOf in functions/src/shared/sponsor.ts (the agent's image
+ * copies only this file); a test in chat-agent holds them equal.
+ */
+export const sponsorName = (sponsor: any): string | null =>
+  sponsor?.Type === 2 && !sponsor.Id ? null : sponsor?.Name ?? null
+
+/** The names of everyone who sponsored a bill in a session, sorted. */
+const sponsorNames = (court: number) =>
+  distinctBillValues(court, "content.PrimarySponsor", sponsorName)
 
 // Vertex AI Configuration
 const project = process.env.FIREBASE_PROJECT_ID
@@ -179,7 +196,7 @@ export function shapeBill(doc: any, includeFullText: boolean): object {
     billNumber: content.BillNumber ?? null,
     legislationType: content.LegislationTypeName ?? null,
     title: content.Title ?? null,
-    primarySponsor: content.PrimarySponsor?.Name ?? null,
+    primarySponsor: sponsorName(content.PrimarySponsor),
     summary: data.summary ?? null,
     pinslip: content.Pinslip ?? null,
     topics: data.topics ?? [],
@@ -417,7 +434,7 @@ export function applyBillPostFilters(
       return false
     if (
       primarySponsor &&
-      (content.PrimarySponsor?.Name ?? "") !== primarySponsor
+      sponsorName(content.PrimarySponsor) !== primarySponsor
     )
       return false
     return true
@@ -557,10 +574,7 @@ export async function searchTestimony(args: unknown) {
 
 export async function listSponsors(args: unknown) {
   const { court } = z.object(ListSchema).parse(args)
-  return distinctBillValues(
-    court ?? (await currentCourt()),
-    "content.PrimarySponsor.Name"
-  )
+  return sponsorNames(court ?? (await currentCourt()))
 }
 
 // ---------------------------------------------------------------------------
@@ -606,7 +620,7 @@ export async function getBillRecord(args: unknown) {
     // malegislature.gov ends some titles with "\r\n" (H.4746).
     title: content.Title?.trim() || null,
     legislationType: content.LegislationTypeName ?? null,
-    primarySponsor: content.PrimarySponsor?.Name ?? null,
+    primarySponsor: sponsorName(content.PrimarySponsor),
     cosponsors: ((content.Cosponsors ?? []) as any[])
       .map(c => c?.Name)
       .filter((n): n is string => typeof n === "string" && n.length > 0),
@@ -1658,8 +1672,7 @@ export function billStatus(doc: any, court: number) {
     id: doc.id as string,
     court,
     title: (content.Title as string | undefined)?.trim() || null,
-    primarySponsor:
-      (content.PrimarySponsor?.Name as string | undefined) ?? null,
+    primarySponsor: sponsorName(content.PrimarySponsor),
     summary: data.summary ? String(data.summary).trim().slice(0, 300) : null,
     committee: (data.currentCommittee?.name as string | undefined) ?? null,
     testimonyCounts: {
@@ -1799,10 +1812,7 @@ const MAX_SPONSORED = 60
 export async function getSponsoredBills(args: unknown) {
   const { name, ...ref } = z.object(SponsorSchema).parse(args)
   const court = ref.court ?? (await currentCourt())
-  const sponsors = await distinctBillValues(
-    court,
-    "content.PrimarySponsor.Name"
-  )
+  const sponsors = await sponsorNames(court)
   const exact = sponsors.find(s => s.toLowerCase() === name.toLowerCase())
   const matches = exact ? [exact] : sponsors.filter(s => nameMatches(name, s))
   if (matches.length !== 1)

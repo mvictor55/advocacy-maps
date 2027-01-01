@@ -374,8 +374,13 @@ describe("BillPageV2", () => {
     ).toBeInTheDocument()
     // The header leads with the plain-language status and keeps the
     // Legislature's latest action beside it.
-    // It is said in the header and again under the steps of Where it stands.
-    expect(screen.getAllByText("billStatus:named.continuesAs")).toHaveLength(2)
+    // It is said there alone, and not again under the steps of Where it
+    // stands.
+    expect(screen.getAllByText("billStatus:named.continuesAs")).toHaveLength(1)
+    expect(screen.getByRole("link", { name: "H.4746" })).toHaveAttribute(
+      "href",
+      "/bills/194/H4746"
+    )
     expect(
       screen.getByText(/Accompanied a new draft, see H4746/)
     ).toBeInTheDocument()
@@ -1292,6 +1297,21 @@ describe("BillPageV2", () => {
       )
     )
     expect(container.querySelector(".sponsor-photo")).toBeNull()
+  })
+
+  it("names no sponsor on a conference committee's report, and keeps who signed on", () => {
+    renderPage({
+      ...heard,
+      content: {
+        ...heard.content,
+        PrimarySponsor: { Id: null, Name: "Pond Safety", Type: 2 } as any
+      }
+    })
+    expect(screen.queryByText(/Pond Safety/)).toBeNull()
+    expect(screen.queryByText(/billPage:header.sponsor/)).toBeNull()
+    expect(
+      screen.getByRole("button", { name: "billPage:header.cosponsors:3" })
+    ).toBeInTheDocument()
   })
 
   it("opens the Overview with the summary, where the bill has one", () => {

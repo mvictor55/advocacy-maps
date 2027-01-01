@@ -4,7 +4,7 @@ import { Internal, maple } from "components/links"
 import { sessionOver } from "components/issues/session"
 import { ProposalNow, readProposalNow } from "components/issues/proposalNow"
 import { useTranslation } from "next-i18next"
-import { useEffect, useState } from "react"
+import { ReactNode, useEffect, useState } from "react"
 import styled from "styled-components"
 import { formatHistoryDate } from "./dates"
 
@@ -86,7 +86,7 @@ export function ProposalNowLines({
 }: {
   billId: string
   /** The bill's own status, in the page's words. */
-  stands: string
+  stands: ReactNode
   proposal: ProposalNow
 }) {
   const { t, i18n } = useTranslation("billPage")

@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { Bill } from "components/db"
 import type { BallotRecord } from "functions/src/shared"
 import { BallotRecordProvider } from "./ballotRecord"
-import { useStandsSummary, WhereItStandsPanel } from "./WhereItStands"
+import {
+  StandsWords,
+  useStandsSummary,
+  WhereItStandsPanel
+} from "./WhereItStands"
 
 const mockFlags: Record<string, boolean> = {}
 jest.mock("components/featureFlags", () => ({ useFlags: () => mockFlags }))
@@ -72,8 +76,14 @@ const ballot = (over: Partial<BallotRecord> = {}): BallotRecord => ({
   ...over
 })
 
+/** What the top of the page says. */
 function Summary({ bill }: { bill: Bill }) {
-  return <p data-testid="summary">{useStandsSummary(bill).text}</p>
+  const summary = useStandsSummary(bill)
+  return (
+    <p data-testid="summary">
+      <StandsWords summary={summary} court={bill.court} />
+    </p>
+  )
 }
 
 const show = (bill: Bill, record: BallotRecord | null) =>
@@ -119,11 +129,10 @@ describe("Where an initiative petition stands", () => {
       "Sent to the voters",
       "Approved by votersNov 3, 2026"
     ])
-    expect(screen.getByText("Became law")).toBeInTheDocument()
+    // The top says it became law; the chapter is all that is left to add.
+    expect(screen.getAllByText(/Became law/)).toHaveLength(1)
     expect(
-      screen.getByText(
-        "Approved by voters on Nov 3, 2026 · Chapter 282 of the Acts of 2026"
-      )
+      screen.getByText("Chapter 282 of the Acts of 2026")
     ).toBeInTheDocument()
     expect(screen.queryByText(/Governor|Placed on file/)).toBeNull()
   })
@@ -134,9 +143,7 @@ describe("Where an initiative petition stands", () => {
       ballot({ ballotStatus: "accepted", ballotQuestionNumber: 3 })
     )
     expect(summary()).toBe("Became law, approved by voters")
-    expect(
-      screen.getByText("Approved by voters · Question 3, November 2026")
-    ).toBeInTheDocument()
+    expect(screen.getAllByText("Question 3, November 2026")).toHaveLength(1)
     expect(
       screen.getByText("From MAPLE's record of the ballot question.")
     ).toBeInTheDocument()
@@ -152,9 +159,7 @@ describe("Where an initiative petition stands", () => {
     )
     expect(summary()).toBe("Rejected by voters")
     expect(steps().pop()).toBe("Rejected by voters")
-    expect(
-      screen.getAllByText("Question 7, November 2026").length
-    ).toBeGreaterThan(0)
+    expect(screen.getAllByText("Question 7, November 2026")).toHaveLength(1)
   })
 
   it("did not go on the ballot, and shows no vote to come", () => {
@@ -220,11 +225,14 @@ describe("the note a step opens", () => {
   const panel = (lines: [action: string, branch: string][]) => {
     const history = lines.map(([action, branch]) => line(action, branch, ON))
     return render(
-      <WhereItStandsPanel
-        bill={petition(history)}
-        hasHearing={false}
-        now={new Date("2025-07-01T12:00:00Z")}
-      />
+      <>
+        <Summary bill={petition(history)} />
+        <WhereItStandsPanel
+          bill={petition(history)}
+          hasHearing={false}
+          now={new Date("2025-07-01T12:00:00Z")}
+        />
+      </>
     )
   }
   const REFERRED: [string, string] = [
@@ -301,5 +309,51 @@ describe("the note a step opens", () => {
     ])
     const { title } = open(/^In a conference committee/)
     expect(title).toBe("In a conference committee")
+  })
+})
+
+describe("how a bill came out", () => {
+  const filed: [string, string] = [
+    "Referred to the committee on Housing",
+    "2025-02-27T00:00:00"
+  ]
+  const came = (...lines: [action: string, date: string][]) =>
+    show(
+      petition(
+        [filed, ...lines].map(([action, date]) => line(action, "House", date))
+      ),
+      null
+    )
+
+  it.each([
+    [
+      "Signed by the Governor, Chapter 82 of the Acts of 2026",
+      "Became law, Chapter 82 of the Acts of 2026"
+    ],
+    [
+      "Signed (in part) by the Governor, Chapter 9 of the Acts of 2026",
+      "Became law, Chapter 9 of the Acts of 2026 (in part)"
+    ],
+    ["Accompanied a study order, see H5100", "Sent to study"],
+    ["Placed on file", "Placed on file"],
+    ["Accompanied a new draft, see H4746", "Continues as H.4746"]
+  ])("is said at the top and not again under the steps: %s", (action, said) => {
+    came([action, "2026-06-26T00:00:00"])
+    expect(summary()).toBe(said)
+    const panel = document.getElementById("where-it-stands")!
+    expect(panel).not.toHaveTextContent(said)
+    expect(panel).not.toHaveTextContent(/H\.4746|H\.5100/)
+  })
+
+  it("leads on to the bill it continues as, and explains a new draft", () => {
+    came(["Accompanied a new draft, see H4746", "2026-06-26T00:00:00"])
+    expect(screen.getByRole("link", { name: "H.4746" })).toHaveAttribute(
+      "href",
+      "/bills/194/H4746"
+    )
+    fireEvent.focus(screen.getByRole("button", { name: "Continues as" }))
+    const note = screen.getByRole("tooltip")
+    expect(note).toHaveTextContent("A rewritten version of a bill")
+    expect(note).toHaveTextContent("Accompanied a new draft, see H4746")
   })
 })

@@ -25,7 +25,11 @@ import type { LegislatorLookupResult } from "components/legislatorLookup"
 import LearnHeader from "components/learn/LearnHeader"
 import LearnLayout from "components/learn/LearnLayout"
 import { Internal, maple } from "components/links"
-import { currentGeneralCourt, generalCourts } from "functions/src/shared"
+import {
+  currentGeneralCourt,
+  generalCourts,
+  sponsorOf
+} from "functions/src/shared"
 
 /** The steps in order. The welcome opens the tour and "done" closes it;
  * neither is counted in the progress line. "home", where a person can say
@@ -1667,7 +1671,7 @@ function useTourBill(id: string | null): TourBill | null {
   const hearing = loaded.bill.nextHearingAt?.toDate()
   // The newest entry in the bill's history is its last, as on its own page.
   const latest = last(loaded.bill.history)
-  const primary = loaded.bill.content.PrimarySponsor
+  const primary = sponsorOf(loaded.bill.content)
   return {
     ...base,
     status: "found",

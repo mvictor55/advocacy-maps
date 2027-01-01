@@ -51,6 +51,20 @@ describe("countsIn", () => {
 })
 
 describe("a bill among the search results", () => {
+  it("names its sponsor and counts who signed on", () => {
+    const { rerender } = render(
+      <BillHit hit={hit({ primarySponsor: "Ada Pond", cosponsorCount: 2 })} />
+    )
+    expect(
+      screen.getByText("sponsor: Ada Pond bill.and_others:2")
+    ).toBeInTheDocument()
+    // With no sponsor it says who signed on, and nothing where nobody did.
+    rerender(<BillHit hit={hit({ cosponsorCount: 2 })} />)
+    expect(screen.getByText("bill.cosponsor_count:2")).toBeInTheDocument()
+    rerender(<BillHit hit={hit()} />)
+    expect(screen.queryByText(/ponsor/)).not.toBeInTheDocument()
+  })
+
   it("names its co-signs beside the testimony by position", () => {
     render(<BillHit hit={hit({ testimonyCount: 10, cosignCount: 7 })} />)
     expect(screen.getByText("bill.cosign_count:7")).toBeInTheDocument()

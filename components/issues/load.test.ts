@@ -92,7 +92,10 @@ const hearing = (EventId: number, bills: [string, string][]) => ({
 const bill = (
   testimonyCount: number,
   Action = "Read second",
-  content: { Title?: string; PrimarySponsor?: { Name: string } } = {}
+  content: {
+    Title?: string
+    PrimarySponsor?: { Name: string; Id?: string | null; Type?: number }
+  } = {}
 ) => ({
   content,
   testimonyCount,
@@ -114,7 +117,10 @@ const bills: Record<string, ReturnType<typeof bill>> = {
   H40: bill(0, "Accompanied a study order, see S99", {
     Title: "An Act about weeds"
   }),
-  H50: bill(0, "New draft substituted, see S77")
+  // As a conference committee's report names the committee.
+  H50: bill(0, "New draft substituted, see S77", {
+    PrimarySponsor: { Id: null, Name: "Heron Protection", Type: 2 }
+  })
 }
 
 beforeEach(() => {

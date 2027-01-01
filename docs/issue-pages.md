@@ -173,8 +173,17 @@ whether a person checked it), or a person at MAPLE.
 that, only exceptions show. So a list says over its rows that AI picks the
 sub-issues, that the hearing details are the Legislature's, and which committee most
 of it went to (`ListLead`), and a row has only what differs. A proposal's page gives
-its committee's full name once, then says "the committee". Two things stay wherever
-they apply: the "written with AI" label on a summary, and "How this page was made".
+its committee's full name once, then says "the committee". A bill's page says how the
+bill came out at its top, with the term explained there, and not again under the steps
+of "Where it stands". Two things stay wherever they apply: the "written with AI" label
+on a summary, and "How this page was made".
+
+**A conference committee is not a sponsor.** The Legislature lists the committee in
+the sponsor's place on its report, named after what it met on: "Teacher Preparation
+and Student Literacy" on H.5511. `sponsorOf` (`functions/src/shared/sponsor.ts`) leaves
+it out wherever a page reads the bill's own record. Pages that read the bill search's
+list, and Ask MAPLE, which has a copy of the rule, follow once the functions and the
+agent are next deployed.
 
 **Hearing** is only ever the event: a committee, a date, a list of bills.
 

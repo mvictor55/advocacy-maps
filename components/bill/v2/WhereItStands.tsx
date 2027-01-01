@@ -1,7 +1,6 @@
 import { absenceSentences } from "components/bill/absence"
 import {
   adoptedWords,
-  approvedOn,
   atCommittee,
   conferenceSince,
   continuesAs,
@@ -173,18 +172,12 @@ const Folded = styled.div`
   }
 `
 
-const StatusLine = styled.p`
+const PetitionFacts = styled.div`
   margin: var(--maple-space-md) 0 0;
   padding-top: var(--maple-space-sm);
   border-top: 1px solid var(--maple-surface-border);
-  color: var(--maple-text-strong);
-  font-weight: 600;
-
-  small {
-    display: block;
-    font-weight: 400;
-    color: var(--maple-text-muted);
-  }
+  color: var(--maple-text-muted);
+  font-size: 0.875rem;
 `
 
 const Hint = styled.span`
@@ -239,71 +232,57 @@ function RawLine({
   )
 }
 
-/** The status label with its term, where it has one, and the Legislature's own
- * wording of it. */
-function StatusLabel({ status, court }: { status: Status; court: number }) {
+/** The term that explains a status. */
+const STATUS_TERMS: Partial<Record<Status["key"], TermKey>> = {
+  supersededBy: "newDraft",
+  sentToStudy: "studyOrder",
+  placedOnFile: "placedOnFile",
+  inConference: "conferenceCommittee"
+}
+
+/**
+ * Where the bill is now, for the top of its page: the one place that says how
+ * it came out. The words are useStandsSummary's, with the term explained where
+ * it has one, and the number the bill continues as a link.
+ */
+export function StandsWords({
+  summary: { text, status, term },
+  court
+}: {
+  summary: StandsSummary
+  court: number
+}) {
   const { t } = useTranslation("billPage")
-  const words = t(stageWords(BILL_PAGE_STATES[status.key]))
-  const number = status.billId ? formatBillId(status.billId) : ""
-  const bill = status.billId ? (
-    <Internal href={maple.bill({ court, id: status.billId })}>
-      {number}
-    </Internal>
-  ) : null
-  const recorded = status.action
-  switch (status.key) {
-    case "law":
-      return (
-        <RawLine action={recorded}>
-          {words}
-          {status.chapter && !status.byVoters && `, ${status.chapter}`}
-          {status.inPart && ` (${t(inPartWords)})`}
-        </RawLine>
-      )
-    case "supersededBy": {
-      // "Continues as H.4746", the number a link.
-      const [before, after = ""] = continuesAs(t, number).split(number)
-      return (
-        <>
-          {before}
-          {bill}
-          {after}{" "}
-          <small>
-            (
-            <Term id="newDraft" recorded={recorded}>
-              {t("terms.newDraft.term")}
-            </Term>
-            )
-          </small>
-        </>
-      )
-    }
-    case "sentToStudy":
-      return (
-        <>
-          <Term id="studyOrder" recorded={recorded} step={words}>
-            {words}
-          </Term>
-          {bill && <> · {bill}</>}
-        </>
-      )
-    case "placedOnFile":
-      return (
-        <Term id="placedOnFile" recorded={recorded} step={words}>
-          {words}
-        </Term>
-      )
-    case "returnedWithAmendment":
-      return <RawLine action={recorded}>{t(sentBackAmended)}</RawLine>
-    case "inConference":
-      return (
-        <Term id="conferenceCommittee" recorded={recorded} step={words}>
-          {conferenceSince(t, formatHistoryDate(status.date))}
-        </Term>
-      )
-    default:
-      return <RawLine action={recorded}>{words}</RawLine>
+  if (!status || !term) return <>{text}</>
+  if (status.key === "supersededBy" && status.billId) {
+    // "Continues as H.4746".
+    const number = formatBillId(status.billId)
+    const [before, after = ""] = text.split(number)
+    return (
+      <>
+        <Term id={term} recorded={status.action}>
+          {before.trim()}
+        </Term>{" "}
+        <Internal href={maple.bill({ court, id: status.billId })}>
+          {number}
+        </Internal>
+        {after}
+      </>
+    )
   }
+  return (
+    <Term
+      id={term}
+      recorded={status.action}
+      step={
+        status.key === "supersededBy"
+          ? undefined
+          : t(stageWords(BILL_PAGE_STATES[status.key]))
+      }
+    >
+      {text}
+    </Term>
+  )
 }
 
 /** A House bill filed by a legislator (not a committee or a petition):
@@ -352,7 +331,8 @@ function stepTerm(m: Milestone): TermKey | undefined {
 }
 
 /**
- * The milestone strip and the status line, built from the bill's history.
+ * The milestone strip, built from the bill's history. How the bill came out is
+ * said once, at the top of its page (StandsWords), and not again here.
  * Each step keeps the Legislature's own line in a tooltip. Steps that have
  * not happened say so only when the record supports it (see absence.ts).
  */
@@ -530,18 +510,7 @@ export function WhereItStandsPanel({
           <Steps className="fold-steps">{folded.map(renderStep)}</Steps>
         </Folded>
       )}
-      {stands.status && (
-        <StatusLine>
-          <StatusLabel status={stands.status} court={bill.court} />
-          {stands.petition ? (
-            <PetitionDetail stands={stands} />
-          ) : (
-            stands.status.date && (
-              <small>{formatHistoryDate(stands.status.date)}</small>
-            )
-          )}
-        </StatusLine>
-      )}
+      <PetitionDetail stands={stands} />
       <CheckedByPerson bill={bill} />
       <SourceNote>
         {t("stands.source")} <HowToSeeWording />{" "}
@@ -567,49 +536,47 @@ const VOTED: ReadonlySet<Status["key"]> = new Set([
 ])
 
 /**
- * Under an initiative petition's status: how the vote came out, as far as the
- * records say. Where they don't, the way to the official results.
+ * Under an initiative petition's steps, what neither they nor the top of the
+ * page say of its vote, as far as the records go. Where they don't, the way to
+ * the official results.
  */
 function PetitionDetail({
-  stands: { petition, status }
+  stands: { petition, status, milestones }
 }: {
-  stands: Pick<Stands, "petition" | "status">
+  stands: Pick<Stands, "petition" | "status" | "milestones">
 }) {
   const { t } = useTranslation("billPage")
   const { ballotQuestions } = useFlags()
   const ballot = useBallotRecord()
   if (!petition || !status) return null
-  const day = formatHistoryDate(status.date)
+  const known = status.key !== "noResult"
+  // The step that sent it to the voters says which question it was.
+  const asked = milestones.some(m => m.key === "toVoters" && m.reached) && known
+  const fromRecord = ballot && !status.action
   const facts = [
-    status.byVoters && approvedOn(t, day),
-    // The day says which election it was; the number adds which question.
-    (!day || petition.question !== null) && questionWords(t, petition),
-    status.chapter
+    !asked && questionWords(t, petition),
+    status.chapter,
+    !known && t(petitionUnknownWords),
+    // What the Legislature's own line does not say.
+    fromRecord && known && t("stands.petition.fromRecord"),
+    fromRecord && VOTED.has(status.key) && (
+      <External href={ballotResultsUrl(ballot.electionYear)}>
+        {t("stands.petition.official", { year: ballot.electionYear })}
+      </External>
+    ),
+    ballotQuestions && ballot && (
+      <Internal href={maple.ballotQuestion({ id: ballot.id })}>
+        {t("stands.petition.question")}
+      </Internal>
+    )
   ].filter(Boolean)
-  return (
-    <>
-      {facts.length > 0 && <small>{facts.join(" · ")}</small>}
-      {status.key === "noResult" && <small>{t(petitionUnknownWords)}</small>}
-      {/* What the Legislature's own line does not say. */}
-      {ballot && !status.action && status.key !== "noResult" && (
-        <small>{t("stands.petition.fromRecord")}</small>
-      )}
-      {ballot && !status.action && VOTED.has(status.key) && (
-        <small>
-          <External href={ballotResultsUrl(ballot.electionYear)}>
-            {t("stands.petition.official", { year: ballot.electionYear })}
-          </External>
-        </small>
-      )}
-      {ballotQuestions && ballot && (
-        <small>
-          <Internal href={maple.ballotQuestion({ id: ballot.id })}>
-            {t("stands.petition.question")}
-          </Internal>
-        </small>
-      )}
-    </>
-  )
+  return facts.length ? (
+    <PetitionFacts>
+      {facts.map((fact, i) => (
+        <div key={i}>{fact}</div>
+      ))}
+    </PetitionFacts>
+  ) : null
 }
 
 /**
@@ -675,16 +642,21 @@ function OrderPanel({ bill }: { bill: Bill }) {
   )
 }
 
+type StandsSummary = {
+  text: string
+  /** How the bill came out, where its record says. */
+  status?: Status
+  /** The term that explains that, where it has one. */
+  term?: TermKey
+}
+
 /** For the header: the one-line status or furthest step. `hearingIso` is
  * the day of the bill's hearing (hearingOnRecord), so the header and the
  * steps agree on whether it has been heard. */
 export function useStandsSummary(
   bill: Bill,
   hearingIso?: string
-): {
-  text: string
-  action?: string
-} {
+): StandsSummary {
   const { t } = useTranslation("billPage")
   const ballot = useBallotRecord()
   const stands = useMemo(
@@ -699,7 +671,7 @@ export function useStandsSummary(
   if (kind === "order") {
     const { adopted } = whereAnOrderStands(bill.history)
     return adopted
-      ? { text: t(adoptedWords), action: adopted.action }
+      ? { text: t(adoptedWords) }
       : { text: t(stageWords("filed")) }
   }
   if (kind === "other") {
@@ -713,7 +685,8 @@ export function useStandsSummary(
     const text = s.byVoters
       ? t(lawByVotersWords)
       : s.key === "law"
-      ? [words, s.chapter].filter(Boolean).join(", ")
+      ? [words, s.chapter].filter(Boolean).join(", ") +
+        (s.inPart ? ` (${t(inPartWords)})` : "")
       : s.key === "supersededBy" && s.billId
       ? continuesAs(t, formatBillId(s.billId))
       : s.key === "inConference"
@@ -721,7 +694,7 @@ export function useStandsSummary(
       : s.key === "returnedWithAmendment"
       ? t(sentBackAmended)
       : words
-    return { text, action: s.action }
+    return { text, status: s, term: STATUS_TERMS[s.key] }
   }
   const furthest = stands.milestones.find(m => m.key === stands.furthest)
   const committee = stands.milestones.find(m => m.committee)?.committee
@@ -740,5 +713,5 @@ export function useStandsSummary(
       : (step === "inCommittee" || step === "heard") && committee
       ? atCommittee(t, step, committee)
       : t(stageWords(step))
-  return { text, action: furthest?.action }
+  return { text }
 }

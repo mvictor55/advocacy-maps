@@ -1,4 +1,5 @@
 import { fromUnixTime } from "date-fns"
+import { sponsorOf } from "functions/src/shared"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
 import { Card, Container } from "../bootstrap"
@@ -92,12 +93,15 @@ export const Sponsors: FC<React.PropsWithChildren<BillProps>> = ({
   bill,
   className
 }) => {
-  const primary = bill.content?.PrimarySponsor
+  const primary = sponsorOf(bill.content)
   const cosponsors = bill.content.Cosponsors.filter(s => s.Id !== primary?.Id)
   const more = cosponsors.length > 2
   const isMobile = useMediaQuery("(max-width: 768px)")
   const { t } = useTranslation("common")
   const countShowSponsors = isMobile ? 1 : 2
+
+  // A conference committee's report of a budget lists nobody.
+  if (!primary && !cosponsors.length) return null
 
   return (
     <Container className={`${className} p-0`}>

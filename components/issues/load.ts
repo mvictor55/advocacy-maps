@@ -1,4 +1,4 @@
-import { conferenceName } from "../../functions/src/shared"
+import { conferenceName, sponsorOf } from "../../functions/src/shared"
 import { isShown } from "../conference/types"
 import { Bill, getBill } from "../db/bills"
 import { loadDoc } from "../db/common"
@@ -63,8 +63,7 @@ export const billView = (
   return {
     ...entry,
     sponsor:
-      (flags().issueNeeds && bill?.content?.PrimarySponsor?.Name?.trim()) ||
-      null,
+      (flags().issueNeeds && sponsorOf(bill?.content)?.Name?.trim()) || null,
     counts: bill
       ? {
           total: bill.testimonyCount ?? 0,

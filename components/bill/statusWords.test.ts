@@ -23,7 +23,6 @@ import { statusWords } from "../issues/standing"
 import { STEPS } from "../LegislatorProfile/data/billStage"
 import {
   adoptedWords,
-  approvedOn,
   atCommittee,
   conferenceSince,
   continuesAs,
@@ -105,10 +104,6 @@ describe("the one set of words for where a bill stands", () => {
       "Approved or rejected by voters"
     )
     expect(t(lawByVotersWords)).toBe("Became law, approved by voters")
-    expect(approvedOn(t, "Nov 3, 2026")).toBe(
-      "Approved by voters on Nov 3, 2026"
-    )
-    expect(approvedOn(t, "")).toBe("Approved by voters")
     expect(questionWords(t, petition("approved", 4))).toBe(
       "Question 4, November 2026"
     )

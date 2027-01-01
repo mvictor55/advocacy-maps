@@ -1,7 +1,7 @@
 import { isString } from "lodash"
 import { db } from "../firebase"
 import { createSearchIndexer } from "../search"
-import { issueValues, issueValuesVersion } from "../shared"
+import { issueValues, issueValuesVersion, sponsorOf } from "../shared"
 import { billNumberVariants, billNumberVariantsVersion } from "./numberVariants"
 import { Bill, BillTopic } from "./types"
 
@@ -146,7 +146,7 @@ export const {
        * counted. What a reader sees takes `cosignCount` off it
        * (components/search/bills/counts.ts). */
       testimonyCount: bill.testimonyCount + (bill.cosignCount ?? 0),
-      primarySponsor: bill.content.PrimarySponsor?.Name,
+      primarySponsor: sponsorOf(bill.content)?.Name,
       cosponsors: bill.content.Cosponsors.map(m => m.Name).filter(isString),
       cosponsorCount: bill.content.Cosponsors.length,
       nextHearingAt: bill.nextHearingAt?.toMillis(),

@@ -56,6 +56,15 @@ describe("shapeBill", () => {
     expect(result.testimonyCount).toBe(13)
   })
 
+  it("names no sponsor on a conference committee's report", () => {
+    const content = {
+      ...billData.content,
+      PrimarySponsor: { Id: null, Name: "Clean Water", Type: 2 }
+    }
+    const shaped = shapeBill(makeDoc("H1", { ...billData, content }), false)
+    expect((shaped as any).primarySponsor).toBeNull()
+  })
+
   it("has every issue and sub-issue a bill is under", () => {
     const issuePlaces = [
       { issue: "housing", part: 5240 },
@@ -372,14 +381,16 @@ describe("list tools", () => {
     mockBills = {
       194: [
         ...Array.from({ length: 1000 }, () => bill("Representative A")),
-        bill("Senator B")
+        bill("Senator B"),
+        // A conference committee's report, which names the committee.
+        { content: { PrimarySponsor: { Id: null, Name: "Ponds", Type: 2 } } }
       ]
     }
     expect(await loadTool("list_sponsors")({ court: 194 })).toEqual([
       "Representative A",
       "Senator B"
     ])
-    expect(mockSelects).toEqual([["content.PrimarySponsor.Name"]])
+    expect(mockSelects).toEqual([["content.PrimarySponsor"]])
   })
 
   it("lists the committees of every bill", async () => {

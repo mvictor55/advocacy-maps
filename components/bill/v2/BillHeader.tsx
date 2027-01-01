@@ -11,7 +11,7 @@ import {
   maple
 } from "components/links"
 import { sessionYears } from "components/issues/session"
-import { FOLLOW_PLACE } from "functions/src/shared"
+import { FOLLOW_PLACE, sponsorOf } from "functions/src/shared"
 import { FollowBillButton } from "components/shared/FollowButton"
 import { fromUnixTime } from "date-fns"
 import { last } from "lodash"
@@ -28,7 +28,7 @@ import LearnBreadcrumb from "components/learn/LearnBreadcrumb"
 import { SectionLink } from "./SectionLink"
 import type { ProposalNow } from "components/issues/proposalNow"
 import { ProposalNowLines } from "./ProposalNow"
-import { hearingOnRecord, useStandsSummary } from "./WhereItStands"
+import { hearingOnRecord, StandsWords, useStandsSummary } from "./WhereItStands"
 
 /** The Legislature's `Type` for a sponsor that is a committee, and for a
  * public or special request (MemberReference, components/db/bills.ts). */
@@ -71,6 +71,10 @@ const StatusFlag = styled.div`
   font-weight: 600;
   line-height: 1.3;
   cursor: default;
+
+  a {
+    color: inherit;
+  }
 
   &:focus-visible {
     outline: 3px solid var(--maple-focus-border);
@@ -211,7 +215,13 @@ export function BillHeader({
     bill,
     hearingOnRecord(bill, hearings).hearingIso
   )
-  const primary = bill.content.PrimarySponsor
+  const stands = <StandsWords summary={summary} court={bill.court} />
+  // The record's own line for how the bill came out, else its latest.
+  const { status } = summary
+  const recorded = status?.action
+    ? { on: status.date, action: status.action }
+    : latest && { on: latest.Date, action: latest.Action }
+  const primary = sponsorOf(bill.content)
   const sponsorIsMember =
     !!primary &&
     primary.Type !== SPONSOR_COMMITTEE &&
@@ -259,25 +269,27 @@ export function BillHeader({
           {proposal?.moved ? (
             <ProposalNowLines
               billId={bill.id}
-              stands={summary.text}
+              stands={stands}
               proposal={proposal}
             />
-          ) : latest ? (
+          ) : !recorded ? null : summary.term ? (
+            <StatusFlag>{stands}</StatusFlag>
+          ) : (
             <OverlayTrigger
               placement="bottom"
               overlay={
                 <Tooltip id="bill-latest-action">
                   {t("billPage:header.latestActionTooltip", {
-                    date: formatHistoryDate(latest.Date)
+                    date: formatHistoryDate(recorded.on)
                   })}
                   <br />
-                  {plainActionText(latest.Action)}
+                  {plainActionText(recorded.action)}
                 </Tooltip>
               }
             >
-              <StatusFlag tabIndex={0}>{summary.text}</StatusFlag>
+              <StatusFlag tabIndex={0}>{stands}</StatusFlag>
             </OverlayTrigger>
-          ) : null}
+          )}
           {flags.notifications && user && <FollowBillButton bill={bill} />}
         </FlagColumn>
       </TopRow>

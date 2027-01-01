@@ -33,7 +33,7 @@ import {
 } from "./queries"
 
 const bills = (...names: (string | undefined)[]) => {
-  const docs = names.map(name => ({ get: () => name }))
+  const docs = names.map(name => ({ get: () => name && { Name: name } }))
   return { empty: !docs.length, docs }
 }
 
@@ -56,7 +56,7 @@ test("queries default to the newest court with bills, without the MCP SDK", asyn
   )
   expect(await listSponsors({})).toEqual(["Adam Roe", "Jane Doe"])
   expect(collection).toHaveBeenCalledWith("generalCourts/194/bills")
-  expect(selected).toContainEqual(["content.PrimarySponsor.Name"])
+  expect(selected).toContainEqual(["content.PrimarySponsor"])
   await expect(listSponsors({ court: "194" })).rejects.toThrow()
 })
 

@@ -60,7 +60,6 @@
   },
   "petition": {
     "approved": "Approved by voters",
-    "approvedOn": "Approved by voters on {{date}}",
     "undecided": "Approved or rejected by voters",
     "lawByVoters": "$t(billStatus:stage.law), approved by voters",
     "question": "Question {{number}}, November {{year}}",

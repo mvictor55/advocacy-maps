@@ -36,6 +36,23 @@ const bill = (court: number, fields: Partial<Bill> = {}) => ({
   ...fields
 })
 
+describe("a bill's sponsor in the search index", () => {
+  const sponsor = (PrimarySponsor: object) => {
+    const { content, ...rest } = bill(194)
+    return config.convert({ ...rest, content: { ...content, PrimarySponsor } })
+      .primarySponsor
+  }
+
+  it("is who filed it, and nobody for a conference committee's report", () => {
+    expect(sponsor({ Id: "AXP1", Name: "Ada Pond", Type: 1 })).toBe("Ada Pond")
+    expect(sponsor({ Id: "J14", Name: "Housing", Type: 2 })).toBe("Housing")
+    expect(sponsor({ Id: null, Name: "Auditor", Type: 4 })).toBe("Auditor")
+    expect(
+      sponsor({ Id: null, Name: "Cannabis Laws", Type: 2 })
+    ).toBeUndefined()
+  })
+})
+
 describe("a bill's issues in the search index", () => {
   it("are its topics, issues and parts, by key", () => {
     const { issues } = config.convert(

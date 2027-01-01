@@ -112,10 +112,6 @@ const WENT_TO_CONFERENCE = /committee of conference appointed/i
 const FROM_CONFERENCE =
   /^reported (?:\(in part\) )?from (?:the|a) committee\s+of conference/i
 
-/** Whether a line is a conference committee's report coming out of it. */
-export const fromConference = (action: string) =>
-  FROM_CONFERENCE.test(action.trim())
-
 const BILL_NUMBER = /\b([HS])\.?\s?(\d+)\b/g
 
 /**

@@ -5,7 +5,6 @@ import {
   chosenIn,
   committeeInText,
   correctionOf,
-  fromConference,
   issueOfCommittee,
   MANY_SUBJECTS,
   ONE_PERSON,
@@ -15,6 +14,7 @@ import {
   RECORD_CORRECTIONS,
   RecordCorrection,
   savedProposals,
+  sponsorOf,
   subIssueOf,
   ThreadBill,
   Versions
@@ -259,15 +259,6 @@ const correctionsOn = (
     means,
     why
   }))
-
-/** Who filed a bill. A conference committee's report has a few words on its
- * subject there: "Cannabis Laws". */
-const sponsorOf = (bill: Bill | undefined) => {
-  const name = bill?.content?.PrimarySponsor?.Name?.trim()
-  return name && !bill?.history?.some(({ Action }) => fromConference(Action))
-    ? name
-    : null
-}
 
 const lineOf = ({ how, action, on, date }: Move): MoveLine => ({
   how,
@@ -594,7 +585,7 @@ export async function loadProposal(
       committeeCode,
       bills: ranked.map(({ id }) => ({
         id,
-        sponsor: sponsorOf(docs.get(id))
+        sponsor: sponsorOf(docs.get(id)?.content)?.Name?.trim() || null
       })),
       chosen: chosenIn(court, line)
     },

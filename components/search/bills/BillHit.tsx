@@ -215,9 +215,9 @@ export const BillHit = ({ hit }: { hit: Hit<BillRecord> }) => {
                     {(() => {
                       const count = hit.cosponsorCount
                       if (!hit.primarySponsor) {
-                        return `${t("sponsor")}: ${t("bill.cosponsor_count", {
-                          count
-                        })}`
+                        // Nobody to call the sponsor: a budget, or a
+                        // conference committee's report.
+                        return count ? t("bill.cosponsor_count", { count }) : ""
                       }
                       let title = `${t("sponsor")}: ${hit.primarySponsor}`
                       if (count) {
