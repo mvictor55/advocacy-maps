@@ -45,11 +45,9 @@ H3248 1000067 An Act granting an income tax exemption for new manufacturing corp
 H3376 1000067 An Act relative to the Massachusetts Poland Trade Commission
 S2196 1000067 An Act relative to the Massachusetts Poland Trade Commission
 H5436 1000067 An Act establishing MassQuantum
-S28 1000067 48th Report of the Massachusetts Capital Resource Company
 S186 1000067 An Act establishing the MassMade Program
 S296 1000067 An Act relative to investment in Massachusetts-based jobs
 S2005 1000067 An Act authorizing an excise tax credit for eligible semiconductor companies
-S2994 1000067 MCRC 2026 Annual Report
 
 # Setting up and owning a company
 H421 5199 An Act relative to streamlining licensure, compliance, and contracting opportunities

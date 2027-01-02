@@ -357,15 +357,12 @@ H2990 5248 An Act relative to timely retirement payment
 H2991 5248 An Act relative to certain employees of the MBTA advisory board
 S1807 5248 An Act relative to certain employees of the MBTA advisory board
 H5499 5248 An Act to include teachers from the Springfield Empowerment Zone in the Massachusetts Teachers' Retirement System
-H5608 5248 A communication from the Public Employee Retirement Administration Commission (see Section 50 of Chapter 7 of the General Laws) submitting amendments to the rules and regulations governing Massachusetts public employee retirement
-H5617 5248 A communication from the Public Employee Retirement Administration Commission (see Section 50 of Chapter 7 of the General Laws) submitting amendments to the rules and regulations governing Massachusetts public employee retirement
 S1814 5248 An Act related to timely retirement payment
 S1836 5248 An Act relative to non-Commonwealth entities within the state employees' retirement system
 S1837 5248 An Act relative to the Blackstone Valley vocational regional school district
 S1844 5248 An Act relative to retirement boards
 S1855 5248 An Act relative to retirement board membership
 S2638 5248 An Act relative to retirement pension notarizations
-S3255 5248 PERAC regulatory filing 840 CMR 6.00
 
 # Working after retirement
 H20 1000055 An Act relative to post retirement earnings

@@ -228,6 +228,11 @@ describe.each(listedCourts())("the lists of session %s", court => {
     expect(all.filter(id => !keysOf.has(id))).toEqual([])
   })
 
+  it("leave out reports, which propose nothing", () => {
+    const listed = new Set([...readToSort(court), ...bills.map(({ id }) => id)])
+    expect(["S28", "S2994", "H5608"].filter(id => listed.has(id))).toEqual([])
+  })
+
   it("put each in a part its issue has", () => {
     const known = new Set([
       ...kinds,

@@ -239,14 +239,14 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Energy and utilities](issue-bills/energy.md)
 
-212 proposals with 9 sub-issues.
+210 proposals with 9 sub-issues.
 
 | Sub-issue                                 | What it covers                                                                                                                                                                                            | Proposals |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
 | Utility bills and help paying them        | What people pay for electricity and gas: rate increases, delivery charges, what utilities may charge customers for, fuel and cooling assistance, discounts, shutoffs and service quality.                 |        37 |
-| Energy-efficient buildings and Mass Save  | Using less energy and cleaner heat in homes, schools and other buildings: Mass Save, heat pumps, home energy ratings, building energy codes, all-electric buildings, and efficient lights and appliances. |        28 |
+| Energy-efficient buildings and Mass Save  | Using less energy and cleaner heat in homes, schools and other buildings: Mass Save, heat pumps, home energy ratings, building energy codes, all-electric buildings, and efficient lights and appliances. |        27 |
 | Solar power                               | Solar panels on homes, public buildings and land: where they may go, how they are taxed, payment for the power they make, buyers' protection, and access for people with low incomes.                     |        26 |
-| Electric vehicles                         | Electric cars, trucks and school buses: sales deadlines, rebates and taxes, charging stations, and government vehicles.                                                                                   |        24 |
+| Electric vehicles                         | Electric cars, trucks and school buses: sales deadlines, rebates and taxes, charging stations, and government vehicles.                                                                                   |        23 |
 | Natural gas and heating fuels             | Gas pipes and leaks, limits on new gas lines, safety for workers and neighbors, replacing gas with underground heating networks, and rules for heating oil and propane.                                   |        20 |
 | Wind, nuclear and battery storage         | Offshore wind and its cables on land, studies of nuclear power and safety at old plants, and where large batteries that store electricity may go.                                                         |        22 |
 | Power lines, utility poles and siting     | The electric grid and what is built for it: doubled-up utility poles, wires and digging, smart meters, and how the state decides where power plants and lines go.                                         |        19 |
@@ -375,7 +375,7 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Public employees and pensions](issue-bills/public-employees.md)
 
-393 proposals with 12 sub-issues.
+390 proposals with 12 sub-issues.
 
 | Sub-issue                                  | What it covers                                                                                                                                                                                                                                                 | Proposals |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
@@ -386,7 +386,7 @@ The first draft came with 18 questions, answered in December 2026.
 | Disability and line-of-duty benefits       | Pay and pensions for public employees hurt, made ill or killed because of their work, benefits for their families, and which illnesses, such as cancer, heart disease and PTSD, are assumed to come from the job.                                              |        56 |
 | Health insurance for public employees      | Health, dental and vision coverage for state and local employees and retirees: the Group Insurance Commission, what it covers, what members pay, Medicare, and coverage for spouses and partners.                                                              |        35 |
 | Pension fund investments and funding       | Where public pension money is invested, including bills to sell holdings in fossil fuels, firearms or certain countries, who sits on the state investment board, and how pension debts are paid off.                                                           |        18 |
-| How pension systems are run                | Retirement boards and their members, the state commission that oversees them, appeals, late payments, losing a pension after a crime, which agencies' and schools' workers may join a public pension system, and savings plans such as the SMART Plan.         |        34 |
+| How pension systems are run                | Retirement boards and their members, the state commission that oversees them, appeals, late payments, losing a pension after a crime, which agencies' and schools' workers may join a public pension system, and savings plans such as the SMART Plan.         |        31 |
 | Working after retirement                   | How many hours public retirees may work and how much they may earn in a public job while drawing a pension, including retired teachers, police officers and firefighters.                                                                                      |        15 |
 | Civil service and age limits               | The state's civil service system: exams, hiring preferences, leaving the system, who hears appeals, how far away officers may live, and the oldest age to be hired as, or keep working as, a police officer or firefighter.                                    |        19 |
 | Pay and leave for public employees         | Pay, sick leave, vacation, bilingual pay, police detail pay and job protections for people who work for the state, a city or a town.                                                                                                                           |        13 |
@@ -443,12 +443,12 @@ The first draft came with 18 questions, answered in December 2026.
 
 #### [Economy and small business](issue-bills/economy.md)
 
-113 proposals with 7 sub-issues. 3 more proposals fit none of them.
+111 proposals with 7 sub-issues. 3 more proposals fit none of them.
 
 | Sub-issue                                 | What it covers                                                                                                                                                                                                                     | Proposals |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------: |
 | Help for small businesses                 | Loans, grants, lower fees and simpler rules for small businesses, including those owned by women, people of color, veterans, immigrants or their own workers; their seats on state boards; and a shop's right to buy its building. |        27 |
-| New industries and jobs                   | Programs, tax credits and grants to start, attract or keep whole industries and large employers: computer chips, quantum science, video games, science and technology careers, and trade with other countries.                     |        16 |
+| New industries and jobs                   | Programs, tax credits and grants to start, attract or keep whole industries and large employers: computer chips, quantum science, video games, science and technology careers, and trade with other countries.                     |        14 |
 | Setting up and owning a company           | The fees and rules for registering a company, who must be named as its owners, and shareholder meetings.                                                                                                                           |        12 |
 | Downtowns, main streets and neighborhoods | Reviving downtowns, old mills and struggling neighborhoods: main street programs, business improvement districts, local development plans, grants to community groups, and the bodies that pay for them.                           |        11 |
 | Growth in cities, towns and regions       | State help for the economy of particular places: Gateway Cities, rural areas, ports and polluted sites, and planning for a region's growth.                                                                                        |        13 |
