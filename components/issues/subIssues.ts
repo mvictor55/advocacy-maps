@@ -99,6 +99,19 @@ export const placesOfProposal = async <Owner extends IssueKey | null>(
   return places.length > 0 ? places : [{ issue: owner, part: null }]
 }
 
+/** Whether a proposal is an omnibus proposal: it touches more than one
+ * sub-issue, or covers so many subjects that it has none. MAPLE's own line, for
+ * now (docs/maple-3-guide.md). */
+export const isOmnibus = (
+  places: readonly { id?: PartId; part?: PartId }[]
+): boolean => {
+  const parts = new Set(places.map(({ id, part }) => id ?? part))
+  return (
+    parts.has(MANY_SUBJECTS) ||
+    [...parts].filter(part => part && subIssueOf(part)).length > 1
+  )
+}
+
 /** An issue's proposals, each with its sub-issues (`under`), whichever issue
  * those are of. */
 export const sortProposals = (

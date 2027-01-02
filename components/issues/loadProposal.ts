@@ -23,6 +23,8 @@ import {
   ThreadBill,
   Versions
 } from "../../functions/src/shared"
+import { omnibusOf } from "../../functions/src/shared/omnibus"
+import { howMuch } from "../../functions/src/shared/omnibus/pieces"
 import { Bill, getBill } from "../db/bills"
 import { Label, labelsOf } from "./Labels"
 import { loadDoc } from "../db/common"
@@ -31,7 +33,6 @@ import type { IssueKey } from "../getStarted/issues"
 import type { CommitteeRecommendation } from "../hearing/hearing"
 import { maple } from "../links"
 import { PartId, proposalHref } from "./address"
-import { InBigger, loadInBigger } from "./biggerMatches"
 import { conferenceOn } from "./conferenceOn"
 import type { BillFate } from "./fates"
 import { hasProposal } from "./hasProposal"
@@ -41,11 +42,12 @@ import { LineageChart, lineageChartOf } from "./lineageChart"
 import { billView, HearingDoc, transcriptsOf } from "./load"
 import { Neighbor, readNeighbors } from "./neighbors"
 import { petitionOf } from "./petition"
+import { carrierOf, InCarrier, insideKeyOf, loadInCarriers } from "./omnibus"
 import type { ProposalRecordRead } from "./ProposalRecord"
 import { billFate, proposalBills, toProposal, versionsOf } from "./proposals"
 import { recordHearing, sentTo } from "./record"
 import { codesIn, reportsOf, ThreadReport } from "./reports"
-import { placesOfProposal } from "./subIssues"
+import { isOmnibus, placesOfProposal } from "./subIssues"
 import { SynthesisRecord, synthesisFor } from "./synthesis"
 import { listTestimony, rollUp, TestimonyView } from "./testimony"
 import { compareTexts, TextComparison } from "./textChanges"
@@ -83,7 +85,13 @@ export type CameFrom = {
   line: MoveLine
   /** The testimony on that proposal, which stays there. */
   testimony: number
+  amount: AmountIn
 }
+
+/** How many of a bill's sections are in the one that replaced it, of those
+ * that count (functions/src/shared/omnibus/pieces.ts). Null for one that was
+ * attached, or whose text MAPLE lacks. */
+export type AmountIn = { found: number; of: number } | null
 
 /** Where one of the proposal's bills went. */
 export type WentTo = {
@@ -101,6 +109,7 @@ export type WentTo = {
   /** The bill that carries it now and where it stands: the same one, or a
    * later one it went into in turn. */
   now: { proposal: ProposalRef; fate: BillFate } | null
+  amount: AmountIn
 }
 
 /** A mistake in the record that MAPLE has put right, as the page tells it
@@ -141,6 +150,9 @@ export type ProposalPageProps = {
   court: number
   /** The first of its bills by number, which its address names. */
   id: string
+  /** What its address has in place of that, for one that was first seen inside
+   * an omnibus proposal (functions/src/shared/omnibus). */
+  insideKey: string | null
   /** The title of the bill furthest along. */
   title: string
   /** Its bills, the furthest along first. */
@@ -155,8 +167,16 @@ export type ProposalPageProps = {
   corrections: Correction[]
   /** Its bills and those they went into, which its followers follow. */
   numbers: string[]
-  /** What the Legislature combined in it, as bill numbers. */
-  combined: { replaced: string[]; attached: string[] }
+  /** The bills it replaced, where they were two proposals or more, and those
+   * attached to its bills. */
+  joined: { replaced: string[]; attached: string[] }
+  /** Whether it touches more than one sub-issue, or so many subjects that it
+   * has none. */
+  omnibus: boolean
+  /** The page of the proposals in it, for a bill MAPLE has read for them. */
+  inside: { title: string; href: string } | null
+  /** What happened to it in the bills that carry it beside others. */
+  inCarriers: InCarrier[]
   /** How its bills differ, as its page's table says it: none where they differ
    * in drafting alone, or not at all. */
   differences: Difference[]
@@ -180,8 +200,6 @@ export type ProposalPageProps = {
   synthesis: { record: SynthesisRecord; eventId: number } | null
   texts: TextPair[]
   conference: IssueConference | null
-  /** The bigger bills it may be in (biggerMatches.ts). */
-  biggerBills: InBigger[]
   /** The testimony on its own bills. */
   testimony: TestimonyView[]
   /** False where the testimony search could not be reached. */
@@ -347,11 +365,12 @@ const refOf = (
  * A proposal's page by any of its bills. One asked for by another than the
  * first comes back as `{ moved }`, the address to send the reader to, and so
  * does an order or a report, which has a bill's page alone. Null for a bill
- * MAPLE has no copy of.
+ * MAPLE has no copy of. `at` is the key it was asked for by, where it was.
  */
 export async function loadProposal(
   court: number,
-  asked: string
+  asked: string,
+  at: string | null = null
 ): Promise<ProposalPageProps | { moved: string } | null> {
   const bills = await readWithLater(court, [asked])
   if (!bills.has(asked)) {
@@ -365,7 +384,10 @@ export async function loadProposal(
   const first = versionsOf(bills, [])
   const own = first.numbersOf(asked).filter(id => bills.has(id))
   const [lead] = own
-  if (lead !== asked) return { moved: proposalHref(court, lead) }
+  const insideKey = insideKeyOf(omnibusOf(court), own)
+  if (insideKey !== at && (insideKey || lead !== asked))
+    return { moved: proposalHref(court, insideKey ?? lead) }
+  if (!at && lead !== asked) return { moved: proposalHref(court, lead) }
 
   const before = first.billsBefore(own)
   const after = first.billsAfter(own).filter(id => bills.has(id))
@@ -451,7 +473,7 @@ export async function loadProposal(
     conference,
     names,
     hearings,
-    biggerBills,
+    inCarriers,
     saved,
     differences,
     neighbors
@@ -471,11 +493,7 @@ export async function loadProposal(
       )
     }),
     Promise.all(heardAt.map(eventsOf)),
-    loadInBigger(
-      court,
-      parts.map(({ issue }) => issue),
-      line
-    ),
+    loadInCarriers(court, own),
     savedProposals(court),
     readDifferences(court, own),
     Promise.all(
@@ -537,6 +555,13 @@ export async function loadProposal(
     )
   ]
 
+  const amountIn = ({ from, to, how }: Move): AmountIn => {
+    const [one, other] = [textOf(docs.get(from)), textOf(docs.get(to))]
+    if (how !== "replaced" || !one || !other) return null
+    const { found, of } = howMuch(one, other)
+    return of > 0 ? { found: found.length, of } : null
+  }
+
   const summaryOf = (id: string) => {
     const text = docs.get(id)?.summary?.trim()
     return text ? { billId: id, text } : null
@@ -554,6 +579,7 @@ export async function loadProposal(
   return {
     court,
     id: lead,
+    insideKey,
     title: proposal.title,
     bills: ranked,
     now: standsAt(versions.furthest(own.map(versions.nowAt))),
@@ -567,7 +593,8 @@ export async function loadProposal(
         to: move.to,
         proposal: refOf(versions, bills, move.from),
         line: lineOf(move),
-        testimony
+        testimony,
+        amount: amountIn(move)
       }
     }),
     went: movesOut.map(move => ({
@@ -583,11 +610,15 @@ export async function loadProposal(
             !own.includes(from) &&
             (how === "attached" ? move.how === how : drafted && move.drafted)
         ).length,
-      now: bills.has(move.to) ? standsAt(versions.nowAt(move.to)) : null
+      now: bills.has(move.to) ? standsAt(versions.nowAt(move.to)) : null,
+      amount: own.includes(move.to) ? null : amountIn(move)
     })),
     corrections: correctionsOn(own, bills),
     numbers: versions.followedWith(lead),
-    combined: versions.combinedIn(lead),
+    joined: versions.joinedIn(lead),
+    omnibus: isOmnibus(parts),
+    inside: carrierOf(court, own),
+    inCarriers,
     differences,
     apart: toldApart.flatMap(({ bills: pair, by, checked, who, why }) => {
       const other = pair.find(id => !own.includes(id))
@@ -654,7 +685,6 @@ export async function loadProposal(
       : null,
     texts,
     conference,
-    biggerBills,
     testimony: rollUp(filed ?? []),
     testimonyListed: filed !== null,
     neighbors

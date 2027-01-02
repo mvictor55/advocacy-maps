@@ -77,9 +77,9 @@ with who decided and why. All your test cases come out as you listed them.
 [H.1548](https://maple-challenge-git-maple-3-maple-testimony.vercel.app/issues/194/proposals/H1548).
 Old addresses lead there.
 
-**Combined proposals say what they combine.**
+**A proposal says what it replaced, and what was attached to it.**
 [H.4746](https://maple-challenge-git-maple-3-maple-testimony.vercel.app/issues/194/proposals/H4746)
-combines six bills. [S.43](https://maple-challenge-git-maple-3-maple-testimony.vercel.app/issues/194/proposals/S43)
+replaced six bills. [S.43](https://maple-challenge-git-maple-3-maple-testimony.vercel.app/issues/194/proposals/S43)
 has one attached to it. The originals keep their pages and testimony.
 
 **Each bill has its own status.**

@@ -35,7 +35,7 @@ const ponds = aProposal({
   title: "An Act relative to pond safety",
   numbers: ["S77"],
   stage: "reported",
-  combines: 2,
+  joined: { replaced: 2, attached: 0 },
   earlier: [
     { id: "H10", title: "Pond fences", numbers: ["H10", "S20"], testimony: 2 }
   ]
@@ -151,7 +151,7 @@ describe("HearingThreads", () => {
     )
     expect(list.getByText("billStatus:stage.advanced")).toBeInTheDocument()
     expect(
-      list.getByText(/proposal\.combines \{"count":2\}/)
+      list.getByText(/proposal\.replaced \{"count":2\}/)
     ).toBeInTheDocument()
   })
 

@@ -20,15 +20,15 @@ export const isProduction = () =>
 export const issueUpdatesEnabled = () => process.env.ISSUE_UPDATES === "on"
 
 /**
- * Whether followers of a proposal are told when a person has confirmed that
- * it is in a bigger bill, and when that bill ends
- * (subIssues/tellBiggerBillFollowers.ts). It needs `ISSUE_UPDATES` too. The
- * website's switch for the same pages is `biggerBills`. Set per project in
- * `functions/.env.<project>` as `BIGGER_BILLS`; anything but "on" and the job
- * reads and writes nothing.
+ * Whether followers of a proposal, and of its sub-issues, are told when another
+ * bill carries it, such as a budget: that it was posted, passed a chamber,
+ * became law or dropped the proposal (subIssues/tellCarriedFollowers.ts). It
+ * needs `ISSUE_UPDATES` too. The website's switch for the same pages is
+ * `omnibusProposals`. Set per project in `functions/.env.<project>` as
+ * `OMNIBUS`; anything but "on" and the job reads and writes nothing.
  */
-export const biggerBillsEnabled = () =>
-  issueUpdatesEnabled() && process.env.BIGGER_BILLS === "on"
+export const omnibusEnabled = () =>
+  issueUpdatesEnabled() && process.env.OMNIBUS === "on"
 
 /**
  * Whether the daily job works out each bill's issues and parts of them and

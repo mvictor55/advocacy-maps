@@ -13,7 +13,6 @@ jest.mock("../firebase", () => ({ app: { options: {} }, firestore: {} }))
 jest.mock("../db/common", () => ({ loadDoc: jest.fn(async () => undefined) }))
 jest.mock("../getStarted/hearings", () => ({ listHearingsWith: jest.fn() }))
 jest.mock("./conferenceOn", () => ({ conferenceOn: async () => null }))
-jest.mock("./biggerMatches", () => ({ loadInBigger: async () => [] }))
 jest.mock("./neighbors", () => ({ readNeighbors: async () => [] }))
 jest.mock("./testimony", () => ({
   ...jest.requireActual("./testimony"),
@@ -160,10 +159,10 @@ describe("the one address of a proposal", () => {
   })
 })
 
-describe("a combined proposal", () => {
+describe("a proposal that replaced others", () => {
   it("lists the bills it replaced, each with the record's words", async () => {
-    const { combined, came } = await page("H4746")
-    expect(combined).toEqual({ replaced: ["H78", "H80"], attached: [] })
+    const { joined, came } = await page("H4746")
+    expect(joined).toEqual({ replaced: ["H78", "H80"], attached: [] })
     expect(came.map(c => [c.bill, c.proposal.id, c.line.action])).toEqual([
       ["H78", "H78", "Accompanied a new draft, see H4746"],
       ["H80", "H80", "Accompanied a new draft, see H4746"]
@@ -173,15 +172,15 @@ describe("a combined proposal", () => {
   })
 
   it("is also a bill that others were attached to", async () => {
-    expect((await page("S43")).combined).toEqual({
+    expect((await page("S43")).joined).toEqual({
       replaced: [],
       attached: ["S36"]
     })
   })
 
   it("is not a new draft of one bill", async () => {
-    const { combined, came } = await page("S2515")
-    expect(combined).toEqual({ replaced: [], attached: [] })
+    const { joined, came } = await page("S2515")
+    expect(joined).toEqual({ replaced: [], attached: [] })
     expect(came.map(c => c.bill)).toEqual(["S47"])
   })
 })

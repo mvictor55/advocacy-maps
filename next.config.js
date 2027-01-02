@@ -90,6 +90,12 @@ module.exports = {
         destination: `/issues/:court/proposals/:bill${page}`,
         permanent: false
       })),
+      // An omnibus proposal's page was under an issue, as a bigger bill's.
+      {
+        source: "/issues/:court(\\d+)/:issue/bigger-bills/:key",
+        destination: "/issues/:court/omnibus/:key",
+        permanent: false
+      },
       // For whoever takes the bill's number off a proposal's address.
       {
         source: "/issues/:court(\\d+)/proposals",

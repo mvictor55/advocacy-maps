@@ -61,6 +61,7 @@ const page: SubIssuePageProps = {
     related: [{ id: 5458, issue: "taxes", name: "Property taxes" }]
   },
   hearings: [],
+  inside: [],
   record: null
 }
 

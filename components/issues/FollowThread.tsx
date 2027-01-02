@@ -9,6 +9,7 @@ import {
   unfollowThreads
 } from "../shared/FollowingQueries"
 import { FollowGroup } from "./FollowGroup"
+import type { ProposalPart } from "./loadProposal"
 import { shortTitle } from "./shortTitle"
 
 /** How one proposal is followed across all of its bills, and those they go on
@@ -48,14 +49,13 @@ export function useThreadGroup(thread: ThreadRef) {
 /** Follows one proposal from its page. */
 export const FollowThread = ({
   thread,
-  ended
+  ended,
+  words = "thread.follow",
+  subIssues
 }: {
   thread: ThreadRef
   ended?: boolean
-}) => (
-  <FollowGroup
-    words="thread.follow"
-    ended={ended}
-    {...useThreadGroup(thread)}
-  />
-)
+  words?: string
+  /** Those it is associated with, to offer once it is followed. */
+  subIssues?: ProposalPart[]
+}) => <FollowGroup words={words} ended={ended} {...useThreadGroup(thread)} />

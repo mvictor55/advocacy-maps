@@ -105,7 +105,12 @@ describe("a bill that went into two", () => {
     )
     expect(listed).toMatchObject([
       { billId: "H5629", stage: "law", hearings: [1] },
-      { billId: "H4599", stage: "reported", hearings: [1, 2], combines: 2 }
+      {
+        billId: "H4599",
+        stage: "reported",
+        hearings: [1, 2],
+        joined: { replaced: 2, attached: 0 }
+      }
     ])
     for (const { earlier } of listed)
       expect(earlier.map(before => before.id)).toContain("H227")

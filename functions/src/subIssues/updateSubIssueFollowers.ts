@@ -35,7 +35,6 @@ import {
   toldBy
 } from "./plan"
 import { readWithLater } from "./readBills"
-import { tellBiggerBillFollowers } from "./tellBiggerBillFollowers"
 import { updateBillFollowers } from "./updateBillFollowers"
 import { updateProposalFollowers } from "./updateProposalFollowers"
 
@@ -59,8 +58,7 @@ import { updateProposalFollowers } from "./updateProposalFollowers"
  *
  * The followers of proposals are brought up to date just before, by the same
  * schedule (updateProposalFollowers.ts), and those of single bills just after
- * (updateBillFollowers.ts). Then followers of proposals are told of the bigger
- * bills those are in (tellBiggerBillFollowers.ts).
+ * (updateBillFollowers.ts).
  *
  * It runs only where the server-side switch is on (environment.ts). Off, it
  * reads and writes nothing.
@@ -262,7 +260,6 @@ export const updateSubIssueFollowers = onSchedule(
       } catch (error) {
         failed ??= error
       }
-    await tellBiggerBillFollowers()
     if (failed) throw failed
   }
 )

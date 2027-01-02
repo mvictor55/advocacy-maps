@@ -6,7 +6,8 @@ import { journeyOf } from "./journey"
 import { lineageChartOf } from "./lineageChart"
 import type { ProposalBill, ProposalPageProps, WentTo } from "./loadProposal"
 import { PRIMARY_CARE } from "./primaryCare.fixture"
-import { ProposalPage, proposalTitle } from "./ProposalPage"
+import { ProposalPage } from "./ProposalPage"
+import { proposalTitle } from "./proposalTitle"
 import { catalogHref } from "./session"
 import { synthesisFor } from "./synthesis"
 import { votesOf } from "./votes"
@@ -94,6 +95,7 @@ const bill = (id: string, over: Partial<ProposalBill> = {}): ProposalBill => ({
  * H.5630 in a conference committee. */
 const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
   court: 194,
+  insideKey: null,
   id: "S867",
   title: TITLE,
   bills: [
@@ -131,6 +133,7 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
       },
       within: false,
       others: 0,
+      amount: null,
       now: {
         proposal: { id: "S3141", title: TITLE },
         fate: { id: "S3141", stage: "conference", end: null, went: [] }
@@ -139,7 +142,10 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
   ],
   corrections: [],
   numbers: ["S867", "S3116", "S3141"],
-  combined: { replaced: [], attached: [] },
+  joined: { replaced: [], attached: [] },
+  omnibus: false,
+  inside: null,
+  inCarriers: [],
   differences: [],
   apart: [],
   record: {
@@ -216,7 +222,6 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
     }
   ],
   conference: null,
-  biggerBills: [],
   testimony: [
     {
       id: "t1",
@@ -384,6 +389,7 @@ describe("where each of its bills stands", () => {
       },
       within: false,
       others,
+      amount: null,
       now: {
         proposal: { id: to, title: TITLE },
         fate: { id: to, stage: "reported", end: null, went: [] }
@@ -413,7 +419,7 @@ describe("where each of its bills stands", () => {
   })
 })
 
-describe("a combined proposal", () => {
+describe("a proposal that replaced others", () => {
   const came = (from: string, how: "replaced" | "attached", testimony = 0) => ({
     bill: from,
     to: "H4746",
@@ -427,20 +433,21 @@ describe("a combined proposal", () => {
       on: from,
       date: "2025-11-17T10:00:00"
     },
-    testimony
+    testimony,
+    amount: null
   })
 
   it("lists what was rewritten in it, and links to what changed", () => {
     show(
       page({
-        combined: { replaced: ["H78", "H80"], attached: [] },
+        joined: { replaced: ["H78", "H80"], attached: [] },
         came: [came("H78", "replaced", 3), came("H80", "replaced")]
       })
     )
     expect(
-      screen.getByRole("link", { name: 'proposal.combines {"count":2}' })
+      screen.getByRole("link", { name: 'proposal.replaced {"count":2}' })
     ).toHaveAttribute("href", "#came")
-    const list = region('proposal.combines {"count":2}')
+    const list = region('proposal.replaced {"count":2}')
     expect(list.getByText(/proposal\.came\.rewrote/)).toBeInTheDocument()
     expect(
       list.getByRole("link", { name: "proposal.came.see_text" })
@@ -461,53 +468,20 @@ describe("a combined proposal", () => {
   it("says of attached bills that the text did not change", () => {
     show(
       page({
-        combined: { replaced: [], attached: ["H78"] },
+        joined: { replaced: [], attached: ["H78"] },
         came: [came("H78", "attached")]
       })
     )
-    const list = region('proposal.combines {"count":1}')
+    const list = region('proposal.attached {"count":1}')
     expect(
       list.getByText('proposal.came.attached {"count":1,"bill":"H.4746"}')
     ).toBeInTheDocument()
     expect(list.queryByText(/proposal\.came\.rewrote/)).toBeNull()
   })
 
-  it("suggests following each of its sub-issues, until its session is over", () => {
-    const combined = page({
-      parts: [
-        ...page().parts,
-        {
-          issue: "housing",
-          id: 5367,
-          name: "Zoning",
-          checked: false
-        }
-      ],
-      combined: { replaced: ["H78", "H80"], attached: [] },
-      came: [came("H78", "replaced"), came("H80", "replaced")]
-    })
-    const { unmount } = render(<ProposalPage {...combined} />)
-    expect(
-      screen.getByText(/proposal\.follow_subjects\.lead \{"count":2\}/)
-    ).toBeInTheDocument()
-    expect(
-      screen
-        .getAllByRole("link", { name: /^proposal\.follow_subjects\.one/ })
-        .map(a => a.getAttribute("href"))
-    ).toEqual([
-      "/issues/194/health-costs/5162#follow",
-      "/issues/194/housing/5367#follow"
-    ])
-    unmount()
-    clock.mockReturnValue(after)
-    show(combined)
-    expect(screen.queryByText(/proposal\.follow_subjects/)).toBeNull()
-  })
-
   it("does not say so of a new draft of one bill", () => {
     show(page({ came: [came("H78", "replaced")] }))
-    expect(screen.queryByText(/proposal\.follow_subjects/)).toBeNull()
-    expect(screen.queryByText(/proposal\.combines/)).toBeNull()
+    expect(screen.queryByText(/proposal\.(replaced|attached)/)).toBeNull()
     expect(
       region("proposal.nav.came").getByText(/proposal\.came\.one/)
     ).toBeInTheDocument()

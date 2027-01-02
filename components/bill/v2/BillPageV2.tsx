@@ -6,8 +6,8 @@ import { ConferenceBanner } from "components/conference/ConferenceBanner"
 import { ConferenceSummary } from "components/conference/types"
 import { Bill } from "components/db"
 import { useFlags } from "components/featureFlags"
-import { InBiggerBill } from "components/issues/BiggerBills"
-import type { BillInBigger } from "components/issues/biggerMatches"
+import type { InCarrier } from "components/issues/omnibus"
+import { WhatHappened } from "components/issues/WhatHappened"
 import { proposalHref } from "components/issues/address"
 import {
   PartOfThread,
@@ -131,12 +131,12 @@ function truncate(text: string, max: number): string {
 export function BillPageV2({
   bill,
   conference,
-  bigger
+  inCarriers = []
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
-  /** The bigger bills it may be in part of (issues/biggerMatches.ts). */
-  bigger?: BillInBigger | null
+  /** What happened to it in the bills that carry it (issues/omnibus.ts). */
+  inCarriers?: InCarrier[]
 }) {
   const flags = useFlags()
   return (
@@ -145,7 +145,11 @@ export function BillPageV2({
       court={bill.court}
       billId={bill.id}
     >
-      <BillPageBody bill={bill} conference={conference} bigger={bigger} />
+      <BillPageBody
+        bill={bill}
+        conference={conference}
+        inCarriers={inCarriers}
+      />
     </BillLobbyingProvider>
   )
 }
@@ -153,11 +157,11 @@ export function BillPageV2({
 function BillPageBody({
   bill,
   conference,
-  bigger
+  inCarriers = []
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
-  bigger?: BillInBigger | null
+  inCarriers?: InCarrier[]
 }) {
   const { t } = useTranslation(["common", "billPage"])
   const flags = useFlags()
@@ -279,17 +283,9 @@ function BillPageBody({
           counts={counts}
         />
         {/* A proposal's own page has this where it has one. */}
-        {read &&
-          !thread &&
-          bigger?.found.map((found, i) => (
-            <InBiggerBill
-              key={found.bill.key}
-              id={i > 0 ? `bigger-${i + 1}` : undefined}
-              found={found}
-              issueId={bigger.issue}
-              carrier={bill.id}
-            />
-          ))}
+        {read && !thread && inCarriers.length > 0 && (
+          <WhatHappened court={bill.court} id={bill.id} found={inCarriers} />
+        )}
       </>
     ),
     testimony: (

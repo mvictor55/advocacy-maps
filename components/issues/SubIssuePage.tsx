@@ -15,13 +15,13 @@ import { timeZone } from "../db/events"
 import { issueOf } from "../getStarted/issues"
 import { maple } from "../links"
 import { issueHref, partHref } from "./address"
-import { InBiggerBills } from "./BiggerBills"
 import type { CatalogHearing, SubIssuePageProps } from "./catalog"
 import { FollowSubIssue } from "./FollowSubIssue"
 import { Beside } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
 import { Filed, Testify, Top } from "./HearingThreads"
 import { HowMade } from "./HowMade"
+import { InsideList } from "./InsideList"
 import { formatDate, Line, Section, SectionTitle } from "./IssueDetails"
 import { IssueVoices } from "./IssueVoices"
 import { ProposalList } from "./ProposalList"
@@ -83,7 +83,7 @@ export function SubIssuePage({
   menu,
   hearings,
   record,
-  bigger
+  inside
 }: SubIssuePageProps) {
   const { t } = useTranslation("issues")
   const title = usePartName()(issueKey, part, name)
@@ -188,7 +188,7 @@ export function SubIssuePage({
               />
             )
           )}
-          <InBiggerBills court={court} issueKey={issueKey} lists={bigger} />
+          <InsideList listed={inside} />
           {voices && <IssueVoices court={court} voices={voices} />}
           {hearings.length > 0 && (
             <Section aria-labelledby="hearings-title" className="mt-4 mb-0">

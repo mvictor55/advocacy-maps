@@ -57,13 +57,20 @@ describe("the addresses proposals had under a sub-issue", () => {
     expect(await sentTo("/issues/194/proposals")).toBe("/issues?session=194")
   })
 
+  it("lead from an omnibus proposal's, which was under an issue", async () => {
+    expect(
+      await sentTo("/issues/194/housing/bigger-bills/economic-development")
+    ).toBe("/issues/194/omnibus/economic-development")
+  })
+
   it("take no other page with them", async () => {
     for (const open of [
       "/issues/194/proposals/H1744",
       "/issues/194/proposals/H4746/compare",
       "/issues/194/housing",
       "/issues/194/housing/5419",
-      "/issues/194/housing/bigger-bills/housing-bond"
+      "/issues/194/omnibus/economic-development",
+      "/issues/194/proposals/senior-tax-break"
     ])
       expect([open, await sentTo(open)]).toEqual([open, null])
   })

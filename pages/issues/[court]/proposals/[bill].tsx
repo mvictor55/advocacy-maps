@@ -6,25 +6,58 @@ import { flags } from "components/featureFlags"
 import { proposalHead } from "components/issues/head"
 import { IssueBetaBanner } from "components/issues/IssueBetaBanner"
 import { loadProposal, ProposalPageProps } from "components/issues/loadProposal"
-import { ProposalPage, proposalTitle } from "components/issues/ProposalPage"
+import { InsidePageProps, loadInsidePage } from "components/issues/omnibus"
+import { insideHead, InsidePage } from "components/issues/InsidePage"
+import { ProposalPage } from "components/issues/ProposalPage"
+import { proposalTitle } from "components/issues/proposalTitle"
 import { createPage } from "../../../../components/page"
 
 const Query = z.object({
   court: z.coerce.number(),
-  /** Any of the proposal's bills, as MAPLE writes a bill's id: "H1234". */
-  bill: z.string().regex(/^[A-Za-z]+\d+$/)
+  /** Any of the proposal's bills, as MAPLE writes a bill's id, "H1234"; or the
+   * key of one that was first seen inside an omnibus proposal, which has no
+   * digits (functions/src/shared/omnibus). */
+  bill: z.string().regex(/^(?:[A-Za-z]+\d+|[a-z]+(?:-[a-z]+)*)$/)
 })
 
-export default createPage<ProposalPageProps>({
+type Props =
+  | ({ view: "proposal" } & ProposalPageProps)
+  | ({ view: "inside" } & InsidePageProps)
+
+/** A proposal's page by what its address has. */
+async function load(
+  court: number,
+  asked: string
+): Promise<Props | { moved: string } | null> {
+  const isBill = /\d/.test(asked)
+  if (!isBill && !flags().omnibusProposals) return null
+  const inside = isBill ? null : await loadInsidePage(court, asked)
+  if (inside && !("bill" in inside)) return { view: "inside", ...inside }
+  if (!isBill && !inside) return null
+  const page = inside
+    ? await loadProposal(court, inside.bill, asked)
+    : await loadProposal(court, asked.toUpperCase())
+  return page && ("moved" in page ? page : { view: "proposal", ...page })
+}
+
+export default createPage<Props>({
   titleI18nKey: "titles.issue",
-  head: (props, t) => proposalHead(proposalTitle(props), props, t),
+  head: (props, t) =>
+    props.view === "inside"
+      ? insideHead(props, t)
+      : proposalHead(proposalTitle(props), props, t),
   Page: props => {
     const { asPath } = useRouter()
+    const key = asPath.replace(/[?#].*/, "")
     return (
       <>
         <IssueBetaBanner />
         {/* One proposal's page leads to another's, which starts anew. */}
-        <ProposalPage key={asPath.replace(/[?#].*/, "")} {...props} />
+        {props.view === "inside" ? (
+          <InsidePage key={key} {...props} />
+        ) : (
+          <ProposalPage key={key} {...props} />
+        )}
       </>
     )
   }
@@ -46,7 +79,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
   const { court, bill } = query.data
 
   const [page, translations] = await Promise.all([
-    loadProposal(court, bill.toUpperCase()),
+    load(court, bill),
     serverSideTranslations(locale, [
       "auth",
       // The words for where a bill stands (components/bill/statusWords.ts).

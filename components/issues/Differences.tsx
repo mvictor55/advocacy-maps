@@ -1,4 +1,5 @@
 import { useTranslation } from "next-i18next"
+import type { ReactNode } from "react"
 import styled, { css } from "styled-components"
 import type { Difference } from "../../functions/src/shared"
 import { DottedInternal } from "../conference/styles"
@@ -6,8 +7,10 @@ import { formatBillId } from "../formatting"
 import { maple } from "../links"
 import { compareHref } from "./address"
 import { fateOf } from "./fates"
-import { Section, SectionTitle } from "./IssueDetails"
+import { Part } from "./HearingThreads"
+import { Line, Section, SectionTitle } from "./IssueDetails"
 import type { ProposalBill, TextPair } from "./loadProposal"
+import type { InCarrier } from "./omnibus"
 
 /** From which width the columns fit side by side, by how many differences there
  * are. Narrower than that, and for a proposal with more, each bill is a block of
@@ -104,7 +107,7 @@ const Says = styled.span`
   color: var(--maple-text-strong);
 `
 
-const Source = styled.p`
+export const Source = styled.p`
   max-width: 44rem;
   margin: 0.75rem 0 0;
   font-size: 0.8125rem;
@@ -148,18 +151,76 @@ export function CompareLinks({
   )
 }
 
+/** Bills side by side: a row for each, a column for each thing that differs, and
+ * where the bill stands. The roles are written out because a table drawn as
+ * blocks, as on a phone, is no table to some screen readers. */
+export function BillTable({
+  labelledBy,
+  columns,
+  rows
+}: {
+  labelledBy: string
+  columns: string[]
+  rows: { key: string; name: ReactNode; cells: string[]; status: string }[]
+}) {
+  const { t } = useTranslation("issues")
+  const status = t("proposal.differences.status")
+  return (
+    <Table
+      role="table"
+      aria-labelledby={labelledBy}
+      $side={sideBySide(columns.length)}
+    >
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">
+            {t("proposal.differences.bill")}
+          </th>
+          {columns.map(column => (
+            <th key={column} role="columnheader" scope="col">
+              {column}
+            </th>
+          ))}
+          <th role="columnheader" scope="col">
+            {status}
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {rows.map(row => (
+          <tr key={row.key} role="row">
+            <th role="rowheader" scope="row">
+              {row.name}
+            </th>
+            {row.cells.map((cell, i) => (
+              <td key={columns[i]} role="cell">
+                <Name>{columns[i]}</Name>
+                <Says>{cell}</Says>
+              </td>
+            ))}
+            <td role="cell">
+              <Name>{status}</Name>
+              {row.status}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  )
+}
+
 /**
  * How a proposal's bills differ: a row for each bill, a column for each
  * difference a reader would care about, and where the bill stands
- * (functions/src/shared/proposals/differences.ts). The roles are written out
- * because a table drawn as blocks, as on a phone, is no table to some screen
- * readers.
+ * (functions/src/shared/proposals/differences.ts). Under them, how the bills
+ * that carry it beside others differ from it.
  */
 export function Differences({
   court,
   id,
   bills,
   differences,
+  inCarriers,
   texts,
   over
 }: {
@@ -167,59 +228,48 @@ export function Differences({
   id: string
   bills: ProposalBill[]
   differences: Difference[]
+  inCarriers: InCarrier[]
   texts: TextPair[]
   /** Whether the session is over. */
   over: boolean
 }) {
   const { t, i18n } = useTranslation("issues")
-  const status = t("proposal.differences.status")
   return (
     <Section id="differences" aria-labelledby="differences-title">
       <SectionTitle id="differences-title">
         {t("thread.nav.differences")}
       </SectionTitle>
-      <Table
-        role="table"
-        aria-labelledby="differences-title"
-        $side={sideBySide(differences.length)}
-      >
-        <thead role="rowgroup">
-          <tr role="row">
-            <th role="columnheader" scope="col">
-              {t("proposal.differences.bill")}
-            </th>
-            {differences.map(({ what }) => (
-              <th key={what} role="columnheader" scope="col">
-                {what}
-              </th>
+      {differences.length > 0 && (
+        <BillTable
+          labelledBy="differences-title"
+          columns={differences.map(({ what }) => what)}
+          rows={bills.map(bill => ({
+            key: bill.id,
+            name: (
+              <DottedInternal href={maple.bill({ court, id: bill.id })}>
+                {formatBillId(bill.id)}
+              </DottedInternal>
+            ),
+            cells: differences.map(({ says }) => says[bill.id]),
+            status: fateOf(t, i18n.language, bill, over)
+          }))}
+        />
+      )}
+      {inCarriers.flatMap(({ carrier, differs }) =>
+        differs.map(({ version, says }) => (
+          <div key={version}>
+            <Part as="h3">
+              <DottedInternal href={maple.bill({ court, id: version })}>
+                {formatBillId(version)}
+              </DottedInternal>
+              {`, ${carrier.name}`}
+            </Part>
+            {says.map(says => (
+              <Line key={says}>{says}</Line>
             ))}
-            <th role="columnheader" scope="col">
-              {status}
-            </th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {bills.map(bill => (
-            <tr key={bill.id} role="row">
-              <th role="rowheader" scope="row">
-                <DottedInternal href={maple.bill({ court, id: bill.id })}>
-                  {formatBillId(bill.id)}
-                </DottedInternal>
-              </th>
-              {differences.map(({ what, says }) => (
-                <td key={what} role="cell">
-                  <Name>{what}</Name>
-                  <Says>{says[bill.id]}</Says>
-                </td>
-              ))}
-              <td role="cell">
-                <Name>{status}</Name>
-                {fateOf(t, i18n.language, bill, over)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+          </div>
+        ))
+      )}
       <Source>
         {t("proposal.differences.who")}{" "}
         <CompareLinks court={court} id={id} texts={texts} />

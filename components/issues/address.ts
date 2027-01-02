@@ -12,6 +12,8 @@ import {
  *     /issues/194/housing                  an issue
  *     /issues/194/housing/5474             a part of it
  *     /issues/194/proposals/H1557          a proposal
+ *     /issues/194/proposals/senior-tax-break   one that no bill is just about
+ *     /issues/194/omnibus/economic-development  an omnibus proposal
  *
  * A part is a hearing in an issue that goes by its hearings, and a sub-issue
  * in one that goes by those (goesBySubIssues). Two more parts are named by
@@ -86,16 +88,14 @@ export const partHref = (court: number, key: string, part: PartId) =>
 export const hearingHref = (court: number, key: string, hearingId: number) =>
   partHref(court, key, hearingId)
 
-/** A proposal's page, by any of its bills. */
+/** A proposal's page, by any of its bills; or by its key, for one that was
+ * first seen inside an omnibus proposal and has no bill of its own. */
 export const proposalHref = proposalPath
 
-/** What a bigger bill would do about an issue (BiggerBillPage.tsx). */
-export const biggerBillHref = (court: number, key: string, bigger: string) =>
-  `${issueHref(court, key)}/bigger-bills/${bigger}`
-
-/** The page to check the matches on, in development only. */
-export const biggerReviewHref = (court: number) =>
-  `/issues/${court}/bigger-bills/review`
+/** An omnibus proposal's page, with the proposals in it (OmnibusPage.tsx). Its
+ * name never changes. */
+export const omnibusHref = (court: number, key: string) =>
+  `/issues/${court}/omnibus/${key}`
 
 /** The comparison of two of a proposal's bill texts. */
 export const compareHref = (

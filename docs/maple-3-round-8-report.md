@@ -39,7 +39,7 @@ and its page says what happened to the others.
   checked on the other page. No other second places were added.
 - `/issues/194/taxes?mainly=housing#proposals` lands on the list, at both widths.
 
-## 3. Proposals inside bigger bills
+## 3. Proposals inside other bills
 
 Every section number and shared passage was compared again with freshly read bill
 texts: 45 places, 0 wrong. So were the 65 sections named on the "What the bill
@@ -106,15 +106,14 @@ get wrong.
 
 ### Notices
 
-A follower gets one notice when a person confirms a match and one when the bigger
+A follower gets one notice when a person confirms a match and one when the larger
 bill ends. We tried both on a sealed copy of the site with a pretend confirmation:
 
 - With the matches as they are today, nothing went out.
 - Each follower got each notice once, even when the job ran twice.
 - The newsfeed cards and the email said the same thing, and the links worked.
 
-They have their own server setting, `BIGGER_BILLS`: on in development, off on the
-live site.
+They have their own server setting: on in development, off on the live site.
 
 ## Pages to look at
 
@@ -122,15 +121,16 @@ The preview's bot check turns our browser away, so we checked these on our own
 copy with the development data. On the preview, put
 `https://maple-challenge-git-maple-3-mvictor55s-projects.vercel.app` in front:
 
-- `/issues/194/bigger-bills/review`: every match to answer
-- `/issues/194/housing/bigger-bills/economic-development`: what the bill would do
-  to housing
-- `/issues/194/housing`: the short list, under "In a bigger bill"
+- A page with every match to answer. Round 12 took it out
+- `/issues/194/omnibus/economic-development` (its address since round 12): what the
+  bill would do to housing
+- `/issues/194/housing`: the short list of proposals in it
 - `/issues/194/housing/5367/S1430`: Yes in God's Back Yard
 - `/issues/194/consumers/unsorted/H4764`: a proposal that was left out
-- `/issues/194/economy/bigger-bills/budget-2025-supplemental`: a bill that ended
+- `/issues/194/omnibus/budget-2025-supplemental` (its address since round 12): a bill
+  that ended
 
-`docs/bigger-bills.md` has the steps for another bill, and the proposal for
+[omnibus.md](omnibus.md) has the steps for another bill, and the proposal for
 "Last session, this was in...".
 
 ## What was tested
@@ -186,7 +186,7 @@ no match has been marked as confirmed.
   choice". See [also-in.md](also-in.md).
 - **Bills on the Governor's desk as the session ends.** The pages would have called
   such a bill dead the next day. They now wait out the Governor's 10 days.
-- **Written down in [bigger-bills.md](bigger-bills.md):** what a "similar" match may
+- **Written down in what is now [omnibus.md](omnibus.md):** what a "similar" match may
   do, who is told of a proposal filed again, and what to run when the economic
   development bill ends.
 - **File names.** Three files had names that differed from another's only by a

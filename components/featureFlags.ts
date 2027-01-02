@@ -102,11 +102,11 @@ export const FeatureFlags = z.object({
    * of "Tools for your office" on the page it claimed (docs/my-office.md).
    * Its tabs also need askMaple and legislatorBrief. */
   myOffice: z.boolean().default(false),
-  /** Proposals inside bigger bills: "Also in a bigger bill" on a proposal, a
-   * short list on the issues, and a page of what each bill would do to an
-   * issue (docs/bigger-bills.md). Matches nobody has checked are shown in
-   * development only, whatever this says. */
-  biggerBills: z.boolean().default(false),
+  /** Omnibus proposals, and every other bill that carries proposals: a page of
+   * the proposals in each, a page for a proposal that no bill is just about,
+   * and what happened to a proposal in them, at the top of its page
+   * (docs/omnibus.md). */
+  omnibusProposals: z.boolean().default(false),
   /** MAPLE sends testimony on a bill by email for its author, in place of
    * their own email program (docs/testimony-emails.md). Cloud Functions do so
    * only where `TESTIMONY_EMAILS` is "on" (functions/src/environment.ts), so
@@ -165,7 +165,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatureWrapped: true,
     committeePages: true,
     myOffice: true,
-    biggerBills: true,
+    omnibusProposals: true,
     testimonyEmails: false,
     proposalUpdates: false
   },
@@ -203,7 +203,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatureWrapped: false,
     committeePages: false,
     myOffice: false,
-    biggerBills: false,
+    omnibusProposals: false,
     testimonyEmails: false,
     proposalUpdates: false
   },
@@ -241,7 +241,7 @@ const defaults: Record<Env, FeatureFlags> = {
     legislatureWrapped: true,
     committeePages: false,
     myOffice: false,
-    biggerBills: false,
+    omnibusProposals: false,
     testimonyEmails: false,
     proposalUpdates: false
   }

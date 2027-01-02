@@ -265,12 +265,12 @@ export function readVersions(
   }
 
   /**
-   * The bills the Legislature combined in a proposal: those a new draft
-   * replaced, where they were two proposals or more, and those a committee
-   * attached to a bill whose text it left as it was. A new draft of one
-   * proposal combines nothing.
+   * What the Legislature put together in a proposal, as the record has it: the
+   * bills a new draft replaced, where they were two proposals or more, and
+   * those a committee attached to a bill whose text it left as it was. Neither
+   * makes it an omnibus proposal, and a new draft of one proposal is neither.
    */
-  const combinedIn = (lead: string) => {
+  const joinedIn = (lead: string) => {
     const own = numbersOf(lead)
     const moves = own.flatMap(intoOf).filter(({ from }) => !own.includes(from))
     const from = (those: Move[]) => Array.from(new Set(those.map(m => m.from)))
@@ -333,7 +333,7 @@ export function readVersions(
       ])
       return [...own, ...rest].filter(id => bills.has(id))
     },
-    combinedIn,
+    joinedIn,
     isHomeRule
   }
 }

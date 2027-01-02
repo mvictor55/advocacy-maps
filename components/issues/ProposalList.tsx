@@ -22,6 +22,7 @@ import {
 } from "./record"
 import { foldMark } from "./foldMark"
 import { standingOfBill } from "./fates"
+import { joinedWords } from "./joinedWords"
 import {
   countStandings,
   hasStanding,
@@ -370,18 +371,18 @@ const billNumbers = ({ numbers }: Pick<ProposalBills, "numbers">) =>
 
 function EarlierVersions({
   court,
-  proposal: { earlier, combines }
+  proposal: { earlier, joined }
 }: {
   court: number
-  proposal: Pick<Proposal, "earlier" | "combines">
+  proposal: Pick<Proposal, "earlier" | "joined">
 }) {
   const { t } = useTranslation("issues")
   if (earlier.length === 0) return null
   return (
     <Earlier>
       <summary>
-        {combines
-          ? t("proposal.combines", { count: combines })
+        {joined
+          ? joinedWords(t, joined)
           : t("list.earlier", { count: earlier.length })}
       </summary>
       <ul>

@@ -13,6 +13,7 @@ jest.mock("next-i18next", () => ({
 
 const page: ComparePageProps = {
   court: 194,
+  carrier: null,
   proposal: "H1",
   from: { id: "H1", title: "An Act about ponds" },
   to: { id: "H90", title: "An Act about pond safety" },
@@ -48,7 +49,7 @@ describe("TextCompare", () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(
-        /compare\.counts \{"to":"H\.90","from":"H\.1","total":3,"same":1,"changed":1,"added":1,"removed":1\}/
+        /compare\.counts \{"to":"H\.90","from":"H\.1","total":3,"count":4,"name":null,"same":1,"changed":1,"added":1,"removed":1\}/
       )
     ).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "compare.back" })).toHaveAttribute(

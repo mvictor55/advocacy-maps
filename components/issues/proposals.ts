@@ -68,10 +68,9 @@ export type Proposal = ProposalBills & {
   billId: string
   /** Where each of its bills stands: they are decided one by one. */
   bills: BillFate[]
-  /** How many bills the Legislature combined in it: what a new draft replaced,
-   * where that was two proposals or more, and what was attached to its bills.
-   * None for any other. */
-  combines?: number
+  /** How many bills it replaced, where they were two proposals or more, and how
+   * many were attached to its bills. None for any other. */
+  joined?: { replaced: number; attached: number }
   /** The versions before it, the nearest first: what it replaced or had
    * attached to it, and what those had. */
   earlier: ProposalBills[]
@@ -215,14 +214,15 @@ export function toProposal(
   const carrier = bills.get(billId)
   const fates = own.numbers.map(id => billFate(versions, bills, id, now))
   const { stage, end } = fates.find(({ id }) => id === billId)!
-  const { replaced, attached } = versions.combinedIn(lead)
-  const combines = replaced.length + attached.length
+  const { replaced, attached } = versions.joinedIn(lead)
   const known = own.numbers.flatMap(id => bills.get(id) ?? [])
   return {
     ...own,
     billId,
     bills: fates,
-    ...(combines > 0 && { combines }),
+    ...(replaced.length + attached.length > 0 && {
+      joined: { replaced: replaced.length, attached: attached.length }
+    }),
     earlier,
     hearingId: at[0] ?? null,
     hearings: at,

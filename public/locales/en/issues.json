@@ -286,8 +286,7 @@
       "hearing": "At the hearing",
       "lobbying": "Lobbying",
       "text": "What changed in the text",
-      "said": "What witnesses said",
-      "bigger": "Also in a bigger bill"
+      "said": "What witnesses said"
     },
     "summary": {
       "ai": "It was written with AI and may not match the bill exactly.",
@@ -407,8 +406,6 @@
     }
   },
   "proposal": {
-    "combines_one": "{{count}} other bill attached",
-    "combines_other": "Combines {{count}} bills",
     "statuses": "Where each bill stands",
     "track": "The steps are those of {{bill}}.",
     "record_line": "“{{action}}” · {{bill}}, {{date}}",
@@ -425,7 +422,7 @@
     "see": "See {{bill}}",
     "no_copy": "MAPLE has no copy of {{bill}}.",
     "came": {
-      "rewrote": "The committee rewrote these bills, so some of what they proposed may not be in this one.",
+      "rewrote": "The committee wrote one new draft in place of these bills, so some of what they proposed may not be in it.",
       "see_text": "See what changed in the text",
       "one": "{{bill}} is a new draft of {{from}}.",
       "attached_one": "A committee attached this bill to {{bill}}. That didn't change {{bill}}'s text, so what the attached bill proposed may not be in it.",
@@ -434,13 +431,14 @@
       "texts_other": "The text of these bills went into this one.",
       "testimony_one": "{{count}} piece of testimony",
       "testimony_other": "{{count}} pieces of testimony",
-      "who": "The Legislature did this, not MAPLE. Each of these bills keeps its own page and its own testimony."
+      "who": "The Legislature did this, not MAPLE. Each of these bills keeps its own page and its own testimony.",
+      "counted": "A fixed rule counts the sections: a section has a match where at least 80% of its words are the same. Where a section writes a new law, that law's own sections are counted. Nobody has checked the counts, and a section written in other words has no match."
     },
     "nav": {
       "came": "Where it came from",
-      "combines": "What it combines",
       "why": "Why these bills are together",
-      "why_alone": "Why this bill is by itself"
+      "why_alone": "Why this bill is by itself",
+      "joined": "Replaced or attached"
     },
     "differences": {
       "bill": "Bill",
@@ -485,10 +483,20 @@
     "your_one_of": "Your testimony goes on {{bill}}, the furthest along of these bills.",
     "your_moved": "Your testimony goes on {{bill}}, the bill that has this proposal now.",
     "all_in_sub_issue": "See all of them",
-    "follow_subjects": {
-      "lead_one": "This proposal combines others. To hear about every proposal on the same subject, follow its sub-issue:",
-      "lead_other": "This proposal combines others. To hear about every proposal on the same subjects, follow its sub-issues:",
-      "one": "Follow {{name}}"
+    "replaced_one": "Replaced {{count}} bill",
+    "replaced_other": "Replaced {{count}} bills",
+    "attached_one": "{{count}} bill attached",
+    "attached_other": "{{count}} bills attached",
+    "omnibus": "It touches {{count}} sub-issues, so MAPLE calls it an omnibus proposal.",
+    "omnibus_many": "It covers so many subjects that it has no sub-issue, so MAPLE calls it an omnibus proposal.",
+    "inside": "{{name}}: the proposals in it",
+    "amount": {
+      "all_one": "The one section of {{bill}} that counts has a match in {{to}}.",
+      "all_other": "All {{count}} sections of {{bill}} have a match in {{to}}.",
+      "some_one": "{{found}} of {{count}} section of {{bill}} has a match in {{to}}.",
+      "some_other": "{{found}} of {{count}} sections of {{bill}} have a match in {{to}}.",
+      "none_one": "{{bill}}'s one section has no match in {{to}}.",
+      "none_other": "None of the {{count}} sections of {{bill}} has a match in {{to}}."
     }
   },
   "money": {
@@ -541,8 +549,14 @@
       "same": "Word for word section {{number}} of {{bill}}",
       "changed": "Changed from section {{number}} of {{bill}}",
       "new": "New: nothing like it in {{bill}}",
-      "removed": "Left out"
-    }
+      "removed": "Left out",
+      "same_whole": "Word for word {{bill}}",
+      "changed_whole": "Changed from {{bill}}"
+    },
+    "inner": "{{number}}, new section {{inner}}",
+    "carried_counts": "{{from}} has {{count, number}} sections that count: {{same, number}} word for word in {{to}}, {{changed, number}} there with changes, and {{removed, number}} with no match.",
+    "carried_method": "{{to}} holds other proposals too. Only the sections with a match are shown. A fixed rule matches sections where at least 80% of the words are the same, and AI then says whether they make the same change. No person has checked it. Sections that only say when something takes effect aren't counted.",
+    "carried_title": "The matching sections of {{bill}}"
   },
   "synthesis": {
     "unchecked": "A draft no person has checked.",
@@ -841,138 +855,6 @@
     },
     "committee_again": "committee"
   },
-  "bigger": {
-    "title": "Also in a bigger bill",
-    "lead_shares": "The {{name}} shares wording with this proposal.",
-    "lead_similar": "The {{name}} has something similar to this proposal.",
-    "possible": "Possible match. Not checked by a person.",
-    "confirmed": "Checked by a person",
-    "as_bill": "As {{bill}}",
-    "carried": "{{bill}} carries this proposal now.",
-    "carried_unread": "MAPLE hasn't compared its terms with those of {{bill}}.",
-    "in_house": "In the House version",
-    "in_senate": "In the Senate version",
-    "in_final": "In the final version",
-    "nothing_house": "Nothing on this in the House version.",
-    "nothing_senate": "Nothing on this in the Senate version.",
-    "nothing_final": "Left out of the final version.",
-    "places": "Which sections are alike",
-    "place": {
-      "shares": "{{branch}} version, section {{big}}. Shares wording with section {{section}} of {{bill}}.",
-      "shares_whole": "{{branch}} version, section {{big}}. Shares wording with {{bill}}.",
-      "similar": "{{branch}} version, section {{big}}. Similar to section {{section}} of {{bill}}.",
-      "similar_whole": "{{branch}} version, section {{big}}. Similar to {{bill}}."
-    },
-    "chamber": {
-      "House": "House",
-      "Senate": "Senate"
-    },
-    "law": "Both change chapter {{chapter}}, section {{section}} of the General Laws.",
-    "passage": "Read words they share",
-    "final": {
-      "same": "The final version has the same words, in section {{section}}.",
-      "changed": "The final version has this with changes, in section {{section}}.",
-      "leftOut": "The final version left this out."
-    },
-    "end": {
-      "unread": "MAPLE couldn't read where that bill stands just now.",
-      "undecided": "That bill isn't decided yet, so nobody can say whether its final version will have this.",
-      "agreed": "The House and Senate have agreed on a final version, {{bill}}. It isn't law yet.",
-      "law": "That bill became law: {{act}}.",
-      "law_plain": "That bill became law.",
-      "inPart": "The Governor signed that bill and vetoed parts of it: {{act}}.",
-      "inPart_plain": "The Governor signed that bill and vetoed parts of it.",
-      "veto": "MAPLE hasn't checked which parts were vetoed, so this may not be law.",
-      "not_compared": "MAPLE hasn't compared the final text yet, so it can't say whether this is in it.",
-      "died": "The session ended before that bill became law, so this didn't become law in it."
-    },
-    "result": {
-      "same": "This proposal is in the final version.",
-      "changed": "This proposal is in the final version, with changes or only in part.",
-      "leftOut": "This proposal was left out of the final version."
-    },
-    "result_short": {
-      "same": "In the final version",
-      "changed": "In the final version, changed",
-      "leftOut": "Left out of the final version"
-    },
-    "ai": "The summaries were written by AI from the bills' texts. No person has checked them.",
-    "ai_label": "Written by AI",
-    "apart": "This isn't part of the official record, and it doesn't change where the proposal stands. MAPLE found it by comparing the words of the two texts and the sections of law they change. It doesn't mean one was taken from the other.",
-    "apart_added": "This isn't part of the official record, and it doesn't change where the proposal stands. The two do much the same in mostly different words, so a person asked for this to be listed. It doesn't mean one was taken from the other.",
-    "read_bill": "Read {{bill}}",
-    "read_version": "Read the {{branch}} version, {{bill}}",
-    "read_final": "Read the final version, {{bill}}",
-    "conference": "See the conference committee",
-    "page": {
-      "eyebrow": "A bigger bill, {{session}} session",
-      "title_undecided": "What the {{name}} would do to {{issue}}",
-      "title_law": "What the {{name}} does to {{issue}}",
-      "title_died": "What the {{name}} would have done to {{issue}}",
-      "description": "The changes in the {{name}}, House beside Senate, with the section of each.",
-      "changes": "The changes",
-      "whole": "Every change to {{issue}} that MAPLE found, with the House version beside the Senate's.",
-      "partial": "This covers only what is like a proposal MAPLE has compared. The bill does more.",
-      "sections_one": "Section {{list}}",
-      "sections_other": "Sections {{list}}",
-      "house": "House, {{bill}}",
-      "senate": "Senate, {{bill}}",
-      "final": "Final, {{bill}}",
-      "like_one": "A proposal like this",
-      "like_other": "Proposals like this",
-      "like_possible_one": "A proposal that may be like this",
-      "like_possible_other": "Proposals that may be like this",
-      "none_like": "No match to a proposal.",
-      "possible": "Proposals are matched by comparing texts. No person has checked these matches.",
-      "title_part": "The {{name}}: {{issue}}"
-    },
-    "list": {
-      "title": "In a bigger bill",
-      "lead_one": "{{count}} proposal here is like part of the {{name}}.",
-      "lead_other": "{{count}} proposals here are like parts of the {{name}}.",
-      "lead_possible_one": "{{count}} proposal here may be like part of the {{name}}. Possible match. Not checked by a person.",
-      "lead_possible_other": "{{count}} proposals here may be like parts of the {{name}}. Possible matches. Not checked by a person.",
-      "sections_one": "{{branch}} section {{list}}",
-      "sections_other": "{{branch}} sections {{list}}",
-      "shares": "Shares wording with {{sections}}",
-      "similar": "Similar to {{sections}}",
-      "all": "Show all {{count}}"
-    },
-    "review": {
-      "eyebrow": "Development site only",
-      "title": "Bigger bills: matches to check",
-      "lead": "Read the two texts under each number and say whether they are the same proposal. Answer in a message, such as \"1 yes, 2 no, 3 yes except 3c\". This page saves nothing.",
-      "marks": "Marked words are in both texts, in runs of six or more. That includes the stock phrases most bills have.",
-      "bill": "The {{name}}",
-      "counts": "{{matches}} proposals, {{places}} pairs of sections",
-      "heading": "{{number}}. {{title}}",
-      "pair": "{{letter}}. {{bill}}, section {{section}}, and {{branch}} section {{big}}",
-      "pair_whole": "{{letter}}. {{bill}} and {{branch}} section {{big}}",
-      "kind": {
-        "shares": "Shares wording",
-        "similar": "Similar"
-      },
-      "text_of": "{{bill}}, section {{section}}",
-      "text_of_whole": "{{bill}}",
-      "texts": "Read both texts",
-      "looked": "Looked at, and not matches",
-      "looked_pair": "{{number}}. {{bill}} and {{branch}} section {{big}}: {{title}}"
-    },
-    "end_page": {
-      "unread": "MAPLE couldn't read where this bill stands just now.",
-      "undecided": "This bill isn't decided yet, so nobody can say what its final version will have.",
-      "agreed": "The House and Senate have agreed on a final version, {{bill}}. It isn't law yet.",
-      "law": "This bill became law: {{act}}.",
-      "law_plain": "This bill became law.",
-      "inPart": "The Governor signed this bill and vetoed parts of it: {{act}}.",
-      "inPart_plain": "The Governor signed this bill and vetoed parts of it.",
-      "veto": "MAPLE hasn't checked which parts were vetoed, so what is listed here may not all be law.",
-      "not_compared": "MAPLE hasn't compared the final text yet, so it can't say what is in it.",
-      "died": "The session ended before this bill became law, so nothing in it did."
-    },
-    "no_match_house": "No match found in the House version.",
-    "no_match_senate": "No match found in the Senate version."
-  },
   "label": {
     "home_rule": {
       "name": "Home rule",
@@ -982,6 +864,151 @@
       "name": "One person",
       "means": "It is about one named person, or a few, such as a sick leave bank. So it has no sub-issue. No person has checked this.",
       "lead": "Each of these is about one named person, or a few, such as a sick leave bank. They have no sub-issue. AI made this list, and no person has checked it."
+    }
+  },
+  "carried": {
+    "chamber": {
+      "House": "House",
+      "Senate": "Senate"
+    },
+    "title": {
+      "law": "Became law on {{date}}, as part of {{name}}, {{bill}}",
+      "law_undated": "Became law, as part of {{name}}, {{bill}}",
+      "law_part": "Part of this became law: {{found}} of {{of}} sections",
+      "inPart": "In {{name}}, {{bill}}, which the Governor signed in part",
+      "inPart_part": "Part of this is in {{name}}, {{bill}}, which the Governor signed in part: {{found}} of {{of}} sections",
+      "agreed": "In the final version of {{name}}, {{bill}}",
+      "agreed_part": "Part of this is in the final version of {{name}}, {{bill}}: {{found}} of {{of}} sections",
+      "passedBoth": "Passed both chambers, in different versions of {{name}}",
+      "passedBoth_part": "Part of this passed both chambers, in different versions of {{name}}",
+      "passedHouse": "Passed the House, as part of {{name}}, {{bill}}",
+      "passedHouse_part": "Part of this passed the House, in {{name}}, {{bill}}: {{found}} of {{of}} sections",
+      "passedSenate": "Passed the Senate, as part of {{name}}, {{bill}}",
+      "passedSenate_part": "Part of this passed the Senate, in {{name}}, {{bill}}: {{found}} of {{of}} sections",
+      "posted": "In {{name}}, {{bill}}",
+      "posted_part": "Part of this is in {{name}}, {{bill}}: {{found}} of {{of}} sections",
+      "leftOut": "Left out of the final version of {{name}}, {{final}}",
+      "unread": "It was in a version of {{name}}, which became law",
+      "died": "It was in {{name}}, which didn't become law",
+      "died_part": "Part of this was in {{name}}, which didn't become law"
+    },
+    "more": {
+      "act": "It is {{act}}.",
+      "law_part": "They're in {{name}}, {{bill}}, which became law on {{date}}.",
+      "law_part_undated": "They're in {{name}}, {{bill}}, which became law.",
+      "inPart": "The Governor vetoed parts of it. MAPLE hasn't checked which, so this may not be law.",
+      "agreed": "The House and Senate agreed on that version. It isn't law yet.",
+      "unread": "MAPLE hasn't compared the final version yet, so it can't say whether this is in it.",
+      "leftOut": "It was in the {{chamber}}'s version, {{bill}}. MAPLE found no match for it in the final one.",
+      "leftOut_law": "{{Name}} became law on {{date}}.",
+      "died": "The session ended first.",
+      "not_in": "MAPLE found no match for it in the {{chamber}}'s version, {{bill}}.",
+      "conference": "{{Name}} has been with a conference committee since {{date}}.",
+      "not_in_read": "AI found nothing on it in the {{chamber}}'s version, {{bill}}."
+    },
+    "in_version": "In the {{chamber}}'s version, {{version}}:",
+    "in_final": "In {{version}}:",
+    "whole_one": "the whole of {{bill}}.",
+    "whole_other": "all {{count}} sections of {{bill}}.",
+    "part_one": "{{found}} of {{count}} section of {{bill}}.",
+    "part_other": "{{found}} of {{count}} sections of {{bill}}.",
+    "compare": "Compare the texts",
+    "see": "See the other proposals in {{name}}",
+    "unchecked": "Found by comparing the bills' texts, with a fixed rule and then AI. Not checked by a person yet, and not part of the official record.",
+    "checked": "Found by comparing the bills' texts, and checked by a person. It isn't part of the official record.",
+    "read_by_ai": "AI read {{name}} and said what is in it. Not checked by a person yet, and not part of the official record.",
+    "report": "Report a mistake",
+    "your_law": "This became law in another bill, {{carrier}}. {{bill}} is still on the record as a bill of its own, and you can write testimony on it.",
+    "your_law_over": "This became law in another bill, {{carrier}}."
+  },
+  "omnibus": {
+    "eyebrow": "Omnibus proposal · {{session}} session",
+    "what": "An omnibus proposal touches more than one sub-issue. This one holds many proposals, and each has a page of its own.",
+    "description": "{{name}}: the {{count}} proposals MAPLE has found in it, whether each was introduced before, and which version has it.",
+    "stands": {
+      "law": "It became law on {{date}}, as {{bill}}: {{act}}.",
+      "law_undated": "It became law, as {{bill}}.",
+      "inPart": "The Governor signed it in part on {{date}}, as {{bill}}: {{act}}.",
+      "inPart_undated": "The Governor signed it in part, as {{bill}}.",
+      "died": "The session ended before it became law.",
+      "conference": "It has been with a conference committee since {{date}}, because the House and Senate passed different versions.",
+      "undecided": "It isn't decided yet."
+    },
+    "version": {
+      "House": "House version, {{bill}}",
+      "Senate": "Senate version, {{bill}}",
+      "final": "Final version, {{bill}}"
+    },
+    "passed": "passed {{date}}",
+    "count_one": "{{count}} proposal in it",
+    "count_other": "{{count}} proposals in it",
+    "count_on_one": "{{issue}}: {{count}} proposal",
+    "count_on_other": "{{issue}}: {{count}} proposals",
+    "only": "MAPLE has read this bill for housing alone so far. It does much more.",
+    "found_only": "These are the proposals MAPLE found by comparing this bill with every other bill of the session. It does much more.",
+    "column": {
+      "before": "Introduced before?"
+    },
+    "before": {
+      "own_one": "Yes, in a bill of its own:",
+      "own_other": "Yes, in bills of its own:",
+      "with_others": "Yes, with other proposals, in",
+      "governor": "New in the Governor's version, {{bill}}",
+      "none": "No earlier bill found"
+    },
+    "not_in": "Not in it",
+    "in": "In it",
+    "whole_one": "All of it",
+    "whole_other": "All {{count}} sections",
+    "part_one": "{{found}} of {{count}} section",
+    "part_other": "{{found}} of {{count}} sections",
+    "sections_one": "Section {{list}}",
+    "sections_other": "Sections {{list}}",
+    "who_read": "AI read the bill and said which sections are one proposal, and two AI readers had to agree. Earlier bills were found by comparing texts. Not checked by a person yet.",
+    "method": "Each section of this bill is compared with each section of every other bill of the session. Two match where at least 80% of their words are the same, and AI then says whether they make the same change. AI can only rule a match out. From 60% to 79%, or where AI is unsure, it isn't a match. A proposal written in other words can be missed.",
+    "list": {
+      "title_one": "Inside an omnibus proposal",
+      "title_other": "Inside omnibus proposals",
+      "count_one": "{{count}} proposal",
+      "count_other": "{{count}} proposals"
+    },
+    "many_sections": "{{count}} sections"
+  },
+  "inside": {
+    "eyebrow": "Proposal · First seen in an omnibus proposal · {{session}} session",
+    "part_of": "It's part of {{name}}.",
+    "testimony": "This proposal has no bill of its own. Testimony on it goes on the bill that carries it, {{bill}}.",
+    "says": "What it says",
+    "nothing": "Nothing on this.",
+    "of": {
+      "Governor": "Governor's version",
+      "House": "House version",
+      "Senate": "Senate version",
+      "final": "Final version"
+    },
+    "passed": "Passed the {{chamber}} on {{date}}",
+    "filed": "Filed on {{date}}",
+    "who": "AI read each version and wrote this. No person has checked it.",
+    "who_listed": "AI read the bill and chose the sub-issues. No person has checked it.",
+    "carried": {
+      "title": "Bills that carry it",
+      "lead": "Each of these bills holds other proposals too, so none is only about this one.",
+      "sections_one": "section {{list}} of {{bill}} ({{of}})",
+      "sections_other": "sections {{list}} of {{bill}} ({{of}})",
+      "before": "Before that:",
+      "no_earlier": "MAPLE found no earlier bill of this session with nearly the same words.",
+      "who": "Earlier bills are found by comparing texts, section by section. No person has checked them."
+    },
+    "follow": {
+      "follow": "Follow this proposal",
+      "following": "Following",
+      "none": "We'll tell you if the final version keeps it, changes it or leaves it out."
+    },
+    "list": {
+      "title": "Inside omnibus proposals",
+      "lead_one": "{{count}} more proposal is associated with this sub-issue. It has no bill of its own.",
+      "lead_other": "{{count}} more proposals are associated with this sub-issue. They have no bill of their own.",
+      "in": "In {{name}}, {{bills}}"
     }
   }
 }

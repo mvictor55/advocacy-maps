@@ -39,7 +39,7 @@ It has 53 hearings and 139 proposals, which matches your rough count. 73 rows na
 the sorting rule that put the proposal there. The three columns for a person are
 empty, and nothing was moved.
 
-**3. The bigger-bill work is paused.** The note on H.4411 now says that AI compared
+**3. The work on proposals inside other bills is paused.** The note on H.4411 now says that AI compared
 the two texts and no person has confirmed it. No other note claims a person's check.
 
 **4. My office has a "Past bills" tab.** The pictures are from a

@@ -368,8 +368,6 @@
     "issue": "Issue",
     "issues": "Issues",
     "money_bills": "Budget, bond and omnibus bills",
-    "bigger_bill": "Inside a bigger bill",
-    "bigger_review": "Bigger bills: matches to check",
     "learn_hub": "Learn",
     "legislative_process": "How To Have Impact Through Legislative Testimony",
     "lobbying": {
@@ -391,7 +389,8 @@
     "unsubscribe": "Unsubscribe",
     "why_use_maple": "Why Use Maple?",
     "wrapped": "Legislature Wrapped",
-    "writing_testimony": "How to Write Effective Testimony"
+    "writing_testimony": "How to Write Effective Testimony",
+    "omnibus": "Omnibus proposal"
   },
   "head": {
     "bill_title": "{{billNumber}}: {{title}}",

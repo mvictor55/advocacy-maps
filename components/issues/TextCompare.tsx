@@ -81,16 +81,26 @@ function SectionPart({
   from: string
 }) {
   const { t } = useTranslation("issues")
+  // "1:4" is section 4 of the law that the bill's section 1 writes.
+  const numbered = (number: string) => {
+    const [of, inner] = number.split(":")
+    return inner ? t("compare.inner", { number: of, inner }) : of
+  }
   const name =
     section.kind === "removed"
-      ? t("compare.section_of", { number: section.fromNumber, bill: from })
+      ? section.fromNumber
+        ? t("compare.section_of", {
+            number: numbered(section.fromNumber),
+            bill: from
+          })
+        : from
       : section.number
-      ? t("compare.section", { number: section.number })
+      ? t("compare.section", { number: numbered(section.number) })
       : t("compare.whole")
   const note =
     section.kind === "same" || section.kind === "changed"
-      ? t(`compare.kind.${section.kind}`, {
-          number: section.fromNumber,
+      ? t(`compare.kind.${section.kind}${section.fromNumber ? "" : "_whole"}`, {
+          number: numbered(section.fromNumber),
           bill: from
         })
       : t(`compare.kind.${section.kind}`, { bill: from })
@@ -131,7 +141,8 @@ export function TextCompare({
   to,
   counts,
   words,
-  sections
+  sections,
+  carrier
 }: ComparePageProps) {
   const { t } = useTranslation("issues")
   const [earlier, later] = [formatBillId(from.id), formatBillId(to.id)]
@@ -145,15 +156,21 @@ export function TextCompare({
         <Eyebrow>{t("compare.eyebrow")}</Eyebrow>
         <Title>{t("compare.title", { from: earlier, to: later })}</Title>
         <Line>
-          {t("compare.counts", {
+          {t(carrier ? "compare.carried_counts" : "compare.counts", {
             to: later,
             from: earlier,
             total: inLater.length,
+            count: sections.length,
+            name: carrier,
             ...counts
           })}{" "}
           {t("compare.words", { ...words, from_bill: earlier, to_bill: later })}
         </Line>
-        <Line>{t("compare.method")}</Line>
+        <Line>
+          {t(carrier ? "compare.carried_method" : "compare.method", {
+            to: later
+          })}
+        </Line>
         <Line>
           <DottedInternal href={proposalHref(court, proposal)}>
             {t("compare.back")}
@@ -170,7 +187,9 @@ export function TextCompare({
       </Card>
       <Section aria-labelledby="later-title">
         <SectionTitle id="later-title">
-          {t("compare.later_title", { bill: later })}
+          {t(carrier ? "compare.carried_title" : "compare.later_title", {
+            bill: later
+          })}
         </SectionTitle>
         {unmarked ? (
           <Line>{t("compare.unmarked")}</Line>

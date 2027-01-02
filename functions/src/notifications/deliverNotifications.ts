@@ -45,7 +45,7 @@ import {
   billCosignsEnabled,
   isProduction,
   issueUpdatesEnabled,
-  biggerBillsEnabled
+  omnibusEnabled
 } from "../environment"
 
 const PROFILE_BATCH_SIZE = 50
@@ -215,7 +215,7 @@ export const buildDigestData = async (
   // the testimony the reader cosigned, under its own. Both off, this is the
   // query the digest always made, and the email reports new testimony alone.
   const withIssueUpdates = issueUpdatesEnabled()
-  const withBiggerBills = biggerBillsEnabled()
+  const withBiggerBills = omnibusEnabled()
   const withCosignedEdits = billCosignsEnabled()
   const more = [
     ...(withIssueUpdates ? ["bill", "subIssue", "movedOn", "takenOut"] : []),

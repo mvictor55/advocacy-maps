@@ -1,0 +1,10 @@
+# What people have said of the matches, one to a line:
+#
+#     H341 | H4761 | yes | github-login | 2027-01-08 |
+#     H3957 | H4761 | no | github-login | 2027-01-08 | Another fund for another hospital.
+#
+# the proposal's bill, the bill that carries it, whether the match is right, who
+# says so, the day, and why, where it isn't. Readers can see the why. A "no"
+# takes the match off the pages, and everyone who was told of it gets a
+# correction. Nothing goes in here but what a person said they checked. Then run
+# `yarn omnibus save 194`.

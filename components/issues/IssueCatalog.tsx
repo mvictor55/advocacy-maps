@@ -26,8 +26,6 @@ import {
   partHref,
   proposalHref
 } from "./catalog"
-import { InBiggerBills } from "./BiggerBills"
-import type { BiggerList } from "./biggerMatches"
 import { foldMark } from "./foldMark"
 import { Beside, HearingMenu, useHearingName } from "./HearingMenu"
 import { namesOfHearing } from "./hearingNames"
@@ -43,6 +41,8 @@ import {
   SectionTitle
 } from "./IssueDetails"
 import { IssueParts, PROPOSALS } from "./IssueParts"
+import { OmnibusList } from "./InsideList"
+import type { ListedOmnibus } from "./omnibus"
 import { IssueVoices } from "./IssueVoices"
 import { ProposalList, ProposalRows } from "./ProposalList"
 import { isUnder, Proposal } from "./proposals"
@@ -868,7 +868,7 @@ export function IssueOutline({
   voices,
   subIssues,
   record,
-  bigger
+  omnibus = []
 }: {
   court: number
   issue: CatalogIssue
@@ -877,8 +877,8 @@ export function IssueOutline({
   /** The hearings the proposals were at; null where the issue's pages don't
    * show the record. */
   record?: RecordHearings | null
-  /** The proposals in a bigger bill (biggerMatches.ts). */
-  bigger?: BiggerList[]
+  /** The omnibus proposals MAPLE has read for it (omnibus.ts). */
+  omnibus?: ListedOmnibus[]
   /** Null where the bills' histories could not be read. */
   proposals: Proposal[] | null
   /** Null where there is no testimony, or it could not be read. */
@@ -947,7 +947,7 @@ export function IssueOutline({
             menu={subIssues}
             count={proposals?.length ?? 0}
           />
-          <InBiggerBills court={court} issueKey={issue.key} lists={bigger} />
+          <OmnibusList listed={omnibus} />
           {body}
         </>
       ) : issue.hearings.length > 0 ? (

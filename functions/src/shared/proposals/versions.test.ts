@@ -211,40 +211,40 @@ describe("what the Legislature combined", () => {
     )
 
   it("is a new draft of two proposals or more", () => {
-    const { combinedIn } = readOf({
+    const { joinedIn } = readOf({
       H1: ["Accompanied a new draft, see H90"],
       H2: ["Accompanied a new draft, see H90"],
       H90: ["New draft of H1 and H2"]
     })
-    expect(combinedIn("H90")).toEqual({ replaced: ["H1", "H2"], attached: [] })
+    expect(joinedIn("H90")).toEqual({ replaced: ["H1", "H2"], attached: [] })
   })
 
   it("is not a new draft of one proposal, though it has two bills", () => {
-    const { combinedIn } = readOf({
+    const { joinedIn } = readOf({
       H1: ["Accompanied a new draft, see H90"],
       S1: ["Accompanied a new draft, see H90"],
       H90: ["New draft of H1 and S1"]
     })
-    expect(combinedIn("H90")).toEqual({ replaced: [], attached: [] })
+    expect(joinedIn("H90")).toEqual({ replaced: [], attached: [] })
   })
 
   it("is a bill with another attached, and says which those are", () => {
-    expect(versions.combinedIn("S43")).toEqual({
+    expect(versions.joinedIn("S43")).toEqual({
       replaced: [],
       attached: ["S36"]
     })
-    expect(versions.combinedIn("S2515")).toEqual({ replaced: [], attached: [] })
+    expect(versions.joinedIn("S2515")).toEqual({ replaced: [], attached: [] })
   })
 
   it("is not one bill whose amendments were printed under other numbers", () => {
-    const { combinedIn } = readOf({
+    const { joinedIn } = readOf({
       H1: [
         "Amended by striking out all after the enacting clause and inserting in place thereof the text of S90"
       ],
       S90: ["Text of an amendment, see H1"]
     })
-    expect(combinedIn("H1")).toEqual({ replaced: [], attached: [] })
-    expect(combinedIn("S90")).toEqual({ replaced: [], attached: [] })
+    expect(joinedIn("H1")).toEqual({ replaced: [], attached: [] })
+    expect(joinedIn("S90")).toEqual({ replaced: [], attached: [] })
   })
 })
 

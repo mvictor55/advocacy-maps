@@ -119,7 +119,7 @@ describe("listProposals", () => {
       title: "An Act relative to pond safety",
       numbers: ["H90"],
       bills: [{ id: "H90", stage: "passedBoth", end: null, went: [] }],
-      combines: 2,
+      joined: { replaced: 2, attached: 0 },
       earlier: [
         earlier("H1", "An Act about ponds", 2),
         earlier("H5", "An Act about pond fences", 0)
@@ -427,8 +427,8 @@ describe("an idea with several versions", () => {
     expect(more).toEqual([])
     expect(only.id).toBe("S30")
     expect(only.earlier.map(e => e.id)).toEqual(["S20", "S1"])
-    // One bill rewritten as one bill combines nothing.
-    expect(only.combines).toBeUndefined()
+    // A new draft of one bill replaced nothing else.
+    expect(only.joined).toBeUndefined()
   })
 
   it("is folded under both, where its two bills went into different ones", () => {
@@ -447,7 +447,7 @@ describe("an idea with several versions", () => {
     ])
   })
 
-  it("counts what was attached to a bill among what it combines", () => {
+  it("counts what was attached to a bill", () => {
     const [bears] = listed(
       [
         record("S36", "An Act on faces", [["Senate", "Accompanied S43"]]),
@@ -456,7 +456,10 @@ describe("an idea with several versions", () => {
       "S36",
       "S43"
     )
-    expect(bears).toMatchObject({ id: "S43", combines: 1 })
+    expect(bears).toMatchObject({
+      id: "S43",
+      joined: { replaced: 0, attached: 1 }
+    })
     expect(bears.earlier.map(e => e.id)).toEqual(["S36"])
   })
 })

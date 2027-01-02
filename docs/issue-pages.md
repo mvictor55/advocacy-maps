@@ -197,8 +197,8 @@ An issue's page and a sub-issue's page show the same list with the same tools
 
 - **Each proposal once, at its newest version.** Phones in schools was S.2549, then
   S.2561, then S.2581, and is S.3315 now. The list has S.3315, with the others
-  folded under it. The bills a combined proposal was written from are folded
-  under it too. One that went two ways is folded under both. What is folded is
+  folded under it. All the bills that a new draft replaced are folded under it
+  too. One that went two ways is folded under both. What is folded is
   not counted (`proposals.ts`).
 - **Where they stand** (`standing.ts`): became law, passed a chamber, advanced
   by a committee, no decision yet, set aside. The counts are the filter.
@@ -342,12 +342,13 @@ A proposal is the bills that say the same thing. The code is in
    length of time never splits them, and neither does something that one of them adds
    or leaves out, such as an exemption, a duty or a group of people. The page shows
    it ("Differences across bills", below). AI is unsure only where it can't tell
-   whether two bills are on the same subject. They then stay together until a person
-   decides. What the AI goes by is `llm/same_proposal_guide.md`.
-4. **Only the Legislature combines proposals.** A combined proposal is a new
-   draft that replaced two proposals or more, or a bill a committee attached
-   others to. The originals keep their own pages and testimony (`combinedIn` in
-   `versions.ts`).
+   whether two bills are on the same subject. They then stay together. What the AI goes by is `llm/same_proposal_guide.md`.
+4. **Only the Legislature replaces or attaches bills.** A new draft can replace
+   several, and a committee can attach some to another. The originals keep their own
+   pages and testimony (`joinedIn` in `versions.ts`). Neither makes a proposal
+   omnibus. That is one associated with more than one sub-issue, or with so many
+   subjects that it has none (`isOmnibus` in `components/issues/subIssues.ts`).
+   Proposals inside other bills are in [omnibus.md](omnibus.md).
 
 **How the text is measured.** "As appearing in the 2024 Official Edition" is taken
 out, with the commas around it, for any year and with or without "so". The rest is
@@ -400,7 +401,7 @@ Legislature's record says how one led to the next (`moves.ts`):
 - **Attached:** "Accompanied S43". The committee sent the bill along with another,
   whose text stayed as it was.
 - **Text:** the number one chamber prints its amendment under, while the bill goes
-  on under its own. It combines nothing.
+  on under its own. It replaces nothing.
 
 What is left out on purpose:
 
@@ -464,11 +465,12 @@ draws it.
   finds the words that differ and AI says what they mean; the line under the table
   says that no person has checked it, and links to the two texts. If a bill joins
   later, the table waits until its text has been read.
-- **"Combines 6 bills."** What a combined proposal was written from, with the
-  record's words, and a link to each one's page and testimony. It says that some of
-  what they proposed may not be in the new text, and links to what changed. A bill with
-  others attached says its text did not change. A new draft of one bill is no
-  combined proposal, and says which bill it came from.
+- **"Replaced 6 bills", "1 bill attached".** The record's words, and a link to each
+  one's page and testimony. For each bill that was replaced, it says how much of it is
+  in the new one, section by section: "10 of 16 sections of H.78 have a match in
+  H.4746". That is a fixed rule (`functions/src/shared/omnibus/pieces.ts`). A bill with
+  others attached says its text did not change. A new draft of one bill says which bill
+  it came from.
 - **How it moved.** A picture and a list.
   - The picture (`lineageChart.ts`, `LineagePicture.tsx`) has a row for each bill
     number, a bar as long as its record runs, and a line wherever the record
@@ -856,7 +858,6 @@ every proposal that has it.
 - The line under the two says which bills the proposal covers. It adds "and any bill
   that joins later" only with the `proposalUpdates` flag on, and only for the current
   session: the morning job does that, and the website can't see whether it is on.
-- A combined proposal's page suggests following each of its sub-issues.
 - A follower who opens the page after it has gained a number is brought up to
   date there too.
 - The profile's Following tab lists sub-issues and proposals first. The bills that
@@ -898,16 +899,15 @@ What runs on its own on the server has a setting there, since the website's feat
 flags don't reach it. Each is on only where the project's settings file says `on`.
 With any other value, or none, it reads and writes nothing.
 
-| Setting         | What it runs                                                                  |
-| --------------- | ----------------------------------------------------------------------------- |
-| `ISSUE_UPDATES` | Emails and notices on what people follow (below)                              |
-| `BIGGER_BILLS`  | Notices on proposals inside bigger bills ([bigger-bills.md](bigger-bills.md)) |
-| `BILL_ISSUES`   | The issues in bill search ("The issue filter in bill search")                 |
-| `PROPOSALS`     | Which new bills are one proposal ("Proposals")                                |
-| `AI_SORTING`    | AI's sub-issues for new bills, and its check of matching bills (above)        |
+| Setting         | What it runs                                                           |
+| --------------- | ---------------------------------------------------------------------- |
+| `ISSUE_UPDATES` | Emails and notices on what people follow (below)                       |
+| `OMNIBUS`       | Notices on proposals inside other bills ([omnibus.md](omnibus.md))     |
+| `BILL_ISSUES`   | The issues in bill search ("The issue filter in bill search")          |
+| `PROPOSALS`     | Which new bills are one proposal ("Proposals")                         |
+| `AI_SORTING`    | AI's sub-issues for new bills, and its check of matching bills (above) |
 
-The files are the same for all of them but `AI_SORTING`, which is in `llm/` and is off
-everywhere:
+`AI_SORTING` and `OMNIBUS` are off everywhere. `AI_SORTING` is set in `llm/`. The others:
 
 | Where                 | File                                    | Value |
 | --------------------- | --------------------------------------- | ----- |
@@ -936,9 +936,8 @@ It is on in development so the emails and the job can be tried before launch.
 Development digests have "DEV:" in their subject and go to development
 accounts only.
 
-Notices about proposals inside bigger bills have a second setting,
-`BIGGER_BILLS`, which works only where this one is on too
-([bigger-bills.md](bigger-bills.md)).
+Notices about proposals inside other bills have a second setting, `OMNIBUS`, which
+works only where this one is on too ([omnibus.md](omnibus.md)).
 
 **To turn it on at launch:** change `ISSUE_UPDATES=off` to `ISSUE_UPDATES=on`
 in `functions/.env.digital-testimony-prod`, and merge that. It takes effect
