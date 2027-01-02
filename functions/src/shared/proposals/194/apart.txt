@@ -11,11 +11,11 @@
 # "ai" in place of "person: login" is a line that AI decided and nobody has
 # checked. "ai, checked: login" is one that a person has checked.
 
-H762 H783 | ai, checked: mvictor55 | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and H.783 opens it to people of any age with HIV or AIDS.
-H762 H4305 | ai, checked: mvictor55 | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and H.4305 opens it to people of any age with HIV or AIDS.
-H762 S472 | ai, checked: mvictor55 | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and S.472 opens it to people of any age with HIV or AIDS.
-H2826 S1785 | ai, checked: mvictor55 | 2027-01-01 | H.2826 is about correctional facility workers' infectious diseases, and S.1785 is about their post-traumatic stress disorder.
-H4096 H4097 | ai, checked: mvictor55 | 2027-01-01 | H.4096 would let residents aged 16 and older vote in a city's elections, and H.4097 would let residents vote in them whether or not they are citizens.
-H4603 H4752 | ai, checked: mvictor55 | 2027-01-01 | H.4603 is about enforcing Revere's noise rules, and H.4752 is about enforcing its rooming house rules.
+H762 H783 | ai | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and H.783 opens it to people of any age with HIV or AIDS.
+H762 H4305 | ai | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and H.4305 opens it to people of any age with HIV or AIDS.
+H762 S472 | ai | 2027-01-01 | H.762 opens home care to people of any age with amyotrophic lateral sclerosis (ALS), and S.472 opens it to people of any age with HIV or AIDS.
+H2826 S1785 | ai | 2027-01-01 | H.2826 is about correctional facility workers' infectious diseases, and S.1785 is about their post-traumatic stress disorder.
+H4096 H4097 | ai | 2027-01-01 | H.4096 would let residents aged 16 and older vote in a city's elections, and H.4097 would let residents vote in them whether or not they are citizens.
+H4603 H4752 | ai | 2027-01-01 | H.4603 is about enforcing Revere's noise rules, and H.4752 is about enforcing its rooming house rules.
 H913 H914 | person: mvictor55 | 2027-01-01 | H.913 is about the drink containers restaurants use, and H.914 is about their food containers.
 H5652 H5653 | person: mvictor55 | 2027-01-01 | H.5652 is about licenses to sell beer and wine in Athol, and H.5653 is about licenses to sell all kinds of alcohol; the committee gave each its own new draft.

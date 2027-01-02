@@ -14,8 +14,8 @@ This part was added once you had answered. The rest of the report is as it was b
 - **You split two more pairs**, recorded under your login: H.5652 and H.5653 (licenses for
   beer and wine, and for all alcohol), and H.913 and H.914 (drink containers, and food
   containers).
-- **You kept the six splits.** Their pages now say "AI decided this, and a person has checked
-  it."
+- **You kept the six splits.** AI decided them and no person has checked them, as their
+  pages say. For a day the pages wrongly said that a person had.
 - **The other 189 unsure pairs stay together.** The unsure list is empty, so the
   spreadsheet is gone. Nothing says that a person checked them.
 - **The count now:** of the 959 pairs read, 951 are the same, 8 are different and none is

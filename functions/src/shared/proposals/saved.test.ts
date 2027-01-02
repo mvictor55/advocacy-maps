@@ -41,7 +41,7 @@ describe("the proposals of the 2025-2026 session", () => {
     // Other subjects, which a person told apart.
     [["H913", "H914"]],
     [["H5652", "H5653", "H5727", "H5728"]],
-    // Other subjects, which AI told apart and a person checked.
+    // Other subjects, which AI told apart.
     [["H4096", "H4097"]],
     [["H2826", "S1785"]],
     [["H4603", "H4752"]],

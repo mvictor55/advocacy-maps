@@ -365,7 +365,7 @@ checked it. To tell two more apart, add a line and run `yarn group-bills`.
 **How this session's bills were read.** On January 1, 2027, AI read the texts of
 every two bills of one proposal that still differed after the clean-up. A second AI,
 which did not see the first answer, read those marked different and some of the
-others. A person then kept the six splits that came of it, and made two more. AI had
+others. Six splits came of it, which no person has checked. A person then made two more. AI had
 been unsure of 191 pairs, under a rule that doubted bills where one added or left out
 something. Under the rule above, 189 of them are on the same subject and stay
 together. No person has read those one by one. A pair AI is unsure of goes in

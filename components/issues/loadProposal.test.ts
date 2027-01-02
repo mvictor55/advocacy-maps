@@ -260,7 +260,7 @@ describe("the rest of the page", () => {
 
   it("names the proposals AI told apart from it, and why", async () => {
     expect((await page("H4096")).apart).toMatchObject([
-      { bill: "H4097", by: "ai", checked: true }
+      { bill: "H4097", by: "ai", checked: false }
     ])
   })
 
