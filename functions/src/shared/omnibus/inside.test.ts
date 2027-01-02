@@ -7,6 +7,7 @@ const { inside, carriers, carried } = omnibusOf(194)
  * never change or take one out. */
 const PAGES = [
   "homes-where-stores-are-allowed",
+  "homes-on-religious-land",
   "duplexes",
   "accessory-apartments",
   "tenants-chance-to-buy",

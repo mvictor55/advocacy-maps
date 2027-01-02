@@ -1,7 +1,14 @@
 import { readFileSync } from "fs"
 import { join } from "path"
 import { omnibusOf } from "./index"
-import { closest, howMuch, pieceKey, piecesOf, readPieces } from "./pieces"
+import {
+  closest,
+  howMuch,
+  otherValues,
+  pieceKey,
+  piecesOf,
+  readPieces
+} from "./pieces"
 
 /**
  * Real texts of the 194th session, cut to the sections that matter: the cases
@@ -22,6 +29,20 @@ it("finds all of H.341 in both budget bills", () => {
   expect(count(text.H341, text.H4761)).toEqual([17, 17])
 })
 
+it("finds H.432 in the budget, and that it runs to another year", () => {
+  const { found } = howMuch(text.H432, text.H4615)
+  const [first] = found
+  expect(pieceKey(first.other)).toBe("36")
+  expect(otherValues(first.piece, first.other)).toEqual([
+    { mine: "December 15, 2030", theirs: "December 15, 2027" }
+  ])
+})
+
+it("doesn't match two repeals of different laws", () => {
+  expect(piecesOf(text.S3228).map(pieceKey)).toContain("13")
+  expect(count(text.H940, text.S3228)).toEqual([0, 1])
+})
+
 it("counts by the sections of a law that one section writes", () => {
   const law = piecesOf(text.H4746).filter(({ inner }) => inner)
   expect(law).toHaveLength(16)
@@ -34,7 +55,7 @@ it("counts by the sections of a law that one section writes", () => {
 })
 
 it("doesn't match H.482 with S.3228's other Gateway municipality", () => {
-  // Close: 74% of the words. S.3228 leaves out what H.482 was filed to add.
+  // 70% of the words it strikes and adds. S.3228 leaves out what H.482 was filed to add.
   expect(count(text.H482, text.S3228)).toEqual([0, 2])
   const ids = new Map<string, number>()
   const [near] = closest(
@@ -42,7 +63,7 @@ it("doesn't match H.482 with S.3228's other Gateway municipality", () => {
     readPieces(text.S3228, ids)
   )
   expect([near.piece, near.other].map(pieceKey)).toEqual(["1", "14"])
-  expect(near.score).toBeGreaterThan(0.7)
+  expect(near.score).toBeGreaterThan(0.69)
   expect(near.score).toBeLessThan(0.8)
   expect(CARRIED.some(({ bill }) => bill === "H482")).toBe(false)
 })

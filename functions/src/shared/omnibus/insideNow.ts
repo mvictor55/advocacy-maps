@@ -39,5 +39,6 @@ export const asInside = (
       bill: null,
       found: 1,
       of: 1,
-      differs: ""
+      differs: "",
+      values: []
     }))

@@ -16,6 +16,7 @@ import {
   CLOSE_FROM,
   closest,
   MATCHES_FROM,
+  otherValues,
   Piece,
   pieceKey,
   piecesOf,
@@ -164,58 +165,26 @@ function compare(court: number, bills: BillText[]): Found[] {
           version: bill,
           other: pieceKey(other),
           of: mine.length,
+          values:
+            score >= MATCHES_FROM
+              ? otherValues(piece, other).map(
+                  ({ mine, theirs }): [string, string] => [theirs, mine]
+                )
+              : [],
           score
         }))
     )
   })
 }
 
-/** Where a law was printed, or what changed it last. */
-const AS_IT_STANDS =
-  /,? ?\b(?:as )?(?:so |most recently |further )?(?:appearing|amended|inserted|so appearing)(?: in the \d{4} official edition| by sections? [^,:]{0,80})?,?/gi
-
-/** The numbers a section names before it says what it does: of sections,
- * chapters and a budget's items. */
-function placeNumbers(text: string): string[] {
-  const at = /\b(?:is|are) hereby (?:further )?(?:amended|repealed)/i.exec(text)
-  const named = text
-    .slice(0, at?.index ?? 0)
-    .replace(AS_IT_STANDS, " ")
-    .replace(/\bof the (?:acts|resolves) of \d{4}\b/gi, " ")
-    .toUpperCase()
-    .match(/\b\d+(?:-\d+)?[A-Z]*(?: ?(?:[½¼¾]|\d\/\d))?/g)
-  return Array.from(new Set(named ?? []))
-}
-
-/** What AI is told of the law each section would change, as a hint. */
-function readLaws(court: number) {
-  const path = join(__dirname, `../bill-laws/${court}.tsv`)
-  const laws = new Map(
-    (existsSync(path) ? lines(path) : []).map(line => {
-      const [bill, changes, repeals] = line.split("\t")
-      return [
-        bill,
-        `${changes ?? ""}; ${repeals ?? ""}`.split("; ").filter(Boolean)
-      ] as const
-    })
-  )
-  return (bill: string, { text, places }: Piece) => {
-    const all = laws.get(bill) ?? []
-    const numbers = placeNumbers(text)
-    const named = all.filter(law => {
-      const [, chapter, section] =
-        /^\w+(?: \d{4})? (\d+[A-Z]*)(?::(\S+))?/.exec(law) ?? []
-      return (
-        places.some(
-          place =>
-            place.chapter === chapter &&
-            (!section || !place.section || place.section === section)
-        ) ||
-        (numbers.includes(chapter) && (!section || numbers.includes(section)))
-      )
-    })
-    return (named.length > 0 ? named : all).slice(0, 8).join("; ") || "none"
-  }
+/** The law a section changes, as AI is told of it. */
+function lawOf({ change }: Piece): string {
+  if (!change) return "none"
+  const { of, chapter, sections, isNew } = change.law
+  const law = of === "GL" ? "General Laws" : of
+  if (!chapter) return `${law}, a new chapter`
+  const at = sections.length > 0 ? `, section ${sections.join(", ")}` : ""
+  return `${law} chapter ${chapter}${isNew ? ", a new section" : at}`
 }
 
 /** With more than this many characters, a bill is not shown whole. */
@@ -225,8 +194,7 @@ const clip = (text: string, most: number) =>
 
 /** Matches laid out for an agent to judge: each bill, then its sections beside
  * the carrier's, with the laws of both. */
-function toJudge(court: number, pairs: Pair[], bills: BillText[]): string {
-  const laws = readLaws(court)
+function toJudge(pairs: Pair[], bills: BillText[]): string {
   const textOf = (id: string) => bills.find(bill => bill.id === id)!.text
   const read = new Map<string, Piece[]>()
   const pieceOf = (id: string, key: string) => {
@@ -247,10 +215,7 @@ function toJudge(court: number, pairs: Pair[], bills: BillText[]): string {
         const [small, big] = [pieceOf(bill, section), pieceOf(version, other)]
         return [
           `\n-- PAIR ${bill} section ${section} / ${version} section ${other}`,
-          `laws: ${bill}: ${laws(bill, small)} | ${version}: ${laws(
-            version,
-            big
-          )}`,
+          `laws: ${bill}: ${lawOf(small)} | ${version}: ${lawOf(big)}`,
           `[${bill} ${section}] ${clip(small.text, 7000)}`,
           `[${version} ${other}] ${clip(big.text, 7000)}`
         ]
@@ -358,7 +323,7 @@ async function main() {
     a => !judged.has([a.bill, a.section, a.version, a.other].join(" "))
   )
   writeFileSync(kept, JSON.stringify(found, null, 1))
-  writeFileSync(join(folder, "to-judge.txt"), toJudge(court, left, bills))
+  writeFileSync(join(folder, "to-judge.txt"), toJudge(left, bills))
   const percent = (share: number) => `${Math.floor(share * 100)}%`
   console.log(
     `${matches.length} sections match, ${left.length} of them for AI to judge: ${folder}/to-judge.txt`

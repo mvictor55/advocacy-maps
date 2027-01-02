@@ -24,6 +24,7 @@ const inText = (
   sections: Array.from({ length: found }, (_, i) => [`${i}`, `${i}`] as const),
   of: 4,
   differs: "",
+  values: [],
   ...more
 })
 /** A record by lines: "2025-10-15 House: Passed to be engrossed". */

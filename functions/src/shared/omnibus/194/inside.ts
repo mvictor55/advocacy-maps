@@ -105,9 +105,9 @@ export const inside: readonly InsideProposal[] = [
       }
     },
     subIssues: [5367, 5240],
-    own: ["H2347", "S1430"],
+    own: [],
     before: [],
-    page: false
+    page: true
   },
   {
     key: "duplexes",

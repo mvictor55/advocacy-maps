@@ -2,6 +2,7 @@ import { useTranslation } from "next-i18next"
 import type { ReactNode } from "react"
 import styled, { css } from "styled-components"
 import type { Difference } from "../../functions/src/shared"
+import type { Differs } from "../../functions/src/shared/omnibus"
 import { DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
 import { maple } from "../links"
@@ -151,6 +152,26 @@ export function CompareLinks({
   )
 }
 
+/** The most dates and amounts that are given for one text. */
+const MOST_VALUES = 6
+
+/** "Dates and amounts that differ: July 1, 2028, where H.1 says July 1, 2027". */
+function OtherValues({ values }: Pick<Differs, "values">) {
+  const { t } = useTranslation("issues")
+  const all = values.flatMap(({ bill, list }) =>
+    list.map(([theirs, mine]) =>
+      t("carried.value", { theirs, mine, bill: formatBillId(bill) })
+    )
+  )
+  if (all.length === 0) return null
+  const rest = all.length - MOST_VALUES
+  const list = [
+    ...all.slice(0, MOST_VALUES),
+    ...(rest > 0 ? [t("carried.values_more", { count: rest })] : [])
+  ].join("; ")
+  return <Line>{t("carried.values", { list })}</Line>
+}
+
 /** Bills side by side: a row for each, a column for each thing that differs, and
  * where the bill stands. The roles are written out because a table drawn as
  * blocks, as on a phone, is no table to some screen readers. */
@@ -256,7 +277,7 @@ export function Differences({
         />
       )}
       {inCarriers.flatMap(({ carrier, differs }) =>
-        differs.map(({ version, says }) => (
+        differs.map(({ version, says, values }) => (
           <div key={version}>
             <Part as="h3">
               <DottedInternal href={maple.bill({ court, id: version })}>
@@ -267,6 +288,7 @@ export function Differences({
             {says.map(says => (
               <Line key={says}>{says}</Line>
             ))}
+            <OtherValues values={values} />
           </div>
         ))
       )}

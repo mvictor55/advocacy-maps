@@ -2,7 +2,7 @@ import { byNumber } from "../proposals/group"
 import type { Carried, Check } from "./types"
 
 /**
- * From the pairs of sections whose words match (pieces.ts) to what MAPLE says
+ * From the pairs of sections that match (pieces.ts) to what MAPLE says
  * is in a bill. AI, and then a person, can only take a pair out. One that AI
  * was unsure of, or never saw, is no match: the default holds.
  */
@@ -15,10 +15,15 @@ export type Pair = {
   other: string
   /** How many sections of the bill count. */
   of: number
+  /** The values that differ: the carrier's, then the bill's own. */
+  values: [theirs: string, mine: string][]
 }
 
+/** The pair alone. */
+export type PairKey = Omit<Pair, "of" | "values">
+
 /** What AI said of a pair (llm/carried_proposal_guide.md). */
-export type Answer = Omit<Pair, "of"> & {
+export type Answer = PairKey & {
   answer: "yes" | "no" | "unsure"
   why: string
   differs: string
@@ -36,7 +41,7 @@ export type RuledOut = {
   why: string
 }
 
-const keyOf = ({ bill, section, version, other }: Omit<Pair, "of">) =>
+const keyOf = ({ bill, section, version, other }: PairKey) =>
   [bill, section, version, other].join(" ")
 
 export function decide(
@@ -47,12 +52,16 @@ export function decide(
   const said = new Map(answers.map(answer => [keyOf(answer), answer]))
   const carried = new Map<
     string,
-    Carried & { sections: [string, string][]; differ: Set<string> }
+    Carried & {
+      sections: [string, string][]
+      values: [string, string][]
+      differ: Set<string>
+    }
   >()
   const ruledOut: RuledOut[] = []
   const unseen: Pair[] = []
   for (const pair of pairs) {
-    const { bill, section, version, other, of } = pair
+    const { bill, section, version, other, of, values } = pair
     const at = { bill, version, section, other }
     const check = checks.find(
       check => check.bill === bill && check.version === version
@@ -82,17 +91,28 @@ export function decide(
       sections: [],
       of,
       differs: "",
+      values: [],
       differ: new Set<string>()
     }
     match.sections.push([section, other])
+    for (const [theirs, mine] of values)
+      if (!match.values.some(one => one[0] === theirs && one[1] === mine))
+        match.values.push([theirs, mine])
     if (answer.differs) match.differ.add(answer.differs.trim())
     carried.set(key, match)
   }
   return {
-    carried: Array.from(carried.values(), ({ differ, ...match }) => ({
-      ...match,
-      differs: Array.from(differ).join(" ")
-    })).sort(
+    carried: Array.from(carried.values(), ({ differ, ...match }) => {
+      const differs = Array.from(differ).join(" ")
+      return {
+        ...match,
+        differs,
+        values: match.values.filter(
+          ([theirs, mine]) =>
+            !differs.includes(theirs) || !differs.includes(mine)
+        )
+      }
+    }).sort(
       (a, b) => byNumber(a.bill, b.bill) || byNumber(a.version, b.version)
     ),
     ruledOut,

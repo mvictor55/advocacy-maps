@@ -58,6 +58,9 @@ export type Carried = {
   /** What a reader would want to know is different, by AI. Empty where
    * nothing is. */
   differs: string
+  /** The dates, amounts, percentages and lengths of time that differ, by fixed
+   * rule: the carrier's, then the proposal's. Without those AI's words give. */
+  values: readonly (readonly [theirs: string, mine: string])[]
 }
 
 /** What one of a carrier's texts has of a proposal inside it. */

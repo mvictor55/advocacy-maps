@@ -116,7 +116,8 @@ describe("the page of a proposal with no bill of its own", () => {
     bill: null,
     found: 1,
     of: 1,
-    differs: ""
+    differs: "",
+    values: []
   }
   const props: InsidePageProps = {
     court: 194,

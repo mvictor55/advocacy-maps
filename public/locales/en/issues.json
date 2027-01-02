@@ -443,7 +443,7 @@
     "differences": {
       "bill": "Bill",
       "status": "Status",
-      "who": "A fixed rule finds the words that differ, and AI says what they mean. No person has checked it."
+      "who": "A fixed rule finds the words that differ, and lists dates and amounts. AI says what the rest mean. No person has checked it."
     },
     "why": {
       "same": "These {{count}} bills have the same text, or close to it: at least 95% of the words are the same.",
@@ -914,12 +914,16 @@
     "part_other": "{{found}} of {{count}} sections of {{bill}}.",
     "compare": "Compare the texts",
     "see": "See the other proposals in {{name}}",
-    "unchecked": "Found by comparing the bills' texts, with a fixed rule and then AI. Not checked by a person yet, and not part of the official record.",
+    "unchecked": "Found by a fixed rule that compares the bills' texts, and then AI. Not checked by a person yet, and not part of the official record.",
     "checked": "Found by comparing the bills' texts, and checked by a person. It isn't part of the official record.",
     "read_by_ai": "AI read {{name}} and said what is in it. Not checked by a person yet, and not part of the official record.",
     "report": "Report a mistake",
     "your_law": "This became law in another bill, {{carrier}}. {{bill}} is still on the record as a bill of its own, and you can write testimony on it.",
-    "your_law_over": "This became law in another bill, {{carrier}}."
+    "your_law_over": "This became law in another bill, {{carrier}}.",
+    "values": "Dates and amounts that differ: {{list}}.",
+    "value": "{{theirs}}, where {{bill}} says {{mine}}",
+    "values_more_one": "{{count}} more",
+    "values_more_other": "{{count}} more"
   },
   "omnibus": {
     "eyebrow": "Omnibus proposal · {{session}} session",

@@ -4,26 +4,33 @@ import {
   countWords,
   numbered
 } from "../proposals/likeness"
-import { billSections, LawPlace, lawPlaces } from "./text"
+import { Change, changesOf, Law, sameLaw } from "./changes"
+import { billSections } from "./text"
 import type { BillSection } from "./text"
+import { isSameValue, Token, tokensOf, valueOf } from "./values"
 
 /**
  * How much of one bill is in another, section by section: the fixed rule by
  * which MAPLE finds a proposal inside another bill.
  *
- * 1. Each bill is read as its sections. Where one section writes a law of two
- *    sections or more, it is that law's own sections that are compared and
- *    counted: a whole new law is often one section of a bill.
- * 2. Two sections match where at least 80% of their words are the same, in the
- *    same order: twice the words they share, divided by the words of both.
- *    Every word counts. From 60% up they are close, which is not a match.
- * 3. Two kinds of section are skipped whole: those that only borrow money, and
- *    those that only say when others take effect.
- * 4. Each section has one match at most, the closest first.
+ * 1. Each bill is read as its sections, without a printed page's line numbers
+ *    (text.ts). Where one section writes a law of two sections or more, it is
+ *    that law's own sections that are compared and counted: a whole new law is
+ *    often one section of a bill.
+ * 2. What a section says first is read for the law it changes, and left out
+ *    (changes.ts). Two sections match only if they change the same law.
+ * 3. Then only the words each strikes and adds are compared. They match where
+ *    at least 80% are the same, in the same order: twice the words they share,
+ *    divided by the words of both. From 60% up they are close, which is not a
+ *    match. Dates, amounts, percentages and lengths of time are blanks
+ *    (values.ts), and listed as differences after. Two repeals of the same law
+ *    match.
+ * 4. Two sections that name no law are compared by all their words. Those that
+ *    only borrow money, or only say when others take effect, are skipped.
+ * 5. Each section has one match at most, the closest first.
  *
- * Short sections can be 80% the usual words for changing a law, and share
- * nothing else. So AI then says whether a match makes the change the bill is
- * for (decided.ts). It can only rule one out: nothing but the text makes one.
+ * AI is then asked whether a match makes the change the bill is for
+ * (decided.ts). It can only rule one out: nothing but the text makes one.
  */
 
 /** Two sections match from this score up. */
@@ -38,8 +45,8 @@ export type Piece = {
   /** The section of the new law, where the bill's section has several: "4". */
   inner: string | null
   text: string
-  /** Where in the law it goes, for AI to be told of. The rule doesn't ask. */
-  places: LawPlace[]
+  /** What it does to the law; null where it names none that it changes. */
+  change: Change | null
 }
 
 /** "1", "1:4" for section 4 of the law that section 1 writes. */
@@ -68,7 +75,7 @@ function ownSections({ paragraphs }: BillSection) {
   return found.length > 1 ? found : []
 }
 
-/** Every word of a section, of letters and numbers, in lower case. */
+/** Every word of a text, of letters and numbers, in lower case. */
 const wordsIn = (text: string): string[] =>
   text.toLowerCase().match(/[a-z0-9]+/g) ?? []
 
@@ -80,6 +87,9 @@ const TAKES_EFFECT =
 const FROM_THIS_ACT =
   /\b(?:effective date|passage|enactment) of (?:this|the) act\b/i
 const CHANGES = /\b(?:is|are) hereby (?:further )?(?:amended|repealed)/i
+/** "Section 190 is hereby repealed": a day for one of the bill's own. */
+const ENDS_ITS_OWN =
+  /^(?:sub)?sections? [^a-z]*(?:(?:and|to|inclusive|of this act)[^a-z]*)*(?:is|are) hereby repealed\.?$/i
 /** The usual wording that borrows money, the same in every bill that does. */
 const BONDS =
   /\bstate treasurer (?:shall|may)\b[^.]*\bissue and sell\b[^.]*\bbonds\b|\bbonds?\b[^.]*\barticle LXII of the amendments\b|\barticle LXII of the amendments\b[^.]*\bbonds?\b/i
@@ -93,7 +103,7 @@ const LONGEST = { day: 120, fromThisAct: 40, borrows: 300 }
 export function isSkipped(text: string): boolean {
   // A petition's last section runs on into the names of who signed it.
   const words = wordsIn(text.split("FIRST TEN SIGNERS")[0]).length
-  if (words === 0) return true
+  if (words === 0 || ENDS_ITS_OWN.test(text.trim())) return true
   if (CHANGES.test(text)) return false
   return (
     (words <= LONGEST.day && TAKES_EFFECT.test(text)) ||
@@ -102,13 +112,24 @@ export function isSkipped(text: string): boolean {
   )
 }
 
+/** The law that one section of a new law goes into: the one it takes the
+ * place of, or the chapter it is new in. */
+const innerLaw = (law: Law, number: string): Law =>
+  law.sections.includes(number.replace(/ /g, ""))
+    ? { ...law, sections: [number.replace(/ /g, "")] }
+    : { of: law.of, chapter: law.chapter, sections: [], isNew: true }
+
+/** A new section's own number, which two bills can give differently. */
+const withoutNumber = (text: string) =>
+  text.replace(/^\s*["“”]?\s?Section \d+[A-Z]*(?: ?(?:[½¼¾]|\d\/\d))?[.:]/, "")
+
 /** A bill's sections as the rule compares and counts them. */
 export function piecesOf(text: string): Piece[] {
   const sections = billSections(text)
-  const places = lawPlaces(sections)
+  const changes = changesOf(sections)
   return sections.flatMap((section, i) => {
+    const change = changes[i]
     const own = ownSections(section)
-    const all = section.paragraphs.join("\n")
     const pieces: Piece[] =
       own.length > 0
         ? own.map(({ number, paragraphs }) => {
@@ -117,36 +138,76 @@ export function piecesOf(text: string): Piece[] {
               section: section.number,
               inner: number,
               text,
-              places: places[i].filter(
-                place => place.section === number || !place.section
-              )
+              change: change && {
+                law: innerLaw(change.law, number),
+                words: withoutNumber(text),
+                struck: "",
+                strikes: ""
+              }
             }
           })
         : [
             {
               section: section.number,
               inner: null,
-              text: all,
-              places: places[i]
+              text: section.paragraphs.join("\n"),
+              change: change && {
+                ...change,
+                words: withoutNumber(change.words)
+              }
             }
           ]
     return pieces.filter(({ text }) => !isSkipped(text))
   })
 }
 
-type Read = Piece & { words: Int32Array; counts: Map<number, number> }
+type Read = Piece & {
+  tokens: Token[]
+  words: Int32Array
+  counts: Map<number, number>
+}
+
+/** What a value is among the words: the same blank for all of them. */
+const BLANK = "#"
+const wordsOf = (tokens: Token[]) =>
+  tokens.map(token => ("word" in token ? token.word : BLANK))
 
 /** A text's pieces with their words counted, ready to compare. `ids` is shared
  * by all the texts to be compared. */
 export const readPieces = (text: string, ids: Map<string, number>): Read[] =>
   piecesOf(text).map(piece => {
-    const words = numbered(wordsIn(piece.text), ids)
-    return { ...piece, words, counts: countWords(words) }
+    const tokens = tokensOf(piece.change ? piece.change.words : piece.text)
+    const words = numbered(wordsOf(tokens), ids)
+    return { ...piece, tokens, words, counts: countWords(words) }
   })
 
-/** How much of two sections is the same, or 0 where it is under `from`. The
- * first two lines only save time: no score can be over what they come to. */
+const values = (text: string) =>
+  tokensOf(text)
+    .map(token => ("value" in token ? valueOf(token.value) : token.word))
+    .join(" ")
+const plain = (text: string) => wordsIn(text).join(" ")
+
+/** How much of two sections is the same, or 0 where it is under `from`. */
 function scoreOf(a: Read, b: Read, from: number): number {
+  if (a.change || b.change) {
+    if (!a.change || !b.change || !sameLaw(a.change.law, b.change.law)) return 0
+    // Two that only repeal, or strike a part by its name.
+    if (a.words.length + b.words.length === 0)
+      return plain(a.change.strikes) === plain(b.change.strikes) &&
+        a.change.law.sections.length === b.change.law.sections.length
+        ? 1
+        : 0
+    // With nothing but blanks to go by, they strike the same one or don't
+    // match: "ninety" for "120", "sixty" for "75".
+    const blank = (read: Read) => read.tokens.every(token => "value" in token)
+    if (
+      blank(a) &&
+      blank(b) &&
+      values(a.change.struck) !== values(b.change.struck)
+    )
+      return 0
+  }
+  // These two only save time: no score can be over what they come to.
   const length = a.words.length + b.words.length
   if ((2 * Math.min(a.words.length, b.words.length)) / length < from) return 0
   if (mostAlike(a.counts, b.counts, length) < from) return 0
@@ -190,4 +251,40 @@ export function howMuch(small: string, big: string) {
   const mine = readPieces(small, ids)
   const found = closest(mine, readPieces(big, ids), MATCHES_FROM)
   return { found, of: mine.length }
+}
+
+/** A date, an amount, a percentage or a length of time that two matching
+ * sections give differently. */
+export type OtherValue = { mine: string; theirs: string }
+
+/** The values that two matching sections give differently, in the order of the
+ * text: of the words they share, the blanks that were filled otherwise. */
+export function otherValues(mine: Piece, theirs: Piece): OtherValue[] {
+  const [a, b] = [mine, theirs].map(piece =>
+    tokensOf(piece.change ? piece.change.words : piece.text)
+  )
+  const [x, y] = [wordsOf(a), wordsOf(b)]
+  const wide = y.length + 1
+  // How many words the rest of each text shares, from every two places.
+  const shared = new Uint16Array((x.length + 1) * wide)
+  for (let i = x.length - 1; i >= 0; i--)
+    for (let j = y.length - 1; j >= 0; j--)
+      shared[i * wide + j] =
+        x[i] === y[j]
+          ? shared[(i + 1) * wide + j + 1] + 1
+          : Math.max(shared[(i + 1) * wide + j], shared[i * wide + j + 1])
+  const found: OtherValue[] = []
+  for (let i = 0, j = 0; i < x.length && j < y.length; ) {
+    if (x[i] === y[j]) {
+      const [one, other] = [a[i++], b[j++]]
+      if (
+        "value" in one &&
+        "value" in other &&
+        !isSameValue(one.value, other.value)
+      )
+        found.push({ mine: one.value, theirs: other.value })
+    } else if (shared[(i + 1) * wide + j] >= shared[i * wide + j + 1]) i++
+    else j++
+  }
+  return found
 }

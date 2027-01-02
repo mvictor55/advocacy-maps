@@ -13,7 +13,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "84"]],
     of: 3,
     differs:
-      "H.309 would return the payments to their old amounts within 10 years. Section 84 of S.3228 sets no end date."
+      "H.309 would return the payments to their old amounts within 10 years. Section 84 of S.3228 sets no end date.",
+    values: []
   },
   {
     bill: "H313",
@@ -21,7 +22,8 @@ export const carried: readonly Carried[] = [
     sections: [["", "84"]],
     of: 1,
     differs:
-      "H.313 sets the zoning payment by the number of new homes expected. S.3228 sets it by a percentage."
+      "H.313 sets the zoning payment by the number of new homes expected. S.3228 sets it by a percentage.",
+    values: []
   },
   {
     bill: "H341",
@@ -46,7 +48,8 @@ export const carried: readonly Carried[] = [
       ["17", "74"]
     ],
     of: 17,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H341",
@@ -71,14 +74,20 @@ export const carried: readonly Carried[] = [
       ["17", "180"]
     ],
     of: 17,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H343",
     version: "H5576",
-    sections: [["1", "120A"]],
+    sections: [
+      ["1", "120A"],
+      ["2", "120B"]
+    ],
     of: 2,
-    differs: ""
+    differs:
+      "H.5576 has the board certify the courses in advance. H.343 doesn't say so.",
+    values: []
   },
   {
     bill: "H431",
@@ -89,7 +98,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 9,
     differs:
-      "H.431 has the board publish this at least every three months. H.5576 says at least once a year."
+      "H.431 has the board publish this at least every three months. H.5576 says at least once a year.",
+    values: []
   },
   {
     bill: "H432",
@@ -114,7 +124,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 18,
     differs:
-      "H.4615 moves the racing dates to December 15, 2027. H.432 said December 15, 2030. H.4615 lets the licensee take these bets until December 15, 2027. H.432 said until December 15, 2030, or until its sports betting license ends, whichever is later."
+      "H.4615 moves the racing dates to December 15, 2027. H.432 said December 15, 2030. H.4615 lets the licensee take these bets until December 15, 2027. H.432 said until December 15, 2030, or until its sports betting license ends, whichever is later.",
+    values: [["December 31, 2027", "December 31, 2030"]]
   },
   {
     bill: "H432",
@@ -139,7 +150,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 18,
     differs:
-      "H.4761 moves the racing dates to December 15, 2027. H.432 said December 15, 2030. H.4761 lets the licensee take these bets until December 15, 2027. H.432 said until December 15, 2030, or until its sports betting license ends, whichever is later."
+      "H.4761 moves the racing dates to December 15, 2027. H.432 said December 15, 2030. H.4761 lets the licensee take these bets until December 15, 2027. H.432 said until December 15, 2030, or until its sports betting license ends, whichever is later.",
+    values: [["December 31, 2027", "December 31, 2030"]]
   },
   {
     bill: "H890",
@@ -147,7 +159,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "49"]],
     of: 2,
     differs:
-      "S.3228 exempts the payments from state income tax for damage from either mineral. H.890 exempts them only for pyrrhotite."
+      "S.3228 exempts the payments from state income tax for damage from either mineral. H.890 exempts them only for pyrrhotite.",
+    values: []
   },
   {
     bill: "H2298",
@@ -157,7 +170,8 @@ export const carried: readonly Carried[] = [
       ["3", "48"]
     ],
     of: 3,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H2298",
@@ -169,7 +183,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 3,
     differs:
-      "S.3228 lets cities and towns set uniform design guidelines. H.2298 doesn't."
+      "S.3228 lets cities and towns set uniform design guidelines. H.2298 doesn't.",
+    values: []
   },
   {
     bill: "H2317",
@@ -177,15 +192,8 @@ export const carried: readonly Carried[] = [
     sections: [["6", "76"]],
     of: 7,
     differs:
-      "S.3228 also exempts permits for commercial conversions from the 100-day deadline to decide. H.2317 exempts only special permits."
-  },
-  {
-    bill: "H2347",
-    version: "H5576",
-    sections: [["1:3BB", "62:5Q"]],
-    of: 2,
-    differs:
-      "H.5576 lets the state housing office write rules for the exemption. H.2347 doesn't."
+      "S.3228 also exempts permits for commercial conversions from the 100-day deadline to decide. H.2317 exempts only special permits.",
+    values: []
   },
   {
     bill: "H2848",
@@ -196,7 +204,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 2,
     differs:
-      "H.4615 covers officers who are physically unable to work. H.2848 didn't say that it has to be physical."
+      "H.4615 covers officers who are physically unable to work. H.2848 didn't say that it has to be physical.",
+    values: []
   },
   {
     bill: "H2848",
@@ -207,7 +216,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 2,
     differs:
-      "H.4761 covers officers who are physically unable to work. H.2848 didn't say that it has to be physical."
+      "H.4761 covers officers who are physically unable to work. H.2848 didn't say that it has to be physical.",
+    values: []
   },
   {
     bill: "H2848",
@@ -218,7 +228,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 2,
     differs:
-      "S.2670 covers officers who are physically unable to work. H.2848 didn't say that it has to be physical."
+      "S.2670 covers officers who are physically unable to work. H.2848 didn't say that it has to be physical.",
+    values: []
   },
   {
     bill: "H3040",
@@ -236,7 +247,8 @@ export const carried: readonly Carried[] = [
       ["1:14", "139:13"]
     ],
     of: 14,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H3041",
@@ -244,7 +256,8 @@ export const carried: readonly Carried[] = [
     sections: [["2", "112:5F"]],
     of: 2,
     differs:
-      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. H.3041 said $10,000, $20,000 and $100,000, from 2026, for buyers who haven't owned one in three years."
+      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. H.3041 said $10,000, $20,000 and $100,000, from 2026, for buyers who haven't owned one in three years.",
+    values: [["January 1, 2028", "January 1, 2026"]]
   },
   {
     bill: "H3192",
@@ -252,21 +265,24 @@ export const carried: readonly Carried[] = [
     sections: [["2", "112:5F"]],
     of: 2,
     differs:
-      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. H.3192 said $5,000, $10,000 and $50,000, from 2024, for buyers who haven't owned one in three years."
+      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. H.3192 said $5,000, $10,000 and $50,000, from 2024, for buyers who haven't owned one in three years.",
+    values: [["January 1, 2028", "January 1, 2024"]]
   },
   {
     bill: "H3418",
     version: "H4761",
     sections: [["1", "186"]],
     of: 2,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H3418",
     version: "S2670",
     sections: [["1", "135"]],
     of: 2,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H3957",
@@ -274,7 +290,8 @@ export const carried: readonly Carried[] = [
     sections: [["", "15A"]],
     of: 1,
     differs:
-      "H.4615 says that spending can't put the fund in deficit. H.3957 didn't say that."
+      "H.4615 says that spending can't put the fund in deficit. H.3957 didn't say that.",
+    values: []
   },
   {
     bill: "H3957",
@@ -282,7 +299,8 @@ export const carried: readonly Carried[] = [
     sections: [["", "19:2MMMMMM"]],
     of: 1,
     differs:
-      "H.4761 says that spending can't put the fund in deficit. H.3957 didn't say that."
+      "H.4761 says that spending can't put the fund in deficit. H.3957 didn't say that.",
+    values: []
   },
   {
     bill: "H4457",
@@ -295,28 +313,32 @@ export const carried: readonly Carried[] = [
     ],
     of: 5,
     differs:
-      "H.4457 has the board publish this at least every three months. H.5576 says at least once a year. H.5576 names the attorney general's office among those that must refer every such case to the board. H.4457 says only commissions and agencies."
+      "H.4457 has the board publish this at least every three months. H.5576 says at least once a year. H.5576 names the attorney general's office among those that must refer every such case to the board. H.4457 says only commissions and agencies.",
+    values: []
   },
   {
     bill: "H4759",
     version: "S3228",
     sections: [["1", "84"]],
     of: 2,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H4764",
     version: "H4615",
     sections: [["", "29"]],
     of: 1,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H4764",
     version: "H5576",
     sections: [["", "129G"]],
     of: 1,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "H5187",
@@ -324,7 +346,8 @@ export const carried: readonly Carried[] = [
     sections: [[":38", "18:38"]],
     of: 2,
     differs:
-      "H.5187 has the committee approve the grants. S.3228 has it only consulted on them."
+      "H.5187 has the committee approve the grants. S.3228 has it only consulted on them.",
+    values: []
   },
   {
     bill: "H5560",
@@ -332,20 +355,20 @@ export const carried: readonly Carried[] = [
     sections: [[":39", "18:38"]],
     of: 3,
     differs:
-      "H.5560 has the committee approve the grants. S.3228 has it only consulted on them."
+      "H.5560 has the committee approve the grants. S.3228 has it only consulted on them.",
+    values: []
   },
   {
     bill: "H5594",
     version: "S3228",
     sections: [
-      ["36", "306"],
-      ["38", "309"],
       ["41", "311"],
       ["47:38", "18:38"]
     ],
     of: 62,
     differs:
-      "H.5594 has the committee approve the grants. S.3228 has it only consulted on them."
+      "H.5594 has the committee approve the grants. S.3228 has it only consulted on them.",
+    values: []
   },
   {
     bill: "S176",
@@ -353,14 +376,20 @@ export const carried: readonly Carried[] = [
     sections: [["", "84"]],
     of: 1,
     differs:
-      "S.176 sets the zoning payment by the number of new homes expected. S.3228 sets it by a percentage."
+      "S.176 sets the zoning payment by the number of new homes expected. S.3228 sets it by a percentage.",
+    values: []
   },
   {
     bill: "S232",
     version: "H5576",
-    sections: [["1", "120A"]],
+    sections: [
+      ["1", "120A"],
+      ["2", "120B"]
+    ],
     of: 2,
-    differs: ""
+    differs:
+      "H.5576 has the board certify the courses in advance. S.232 doesn't say so.",
+    values: []
   },
   {
     bill: "S238",
@@ -386,7 +415,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 17,
     differs:
-      "H.4615 moves the racing dates to December 15, 2027. S.238 said December 15, 2026."
+      "H.4615 moves the racing dates to December 15, 2027. S.238 said December 15, 2026.",
+    values: [["December 31, 2027", "December 31, 2026"]]
   },
   {
     bill: "S238",
@@ -412,7 +442,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 17,
     differs:
-      "H.4761 moves the racing dates to December 15, 2027. S.238 said December 15, 2026."
+      "H.4761 moves the racing dates to December 15, 2027. S.238 said December 15, 2026.",
+    values: [["December 31, 2027", "December 31, 2026"]]
   },
   {
     bill: "S245",
@@ -423,7 +454,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 9,
     differs:
-      "S.245 has the board publish this at least every three months. H.5576 says at least once a year."
+      "S.245 has the board publish this at least every three months. H.5576 says at least once a year.",
+    values: []
   },
   {
     bill: "S580",
@@ -431,7 +463,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "49"]],
     of: 2,
     differs:
-      "S.3228 exempts the payments from state income tax for damage from either mineral. S.580 exempts them only for pyrrhotite."
+      "S.3228 exempts the payments from state income tax for damage from either mineral. S.580 exempts them only for pyrrhotite.",
+    values: []
   },
   {
     bill: "S993",
@@ -442,7 +475,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 15,
     differs:
-      "S.993 lets the secretary have somebody else appoint members and name the chair. S.3228 leaves that to the secretary."
+      "S.993 lets the secretary have somebody else appoint members and name the chair. S.3228 leaves that to the secretary.",
+    values: []
   },
   {
     bill: "S1021",
@@ -450,15 +484,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "84"]],
     of: 3,
     differs:
-      "S.1021 would return the payments to their old amounts within 10 years. Section 84 of S.3228 sets no end date."
-  },
-  {
-    bill: "S1430",
-    version: "H5576",
-    sections: [["1:3BB", "62:5Q"]],
-    of: 2,
-    differs:
-      "H.5576 lets the state housing office write rules for the exemption. S.1430 doesn't."
+      "S.1021 would return the payments to their old amounts within 10 years. Section 84 of S.3228 sets no end date.",
+    values: []
   },
   {
     bill: "S1969",
@@ -476,7 +503,8 @@ export const carried: readonly Carried[] = [
       ["1:14", "139:13"]
     ],
     of: 14,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "S2002",
@@ -484,7 +512,8 @@ export const carried: readonly Carried[] = [
     sections: [["2", "112:5F"]],
     of: 2,
     differs:
-      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. S.2002 said $5,000, $10,000 and $50,000, from 2026, for buyers who haven't owned one in three years."
+      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. S.2002 said $5,000, $10,000 and $50,000, from 2026, for buyers who haven't owned one in three years.",
+    values: [["January 1, 2028", "January 1, 2026"]]
   },
   {
     bill: "S2089",
@@ -492,21 +521,24 @@ export const carried: readonly Carried[] = [
     sections: [["2", "112:5F"]],
     of: 2,
     differs:
-      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. S.2089 said $5,000, $10,000 and $50,000, from 2024, for buyers who haven't owned one in three years."
+      "S.3228 allows a deduction of up to $25,000 a year, or $50,000 for a couple, and $250,000 in all, from 2028, for buyers who have never owned a home. S.2089 said $5,000, $10,000 and $50,000, from 2024, for buyers who haven't owned one in three years.",
+    values: [["January 1, 2028", "January 1, 2024"]]
   },
   {
     bill: "S2615",
     version: "H4761",
     sections: [["", "53"]],
     of: 1,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "S2615",
     version: "S2670",
     sections: [["", "44"]],
     of: 1,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "S2671",
@@ -517,7 +549,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 9,
     differs:
-      "S.2671 has the board publish this at least every three months. H.5576 says at least once a year."
+      "S.2671 has the board publish this at least every three months. H.5576 says at least once a year.",
+    values: []
   },
   {
     bill: "S2827",
@@ -525,7 +558,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "84"]],
     of: 3,
     differs:
-      "S.2827 lets the state have for-profit developers pay up to half of the $6,000 for each new home. S.3228 doesn't."
+      "S.2827 lets the state have for-profit developers pay up to half of the $6,000 for each new home. S.3228 doesn't.",
+    values: []
   },
   {
     bill: "S2835",
@@ -536,7 +570,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 33,
     differs:
-      "S.2835 lets cities and towns set uniform design guidelines. H.5576 doesn't."
+      "S.2835 lets cities and towns set uniform design guidelines. H.5576 doesn't.",
+    values: []
   },
   {
     bill: "S2835",
@@ -551,14 +586,16 @@ export const carried: readonly Carried[] = [
     ],
     of: 33,
     differs:
-      "S.2835 lets the secretary have somebody else appoint members and name the chair. S.3228 leaves that to the secretary. S.3228 also exempts permits for commercial conversions from the 100-day deadline to decide. S.2835 exempts only special permits."
+      "S.2835 lets the secretary have somebody else appoint members and name the chair. S.3228 leaves that to the secretary. S.3228 also exempts permits for commercial conversions from the 100-day deadline to decide. S.2835 exempts only special permits.",
+    values: []
   },
   {
     bill: "S2900",
     version: "S3228",
     sections: [["", "109:5Q"]],
     of: 1,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "S2915",
@@ -570,7 +607,8 @@ export const carried: readonly Carried[] = [
       ["4", "110"]
     ],
     of: 4,
-    differs: ""
+    differs: "",
+    values: []
   },
   {
     bill: "S2947",
@@ -578,7 +616,8 @@ export const carried: readonly Carried[] = [
     sections: [["5", "120A"]],
     of: 8,
     differs:
-      "S.2947 requires the 4 hours to be on fair housing law. H.5576 also counts classes on diversity and inclusion in real estate."
+      "S.2947 requires the 4 hours to be on fair housing law. H.5576 also counts classes on diversity and inclusion in real estate.",
+    values: []
   },
   {
     bill: "S2959",
@@ -593,7 +632,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 30,
     differs:
-      "S.2959 requires the 4 hours to be on fair housing law. H.5576 also counts classes on diversity and inclusion in real estate."
+      "S.2959 requires the 4 hours to be on fair housing law. H.5576 also counts classes on diversity and inclusion in real estate.",
+    values: []
   },
   {
     bill: "S3022",
@@ -601,7 +641,8 @@ export const carried: readonly Carried[] = [
     sections: [[":38", "18:38"]],
     of: 2,
     differs:
-      "S.3022 has the committee approve the grants. S.3228 has it only consulted on them."
+      "S.3022 has the committee approve the grants. S.3228 has it only consulted on them.",
+    values: []
   }
 ]
 

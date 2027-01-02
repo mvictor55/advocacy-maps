@@ -19,6 +19,7 @@ export type Share = {
   found: number
   of: number
   differs: string
+  values: Carried["values"]
 }
 
 export type Happened = {
@@ -58,6 +59,9 @@ export type Happened = {
 export const isWhole = ({ found, of }: Pick<Share, "found" | "of">) =>
   found === of
 
+const differ = ({ differs, values }: Pick<Share, "differs" | "values">) =>
+  !!differs || values.length > 0
+
 /** What each of a carrier's texts has of a proposal, by its bills: for each,
  * the bill that has the most of its own sections there. */
 export function sharesOf(
@@ -68,41 +72,53 @@ export function sharesOf(
   return [...versions, ...(final ? [final] : [])].flatMap(({ bill: version }) =>
     carried
       .filter(match => match.version === version && bills.includes(match.bill))
-      .map(({ bill, sections, of, differs }) => ({
+      .map(({ bill, sections, of, differs, values }) => ({
         version,
         bill,
         found: sections.length,
         of,
-        differs
+        differs,
+        values
       }))
       .sort(
         (a, b) =>
           b.found / b.of - a.found / a.of ||
           // The one that says the same, where two are wholly there.
-          Number(!!a.differs) - Number(!!b.differs) ||
+          Number(differ(a)) - Number(differ(b)) ||
           b.found - a.found
       )
       .slice(0, 1)
   )
 }
 
-/** How a carrier's texts differ from the proposal's bills, as AI says it; only
- * the final text's, once there is one. */
+/** How one of a carrier's texts differs from the proposal's bills. */
+export type Differs = {
+  version: string
+  /** In words, by AI. */
+  says: string[]
+  /** The dates, amounts, percentages and lengths of time that differ from one
+   * of its bills, by fixed rule. */
+  values: { bill: string; list: Carried["values"] }[]
+}
+
+/** How a carrier's texts differ from the proposal's bills; only the final
+ * text's, once there is one. */
 export function differsFrom(
   { versions, final }: Pick<Carrier, "versions" | "final">,
   carried: readonly Carried[],
   bills: readonly string[]
-): { version: string; says: string[] }[] {
+): Differs[] {
   return (final ? [final] : versions).flatMap(({ bill: version }) => {
-    const says = Array.from(
-      new Set(
-        carried
-          .filter(one => one.version === version && bills.includes(one.bill))
-          .map(({ differs }) => differs)
-          .filter(Boolean)
-      )
+    const own = carried.filter(
+      one => one.version === version && bills.includes(one.bill)
     )
-    return says.length > 0 ? [{ version, says }] : []
+    const says = Array.from(
+      new Set(own.map(({ differs }) => differs).filter(Boolean))
+    )
+    const values = own.flatMap(({ bill, values }) =>
+      values.length > 0 ? [{ bill, list: values }] : []
+    )
+    return says.length + values.length > 0 ? [{ version, says, values }] : []
   })
 }
 

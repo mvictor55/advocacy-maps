@@ -2,6 +2,7 @@ import {
   asInside,
   Carrier,
   CarrierNow,
+  Differs,
   differsFrom,
   DAYS_TO_SIGN,
   Happened,
@@ -53,9 +54,9 @@ export type CarrierView = Pick<Carrier, "court" | "key" | "name"> & {
 export type InCarrier = {
   carrier: CarrierView
   happened: Happened
-  /** How the carrier's texts differ from each of the proposal's bills, by AI:
-   * only the final text's, once there is one. */
-  differs: { version: string; says: string[] }[]
+  /** How the carrier's texts differ from each of the proposal's bills: only the
+   * final text's, once there is one. */
+  differs: Differs[]
   /** Whether a person has checked every match it goes by. */
   checked: boolean
 }

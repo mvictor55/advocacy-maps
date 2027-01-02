@@ -23,36 +23,51 @@ without asking.
 
 ## How a match is found
 
-`functions/src/shared/omnibus/pieces.ts` compares two texts, section by section.
+`functions/src/shared/omnibus/` compares two texts, section by section. Steps 1 to 6
+are fixed rules. They replace two looser ones from December 2026, "Shares wording
+with" and "Similar to".
 
-1. **Each bill is cut into its sections.** A section that writes a whole new law into
-   the General Laws is cut into that law's own sections, and those are what is
-   counted. H.4746 is one section long, and the law in it has 16.
-2. **Two kinds of section are skipped whole:** those that only borrow money, and those
-   that only say when others take effect.
-3. **Two sections match if at least 80% of their words are the same, in the same
-   order:** twice the words they share, divided by the words in both together. Every
-   other word counts, including the ones that say which law is being changed.
-4. **AI then says whether the section makes the change the bill is for.** It goes by
-   `llm/carried_proposal_guide.md`, and is told which law each section would change.
-   It can only rule a match out. This is stricter than the check inside a proposal
-   (`llm/same_proposal_guide.md`), where the same subject is enough. It has a lot to
-   rule out: "Section 5 of chapter 12 of the General Laws is hereby amended by striking
-   out, in line 3, the word" can be 80% of a short section. Of 1,523 sections that
-   matched in January 2027, AI ruled out 1,242 and was unsure of 8.
-5. **Anything else is no match.** That goes for 60% to 79% of the words, and for
+1. **The text is cleaned.** Some texts have a printed page's line numbers stuck to
+   the words, such as "3099amended". They are taken out (`text.ts`).
+2. **Long sections are split.** A section that writes a whole new law is cut into that
+   law's own sections, and those are what is counted. H.4746 is one section long, and
+   the law in it has 16.
+3. **The start of each section is read for the law it changes, and left out**
+   (`changes.ts`): "Section 3A of chapter 23A of the General Laws, as appearing in the
+   2024 Official Edition, is hereby amended by striking out the words". "Said section"
+   and "said chapter" are followed back to the law they mean.
+4. **Both must change the same law:** the same chapter and section, or the same year,
+   chapter and section of an act. For a new section the same chapter is enough, and a
+   new chapter's number is ignored: the House and Senate often number the same new
+   one differently.
+5. **Only the words each one strikes and adds are compared.** They match if at least
+   80% are the same, in the same order: twice the words they share, divided by the
+   words in both together. Dates, amounts, percentages and lengths of time are blanks
+   (`values.ts`), and the page lists them as differences. Two repeals of the same law
+   match. Where there are only figures, such as "90" for "120", both must strike the
+   same one.
+6. **If neither names a law, all their words are compared** the same way. Sections
+   that only borrow money, or only say when others take effect, are skipped.
+7. **AI then says whether the section makes the change the bill is for.** It goes by
+   `llm/carried_proposal_guide.md`, and can only rule a match out. This is stricter
+   than the check inside a proposal (`llm/same_proposal_guide.md`), where the same
+   subject is enough.
+8. **Anything else is no match.** That goes for 60% to 79% of the words, and for
    anything AI is unsure of. Nobody is told, and it goes on nobody's list.
-6. **A bill read for one issue is kept to it.** The economic development bill was read
-   for housing. A bill shows as part of it only if one of its sections matches a
-   housing section.
+
+**A bill read for one issue is kept to it.** The economic development bill was read for
+housing. A bill shows as part of it only if one of its sections matches a housing
+section.
 
 A person can rule a match out as well. No person has checked any of them yet, and the
 pages say so.
 
-**What it misses:** a proposal written in other words, or a short one with many changes. The pages say "No earlier bill
-found", and never that there was none.
+**What it misses:** a proposal written in other words, or a short one with many
+changes. H.2347, on apartments on religious groups' land, is 73% the same as the
+House's section on it, so it isn't a match. The pages say "No earlier bill found", and
+never that there was none.
 
-Five real cases are kept as tests, with the words of the bills
+Seven real cases are kept as tests, with the words of the bills
 (`omnibus/cases.test.ts`). If one fails, the rule is wrong, not the test.
 
 ## What the files hold
@@ -72,14 +87,14 @@ yarn omnibus find 194 --out /tmp/omnibus
 ```
 
 reads the session's bills and compares them. It takes about a minute, and writes only
-to that folder. Matches that AI hasn't judged are in `to-judge.txt`. An AI agent
+to that folder. It also says how many were close, with 10 picked at random. Matches that AI hasn't judged are in `to-judge.txt`. An AI agent
 answers as the guide says, and its answers go in `ai.tsv`. Then
 
 ```bash
 yarn omnibus save 194 --out /tmp/omnibus
 ```
 
-writes `carried.ts`. It also says how many were close, with 10 picked at random.
+writes `carried.ts`, with the dates and amounts that differ.
 
 **When there is a new version, or a final one,** add its number to `carriers.ts`, with
 the day it was compared, and run both again. Until the final text has been compared,

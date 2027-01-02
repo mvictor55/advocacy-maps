@@ -45,7 +45,8 @@ const share = (version: string, found: number, of = 17) => ({
   bill: "H341",
   found,
   of,
-  differs: ""
+  differs: "",
+  values: []
 })
 const show = (
   happened: Partial<InCarrier["happened"]>,

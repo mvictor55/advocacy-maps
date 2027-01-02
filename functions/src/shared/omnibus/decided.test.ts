@@ -5,7 +5,8 @@ const pair = (section: string): Pair => ({
   section,
   version: "H4761",
   other: `5${section}`,
-  of: 3
+  of: 3,
+  values: [["July 1, 2028", "July 1, 2027"]]
 })
 const said = (
   section: string,
@@ -30,10 +31,23 @@ it("keeps what AI says makes the change, with what differs said once", () => {
         ["2", "52"]
       ],
       of: 3,
-      differs: "It starts later."
+      differs: "It starts later.",
+      values: [["July 1, 2028", "July 1, 2027"]]
     }
   ])
   expect([ruledOut, unseen]).toEqual([[], []])
+})
+
+it("leaves out the values that AI's words give already", () => {
+  const { carried } = decide(
+    [pair("1")],
+    [
+      said("1", "yes", {
+        differs: "H.4761 says July 1, 2028. H.1 said July 1, 2027."
+      })
+    ]
+  )
+  expect(carried[0].values).toEqual([])
 })
 
 it("counts no match where AI said no, was unsure or hasn't judged it", () => {
