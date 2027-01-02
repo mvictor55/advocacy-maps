@@ -25,13 +25,16 @@ This part was added once you had answered. The rest of the report is as it was b
   guide says to turn them on together.
 - **Following, signed in, works.** It was tried with the test account, on a copy of the
   site that uses the test database: the preview blocks automated browsers. H.341's
-  proposal and its sub-issue, Horse racing, were followed and unfollowed twice. The saved
-  records were right at each step. The account is as it was: it followed nothing before,
+  proposal and its sub-issue, Horse racing, were followed and unfollowed, from the
+  proposal's page and the bill's page. The saved records were right at each step. The account is as it was: it followed nothing before,
   and follows nothing now.
-- **That test found two display faults, and both are fixed in the code.** The offer's
+- **That test found two display faults, and both are fixed.** The offer's
   button had no words on it once it was pressed. On a phone, a long proposal name in the
-  Following tab was cut off. The fixes pass the tests, and are still to be looked at signed
-  in.
+  Following tab was cut off. Both were looked at again signed in, at phone and computer
+  width, and are right.
+- **Not tried signed in:** the preview itself, "Just this bill" on the bill page, an account
+  that already follows things, a real phone, a keyboard or screen reader, and browsers
+  other than Chrome's.
 
 ## Three things for you to decide
 
