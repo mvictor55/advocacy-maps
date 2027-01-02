@@ -64,6 +64,9 @@ export type Carried = {
   /** The dates, amounts, percentages and lengths of time that differ, by fixed
    * rule: the carrier's, then the proposal's. Without those AI's words give. */
   values: readonly CarriedValue[]
+  /** Set where AI was asked about one of the sections; the fixed rule settled
+   * the rest by itself. */
+  byAi?: true
 }
 
 /** What one of a carrier's texts has of a proposal inside it. */

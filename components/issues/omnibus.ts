@@ -222,6 +222,8 @@ export type OmnibusPageProps = {
   rows: OmnibusRow[]
   /** Whether a person has checked every match on the page. */
   checked: boolean
+  /** Whether AI was asked about any of them. */
+  byAi: boolean
 }
 
 /** The titles of some bills, and the address of the proposal of each. */
@@ -319,6 +321,7 @@ export async function loadOmnibusPage(
     readFor:
       carrier.readFor && isIssue(carrier.readFor) ? carrier.readFor : null,
     rows,
+    byAi: carried.some(({ byAi }) => byAi),
     checked:
       carried.length > 0 &&
       carried.every(({ bill, version }) =>

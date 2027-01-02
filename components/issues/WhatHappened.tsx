@@ -224,6 +224,8 @@ export function WhatHappened({
                   ? "carried.read_by_ai"
                   : checked
                   ? "carried.checked"
+                  : counted.some(({ byAi }) => byAi)
+                  ? "carried.unchecked_ai"
                   : "carried.unchecked",
                 { name: carrier.name }
               )}{" "}

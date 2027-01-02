@@ -1,4 +1,11 @@
-import { howMuch, isSkipped, otherValues, pieceKey, piecesOf } from "./pieces"
+import {
+  asksAi,
+  howMuch,
+  isSkipped,
+  otherValues,
+  pieceKey,
+  piecesOf
+} from "./pieces"
 
 const keys = (text: string) => piecesOf(text).map(pieceKey)
 const count = (small: string, big: string) => {
@@ -138,5 +145,31 @@ describe("how much of one bill is in another", () => {
     expect(count(`${fence}\n${fence.replace("1.", "2.")}`, fence)).toEqual([
       1, 2
     ])
+  })
+})
+
+describe("whether AI is asked about a match", () => {
+  const asked = (small: string, big = small) =>
+    howMuch(small, big).found.map(asksAi)
+
+  it("isn't where both change a chapter of the law that exists", () => {
+    const added = `inserting after section 3 the following section:- Section 3A. ${words(
+      0,
+      30
+    )}`
+    for (const how of [`striking out the words ${words(0, 9)}`, added])
+      expect(asked(change("Chapter 9 of the General Laws", how))).toEqual([
+        false
+      ])
+  })
+
+  it("is where they write a new chapter, or name no law", () => {
+    const chapter = (number: string) =>
+      `SECTION 1. The General Laws are hereby amended by inserting after chapter 9 the following chapter:- Chapter ${number}. ${words(
+        0,
+        60
+      )}`
+    expect(asked(chapter("9A"), chapter("9B"))).toEqual([true])
+    expect(asked(`SECTION 1. ${words(0, 60)}`)).toEqual([true])
   })
 })

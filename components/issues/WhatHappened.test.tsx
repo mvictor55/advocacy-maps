@@ -143,6 +143,15 @@ it("counts each version, where both have it", () => {
   expect(box).toHaveTextContent("In the Senate's version, S.2670: 4 of 17")
 })
 
+it("says AI read sections only where it was asked about them", () => {
+  const ruled = share("H4615", 17)
+  expect(show({ share: ruled, shares: [ruled] })).not.toHaveTextContent("AI")
+  const read = { ...ruled, byAi: true as const }
+  expect(show({ share: read, shares: [read] })).toHaveTextContent(
+    "AI then read the sections that write a new chapter of the law or name no law."
+  )
+})
+
 it("never claims a person's check that wasn't made, or AI's as a person's", () => {
   expect(show({}, carrier(), true)).toHaveTextContent("checked by a person.")
   // One read from the carrier itself has nothing to count or compare.

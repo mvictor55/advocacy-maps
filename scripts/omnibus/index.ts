@@ -13,6 +13,7 @@ import {
   Pair
 } from "../../functions/src/shared/omnibus/decided"
 import {
+  asksAi,
   CLOSE_FROM,
   closest,
   MATCHES_FROM,
@@ -32,9 +33,9 @@ import { BillText, readBills } from "./readBills"
  *     yarn omnibus find 194 --out /tmp/omnibus
  *
  * sets every bill of the session beside each of them, section by section, and
- * writes the matches that AI hasn't judged to to-judge.txt there. An agent
- * answers as llm/carried_proposal_guide.md says, and the answers go in 194/ai.tsv
- * here. Then
+ * writes the matches that the rule doesn't settle, and that AI hasn't judged, to
+ * to-judge.txt there. An agent answers as llm/carried_proposal_guide.md says, and
+ * the answers go in 194/ai.tsv here. Then
  *
  *     yarn omnibus save 194 --out /tmp/omnibus
  *
@@ -170,6 +171,7 @@ function compare(court: number, bills: BillText[]): Found[] {
           version: bill,
           other: pieceKey(other),
           of: mine.length,
+          asks: asksAi({ piece, other }),
           values:
             score >= MATCHES_FROM
               ? otherValues(piece, other).map(
@@ -374,14 +376,19 @@ async function main() {
       [a.bill, a.section, a.version, a.other].join(" ")
     )
   )
-  const left = matches.filter(
+  const asked = matches.filter(({ asks }) => asks)
+  const left = asked.filter(
     a => !judged.has([a.bill, a.section, a.version, a.other].join(" "))
   )
   writeFileSync(kept, JSON.stringify(found, null, 1))
   writeFileSync(join(folder, "to-judge.txt"), toJudge(left, bills))
   const percent = (share: number) => `${Math.floor(share * 100)}%`
   console.log(
-    `${matches.length} sections match, ${left.length} of them for AI to judge: ${folder}/to-judge.txt`
+    `${matches.length} sections match. The rule settles ${
+      matches.length - asked.length
+    }. Of the other ${asked.length}, AI has ${
+      left.length
+    } still to judge: ${folder}/to-judge.txt`
   )
   console.log(
     `${close.length} are from ${percent(CLOSE_FROM)} up and under ${percent(

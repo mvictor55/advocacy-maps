@@ -5,6 +5,27 @@ database was written to, no switch was turned on, and no pull request was opened
 
 The six splits from round 11 say "AI decided this" and "no person has checked it" again.
 
+## After your answers
+
+This part was added once you had answered. The rest of the report is as it was before that.
+
+- **AI no longer rules out a match where both sections change a law that exists.** The
+  fixed rule settles 171 of the 202 matches by itself. AI still reads the other 31: those
+  that write a new chapter of the law, and those that name no law.
+- **No match changed.** It is the same 193 sections of 40 bills as before. Of the 275
+  matches of this kind that AI had read, it had ruled out none.
+- **A new section added to a chapter that exists counts as changing a law that exists.**
+  Only a whole new chapter counts as a brand-new law.
+- **Pages name AI only where it was asked.** The rest say "Found by a fixed rule that
+  compares the bills' texts. Not checked by a person yet".
+- **New matches that the rule settles will have no AI sentence on how they differ.** The
+  dates and amounts are still listed. The sentences on today's matches stay.
+- **The rest of the economic development bill** is for round 13. It isn't started.
+- **The alerts go on with the omnibus pages.** Both are off on the live site, and the
+  guide says to turn them on together.
+- **Following, signed in, is still not tried on the preview.** The test login was saved
+  after this work session had started, and a session only gets it at its start.
+
 ## Three things for you to decide
 
 1. **Drop most of the AI step that rules matches out?** It ruled out 3 of 202, all one

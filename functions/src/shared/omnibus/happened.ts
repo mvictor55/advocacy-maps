@@ -20,6 +20,8 @@ export type Share = {
   of: number
   differs: string
   values: Carried["values"]
+  /** Set where AI was asked about the match (Carried). */
+  byAi?: true
 }
 
 export type Happened = {
@@ -72,13 +74,14 @@ export function sharesOf(
   return [...versions, ...(final ? [final] : [])].flatMap(({ bill: version }) =>
     carried
       .filter(match => match.version === version && bills.includes(match.bill))
-      .map(({ bill, sections, of, differs, values }) => ({
+      .map(({ bill, sections, of, differs, values, byAi }) => ({
         version,
         bill,
         found: sections.length,
         of,
         differs,
-        values
+        values,
+        ...(byAi ? { byAi } : {})
       }))
       .sort(
         (a, b) =>

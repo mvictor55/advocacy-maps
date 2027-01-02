@@ -177,7 +177,8 @@ export function OmnibusPage({
   carrier,
   readFor,
   rows,
-  checked
+  checked,
+  byAi
 }: OmnibusPageProps) {
   const { t, i18n } = useTranslation("issues")
   const { court, title, versions, final, now } = carrier
@@ -274,6 +275,8 @@ export function OmnibusPage({
               ? "carried.checked"
               : readFor
               ? "omnibus.who_read"
+              : byAi
+              ? "carried.unchecked_ai"
               : "carried.unchecked"
           )}{" "}
           <External href={FEEDBACK_URL}>{t("carried.report")}</External>

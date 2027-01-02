@@ -49,7 +49,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 17,
     differs: "",
-    values: []
+    values: [],
+    byAi: true
   },
   {
     bill: "H341",
@@ -75,7 +76,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 17,
     differs: "",
-    values: []
+    values: [],
+    byAi: true
   },
   {
     bill: "H343",
@@ -125,7 +127,8 @@ export const carried: readonly Carried[] = [
     of: 18,
     differs:
       "H.4615 moves the racing dates to December 15, 2027. H.432 said December 15, 2030. H.4615 lets the licensee take these bets until December 15, 2027. H.432 said until December 15, 2030, or until its sports betting license ends, whichever is later.",
-    values: [["December 31, 2027", "December 31, 2030"]]
+    values: [["December 31, 2027", "December 31, 2030"]],
+    byAi: true
   },
   {
     bill: "H432",
@@ -151,7 +154,8 @@ export const carried: readonly Carried[] = [
     of: 18,
     differs:
       "H.4761 moves the racing dates to December 15, 2027. H.432 said December 15, 2030. H.4761 lets the licensee take these bets until December 15, 2027. H.432 said until December 15, 2030, or until its sports betting license ends, whichever is later.",
-    values: [["December 31, 2027", "December 31, 2030"]]
+    values: [["December 31, 2027", "December 31, 2030"]],
+    byAi: true
   },
   {
     bill: "H890",
@@ -248,7 +252,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 14,
     differs: "",
-    values: []
+    values: [],
+    byAi: true
   },
   {
     bill: "H3041",
@@ -274,7 +279,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "186"]],
     of: 2,
     differs: "",
-    values: []
+    values: [],
+    byAi: true
   },
   {
     bill: "H3418",
@@ -282,7 +288,8 @@ export const carried: readonly Carried[] = [
     sections: [["1", "135"]],
     of: 2,
     differs: "",
-    values: []
+    values: [],
+    byAi: true
   },
   {
     bill: "H3957",
@@ -416,7 +423,8 @@ export const carried: readonly Carried[] = [
     of: 17,
     differs:
       "H.4615 moves the racing dates to December 15, 2027. S.238 said December 15, 2026.",
-    values: [["December 31, 2027", "December 31, 2026"]]
+    values: [["December 31, 2027", "December 31, 2026"]],
+    byAi: true
   },
   {
     bill: "S238",
@@ -443,7 +451,8 @@ export const carried: readonly Carried[] = [
     of: 17,
     differs:
       "H.4761 moves the racing dates to December 15, 2027. S.238 said December 15, 2026.",
-    values: [["December 31, 2027", "December 31, 2026"]]
+    values: [["December 31, 2027", "December 31, 2026"]],
+    byAi: true
   },
   {
     bill: "S245",
@@ -504,7 +513,8 @@ export const carried: readonly Carried[] = [
     ],
     of: 14,
     differs: "",
-    values: []
+    values: [],
+    byAi: true
   },
   {
     bill: "S2002",

@@ -14,7 +14,8 @@ to each one that has no bill of its own.
   proposal omnibus.
 
 Two bills have been read so far, both of the 2025–2026 session. Don't add others
-without asking.
+without asking. The rest of the economic development bill, beyond housing, is for round
+13 (decided January 2027).
 
 | Bill                                                                              | Read for     | Proposals found                                           |
 | --------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------- |
@@ -48,12 +49,20 @@ with" and "Similar to".
    same one.
 6. **If neither names a law, all their words are compared** the same way. Sections
    that only borrow money, or only say when others take effect, are skipped.
-7. **AI then says whether the section makes the change the bill is for.** It goes by
-   `llm/carried_proposal_guide.md`, and can only rule a match out. This is stricter
-   than the check inside a proposal (`llm/same_proposal_guide.md`), where the same
-   subject is enough.
-8. **Anything else is no match.** That goes for 60% to 79% of the words, and for
+7. **That settles two sections that change a chapter of the law that exists.** AI isn't
+   asked. Of 275 such matches it read in round 12, it ruled out none. This is 171 of the
+   202 matches here.
+8. **AI reads the other 31:** sections that write a new chapter of the law, and sections
+   that name no law. It says whether the section makes the change the bill is for. It
+   goes by `llm/carried_proposal_guide.md`, and can only rule a match out. This is
+   stricter than the check inside a proposal (`llm/same_proposal_guide.md`), where the
+   same subject is enough.
+9. **Anything else is no match.** That goes for 60% to 79% of the words, and for
    anything AI is unsure of. Nobody is told, and it goes on nobody's list.
+
+**What differs.** The fixed rule lists the dates and amounts. The sentences on other
+differences are by AI, which wrote them in round 12 as it judged each match. A new match
+that the rule settles has no such sentence.
 
 **A bill read for one issue is kept to it.** The economic development bill was read for
 housing. A bill shows as part of it only if one of its sections matches a housing
@@ -77,7 +86,7 @@ Seven real cases are kept as tests, with the words of the bills
 | `functions/src/shared/omnibus/194/carriers.ts` | The bills that carry others: each version, and the final text when there is one | A person            |
 | `functions/src/shared/omnibus/194/inside.ts`   | The proposals read from a carrier's own text, with their sections and addresses | AI, two readers     |
 | `functions/src/shared/omnibus/194/carried.ts`  | The matches                                                                     | `yarn omnibus save` |
-| `scripts/omnibus/194/ai.tsv`                   | AI's answer on each matched section, and why                                    | AI                  |
+| `scripts/omnibus/194/ai.tsv`                   | AI's answer on each section it read, why, and what differs                      | AI                  |
 | `scripts/omnibus/194/people.txt`               | What a person said of a match. **Only what a person said they checked**         | A person            |
 
 ## To look for matches
@@ -87,8 +96,8 @@ yarn omnibus find 194 --out /tmp/omnibus
 ```
 
 reads the session's bills and compares them. It takes about a minute, and writes only
-to that folder. It also says how many were close, with 10 picked at random. Matches that AI hasn't judged are in `to-judge.txt`. An AI agent
-answers as the guide says, and its answers go in `ai.tsv`. Then
+to that folder. It also says how many were close, with 10 picked at random. Matches that AI has to read, and hasn't yet, are in `to-judge.txt`. An
+AI agent answers as the guide says, and its answers go in `ai.tsv`. Then
 
 ```bash
 yarn omnibus save 194 --out /tmp/omnibus
@@ -185,7 +194,8 @@ added first, a late signature won't reach MAPLE by itself.
 
 `omnibusProposals` in `components/featureFlags.ts` turns the pages on. It is on in
 development and on previews, and off on the live site. `OMNIBUS` turns the alerts on. It
-is off everywhere.
+is off everywhere. **On the live site the two go on together** (decided January 2027): a
+proposal with no bill of its own tells its followers that they will hear how it ends.
 
 ## A proposal for the next session (not built)
 

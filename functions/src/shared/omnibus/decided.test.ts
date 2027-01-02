@@ -6,7 +6,8 @@ const pair = (section: string): Pair => ({
   version: "H4761",
   other: `5${section}`,
   of: 3,
-  values: [["July 1, 2028", "July 1, 2027"]]
+  values: [["July 1, 2028", "July 1, 2027"]],
+  asks: true
 })
 const said = (
   section: string,
@@ -32,7 +33,8 @@ it("keeps what AI says makes the change, with what differs said once", () => {
       ],
       of: 3,
       differs: "It starts later.",
-      values: [["July 1, 2028", "July 1, 2027"]]
+      values: [["July 1, 2028", "July 1, 2027"]],
+      byAi: true
     }
   ])
   expect([ruledOut, unseen]).toEqual([[], []])
@@ -66,6 +68,44 @@ it("counts no match where AI said no, was unsure or hasn't judged it", () => {
     expect.objectContaining({ section: "2", by: "ai", unsure: true })
   ])
   expect(unseen).toEqual([pair("3")])
+})
+
+describe("a match that the rule settles", () => {
+  const settled = { ...pair("1"), asks: false }
+
+  it("needs no answer from AI, and isn't put down to it", () => {
+    const { carried, unseen } = decide([settled], [])
+    expect(carried).toHaveLength(1)
+    expect(carried[0]).not.toHaveProperty("byAi")
+    expect(unseen).toEqual([])
+  })
+
+  it("isn't ruled out by AI, and keeps what it said of the differences", () => {
+    const { carried, ruledOut } = decide(
+      [settled],
+      [said("1", "no", { differs: "It starts later." })]
+    )
+    expect(carried[0].differs).toBe("It starts later.")
+    expect(ruledOut).toEqual([])
+  })
+
+  it("is ruled out by a person", () => {
+    const { carried } = decide(
+      [settled],
+      [],
+      [
+        {
+          bill: "H1",
+          version: "H4761",
+          holds: false,
+          by: "someone",
+          on: "2027-01-08",
+          why: "Another fund."
+        }
+      ]
+    )
+    expect(carried).toEqual([])
+  })
 })
 
 it("takes out what a person ruled out, whatever AI said", () => {

@@ -76,6 +76,7 @@ describe("an omnibus proposal's page", () => {
         readFor="housing"
         rows={rows}
         checked={false}
+        byAi={false}
       />
     ).container
 

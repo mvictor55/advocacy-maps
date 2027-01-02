@@ -29,8 +29,10 @@ import { isSameValue, Token, tokensOf, valueOf } from "./values"
  *    only borrow money, or only say when others take effect, are skipped.
  * 5. Each section has one match at most, the closest first.
  *
- * AI is then asked whether a match makes the change the bill is for
- * (decided.ts). It can only rule one out: nothing but the text makes one.
+ * That settles two sections that change a chapter of the law that exists. Where
+ * they write a new chapter, or name no law, AI is then asked whether the match
+ * makes the change the bill is for (asksAi). It can only rule one out: nothing
+ * but the text makes one.
  */
 
 /** Two sections match from this score up. */
@@ -243,6 +245,14 @@ export function closest(
     .sort((x, y) => x.i - y.i)
     .map(({ piece, other, score }) => ({ piece, other, score }))
 }
+
+/** Whether AI is asked about a match. Two sections that change the same chapter
+ * of the law, one that exists, need no more than the rule: of 275 that AI read,
+ * it ruled out none. Two new chapters can be written in the same stock words for
+ * different things, and sections that name no law have only their words to go
+ * by. */
+export const asksAi = ({ piece, other }: Pick<Found, "piece" | "other">) =>
+  !piece.change?.law.chapter || !other.change?.law.chapter
 
 /** How much of one text is in another: its sections that count, and how many
  * of them have a match there. */

@@ -556,7 +556,7 @@
     },
     "inner": "{{number}}, new section {{inner}}",
     "carried_counts": "{{from}} has {{count, number}} sections that count: {{same, number}} word for word in {{to}}, {{changed, number}} there with changes, and {{removed, number}} with no match.",
-    "carried_method": "{{to}} holds other proposals too. Only the sections with a match are shown. A fixed rule matches sections where at least 80% of the words are the same, and AI then says whether they make the same change. No person has checked it. Sections that only say when something takes effect aren't counted.",
+    "carried_method": "{{to}} holds other proposals too. Only the sections with a match are shown. A fixed rule matches sections where at least 80% of the words are the same and both change the same law, or neither names one. Where they write a new chapter of the law, or name no law, AI then says whether they make the same change. No person has checked it. Sections that only say when something takes effect aren't counted.",
     "carried_title": "The matching sections of {{bill}}"
   },
   "synthesis": {
@@ -915,7 +915,8 @@
     "part_other": "{{found}} of {{count}} sections of {{bill}}.",
     "compare": "Compare the texts",
     "see": "See the other proposals in {{name}}",
-    "unchecked": "Found by a fixed rule that compares the bills' texts, and then AI. Not checked by a person yet, and not part of the official record.",
+    "unchecked": "Found by a fixed rule that compares the bills' texts. Not checked by a person yet, and not part of the official record.",
+    "unchecked_ai": "Found by a fixed rule that compares the bills' texts. AI then read the sections that write a new chapter of the law or name no law. Not checked by a person yet, and not part of the official record.",
     "checked": "Found by comparing the bills' texts, and checked by a person. It isn't part of the official record.",
     "read_by_ai": "AI read {{name}} and said what is in it. Not checked by a person yet, and not part of the official record.",
     "report": "Report a mistake",
@@ -970,7 +971,7 @@
     "sections_one": "Section {{list}}",
     "sections_other": "Sections {{list}}",
     "who_read": "AI read the bill and said which sections are one proposal, and two AI readers had to agree. Earlier bills were found by comparing texts. Not checked by a person yet.",
-    "method": "Each section of this bill is compared with each section of every other bill of the session. Two match where at least 80% of their words are the same, and AI then says whether they make the same change. AI can only rule a match out. From 60% to 79%, or where AI is unsure, it isn't a match. A proposal written in other words can be missed.",
+    "method": "Each section of this bill is compared with each section of every other bill of the session. Two match where at least 80% of their words are the same and they change the same law, or neither names one. Where they write a new chapter of the law, or name no law, AI then says whether they make the same change. AI can only rule a match out. From 60% to 79%, or where AI is unsure, it isn't a match. A proposal written in other words can be missed.",
     "list": {
       "title_one": "Inside an omnibus proposal",
       "title_other": "Inside omnibus proposals",

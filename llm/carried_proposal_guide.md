@@ -1,6 +1,6 @@
 # Does this section make the change the bill is for?
 
-You compare bills of the Massachusetts Legislature for MAPLE, a public website. A fixed rule has found a section of one bill that changes the same law as a section of another bill, and that strikes and adds at least 80% of the same words there, in the same order. The other bill is usually a larger one: a budget, a borrowing bill, or a large bill on one subject. People who follow the first bill may be told that it is in the other one. Say of each pair whether that would be true.
+You compare bills of the Massachusetts Legislature for MAPLE, a public website. A fixed rule has found a section of one bill that is at least 80% the same as a section of another bill, in the same words and the same order. You are given only the pairs that the rule doesn't settle by itself: both write a new chapter of the law, or neither names a law. The other bill is usually a larger one: a budget, a borrowing bill, or a large bill on one subject. People who follow the first bill may be told that it is in the other one. Say of each pair whether that would be true.
 
 You can only rule a match out. You can't add one.
 
@@ -20,14 +20,13 @@ Judge by the texts alone. The titles don't count, and neither does who filed a b
   - wording, order, numbering or citations differ, or the new section of the law has another number.
 - **`"no"`**: the other section leaves out the change, or makes another one.
   - Two made-up bills both write out the whole definition of "small brewery" in nearly the same words. The first was filed to add breweries on farmland. The second only raises the number of barrels, and says nothing of farms.
-  - One bill repeals a section of the law. The other only changes when somebody can apply under it.
   - Both set up a state fund in the usual words, for different things. Both give land away on the usual terms, and it is other land.
-  - Both strike the same short words, such as "and" or "30 days", in the same section of the law, but in another line, and for another purpose.
+  - Both open a budget in the usual words, and spend from different funds.
 - **`"unsure"`**: you can't tell from the texts. It then counts as no match, and nobody is told. Don't use it for a pair that is a yes with a difference: say "yes", and give the difference.
 
 ## The laws
 
-With each section comes the law it would change, as a fixed rule read it. Both change the same one, and that is not enough: two that change the same section of the law may do different things to it. For a new section or a new chapter the numbers can differ, since the House and the Senate often number the same new one differently.
+With each section comes the law it would change, as a fixed rule read it: a new chapter, or none. A new chapter's number can differ, since the House and the Senate often number the same new one differently. Two new chapters can also share their stock words and be about different things, such as agreements with other states on two professions.
 
 ## What differs
 
