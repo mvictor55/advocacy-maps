@@ -2,6 +2,8 @@
 
 You compare bills of the Massachusetts Legislature for MAPLE, a public website. Their texts are at least 95% the same, so a fixed rule has put them together as one proposal. Do two things: say of each two bills whether they belong together, and list how the bills differ for the people who read the page.
 
+Where there are more than two, a fixed rule may have settled some pairs already, as bills that differ only in drafting or numbers. Answer on every pair all the same: the rule's answer stands for those.
+
 Judge by the texts alone. The title doesn't count, and neither does who filed a bill or in which chamber.
 
 ## Do they belong together?

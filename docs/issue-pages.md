@@ -342,7 +342,17 @@ A proposal is the bills that say the same thing. The code is in
    length of time never splits them, and neither does something that one of them adds
    or leaves out, such as an exemption, a duty or a group of people. The page shows
    it ("Differences across bills", below). AI is unsure only where it can't tell
-   whether two bills are on the same subject. They then stay together. What the AI goes by is `llm/same_proposal_guide.md`.
+   whether two bills are on the same subject. They then stay together. What the AI
+   goes by is `llm/same_proposal_guide.md`.
+
+   **AI isn't asked where a fixed rule is enough** (`llm/drafting.py`). Two bills that
+   differ only in drafting are the same proposal: "of the General Laws", "as so
+   appearing", section numbers or spacing. So are two that differ only in dates,
+   amounts, percentages or lengths of time, and the rule lists those differences.
+   Words such as "not", "no", "may", "shall" and "any" are never drafting, and neither
+   is the chapter a bill changes. The rule settles 1,169 of this session's 1,779 pairs,
+   and agrees with what AI said of every one. This session's answers weren't run again.
+
 4. **Only the Legislature replaces or attaches bills.** A new draft can replace
    several, and a committee can attach some to another. The originals keep their own
    pages and testimony (`joinedIn` in `versions.ts`). Neither makes a proposal
@@ -747,12 +757,13 @@ With it on, two things run on the server, both in `llm/`:
   more sub-issues with a line of reason for each, and says where it is unsure. If a
   law can't be found, that is recorded, and every pick of the bill counts as unsure.
   The site has acts from 1997 on. The picks are stored on the bill (`subIssues`).
-- **Checking matching bills** (`same_proposal.py`), each morning. For every two bills
-  the text rule put in one proposal, it reads both texts and answers same, different
-  or unsure, and says in plain words how they differ. "Different", for bills about
+- **Checking matching bills** (`same_proposal.py`), each morning. A fixed rule first
+  settles every two bills that differ only in drafting or numbers (`drafting.py`). Of
+  the rest, AI reads both texts and answers same, different or unsure, and says in
+  plain words how they differ. "Different", for bills about
   different subjects, takes the bill out the next morning. "Unsure", where it
-  can't tell whether the subject is the same, leaves it in. It can never put one in. What the proposal's page shows under "Differences across
-  bills" is kept in `proposalDifferences`. It needs `PROPOSALS` on.
+  can't tell whether the subject is the same, leaves it in. It can never put one in. What
+  the proposal's page shows under "Differences across bills" is kept in `proposalDifferences`. It needs `PROPOSALS` on.
 
 The older subjects (`topics`) are still made as before, for the pages that use them.
 

@@ -9,6 +9,10 @@ never put a bill in. Where it can't tell whether two are on the same subject, it
 unsure, and they stay together until a person decides. It also lists what differs,
 for the table on the proposal's page.
 
+AI is only asked about what a fixed rule can't settle (drafting.py). Bills that differ
+in nothing but drafting, dates, amounts, percentages or lengths of time are the same
+proposal, and the rule lists those differences itself.
+
 `check_proposals` looks at every proposal of a session with two or more bills,
 once a day. It stores each answer about two bills in
 generalCourts/{court}/proposalChecks, where the daily job that makes the
@@ -28,6 +32,7 @@ from pathlib import Path
 from typing import Any, Literal, Mapping, TypedDict
 
 from ask_model import MODEL, Ask, NoAnswer, ask_openai
+from drafting import differing, settled
 
 GUIDE = (Path(__file__).parent / "same_proposal_guide.md").read_text(encoding="utf-8")
 
@@ -48,6 +53,7 @@ class PairAnswer(TypedDict):
     bills: list[str]
     answer: Literal["same", "different", "unsure"]
     why: str
+    by: Literal["rule", "ai"]
 
 
 class Difference(TypedDict):
@@ -120,7 +126,12 @@ def for_all(read: Reading, groups: list[list[str]]) -> Reading:
     for a, b in combinations(sorted(first_of, key=number_order), 2):
         if first_of[a] == first_of[b]:
             pairs.append(
-                {"bills": [a, b], "answer": "same", "why": "The texts are the same."}
+                {
+                    "bills": [a, b],
+                    "answer": "same",
+                    "why": "The texts are the same.",
+                    "by": "rule",
+                }
             )
             continue
         answer = answers[frozenset((first_of[a], first_of[b]))]
@@ -129,7 +140,7 @@ def for_all(read: Reading, groups: list[list[str]]) -> Reading:
             why = re.sub(
                 rf"\b{re.escape(named(first_of[bill]))}(?!\d)", named(bill), why
             )
-        pairs.append({"bills": [a, b], "answer": answer["answer"], "why": why})
+        pairs.append({**answer, "bills": [a, b], "why": why})
     return {
         "pairs": pairs,
         "differences": [
@@ -157,6 +168,7 @@ def checked(answer: Any, bills: list[str]) -> Reading:
             "bills": list(pair["bills"]),
             "answer": said,
             "why": line(pair.get("why")),
+            "by": "ai",
         }
     for two in combinations(bills, 2):
         if frozenset(two) not in answers:
@@ -176,13 +188,32 @@ def checked(answer: Any, bills: list[str]) -> Reading:
     }
 
 
+def by_rule(a: str, b: str, texts: Mapping[str, str]) -> PairAnswer | None:
+    """What the fixed rule says of two bills; None where AI has to."""
+    if not settled(texts[a], texts[b]):
+        return None
+    values = differing({a: texts[a], b: texts[b]})
+    why = (
+        "Only dates, amounts, percentages or lengths of time differ."
+        if values
+        else "Only the drafting differs."
+    )
+    return {"bills": [a, b], "answer": "same", "why": why, "by": "rule"}
+
+
 def read_proposal(texts: Mapping[str, str], ask: Ask = ask_openai) -> Reading:
     """Whether the bills of a proposal belong together, each two of them, and
     how they differ, from their texts by number."""
     groups = alike(texts)
     bills = [group[0] for group in groups]
-    if len(bills) == 1:
-        return for_all({"pairs": [], "differences": []}, groups)
+    told = {two: by_rule(*two, texts) for two in combinations(bills, 2)}
+    settled_all = [answer for answer in told.values() if answer]
+    if len(settled_all) == len(told):
+        values = differing({bill: texts[bill] for bill in bills})
+        differences: list[Difference] = [
+            {"what": what, "says": says} for what, says in values
+        ]
+        return for_all({"pairs": settled_all, "differences": differences}, groups)
     parts = [f"# {bill}\n\n{texts[bill][: MOST_TEXT // len(bills)]}" for bill in bills]
     for a, b in combinations(bills, 2):
         listed = "\n".join(
@@ -190,7 +221,15 @@ def read_proposal(texts: Mapping[str, str], ask: Ask = ask_openai) -> Reading:
             for each in passages(texts[a], texts[b])[:MOST_PASSAGES]
         )
         parts.append(f"# Where the words of {a} and {b} differ\n\n{listed}")
-    return for_all(checked(ask(GUIDE, "\n\n".join(parts)), bills), groups)
+    answer = checked(ask(GUIDE, "\n\n".join(parts)), bills)
+    # AI reads them all to list what differs. What the rule settled stands.
+    answer["pairs"] = [
+        told.get((pair["bills"][0], pair["bills"][1]))
+        or told.get((pair["bills"][1], pair["bills"][0]))
+        or pair
+        for pair in answer["pairs"]
+    ]
+    return for_all(answer, groups)
 
 
 def fingerprint(*texts: str) -> str:
@@ -227,18 +266,21 @@ def check_proposals(db: Any, court: int, ask: Ask = ask_openai) -> int:
             # Asked again tomorrow. Until then the bills stay together.
             print(f"No answer on {', '.join(bills)}: {problem}")
             continue
-        by = {"model": MODEL, "on": datetime.now(timezone.utc).date().isoformat()}
+        by = {"on": datetime.now(timezone.utc).date().isoformat()}
+        asked_ai = any(pair["by"] == "ai" for pair in read["pairs"])
         for pair in read["pairs"]:
             check = db.document(f"{session}/proposalChecks/{'_'.join(pair['bills'])}")
             of_pair = fingerprint(*(texts[bill] for bill in pair["bills"]))
             if (check.get().to_dict() or {}).get("texts") != of_pair:
-                check.set({**pair, **by, "texts": of_pair})
+                model = MODEL if pair["by"] == "ai" else None
+                check.set({**pair, **by, "model": model, "texts": of_pair})
         # Last, so that one that failed half way is asked about again.
         kept.set(
             {
                 "bills": list(bills),
                 "differences": read["differences"],
                 **by,
+                "model": MODEL if asked_ai else None,
                 "texts": mark,
             }
         )

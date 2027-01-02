@@ -8,6 +8,7 @@ from same_proposal import GUIDE, check_proposals, named, passages, read_proposal
 SIX = "Shelter is open to people who have lived here for six months."
 THREE = "Shelter is open to people who have lived here for three months."
 LIVED = "Time lived here"
+VETERANS = f"{THREE} Veterans do not have to wait."
 
 
 def answering(answer: str, says: dict[str, str] | None = None):
@@ -41,14 +42,19 @@ def test_shows_the_words_that_differ():
 
 def test_asks_with_every_text():
     ask, asked = answering("same", {"H9": "Six months", "S10": "Three\nmonths"})
-    found = read_proposal({"S10": THREE, "H9": SIX}, ask)
+    found = read_proposal({"S10": VETERANS, "H9": SIX}, ask)
     assert found["pairs"] == [
-        {"bills": ["H9", "S10"], "answer": "same", "why": "H.9 asks for six months."}
+        {
+            "bills": ["H9", "S10"],
+            "answer": "same",
+            "why": "H.9 asks for six months.",
+            "by": "ai",
+        }
     ]
     assert found["differences"] == [
         {"what": LIVED, "says": {"H9": "Six months", "S10": "Three months"}}
     ]
-    assert asked[0].index(SIX) < asked[0].index(THREE)
+    assert asked[0].index(SIX) < asked[0].index(VETERANS)
 
 
 def test_asks_nothing_about_texts_the_fixed_rule_finds_the_same():
@@ -62,20 +68,27 @@ def test_asks_nothing_about_texts_the_fixed_rule_finds_the_same():
 
 def test_reads_one_of_two_bills_with_the_same_text_for_both():
     ask, asked = answering("different", {"H9": "Six months", "S10": "Three months"})
-    found = read_proposal({"H9": SIX, "S10": THREE, "S90": SIX}, ask)
+    found = read_proposal({"H9": SIX, "S10": VETERANS, "S90": SIX}, ask)
     assert "S90" not in asked[0]
     assert found["pairs"] == [
         {
             "bills": ["H9", "S10"],
             "answer": "different",
             "why": "H.9 asks for six months.",
+            "by": "ai",
         },
-        {"bills": ["H9", "S90"], "answer": "same", "why": "The texts are the same."},
+        {
+            "bills": ["H9", "S90"],
+            "answer": "same",
+            "why": "The texts are the same.",
+            "by": "rule",
+        },
         # Each page names its own bill.
         {
             "bills": ["S10", "S90"],
             "answer": "different",
             "why": "S.90 asks for six months.",
+            "by": "ai",
         },
     ]
     assert found["differences"][0]["says"] == {
@@ -86,7 +99,7 @@ def test_reads_one_of_two_bills_with_the_same_text_for_both():
 
 
 def test_turns_down_any_other_answer_and_one_that_leaves_out_two_bills():
-    both = {"H9": SIX, "S10": THREE}
+    both = {"H9": SIX, "S10": VETERANS}
     with pytest.raises(NoAnswer):
         read_proposal(both, answering("maybe")[0])
     with pytest.raises(NoAnswer):
@@ -103,7 +116,35 @@ def test_turns_down_any_other_answer_and_one_that_leaves_out_two_bills():
 )
 def test_leaves_out_a_difference_that_shows_none(says: dict[str, str]):
     ask, _ = answering("same", says)
-    assert read_proposal({"H9": SIX, "S10": THREE}, ask)["differences"] == []
+    assert read_proposal({"H9": SIX, "S10": VETERANS}, ask)["differences"] == []
+
+
+def test_asks_nothing_where_only_numbers_differ_and_lists_them():
+    ask, asked = answering("different")
+    five = SIX.replace("six", "5")
+    found = read_proposal({"H9": SIX, "S10": THREE, "S12": five}, ask)
+    assert asked == []
+    assert {(pair["answer"], pair["by"]) for pair in found["pairs"]} == {
+        ("same", "rule")
+    }
+    assert found["differences"] == [
+        {
+            "what": "Length of time",
+            "says": {"H9": "six months", "S10": "three months", "S12": "5 months"},
+        }
+    ]
+
+
+def test_what_the_rule_settled_stands_where_ai_reads_the_rest():
+    ask, asked = answering("different")
+    found = read_proposal({"H9": SIX, "S10": THREE, "S12": VETERANS}, ask)
+    assert len(asked) == 1
+    said = {tuple(pair["bills"]): pair["answer"] for pair in found["pairs"]}
+    assert said == {
+        ("H9", "S10"): "same",
+        ("H9", "S12"): "different",
+        ("S10", "S12"): "different",
+    }
 
 
 def test_the_guide_goes_by_subject_alone():
@@ -157,7 +198,7 @@ def test_asks_about_each_proposal_once():
     at = "generalCourts/195/bills/"
     both = ["H9", "S10"]
     store = {
-        at + "S10": {"proposal": both, "content": {"DocumentText": THREE}},
+        at + "S10": {"proposal": both, "content": {"DocumentText": VETERANS}},
         at + "H9": {"proposal": both, "content": {"DocumentText": SIX}},
         at + "H11": {"content": {"DocumentText": SIX}},
     }
@@ -177,10 +218,10 @@ def test_reads_again_when_a_bill_joins_and_keeps_what_it_said_of_two():
     three = ["H9", "S10", "S12"]
     store = {
         f"{at}bills/{bill}": {"proposal": three[:2], "content": {"DocumentText": text}}
-        for bill, text in (("H9", SIX), ("S10", THREE))
+        for bill, text in (("H9", SIX), ("S10", VETERANS))
     }
     check_proposals(Db(store), 195, answering("same")[0])
-    store[f"{at}bills/S12"] = {"content": {"DocumentText": SIX.replace("six", "two")}}
+    store[f"{at}bills/S12"] = {"content": {"DocumentText": f"{SIX} Students too."}}
     for bill in three:
         store[f"{at}bills/{bill}"]["proposal"] = three
     assert check_proposals(Db(store), 195, answering("different")[0]) == 1

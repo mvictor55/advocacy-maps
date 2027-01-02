@@ -197,6 +197,8 @@ same text. Both are off everywhere. Read "AI sub-issues for new bills" in
 - `current_law.py`: the current text of each law a bill would change
 - `same_proposal.py`: whether bills with nearly the same text are about the same
   subject, and how they differ. Its rules are in `same_proposal_guide.md`
+- `drafting.py`: the fixed rule that settles bills that differ only in drafting or
+  numbers, so that AI isn't asked about them
 - `sub_issue_guide.md`: the rules. Made by `yarn index-sorted-bills`; don't edit it
 - `score_sub_issue_picks.py`: the test on 40 proposals a person checked
 
