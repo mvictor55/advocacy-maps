@@ -12,13 +12,16 @@ see a page without it.
 
 ## The principles
 
+They hold for every round of work from round 12 on.
+
 1. A bill is a number, a proposal is an idea, and a sub-issue is a subject. (This is
    the one place we use "idea".)
 2. Proposals come first, but bills still count. Hearings, votes, signatures and
    testimony all belong to a bill.
 3. Steer people to sub-issues.
 4. Use the law as evidence. The sections a bill would change help show what it does,
-   next to its text. They don't decide anything alone.
+   next to its text. They don't decide anything alone: two sections match only if the
+   law and the words are both the same.
 5. The official record comes first. MAPLE adds to it and labels what it added.
 6. Explain differences. Bills on the same subject stay in one proposal, whatever else
    differs, and its page shows how. Bills on different subjects are different
@@ -30,6 +33,7 @@ see a page without it.
 9. Check the rule, not every result. A person checks a random sample of each kind of
    AI decision. If too many are wrong, we fix the rule and run it again. "AI was
    unsure" never adds to anyone's to-do list.
+10. Use a fixed rule wherever one works. AI handles only what a rule can't settle.
 
 ## How bills are organized
 
@@ -37,23 +41,26 @@ There is one name for each level: **topic, issue, sub-issue, proposal, bill**. A
 **omnibus proposal** touches more than one sub-issue. This is a working line that we
 will come back to. A proposal is "associated with" a sub-issue, not "in" it.
 
-| What                                            | Who decides it                                                                                                                                                                                                                                                            |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Which bills are one proposal                    | A fixed rule: their texts are at least 95% the same. Titles don't count. Bills for different towns or people stay apart                                                                                                                                                   |
-| Taking a bill out of a proposal                 | AI or a person, where the bills are about different subjects. Bills on the same subject stay together, even if one has another date or amount, or adds or leaves out something, such as an exemption. If AI can't tell whether the subject is the same, the bill stays in |
-| How a proposal's bills differ                   | A fixed rule finds the words that differ, and AI says what they mean. The page says that no person has checked it                                                                                                                                                         |
-| Which bills were replaced or attached           | The Legislature's record. Neither makes a proposal omnibus. How much of a replaced bill is in the new one: a fixed rule that compares them section by section                                                                                                             |
-| Which proposals are inside another bill         | A fixed rule finds the sections with at least 80% of the same words. AI then says whether each makes the change the bill is for, and can only rule a match out. If it is unsure, it isn't a match                                                                         |
-| What a large bill holds with no bill of its own | AI, by reading the bill, where two readers agree                                                                                                                                                                                                                          |
-| A proposal's sub-issues, one or more            | AI, by what it would change. A replacement keeps those of what it replaced                                                                                                                                                                                                |
-| A proposal's issues                             | Its committee's issue, and the issue of each sub-issue. The Legislature picks the committee; MAPLE matches it to an issue                                                                                                                                                 |
-| The labels "Home rule" and "One person"         | "Home rule": a fixed rule reads the Legislature's note. "One person": AI                                                                                                                                                                                                  |
-| Where each bill stands                          | The Legislature's record, read by a fixed rule                                                                                                                                                                                                                            |
+| What                                            | Who decides it                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which bills are one proposal                    | A fixed rule: their texts are at least 95% the same. Titles don't count. Bills for different towns or people stay apart                                                                                                                                                                                                                                                |
+| Taking a bill out of a proposal                 | A fixed rule settles bills that differ only in drafting or numbers: they stay. For the rest, AI or a person, where the bills are about different subjects. Bills on the same subject stay together, even if one has another date or amount, or adds or leaves out something, such as an exemption. If AI can't tell whether the subject is the same, the bill stays in |
+| How a proposal's bills differ                   | A fixed rule finds the words that differ, and lists dates, amounts, percentages and lengths of time. AI says what the rest mean. The page says that no person has checked it                                                                                                                                                                                           |
+| Which bills were replaced or attached           | The Legislature's record. Neither makes a proposal omnibus. How much of a replaced bill is in the new one: a fixed rule that compares them section by section                                                                                                                                                                                                          |
+| Which proposals are inside another bill         | A fixed rule: two sections match if they change the same law and at least 80% of the words each strikes and adds are the same. AI then says whether each makes the change the bill is for, and can only rule a match out. If it is unsure, it isn\'t a match                                                                                                           |
+| What a large bill holds with no bill of its own | AI, by reading the bill, where two readers agree                                                                                                                                                                                                                                                                                                                       |
+| A proposal's sub-issues, one or more            | AI, by what it would change. A replacement keeps those of what it replaced                                                                                                                                                                                                                                                                                             |
+| A proposal's issues                             | Its committee's issue, and the issue of each sub-issue. The Legislature picks the committee; MAPLE matches it to an issue                                                                                                                                                                                                                                              |
+| The labels "Home rule" and "One person"         | "Home rule": a fixed rule reads the Legislature's note. "One person": AI                                                                                                                                                                                                                                                                                               |
+| Where each bill stands                          | The Legislature's record, read by a fixed rule                                                                                                                                                                                                                                                                                                                         |
+| The laws a proposal would change                | A fixed rule that reads the bill's text. The names come from the Legislature's site                                                                                                                                                                                                                                                                                    |
 
 People can follow a sub-issue, a proposal or a bill, and move along with it when it is
 replaced or attached to another. Following a proposal covers every bill in it. With
 `ISSUE_UPDATES` on, that includes one that joins later. A bill's page has both choices:
-"Follow this proposal" and "Just this bill". The details are in [issue-pages.md](issue-pages.md).
+"Follow this proposal" and "Just this bill". Right after someone follows a proposal, it
+offers the sub-issues it is associated with. In sign-up, sub-issues come before bills.
+The details are in [issue-pages.md](issue-pages.md).
 
 ## The switches
 

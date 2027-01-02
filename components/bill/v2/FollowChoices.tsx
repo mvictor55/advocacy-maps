@@ -6,7 +6,12 @@ import { Bill } from "components/db"
 import { formatBillId } from "components/formatting"
 import { useFollowGroup } from "components/issues/FollowGroup"
 import { useThreadGroup } from "components/issues/FollowThread"
-import { ProposalNow, threadRefOf } from "components/issues/proposalNow"
+import { OfferSubIssuesOf } from "components/issues/OfferSubIssues"
+import {
+  ProposalNow,
+  subIssuesNow,
+  threadRefOf
+} from "components/issues/proposalNow"
 import { FollowContext } from "components/shared/FollowContext"
 import { FollowingLabel, useFollowTopic } from "components/shared/FollowButton"
 import {
@@ -208,6 +213,9 @@ function Ready({
           <> {t("follow.throughSubIssue", { name: through.name })}</>
         )}
       </Covers>
+      {whole.justFollowed && isCurrentCourt(court) && (
+        <OfferSubIssuesOf court={court} read={() => subIssuesNow(proposal)} />
+      )}
     </>
   )
 }

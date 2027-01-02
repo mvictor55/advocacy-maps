@@ -10,6 +10,7 @@ import {
 } from "../shared/FollowingQueries"
 import { FollowGroup } from "./FollowGroup"
 import type { ProposalPart } from "./loadProposal"
+import { OfferSubIssues } from "./OfferSubIssues"
 import { shortTitle } from "./shortTitle"
 
 /** How one proposal is followed across all of its bills, and those they go on
@@ -58,4 +59,20 @@ export const FollowThread = ({
   words?: string
   /** Those it is associated with, to offer once it is followed. */
   subIssues?: ProposalPart[]
-}) => <FollowGroup words={words} ended={ended} {...useThreadGroup(thread)} />
+}) => (
+  <FollowGroup
+    words={words}
+    ended={ended}
+    offer={
+      subIssues && (
+        <OfferSubIssues
+          court={thread.court}
+          subIssues={subIssues.flatMap(({ issue, id }) =>
+            id ? [{ issue, id }] : []
+          )}
+        />
+      )
+    }
+    {...useThreadGroup(thread)}
+  />
+)

@@ -1485,7 +1485,9 @@ export function GuidedSignUpView({
               {heading(t("follow.heading"))}
               {authenticated ? (
                 <>
-                  <p className="lead-text">{t("follow.lead")}</p>
+                  <p className="lead-text">
+                    {t(issuePage ? "follow.leadSubIssues" : "follow.lead")}
+                  </p>
                   {followPicker}
                   <p className="note">{t("follow.where")}</p>
                   <p className="note">{t("follow.anyTime")}</p>

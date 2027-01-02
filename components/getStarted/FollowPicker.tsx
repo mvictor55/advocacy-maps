@@ -231,8 +231,8 @@ function BillOrganizations({
 }
 
 /**
- * What the tour offers to follow once a person has an account: the chosen bill,
- * the sub-issues of the chosen issue (where issue pages are on), the people or
+ * What the tour offers to follow once a person has an account: the sub-issues of
+ * the chosen issue (where issue pages are on), the chosen bill, the people or
  * organizations a facilitator's link suggests, and the organizations that
  * testified on the bill. Following is the site's own, through the same buttons
  * as a bill's page and a profile.
@@ -253,13 +253,13 @@ export default function FollowPicker({
   const suggestedChoices = useSuggested(suggested)
   return (
     <>
+      {subIssues && <FollowSubIssues {...subIssues} />}
       {bill && (
         <Section>
           <h3 className="subheading">{t("follow.billHeading")}</h3>
           <BillRow bill={bill} />
         </Section>
       )}
-      {subIssues && <FollowSubIssues {...subIssues} />}
       {suggested.length > 0 && (
         <Section>
           <h3 className="subheading">{t("follow.suggested")}</h3>

@@ -1,5 +1,5 @@
 import { useTranslation } from "next-i18next"
-import { useEffect, useState } from "react"
+import { ReactNode, useEffect, useState } from "react"
 import styled from "styled-components"
 import { FOLLOW_PLACE } from "../../functions/src/shared"
 import { useAuth } from "../auth"
@@ -104,6 +104,7 @@ export function FollowGroup({
   words,
   count,
   ended = false,
+  offer,
   ...group
 }: Group & {
   /** Where its wording is in issues.json: "thread.follow". */
@@ -111,9 +112,12 @@ export function FollowGroup({
   /** How many bills the note says, where that is not every number. */
   count?: number
   ended?: boolean
+  /** What to offer right after someone follows it. */
+  offer?: ReactNode
 }) {
   const { t } = useTranslation("issues")
-  const { following, loaded, toggle, gained } = useFollowGroup(group)
+  const { following, loaded, justFollowed, toggle, gained } =
+    useFollowGroup(group)
   const bills = count ?? group.billIds.length
 
   if (ended && !following) return null
@@ -134,6 +138,7 @@ export function FollowGroup({
             : t(`${words}.none`)}
         </Note>
       )}
+      {!ended && justFollowed && offer}
       {gained.length > 0 && (
         <Note role="status">
           {t(`${words}.gained`, {

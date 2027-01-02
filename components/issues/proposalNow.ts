@@ -1,7 +1,8 @@
-import { byNumber } from "../../functions/src/shared"
+import { byNumber, placesOfBill, ToPlace } from "../../functions/src/shared"
 import type { ThreadRef } from "../shared/FollowingQueries"
 import type { BillFate } from "./fates"
 import { readWithLater } from "./histories"
+import type { OfferedSubIssue } from "./OfferSubIssues"
 import { billFate, proposalBills, versionsOf } from "./proposals"
 
 /**
@@ -33,6 +34,24 @@ export type ProposalNow = {
   /** Whether it is one with the same text, which the bill asked about did not
    * go into. */
   sameText: boolean
+  /** What says which sub-issues it is associated with (subIssuesNow). */
+  toPlace: (ToPlace & { id: string })[]
+}
+
+/** The sub-issues a proposal is associated with, one time each. They are read
+ * only when they are needed: a session's list of them is long. */
+export const subIssuesNow = async ({
+  court,
+  toPlace
+}: Pick<ProposalNow, "court" | "toPlace">): Promise<OfferedSubIssue[]> => {
+  const places = (
+    await Promise.all(toPlace.map(bill => placesOfBill(court, bill)))
+  ).flat()
+  return Array.from(
+    new Map(
+      places.map(({ issue, part }) => [part, { issue, id: part }])
+    ).values()
+  )
 }
 
 /** Null where MAPLE has no copy of the bill. */
@@ -65,7 +84,11 @@ export async function readProposalNow(
     sameText:
       now.id !== asked &&
       own.includes(now.id) &&
-      !versions.billsAfter([asked]).includes(now.id)
+      !versions.billsAfter([asked]).includes(now.id),
+    toPlace: numbers.flatMap(id => {
+      const bill = bills.get(id)
+      return bill ? [{ id, title: bill.title, picked: bill.picked }] : []
+    })
   }
 }
 

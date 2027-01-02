@@ -848,6 +848,11 @@ Unfollowing takes away only those. A number that a followed proposal and a follo
 sub-issue both hold stays until neither is followed. Following a sub-issue covers
 every proposal that has it.
 
+- **Right after someone follows a proposal, the page offers its sub-issues**
+  (`OfferSubIssues.tsx`): "Also follow Horse racing, to hear about any proposal on it."
+  It offers each one they don't follow yet, and none for a proposal that has none, as a
+  budget. Someone who signs in to follow a proposal gets the offer when they are back.
+  A bill's page does the same. In sign-up, sub-issues come before the bill.
 - A sub-issue can be followed before it has a bill.
 - **When a bill is replaced or attached, its followers move along with it.** They
   follow the bill it went into too, and get one notice (`movedOn`). It names the

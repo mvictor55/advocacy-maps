@@ -45,6 +45,11 @@ jest.mock("next-i18next", () => ({
   })
 }))
 
+jest.mock("./FollowSubIssues", () => ({
+  __esModule: true,
+  default: () => "the sub-issues"
+}))
+
 const BILL = { id: "H100", court: 194 }
 
 /** Published testimony on the bill, as the bill page's listing returns it. */
@@ -160,6 +165,17 @@ describe("FollowPicker", () => {
     listing(undefined, { error: new Error("offline") })
     render(<FollowPicker bill={BILL} suggested={[]} />)
     expect(screen.getByText("follow.failed")).toBeInTheDocument()
+  })
+
+  it("has the sub-issues before the bill", () => {
+    const { container } = render(
+      <FollowPicker
+        bill={BILL}
+        suggested={[]}
+        subIssues={{ issue: "economy", court: 194, chosen: null }}
+      />
+    )
+    expect(container.textContent).toMatch(/^the sub-issuesfollow.billHeading/)
   })
 
   it("offers nothing of its own with no bill and no suggestions", () => {

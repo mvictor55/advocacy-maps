@@ -1019,7 +1019,7 @@
   "laws": {
     "title": "Laws it would change",
     "title_law": "Laws it changed",
-    "who": "From the text of {{bill}}, by a fixed rule, not AI. The links go to each law's current text on the Legislature's site.",
+    "who": "From the text of {{bill}}, by a fixed rule, not AI. The links go to the Legislature's site: the current text of a general law, and an act as it was passed.",
     "chapter": "General Laws, chapter {{chapter}}",
     "of_Acts": "Chapter {{chapter}} of the Acts of {{year}}",
     "of_Resolves": "Chapter {{chapter}} of the Resolves of {{year}}",
@@ -1035,5 +1035,12 @@
     "more_sections_other": "and {{count}} more",
     "more_one": "1 more law",
     "more_other": "{{count}} more laws"
+  },
+  "offer": {
+    "also": "Also follow {{name}}, to hear about any proposal on it.",
+    "done": "You follow {{name}} too. You'll hear about any proposal on it.",
+    "label": "Follow {{name}}",
+    "follow": "Follow",
+    "following": "Following"
   }
 }

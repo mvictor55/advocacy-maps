@@ -101,6 +101,7 @@ export function useFollowTopic(
   const router = useRouter()
   const resume = useSignInResumeFlag()
   const { followStatus, setFollowStatus } = useContext(FollowContext)
+  const [justFollowed, setJustFollowed] = useState(false)
 
   useEffect(() => {
     if (!uid || !enabled) return
@@ -120,11 +121,13 @@ export function useFollowTopic(
   const follow = async () => {
     await followAction()
     setFollowStatus(prev => ({ ...prev, [topicName]: true }))
+    setJustFollowed(true)
   }
 
   const unfollow = async () => {
     await unfollowAction()
     setFollowStatus(prev => ({ ...prev, [topicName]: false }))
+    setJustFollowed(false)
   }
 
   const following = !!uid && !!followStatus[topicName]
@@ -147,7 +150,16 @@ export function useFollowTopic(
     return following ? unfollow() : follow()
   }
 
-  return { following, loaded, follow, unfollow, toggle }
+  return {
+    following,
+    loaded,
+    // Whether they followed it here, on this visit to the page: by this
+    // control, or by one pressed before they signed in.
+    justFollowed: following && justFollowed,
+    follow,
+    unfollow,
+    toggle
+  }
 }
 
 /** "Following" with the check, as a mask in the text's colour, turning to

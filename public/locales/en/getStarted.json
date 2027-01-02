@@ -333,6 +333,7 @@
   "follow": {
     "heading": "Let MAPLE Keep Watch",
     "lead": "You don't have to keep checking. Follow a bill, and MAPLE tells you when it moves. Follow an organization or a person, and MAPLE tells you when they publish testimony.",
+    "leadSubIssues": "You don't have to keep checking. Follow a sub-issue, and MAPLE tells you about any proposal on it. Follow a bill, and MAPLE tells you when it moves. Follow an organization or a person, and MAPLE tells you when they publish testimony.",
     "billHeading": "Your Bill",
     "billFacts": "Updates when it moves",
     "subIssues": "Sub-issues of {{issue}} You Can Follow",

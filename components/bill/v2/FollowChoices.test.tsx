@@ -48,6 +48,8 @@ jest.mock("components/shared/FollowingQueries", () => ({
     mockMine.add(mockWhole)
     if (!mockMine.has(mockBill)) mockMine.add(mockBill).add("added")
   },
+  followSubIssue: async () => undefined,
+  unfollowSubIssue: async () => undefined,
   unfollowThreads: async () => {
     mockMine.delete(mockWhole)
     if (mockMine.delete("added")) mockMine.delete(mockBill)
@@ -64,7 +66,8 @@ const proposal = (numbers = ["H341", "S238"]): ProposalNow => ({
   now: { id: "H341" } as ProposalNow["now"],
   last: "",
   moved: false,
-  sameText: false
+  sameText: false,
+  toPlace: [{ id: "H341", title: "An Act extending horse racing" }]
 })
 
 function Page({
@@ -103,6 +106,25 @@ beforeEach(() => {
 })
 
 describe("what to follow on a bill's page", () => {
+  it("offers the proposal's sub-issues once it is followed, and not before", async () => {
+    render(<Page />)
+    await follows(whole, false)
+    expect(screen.queryByText(/offer\.also/)).toBeNull()
+    await userEvent.click(whole())
+    expect(
+      await screen.findByText('offer.also {"name":"Horse racing"}')
+    ).toBeInTheDocument()
+    await userEvent.click(whole())
+    await waitFor(() => expect(screen.queryByText(/offer\.also/)).toBeNull())
+  })
+
+  it("doesn't offer them to someone who followed the proposal before", async () => {
+    mockMine.add(mockWhole)
+    render(<Page />)
+    await follows(whole, true)
+    expect(screen.queryByText(/offer\.also/)).toBeNull()
+  })
+
   it("offers both to a visitor, and sends them to sign in for the one pressed", async () => {
     uid = undefined
     render(<Page />)
