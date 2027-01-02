@@ -113,8 +113,9 @@ export type AmendmentFile = {
    * only its own. */
   shown: Record<string, { lists: string[]; links: string[] }>
   /** By the number of a version that passed: which amendment added each of its
-   * sections, or changed it (debates.ts). One that isn't here was in the
-   * committee's draft. */
+   * sections, or changed it (debates.ts), and each part of some: "42:3C" is
+   * section 3C of the law that section 42 writes, "2:7004-0092" a line of the
+   * budget. One that isn't here was in the committee's draft. */
   debates: Record<string, { list: string; sections: Record<string, string> }>
 }
 
@@ -132,11 +133,12 @@ export type CameFrom = {
 /** "nB:293" for a new section that Consolidated Amendment B added, where
  * member's amendment 293 closely matches; "c" for a changed one that no single
  * amendment matches. */
+/** "d" is for a part of a changed section that the draft has as it is. */
 export const writeCameFrom = ({ how, by, member }: CameFrom) =>
   `${how[0]}${by.join(",")}${member ? `:${member}` : ""}`
 
 export function readCameFrom(written: string | undefined): CameFrom {
-  if (!written) return { how: "draft", by: [], member: null }
+  if (!written || written === "d") return { how: "draft", by: [], member: null }
   const [by, member] = written.slice(1).split(":")
   return {
     how: written[0] === "n" ? "new" : "changed",

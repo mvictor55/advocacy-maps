@@ -16,6 +16,11 @@ mockI18n.init({
   resources: { en: { billPage } },
   interpolation: { escapeValue: false }
 })
+let mockQuery: Record<string, string> = {}
+jest.mock("next/router", () => ({ useRouter: () => ({ query: mockQuery }) }))
+afterEach(() => {
+  mockQuery = {}
+})
 jest.mock("next-i18next", () => ({
   useTranslation: (ns: string) => ({
     t: mockI18n.getFixedT("en", ns),
@@ -93,6 +98,27 @@ describe("the groups of a list", () => {
     ])
     expect(adopted.map(({ number }) => number)).toEqual(["A"])
     expect(consolidated.map(({ number }) => number)).toEqual(["12", "9"])
+  })
+
+  it("opens the one that the address names, and shows the rest when asked", async () => {
+    mockQuery = { amendment: "2" }
+    answer([facts("1", "adopted"), facts("2", "rejected")], ["Its text."])
+    render(
+      <AmendmentsTab
+        court={194}
+        page="S3178"
+        amendments={{
+          lists: [{ bill: "S3178", branch: "Senate", count: 2 }],
+          links: []
+        }}
+      />
+    )
+    expect(await screen.findByText("Its text.")).toBeVisible()
+    expect(screen.queryByText("Title 1")).toBeNull()
+    fireEvent.click(
+      screen.getByRole("button", { name: "See all 2 amendments" })
+    )
+    expect(screen.getByText("Title 1")).toBeInTheDocument()
   })
 
   it("searches a title, a sponsor's name and a number", () => {

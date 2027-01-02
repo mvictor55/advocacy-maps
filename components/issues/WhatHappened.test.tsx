@@ -51,7 +51,8 @@ const share = (version: string, found: number, of = 17) => ({
 const show = (
   happened: Partial<InCarrier["happened"]>,
   of: CarrierView = carrier(),
-  checked = false
+  checked = false,
+  origins: InCarrier["origins"] = {}
 ) => {
   const first = happened.share ?? share("H4615", 17)
   return render(
@@ -70,7 +71,8 @@ const show = (
             ...happened
           },
           differs: [],
-          checked
+          checked,
+          origins
         }
       ]}
     />

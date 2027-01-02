@@ -147,6 +147,10 @@ describe("which amendment added a section", () => {
       { "11": law(nurses), "12": law(teachers) }
     )
     expect(short(sections[1])).toEqual(["5", "new", ["11", "12"]])
+    expect(sections[1].parts).toEqual({
+      "112B": { how: "new", by: ["11"] },
+      "112C": { how: "new", by: ["12"] }
+    })
   })
 
   it("is never taken from a section that only gives dates", () => {
@@ -207,7 +211,8 @@ describe("an edit", () => {
       section: "4",
       bag: changed(struck, words),
       byName: false,
-      adds: words
+      adds: words,
+      item: null
     })
     expect(sameEdit(made, asked("6 trees each year", "4 trees"))).toBe(1)
     expect(sameEdit(made, asked("an oak", "4 trees"))).toBeLessThan(0.5)

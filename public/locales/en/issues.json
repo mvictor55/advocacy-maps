@@ -980,6 +980,24 @@
     },
     "many_sections": "{{count}} sections"
   },
+  "came": {
+    "draft": "In the committee's draft",
+    "new": "Added by",
+    "new_none": "Added in debate. No single amendment closely matches.",
+    "changed": "In the committee's draft, and changed by",
+    "changed_none": "In the committee's draft, and changed in debate. No single amendment closely matches.",
+    "amendment": "Amendment {{number}}",
+    "consolidated": "Consolidated Amendment {{number}}",
+    "by": {
+      "House": ", by Rep. {{name}}",
+      "Senate": ", by Sen. {{name}}"
+    },
+    "and": "and",
+    "many": "{{count}} sections",
+    "member_one": "It closely matches a member's amendment listed there,",
+    "member_other": "It closely matches members' amendments listed there,",
+    "who": "Which amendment added it comes from the Legislature's record, by a fixed rule that compares the texts."
+  },
   "inside": {
     "eyebrow": "Proposal · First seen in an omnibus proposal · {{session}} session",
     "part_of": "It's part of {{name}}.",

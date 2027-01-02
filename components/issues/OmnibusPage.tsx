@@ -2,6 +2,7 @@ import { DateTime } from "luxon"
 import type { TFunction } from "next-i18next"
 import { useTranslation } from "next-i18next"
 import styled from "styled-components"
+import { CameFrom } from "../amendments/CameFrom"
 import { SITE_PICTURE, FEEDBACK_URL } from "../common"
 import {
   Card,
@@ -187,6 +188,7 @@ export function OmnibusPage({
     ...(final ? [{ bill: final, branch: null }] : [])
   ].map(({ bill, branch }) => ({
     bill,
+    branch,
     name: branch
       ? t(`omnibus.version.${branch}`, { bill: formatBillId(bill) })
       : t("omnibus.version.final", { bill: formatBillId(bill) })
@@ -260,10 +262,18 @@ export function OmnibusPage({
                   governor={row.governor}
                 />
               </div>
-              {columns.map(({ bill, name }) => (
+              {columns.map(({ bill, name, branch }) => (
                 <div key={bill}>
                   <b>{name}</b>
                   <Has text={row.texts[bill]} />
+                  {branch && row.origins[bill] && (
+                    <CameFrom
+                      court={court}
+                      bill={bill}
+                      branch={branch}
+                      origins={row.origins[bill]}
+                    />
+                  )}
                 </div>
               ))}
             </li>
@@ -279,6 +289,8 @@ export function OmnibusPage({
               ? "carried.unchecked_ai"
               : "carried.unchecked"
           )}{" "}
+          {rows.some(({ origins }) => Object.keys(origins).length > 0) &&
+            `${t("came.who")} `}
           <External href={FEEDBACK_URL}>{t("carried.report")}</External>
         </Line>
         <Method>{t("omnibus.method")}</Method>

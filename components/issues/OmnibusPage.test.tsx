@@ -65,6 +65,7 @@ const row = (more: Partial<OmnibusRow>): OmnibusRow => ({
   before: [],
   governor: null,
   texts: { H5576: null, S3228: { sections: ["66"] } },
+  origins: {},
   ...more
 })
 
@@ -105,10 +106,50 @@ describe("an omnibus proposal's page", () => {
     expect(saving).toHaveTextContent("Yes, with other proposals, in S.2835")
     expect(stores).toHaveTextContent("New in the Governor's version, H.5386")
     expect(page).toHaveTextContent("Not checked by a person yet")
+    expect(page).not.toHaveTextContent("Added")
     expect(page).toHaveTextContent(
       "with a conference committee since Jul 30, 2026"
     )
   })
+})
+
+it("names a consolidated amendment, and the member's that is listed in it", () => {
+  const named = (number: string, by: string | null) => ({
+    number,
+    title: "",
+    by,
+    isConsolidated: !by
+  })
+  const page = render(
+    <OmnibusPage
+      carrier={carrier}
+      readFor="housing"
+      rows={[
+        row({
+          texts: { H5576: { sections: ["6A"] }, S3228: { sections: ["66"] } },
+          origins: {
+            H5576: [
+              {
+                how: "new",
+                sections: ["6A"],
+                by: [named("A", null)],
+                members: [named("544", "Poe")]
+              }
+            ],
+            S3228: [{ how: "new", sections: ["66"], by: [], members: [] }]
+          }
+        })
+      ]}
+      checked={false}
+      byAi={false}
+    />
+  ).container
+  expect(page).toHaveTextContent(
+    "Added by Consolidated Amendment A. It closely matches a member's amendment listed there, Amendment 544, by Rep. Poe"
+  )
+  expect(page).toHaveTextContent(
+    "Added in debate. No single amendment closely matches."
+  )
 })
 
 describe("the page of a proposal with no bill of its own", () => {
@@ -146,8 +187,47 @@ describe("the page of a proposal with no bill of its own", () => {
     parts: [{ issue: "housing", id: 5367, name: "Zoning", checked: false }],
     before: [link("S993"), link("S2835")],
     laws: null,
-    neighbors: []
+    neighbors: [],
+    origins: {}
   }
+
+  it("names the amendment that added it, and what was in the draft", () => {
+    const origins = {
+      S3228: [
+        {
+          how: "draft" as const,
+          sections: ["17"],
+          by: [],
+          members: []
+        },
+        {
+          how: "new" as const,
+          sections: ["18", "19"],
+          by: [
+            {
+              number: "495",
+              title: "Juvenile Jurisdiction",
+              by: "Crighton",
+              isConsolidated: false
+            }
+          ],
+          members: []
+        }
+      ]
+    }
+    const page = render(<InsidePage {...props} origins={origins} />).container
+    expect(page).toHaveTextContent("Section 17: In the committee's draft")
+    expect(page).toHaveTextContent(
+      "Sections 18, 19: Added by Amendment 495, by Sen. Crighton"
+    )
+    expect(screen.getByRole("link", { name: "Amendment 495" })).toHaveAttribute(
+      "href",
+      "/bills/194/S3228?tab=amendments&amendment=495"
+    )
+    expect(page).toHaveTextContent(
+      "comes from the Legislature's record, by a fixed rule"
+    )
+  })
 
   it("says which bills carry it, and sends testimony to the one that does", () => {
     const page = render(<InsidePage {...props} />).container

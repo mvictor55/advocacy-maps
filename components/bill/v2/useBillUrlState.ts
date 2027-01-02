@@ -37,6 +37,8 @@ export function tabForHash(hash: string): TabKey | undefined {
 export const TESTIMONY_PARAMS = ["position", "role", "sort"] as const
 /** `?rc=house-270` opens History & votes with that roll call expanded. */
 export const ROLL_CALL_PARAM = "rc"
+/** `?tab=amendments&amendment=495` opens that amendment, by itself. */
+export const AMENDMENT_PARAM = "amendment"
 
 type Query = Record<string, string | string[] | undefined>
 
@@ -70,6 +72,7 @@ export function queryForTab(query: Query, tab: TabKey): Query {
   const { tab: _tab, ...rest } = query
   if (tab !== "testimony") for (const k of TESTIMONY_PARAMS) delete rest[k]
   if (tab !== "history") delete rest[ROLL_CALL_PARAM]
+  if (tab !== "amendments") delete rest[AMENDMENT_PARAM]
   return tab === "overview" ? rest : { ...rest, tab }
 }
 

@@ -81,7 +81,8 @@ export function InsidePage({
   parts,
   before,
   laws,
-  neighbors
+  neighbors,
+  origins
 }: InsidePageProps) {
   const { t, i18n } = useTranslation("issues")
   useLanding()
@@ -161,7 +162,9 @@ export function InsidePage({
           <WhatHappened
             court={court}
             id={insideKey}
-            found={[{ carrier, happened, differs: [], checked: false }]}
+            found={[
+              { carrier, happened, differs: [], checked: false, origins }
+            ]}
           />
         </div>
         <Testify aria-labelledby="testify-title">

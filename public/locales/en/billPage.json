@@ -464,6 +464,7 @@
       "Senate_other": "{{count}} amendments were filed to {{bill}}, the Senate's text."
     },
     "see_list": "See the amendments to {{bill}}",
-    "source_links": "Source: the bill's history on malegislature.gov links these numbers."
+    "source_links": "Source: the bill's history on malegislature.gov links these numbers.",
+    "see_all": "See all {{count}} amendments"
   }
 }

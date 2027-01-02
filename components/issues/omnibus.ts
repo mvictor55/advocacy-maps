@@ -17,6 +17,7 @@ import {
   textsOf
 } from "../../functions/src/shared/omnibus"
 import { byNumber, subIssueOf } from "../../functions/src/shared"
+import { loadOrigins, Origins } from "../amendments/load"
 import { flags } from "../featureFlags"
 import { isIssue, IssueKey } from "../getStarted/issues"
 import { omnibusHref, proposalHref } from "./address"
@@ -60,6 +61,36 @@ export type InCarrier = {
   differs: Differs[]
   /** Whether a person has checked every match it goes by. */
   checked: boolean
+  /** Which amendment added its sections, by the carrier's text. */
+  origins: Origins
+}
+
+/** The sections of a proposal in each of a carrier's texts: as the carrier was
+ * read, or those that a comparison with the proposal's bills found. */
+function sectionsIn(
+  { carried, inside }: Pick<Omnibus, "carried" | "inside">,
+  carrier: Carrier,
+  bills: readonly string[]
+): Record<string, readonly string[]> {
+  const read = inside.find(
+    one =>
+      one.carrier === carrier.key && one.own.some(bill => bills.includes(bill))
+  )
+  if (read)
+    return Object.fromEntries(
+      Object.entries(read.texts).map(([bill, { sections }]) => [bill, sections])
+    )
+  return Object.fromEntries(
+    sharesOf(carrier, carried, bills).map(share => [
+      share.version,
+      (
+        carried.find(
+          ({ version, bill }) =>
+            version === share.version && bill === share.bill
+        )?.sections ?? []
+      ).map(([, section]) => section)
+    ])
+  )
 }
 
 const capital = (words: string) => words[0].toUpperCase() + words.slice(1)
@@ -98,19 +129,24 @@ export async function loadInCarriers(
   bills: readonly string[]
 ): Promise<InCarrier[]> {
   if (!flags().omnibusProposals) return []
-  const { carriers, carried, checks } = omnibusOf(court)
+  const omnibus = omnibusOf(court)
+  const { carriers, carried, checks } = omnibus
   const found = await Promise.all(
     carriers.map(async carrier => {
       const shares = sharesOf(carrier, carried, bills)
       if (shares.length === 0) return null
-      const view = await readNow(carrier).catch(() => null)
+      const [view, origins] = await Promise.all([
+        readNow(carrier).catch(() => null),
+        loadOrigins(court, sectionsIn(omnibus, carrier, bills))
+      ])
       const happened = view && happenedTo(shares, carrier, view.now)
       return happened
         ? {
             carrier: view,
             happened,
             differs: differsFrom(carrier, carried, bills),
-            checked: isChecked(shares, checks)
+            checked: isChecked(shares, checks),
+            origins
           }
         : null
     })
@@ -212,6 +248,8 @@ export type OmnibusRow = {
     string,
     { sections: readonly string[]; found?: number; of?: number } | null
   >
+  /** Which amendment added it, by the carrier's text. */
+  origins: Origins
 }
 
 export type OmnibusPageProps = {
@@ -264,7 +302,7 @@ export async function loadOmnibusPage(
       ...(carrier.readFor ? [] : carried.map(({ bill }) => bill))
     ])
   ])
-  const rows: OmnibusRow[] = carrier.readFor
+  const rows: Omit<OmnibusRow, "origins">[] = carrier.readFor
     ? inside.map(one => {
         const { key, name, own, before, texts } = one
         const governor = textsOf(carrier, one).find(
@@ -320,7 +358,19 @@ export async function loadOmnibusPage(
     carrier: view,
     readFor:
       carrier.readFor && isIssue(carrier.readFor) ? carrier.readFor : null,
-    rows,
+    rows: await Promise.all(
+      rows.map(async row => ({
+        ...row,
+        origins: await loadOrigins(
+          court,
+          Object.fromEntries(
+            Object.entries(row.texts).flatMap(([bill, text]) =>
+              text ? [[bill, text.sections]] : []
+            )
+          )
+        )
+      }))
+    ),
     byAi: carried.some(({ byAi }) => byAi),
     checked:
       carried.length > 0 &&
@@ -361,6 +411,8 @@ export type InsidePageProps = {
   laws: LawsView | null
   /** Others of each sub-issue it is associated with. */
   neighbors: { part: ProposalPart; proposals: Neighbor[] }[]
+  /** Which amendment added it, by the carrier's text. */
+  origins: Origins
 }
 
 const NEIGHBORS = 6
@@ -453,6 +505,10 @@ export async function loadInsidePage(
       happened.share.version,
       ...texts.map(({ bill }) => bill)
     ]),
-    neighbors
+    neighbors,
+    origins: await loadOrigins(
+      court,
+      Object.fromEntries(texts.map(({ bill, sections }) => [bill, sections]))
+    )
   }
 }

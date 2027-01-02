@@ -121,6 +121,37 @@ export function unitsOf(
   )
 }
 
+const CHAPTER = /^["“]?CHAPTER (\d+[A-Z]*)\b/m
+
+/** What to call each part of a section that has several: a new chapter,
+ * "112B", or one of the law's own sections, "3C". One for each of its
+ * innerUnits. */
+function partNames({ text }: Unit): string[] {
+  const paragraphs = text.split("\n")
+  const own = ownSections({ paragraphs })
+  const chapters = text.match(new RegExp(CHAPTER, "gm")) ?? []
+  if (chapters.length < 2) return own.map(({ number }) => number)
+  let chapter = CHAPTER.exec(text)?.[1] ?? ""
+  return own.map(({ paragraphs }) => {
+    const name = chapter
+    // The next chapter's heading comes after the last section before it.
+    chapter = CHAPTER.exec(paragraphs.join("\n"))?.[1] ?? chapter
+    return name
+  })
+}
+
+const LINE = /^["“]?(\d{4}-\d{4})\b/
+/** The lines of a budget, by number. */
+function budgetLines({ text }: Unit): Map<string, string> {
+  const lines = new Map<string, string>()
+  let at: string | null = null
+  for (const paragraph of text.split("\n")) {
+    at = LINE.exec(paragraph)?.[1] ?? at
+    if (at) lines.set(at, `${lines.get(at) ?? ""}\n${paragraph}`.trim())
+  }
+  return lines
+}
+
 /** The law's own sections that a section writes, where there are several: a
  * bill can put those of two amendments in one. */
 export const innerUnits = (
@@ -216,6 +247,8 @@ export type Edit = {
   byName: boolean
   /** What it adds, in order. */
   adds: string
+  /** The line of the budget it changes: "in section 2, in item 7004-0092". */
+  item: string | null
 }
 
 function editOf({ section, text }: { section: string | null; text: string }) {
@@ -235,7 +268,8 @@ function editOf({ section, text }: { section: string | null; text: string }) {
         text
       ),
     // The words struck come first, as the text has them.
-    adds: words.slice(struck.length).trim()
+    adds: words.slice(struck.length).trim(),
+    item: ITEM.exec(text.slice(0, 400))?.[1] ?? null
   }
 }
 
@@ -448,7 +482,8 @@ function editsMatch(
     section: before.label,
     bag,
     byName: own.some(({ byName }) => byName),
-    adds: ""
+    adds: "",
+    item: null
   })
 }
 
@@ -494,6 +529,10 @@ export type Traced = {
   by: string[]
   /** The closest, where none is close enough. */
   closest: Match | null
+  /** Each part of a section that has several, by its name, where debate changed
+   * only some of them or more than one amendment wrote them: one of the law's
+   * own sections, a chapter, or a line of the budget. */
+  parts: Record<string, { how: "draft" | "new" | "changed"; by: string[] }>
 }
 
 /** Traces each section of a version that passed to the draft, or to one of the
@@ -522,35 +561,107 @@ export function trace(
   for (const match of find(MATCHES_FROM))
     if (match) often.set(match.number, (often.get(match.number) ?? 0) + 1)
   const matches = find(MATCHES_FROM)
+
+  /** Where each part of a section came from. */
+  const partsFrom = (section: Unit, was: Unit | null): Traced["parts"] => {
+    const parts: Traced["parts"] = {}
+    const names = partNames(section)
+    innerUnits(section, ids).forEach((part, i) => {
+      const number =
+        closestTo(part, null, [old], SAME_FROM) !== null
+          ? null
+          : (
+              closestTo(part, null, inner, MATCHES_FROM, often) ??
+              closestTo(
+                { ...part, change: null },
+                null,
+                inner,
+                MATCHES_FROM,
+                often
+              )
+            )?.number
+      const how =
+        number === null
+          ? "draft"
+          : was && closestTo(part, null, [old], SAME_SECTION)
+          ? "changed"
+          : "new"
+      const by = number ? [number] : []
+      const same = parts[names[i]]
+      // A chapter's sections are one part. It is an amendment's where each is.
+      parts[names[i]] = !same
+        ? { how, by }
+        : {
+            how: same.how === how ? how : "changed",
+            by: same.by.join() === by.join() ? by : []
+          }
+    })
+    if (names.length > 0) return parts
+    const before = was ? budgetLines(was) : new Map<string, string>()
+    for (const [item, text] of budgetLines(section)) {
+      const old = before.get(item)
+      if (old !== undefined && plain(old) === plain(text)) {
+        parts[item] = { how: "draft", by: [] }
+        continue
+      }
+      const made = changed(old ?? "", text)
+      const by = amendments
+        .map(({ number, edits }) => ({
+          number,
+          score: Math.max(
+            0,
+            ...edits
+              .filter(edit =>
+                old === undefined
+                  ? edit.adds.includes(item)
+                  : edit.item === item
+              )
+              .map(edit => sameEdit(made, edit))
+          )
+        }))
+        .filter(({ score }) => score >= MATCHES_FROM)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 1)
+        .map(({ number }) => number)
+      parts[item] = { how: old === undefined ? "new" : "changed", by }
+    }
+    return parts
+  }
+
   return passed.map((section, i) => {
     const { how, was } = came[i]
     const match = matches[i]
-    const found = {
+    const found: Traced = {
       section,
       how,
       was: was?.label ?? null,
       by: match ? [match.number] : [],
-      closest: null
+      closest: null,
+      parts: {}
     }
-    if (how === "draft" || match) return match ? { ...found, how } : found
+    if (how === "draft" || (how === "new" && match)) return found
+    const parts = partsFrom(section, was)
+    const several = Object.values(parts)
+    if (match) {
+      // What one amendment changed, it changed in each part.
+      for (const part of several)
+        if (part.how !== "draft") part.by = [match.number]
+      return { ...found, parts }
+    }
     if (how === "corrected") return found
-    // Several amendments can be in one section, each its own part of it.
-    const parts = innerUnits(section, ids).map(
-      part =>
-        closestTo(part, null, inner, MATCHES_FROM, often)?.number ??
-        closestTo({ ...part, change: null }, null, inner, MATCHES_FROM, often)
-          ?.number ??
-        closestTo(part, null, [old], SAME_FROM)?.number ??
-        null
+    if (
+      several.length > 1 &&
+      several.every(({ how, by }) => how === "draft" || by.length > 0)
     )
-    if (parts.length > 1 && parts.every(part => part !== null))
       return {
         ...found,
-        by: Array.from(new Set(parts as string[])).filter(Boolean)
+        by: Array.from(new Set(several.flatMap(({ by }) => by))),
+        parts
       }
     return {
       ...found,
-      closest: closestTo(section, was, amendments, CLOSER_FROM, often)
+      closest: closestTo(section, was, amendments, CLOSER_FROM, often),
+      parts
     }
   })
 }

@@ -1,10 +1,14 @@
 import { Button } from "components/bootstrap"
 import { formatHistoryDate } from "components/bill/v2/dates"
 import { Muted, PanelSection, SourceNote } from "components/bill/v2/SourceNote"
-import { BillLayoutContext } from "components/bill/v2/useBillUrlState"
+import {
+  AMENDMENT_PARAM,
+  BillLayoutContext
+} from "components/bill/v2/useBillUrlState"
 import { formatBillId } from "components/formatting"
 import { External, Internal, maple } from "components/links"
 import { useTranslation } from "next-i18next"
+import { useRouter } from "next/router"
 import { useContext, useId, useMemo, useState } from "react"
 import { useAsync } from "react-async-hook"
 import styled from "styled-components"
@@ -16,7 +20,7 @@ import {
   officialUrl,
   readFacts
 } from "../../functions/src/shared/amendments"
-import { found, Group, grouped, GROUPS } from "./groups"
+import { found, Group, grouped, groupOf, GROUPS } from "./groups"
 import type { AmendmentList, BillAmendments } from "./load"
 
 /** A list longer than this has a search box, and groups that open short: with
@@ -242,17 +246,20 @@ function Row({
   list,
   one,
   group,
-  matches
+  matches,
+  isAsked = false
 }: {
   court: number
   list: AmendmentList
   one: AmendmentFacts
   group: Group
   matches: AmendmentMatch[]
+  /** Whether the address names it: it is open from the start. */
+  isAsked?: boolean
 }) {
   const { t } = useTranslation("billPage")
   // Its text is read only when a reader opens it.
-  const [opened, setOpened] = useState(false)
+  const [opened, setOpened] = useState(isAsked)
   const { number, title, sponsor, redraft, under, printed, whole, inBill } = one
   const lettered = isConsolidated(one)
   const listed =
@@ -272,6 +279,7 @@ function Row({
   return (
     <li>
       <details
+        open={isAsked || undefined}
         onToggle={e => {
           if ((e.currentTarget as HTMLDetailsElement).open) setOpened(true)
         }}
@@ -389,6 +397,8 @@ function Rows({
   const [only, setOnly] = useState<Group | null>(null)
   const [typed, setTyped] = useState("")
   const [whole, setWhole] = useState<readonly Group[]>([])
+  const asked = useRouter()?.query[AMENDMENT_PARAM]
+  const [isWhole, setIsWhole] = useState(false)
   const long = rows.length > SHORT
   const all = useMemo(() => grouped(rows), [rows])
   const has = GROUPS.filter(group => all[group].length > 0)
@@ -401,6 +411,31 @@ function Rows({
         : all[group]
     }))
     .filter(({ own }) => own.length > 0)
+  const one = isWhole ? undefined : rows.find(({ number }) => number === asked)
+  if (one)
+    return (
+      <>
+        <List>
+          <Row
+            court={court}
+            list={list}
+            one={one}
+            group={groupOf(one)}
+            matches={matches[one.number] ?? []}
+            isAsked
+          />
+        </List>
+        {rows.length > 1 && (
+          <Button
+            variant="link"
+            className="p-0 mt-2"
+            onClick={() => setIsWhole(true)}
+          >
+            {t("amendments.see_all", { count: rows.length })}
+          </Button>
+        )}
+      </>
+    )
   return (
     <>
       {long && (

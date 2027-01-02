@@ -88,15 +88,26 @@ export async function saveAmendments(court: number, folder: string) {
     const debated = traced.sections.filter(
       ({ how, by }) => how === "new" || how === "changed" || by.length > 0
     )
-    debates[passed] = {
-      list,
-      sections: Object.fromEntries(
-        debated.map(({ section, how, by, member }) => [
-          section.label,
-          writeCameFrom({ how: how === "new" ? "new" : "changed", by, member })
-        ])
-      )
-    }
+    if (!debate.onlyWording)
+      debates[passed] = {
+        list,
+        sections: Object.fromEntries(
+          debated.flatMap(({ section, how, by, member, parts }) => [
+            [
+              section.label,
+              writeCameFrom({
+                how: how === "new" ? "new" : "changed",
+                by,
+                member
+              })
+            ],
+            ...Object.entries(parts).map(([name, part]) => [
+              `${section.label}:${name}`,
+              writeCameFrom({ ...part, member: null })
+            ])
+          ])
+        )
+      }
     for (const one of amendments)
       if (one.bill === draft && one.branch === branch) {
         const is = traced.inBill.get(one.number)

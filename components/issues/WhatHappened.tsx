@@ -7,6 +7,7 @@ import {
   isWhole,
   Share
 } from "../../functions/src/shared/omnibus/happened"
+import { CameFrom } from "../amendments/CameFrom"
 import { FEEDBACK_URL } from "../common"
 import { DottedInternal } from "../conference/styles"
 import { formatBillId } from "../formatting"
@@ -129,24 +130,45 @@ export function happenedWords(
   return { title, more: more.filter(Boolean) }
 }
 
-/** How much of the proposal one of the carrier's texts has. */
+/** How much of the proposal one of the carrier's texts has, and which amendment
+ * added it there. */
 function Amount({
   court,
   share,
   carrier,
+  origins,
   from
 }: {
   court: number
   share: Share
   carrier: InCarrier["carrier"]
+  origins: InCarrier["origins"]
   /** The bill the page is by, which the comparison's address names. */
   from: string
 }) {
   const { t } = useTranslation("issues")
-  if (share.bill === null) return null
   const branch = carrier.versions.find(
     ({ bill }) => bill === share.version
   )?.branch
+  const origin = origins[share.version]
+  const came = branch && origin && (
+    <CameFrom
+      court={court}
+      bill={share.version}
+      branch={branch}
+      origins={origin}
+    />
+  )
+  if (share.bill === null)
+    return came ? (
+      <li>
+        {t("carried.in_version", {
+          version: formatBillId(share.version),
+          chamber: t(`carried.chamber.${branch}`)
+        })}{" "}
+        {came}
+      </li>
+    ) : null
   const words = {
     bill: formatBillId(share.bill),
     version: formatBillId(share.version),
@@ -163,6 +185,7 @@ function Amount({
       >
         {t("carried.compare")}
       </DottedInternal>
+      {came}
     </li>
   )
 }
@@ -186,28 +209,29 @@ export function WhatHappened({
   const { t, i18n } = useTranslation("issues")
   return (
     <>
-      {found.map(({ carrier, happened, checked }) => {
+      {found.map(({ carrier, happened, checked, origins }) => {
         const { title, more } = happenedWords(t, i18n.language, {
           carrier,
           happened
         })
         const { how, share, shares } = happened
-        const counted = (SETTLED.includes(how) ? [share] : shares).filter(
-          ({ bill }) => bill !== null
-        )
+        const listed = SETTLED.includes(how) ? [share] : shares
+        const counted = listed.filter(({ bill }) => bill !== null)
+        const traced = listed.some(({ version }) => origins[version])
         const isLaw = how === "law" || how === "inPart"
         return (
           <Box key={carrier.key} data-law={isLaw}>
             <h2>{title}</h2>
             {more.length > 0 && <p>{more.join(" ")}</p>}
-            {counted.length > 0 && (
+            {(counted.length > 0 || traced) && (
               <ul>
-                {counted.map(share => (
+                {listed.map(share => (
                   <Amount
                     key={share.version}
                     court={court}
                     share={share}
                     carrier={carrier}
+                    origins={origins}
                     from={id}
                   />
                 ))}
@@ -229,6 +253,7 @@ export function WhatHappened({
                   : "carried.unchecked",
                 { name: carrier.name }
               )}{" "}
+              {traced && `${t("came.who")} `}
               <External href={FEEDBACK_URL}>{t("carried.report")}</External>
             </small>
           </Box>
