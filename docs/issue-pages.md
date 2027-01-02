@@ -867,6 +867,11 @@ every proposal that has it.
   out means told apart by AI or a person. Otherwise nothing is changed.
 - If the House and the Senate bill of one proposal go into different bills, the
   proposal's followers follow both.
+- **When a bill carries the proposal beside others**, such as a budget, followers of the
+  proposal and of its sub-issues get an alert (`carried`). It is built, and off. See
+  "Alerts" in [omnibus.md](omnibus.md).
+- A proposal with no bill of its own can be followed too. Its record has its address in
+  place of a bill's number, and no bills until one joins it.
 - Someone who follows a single bill moves along with it as well. They are not given
   its match in the other chamber. A bill they then unfollow stays unfollowed.
 - The page of the bill a proposal went into shows "Following" to those who moved

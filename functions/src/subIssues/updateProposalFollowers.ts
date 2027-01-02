@@ -10,7 +10,13 @@ import {
   tells,
   Write
 } from "./followers"
-import { groupMovedOn, planMoves, planTakenOut, toldBy } from "./plan"
+import {
+  billOfRecord,
+  groupMovedOn,
+  planMoves,
+  planTakenOut,
+  toldBy
+} from "./plan"
 import { readApart, readWithLater } from "./readBills"
 
 /**
@@ -49,7 +55,12 @@ export async function updateProposalFollowers(court = currentGeneralCourt) {
   if (found.length === 0) return
 
   const bills = await readWithLater(court, [
-    ...new Set(found.flatMap(record => record.billIds))
+    ...new Set(
+      found.flatMap(record => {
+        const first = billOfRecord(record)
+        return first ? [...record.billIds, first] : record.billIds
+      })
+    )
   ])
   const versions = readVersions(bills)
   const toldApart = await readApart(court, bills)

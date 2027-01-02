@@ -8,7 +8,7 @@ import {
   NewsfeedBillChangeCardBody,
   NewsfeedConferenceTestimonyCardBody,
   NewsfeedCosignedEditCardBody,
-  NewsfeedBiggerBillCardBody,
+  NewsfeedCarriedCardBody,
   NewsfeedMovedOnCardBody,
   NewsfeedSubIssueCardBody,
   NewsfeedTakenOutCardBody,
@@ -21,7 +21,7 @@ import {
   BillChangeNews,
   CosignedEditNews,
   CosignOf,
-  BiggerBillNews,
+  CarriedNews,
   MovedOnNews,
   SubIssueNews,
   TakenOutNews
@@ -58,8 +58,8 @@ export const NewsfeedCard = (props: {
   movedOn?: MovedOnNews
   /** Set on news of bills taken out of a proposal the reader follows. */
   takenOut?: TakenOutNews
-  /** Set on news of a followed proposal inside a bigger bill. */
-  biggerBill?: BiggerBillNews
+  /** Set on news of a bill that carries proposals the reader follows. */
+  carried?: CarriedNews
   position?: string
   subheader?: string
   /** Set on news of a sub-issue the reader follows. */
@@ -87,7 +87,7 @@ export const NewsfeedCard = (props: {
       followedThrough={props.followedThrough}
       header={props.header}
       movedOn={props.movedOn}
-      proposalHref={(props.biggerBill ?? props.takenOut)?.path}
+      proposalHref={(props.carried ?? props.takenOut)?.path}
       subIssue={props.subIssue}
       isAuthorMatch={props.isAuthorMatch}
       isBallotQuestionMatch={props.isBallotQuestionMatch}
@@ -146,11 +146,11 @@ export const NewsfeedCard = (props: {
         timestamp={formattedTimestamp}
       />
     )
-  } else if (props.biggerBill) {
+  } else if (props.carried) {
     body = (
-      <NewsfeedBiggerBillCardBody
+      <NewsfeedCarriedCardBody
         court={Number(props.court)}
-        news={props.biggerBill}
+        news={props.carried}
         timestamp={formattedTimestamp}
       />
     )

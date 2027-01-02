@@ -363,7 +363,12 @@ function FollowedThreadCard({
           {shortTitle(title) || formatBillId(billId)}
         </Internal>
       }
-      title={loading ? undefined : formatBillId(result?.now.id ?? billId)}
+      // One with no bill of its own goes by its address, and has no number.
+      title={
+        loading || !/^[A-Z]/.test(billId)
+          ? undefined
+          : formatBillId(result?.now.id ?? billId)
+      }
       action={<UnfollowGroup onClick={() => toggle()} />}
     />
   )

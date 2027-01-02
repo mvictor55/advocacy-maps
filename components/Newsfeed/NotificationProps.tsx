@@ -1,8 +1,8 @@
 import { Timestamp } from "firebase/firestore"
 import type { Position } from "components/db"
 import type {
-  BiggerBillNotificationFields,
   BillHistoryUpdateNotificationFields,
+  CarriedNotificationFields,
   CosignedEditNotificationFields,
   CosignOf,
   MovedOnNotificationFields,
@@ -32,11 +32,18 @@ export type TakenOutNews = Pick<
   "path" | "takenOut"
 >
 
-/** What a notice says of a followed proposal inside a bigger bill, beside its
- * name. */
-export type BiggerBillNews = Pick<
-  BiggerBillNotificationFields["notification"],
-  "change" | "result" | "biggerBill" | "path" | "bills"
+/** What a notice says of a bill that carries proposals the reader follows,
+ * beside its title. */
+export type CarriedNews = Pick<
+  CarriedNotificationFields["notification"],
+  | "change"
+  | "path"
+  | "bodyText"
+  | "billId"
+  | "items"
+  | "itemCount"
+  | "morePath"
+  | "who"
 >
 
 /** What a committee did with a bill the reader follows, beside the bill and
@@ -83,9 +90,9 @@ export type NotificationProps = {
   cosignOf?: CosignOf | null // set when the testimony cosigns another
   billChange?: BillChangeNews | null // set on news a committee made of a bill
 } & Partial<Omit<SubIssueNews, "change">> & {
-    // set on news of a followed sub-issue, or of a proposal in a bigger bill
-    change?: SubIssueNews["change"] | BiggerBillNews["change"]
-  } & Partial<Pick<BiggerBillNews, "result" | "biggerBill">> &
+    // set on news of a followed sub-issue, or of a bill that carries proposals
+    change?: SubIssueNews["change"] | CarriedNews["change"]
+  } & Partial<Pick<CarriedNews, "items" | "itemCount" | "morePath" | "who">> &
   Partial<Pick<TakenOutNews, "takenOut">> & // set on news of bills taken out
   Partial<MovedOnNews> & // set on news of a followed bill that went into another
   Partial<Pick<CosignedEditNews, "signedVersion" | "carriesOver">> & {

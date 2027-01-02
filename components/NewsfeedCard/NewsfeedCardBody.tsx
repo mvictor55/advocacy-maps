@@ -2,19 +2,19 @@ import { useTranslation } from "next-i18next"
 import CardBootstrap from "react-bootstrap/Card"
 import { useMediaQuery } from "usehooks-ts"
 import { Col, Row } from "../bootstrap"
-import { Internal, maple } from "components/links"
+import { External, Internal, maple } from "components/links"
 import { formatBillId, truncateText } from "components/formatting"
 import { issueHref } from "components/issues/catalog"
 import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
-import { isCurrentCourt } from "functions/src/shared"
+import { FEEDBACK_URL, isCurrentCourt } from "functions/src/shared"
 import type { MovedOn, TakenOut } from "functions/src/notifications/types"
 import {
   BillChangeNews,
   CosignedEditNews,
   CosignOf,
-  BiggerBillNews,
+  CarriedNews,
   MovedOnNews,
   SubIssueNews
 } from "../Newsfeed/NotificationProps"
@@ -225,35 +225,71 @@ export const NewsfeedTakenOutCardBody = ({
   )
 }
 
-/** News of a proposal the reader follows that is in a bigger bill: that a
- * person has confirmed it, or how that bill ended. Its name is the card's
- * title. The email says the same (functions/src/notifications/moves.ts). */
-export const NewsfeedBiggerBillCardBody = ({
+/** News of a bill that carries proposals the reader follows, or that are
+ * associated with a sub-issue they follow: what happened to it, and how much of
+ * each is there. The sentences are written when the notice is
+ * (functions/src/subIssues/carriedNews.ts), and the email has the same. */
+export const NewsfeedCarriedCardBody = ({
   court,
-  news: { change, result, biggerBill, bills },
+  news: { change, bodyText, billId, items, itemCount, morePath, who },
   timestamp
 }: {
   court: number
-  news: BiggerBillNews
+  news: CarriedNews
   timestamp?: string
 }) => {
   const { t } = useTranslation("common")
+  const isWrong = change === "wrong"
+  const more = itemCount - items.length
+  const someChecked = items.some(({ checked }) => !checked)
   return (
     <CardBootstrap.Body className="p-2">
       <CardBootstrap.Text className="mb-2">
-        {t(`newsfeed.bigger_bill.${change}${result ? `_${result}` : ""}`, {
-          name: biggerBill
-        })}
+        {bodyText}{" "}
+        {!isWrong && (
+          <Internal href={`/bills/${court}/${billId}`}>
+            {t("newsfeed.carried.read", { bill: formatBillId(billId) })}
+          </Internal>
+        )}
       </CardBootstrap.Text>
-      <ul className="list-unstyled mb-2">
-        {bills.map(({ id }) => (
-          <li key={id}>
-            <Internal href={`/bills/${court}/${id}`}>
-              {t("newsfeed.bigger_bill.read", { bill: formatBillId(id) })}
-            </Internal>
-          </li>
-        ))}
-      </ul>
+      {items.length > 0 && (
+        <ul className="list-unstyled mb-2">
+          {items.map(item => (
+            <li key={item.path} className="mb-2">
+              {/* The title has the name of the only one. */}
+              {itemCount > 1 && (
+                <>
+                  <Internal href={item.path}>{shortTitle(item.name)}</Internal>
+                  {". "}
+                </>
+              )}
+              {item.through &&
+                `${t("newsfeed.carried.through", { name: item.through })} `}
+              {item.says}
+              {item.differs &&
+                ` ${t("newsfeed.carried.differs", { says: item.differs })}`}
+              {item.about && ` ${item.about}`}
+              {item.checked &&
+                someChecked &&
+                ` ${t("newsfeed.carried.checked")}`}
+            </li>
+          ))}
+        </ul>
+      )}
+      {more > 0 && (
+        <CardBootstrap.Text className="mb-2">
+          {t("newsfeed.carried.more", { count: more })}{" "}
+          <Internal href={morePath}>{t("newsfeed.carried.all")}</Internal>
+        </CardBootstrap.Text>
+      )}
+      {who && (
+        <CardBootstrap.Text className="mb-2 small">
+          {who}{" "}
+          <External href={FEEDBACK_URL}>
+            {t("newsfeed.carried.report")}
+          </External>
+        </CardBootstrap.Text>
+      )}
       <span className="text-body-secondary small">{timestamp}</span>
     </CardBootstrap.Body>
   )

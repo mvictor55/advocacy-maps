@@ -10,8 +10,8 @@ import {
 import { startOfDay } from "date-fns"
 import {
   BillHistoryUpdateNotificationFields,
+  CarriedNotificationFields,
   CosignedEditNotificationFields,
-  BiggerBillNotificationFields,
   MovedOnNotificationFields,
   Profile,
   SubIssueNotificationFields,
@@ -28,7 +28,7 @@ import {
   UserDigest
 } from "./emailTypes"
 import {
-  digestBiggerBills,
+  digestCarried,
   digestMoves,
   digestMovedOn,
   digestSubIssues,
@@ -143,7 +143,7 @@ const deliverEmailNotifications = async () => {
         digestData.subIssues.length === 0 &&
         digestData.movedOn.length === 0 &&
         digestData.takenOut.length === 0 &&
-        digestData.biggerBills.length === 0 &&
+        digestData.carried.length === 0 &&
         digestData.cosignedEdits.length === 0 &&
         digestData.cosignsOfYours.length === 0
       ) {
@@ -215,11 +215,11 @@ export const buildDigestData = async (
   // the testimony the reader cosigned, under its own. Both off, this is the
   // query the digest always made, and the email reports new testimony alone.
   const withIssueUpdates = issueUpdatesEnabled()
-  const withBiggerBills = omnibusEnabled()
+  const withCarried = omnibusEnabled()
   const withCosignedEdits = billCosignsEnabled()
   const more = [
     ...(withIssueUpdates ? ["bill", "subIssue", "movedOn", "takenOut"] : []),
-    ...(withBiggerBills ? ["biggerBill"] : []),
+    ...(withCarried ? ["carried"] : []),
     ...(withCosignedEdits ? ["cosignedEdit"] : [])
   ]
   const feed = db.collection(`users/${userId}/userNotificationFeed`)
@@ -244,7 +244,7 @@ export const buildDigestData = async (
         | SubIssueNotificationFields["notification"]
         | MovedOnNotificationFields["notification"]
         | TakenOutNotificationFields["notification"]
-        | BiggerBillNotificationFields["notification"]
+        | CarriedNotificationFields["notification"]
         | CosignedEditNotificationFields["notification"]
   )
   const moved = notifications.filter(
@@ -263,9 +263,9 @@ export const buildDigestData = async (
     (n): n is TakenOutNotificationFields["notification"] =>
       withIssueUpdates && n.type === "takenOut"
   )
-  const inBigger = notifications.filter(
-    (n): n is BiggerBillNotificationFields["notification"] =>
-      withBiggerBills && n.type === "biggerBill"
+  const inCarriers = notifications.filter(
+    (n): n is CarriedNotificationFields["notification"] =>
+      withCarried && n.type === "carried"
   )
   const edits = notifications.filter(
     (n): n is CosignedEditNotificationFields["notification"] =>
@@ -457,7 +457,7 @@ export const buildDigestData = async (
     subIssues: digestSubIssues(news),
     movedOn: digestMovedOn(onward),
     takenOut: digestTakenOut(parted),
-    biggerBills: digestBiggerBills(inBigger),
+    carried: digestCarried(inCarriers),
     ...digestCosignedEdits(edits),
     cosignsOfYours: digestCosignsOfYours(ofYours),
     notificationFrequency,

@@ -19,18 +19,18 @@
 
     {{> takenOut }}
 
-    {{> biggerBills }}
+    {{> carried }}
 
     {{!-- "No updates" under Bills would be wrong where bills moved, or
       testimony the reader co-signed was edited, or theirs was co-signed, or
-      a proposal has news from a bigger bill. --}}
+      there is news of a bill that carries a proposal. --}}
     {{#if numBillsWithNewTestimony}}
       {{> bills }}
     {{else}}
       {{#unless numBillsMoved}}
         {{#unless cosignedEdits}}
           {{#unless cosignsOfYours}}
-            {{#unless biggerBills}}
+            {{#unless carried}}
               {{> bills }}
             {{/unless}}
           {{/unless}}

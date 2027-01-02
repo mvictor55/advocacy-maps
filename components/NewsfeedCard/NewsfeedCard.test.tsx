@@ -14,6 +14,7 @@ jest.mock("../featureFlags", () => ({
 
 jest.mock("components/links", () => ({
   maple: jest.requireActual("components/links").maple,
+  External: jest.requireActual("components/links").External,
   Internal: ({
     href,
     children,
@@ -209,33 +210,95 @@ describe("NewsfeedCard", () => {
     ).toHaveLength(2)
   })
 
-  it("tells of a followed proposal in a bigger bill, and links both", () => {
-    render(
-      <NewsfeedCard
-        bodyText=""
-        court="194"
-        header="An Act to build homes"
-        biggerBill={{
-          change: "law",
-          result: "leftOut",
-          biggerBill: "economic development bill",
-          path: "/issues/194/proposals/H1#bigger",
-          bills: [{ id: "H100", title: "" }]
-        }}
-        timestamp={Timestamp.fromDate(new Date("2027-01-08"))}
-        type="biggerBill"
-      />
-    )
-    expect(screen.getByRole("link", { name: "Build homes" })).toHaveAttribute(
-      "href",
-      "/issues/194/proposals/H1#bigger"
-    )
-    expect(
-      screen.getByText("newsfeed.bigger_bill.law_leftOut")
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole("link", { name: "newsfeed.bigger_bill.read" })
-    ).toHaveAttribute("href", "/bills/194/H100")
+  describe("a bill that carries a proposal the reader follows", () => {
+    const item = (more = {}) => ({
+      name: "An Act to build homes",
+      path: "/issues/194/proposals/H1",
+      through: null,
+      says: "Part of this is in the supplemental budget: 10 of 16 sections.",
+      differs: "",
+      about: "",
+      isOut: false,
+      found: "compared" as const,
+      checked: false,
+      ...more
+    })
+    const show = (items: ReturnType<typeof item>[], more = {}) =>
+      render(
+        <NewsfeedCard
+          bodyText=""
+          court="194"
+          header="An Act to build homes"
+          carried={{
+            change: "law",
+            path: "/issues/194/proposals/H1",
+            bodyText: "The supplemental budget, H.300, became law.",
+            billId: "H300",
+            items,
+            itemCount: items.length,
+            morePath: "/issues/194/omnibus/budget",
+            who: "Not checked by a person yet.",
+            ...more
+          }}
+          timestamp={Timestamp.fromDate(new Date("2027-01-08"))}
+          type="carried"
+        />
+      )
+
+    it("says how much is there and where that comes from, and links both", () => {
+      show([item({ differs: "It ends in 2030." })])
+      expect(screen.getByRole("link", { name: "Build homes" })).toHaveAttribute(
+        "href",
+        "/issues/194/proposals/H1"
+      )
+      expect(screen.getByText(/became law\./)).toBeInTheDocument()
+      expect(screen.getByText(/10 of 16 sections/)).toHaveTextContent(
+        /carried\.differs/
+      )
+      expect(
+        screen.getByRole("link", { name: "newsfeed.carried.read" })
+      ).toHaveAttribute("href", "/bills/194/H300")
+      expect(
+        screen.getByText(/Not checked by a person yet/)
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole("link", { name: "newsfeed.carried.report" })
+      ).toBeInTheDocument()
+    })
+
+    it("names each of several, its sub-issue, and where the rest are", () => {
+      show(
+        [
+          item(),
+          item({
+            name: "An Act relative to rent",
+            path: "/issues/194/proposals/H2",
+            through: "Rent and eviction"
+          })
+        ],
+        { itemCount: 7 }
+      )
+      expect(screen.getByRole("link", { name: "Rent" })).toHaveAttribute(
+        "href",
+        "/issues/194/proposals/H2"
+      )
+      expect(screen.getByText(/carried\.through/)).toBeInTheDocument()
+      expect(
+        screen.getByRole("link", { name: "newsfeed.carried.all" })
+      ).toHaveAttribute("href", "/issues/194/omnibus/budget")
+    })
+
+    it("is a sentence for a correction", () => {
+      show([], {
+        change: "wrong",
+        bodyText: "A correction: that was a mistake.",
+        who: ""
+      })
+      expect(screen.getByText(/A correction/)).toBeInTheDocument()
+      expect(
+        screen.queryByRole("link", { name: "newsfeed.carried.read" })
+      ).toBeNull()
+    })
   })
 
   describe("a bill the reader follows that a committee changed", () => {

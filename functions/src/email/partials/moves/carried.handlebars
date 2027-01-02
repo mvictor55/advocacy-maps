@@ -1,0 +1,41 @@
+{{!-- News of bills that carry proposals a reader follows, or that are associated
+  with a sub-issue they follow: what happened to the bill, and how much of each
+  proposal is there. A correction of one is a sentence. Left out where there is
+  none. --}}
+{{#if carried}}
+<section style="margin-left: 47.5px; margin-right: 47.5px; padding-bottom: 20px">
+  <div style="margin-bottom: 20px;">
+    <h5 style="display: inline-block; font-weight: 600; font-size: 25px; line-height: 125%; margin-right: 20px; margin-bottom: 0px;
+               color: #C71E32;">
+      In Another Bill
+    </h5>
+    <div style="border: 1px solid #C71E32; height: 0px; width: 280px; display: inline-block; margin-bottom: 8px"></div>
+  </div>
+  {{#each carried}}
+    <div style="font-size: 16px; line-height: 150%; color: #000000; margin: 0 0 20px 0">
+      {{#if this.isWrong}}
+        <div style="font-weight: 700"><a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit">{{this.name}}</a></div>
+        <div>{{this.says}}</div>
+      {{else}}
+        <div>
+          <strong>{{this.says}}</strong>
+          <a href="{{this.billUrl}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">Read {{this.billId}}</a>
+        </div>
+        {{#each this.items}}
+          <div style="margin: 8px 0 0 0">
+            <div>
+              <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>,
+              {{#if this.through}}a proposal associated with {{this.through}}, which you follow{{else}}a proposal you follow{{/if}}
+            </div>
+            <div>{{this.says}}{{#if this.differs}} How it differs: {{this.differs}}{{/if}}{{#if this.about}} {{this.about}}{{/if}}{{#if this.checked}} A person has checked this one.{{/if}}</div>
+          </div>
+        {{/each}}
+        {{#if this.more}}
+          <div style="margin: 8px 0 0 0">And {{this.more}} more. <a href="{{this.moreUrl}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">See every proposal in the bill</a></div>
+        {{/if}}
+        <div style="margin: 8px 0 0 0; font-size: 14px">{{this.who}} <a href="{{this.reportUrl}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">Report a mistake</a></div>
+      {{/if}}
+    </div>
+  {{/each}}
+</section>
+{{/if}}

@@ -238,31 +238,56 @@ export interface TakenOutNotificationFields {
   createdAt: FirebaseFirestore.Timestamp
 }
 
-/** News of a proposal the reader follows that a person has confirmed is in a
- * bigger bill (subIssues/tellBiggerBillFollowers.ts): that it is, and later
- * how that bill ended. */
-export interface BiggerBillNotificationFields {
+/** A proposal that an alert about a bill that carries it tells of. */
+export type CarriedItem = {
+  name: string
+  /** Its page on the site. */
+  path: string
+  /** The sub-issue they follow that it is associated with; null where they
+   * follow the proposal itself. */
+  through: string | null
+  /** How much of it is there, in a sentence. */
+  says: string
+  /** What differs there, in words; "" where nothing does. */
+  differs: string
+  /** What it would do, by AI, for one that was read from the bill itself; for
+   * any other "". */
+  about: string
+  /** Whether the final version leaves it out. */
+  isOut: boolean
+  /** Whether its text was compared with the bill's, or it was read from the bill
+   * itself by AI, and whether a person has checked it. */
+  found: "compared" | "read"
+  checked: boolean
+}
+
+/** News of a bill that carries proposals the reader follows, or that are
+ * associated with a sub-issue they follow (subIssues/tellCarriedFollowers.ts):
+ * it was posted, passed a chamber, was agreed on, or became law, with what it
+ * has of each. `wrong` corrects one that a person ruled out. */
+export interface CarriedNotificationFields {
   uid: string
   notification: {
-    type: "biggerBill"
-    /** What there is to tell. All but the first are how the bill ended:
-     * `inPart` where the Governor vetoed parts of it, `died` where its session
-     * ended first. */
-    change: "confirmed" | "law" | "inPart" | "died"
-    /** What became of the proposal in the final text; null for "confirmed"
-     * and "died". */
-    result: "same" | "changed" | "leftOut" | null
-    /** The proposal's name. */
+    type: "carried"
+    change: "posted" | "passed" | "agreed" | "law" | "inPart" | "wrong"
+    /** The proposal's name, or the bill's and how many proposals it is about. */
     header: string
+    /** The proposal's page, or the bill's. */
+    path: string
+    /** What happened to the bill, in a sentence. */
     bodyText: string
     court: string
-    /** Its page on the site. */
-    path: string
-    /** What readers call the bigger bill, after "the". */
-    biggerBill: string
-    /** Its versions with a match, or the number that became law. */
-    bills: { id: string; title: string }[]
-    billCount: number
+    /** The text it happened to. */
+    billId: string
+    /** The first few proposals, and how many there are. */
+    items: CarriedItem[]
+    itemCount: number
+    /** The page with all the proposals in the bill. */
+    morePath: string
+    /** Where it comes from, and whether a person has checked it. */
+    who: string
+    /** The matches it goes by, to correct it if a person rules one out. */
+    refs: string[]
     timestamp: FirebaseFirestore.Timestamp
     delivered: boolean
   }

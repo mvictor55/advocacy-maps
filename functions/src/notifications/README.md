@@ -71,8 +71,9 @@ The following cloud functions are involved in the notification process:
    - Runs each morning before the digests.
    - First (`updateProposalFollowers.ts`) moves a proposal's followers along with it: where its bills were replaced by others or attached to them, they follow those too, and get one notice (`movedOn`). Where a bill joined the proposal, they follow it and get no notice. Where AI or a person took a bill out, they follow both proposals and get one notice (`takenOut`).
    - Then adds newly placed bills to what a sub-issue's followers follow, moves them on to a new session, and tells them when a sub-issue is closed.
-   - Last (`updateBillFollowers.ts`) moves the followers of single bills along with them. Nobody is told of one move twice.
+   - Then (`updateBillFollowers.ts`) moves the followers of single bills along with them. Nobody is told of one move twice.
    - Does nothing unless `ISSUE_UPDATES=on` is set for the project.
+   - Last (`tellCarriedFollowers.ts`), and only with `OMNIBUS=on` too, tells followers of a proposal and of its sub-issues what happened to a bill that carries it beside others (type `carried`). Written under `carried-<court>-<carrier>-<event>`, so each event is told once. `notification.refs` has the matches it goes by: if a person rules one out, whoever got it gets one correction. The digest has them under "In Another Bill". See "Alerts" in `docs/omnibus.md`.
 
 6. **tellCosignersOfEdits**:
    - Runs when published testimony is written. Gives each person who cosigned testimony on a bill one notification in their `userNotificationFeed` (type `cosignedEdit`) when its author publishes an edit, which `deliverNotifications` reports in their next digest under "Testimony You Co-Signed". Written under `cosignedEdit-<testimony>-<version>`, so an edit is told once.

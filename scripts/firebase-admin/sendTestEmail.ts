@@ -210,7 +210,7 @@ const generateTestData = (
     subIssues: [],
     movedOn: [],
     takenOut: [],
-    biggerBills: [],
+    carried: [],
     cosignedEdits: [],
     numMoreCosignedEdits: 0,
     cosignsOfYours: []

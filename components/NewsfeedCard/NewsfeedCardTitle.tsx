@@ -31,7 +31,7 @@ interface NewsfeedCardTitleProps {
   /** Set on news of followed bills that went into others: `header` is the name
    * of what they are followed through */
   movedOn?: MovedOnNews
-  /** Set on news of a followed proposal, inside a bigger bill or with bills
+  /** Set on news of a followed proposal, in a bill that carries it or with bills
    * taken out of it: its page */
   proposalHref?: string
   /** The stance of testimony on a bill, which the headline is worded by */
@@ -145,7 +145,7 @@ const CardHeaderImg = (props: NewsfeedCardTitleProps) => {
     case "subIssue":
     case "movedOn":
     case "takenOut":
-    case "biggerBill":
+    case "carried":
       return (
         <div className="justify-content-middle d-flex flex-column align-items-center">
           <img

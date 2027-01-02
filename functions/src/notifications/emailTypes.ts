@@ -138,14 +138,32 @@ export type TakenOutDigest = {
   /** Whether they are in more than one other proposal now. */
   several: boolean
 }
-/** A proposal the reader follows that is in a bigger bill, or was when that
- * bill ended. */
-export type BiggerBillNewsDigest = {
+/** News of a bill that carries proposals the reader follows, or that are
+ * associated with a sub-issue they follow; or a correction of it. */
+export type CarriedDigest = {
+  /** What happened to the bill, in a sentence, or what was wrong. */
+  says: string
+  isWrong: boolean
+  /** The proposal a correction is about, and its page. */
   name: string
   url: string
-  /** What there is to tell of it, as whole sentences. */
-  says: string
-  bills: { billId: string; billCourt: string }[]
+  billId: string
+  billUrl: string
+  items: {
+    name: string
+    url: string
+    through: string | null
+    says: string
+    differs: string
+    about: string
+    /** Said of one where others in the same alert aren't checked. */
+    checked: boolean
+  }[]
+  /** How many proposals aren't named, and the page that has them all. */
+  more: number
+  moreUrl: string
+  who: string
+  reportUrl: string
 }
 /** Testimony the reader cosigned whose author has edited it
  * (cosignedEditDigest.ts). One of kept, changed and returned is set. */
@@ -199,7 +217,7 @@ export type NotificationEmailDigest = {
   subIssues: SubIssueNewsDigest[]
   movedOn: MovedOnDigest[]
   takenOut: TakenOutDigest[]
-  biggerBills: BiggerBillNewsDigest[]
+  carried: CarriedDigest[]
   cosignedEdits: CosignedEditDigest[] // cap of 6
   /** The testimony past the cap. */
   numMoreCosignedEdits: number

@@ -1405,6 +1405,17 @@
       ]
     },
     {
+      "collectionGroup": "userNotificationFeed",
+      "fieldPath": "notification.refs",
+      "ttl": false,
+      "indexes": [
+        {
+          "arrayConfig": "CONTAINS",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    },
+    {
       "collectionGroup": "vote",
       "fieldPath": "memberCode",
       "ttl": false,

@@ -15,6 +15,7 @@ import {
   subIssueTopicName,
   threadTopicName
 } from "../shared"
+import { omnibusOf } from "../shared/omnibus"
 import { plainAction } from "../notifications/billChanges"
 import {
   MovedOn,
@@ -227,6 +228,18 @@ export const toldBy =
   ({ from, to }: Move) =>
     groups.some(({ billIds }) => billIds.includes(from) && billIds.includes(to))
 
+/** The bill that the record of a proposal goes by. One with no bill of its own is
+ * followed by what its page goes by (InsideProposal in shared/omnibus), and has
+ * none until a bill turns up that is just that proposal. */
+export const billOfRecord = ({
+  threadLookup
+}: Pick<GroupRecord, "threadLookup">): string | null => {
+  if (!threadLookup) return null
+  const { court, billId } = threadLookup
+  const inside = omnibusOf(court).inside.find(({ key }) => key === billId)
+  return inside ? inside.own[0] ?? null : billId
+}
+
 export type MovesPlan = {
   /** The record as it should be. */
   record: GroupRecord
@@ -257,7 +270,8 @@ export function planMoves(
 ): MovesPlan | null {
   const court = courtOfGroup(record)
   const known = new Set(record.billIds)
-  const now = versions.followedWith(record.threadLookup?.billId ?? "")
+  const first = billOfRecord(record)
+  const now = first ? versions.followedWith(first) : []
   const moves = movesOn(versions, bills, [
     ...new Set([...record.billIds, ...now])
   ])
@@ -312,9 +326,10 @@ export function planTakenOut(
   mine: readonly GroupRecord[] = []
 ): TakenOutPlan | null {
   const { threadLookup: lookup, uid } = record
-  if (!lookup) return null
+  const goesBy = billOfRecord(record)
+  if (!lookup || !goesBy) return null
   const { court } = lookup
-  const stay = new Set(versions.followedWith(lookup.billId))
+  const stay = new Set(versions.followedWith(goesBy))
   let left = record.billIds.filter(id => !stay.has(id))
   const others: GroupRecord[] = []
   const takenOut: TakenOut[] = []

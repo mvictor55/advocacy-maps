@@ -57,3 +57,7 @@ export const isCurrentCourt = (courtNumber: number) =>
 // Only applicable for court 193/194, but by the time we have another general court,
 // the full ballot initiative feature should be available and we can remove this check
 export const currentBallotInitiativeCommittee = "SJ42"
+
+/** The form for telling MAPLE of a mistake, for the site and the emails. */
+export const FEEDBACK_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLScU0l0bs-QLdVqIlh6iwi-Y2kOrSv7eqH5h4klhhtNGqsxCSw/viewform?usp=sharing"

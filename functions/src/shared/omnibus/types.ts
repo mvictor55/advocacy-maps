@@ -44,6 +44,9 @@ export type Carrier = {
   readFor: string | null
 }
 
+/** A date or an amount that differs: the carrier's, then the proposal's. */
+export type CarriedValue = readonly [theirs: string, mine: string]
+
 /** How much of one bill is in another. */
 export type Carried = {
   /** A bill of the proposal. */
@@ -60,7 +63,7 @@ export type Carried = {
   differs: string
   /** The dates, amounts, percentages and lengths of time that differ, by fixed
    * rule: the carrier's, then the proposal's. Without those AI's words give. */
-  values: readonly (readonly [theirs: string, mine: string])[]
+  values: readonly CarriedValue[]
 }
 
 /** What one of a carrier's texts has of a proposal inside it. */

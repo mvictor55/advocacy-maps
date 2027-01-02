@@ -4,6 +4,17 @@ import { feed, followBill, store, subs } from "./firestore.fixture"
 import { updateFollowers } from "./updateSubIssueFollowers"
 
 jest.mock("../firebase", () => require("./firestore.fixture").firebase)
+// Two proposals read from omnibus proposals: no bill is just about the first,
+// and a bill turned up for the second.
+jest.mock("../shared/omnibus", () => ({
+  ...jest.requireActual("../shared/omnibus"),
+  omnibusOf: () => ({
+    inside: [
+      { key: "roof-grants", own: [] },
+      { key: "old-roofs", own: ["H1"] }
+    ]
+  })
+}))
 
 /** A bill as MAPLE has it, with the actions the Legislature recorded. */
 const file = (
@@ -393,6 +404,36 @@ describe("updateProposalFollowers", () => {
       expect(store.get(other).billIds).toEqual(["S1", "S7"])
       expect(store.get(ID).billIds).toEqual(["H1"])
       expect(feed("u1")).toHaveLength(1)
+    })
+  })
+
+  describe("one with no bill of its own", () => {
+    const followInside = (billId: string) =>
+      store.set(`${subs("u1")}/thread-194-${billId}`, {
+        type: "thread",
+        topicName: `thread-194-${billId}`,
+        uid: "u1",
+        billIds: [],
+        added: [],
+        threadLookup: { court: 194, billId, title: "Grants for roofs" }
+      })
+
+    it("is left as it is, and never taken for a bill", async () => {
+      followInside("roof-grants")
+      const before = new Map(store)
+      await updateProposalFollowers(194)
+      expect(store).toEqual(before)
+    })
+
+    it("follows a bill that turns up for it", async () => {
+      followInside("old-roofs")
+      await updateProposalFollowers(194)
+      const { billIds, threadLookup } = store.get(
+        `${subs("u1")}/thread-194-old-roofs`
+      )
+      expect(billIds).toEqual(expect.arrayContaining(["H1", "H40"]))
+      expect(threadLookup.billId).toBe("old-roofs")
+      expect(store.has(`${subs("u1")}/bill-194-H1`)).toBe(true)
     })
   })
 

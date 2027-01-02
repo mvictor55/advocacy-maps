@@ -144,6 +144,27 @@ describe("FollowingTab", () => {
     expect(screen.getByText("S.3")).toBeInTheDocument()
   })
 
+  it("gives no number to a proposal with no bill of its own", async () => {
+    await show([
+      {
+        type: "thread",
+        billIds: [],
+        added: [],
+        threadLookup: {
+          court: 194,
+          billId: "zoning-board-training",
+          title: "Training for planning and zoning boards"
+        }
+      } as { type: string }
+    ])
+    expect(
+      screen.getByRole("link", {
+        name: "Training for planning and zoning boards"
+      })
+    ).toHaveAttribute("href", "/issues/194/proposals/zoning-board-training")
+    expect(screen.queryByText(/zoning-board-training/)).not.toBeInTheDocument()
+  })
+
   it("has no card for a kind of thing the reader follows none of", async () => {
     await show([bill("H4")])
     expect(screen.getByText("follow.bills")).toBeInTheDocument()

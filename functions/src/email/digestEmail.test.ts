@@ -1,4 +1,6 @@
-import { biggerBillSays } from "../notifications/moves"
+import { Timestamp } from "firebase-admin/firestore"
+import { digestCarried } from "../notifications/moves"
+import type { CarriedNotificationFields } from "../notifications/types"
 import * as fs from "fs"
 import * as handlebars from "handlebars"
 import * as path from "path"
@@ -36,7 +38,7 @@ const empty: NotificationEmailDigest = {
   subIssues: [],
   movedOn: [],
   takenOut: [],
-  biggerBills: [],
+  carried: [],
   cosignedEdits: [],
   numMoreCosignedEdits: 0,
   cosignsOfYours: []
@@ -479,39 +481,73 @@ describe("digest email, conferences", () => {
   })
 })
 
-describe("digest email, proposals in a bigger bill", () => {
-  const digest = (
-    change: "confirmed" | "law" | "inPart" | "died",
-    result: "same" | "leftOut" | null
-  ) => ({
-    // prettier-ignore
-    ...empty,
-    biggerBills: [
+describe("digest email, a bill that carries proposals", () => {
+  type Notice = CarriedNotificationFields["notification"]
+  const notice = (more: Partial<Notice> = {}): Notice => ({
+    type: "carried",
+    change: "law",
+    header: "An Act to build homes",
+    path: "/issues/194/proposals/H1",
+    bodyText: "The budget, H.300, became law on Dec 27, 2026.",
+    court: "194",
+    billId: "H300",
+    items: [
       {
         name: "An Act to build homes",
-        url: "https://mapletestimony.org/issues/194/proposals/H1#bigger",
-        says: biggerBillSays({
-          change,
-          result,
-          biggerBill: "economic development bill"
-        }),
-        bills: [{ billId: "H100", billCourt: "194" }]
+        path: "/issues/194/proposals/H1",
+        through: null,
+        says: "Part of this is in the budget: 10 of 16 sections.",
+        differs: "It ends in 2030.",
+        about: "",
+        isOut: false,
+        found: "compared",
+        checked: false
       }
-    ]
+    ],
+    itemCount: 1,
+    morePath: "/issues/194/omnibus/budget",
+    who: "Found by comparing the bills' texts. Not checked by a person yet.",
+    refs: ["194/H1/H300"],
+    timestamp: Timestamp.fromMillis(2),
+    delivered: false,
+    ...more
+  })
+  const wrong = notice({
+    change: "wrong",
+    bodyText: "A correction: that was a mistake.",
+    items: [],
+    itemCount: 0,
+    who: "",
+    refs: ["corrects 194/H1/H300"]
+  })
+  const read = (...notices: Notice[]) =>
+    text(render({ ...empty, carried: digestCarried(notices) }))
+
+  it("says what happened, how much is there, and that nobody checked it", () => {
+    expect(read(notice())).toContain(
+      "The budget, H.300, became law on Dec 27, 2026. Read H.300 An Act to build homes, a proposal you follow Part of this is in the budget: 10 of 16 sections. How it differs: It ends in 2030. Found by comparing the bills&#x27; texts. Not checked by a person yet. Report a mistake"
+    )
+    // The one thing in it, so it doesn't say there is no news of bills.
+    expect(read(notice())).not.toContain("Bills No updates")
+    expect(text(render(empty))).not.toContain("In Another Bill")
   })
 
-  it("says a person has checked it, and how the bill ended", () => {
-    const read = (...news: Parameters<typeof digest>) =>
-      text(render(digest(...news)))
-    expect(read("confirmed", null)).toContain(
-      "An Act to build homes, a proposal you follow. A person has checked that this proposal is also in the economic development bill. Read H100"
+  it("says which sub-issue brought it, and counts the rest", () => {
+    const [item] = notice().items
+    const said = read(
+      notice({ items: [{ ...item, through: "Zoning" }], itemCount: 4 })
     )
-    expect(read("law", "leftOut")).toContain(
-      "The economic development bill became law. This proposal was left out of the final version."
+    expect(said).toContain(
+      "a proposal associated with Zoning, which you follow"
     )
-    expect(read("inPart", "same")).toContain("checked whether it was vetoed") // prettier-ignore
-    // The one thing in it, so it doesn't say there is no news of bills.
-    expect(read("confirmed", null)).not.toContain("Bills No updates")
-    expect(text(render(empty))).not.toContain("In a Bigger Bill")
+    expect(said).toContain("And 3 more. See every proposal in the bill")
+  })
+
+  it("has a correction, and not together with what it corrects", () => {
+    expect(read(wrong)).toContain(
+      "An Act to build homes A correction: that was a mistake."
+    )
+    expect(read(wrong)).not.toContain("Report a mistake")
+    expect(digestCarried([notice(), wrong])).toEqual([])
   })
 })

@@ -7,7 +7,7 @@ import { Frequency, useAuth } from "../auth"
 import { Col, Row, Spinner } from "../bootstrap"
 import { Position, Profile, useProfile, usePublicProfile } from "../db"
 import {
-  BiggerBillNews,
+  CarriedNews,
   NotificationProps,
   Notifications,
   SubIssueNews
@@ -61,21 +61,27 @@ const movedOnNews = ({
 const takenOutNews = ({ type, path, takenOut }: NotificationProps) =>
   type === "takenOut" && path && takenOut ? { path, takenOut } : undefined
 
-const biggerBillNews = ({
+const carriedNews = ({
   type,
   change,
-  result,
-  biggerBill,
   path,
-  bills
-}: NotificationProps) =>
-  type === "biggerBill" && change && biggerBill && path
+  bodyText,
+  billId,
+  items,
+  itemCount,
+  morePath,
+  who
+}: NotificationProps): CarriedNews | undefined =>
+  type === "carried" && change && path
     ? {
-        change: change as BiggerBillNews["change"],
-        result: result ?? null,
-        biggerBill,
+        change: change as CarriedNews["change"],
         path,
-        bills: bills ?? []
+        bodyText,
+        billId,
+        items: items ?? [],
+        itemCount: itemCount ?? 0,
+        morePath: morePath ?? "",
+        who: who ?? ""
       }
     : undefined
 
@@ -130,7 +136,7 @@ export default function Newsfeed() {
         return true
       if (
         isShowingBills &&
-        ["bill", "subIssue", "movedOn", "takenOut", "biggerBill"].includes(
+        ["bill", "subIssue", "movedOn", "takenOut", "carried"].includes(
           result.type
         )
       )
@@ -351,7 +357,7 @@ export default function Newsfeed() {
                             subIssue={subIssueNews(element)}
                             movedOn={movedOnNews(element)}
                             takenOut={takenOutNews(element)}
-                            biggerBill={biggerBillNews(element)}
+                            carried={carriedNews(element)}
                             billChange={element.billChange}
                             cosignedEdit={cosignedEditNews(element)}
                             authorUid={element.authorUid}

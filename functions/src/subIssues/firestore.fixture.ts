@@ -26,6 +26,7 @@ const query = (paths: () => string[]) => {
         paths().filter(path => {
           const own = pick(store.get(path), field)
           if (op === "in") return value.includes(own)
+          if (op === "array-contains") return !!own?.includes(value)
           return op === ">=" ? own >= value : own < value
         })
       ),

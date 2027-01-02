@@ -35,6 +35,7 @@ import {
   toldBy
 } from "./plan"
 import { readWithLater } from "./readBills"
+import { tellCarriedFollowers } from "./tellCarriedFollowers"
 import { updateBillFollowers } from "./updateBillFollowers"
 import { updateProposalFollowers } from "./updateProposalFollowers"
 
@@ -58,7 +59,8 @@ import { updateProposalFollowers } from "./updateProposalFollowers"
  *
  * The followers of proposals are brought up to date just before, by the same
  * schedule (updateProposalFollowers.ts), and those of single bills just after
- * (updateBillFollowers.ts).
+ * (updateBillFollowers.ts). Then the followers of proposals and sub-issues are
+ * told of the bills that carry those (tellCarriedFollowers.ts).
  *
  * It runs only where the server-side switch is on (environment.ts). Off, it
  * reads and writes nothing.
@@ -253,7 +255,8 @@ export const updateSubIssueFollowers = onSchedule(
     for (const update of [
       updateProposalFollowers,
       updateFollowers,
-      updateBillFollowers
+      updateBillFollowers,
+      () => tellCarriedFollowers()
     ])
       try {
         await update()

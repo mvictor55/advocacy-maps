@@ -136,6 +136,38 @@ holds the list.
 has the most of its own sections there. If the Governor vetoed part of a bill, the page
 says so, and that MAPLE hasn't checked which part.
 
+## Alerts (built, and off everywhere)
+
+`functions/src/subIssues/tellCarriedFollowers.ts` runs once a day, after the job that
+keeps followers up to date. It goes by the bills in `carriers.ts`, whatever kind they
+are, and not by whether one is called an omnibus proposal.
+
+- **What is news:** a bill that carries a proposal was posted, passed its chamber, was
+  agreed on by both, or became law, or its final version leaves the proposal out. Only
+  the latest of these is told, and for 14 days: from the day it happened, or from the
+  day its text was compared if that is later. For a bill that became law, nobody is told
+  until its final text has been compared.
+- **Who hears:** people who follow the proposal, and people who follow a sub-issue it is
+  associated with. One alert covers one thing that happened to one bill, with every
+  proposal in it that the reader follows either way. So nobody hears the same news twice.
+  Someone who follows only a single bill isn't told.
+- **What it says:** what happened, how much of the proposal is there ("10 of 16
+  sections"), what differs, and where that comes from. An alert names five proposals at
+  most, and links to the page with the rest.
+- **Nobody checks an alert before it goes out.** Until a person has checked the match,
+  it says "Found by comparing the bills' texts. Not checked by a person yet", with a link
+  to report a mistake. One that AI read from the bill says that instead.
+- **If a person rules a match out later**, everyone whose alert told of it gets a short
+  correction. To do that, add a line with `no` and the reason to `people.txt`, then run
+  `yarn omnibus save`. For a proposal with no bill of its own, write its address, such as
+  `zoning-board-training`, where the bill's number goes, and take the text out of
+  `inside.ts` too. If the alert and its correction would be in the same email, neither is.
+- **Timing** is that of MAPLE's other news: in the newsfeed the same day, and in the
+  email each reader chose.
+
+It needs `ISSUE_UPDATES` and `OMNIBUS` on the server, and an index on `notification.refs`
+(`firestore.indexes.json`) for the corrections.
+
 ## When a carrier ends
 
 The pages read its end from the Legislature's record each time they are drawn:
@@ -152,7 +184,8 @@ added first, a late signature won't reach MAPLE by itself.
 ## The switch
 
 `omnibusProposals` in `components/featureFlags.ts` turns the pages on. It is on in
-development and on previews, and off on the live site.
+development and on previews, and off on the live site. `OMNIBUS` turns the alerts on. It
+is off everywhere.
 
 ## A proposal for the next session (not built)
 
