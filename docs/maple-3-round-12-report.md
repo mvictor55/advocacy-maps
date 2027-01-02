@@ -161,8 +161,8 @@ twice. It names up to five proposals and links to the rest. News is told for 14 
 - **On the preview, at phone and computer width:** H.341, H.4746, H.1012, the economic
   development bill, a proposal with no bill of its own, one with its own bill, and a
   sub-issue. All open, show the right counts, and fit the screen.
-- **Following, signed out:** it sends people to log in, says which proposal they are
-  following, and brings them back.
+- **Following, signed out:** it sends people to log in, names the proposal, and says they
+  will be taken back to it. I didn't log in on the preview.
 - **Following, signed in, and the offer of a sub-issue: not tried on the preview.** That
   would write to a database. Tests cover both.
 - **The alerts** were run on the real bills with made-up followers, in the computer's memory
