@@ -4,7 +4,7 @@ import styled from "styled-components"
 import { subIssueToFollow, subIssueTopicName } from "../../functions/src/shared"
 import { useAuth } from "../auth"
 import type { IssueKey } from "../getStarted/issues"
-import { FollowingLabel, useFollowTopic } from "../shared/FollowButton"
+import { useFollowTopic } from "../shared/FollowButton"
 import { followSubIssue, unfollowSubIssue } from "../shared/FollowingQueries"
 import { usePartName } from "./usePartName"
 
@@ -126,11 +126,8 @@ function One({
         aria-label={t("offer.label", { name })}
         onClick={() => toggle()}
       >
-        {following ? (
-          <FollowingLabel label={t("offer.following")} />
-        ) : (
-          t("offer.follow")
-        )}
+        {/* Plain words: FollowingLabel shows only inside .follow-button. */}
+        {t(following ? "offer.following" : "offer.follow")}
       </button>
     </Offer>
   )

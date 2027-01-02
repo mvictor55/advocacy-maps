@@ -110,6 +110,8 @@ describe("the sub-issues offered after following a proposal", () => {
       expect(offers()[0]).toHaveAttribute("aria-pressed", "true")
     )
     expect(screen.getByText(/^offer\.done/)).toBeInTheDocument()
+    // In plain words: the site's styles hide a label by class out here.
+    expect(offers()[0].innerHTML).toBe("offer.following")
     expect(mockFollowed).toHaveBeenCalledWith(
       "u1",
       expect.objectContaining({

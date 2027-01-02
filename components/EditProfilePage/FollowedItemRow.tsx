@@ -15,7 +15,9 @@ const Row = styled.div`
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    flex: none;
+    /* A proposal's name can be longer than a phone is wide, and wraps. */
+    flex: 0 1 auto;
+    min-width: 0;
     font-weight: 600;
   }
 
