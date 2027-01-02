@@ -107,6 +107,10 @@ export const FeatureFlags = z.object({
    * and what happened to a proposal in them, at the top of its page
    * (docs/omnibus.md). */
   omnibusProposals: z.boolean().default(false),
+  /** The amendments filed to a bill: a tab on the redesigned bill page, which
+   * amendment added each section of a big bill, and where a proposal was offered
+   * as one (docs/amendments.md). Needs billPageV2. */
+  amendments: z.boolean().default(false),
   /** MAPLE sends testimony on a bill by email for its author, in place of
    * their own email program (docs/testimony-emails.md). Cloud Functions do so
    * only where `TESTIMONY_EMAILS` is "on" (functions/src/environment.ts), so
@@ -166,6 +170,7 @@ const defaults: Record<Env, FeatureFlags> = {
     committeePages: true,
     myOffice: true,
     omnibusProposals: true,
+    amendments: true,
     testimonyEmails: false,
     proposalUpdates: false
   },
@@ -204,6 +209,7 @@ const defaults: Record<Env, FeatureFlags> = {
     committeePages: false,
     myOffice: false,
     omnibusProposals: false,
+    amendments: false,
     testimonyEmails: false,
     proposalUpdates: false
   },
@@ -242,6 +248,7 @@ const defaults: Record<Env, FeatureFlags> = {
     committeePages: false,
     myOffice: false,
     omnibusProposals: false,
+    amendments: false,
     testimonyEmails: false,
     proposalUpdates: false
   }

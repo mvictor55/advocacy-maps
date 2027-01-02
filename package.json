@@ -33,6 +33,7 @@
     "index-sorted-bills": "ts-node --swc -P tsconfig.script.json scripts/index-sorted-bills.ts",
     "index-bill-laws": "ts-node --swc -P tsconfig.script.json scripts/bill-laws",
     "omnibus": "ts-node --swc -P tsconfig.script.json scripts/omnibus",
+    "amendments": "ts-node --swc -P tsconfig.script.json scripts/amendments/index.ts",
     "plan-sorting": "ts-node --swc -P tsconfig.script.json scripts/sorting/plan.ts",
     "review-lists": "ts-node --swc -P tsconfig.script.json scripts/review-lists",
     "hearing-review": "NODE_ENV=development ts-node --swc -P scripts/hearing-review/tsconfig.json scripts/hearing-review",

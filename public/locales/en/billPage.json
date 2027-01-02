@@ -29,6 +29,7 @@
     "testimony": "Testimony",
     "hearing": "Hearing",
     "history": "History & votes",
+    "amendments": "Amendments",
     "lobbying": "Lobbying",
     "text": "Text & summary"
   },
@@ -361,5 +362,101 @@
   "head": {
     "title": "{{bill}}: {{title}} | {{maple}}",
     "description": "{{bill}}, {{session}} session: {{status}}. {{title}}"
+  },
+  "amendments": {
+    "title": {
+      "House": "Amendments in the House",
+      "Senate": "Amendments in the Senate"
+    },
+    "own_one": "{{count}} amendment was filed to this bill, {{bill}}.",
+    "own_other": "{{count}} amendments were filed to this bill, {{bill}}.",
+    "filed_to_one": "{{count}} amendment was filed to {{bill}}, another number of this bill.",
+    "filed_to_other": "{{count}} amendments were filed to {{bill}}, another number of this bill.",
+    "see_bill": "See {{bill}}",
+    "loading_list": "Loading the amendments…",
+    "no_list": "The amendments couldn't be loaded. Try again later.",
+    "search": "Search by title or sponsor",
+    "none_found": "No amendment has all of those words in its title or sponsor.",
+    "filter": {
+      "all": "All {{count}}",
+      "adopted": "Adopted {{count}}",
+      "rejected": "Rejected {{count}}",
+      "consolidated": "Listed under a consolidated amendment {{count}}",
+      "withdrawn": "Withdrawn {{count}}",
+      "other": "Other {{count}}"
+    },
+    "group": {
+      "adopted": "Adopted ({{count}})",
+      "rejected": "Rejected ({{count}})",
+      "consolidated": "Listed under a consolidated amendment ({{count}})",
+      "withdrawn": "Withdrawn ({{count}})",
+      "other": "Other ({{count}})"
+    },
+    "show_all": {
+      "adopted": "Show all {{count}} adopted",
+      "rejected": "Show all {{count}} rejected",
+      "consolidated": "Show all {{count}} listed under a consolidated amendment",
+      "withdrawn": "Show all {{count}} withdrawn",
+      "other": "Show all {{count}}"
+    },
+    "outcome": {
+      "adopted": "Adopted",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "consolidated": "Listed",
+      "laidAside": "Laid aside",
+      "ruledOut": "Ruled out",
+      "none": "No outcome on record"
+    },
+    "on": {
+      "adopted": "Adopted {{date}}",
+      "rejected": "Rejected {{date}}",
+      "withdrawn": "Withdrawn {{date}}",
+      "laidAside": "Laid aside {{date}}",
+      "ruledOut": "Ruled out {{date}}"
+    },
+    "recorded": ", by a recorded vote of {{yeas}} to {{nays}}.",
+    "together_one": ", in one vote with {{count}} other amendment.",
+    "together_other": ", in one vote with {{count}} other amendments.",
+    "by": {
+      "House": "Rep. {{name}}",
+      "Senate": "Sen. {{name}}"
+    },
+    "consolidated": "Consolidated Amendment {{letter}}",
+    "untitled": "Amendment {{number}}",
+    "and": " and ",
+    "listed_under_one": "Listed under Consolidated Amendment {{letters}}",
+    "listed_under_other": "Listed under Consolidated Amendments {{letters}}",
+    "listed_unnamed": "Listed under a consolidated amendment",
+    "about_consolidated": "The House votes on most amendments as part of a consolidated amendment. Being listed under one doesn't say whether an amendment's wording is in the bill.",
+    "compared": "MAPLE compared the wording by a fixed rule. No person has checked it yet.",
+    "not_compared": "MAPLE hasn't compared these with the bill.",
+    "in_bill": "Its wording is in the bill",
+    "not_found": "We didn't find its wording in the bill",
+    "rewritten": "Rewritten before the vote",
+    "rewritten_withdrawn": "Rewritten before it was withdrawn",
+    "latest_only": "The Legislature shows only the latest version.",
+    "whole": "This amendment is a whole new text for the bill.",
+    "whole_link": "Read {{bill}}",
+    "printed": "It is also printed as {{bill}}. That's the same amendment, and not another bill.",
+    "loading": "Loading the text…",
+    "no_text": "The text couldn't be loaded. The Legislature's page has it.",
+    "official": "See it on the Legislature's website",
+    "match_whole_one": "It matches the whole of {{bills}}:",
+    "match_whole_other": "It matches all {{count}} sections of {{bills}}:",
+    "match_part_one": "It matches {{found}} of {{count}} section of {{bills}}:",
+    "match_part_other": "It matches {{found}} of the {{count}} sections of {{bills}}:",
+    "match_source": "Found by a fixed rule that compares the texts. Not checked by a person yet.",
+    "source": "Source: the Legislature's record on malegislature.gov. The outcomes are from the bill's history where it has them.",
+    "latest": "Where an amendment was rewritten before the vote, the Legislature shows only the latest version.",
+    "elsewhere": "Amendments to another text of this bill",
+    "other_text": {
+      "House_one": "{{count}} amendment was filed to {{bill}}, the House's text.",
+      "House_other": "{{count}} amendments were filed to {{bill}}, the House's text.",
+      "Senate_one": "{{count}} amendment was filed to {{bill}}, the Senate's text.",
+      "Senate_other": "{{count}} amendments were filed to {{bill}}, the Senate's text."
+    },
+    "see_list": "See the amendments to {{bill}}",
+    "source_links": "Source: the bill's history on malegislature.gov links these numbers."
   }
 }

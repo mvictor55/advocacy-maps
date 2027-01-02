@@ -1,4 +1,6 @@
 import BillTrackerConnectedView from "components/bill/BillTracker"
+import { AmendmentsTab } from "components/amendments/AmendmentsTab"
+import type { BillAmendments } from "components/amendments/load"
 import { useAuth } from "components/auth"
 import { Container } from "components/bootstrap"
 import { BriefLink } from "components/brief/BriefLink"
@@ -131,12 +133,15 @@ function truncate(text: string, max: number): string {
 export function BillPageV2({
   bill,
   conference,
-  inCarriers = []
+  inCarriers = [],
+  amendments = null
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
   /** What happened to it in the bills that carry it (issues/omnibus.ts). */
   inCarriers?: InCarrier[]
+  /** The amendments filed to it, where there are any (amendments/load.ts). */
+  amendments?: BillAmendments | null
 }) {
   const flags = useFlags()
   return (
@@ -149,6 +154,7 @@ export function BillPageV2({
         bill={bill}
         conference={conference}
         inCarriers={inCarriers}
+        amendments={amendments}
       />
     </BillLobbyingProvider>
   )
@@ -157,11 +163,13 @@ export function BillPageV2({
 function BillPageBody({
   bill,
   conference,
-  inCarriers = []
+  inCarriers = [],
+  amendments
 }: {
   bill: Bill
   conference?: ConferenceSummary | null
   inCarriers?: InCarrier[]
+  amendments: BillAmendments | null
 }) {
   const { t } = useTranslation(["common", "billPage"])
   const flags = useFlags()
@@ -236,7 +244,10 @@ function BillPageBody({
 
   const { tab: requested, filters, rollCallId, setTab } = useBillUrlState()
   const tab: TabKey =
-    requested === "lobbying" && !flags.lobbyingTable ? "overview" : requested
+    (requested === "lobbying" && !flags.lobbyingTable) ||
+    (requested === "amendments" && !amendments)
+      ? "overview"
+      : requested
 
   const phone = usePhoneWidth()
   const layout: BillLayout =
@@ -257,6 +268,14 @@ function BillPageBody({
     },
     { key: "hearing", count: hearingCount },
     { key: "history", count: votes },
+    ...(amendments
+      ? [
+          {
+            key: "amendments" as const,
+            count: amendments.lists.reduce((sum, { count }) => sum + count, 0)
+          }
+        ]
+      : []),
     ...(flags.lobbyingTable
       ? [
           {
@@ -301,6 +320,13 @@ function BillPageBody({
       />
     ),
     history: <HistoryTab bill={bill} />,
+    amendments: amendments && (
+      <AmendmentsTab
+        court={bill.court}
+        page={bill.id}
+        amendments={amendments}
+      />
+    ),
     lobbying: <LobbyingTab bill={bill} />,
     text: <TextTab bill={bill} summary={!long} topics={topics} />
   }

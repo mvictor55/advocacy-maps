@@ -7,6 +7,7 @@ export const TAB_KEYS = [
   "testimony",
   "hearing",
   "history",
+  "amendments",
   "lobbying",
   "text"
 ] as const
