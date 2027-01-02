@@ -236,6 +236,7 @@
     "carried": {
       "read": "Read {{bill}}",
       "through": "Associated with {{name}}, which you follow.",
+      "through_all": "These are associated with {{name}}, which you follow:",
       "differs": "How it differs: {{says}}",
       "checked": "A person has checked this one.",
       "more_one": "And {{count}} more.",

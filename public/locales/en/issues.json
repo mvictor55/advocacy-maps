@@ -383,9 +383,9 @@
       "open": "See them in the Lobbying Explorer"
     },
     "text": {
-      "lead": "A bill's text does not change once it is filed; a change arrives as a new bill. MAPLE has matched the sections of one text to the other's by their wording. It is a mechanical comparison of the texts as MAPLE has them: it shows which words differ, not what the difference means.",
+      "lead": "A bill's text does not change once it is filed; a change arrives as a new bill. MAPLE has matched the sections of one text to the other's by their wording. It is a mechanical comparison of the texts as MAPLE has them: it shows which words differ, not what the difference means. Each of a bill's own numbered sections counts as one here, even one that writes a whole new law. Where MAPLE says how much of a bill is in another, it counts that law's own sections, so the numbers can differ.",
       "pair": "{{from}} and {{to}}",
-      "counts": "{{to}} has {{total, number}} sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
+      "counts": "{{to}} has {{total, number}} numbered sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
       "compare": "Compare the two texts"
     },
     "follow": {
@@ -532,7 +532,7 @@
   "compare": {
     "eyebrow": "Text comparison",
     "title": "{{from}} and {{to}}",
-    "counts": "{{to}} has {{total, number}} sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
+    "counts": "{{to}} has {{total, number}} numbered sections: {{same, number}} word for word from {{from}}, {{changed, number}} changed, {{added, number}} new. Sections of {{from}} left out: {{removed, number}}.",
     "words": "{{from_bill}} runs to {{from, number}} words and {{to_bill}} to {{to, number}}.",
     "method": "A new draft renumbers its sections, so each section here is matched to the section of the other text it shares the most wording with. The match is mechanical. A section that was split, merged or heavily rewritten can show as new, and the Legislature's own texts are the ones that count.",
     "back": "Back to the proposal",

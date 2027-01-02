@@ -543,6 +543,15 @@ describe("digest email, a bill that carries proposals", () => {
     expect(said).toContain("And 3 more. See every proposal in the bill")
   })
 
+  it("says once which sub-issue brought all of them", () => {
+    const item = { ...notice().items[0], through: "Zoning" }
+    const said = read(notice({ items: [item, item], itemCount: 2 }))
+    expect(said).toContain(
+      "These are associated with Zoning, which you follow: An Act to build homes Part of this"
+    )
+    expect(said.match(/associated with/g)).toHaveLength(1)
+  })
+
   it("has a correction, and not together with what it corrects", () => {
     expect(read(wrong)).toContain(
       "An Act to build homes A correction: that was a mistake."

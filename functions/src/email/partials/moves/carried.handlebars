@@ -21,11 +21,14 @@
           <strong>{{this.says}}</strong>
           <a href="{{this.billUrl}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600">Read {{this.billId}}</a>
         </div>
+        {{#if this.through}}
+          <div>These are associated with {{this.through}}, which you follow:</div>
+        {{/if}}
         {{#each this.items}}
           <div style="margin: 8px 0 0 0">
             <div>
-              <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>,
-              {{#if this.through}}a proposal associated with {{this.through}}, which you follow{{else}}a proposal you follow{{/if}}
+              <a href="{{this.url}}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 700">{{this.name}}</a>{{#unless this.isSaid}},
+              {{#if this.through}}a proposal associated with {{this.through}}, which you follow{{else}}a proposal you follow{{/if}}{{/unless}}
             </div>
             <div>{{this.says}}{{#if this.differs}} How it differs: {{this.differs}}{{/if}}{{#if this.about}} {{this.about}}{{/if}}{{#if this.checked}} A person has checked this one.{{/if}}</div>
           </div>

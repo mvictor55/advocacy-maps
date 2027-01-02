@@ -1,6 +1,7 @@
 import {
   aliveAsWords,
   FEEDBACK_URL,
+  throughOne,
   GroupRecord,
   groupName,
   groupPath,
@@ -296,6 +297,7 @@ export const digestCarried = (
     .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())
     .map(news => {
       const more = news.itemCount - news.items.length
+      const through = throughOne(news.items)
       return {
         says: news.bodyText,
         isWrong: news.change === "wrong",
@@ -303,8 +305,10 @@ export const digestCarried = (
         url: SITE + news.path,
         billId: billNumber(news.billId),
         billUrl: `${SITE}/bills/${news.court}/${news.billId}`,
+        through,
         items: news.items.map(item => ({
           ...item,
+          isSaid: through !== null,
           url: SITE + item.path,
           checked: item.checked && news.items.some(({ checked }) => !checked)
         })),

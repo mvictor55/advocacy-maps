@@ -288,6 +288,16 @@ describe("NewsfeedCard", () => {
       ).toHaveAttribute("href", "/issues/194/omnibus/budget")
     })
 
+    it("says once which sub-issue brought all of them", () => {
+      const through = "Rent and eviction"
+      show([
+        item({ through }),
+        item({ through, path: "/issues/194/proposals/H2" })
+      ])
+      expect(screen.getByText(/carried\.through_all/)).toBeInTheDocument()
+      expect(screen.queryByText(/carried\.through /)).toBeNull()
+    })
+
     it("is a sentence for a correction", () => {
       show([], {
         change: "wrong",

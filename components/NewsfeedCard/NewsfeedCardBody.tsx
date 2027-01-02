@@ -8,7 +8,7 @@ import { issueHref } from "components/issues/catalog"
 import { shortTitle } from "components/issues/shortTitle"
 import { ConferencePosition } from "components/db"
 import { Cosigned, PositionChip } from "components/conference/input/Entry"
-import { FEEDBACK_URL, isCurrentCourt } from "functions/src/shared"
+import { FEEDBACK_URL, isCurrentCourt, throughOne } from "functions/src/shared"
 import type { MovedOn, TakenOut } from "functions/src/notifications/types"
 import {
   BillChangeNews,
@@ -241,6 +241,7 @@ export const NewsfeedCarriedCardBody = ({
   const { t } = useTranslation("common")
   const isWrong = change === "wrong"
   const more = itemCount - items.length
+  const through = throughOne(items)
   const someChecked = items.some(({ checked }) => !checked)
   return (
     <CardBootstrap.Body className="p-2">
@@ -252,6 +253,11 @@ export const NewsfeedCarriedCardBody = ({
           </Internal>
         )}
       </CardBootstrap.Text>
+      {through && (
+        <CardBootstrap.Text className="mb-2">
+          {t("newsfeed.carried.through_all", { name: through })}
+        </CardBootstrap.Text>
+      )}
       {items.length > 0 && (
         <ul className="list-unstyled mb-2">
           {items.map(item => (
@@ -264,6 +270,7 @@ export const NewsfeedCarriedCardBody = ({
                 </>
               )}
               {item.through &&
+                !through &&
                 `${t("newsfeed.carried.through", { name: item.through })} `}
               {item.says}
               {item.differs &&

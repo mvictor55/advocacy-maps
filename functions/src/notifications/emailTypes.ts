@@ -149,9 +149,13 @@ export type CarriedDigest = {
   url: string
   billId: string
   billUrl: string
+  /** The followed sub-issue that all of them are associated with, said once. */
+  through: string | null
   items: {
     name: string
     url: string
+    /** Whether the line on what it is to the reader is above, for all. */
+    isSaid: boolean
     through: string | null
     says: string
     differs: string

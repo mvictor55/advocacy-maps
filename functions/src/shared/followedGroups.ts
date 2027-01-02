@@ -102,3 +102,12 @@ export function groupPath(group: GroupRecord) {
   }
   return "/issues"
 }
+
+/** The sub-issue that brought every one of several proposals to a reader, to say
+ * it once; null where there is no one sub-issue, or one proposal. */
+export const throughOne = (
+  items: readonly { through: string | null }[]
+): string | null =>
+  items.length > 1 && items.every(({ through }) => through === items[0].through)
+    ? items[0].through
+    : null

@@ -101,6 +101,22 @@ export type Differs = {
   values: { bill: string; list: Carried["values"] }[]
 }
 
+/** What differs from each bill, with a first sentence that several share said
+ * once: most often it is what the carrier says, and the rest what each bill
+ * did. */
+function sayOnce(all: readonly string[]): string[] {
+  const rest = new Map<string, Set<string>>()
+  for (const says of all) {
+    const end = says.search(/\. (?=[A-Z])/)
+    const [first, more] =
+      end < 0 ? [says, ""] : [says.slice(0, end + 1), says.slice(end + 2)]
+    rest.set(first, (rest.get(first) ?? new Set()).add(more))
+  }
+  return Array.from(rest, ([first, more]) =>
+    [first, ...Array.from(more).filter(Boolean)].join(" ")
+  )
+}
+
 /** How a carrier's texts differ from the proposal's bills; only the final
  * text's, once there is one. */
 export function differsFrom(
@@ -112,9 +128,7 @@ export function differsFrom(
     const own = carried.filter(
       one => one.version === version && bills.includes(one.bill)
     )
-    const says = Array.from(
-      new Set(own.map(({ differs }) => differs).filter(Boolean))
-    )
+    const says = sayOnce(own.map(({ differs }) => differs).filter(Boolean))
     const values = own.flatMap(({ bill, values }) =>
       values.length > 0 ? [{ bill, list: values }] : []
     )
