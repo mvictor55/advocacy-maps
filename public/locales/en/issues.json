@@ -286,7 +286,8 @@
       "hearing": "At the hearing",
       "lobbying": "Lobbying",
       "text": "What changed in the text",
-      "said": "What witnesses said"
+      "said": "What witnesses said",
+      "laws": "Laws it would change"
     },
     "summary": {
       "ai": "It was written with AI and may not match the bill exactly.",
@@ -1014,5 +1015,25 @@
       "lead_other": "{{count}} more proposals are associated with this sub-issue. They have no bill of their own.",
       "in": "In {{name}}, {{bills}}"
     }
+  },
+  "laws": {
+    "title": "Laws it would change",
+    "title_law": "Laws it changed",
+    "who": "From the text of {{bill}}, by a fixed rule, not AI. The links go to each law's current text on the Legislature's site.",
+    "chapter": "General Laws, chapter {{chapter}}",
+    "of_Acts": "Chapter {{chapter}} of the Acts of {{year}}",
+    "of_Resolves": "Chapter {{chapter}} of the Resolves of {{year}}",
+    "named": "{{law}}: {{name}}",
+    "new_chapter": "A new chapter of the General Laws",
+    "new": "new",
+    "repeal": "it would be repealed",
+    "repealed": "it was repealed",
+    "sections_one": "Section",
+    "sections_other": "Sections",
+    "unnumbered": "one with no number yet",
+    "more_sections_one": "and 1 more",
+    "more_sections_other": "and {{count}} more",
+    "more_one": "1 more law",
+    "more_other": "{{count}} more laws"
   }
 }

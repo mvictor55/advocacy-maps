@@ -233,6 +233,7 @@ const page = (over: Partial<ProposalPageProps> = {}): ProposalPageProps => ({
     }
   ],
   testimonyListed: true,
+  laws: null,
   neighbors: [],
   ...over
 })

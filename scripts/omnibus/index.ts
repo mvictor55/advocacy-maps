@@ -39,7 +39,12 @@ import { BillText, readBills } from "./readBills"
  *     yarn omnibus save 194 --out /tmp/omnibus
  *
  * writes functions/src/shared/omnibus/194/carried.ts from the matches, ai.tsv
- * and what people have said of them (people.txt). It reads the bills through
+ * and what people have said of them (people.txt).
+ *
+ *     yarn omnibus laws 194 --out /tmp/omnibus
+ *
+ * writes the laws that the proposals inside carriers would change, for their
+ * pages (components/issues/laws). It reads the bills through
  * Firestore's public REST API, and writes nothing else.
  */
 
@@ -296,14 +301,59 @@ export const checks: readonly Check[] = ${JSON.stringify(checks)}
   )
 }
 
+/** The laws that the sections of each proposal with a page of its own change, by
+ * the same fixed rule, written as in scripts/bill-laws/194.tsv. */
+function saveLaws(court: number, bills: Map<string, string>) {
+  const laws = omnibusOf(court)
+    .inside.filter(({ page }) => page)
+    .map(({ key, texts }) => [
+      key,
+      Object.fromEntries(
+        Object.entries(texts).map(([version, { sections }]) => {
+          const pieces = piecesOf(bills.get(version) ?? "").filter(
+            ({ section, inner }) =>
+              sections.includes(section) ||
+              sections.includes(`${section}:${inner}`)
+          )
+          return [version, lawsOf(pieces)]
+        })
+      )
+    ])
+  const path = join(__dirname, "../../components/issues/laws/inside.json")
+  writeFileSync(path, JSON.stringify(Object.fromEntries(laws)))
+  execFileSync("npx", ["prettier", "--write", path])
+}
+
+const lawsOf = (pieces: Piece[]) => {
+  const [changes, repeals] = [new Set<string>(), new Set<string>()]
+  for (const { inner, text, change } of pieces) {
+    if (!change) continue
+    const { of, chapter, sections, isNew } = change.law
+    if (!chapter) {
+      changes.add(`${of} a new chapter`)
+      continue
+    }
+    const added =
+      inner ?? /(?:\n|["“:–—-]\s?)Section (\d+[A-Z]*)[.:]/.exec(text)?.[1]
+    const named = isNew ? [`${added ?? "a-new-section"} (new)`] : sections
+    const into = change.words || change.strikes ? changes : repeals
+    if (named.length === 0) into.add(`${of} ${chapter}`)
+    for (const section of named) into.add(`${of} ${chapter}:${section}`)
+  }
+  return {
+    changes: Array.from(changes),
+    repeals: Array.from(repeals).filter(law => !changes.has(law))
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const at = args.indexOf("--out")
   const folder = at < 0 ? null : args.splice(at, 2)[1]
   const [command, session] = args
   const court = Number(session)
-  if (!folder || !court || !["find", "save"].includes(command))
-    throw Error("Use: find <session> --out <folder>, or save with the same")
+  if (!folder || !court || !["find", "save", "laws"].includes(command))
+    throw Error("Use: find <session> --out <folder>, or save or laws the same")
   mkdirSync(folder, { recursive: true })
   const kept = join(folder, `found-${court}.json`)
   if (command === "save") {
@@ -311,6 +361,11 @@ async function main() {
     return save(court, JSON.parse(readFileSync(kept, "utf8")))
   }
   const bills = await readBills(folder, court)
+  if (command === "laws")
+    return saveLaws(
+      court,
+      new Map(bills.map(({ id, text }) => [id, text] as const))
+    )
   const found = compare(court, bills)
   const matches = found.filter(isMatch)
   const close = found.filter(pair => !isMatch(pair))

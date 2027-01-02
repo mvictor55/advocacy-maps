@@ -29,7 +29,7 @@ import { External, maple } from "../links"
 import { LetterSummary } from "../testimony/SentBy"
 import { compareHref, proposalHref } from "./address"
 import { CompareLinks, Differences } from "./Differences"
-import { allAlike, fateOf } from "./fates"
+import { allAlike, fateOf, standingOfBill } from "./fates"
 import { foldMark } from "./foldMark"
 import { FollowThread } from "./FollowThread"
 import { splitTerms } from "./glossary"
@@ -62,6 +62,7 @@ import type {
   ProposalRef,
   WentTo
 } from "./loadProposal"
+import { Laws } from "./Laws"
 import { NeighborSections } from "./NeighborSections"
 import { Method, SectionMenu, Why } from "./parts"
 import { ProposalRecord } from "./ProposalRecord"
@@ -965,6 +966,7 @@ export function ProposalPage({
   conference,
   testimony,
   testimonyListed,
+  laws,
   neighbors
 }: ProposalPageProps) {
   const { t, i18n } = useTranslation("issues")
@@ -1074,7 +1076,8 @@ export function ProposalPage({
       : []),
     ...(moved.length > 0 ? [["text", null] as [string, null]] : []),
     ...(lobbyingTable ? [["lobbying", null] as [string, null]] : []),
-    ...(explained ? [["why", null] as [string, null]] : [])
+    ...(explained ? [["why", null] as [string, null]] : []),
+    ...(laws ? [["laws", null] as [string, null]] : [])
   ]
   return (
     <PageColumn>
@@ -1469,6 +1472,14 @@ export function ProposalPage({
               apart={apart}
               // The table of what differs has the links where there is one.
               texts={differs ? [] : texts}
+            />
+          )}
+          {laws && (
+            <Laws
+              view={laws}
+              inLaw={bills.some(
+                b => b.id === laws.bill && standingOfBill(b) === "law"
+              )}
             />
           )}
           <NeighborSections court={court} neighbors={neighbors} over={over} />

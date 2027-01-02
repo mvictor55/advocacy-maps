@@ -22,6 +22,7 @@ import { isIssue, IssueKey } from "../getStarted/issues"
 import { omnibusHref, proposalHref } from "./address"
 import { conferenceOn } from "./conferenceOn"
 import { readHistories, readWithLater } from "./histories"
+import { LawsView, lawsOfInside } from "./laws"
 import { Neighbor, readNeighbors } from "./neighbors"
 import type { ProposalPart } from "./loadProposal"
 import { proposalBills, versionsOf } from "./proposals"
@@ -353,6 +354,8 @@ export type InsidePageProps = {
   texts: InsideTextView[]
   parts: ProposalPart[]
   before: BillLink[]
+  /** The laws its sections would change; null where they name none. */
+  laws: LawsView | null
   /** Others of each sub-issue it is associated with. */
   neighbors: { part: ProposalPart; proposals: Neighbor[] }[]
 }
@@ -443,6 +446,10 @@ export async function loadInsidePage(
     }),
     parts,
     before: inside.before.map(link),
+    laws: await lawsOfInside(key, [
+      happened.share.version,
+      ...texts.map(({ bill }) => bill)
+    ]),
     neighbors
   }
 }

@@ -144,6 +144,7 @@ describe("the page of a proposal with no bill of its own", () => {
     ],
     parts: [{ issue: "housing", id: 5367, name: "Zoning", checked: false }],
     before: [link("S993"), link("S2835")],
+    laws: null,
     neighbors: []
   }
 

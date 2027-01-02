@@ -24,6 +24,7 @@ import {
   Section,
   SectionTitle
 } from "./IssueDetails"
+import { Laws } from "./Laws"
 import { NeighborSections } from "./NeighborSections"
 import type { InsidePageProps, InsideTextView } from "./omnibus"
 import { BillLinks } from "./OmnibusPage"
@@ -79,6 +80,7 @@ export function InsidePage({
   texts,
   parts,
   before,
+  laws,
   neighbors
 }: InsidePageProps) {
   const { t, i18n } = useTranslation("issues")
@@ -197,10 +199,15 @@ export function InsidePage({
         <SectionMenu
           parts={[
             ["differences", null],
-            ["carried", null]
+            ["carried", null],
+            ...(laws ? [["laws", null] as [string, null]] : [])
           ]}
           nameOf={part =>
-            part === "carried" ? t("inside.carried.title") : undefined
+            part === "carried"
+              ? t("inside.carried.title")
+              : part === "laws"
+              ? t("laws.title")
+              : undefined
           }
         />
         <div>
@@ -254,6 +261,7 @@ export function InsidePage({
             )}
             <Small>{t("inside.carried.who")}</Small>
           </Section>
+          {laws && <Laws view={laws} inLaw={happened.how === "law"} />}
           <NeighborSections court={court} neighbors={neighbors} over={over} />
         </div>
       </Beside>

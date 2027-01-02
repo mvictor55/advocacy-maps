@@ -1,0 +1,100 @@
+{
+  "homes-where-stores-are-allowed": {
+    "H5386": {
+      "changes": [
+        "GL 40A:3C (new)",
+        "GL 40A:5",
+        "GL 40A:6",
+        "GL 40A:14",
+        "GL 40A:15",
+        "GL 44B:5",
+        "GL 59:5P (new)",
+        "GL 62:6J",
+        "GL 63:38R"
+      ],
+      "repeals": []
+    },
+    "H5576": {
+      "changes": [
+        "GL 40A:3C (new)",
+        "GL 40A:3C",
+        "GL 40A:5",
+        "GL 40A:6",
+        "GL 40A:14",
+        "GL 40A:15",
+        "GL 44B:5",
+        "GL 59:5P (new)",
+        "GL 62:6J",
+        "GL 63:38R"
+      ],
+      "repeals": []
+    },
+    "S3228": {
+      "changes": [
+        "GL 40A:3C (new)",
+        "GL 40A:5",
+        "GL 40A:6",
+        "GL 40A:14",
+        "GL 40A:15",
+        "GL 59:5P (new)",
+        "GL 62:6J",
+        "GL 63:38R"
+      ],
+      "repeals": []
+    }
+  },
+  "homes-on-religious-land": {
+    "H5576": { "changes": ["GL 40A:3D (new)", "GL 59:5Q (new)"], "repeals": [] }
+  },
+  "duplexes": { "S3228": { "changes": ["GL 40A:3"], "repeals": [] } },
+  "accessory-apartments": {
+    "S3228": { "changes": ["GL 40A:3"], "repeals": [] }
+  },
+  "tenants-chance-to-buy": {
+    "H5576": { "changes": ["GL 184:36 (new)"], "repeals": [] },
+    "S3228": { "changes": [], "repeals": [] }
+  },
+  "zoning-board-training": {
+    "H5576": { "changes": ["GL 23B:37 (new)"], "repeals": [] }
+  },
+  "zoning-board-deadlines": {
+    "S3228": { "changes": ["GL 40A:15"], "repeals": [] }
+  },
+  "mayors-zoning-changes": {
+    "H5386": { "changes": ["GL 40A:5"], "repeals": [] },
+    "H5576": { "changes": ["GL 40A:5"], "repeals": [] },
+    "S3228": { "changes": ["GL 40A:5"], "repeals": [] }
+  },
+  "housing-appeals-committee": {
+    "S3228": { "changes": ["GL 23B:5A"], "repeals": [] }
+  },
+  "zoning-grant-preference": {
+    "S3228": { "changes": ["GL 7:4U (new)"], "repeals": [] }
+  },
+  "tax-breaks-for-new-homes": {
+    "H5576": { "changes": ["GL 23A:3E", "GL 40:60"], "repeals": [] }
+  },
+  "older-homeowners-tax-break": {
+    "S3228": { "changes": ["GL 59:5"], "repeals": [] }
+  },
+  "renter-savings": {
+    "S3228": { "changes": ["GL 62:5E (new)"], "repeals": [] }
+  },
+  "local-wetlands-rules": {
+    "S3228": { "changes": ["GL 40:8C"], "repeals": [] }
+  },
+  "former-railroad-land": {
+    "S3228": { "changes": ["GL 40:54A"], "repeals": [] }
+  },
+  "commercial-buildings-into-homes": {
+    "H5576": { "changes": [], "repeals": [] }
+  },
+  "veterans-supportive-housing": { "H5576": { "changes": [], "repeals": [] } },
+  "former-state-buildings": { "H5576": { "changes": [], "repeals": [] } },
+  "seasonal-communities-homes": { "S3228": { "changes": [], "repeals": [] } },
+  "homes-kept-affordable": { "S3228": { "changes": [], "repeals": [] } },
+  "named-housing-projects": {
+    "H5576": { "changes": [], "repeals": [] },
+    "S3228": { "changes": [], "repeals": [] }
+  }
+}

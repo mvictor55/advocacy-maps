@@ -40,6 +40,7 @@ import { readHistories, readWithLater } from "./histories"
 import { DatedAction, JourneyStep, journeyOf } from "./journey"
 import { LineageChart, lineageChartOf } from "./lineageChart"
 import { billView, HearingDoc, transcriptsOf } from "./load"
+import { lawsOfBills, LawsView } from "./laws"
 import { Neighbor, readNeighbors } from "./neighbors"
 import { petitionOf } from "./petition"
 import { carrierOf, InCarrier, insideKeyOf, loadInCarriers } from "./omnibus"
@@ -180,6 +181,8 @@ export type ProposalPageProps = {
   /** How its bills differ, as its page's table says it: none where they differ
    * in drafting alone, or not at all. */
   differences: Difference[]
+  /** The laws it would change; null where its text names none. */
+  laws: LawsView | null
   /** Bills with nearly the same text that were told apart from it. */
   apart: (Pick<Apart, "by" | "checked" | "who" | "why"> & { bill: string })[]
   record: ProposalRecordRead
@@ -476,6 +479,7 @@ export async function loadProposal(
     inCarriers,
     saved,
     differences,
+    laws,
     neighbors
   ] = await Promise.all([
     listTestimony(
@@ -496,6 +500,11 @@ export async function loadProposal(
     loadInCarriers(court, own),
     savedProposals(court),
     readDifferences(court, own),
+    // By the bill it goes by now, and then the others.
+    lawsOfBills(
+      court,
+      ranked.map(({ id }) => id)
+    ),
     Promise.all(
       parts
         .filter(({ id }) => id && id !== MANY_SUBJECTS)
@@ -687,6 +696,7 @@ export async function loadProposal(
     conference,
     testimony: rollUp(filed ?? []),
     testimonyListed: filed !== null,
+    laws,
     neighbors
   }
 }

@@ -673,9 +673,16 @@ many subjects", and it is on the page for budget and bond bills.
 `scripts/bill-laws/194.tsv` has, for each of 7,748 bills, the laws its text would
 change, those it would repeal, and those it only refers to: chapter and section
 of the General Laws, or year and chapter of the Acts. It was read from the bills'
-texts by rule on December 28, 2026. No page uses it. It is there for a way to show
-a law that many bills would change, such as the MBTA Communities law
-(`40A:3A`).
+texts by rule on December 28, 2026.
+
+**On a proposal's page** it is "Laws it would change", near the end: each law with its
+name, and links to its current text on the Legislature's site. It goes by the bill the
+proposal goes by now, or the next of its bills that names a law. If none does, there is
+no list. `yarn index-bill-laws` writes what the page reads, and gets the names from the
+Legislature's site (`components/issues/laws/`). The site has no page for a new section,
+or for an act before 1998, so those have no link. For a proposal with no bill of its
+own, the list comes from the sections that carry it (`yarn omnibus laws`). It is all a
+fixed rule, and no AI.
 
 #### Other, and not sorted yet
 
