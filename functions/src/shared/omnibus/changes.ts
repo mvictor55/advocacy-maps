@@ -124,7 +124,7 @@ const AND_ANOTHER = /^,? ?(?:and|or)? ?(?:the (?:words?|figures?|number) )?$/i
 
 /** What comes after "is hereby amended", taken apart into the words it strikes
  * and adds and the parts of the law it strikes by name. */
-function struckAndAdded(
+export function struckAndAdded(
   after: string
 ): Pick<Change, "words" | "struck" | "strikes"> {
   const words: string[] = []
@@ -190,9 +190,13 @@ const STRUCK_SECTIONS = new RegExp(
 )
 
 /** What each section of a bill does to the law; null where it names none that
- * it changes. */
-export function changesOf(sections: BillSection[]): (Change | null)[] {
-  let before: Law | null = null
+ * it changes. `said` is the law that "said chapter" means in the first one,
+ * where it goes on from a text before it. */
+export function changesOf(
+  sections: BillSection[],
+  said: Law | null = null
+): (Change | null)[] {
+  let before = said
   return sections.map(({ paragraphs }) => {
     // Some bills type two single marks for a quotation mark.
     const all = paragraphs.join(" ").replace(/''|``/g, '"')

@@ -67,7 +67,7 @@ const RUN_IN = /(?<=[.”"] )(?=Section \d+[A-Z]*(?: ?(?:[½¼¾]|\d\/\d))?\. )/
 
 /** The law's own sections a section of a bill writes, where there are two or
  * more. What comes before the first is where they go. */
-function ownSections({ paragraphs }: BillSection) {
+export function ownSections({ paragraphs }: Pick<BillSection, "paragraphs">) {
   const found: { number: string; paragraphs: string[] }[] = []
   for (const paragraph of paragraphs.flatMap(one => one.split(RUN_IN))) {
     const number = OWN_SECTION.exec(paragraph)?.[1]
@@ -116,13 +116,13 @@ export function isSkipped(text: string): boolean {
 
 /** The law that one section of a new law goes into: the one it takes the
  * place of, or the chapter it is new in. */
-const innerLaw = (law: Law, number: string): Law =>
+export const innerLaw = (law: Law, number: string): Law =>
   law.sections.includes(number.replace(/ /g, ""))
     ? { ...law, sections: [number.replace(/ /g, "")] }
     : { of: law.of, chapter: law.chapter, sections: [], isNew: true }
 
 /** A new section's own number, which two bills can give differently. */
-const withoutNumber = (text: string) =>
+export const withoutNumber = (text: string) =>
   text.replace(/^\s*["“”]?\s?Section \d+[A-Z]*(?: ?(?:[½¼¾]|\d\/\d))?[.:]/, "")
 
 /** A bill's sections as the rule compares and counts them. */
@@ -171,7 +171,7 @@ type Read = Piece & {
 
 /** What a value is among the words: the same blank for all of them. */
 const BLANK = "#"
-const wordsOf = (tokens: Token[]) =>
+export const wordsOf = (tokens: Token[]) =>
   tokens.map(token => ("word" in token ? token.word : BLANK))
 
 /** A text's pieces with their words counted, ready to compare. `ids` is shared

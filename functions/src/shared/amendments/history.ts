@@ -20,6 +20,11 @@ export type Outcome =
   | "laidAside"
   /** "ruled unconstitutional", "ruled out of order". */
   | "ruledOut"
+  /** A committee recommended it, and no vote on it is recorded. */
+  | "pending"
+
+/** What stands for the number of the Governor's amendment, which has none. */
+export const GOVERNORS = "G"
 
 export type Decision = {
   outcome: Outcome
@@ -45,6 +50,7 @@ const ONE = new RegExp(`^Amendment (${NUMBER})(?= |$)`, "i")
 const LETTERED = /^Consolidated amendment "?([A-Z]{1,2})"?(?= |$)/i
 const AS_ONE =
   /^The following amendments were considered as one and ([a-z ]+?) ?:/i
+const FROM_GOVERNOR = /^Governor['’]s amendment (?=adopted|rejected)/i
 const VOTE = /\b(\d+) YEAS? to (\d+) NAYS?\b|\bYeas (\d+) to Nays (\d+)\b/i
 
 const outcomeIn = (words: string) =>
@@ -68,7 +74,10 @@ export function decisions(
           found.set(number, { outcome, date, together: numbers.length })
       continue
     }
-    const number = ONE.exec(line)?.[1] ?? LETTERED.exec(line)?.[1]
+    const number =
+      ONE.exec(line)?.[1] ??
+      LETTERED.exec(line)?.[1] ??
+      (FROM_GOVERNOR.test(line) ? GOVERNORS : undefined)
     // "(Education and Local Aid)" and "(Tarr)" are no words of an outcome.
     const outcome = outcomeIn(line.replace(/\([^)]*\)/g, ""))
     if (!number || !outcome) continue
@@ -82,6 +91,33 @@ export function decisions(
     })
   }
   return found
+}
+
+/** What became of an amendment that is a whole new text for the bill. The
+ * history goes by the number it is printed under: "Amended by substitution of a
+ * bill with the same title, see H4645", "New draft substituted, see H5610". */
+export function wholeTextDecision(
+  printed: string,
+  history: readonly HistoryLine[]
+): Decision | null {
+  const [, chamber, digits] = /^([HS])(\d+)/.exec(printed) ?? []
+  const names = new RegExp(`\\b${chamber} ?${digits}\\b`, "i")
+  const lines = history
+    .map(({ Date: at, Action }) => ({
+      date: at?.slice(0, 10) ?? null,
+      says: plain(Action)
+    }))
+    .filter(({ says }) => names.test(says))
+  const voted = lines.find(({ says }) =>
+    /^(?:read [a-z]+(?: and [a-z]+)?, )?(?:amended|(?:re)?(?:printed|published),? as amended|(?:new draft )?substituted)\b/i.test(
+      says
+    )
+  )
+  if (voted) return { outcome: "adopted", date: voted.date }
+  const recommended = lines.find(({ says }) =>
+    /^(?:committee recommended|reported)\b.*\bamendment\b/i.test(says)
+  )
+  return recommended ? { outcome: "pending", date: recommended.date } : null
 }
 
 /** "Published as amended, see H5576", "Reprinted, as amended, see S3228". */

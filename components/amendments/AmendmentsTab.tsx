@@ -10,6 +10,8 @@ import { useAsync } from "react-async-hook"
 import styled from "styled-components"
 import {
   AmendmentFacts,
+  documentUrl,
+  GOVERNORS,
   isConsolidated,
   officialUrl,
   readFacts
@@ -275,10 +277,12 @@ function Row({
         }}
       >
         <summary>
-          <span className="number">{number}</span>
+          <span className="number">{number === GOVERNORS ? "" : number}</span>
           <span>
             <span className="title">
-              {lettered
+              {number === GOVERNORS
+                ? t("amendments.governors")
+                : lettered
                 ? t("amendments.consolidated", { letter: number })
                 : title || t("amendments.untitled", { number })}
             </span>
@@ -292,9 +296,7 @@ function Row({
             {listed && <span className="about">{listed}</span>}
             {redraft && <span className="about">{rewritten}</span>}
             {inBill !== null && (
-              <span className="about">
-                {t(inBill ? "amendments.in_bill" : "amendments.not_found")}
-              </span>
+              <span className="about">{t(`amendments.in_bill.${inBill}`)}</span>
             )}
           </span>
           <Pill $group={group}>
@@ -309,7 +311,7 @@ function Row({
                 {rewritten}. {t("amendments.latest_only")}
               </p>
             )}
-            {whole && printed ? (
+            {number === GOVERNORS ? null : whole && printed ? (
               <p>
                 {t("amendments.whole")}{" "}
                 <Internal href={maple.bill({ court, id: printed })}>
@@ -345,14 +347,22 @@ function Row({
               <Muted className="small">{t("amendments.match_source")}</Muted>
             )}
             <External
-              href={officialUrl({
-                court,
-                bill: list.bill,
-                branch: list.branch,
-                number
-              })}
+              href={
+                number === GOVERNORS && printed
+                  ? documentUrl(court, printed)
+                  : officialUrl({
+                      court,
+                      bill: list.bill,
+                      branch: list.branch,
+                      number
+                    })
+              }
             >
-              {t("amendments.official")}
+              {t(
+                number === GOVERNORS
+                  ? "amendments.governors_document"
+                  : "amendments.official"
+              )}
             </External>
           </Opened>
         )}

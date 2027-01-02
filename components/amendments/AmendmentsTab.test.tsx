@@ -88,8 +88,8 @@ describe("the groups of a list", () => {
   it("puts a consolidated amendment before those in the bill, and the rest after", () => {
     const { adopted, consolidated } = grouped([
       facts("A", "adopted"),
-      facts("9", "consolidated", { inBill: false }),
-      facts("12", "consolidated", { inBill: true })
+      facts("9", "consolidated", { inBill: "none" }),
+      facts("12", "consolidated", { inBill: "all" })
     ])
     expect(adopted.map(({ number }) => number)).toEqual(["A"])
     expect(consolidated.map(({ number }) => number)).toEqual(["12", "9"])

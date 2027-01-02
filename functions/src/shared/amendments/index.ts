@@ -1,3 +1,4 @@
+export * from "./debates"
 export * from "./facts"
 export * from "./history"
 export * from "./lists"

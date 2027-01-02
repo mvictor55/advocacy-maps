@@ -1,4 +1,4 @@
-import type { Outcome } from "./history"
+import { GOVERNORS, Outcome } from "./history"
 import type { Branch } from "./lists"
 
 /**
@@ -28,9 +28,15 @@ export type AmendmentFacts = {
   printed: string | null
   /** Whether that is a whole new text for the bill. */
   whole: boolean
-  /** Whether its wording is in the bill, where that was compared. */
-  inBill: boolean | null
+  /** Whether its wording is in the bill, where that was compared and it has any
+   * to look for. */
+  inBill: InBill | null
 }
+
+/** All of an amendment's wording, which is at least 80% of it, or a part. */
+export type InBill = "all" | "part" | "none"
+const IN_BILL: Record<InBill, string> = { all: "y", part: "p", none: "n" }
+const IS_IN_BILL: Record<string, InBill> = { y: "all", p: "part", n: "none" }
 
 const LETTER: Record<Outcome, string> = {
   adopted: "a",
@@ -38,7 +44,8 @@ const LETTER: Record<Outcome, string> = {
   withdrawn: "w",
   consolidated: "c",
   laidAside: "l",
-  ruledOut: "o"
+  ruledOut: "o",
+  pending: "p"
 }
 const OUTCOME = Object.fromEntries(
   Object.entries(LETTER).map(([outcome, letter]) => [letter, outcome])
@@ -55,7 +62,7 @@ export const writeFacts = (one: AmendmentFacts): string =>
     one.redraft ?? "",
     one.under.join(","),
     `${one.printed ?? ""}${one.whole ? "*" : ""}`,
-    one.inBill === null ? "" : one.inBill ? "y" : "n"
+    one.inBill ? IN_BILL[one.inBill] : ""
   ]
     .map(field => String(field).replace(/\s+/g, " "))
     .join("\t")
@@ -87,13 +94,13 @@ export function readFacts(line: string): AmendmentFacts {
     under: under ? under.split(",") : [],
     printed: printed.replace("*", "") || null,
     whole: printed.endsWith("*"),
-    inBill: inBill ? inBill === "y" : null
+    inBill: IS_IN_BILL[inBill] ?? null
   }
 }
 
 /** Whether an amendment is a consolidated one: the House gives those letters. */
 export const isConsolidated = ({ number }: Pick<AmendmentFacts, "number">) =>
-  /^[A-Z]{1,2}$/.test(number)
+  /^[A-Z]{1,2}$/.test(number) && number !== GOVERNORS
 
 /** What a session's file holds (components/amendments/194.json). */
 export type AmendmentFile = {
@@ -105,6 +112,37 @@ export type AmendmentFile = {
   /** Which lists a bill's page shows, and which it links to, where that isn't
    * only its own. */
   shown: Record<string, { lists: string[]; links: string[] }>
+  /** By the number of a version that passed: which amendment added each of its
+   * sections, or changed it (debates.ts). One that isn't here was in the
+   * committee's draft. */
+  debates: Record<string, { list: string; sections: Record<string, string> }>
+}
+
+/** Where a section of a version that passed came from. */
+export type CameFrom = {
+  how: "draft" | "new" | "changed"
+  /** The amendments it closely matches: one, or several where each wrote a part
+   * of the section. None where no single one closely matches. */
+  by: readonly string[]
+  /** In the House, the member's amendment listed under that consolidated one
+   * that closely matches it too. */
+  member: string | null
+}
+
+/** "nB:293" for a new section that Consolidated Amendment B added, where
+ * member's amendment 293 closely matches; "c" for a changed one that no single
+ * amendment matches. */
+export const writeCameFrom = ({ how, by, member }: CameFrom) =>
+  `${how[0]}${by.join(",")}${member ? `:${member}` : ""}`
+
+export function readCameFrom(written: string | undefined): CameFrom {
+  if (!written) return { how: "draft", by: [], member: null }
+  const [by, member] = written.slice(1).split(":")
+  return {
+    how: written[0] === "n" ? "new" : "changed",
+    by: by ? by.split(",") : [],
+    member: member ?? null
+  }
 }
 
 export const listName = ({ bill, branch }: { bill: string; branch: Branch }) =>

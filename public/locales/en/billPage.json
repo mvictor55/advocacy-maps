@@ -406,14 +406,16 @@
       "consolidated": "Listed",
       "laidAside": "Laid aside",
       "ruledOut": "Ruled out",
-      "none": "No outcome on record"
+      "none": "No outcome on record",
+      "pending": "No vote on record"
     },
     "on": {
       "adopted": "Adopted {{date}}",
       "rejected": "Rejected {{date}}",
       "withdrawn": "Withdrawn {{date}}",
       "laidAside": "Laid aside {{date}}",
-      "ruledOut": "Ruled out {{date}}"
+      "ruledOut": "Ruled out {{date}}",
+      "pending": "Recommended by a committee {{date}}"
     },
     "recorded": ", by a recorded vote of {{yeas}} to {{nays}}.",
     "together_one": ", in one vote with {{count}} other amendment.",
@@ -424,6 +426,7 @@
     },
     "consolidated": "Consolidated Amendment {{letter}}",
     "untitled": "Amendment {{number}}",
+    "governors": "The Governor's amendment",
     "and": " and ",
     "listed_under_one": "Listed under Consolidated Amendment {{letters}}",
     "listed_under_other": "Listed under Consolidated Amendments {{letters}}",
@@ -431,8 +434,11 @@
     "about_consolidated": "The House votes on most amendments as part of a consolidated amendment. Being listed under one doesn't say whether an amendment's wording is in the bill.",
     "compared": "MAPLE compared the wording by a fixed rule. No person has checked it yet.",
     "not_compared": "MAPLE hasn't compared these with the bill.",
-    "in_bill": "Its wording is in the bill",
-    "not_found": "We didn't find its wording in the bill",
+    "in_bill": {
+      "all": "Its wording is in the bill",
+      "part": "Part of its wording is in the bill",
+      "none": "We didn't find its wording in the bill"
+    },
     "rewritten": "Rewritten before the vote",
     "rewritten_withdrawn": "Rewritten before it was withdrawn",
     "latest_only": "The Legislature shows only the latest version.",
@@ -442,6 +448,7 @@
     "loading": "Loading the text…",
     "no_text": "The text couldn't be loaded. The Legislature's page has it.",
     "official": "See it on the Legislature's website",
+    "governors_document": "Read it on the Legislature's website: it's in a document of its own",
     "match_whole_one": "It matches the whole of {{bills}}:",
     "match_whole_other": "It matches all {{count}} sections of {{bills}}:",
     "match_part_one": "It matches {{found}} of {{count}} section of {{bills}}:",

@@ -13,6 +13,10 @@ export const feedUrl = ({ court, bill, branch, number }: Address) =>
 export const officialUrl = ({ court, bill, branch, number }: Address) =>
   `${SITE}/Bills/GetAmendmentContent/${court}/${bill}/${number}/${branch}/Content`
 
+/** A document's own page there, such as the Governor's message. */
+export const documentUrl = (court: number, number: string) =>
+  `${SITE}/Bills/${court}/${number}`
+
 /** A bill in the feed, with its list of amendments; and its history. */
 export const billUrl = (court: number, bill: string) =>
   `${SITE}/api/GeneralCourts/${court}/Documents/${bill}`

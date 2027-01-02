@@ -2,11 +2,18 @@ import { existsSync, readdirSync, readFileSync } from "fs"
 import { join } from "path"
 import {
   decisions,
+  GOVERNORS,
+  wholeTextDecision,
   Decision,
   HistoryLine,
   Outcome
 } from "../../functions/src/shared/amendments/history"
-import { listedIn, readPage } from "../../functions/src/shared/amendments/text"
+import {
+  isWholeText,
+  listedIn,
+  readPage
+} from "../../functions/src/shared/amendments/text"
+import { isConsolidated } from "../../functions/src/shared/amendments/facts"
 import type { Kept, KeptBill } from "./fetch"
 
 /** An amendment as it was collected, with what the history says of it. */
@@ -28,6 +35,8 @@ export type ReadAmendment = {
   redraft: number | null
   /** The number it is also printed under. */
   printed: string | null
+  /** Whether that is a whole new text for the bill. */
+  whole: boolean
   /** The consolidated amendments whose text lists it. */
   under: string[]
   text: string
@@ -39,6 +48,9 @@ const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8"))
 
 const FROM_FEED: Record<string, Outcome> = {
   Adopted: "adopted",
+  "Adopted, as Changed": "adopted",
+  "Adopted, as Amended": "adopted",
+  "Laid aside": "laidAside",
   Rejected: "rejected",
   Withdrawn: "withdrawn",
   Consolidated: "consolidated"
@@ -79,7 +91,30 @@ export function readAmendments(folder: string) {
       ))
         own.set(`${branch} ${number}`, decided)
     const read: ReadAmendment[] = []
-    for (const { number, branch } of kept.listed) {
+    for (const { number, branch, document } of kept.listed) {
+      if (document) {
+        const decided = [...own].find(([key]) => key.endsWith(` ${GOVERNORS}`))
+        read.push({
+          bill,
+          branch,
+          number: GOVERNORS,
+          title: "",
+          sponsor: "",
+          committee: false,
+          outcome: decided?.[1].outcome ?? null,
+          from: decided ? "history" : null,
+          date: decided?.[1].date ?? null,
+          together: null,
+          vote: null,
+          redraft: null,
+          printed: document,
+          whole: false,
+          under: [],
+          text: "",
+          feedSays: null
+        })
+        continue
+      }
       const file = join(folder, bill, `${branch}-${number}.json`)
       if (!existsSync(file)) {
         missing.push({ bill, branch, number })
@@ -88,7 +123,11 @@ export function readAmendments(folder: string) {
       const { feed, page: html } = readJson<Kept>(file)
       const page = html ? readPage(html) : null
       const text: string = feed?.Text ?? page?.paragraphs.join("\n") ?? ""
-      const decided = own.get(`${branch} ${number}`)
+      const printed: string | null = feed?.Bill?.BillNumber ?? null
+      const whole = !!printed && isWholeText(text)
+      const decided =
+        own.get(`${branch} ${number}`) ??
+        (whole ? wholeTextDecision(printed, kept.history) : null)
       const outcome =
         decided?.outcome ??
         FROM_FEED[feed?.Action] ??
@@ -106,14 +145,15 @@ export function readAmendments(folder: string) {
         together: decided?.together ?? null,
         vote: decided?.vote ?? null,
         redraft: feed?.RedraftNumber ?? page?.redraft ?? null,
-        printed: feed?.Bill?.BillNumber ?? null,
+        printed,
+        whole,
         under: [],
         text,
         feedSays: feed?.Action ?? null
       })
     }
     for (const { number, branch, text } of read)
-      if (/^[A-Z]{1,2}$/.test(number)) {
+      if (isConsolidated({ number })) {
         const listed = new Set(listedIn(text))
         for (const one of read)
           if (one.branch === branch && listed.has(one.number))

@@ -2,10 +2,12 @@ import { readFacts, writeFacts } from "./facts"
 import {
   conferenceOf,
   decisions,
+  GOVERNORS,
   HistoryLine,
   otherPrintings,
   replacedBy,
-  textFor
+  textFor,
+  wholeTextDecision
 } from "./history"
 import { listName, listsShown } from "./index"
 import { isWholeText, listedIn, partsOf, readPage } from "./text"
@@ -48,6 +50,30 @@ describe("what the history says of amendments", () => {
       date: "2026-07-23",
       together: 4
     })
+  })
+
+  it("reads a whole new text by the number it is printed under", () => {
+    const recommended = line(
+      "Committee recommended ought to pass with an amendment, substituting therefor a bill with the same title, see H5610"
+    )
+    expect(wholeTextDecision("H5610", [recommended])?.outcome).toBe("pending")
+    for (const says of [
+      "New draft substituted, see H5610",
+      "Amended by substitution of a bill with the same title, see H5610",
+      "Amended by striking out all after the enacting clause and inserting in place thereof the text of H5610"
+    ])
+      expect(
+        wholeTextDecision("H5610", [recommended, line(says)])?.outcome
+      ).toBe("adopted")
+    expect(wholeTextDecision("H561", [recommended])).toBeNull()
+  })
+
+  it("reads the Governor's amendment, which has no number", () => {
+    expect(
+      decisions([line("Governor's amendment adopted, in concurrence")]).get(
+        GOVERNORS
+      )?.outcome
+    ).toBe("adopted")
   })
 
   it("doesn't read an outcome in a name, and takes the last word", () => {
@@ -158,7 +184,7 @@ describe("the facts as they are kept", () => {
       under: ["A", "B"],
       printed: "S3221",
       whole: true,
-      inBill: false
+      inBill: "none" as const
     }
     expect(readFacts(writeFacts(one))).toEqual(one)
     const bare = {

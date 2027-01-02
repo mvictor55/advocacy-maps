@@ -28,7 +28,13 @@ export const groupOf = ({ outcome }: Pick<AmendmentFacts, "outcome">): Group =>
 /** Consolidated amendments first, and then those whose wording is in the bill:
  * what changed it comes before the rest. */
 const rank = (one: AmendmentFacts) =>
-  isConsolidated(one) ? 0 : one.inBill ? 1 : 2
+  isConsolidated(one)
+    ? 0
+    : one.inBill === "all"
+    ? 1
+    : one.inBill === "part"
+    ? 2
+    : 3
 
 export function grouped(
   rows: readonly AmendmentFacts[]

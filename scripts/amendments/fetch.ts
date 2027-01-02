@@ -6,6 +6,7 @@ import {
   historyUrl,
   officialUrl
 } from "../../functions/src/shared/amendments/sources"
+import { GOVERNORS } from "../../functions/src/shared/amendments/history"
 import type { Branch } from "../../functions/src/shared/amendments/lists"
 
 /**
@@ -30,7 +31,12 @@ const FIRST: Record<number, readonly string[]> = {
   194: ["S3178", "H5562", "S2655", "H4601", "H5699"]
 }
 
-export type Listed = { number: string; branch: Branch }
+export type Listed = {
+  number: string
+  branch: Branch
+  /** The separate document that the Governor's amendment is in. */
+  document?: string
+}
 export type Action = { Date: string; Branch: string; Action: string }
 /** What is kept of a bill. */
 export type KeptBill = {
@@ -128,7 +134,11 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8"))
 /** A bill's list of amendments and its history. */
 async function keepBill(court: number, folder: string, bill: string) {
   const path = join(folder, bill, "bill.json")
-  if (existsSync(path)) return read<KeptBill>(path)
+  if (existsSync(path)) {
+    const kept = read<KeptBill>(path)
+    if (kept.listed.every(({ number, document }) => number || document))
+      return kept
+  }
   const [doc, history] = [
     await ask(billUrl(court, bill)),
     await ask(historyUrl(court, bill))
@@ -138,12 +148,15 @@ async function keepBill(court: number, folder: string, bill: string) {
   const { Title, Amendments } = JSON.parse(doc.body)
   // The feed can list one twice.
   const listed = new Map<string, Listed>()
-  for (const { AmendmentNumber, ParentBillNumber, Branch } of Amendments ?? [])
+  for (const one of Amendments ?? []) {
+    const { AmendmentNumber, ParentBillNumber, Branch, Details } = one
     if (ParentBillNumber === bill)
       listed.set(`${Branch} ${AmendmentNumber}`, {
-        number: AmendmentNumber,
-        branch: Branch
+        number: AmendmentNumber ?? GOVERNORS,
+        branch: Branch,
+        ...(AmendmentNumber ? {} : { document: Details.split("/").pop() })
       })
+  }
   const kept: KeptBill = {
     bill,
     title: Title,
@@ -162,7 +175,7 @@ async function keepAmendment(
   one: Listed
 ) {
   const path = fileOf(folder, bill, one)
-  if (existsSync(path)) return
+  if (one.document || existsSync(path)) return
   const at = { court, bill, ...one }
   const { status, body } = await ask(feedUrl(at))
   const feed = status === 200 ? JSON.parse(body) : null
