@@ -23,8 +23,15 @@ This part was added once you had answered. The rest of the report is as it was b
 - **The rest of the economic development bill** is for round 13. It isn't started.
 - **The alerts go on with the omnibus pages.** Both are off on the live site, and the
   guide says to turn them on together.
-- **Following, signed in, is still not tried on the preview.** The test login was saved
-  after this work session had started, and a session only gets it at its start.
+- **Following, signed in, works.** It was tried with the test account, on a copy of the
+  site that uses the test database: the preview blocks automated browsers. H.341's
+  proposal and its sub-issue, Horse racing, were followed and unfollowed twice. The saved
+  records were right at each step. The account is as it was: it followed nothing before,
+  and follows nothing now.
+- **That test found two display faults, and both are fixed in the code.** The offer's
+  button had no words on it once it was pressed. On a phone, a long proposal name in the
+  Following tab was cut off. The fixes pass the tests, and are still to be looked at signed
+  in.
 
 ## Three things for you to decide
 
